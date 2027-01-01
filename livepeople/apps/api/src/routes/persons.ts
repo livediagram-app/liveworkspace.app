@@ -37,6 +37,7 @@ import {
 } from '@liveworkspace/index-app';
 import { linkLevelOffered, type Item } from '@liveworkspace/index-client';
 import { profileOf } from '../accounts';
+import { mayUsePhoto } from '../media';
 import { INDEX_APP, indexService, type ItemGrant } from '../index-service';
 import {
   badRequest,
@@ -49,6 +50,7 @@ import {
 } from '../responses';
 import type { Caller } from '@livepeople/person-file';
 import { grantCallerOf, roomOf, withIndex, type RouteContext } from './context';
+import { draftFor } from './drafts';
 
 const ID = /^[\w-]{1,200}$/;
 const respond = (body: { error: string }, status: number) => json(body, { status });
@@ -144,6 +146,13 @@ async function createPerson(ctx: RouteContext, personId: string): Promise<Respon
   if (!details.ok) return badRequest(details.why);
   // The scale is a plan's to allow, so it is set on the person once they exist.
   const { scale: _scale, ...given } = details.details;
+  const intoTeam = typeof body.teamId === 'string' ? body.teamId : null;
+  const space = { level: 'edit' as const, team: intoTeam };
+  if (given.photo && !(await mayUsePhoto(ctx, personId, given.photo, space)))
+    return badRequest('photo');
+  // A file could name anyone's picture, so one the caller can't see is left behind.
+  const brought = file?.details.photo;
+  if (brought && !(await mayUsePhoto(ctx, personId, brought, space))) file.details.photo = null;
   const id = body.id ?? crypto.randomUUID();
   if (typeof id !== 'string' || !ID.test(id)) return badRequest('id');
   const caller = grantCallerOf(ctx);
@@ -250,6 +259,16 @@ export async function handlePersons(ctx: RouteContext): Promise<Response> {
   if (filed) return filed;
   const grant = await grantFor(ctx, id);
   if (grant instanceof Response) return grant;
+  if (request.method === 'PATCH' && segments.length === 3) {
+    const { details } = await fieldsOf(request.clone());
+    const photo = (details as { photo?: unknown } | undefined)?.photo;
+    if (typeof photo === 'string' && !(await mayUsePhoto(ctx, personId, photo, grant)))
+      return json({ error: 'invalid', field: 'photo' }, { status: 400 });
+  }
+  if (request.method === 'POST' && segments[3] === 'drafts' && segments.length === 4)
+    return draftFor(ctx, personId, id, grant, () =>
+      askRoom(ctx, personId, id, grant, new Request(new URL(`/api/persons/${id}`, ctx.url))),
+    );
   const response = await askRoom(ctx, personId, id, grant);
   if (request.method === 'PATCH' && segments.length === 3 && response.ok) {
     // The Explorer's name is the index's own copy.
@@ -264,7 +283,7 @@ export async function handlePersons(ctx: RouteContext): Promise<Response> {
   return response;
 }
 
-async function grantFor(ctx: RouteContext, id: string): Promise<ItemGrant | Response> {
+export async function grantFor(ctx: RouteContext, id: string): Promise<ItemGrant | Response> {
   const grant = await resolveItemGrant(
     indexService,
     ctx.env,

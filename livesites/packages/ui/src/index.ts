@@ -1,4 +1,3 @@
-export { BetaBadge } from './BetaBadge';
 export { Brand, BrandMark, BrandWithBeta } from './Brand';
 export {
   BRAND_ACCENT,

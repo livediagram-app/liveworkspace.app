@@ -1,6 +1,14 @@
 // A person as a file to keep: the whole of it, to open again here, or their timeline to read.
 import type { PersonDTO } from '@livepeople/api-schema';
-import { byNewest, dayWithYear, writeFile, type PersonFile } from '@livepeople/people';
+import {
+  actionsIn,
+  type Action,
+  byNewest,
+  dayWithYear,
+  stepDoneOn,
+  writeFile,
+  type PersonFile,
+} from '@livepeople/people';
 
 export const PERSON_FILE = {
   type: 'application/vnd.livepeople+json',
@@ -30,6 +38,13 @@ const newest = (person: PersonDTO) =>
     person.records.map(({ record, addedAt }) => ({ record, date: record.date, addedAt })),
   ).map(({ record }) => record);
 
+const agreed = (actions: readonly Action[]) =>
+  actions
+    .map(
+      (a) => `- [${a.doneOn ? 'x' : ' '}] ${a.text}${a.due ? ` (due ${dayWithYear(a.due)})` : ''}`,
+    )
+    .join('\n');
+
 /** The timeline in Markdown, newest first. It holds everything, as the file does. */
 export function timelineText(person: PersonDTO): string {
   const { title, team, relation } = person.details;
@@ -44,12 +59,7 @@ export function timelineText(person: PersonDTO): string {
           record.headline,
           ...record.parts.map((p) => (p.heading ? `### ${p.heading}\n\n${p.text}` : p.text)),
           record.themes.length ? `Themes: ${record.themes.join(', ')}` : '',
-          record.actions
-            .map(
-              (a) =>
-                `- [${a.doneOn ? 'x' : ' '}] ${a.text}${a.due ? ` (due ${dayWithYear(a.due)})` : ''}`,
-            )
-            .join('\n'),
+          agreed(record.actions),
         ];
       case 'performance':
         return [
@@ -59,7 +69,20 @@ export function timelineText(person: PersonDTO): string {
           record.themes.length ? `Themes: ${record.themes.join(', ')}` : '',
         ];
       case 'meeting':
-        return [`## ${day}: Meeting`, record.title, record.text];
+        return [`## ${day}: Meeting`, record.title, record.text, agreed(actionsIn(record))];
+      case 'journey':
+        return [
+          `## ${day}: Journey`,
+          record.title,
+          ...record.phases.flatMap((phase) => [
+            `### ${phase.title}`,
+            phase.steps
+              .map((step) => `- [${stepDoneOn(record, step) ? 'x' : ' '}] ${step.title}`)
+              .join('\n'),
+          ]),
+        ];
+      case 'action':
+        return [`## ${day}: Action`, agreed(record.actions)];
       case 'comment':
         return [`## ${day}: Comment`, record.text];
     }

@@ -61,7 +61,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         art: <Records.StyleArt />,
         title: 'A look for each person',
         description:
-          'Eight colours and four backdrops, so you know whose file you are in before you read a word. Their portrait is drawn for you, never a photo.',
+          'Eight colours and four backdrops, so you know whose file you are in before you read a word. Add a photo, or keep their initials in that colour.',
       },
       {
         art: <Hand.MarkedArt />,

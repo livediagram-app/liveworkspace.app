@@ -1,5 +1,6 @@
 // Finding a record in the open person's file. It happens here, on what the reader was already sent: nothing in a file is
 // known to the search every app shares.
+import { actionsIn } from '@livepeople/people';
 import type { PersonDTO, RecordDTO } from '@livepeople/api-schema';
 import { fullDay } from './dates';
 import { newest } from './reading';
@@ -24,7 +25,17 @@ const wordsIn = ({ record }: RecordDTO): string => {
     case 'performance':
       return ['performance', record.title, record.text, ...record.themes].join(' ');
     case 'meeting':
-      return `meeting ${record.title} ${record.text}`;
+      return ['meeting', record.title, record.text, ...actionsIn(record).map((a) => a.text)].join(
+        ' ',
+      );
+    case 'journey':
+      return [
+        'journey',
+        record.title,
+        ...record.phases.flatMap((p) => [p.title, ...p.steps.flatMap((s) => [s.title, s.text])]),
+      ].join(' ');
+    case 'action':
+      return `action ${record.actions[0].text}`;
     case 'comment':
       return `comment ${record.text}`;
   }
@@ -35,7 +46,9 @@ const nameOf = ({ record }: RecordDTO): string =>
     ? record.headline || 'Catchup'
     : record.kind === 'comment'
       ? record.text
-      : record.title
+      : record.kind === 'action'
+        ? record.actions[0].text
+        : record.title
   ).slice(0, 120);
 
 export function findRecords(person: PersonDTO, query: string, most = 8): FoundRecord[] {

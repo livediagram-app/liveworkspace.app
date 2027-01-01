@@ -11,7 +11,7 @@ export const HELP_ARTICLES = {
   records: 'privacy-and-security/records-about-people',
   firstPerson: 'getting-started/add-your-first-person',
   summaryEmail: 'catchups/summary-email',
-  exportImport: 'people/export-and-import-a-person',
+  exportPerson: 'people/export-a-person',
   logCatchup: 'catchups/log-a-catchup',
   actionList: 'catchups/the-action-list',
   reminders: 'catchups/catchup-reminders',
@@ -22,6 +22,7 @@ export const HELP_ARTICLES = {
   meetings: 'people/meetings-and-comments',
   details: 'people/person-details',
   files: 'people/person-files',
+  journeys: 'people/journeys',
   style: 'people/person-style',
 } as const;
 export type HelpArticleKey = keyof typeof HELP_ARTICLES;

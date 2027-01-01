@@ -13,7 +13,7 @@ Follow the references below only as needed; never upfront.
 - ./006-person/reviews.md - when working on performance reviews and rating scales
 - ./006-person/cadence.md - when working on how often to catch up, and the nudge
 - ./006-person/starters.md - when changing what a new person can start from
-- ./006-person/file.md - when exporting, importing, copying or keeping a person offline
+- ./006-person/file.md - when exporting, copying or keeping a person offline
 - ./007-editor/screens.md - when building the person page
 - ./007-editor/year.md - when working on the Year tab
 - ./007-editor/offline.md - when working on people kept in the browser
@@ -24,6 +24,7 @@ Follow the references below only as needed; never upfront.
 - ./015-api/api.md - when working on the API Worker or its Durable Object
 - ./015-api/mcp.md - when working on the MCP tools or the CLI
 - ./016-platform/platform-registration.md - when registering livepeople with the platform
+- ./014-ai/ai-help.md - when anything about a person is sent to a model, or a draft is shown
 - ./017-telemetry/telemetry.md - when counting anything
 - ./018-help/help.md - when writing or changing a help article
 - ./019-marketing/README.md - when working on livepeople's own site

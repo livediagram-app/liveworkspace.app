@@ -44,6 +44,7 @@ export const AI_KEY_READERS: ReadonlySet<string> = new Set([
   'livehuddle.app',
   'liveknowledge.app',
   'livesites.app',
+  'livepeople.app',
 ]);
 
 // `team` is any space's key, a My Work's included: the word every deployed app already reads.

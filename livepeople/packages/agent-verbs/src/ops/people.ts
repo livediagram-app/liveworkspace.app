@@ -110,7 +110,7 @@ export const readPersonOp = defineOp({
     url,
     yourRole: words('What you may do: owner, edit, participate or view.'),
     inATeam: z.boolean().describe('Whether a whole team can read this file.'),
-    details: row('Job title, team, relation, since, email, rhythm and nudge.'),
+    details: row('Job role (title), team, relation, since, email, rhythm and nudge.'),
     ratingScale: z
       .array(z.string())
       .describe('What each rating means, lowest first: 1 is the first.'),
@@ -144,7 +144,7 @@ export const readPersonOp = defineOp({
 });
 
 const about = {
-  title: z.string().describe('Job title'),
+  title: z.string().describe('Job role, such as Senior Engineer'),
   team: z.string().describe('The team they are in, as typed. It links to nothing'),
   relation: z.string().describe('How they relate to you, such as "Reports to you"'),
   since: day('When they started').nullable(),
@@ -163,7 +163,7 @@ const about = {
   plannedCatchup: z
     .string()
     .nullable()
-    .describe('The next catchup: a day, or a day and time ("2027-01-14 10:30")'),
+    .describe('The day of the next catchup, such as "2027-01-14"'),
   ratingScale: z
     .array(z.string())
     .describe('What each rating means, lowest first, 2 to 10 of them. Part of Pro'),
@@ -187,9 +187,9 @@ export function detailsOf(given: About): Partial<PersonDetails> {
   }
   if (plannedCatchup === null) details.planned = null;
   else if (plannedCatchup !== undefined) {
-    const [, date, time] = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(plannedCatchup) ?? [];
-    if (!date) throw refuse('plannedCatchup is a day, or a day and time: "2027-01-14 10:30".');
-    details.planned = { date, time: time ?? null, minutes: null };
+    const [, date] = /^(\d{4}-\d{2}-\d{2})$/.exec(plannedCatchup) ?? [];
+    if (!date) throw refuse('plannedCatchup is a day: "2027-01-14".');
+    details.planned = { date };
   }
   if (ratingScale !== undefined) details.scale = ratingScale;
   return details;
@@ -278,7 +278,7 @@ export const changeDetails = defineOp({
   verb: 'person.details',
   title: 'Change a person’s details',
   description:
-    'Change their job title, team, relation, start day, email, how often you catch up, the nudge, the planned catchup or the rating scale. What you leave out stays as it is.',
+    'Change their job role, team, relation, start day, email, how often you catch up, the nudge, the planned catchup or the rating scale. What you leave out stays as it is.',
   behaviour: 'destructive',
   idempotent: true,
   input: { personId, ...aboutInput },
@@ -293,7 +293,7 @@ export const changeDetails = defineOp({
     positionals: ['person'],
     called: { ratingScale: 'ratingLabel' },
     examples: [
-      'livepeople person details "Priya Nair" --planned-catchup "2027-01-14 10:30"',
+      'livepeople person details "Priya Nair" --planned-catchup 2027-01-14',
       'livepeople person details "Priya Nair" --rhythm weekly --nudge 10',
     ],
     prints: 'their name and id',

@@ -1,33 +1,90 @@
 # The Editor's Screens
 
-One person is one page, `/person/<id>`. The header holds the logo, the person's name with who can see them, Share and your
-account. The foot holds the views (Timeline, Year, Dashboard, Performance) with Search, Settings and Inbox at its right. The
-view you are on is in the address (`#v=year`), and `#r=<record>` opens that record on the Timeline.
+One person is one page, `/person/<id>`, in the frame every editor has: no header bar, the logo at the top left, Share and your
+account in a card at the top right, and a foot with the views (Timeline, Year, then Actions, Journeys, Performance, then Files) as tabs, each with its icon, a line between each group. At the foot's
+right are Tools (Search, Automations, and History with Snapshots in it), Settings, Send Feedback, the notification list and
+the appearance. The Share button's words say who can see them. The view you are on is in the address (`#v=year`), and
+`#r=<record>` opens that record on the Timeline.
 
-An account is needed: someone signed out is sent to sign in and brought back.
+An account is needed, except for someone kept in this browser: anyone else signed out is sent to sign in and brought back.
+
+## The sidebar
+
+The people in the same space as the open one, under their team and by name, with No Team last: their team's, or My Work, or this browser's for someone kept Offline.
+Never another space's. Someone opened through a pass is listed alone. It runs to the bottom of the window with the foot beside
+it, since the tabs are the open person's. The logo and its Beta badge head it and New Person, which adds to the same space, is at its bottom.
+
+The open person's row has the ... menu with everything that can be done to them. On a phone it is beside their name.
+
+It can be resized and folded to portraits, remembered in this browser. Under 1280px it is always portraits. A phone has none:
+the logo and the person's name stand in a row at the top, and the foot's right-hand items are behind More.
+
+## New Person
+
+`/new` is the form over the page it makes: the real frame, with the people of the space they are going to beside it and the
+Timeline's example in it. Their name, photo, job, rhythm, colour and backdrop show there as they are chosen. It can't be
+pressed, and nothing is asked of the server about someone who isn't made yet. Cancel leaves for the Explorer.
+
+## Details
+
+Three tabs over one Save. **About Them**: the photo beside the name, then job title, team, how you know them, since when and
+email. **Catchups**: how often, the next one, and when to be reminded, each in its own box. **Actions**: where they go
+([records.md](../006-person/records.md)). The dialog keeps its height
+between them. Schedule, on the next catchup, opens the second alone, on its day.
+The rhythm carries on from the day it is moved to. An email that isn't whole brings the first back with why.
+
+## Before there is anything
+
+An empty view shows an example in place of a "nothing yet" message: the view's own parts drawing an example person, in a
+dashed box marked Example, under a slight grey veil. It can't be pressed or reached, and is never saved, exported or sent.
+
+- Timeline and Year show it until the first record. Performance shows it until the first review.
+- The Year's is read from December, so the whole year is filled.
+- Only someone who can edit sees it. A reader could take it for the truth, so they see the plain empty view.
 
 ## Timeline
 
 The main view.
 
 - **The banner** is this year's mood line: a dot a catchup, a face on the lowest and the latest, and a word on the longest
-  gap when a tough one followed it. With no catchup this year it is the plain band. Under it: the portrait, name, job title
-  and team, how they relate to you, the rhythm and since when, then Connect File, Log Catchup and More.
+  gap when a tough one followed it. Until there are catchups on two days it is the band alone.
+  Faint contour lines in the person's own colour run behind every banner, quieter behind the name.
+  Every view's banner stays at the top as the page scrolls under it. On the Timeline the mood line scrolls away and the rest stays.
+  A shadow fades in under it once the page is passing beneath, and out again at the top. Under it: the portrait, name, job title
+  and team, how they relate to you, the rhythm and since when, then Connect File and Log Catchup.
 - **The next catchup**: its day, what to bring up (reminders), what is still open and what was said last time. Start Catchup
   opens a draft. With no rhythm and nothing planned, it isn't shown.
-- **The composer** adds each of the four kinds.
+- **The composer** adds each of the four kinds. Typing in its "What happened with Maya?" box writes a comment dated today: Enter
+  or Post Comment adds it, Shift and Enter starts a new line. The other buttons give way while there are words in it.
 - **Records** are grouped by month, newest first. Months load as they are scrolled to.
+  A line joins each record to the next, so a lone one has none. A comment's card has Edit and Delete. Deleting your own goes
+  at once with Undo; one by someone else or an assistant, or pinned to a review, asks first, as it can't come back the same.
 - **Beside them**: open actions, Performance, What Keeps Coming Up and Connected Files. An empty one isn't drawn.
 
-## Dashboard
+## Actions
 
-Connected files as live embeds, each read with the reader's own access, then the last six catchups, the next one and open
-actions. A file can be connected or created here. Someone without access to a file sees that they have none, never its name.
+Every [action](../006-person/records.md) for this person (Thomas, 2027-01-01), instead of the window there was. How many are open, finished and overdue comes first, then a
+box for each of **Overdue**, **Next 7 Days**, **Later**, **No Date** and **Finished**, drawn only when it has any. Finished starts
+closed. Signed in, a list beside the title turns it to **Everyone**, or to anyone else whose file you can open. Pressing an action opens where it was agreed. **Add Action** beside the title adds one of its own.
+Under the title it says where this person's actions go, with Change. The tab's badge is how many are open, red when any is overdue.
+Before the first, it shows the example.
+
+## Journeys
+
+Each [journey](../006-person/journeys.md) is a card: its name, start day, progress, Edit and Delete, and how far along it is. Its phases are stacked beneath, each in a box of its own. A step has its tick, its words, Open Course where it is one, and Make Action. The newest still going is open, the rest folded, and the
+completed ones last. Before the first: three suggestions for their job role, then the example. Each
+suggestion is a card with a mark and colour of its own, how long it takes and its phases as a numbered path. Pressing it shows the whole plan.
 
 ## Performance
 
-The reviews, and the one open: its period, what was pulled in, the rating, the four written parts and the evidence, where a
+Titled, with Start a Review beside the title. The reviews, and the one open: its period, what was pulled in, the rating, the four written parts and the evidence, where a
 star pins a record. Saved as it is typed. Completing needs a rating. A completed one is read-only until it is reopened.
+
+## Files
+
+The Dashboard until 2027-01-01 (Thomas): its other cards repeated the Timeline and Actions. Each connected file is a live embed, read with the reader's own
+access. A file can be connected or created here. Signed out, Connect File asks for an account; for someone kept Offline, Create New
+File asks for Sync first. Someone without access to a file sees that they have none, never its name. Before the first, drawn examples.
 
 ## A catchup
 
@@ -43,12 +100,12 @@ is typed; Finish Catchup makes it count. Each part of the notes has a switch, Sh
 | 1100 to 1999px   | Records and a 352px side column               | Files and a 340px side column      |
 | 2000px and wider | Four columns                                  | Files three across, 440px side     |
 
-Very wide screens gain columns. Nothing is stretched, and the page stops at 2,560px.
+Widths are what is left beside the sidebar. Very wide screens gain columns. Nothing is stretched, and the page stops at 2,560px.
 
 ## Who sees what
 
 Every control asks `can` (`@livepeople/people`) for the reader's role, the same check the server makes. A viewer has no
-composer, no ticks and no More; a participant can add a comment and tick what is theirs.
+composer, no ticks and no menu; a participant can add a comment and tick what is theirs.
 
 ## Two people at once
 

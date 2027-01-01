@@ -4,6 +4,7 @@ import { expect, test } from './fixtures';
 test('a person made signed out is kept in this browser', async ({ page }) => {
   await page.goto('/new');
   await page.getByRole('combobox', { name: 'Name' }).fill('Robin Vale');
+  await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Create Person' }).click();
   await expect(page).toHaveURL(/\/person\//);
   await expect(page.getByRole('heading', { name: 'Robin Vale', level: 1 })).toBeVisible();

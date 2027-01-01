@@ -2,11 +2,19 @@
 
 // A performance entry, a meeting or a comment: one short form, saved when it is done.
 import type { RecordDTO } from '@livepeople/api-schema';
-import type { Comment, Meeting, Performance, PersonRecord } from '@livepeople/people';
+import {
+  actionsIn,
+  type Comment,
+  type Meeting,
+  type Performance,
+  type PersonRecord,
+} from '@livepeople/people';
 import { DateInput } from '@liveworkspace/ui';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useId, useState } from 'react';
 import { track } from '@/lib/telemetry';
+import { ActionsField, actionsFrom, writtenActions } from './ActionsField';
+import { TidyWithAi } from './AiDraft';
 import { Field, FormFoot, FormHead } from './Form';
 import { recordHeroArt } from './hero-art';
 import { GoodOrBad } from './CatchupDrawer';
@@ -15,15 +23,19 @@ import { KINDS } from './Composer';
 import { firstName, useCan, usePersonPage } from './context';
 import * as Icon from './icons';
 import { ThemeField } from './ThemeField';
+import { useDeleteRecord } from './useDeleteRecord';
+import { WriteWithAi } from './WriteWithAi';
 
 type Short = Performance | Meeting | Comment;
+const isShort = (record: PersonRecord): record is Short =>
+  record.kind !== 'catchup' && record.kind !== 'journey' && record.kind !== 'action';
 
 const blank = (kind: Short['kind'], date: string): Short => {
   switch (kind) {
     case 'performance':
       return { kind, date, title: '', good: true, text: '', themes: [], catchup: null };
     case 'meeting':
-      return { kind, date, title: '', text: '' };
+      return { kind, date, title: '', text: '', actions: [] };
     case 'comment':
       return { kind, date, text: '' };
   }
@@ -44,12 +56,13 @@ export function RecordDialog({
   recordId: string | null;
   onClose: () => void;
 }) {
-  const { person, today, change, open } = usePersonPage();
+  const { person, as, today, change } = usePersonPage();
+  const remove = useDeleteRecord();
   const can = useCan();
   const titleId = useId();
   const row = person.records.find((r) => r.id === recordId);
   const [record, setRecord] = useState<Short>(() =>
-    row && row.record.kind !== 'catchup' ? row.record : blank(kind, today),
+    row && isShort(row.record) ? row.record : blank(kind, today),
   );
   // The version it was opened on, so a change someone else made meanwhile is never overwritten unseen.
   const [version, setVersion] = useState(row?.version ?? 0);
@@ -64,7 +77,11 @@ export function RecordDialog({
   const save = async () => {
     if (!ready || busy) return;
     setBusy(true);
-    const body = { record: record satisfies PersonRecord };
+    const written: PersonRecord =
+      record.kind === 'meeting'
+        ? { ...record, actions: writtenActions(actionsIn(record)) }
+        : record;
+    const body = { record: written };
     const saved = row
       ? await change<RecordDTO>('PUT', `records/${row.id}`, { version, ...body })
       : await change<RecordDTO>('POST', 'records', body);
@@ -74,7 +91,13 @@ export function RecordDialog({
     onClose();
   };
   return (
-    <Dialog open onClose={onClose} titleId={titleId} size="md" phoneSheet="tall">
+    <Dialog
+      open
+      onClose={onClose}
+      titleId={titleId}
+      size={kind === 'meeting' ? 'lg' : 'md'}
+      phoneSheet="tall"
+    >
       <FormHead
         titleId={titleId}
         title={row ? (mayEdit ? `Edit ${word}` : word) : `New ${word}`}
@@ -104,7 +127,7 @@ export function RecordDialog({
                 type="button"
                 className="min-h-11 cursor-pointer font-semibold underline"
                 onClick={() => {
-                  if (row.record.kind !== 'catchup') setRecord(row.record);
+                  if (isShort(row.record)) setRecord(row.record);
                   setVersion(row.version);
                 }}
               >
@@ -152,17 +175,60 @@ export function RecordDialog({
           </Field>
           <Field label={record.kind === 'comment' ? 'Comment' : 'Notes'}>
             {(id) => (
-              <textarea
-                id={id}
-                value={record.text}
-                maxLength={20_000}
-                onChange={(e) => set({ text: e.target.value })}
-                className={NOTE_FIELD}
-              />
+              <WriteWithAi
+                field={record.kind}
+                name={record.kind === 'comment' ? 'Comment' : 'Notes'}
+                text={record.text}
+                about={
+                  record.kind === 'comment' || !record.title.trim()
+                    ? []
+                    : [
+                        `${TITLES[record.kind]}: ${record.title}`,
+                        record.kind === 'performance' &&
+                          (record.good ? 'Good performance' : 'Bad performance'),
+                        record.kind === 'performance' &&
+                          record.themes.length > 0 &&
+                          `Themes: ${record.themes.join(', ')}`,
+                        `Date: ${record.date}`,
+                      ]
+                }
+                onText={(text) => set({ text })}
+              >
+                <textarea
+                  id={id}
+                  value={record.text}
+                  maxLength={20_000}
+                  onChange={(e) => set({ text: e.target.value })}
+                  className={`${NOTE_FIELD} pr-12`}
+                />
+              </WriteWithAi>
             )}
           </Field>
           {record.kind === 'performance' ? (
             <ThemeField themes={record.themes} onChange={(themes) => set({ themes })} />
+          ) : null}
+          {record.kind === 'meeting' && (mayEdit || actionsIn(record).length > 0) ? (
+            <>
+              <ActionsField
+                actions={actionsIn(record)}
+                onChange={(next) =>
+                  setRecord((now) => ({ ...now, actions: next(actionsIn(now)) }) as Short)
+                }
+              />
+              <TidyWithAi
+                actionsOnly
+                notes={record.text}
+                onTake={({ actions }) =>
+                  setRecord(
+                    (now) =>
+                      ({
+                        ...now,
+                        actions: [...actionsIn(now), ...actionsFrom(actions, as.who.id)],
+                      }) as Short,
+                  )
+                }
+              />
+            </>
           ) : null}
           {row?.addedBy.agent ? <Quiet>{`Added by ${row.addedBy.agent}.`}</Quiet> : null}
         </fieldset>
@@ -171,7 +237,10 @@ export function RecordDialog({
             row && mayEdit ? (
               <GlyphButton
                 label={`Delete ${word}`}
-                onClick={() => open({ kind: 'delete-record', id: row.id })}
+                onClick={() => {
+                  onClose();
+                  remove(row);
+                }}
               >
                 <Icon.Trash />
               </GlyphButton>

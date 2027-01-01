@@ -1,9 +1,8 @@
 // The small parts every card is made of.
 import * as Icon from './icons';
-import type { Sentiment } from '@livepeople/people';
+import type { Sentiment, PersonStyle } from '@livepeople/people';
 import { Chip, GlyphDisc } from '@liveworkspace/ui';
 import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from 'react';
-import { portraitOf, PORTRAIT_SIZE } from '@/lib/person/portrait';
 
 const FOCUS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-own-ink';
@@ -35,6 +34,7 @@ const LOOKS = {
   bannerMain:
     'min-h-[46px] rounded-xl border border-white bg-white px-[18px] text-[15px] text-[#12233f] hover:bg-white/90 focus-visible:outline-white',
   text: 'min-h-11 rounded-lg text-sm text-own-ink hover:underline',
+  tab: 'relative size-6 touch-target-foot rounded text-current/70 hover:bg-inner hover:text-current',
   icon: 'size-11 rounded-[10px] text-muted hover:bg-inner hover:text-ink',
 } as const;
 
@@ -140,27 +140,49 @@ export function Face({
   );
 }
 
-/** The person's portrait. Their name is always beside it, so it says nothing itself. */
-export function Portrait({ id, size, ring = 4 }: { id: string; size: number; ring?: number }) {
-  const { ground, pixels } = portraitOf(id);
+/** The person's photo, or their initials on their own file's colour where `photo` is null. Undefined is one still
+ *  loading. Their name is always beside it, so it says nothing itself. */
+export function Portrait({
+  name,
+  colour,
+  size,
+  ring = 4,
+  photo,
+}: {
+  name: string;
+  colour: PersonStyle['colour'];
+  size: number;
+  ring?: number;
+  photo: string | null | undefined;
+}) {
+  const frame = {
+    width: size,
+    height: size,
+    borderRadius: size * 0.23,
+    ...(ring ? { boxShadow: `0 0 0 ${ring}px #fff, 0 6px 18px rgb(4 12 28 / 0.4)` } : {}),
+  };
+  if (photo)
+    return (
+      <img
+        src={photo}
+        alt=""
+        width={size}
+        height={size}
+        style={frame}
+        className="block shrink-0 object-cover"
+      />
+    );
   return (
-    <svg
+    <span
       aria-hidden
-      width={size}
-      height={size}
-      viewBox={`0 0 ${PORTRAIT_SIZE} ${PORTRAIT_SIZE}`}
-      shapeRendering="crispEdges"
-      style={{
-        borderRadius: size * 0.23,
-        boxShadow: `0 0 0 ${ring}px #fff, 0 6px 18px rgb(4 12 28 / 0.4)`,
-      }}
-      className="block shrink-0"
+      data-person-colour={colour}
+      style={{ ...frame, fontSize: size * 0.4 }}
+      className="flex shrink-0 items-center justify-center bg-own-fill font-bold tracking-tight text-own-on select-none"
     >
-      <rect width={PORTRAIT_SIZE} height={PORTRAIT_SIZE} fill={ground} />
-      {pixels.map((p, i) => (
-        <rect key={i} x={p.x} y={p.y} width={p.w} height={p.h} fill={p.fill} />
-      ))}
-    </svg>
+      {photo === null ? (
+        <span className="text-optical-centre">{initialsOf(name) || '?'}</span>
+      ) : null}
+    </span>
   );
 }
 
@@ -220,6 +242,30 @@ export const Bar = ({ share }: { share: number }) => (
   </div>
 );
 
+/** How many are done out of all, in the person's colour. */
+export function Ring({ done, all, size = 64 }: { done: number; all: number; size?: number }) {
+  const round = 2 * Math.PI * 26;
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className="shrink-0">
+      <circle cx="32" cy="32" r="26" fill="none" strokeWidth="8" className="stroke-own-tint" />
+      <circle
+        cx="32"
+        cy="32"
+        r="26"
+        fill="none"
+        strokeWidth="8"
+        strokeLinecap="round"
+        transform="rotate(-90 32 32)"
+        strokeDasharray={`${all ? (done / all) * round : 0} ${round}`}
+        className={`stroke-own-fill ${done ? '' : 'opacity-0'}`}
+      />
+      <text x="32" y="38" textAnchor="middle" className="fill-ink text-[17px] font-bold">
+        {done}
+      </text>
+    </svg>
+  );
+}
+
 export const Quiet = ({
   children,
   className = '',
@@ -227,6 +273,10 @@ export const Quiet = ({
   children: ReactNode;
   className?: string;
 }) => <p className={`text-sm leading-relaxed text-body ${className}`}>{children}</p>;
+
+export const Label = ({ children }: { children: string }) => (
+  <h3 className="text-sm font-semibold text-ink">{children}</h3>
+);
 
 /** A field's look, shared by every form over the page. */
 export const FIELD =

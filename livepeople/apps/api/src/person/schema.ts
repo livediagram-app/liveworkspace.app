@@ -1,6 +1,7 @@
 // One person's file, in their Durable Object's own SQLite (livepeople/docs/specs/015-api/api.md). `outbox` holds what the
 // index is still owed: keys only, never content. `kept` holds what the object remembers between wakes.
 import { automationSchemaStep, itemAutomationSchemaSteps } from '@liveworkspace/automations/room';
+import { snapshotImagesSchema } from '@liveworkspace/api-kit/snapshot-image-refs';
 import { outboxParkingStep, type ItemSql } from '@liveworkspace/index-app';
 import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
 
@@ -51,6 +52,14 @@ const STEPS: readonly ((exec: Exec) => void)[] = [
       if (typeof run === 'string') exec(run);
       else run(exec);
   },
+  // The photos its snapshots name, so the media service keeps them.
+  (exec) =>
+    void exec(
+      snapshotImagesSchema(
+        { table: 'outbox', itemColumn: 'person_id', kind: 'media' },
+        { table: 'person', key: 'id' },
+      ),
+    ),
 ];
 
 /** Whether the object holds a file at all. Reads only, so an id with nobody behind it stays empty. */

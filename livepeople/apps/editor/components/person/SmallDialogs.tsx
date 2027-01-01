@@ -2,7 +2,7 @@
 
 // The short questions: delete something, start a review, look at the summary email, move to the Trash.
 import type { SummaryPreview } from '@livepeople/api-schema';
-import { periodOf, type PeriodPreset, type ReviewContent } from '@livepeople/people';
+import { actionsIn, periodOf, type PeriodPreset, type ReviewContent } from '@livepeople/people';
 import { setSrcdoc } from '@liveworkspace/trusted-types';
 import { sanitizedHtml } from '@liveworkspace/trusted-types/sanitize';
 import { DateInput, Spinner } from '@liveworkspace/ui';
@@ -34,15 +34,17 @@ export function DeleteRecord({ id, onClose }: { id: string; onClose: () => void 
   const row = person.records.find((r) => r.id === id);
   if (!row) return null;
   const { word } = KINDS[row.record.kind];
-  const actions = row.record.kind === 'catchup' ? row.record.actions.length : 0;
+  const actions = actionsIn(row.record).length;
   return (
     <ConfirmDialog
       open
       title={`Delete This ${word}?`}
       message={
-        actions
-          ? `Its ${plural(actions, 'action')} go with it. ${noUndo(offline)}`
-          : noUndo(offline)
+        row.record.kind === 'action'
+          ? `${row.record.actions[0].sentTo ? 'Its card stays on the board. ' : ''}${noUndo(offline)}`
+          : actions
+            ? `Its ${plural(actions, 'action')} go with it. ${noUndo(offline)}`
+            : noUndo(offline)
       }
       onCancel={onClose}
       onConfirm={() => {

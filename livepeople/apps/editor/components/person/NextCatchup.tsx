@@ -3,7 +3,7 @@ import { Tooltip } from '@liveworkspace/ui';
 
 import { bringUp } from '@livepeople/people';
 import type { ReactNode } from 'react';
-import { howLong, longDay, shortMonth } from '@/lib/person/dates';
+import { longDay, shortMonth } from '@/lib/person/dates';
 import {
   drafts,
   finished,
@@ -14,6 +14,7 @@ import {
 } from '@/lib/person/reading';
 import { track } from '@/lib/telemetry';
 import { ActionRows } from './ActionRows';
+import { PrepareWithAi } from './AiDraft';
 import { Card, Face, FEELINGS, IconBox, Press, tintClass } from './bits';
 import { useCan, usePersonPage } from './context';
 import * as Icon from './icons';
@@ -111,14 +112,18 @@ export function NextCatchup({ stacked }: { stacked: boolean }) {
   const anything = waiting.length > 0 || still.length > 0 || !!last;
   const day = draft?.record.date ?? next?.date ?? today;
   const start = can('edit') ? (
-    <Press
-      look="own"
-      className={stacked ? 'w-full' : ''}
-      onClick={() => open({ kind: 'catchup', id: draft?.id ?? null })}
-    >
-      <Icon.Play />
-      {draft ? 'Continue Catchup' : 'Start Catchup'}
-    </Press>
+    <div className={`flex gap-2.5 ${stacked ? '*:flex-1' : ''}`}>
+      {draft ? null : (
+        <Press look="plain" onClick={() => open({ kind: 'details', plan: true })}>
+          <Icon.Meeting size={17} />
+          {next?.planned ? 'Reschedule' : 'Schedule'}
+        </Press>
+      )}
+      <Press look="own" onClick={() => open({ kind: 'catchup', id: draft?.id ?? null })}>
+        <Icon.Play />
+        {draft ? 'Continue Catchup' : 'Start Catchup'}
+      </Press>
+    </div>
   ) : null;
   return (
     <Card aria-label="Next catchup" className="flex flex-col gap-[18px] !border-own-edge">
@@ -139,12 +144,9 @@ export function NextCatchup({ stacked }: { stacked: boolean }) {
           <p className="mt-0.5 text-sm text-body">
             {draft
               ? 'Saved as a draft. It counts once you finish it.'
-              : [
-                  next?.minutes ? `${howLong(next.minutes)}.` : null,
-                  anything ? 'Here is what to bring.' : 'Nothing to bring yet.',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
+              : anything
+                ? 'Here is what to bring.'
+                : 'Nothing to bring yet.'}
           </p>
         </div>
         {stacked ? null : start}
@@ -170,6 +172,7 @@ export function NextCatchup({ stacked }: { stacked: boolean }) {
           ) : null}
         </div>
       ) : null}
+      <PrepareWithAi />
       {stacked ? start : null}
     </Card>
   );

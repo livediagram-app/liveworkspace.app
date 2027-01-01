@@ -2,6 +2,9 @@
 // the browser for someone kept there. Each route passes `gate` before it reads what is there, so a refusal says nothing about the file.
 import type { SummaryPreview } from '@livepeople/api-schema';
 import {
+  actionsIn,
+  withActions,
+  type Action,
   FILES_MAX,
   isDay,
   readConnected,
@@ -193,15 +196,28 @@ const tickAction: Route = ({ store, caller, id, rest, body, context }) => {
   if (refused) return refused;
   const held = store.record(id);
   const record = held?.record;
-  const action = record?.kind === 'catchup' && record.actions.find((a) => a.id === rest[1]);
+  const action = record && actionsIn(record).find((a) => a.id === rest[1]);
   if (!action) return NOT_FOUND;
+  const save = (change: Partial<Action>) => {
+    const next = withActions(record, (a) => (a.id === action.id ? { ...a, ...change } : a));
+    store.saveRecord(id, next, context.now);
+    return answer(200, recordFor(store.record(id)!, caller.id));
+  };
+  // It became a card, which only someone who may change the file says.
+  if (body.sentTo !== undefined) {
+    const { sentTo } = body;
+    return (
+      gate(caller, 'edit') ??
+      (typeof sentTo === 'string' && /^[\w-]{1,64}$/.test(sentTo)
+        ? save({ sentTo })
+        : invalid('sentTo'))
+    );
+  }
   const notTheirs = gate(caller, 'tick-action', { mine: action.assignee === caller.id });
   if (notTheirs) return notTheirs;
   const doneOn = body.doneOn ?? null;
   if (doneOn !== null && !isDay(doneOn)) return invalid('doneOn');
-  const actions = record.actions.map((a) => (a.id === action.id ? { ...a, doneOn } : a));
-  store.saveRecord(id, { ...record, actions }, context.now);
-  return answer(200, recordFor(store.record(id)!, caller.id));
+  return save({ doneOn });
 };
 
 const previewSummary: Route = ({ store, caller, id, context }) => {

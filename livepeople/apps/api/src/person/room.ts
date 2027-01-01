@@ -1,5 +1,6 @@
 // One person's Durable Object: their file, their rules and what falls due in it. The Worker has already asked the index
 // who the caller is to this person; what that lets them do is decided here, by request.ts.
+import { spendAskIn } from '@liveworkspace/ask/server';
 import { DurableObject } from 'cloudflare:workers';
 import {
   addDays,
@@ -149,6 +150,10 @@ export class PersonRoom extends DurableObject<Env> {
   started(): boolean {
     return hasSchema(this.state.storage.sql) && this.store.head() !== null;
   }
+  /** Their photo's id, or null for none. */
+  photo(): string | null {
+    return this.started() ? this.store.head()!.details.photo : null;
+  }
   private bind(id: string): void {
     this.personId ??= id;
     if (this.personId !== id) throw new Error('that id is not this object’s');
@@ -180,6 +185,10 @@ export class PersonRoom extends DurableObject<Env> {
   armAlarm(): void {
     const due = [this.flushAt, this.dueAt, this.automations.schedule.wakeAt];
     armRoomAlarm(this.state.storage, due, Date.now());
+  }
+  /** Built-in AI's daily count, kept in an object named for the account rather than in anyone's file. */
+  spendAsk(day: string, cap: number): Promise<boolean> {
+    return spendAskIn(this.ctx.storage, day, cap);
   }
   override async alarm(): Promise<void> {
     const now = Date.now();

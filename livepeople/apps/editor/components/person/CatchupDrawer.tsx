@@ -4,19 +4,21 @@
 import {
   bringUp,
   SENTIMENTS,
-  type Action,
   type Catchup,
+  type Drafts,
   type NotePart,
   type Sentiment,
 } from '@livepeople/people';
-import { DateInput, isComposingKey, SwitchRow } from '@liveworkspace/ui';
+import { DateInput, SwitchRow } from '@liveworkspace/ui';
 import { useId, useState } from 'react';
 import { fullDay, longDay, plural } from '@/lib/person/dates';
 import { finished, gistOf, openActions } from '@/lib/person/reading';
 import { useSavedRecord } from '@/lib/person/useSavedRecord';
 import { track } from '@/lib/telemetry';
 import { useToast } from '@/hooks/ui/useToast';
-import { ActionRows, useWhose } from './ActionRows';
+import { ActionRows } from './ActionRows';
+import { ActionsField, actionsFrom, writtenActions } from './ActionsField';
+import { TidyWithAi } from './AiDraft';
 import {
   Card,
   CardTitle,
@@ -24,11 +26,11 @@ import {
   FEELINGS,
   GlyphButton,
   IconBox,
+  Label,
   LINE_FIELD,
   Pill,
   Press,
   Quiet,
-  TickBox,
   tintClass,
 } from './bits';
 import { firstName, useCan, usePersonPage } from './context';
@@ -37,6 +39,7 @@ import * as Icon from './icons';
 import { Reminders } from './NextCatchup';
 import { SaveNote, SaveWords, useSafeClose } from './SaveNote';
 import { ThemeField } from './ThemeField';
+import { WriteWithAi } from './WriteWithAi';
 import { useBand } from './useBand';
 
 const newPart = (): NotePart => ({
@@ -49,14 +52,10 @@ const newPart = (): NotePart => ({
 const tidy = (record: Catchup): Catchup => ({
   ...record,
   parts: record.parts.filter((p) => p.heading.trim() || p.text.trim()),
-  actions: record.actions.filter((a) => a.text.trim()),
+  actions: writtenActions(record.actions),
 });
 
 const timeNow = () => new Date().toTimeString().slice(0, 5);
-
-const Label = ({ children }: { children: string }) => (
-  <h3 className="text-sm font-semibold text-ink">{children}</h3>
-);
 
 function Feelings({
   value,
@@ -95,10 +94,13 @@ function Feelings({
 
 function Part({
   part,
+  about,
   onChange,
   onRemove,
 }: {
   part: NotePart;
+  /** What else the catchup says, for AI writing in this part. */
+  about: readonly (string | false | null)[];
   onChange: (part: NotePart) => void;
   onRemove: (() => void) | null;
 }) {
@@ -122,13 +124,21 @@ function Part({
           </GlyphButton>
         ) : null}
       </div>
-      <textarea
-        aria-label={`Notes on ${name}`}
-        placeholder="What was said"
-        value={part.text}
-        onChange={(e) => onChange({ ...part, text: e.target.value })}
-        className="field-sizing-content block min-h-16 w-full resize-none bg-transparent px-2.5 pb-2 text-[15px] leading-relaxed text-body outline-none placeholder:text-muted max-sm:text-base"
-      />
+      <WriteWithAi
+        field="topic"
+        name={part.heading.trim() || 'Notes'}
+        text={part.text}
+        about={[...about, part.heading.trim() && `Topic: ${part.heading}`]}
+        onText={(text) => onChange({ ...part, text })}
+      >
+        <textarea
+          aria-label={`Notes on ${name}`}
+          placeholder="What was said"
+          value={part.text}
+          onChange={(e) => onChange({ ...part, text: e.target.value })}
+          className="field-sizing-content block min-h-16 w-full resize-none bg-transparent pr-12 pb-2 pl-2.5 text-[15px] leading-relaxed text-body outline-none placeholder:text-muted max-sm:text-base"
+        />
+      </WriteWithAi>
       <SwitchRow
         checked={part.shared}
         onChange={(shared) => onChange({ ...part, shared })}
@@ -137,91 +147,6 @@ function Part({
         Share in Summary
       </SwitchRow>
     </div>
-  );
-}
-
-function ActionLine({
-  action,
-  onChange,
-  onRemove,
-  autoFocus,
-  onEnter,
-}: {
-  action: Action;
-  onChange: (action: Action) => void;
-  onRemove: () => void;
-  autoFocus: boolean;
-  onEnter: () => void;
-}) {
-  const { person, as, members, today } = usePersonPage();
-  const whose = useWhose();
-  const name = action.text.trim() || 'this action';
-  const people = [
-    { id: '', name: person.name },
-    { id: as.who.id, name: `${as.who.name || 'You'} (you)` },
-    ...members.filter((m) => m.userId !== as.who.id).map((m) => ({ id: m.userId, name: m.name })),
-  ];
-  if (action.assignee && !people.some((p) => p.id === action.assignee))
-    people.push({ id: action.assignee, name: whose(action.assignee).name });
-  return (
-    <li className="flex items-start gap-3">
-      <span className="pt-2.5">
-        <TickBox
-          done={action.doneOn !== null}
-          label={`${action.doneOn ? 'Reopen' : 'Finish'} ${name}`}
-          onClick={() => {
-            track('Action', 'Changed', action.doneOn ? 'Reopened' : 'Finished');
-            onChange({ ...action, doneOn: action.doneOn ? null : today });
-          }}
-        />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-wrap gap-2">
-        <input
-          aria-label="Action"
-          placeholder="What will be done"
-          value={action.text}
-          maxLength={500}
-          // It was asked for by pressing Add Action.
-          autoFocus={autoFocus}
-          onChange={(e) => onChange({ ...action, text: e.target.value })}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !isComposingKey(e.nativeEvent)) {
-              e.preventDefault();
-              onEnter();
-            }
-          }}
-          className={`${LINE_FIELD} min-w-56 flex-[2]`}
-        />
-        <div className="flex min-w-60 flex-1 gap-2">
-          <DateInput
-            unstyled
-            clearable={false}
-            aria-label={`Due day of ${name}`}
-            value={action.due ?? undefined}
-            onCommit={(due) => onChange({ ...action, due: due ?? null })}
-            className={`${LINE_FIELD} min-w-0 flex-1`}
-          />
-          <select
-            aria-label={`Who ${name} is for`}
-            value={action.assignee ?? ''}
-            onChange={(e) => {
-              track('Action', 'Changed', 'Assigned');
-              onChange({ ...action, assignee: e.target.value || null });
-            }}
-            className={`${LINE_FIELD} min-w-0 flex-1 cursor-pointer`}
-          >
-            {people.map((p) => (
-              <option key={p.id ?? 'them'} value={p.id ?? ''}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-      <GlyphButton label={`Remove ${name}`} onClick={onRemove}>
-        <Icon.Close size={16} />
-      </GlyphButton>
-    </li>
   );
 }
 
@@ -516,10 +441,9 @@ export function CatchupDrawer({
 }
 
 function CatchupWrite({ recordId, onClose }: { recordId: string | null; onClose: () => void }) {
-  const { person, today, act, offline, open } = usePersonPage();
+  const { person, as, today, act, offline, open } = usePersonPage();
   const toast = useToast();
   const phone = useBand() === 'phone';
-  const { planned } = person.details;
   const { id, row, saving, ensureId } = useSavedRecord<Catchup>({
     records: person.records,
     recordId,
@@ -528,8 +452,8 @@ function CatchupWrite({ recordId, onClose }: { recordId: string | null; onClose:
     blank: {
       kind: 'catchup',
       date: today,
-      time: planned?.date === today && planned.time ? planned.time : timeNow(),
-      minutes: planned?.date === today ? planned.minutes : null,
+      time: timeNow(),
+      minutes: null,
       draft: true,
       sentiment: null,
       headline: '',
@@ -540,19 +464,32 @@ function CatchupWrite({ recordId, onClose }: { recordId: string | null; onClose:
   });
   const { value: record, change } = saving;
   const [dating, setDating] = useState(false);
-  const [added, setAdded] = useState<string | null>(null);
   const close = useSafeClose(saving, onClose);
   const set = (next: Partial<Catchup>) => change((now) => ({ ...now, ...next }));
-  const addAction = () => {
-    const action: Action = {
-      id: crypto.randomUUID(),
-      text: '',
-      due: null,
-      doneOn: null,
-      assignee: null,
-    };
-    setAdded(action.id);
-    change((now) => ({ ...now, actions: [...now.actions, action] }));
+  const takeTidied = (draft: Drafts['notes']) => {
+    const was = record;
+    const has = new Set(was.themes.map((t) => t.toLowerCase()));
+    set({
+      ...(draft.parts.length
+        ? { parts: draft.parts.map((p) => ({ ...p, id: crypto.randomUUID(), shared: false })) }
+        : {}),
+      headline: was.headline || draft.headline,
+      themes: [...was.themes, ...draft.themes.filter((t) => !has.has(t.toLowerCase()))],
+      actions: [...was.actions, ...actionsFrom(draft.actions, as.who.id)],
+    });
+    // It saves as it is typed, so the words it replaced have to be one press away.
+    toast.success('Notes tidied', {
+      action: {
+        label: 'Undo',
+        onSelect: () =>
+          set({
+            parts: was.parts,
+            headline: was.headline,
+            themes: was.themes,
+            actions: was.actions,
+          }),
+      },
+    });
   };
   const finish = async () => {
     set({ draft: false });
@@ -683,6 +620,14 @@ function CatchupWrite({ recordId, onClose }: { recordId: string | null; onClose:
               <Part
                 key={part.id}
                 part={part}
+                about={[
+                  record.headline && `In one line: ${record.headline}`,
+                  record.sentiment && `They felt: ${FEELINGS[record.sentiment].word}`,
+                  ...record.parts.map(
+                    (p) =>
+                      p.id !== part.id && p.text.trim() && `${p.heading || 'Notes'}: ${p.text}`,
+                  ),
+                ]}
                 onChange={(next) =>
                   change((now) => ({
                     ...now,
@@ -708,6 +653,13 @@ function CatchupWrite({ recordId, onClose }: { recordId: string | null; onClose:
               <Icon.Plus />
               Add Topic
             </Press>
+            <TidyWithAi
+              notes={record.parts
+                .flatMap((p) => [p.heading, p.text])
+                .filter(Boolean)
+                .join('\n')}
+              onTake={takeTidied}
+            />
           </div>
           <div className="flex flex-col gap-2.5">
             <Label>In One Line</Label>
@@ -723,37 +675,10 @@ function CatchupWrite({ recordId, onClose }: { recordId: string | null; onClose:
           <ThemeField themes={record.themes} onChange={(themes) => set({ themes })} />
           <PerformanceStrips id={id} />
           <SaveAsPerformance record={record} ensureId={ensureId} />
-          <div className="flex flex-col gap-2.5">
-            <Label>Actions</Label>
-            {record.actions.length > 0 ? (
-              <ul className="flex flex-col gap-3">
-                {record.actions.map((action) => (
-                  <ActionLine
-                    key={action.id}
-                    action={action}
-                    autoFocus={action.id === added}
-                    onEnter={addAction}
-                    onChange={(next) =>
-                      change((now) => ({
-                        ...now,
-                        actions: now.actions.map((a) => (a.id === next.id ? next : a)),
-                      }))
-                    }
-                    onRemove={() =>
-                      change((now) => ({
-                        ...now,
-                        actions: now.actions.filter((a) => a.id !== action.id),
-                      }))
-                    }
-                  />
-                ))}
-              </ul>
-            ) : null}
-            <Press look="text" className="self-start" onClick={addAction}>
-              <Icon.Plus />
-              Add Action
-            </Press>
-          </div>
+          <ActionsField
+            actions={record.actions}
+            onChange={(next) => change((now) => ({ ...now, actions: next(now.actions) }))}
+          />
           {phone ? <ReminderForNext ensureId={ensureId} /> : null}
         </Card>
         {phone ? null : <Beside id={id} folded={false} />}

@@ -13,7 +13,7 @@ import { useId, useRef, type ReactNode } from 'react';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { firstName, usePersonPage } from './context';
 import { useMood } from './Banner';
-import { Portrait } from './bits';
+import { PersonFace } from './Photo';
 import { MoodRibbon } from './MoodRibbon';
 
 export function Drawer({
@@ -62,10 +62,24 @@ export function Drawer({
               <MoodRibbon points={points} />
             </div>
             <span className="relative max-sm:hidden">
-              <Portrait id={person.id} size={50} ring={3} />
+              <PersonFace
+                id={person.id}
+                name={person.name}
+                colour={person.details.style.colour}
+                photo={person.details.photo}
+                size={50}
+                ring={3}
+              />
             </span>
             <span className="sm:hidden">
-              <Portrait id={person.id} size={36} ring={0} />
+              <PersonFace
+                id={person.id}
+                name={person.name}
+                colour={person.details.style.colour}
+                photo={person.details.photo}
+                size={36}
+                ring={0}
+              />
             </span>
             <h2
               id={titleId}

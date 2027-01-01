@@ -61,6 +61,10 @@ new_sqlite_classes = ["PersonRoom"]
 [[send_email]]
 name = "EMAIL"
 
+# Workers AI, for what someone asks AI to draft (docs/specs/014-ai/ai-help.md). The binding is the credential.
+[ai]
+binding = "AI"
+
 # liveworkspace's own services, reached inside Cloudflare.
 [[services]]
 binding = "ACCOUNTS"
@@ -132,6 +136,9 @@ new_sqlite_classes = ["PersonRoom"]
 
 [[env.staging.send_email]]
 name = "EMAIL"
+
+[env.staging.ai]
+binding = "AI"
 
 [[env.staging.services]]
 binding = "ACCOUNTS"

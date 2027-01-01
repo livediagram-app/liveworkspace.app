@@ -88,9 +88,11 @@ const PARTS: readonly LegalPart[] = [
           note, a mood or a rating.
         </p>
         <p>
-          Nothing about a person is a source for AI in any liveworkspace app, and none of it is used
-          to train AI models. If you connect an AI tool of your own, what it reads for you goes to
-          that tool, under its own terms.
+          AI reads what you wrote about a person only when you, or an editor, press a button asking
+          it to. It sends what is on that form, their records, or both, to the AI the space uses,
+          without adding their name or email. Nothing about a person is a source for Ask in any
+          liveworkspace app, and none of it is used to train AI models. If you connect an AI tool of
+          your own, what it reads for you goes to that tool, under its own terms.
         </p>
       </>
     ),

@@ -26,7 +26,8 @@ import {
 import { useAutosave, type Autosave, type SaveAnswer } from '@/lib/person/useAutosave';
 import { currentIn } from '@/lib/person/useSavedRecord';
 import { track } from '@/lib/telemetry';
-import { SlimBanner } from './Banner';
+import { ReviewWithAi } from './AiDraft';
+import { SlimBanner, ViewTitle } from './Banner';
 import {
   Card,
   CardTitle,
@@ -39,13 +40,15 @@ import {
   Press,
   Quiet,
 } from './bits';
-import { useCan, usePersonPage } from './context';
+import { firstName, useCan, recordOver, usePersonPage } from './context';
 import { Field } from './Form';
 import * as Icon from './icons';
 import { discIcon, discTint } from './RecordCard';
 import { SaveNote, SaveWords } from './SaveNote';
 import { ScaleDialog } from './ScaleDialog';
+import { Sample, useSampled } from './Sample';
 import { useBand } from './useBand';
+import { WriteWithAi } from './WriteWithAi';
 
 export const PRESET_WORDS: Readonly<Record<PeriodPreset, string>> = {
   quarter: 'Quarter',
@@ -185,7 +188,9 @@ const evidenceTitle = ({ record }: RecordDTO) =>
       : 'Catchup'
     : record.kind === 'comment'
       ? record.text
-      : record.title;
+      : record.kind === 'action'
+        ? record.actions[0].text
+        : record.title;
 
 function Evidence({
   content,
@@ -225,13 +230,7 @@ function Evidence({
                 <div className="min-w-0 flex-1">
                   <button
                     type="button"
-                    onClick={() =>
-                      open(
-                        record.kind === 'catchup'
-                          ? { kind: 'catchup', id }
-                          : { kind: 'record', record: record.kind, id },
-                      )
-                    }
+                    onClick={() => open(recordOver(id, record))}
                     className="line-clamp-2 cursor-pointer text-left text-sm leading-snug font-semibold wrap-anywhere text-ink hover:underline"
                   >
                     {title}
@@ -291,7 +290,7 @@ function Rating({
   };
   const moved = was && compareReviews({ rating, scale }, was);
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="@container flex flex-col gap-2.5">
       <div className="flex min-h-11 items-center justify-between gap-3">
         <h3 className="text-sm font-semibold text-ink">Your Rating</h3>
         {can('review') && !locked && !review.scale ? (
@@ -317,17 +316,20 @@ function Rating({
               aria-label={`${i + 1}, ${label}`}
               disabled={locked}
               onClick={() => onRate(on ? null : i + 1)}
-              className={`flex min-h-16 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-2 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-own-ink disabled:cursor-default max-sm:min-h-[52px] ${on ? 'bg-own-tint shadow-[inset_0_0_0_2px_var(--own-ink)]' : 'bg-card shadow-[inset_0_0_0_1px_var(--edge)] enabled:hover:bg-inner'}`}
+              style={{ background: rateColour(i, scale.length) }}
+              className={`flex min-h-16 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-2 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-own-ink disabled:cursor-default max-sm:min-h-[52px] ${on ? 'shadow-[inset_0_0_0_3px_var(--own-ink)]' : 'shadow-[inset_0_0_0_1px_var(--edge)] enabled:hover:brightness-95'}`}
             >
               <span className="text-lg leading-tight font-semibold">{i + 1}</span>
-              <span className="text-center text-[13px] leading-tight text-balance max-sm:hidden">
+              <span className="text-center text-[13px] leading-tight text-balance @max-lg:hidden">
                 {label}
               </span>
             </button>
           );
         })}
       </div>
-      {rating ? <p className="text-sm text-body sm:hidden">{scale[rating - 1]}</p> : null}
+      {rating ? (
+        <p className="hidden text-sm text-body @max-lg:block">{scale[rating - 1]}</p>
+      ) : null}
       {missing && !rating ? (
         <p role="alert" className="text-sm font-medium text-bad-ink">
           Choose a rating before you complete it.
@@ -344,6 +346,14 @@ function Rating({
     </div>
   );
 }
+
+/** Red for the lowest, through amber, to green for the highest, however many there are. */
+const rateColour = (i: number, of: number): string => {
+  const up = (i / Math.max(of - 1, 1)) * 2;
+  return up <= 1
+    ? `color-mix(in oklab, var(--rate-mid) ${up * 100}%, var(--rate-low))`
+    : `color-mix(in oklab, var(--rate-high) ${(up - 1) * 100}%, var(--rate-mid))`;
+};
 
 const PARTS = [
   ['strengths', 'Strengths', 'What went well, and what they are known for'],
@@ -466,7 +476,7 @@ function ReviewEditor({ review }: { review: ReviewDTO }) {
           className={`flex flex-col gap-5 !p-7 max-sm:!border-0 max-sm:!bg-transparent max-sm:!p-0 max-sm:!shadow-none ${phone ? 'contents' : ''}`}
         >
           <div className="flex flex-wrap items-start gap-3">
-            <div className="min-w-56 flex-1 max-sm:basis-full">
+            <div className="min-w-68 flex-1 max-sm:min-w-0 max-sm:basis-full">
               <div className="flex items-center gap-2.5">
                 <input
                   aria-label="Review title"
@@ -486,7 +496,7 @@ function ReviewEditor({ review }: { review: ReviewDTO }) {
                     aria-label="Review status"
                     value={status}
                     onChange={(e) => move(e.target.value as ReviewStatus)}
-                    className="h-7 shrink-0 cursor-pointer appearance-none rounded-full bg-okay px-3 text-[13px] font-semibold text-okay-ink focus-visible:outline-2 focus-visible:outline-own-ink"
+                    className="field-sizing-content h-7 shrink-0 cursor-pointer appearance-none rounded-full bg-okay px-3 text-[13px] font-semibold text-okay-ink focus-visible:outline-2 focus-visible:outline-own-ink"
                   >
                     <option value="draft">Draft</option>
                     <option value="in-progress">In Progress</option>
@@ -497,12 +507,15 @@ function ReviewEditor({ review }: { review: ReviewDTO }) {
                 <SaveWords state={saving.state} />
               </p>
             </div>
-            <Press look="plain" onClick={download}>
-              <Icon.Export />
-              Export
-            </Press>
-            {phone ? null : completeButton()}
-            {can('review') ? <DeleteReview review={review} /> : null}
+            {/* One group, so a narrow card never drops the last of them alone. */}
+            <div className="ml-auto flex shrink-0 items-center gap-2">
+              <Press look="plain" onClick={download}>
+                <Icon.Export />
+                Export
+              </Press>
+              {phone ? null : completeButton()}
+              {can('review') ? <DeleteReview review={review} /> : null}
+            </div>
           </div>
           <SaveNote saving={saving} />
           <div className={phone ? 'order-2' : ''}>
@@ -514,20 +527,34 @@ function ReviewEditor({ review }: { review: ReviewDTO }) {
               onRate={(rating) => set({ rating })}
             />
           </div>
+          {locked ? null : <ReviewWithAi content={content} onTake={set} />}
           {PARTS.map(([key, label, placeholder]) =>
             locked && !content[key] ? null : (
               <div key={key} className={phone ? 'order-3' : ''}>
                 <Field label={label}>
                   {(id) => (
-                    <textarea
-                      id={id}
-                      value={content[key]}
-                      placeholder={placeholder}
-                      readOnly={locked}
-                      maxLength={20_000}
-                      onChange={(e) => set({ [key]: e.target.value })}
-                      className={NOTE_FIELD}
-                    />
+                    <WriteWithAi
+                      off={locked}
+                      field={key}
+                      name={label}
+                      text={content[key]}
+                      period={{ start: content.start, end: content.end }}
+                      about={PARTS.map(
+                        ([other, title]) =>
+                          other !== key && content[other].trim() && `${title}: ${content[other]}`,
+                      )}
+                      onText={(text) => set({ [key]: text })}
+                    >
+                      <textarea
+                        id={id}
+                        value={content[key]}
+                        placeholder={placeholder}
+                        readOnly={locked}
+                        maxLength={20_000}
+                        onChange={(e) => set({ [key]: e.target.value })}
+                        className={`${NOTE_FIELD} ${locked ? '' : 'pr-12'}`}
+                      />
+                    </WriteWithAi>
                   )}
                 </Field>
               </div>
@@ -564,8 +591,7 @@ function DeleteReview({ review }: { review: ReviewDTO }) {
 
 /** Every review, with the way to start another. */
 function ReviewList({ current }: { current: string }) {
-  const { person, open, openReview } = usePersonPage();
-  const can = useCan();
+  const { person, openReview } = usePersonPage();
   return (
     <Card aria-label="Reviews" className="flex flex-col gap-3 !p-[18px]">
       <CardTitle>Reviews</CardTitle>
@@ -596,71 +622,82 @@ function ReviewList({ current }: { current: string }) {
           );
         })}
       </ul>
-      {can('review') ? (
-        <Press look="plain" onClick={() => open({ kind: 'review' })}>
-          <Icon.Star />
-          Start a Review
-        </Press>
-      ) : null}
     </Card>
   );
 }
 
 function NoReviews() {
   const { person, open } = usePersonPage();
-  const can = useCan();
   const entries = performance(person);
+  const sampled = useSampled(true);
   return (
-    <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-5">
-      <Card className="flex justify-center !py-10">
-        <EmptyState
-          icon={<Icon.Star size={26} />}
-          title="No Reviews Yet"
-          description="Reviews are optional. One gathers everything from a period, so you write it from what happened."
-        >
-          {can('review') ? (
-            <Press look="own" onClick={() => open({ kind: 'review' })}>
-              Start a Review
-            </Press>
-          ) : null}
-        </EmptyState>
-      </Card>
-      {entries.length > 0 ? (
-        <Card aria-label="Performance entries" className="flex flex-col">
-          <CardTitle>Performance Entries</CardTitle>
-          <ul className="mt-2">
-            {entries.map(({ id, record }) => (
-              <li key={id} className="border-t border-edge first:border-t-0">
-                <button
-                  type="button"
-                  onClick={() => open({ kind: 'record', record: 'performance', id })}
-                  className="flex min-h-14 w-full cursor-pointer items-center gap-3 text-left hover:underline"
-                >
-                  <IconBox tint={record.good ? 'good' : 'bad'}>
-                    {record.good ? <Icon.Award size={16} /> : <Icon.Flag size={16} />}
-                  </IconBox>
-                  <span className="min-w-0 flex-1 text-[15px] font-medium wrap-anywhere text-ink">
-                    <span className="sr-only">{record.good ? 'Good: ' : 'Bad: '}</span>
-                    {record.title}
-                  </span>
-                  <span className="text-sm text-muted">{longDay(record.date)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Card>
+    <>
+      <div className="flex w-full flex-col gap-5 empty:hidden">
+        {sampled ? null : (
+          <Card className="flex justify-center !py-10">
+            <EmptyState
+              icon={<Icon.Star size={26} />}
+              title="No Reviews Yet"
+              description="A review gathers everything from a period. Theirs show here."
+            />
+          </Card>
+        )}
+        {entries.length > 0 ? (
+          <Card aria-label="Performance entries" className="flex flex-col">
+            <CardTitle>Performance Entries</CardTitle>
+            <ul className="mt-2">
+              {entries.map(({ id, record }) => (
+                <li key={id} className="border-t border-edge first:border-t-0">
+                  <button
+                    type="button"
+                    onClick={() => open({ kind: 'record', record: 'performance', id })}
+                    className="flex min-h-14 w-full cursor-pointer items-center gap-3 text-left hover:underline"
+                  >
+                    <IconBox tint={record.good ? 'good' : 'bad'}>
+                      {record.good ? <Icon.Award size={16} /> : <Icon.Flag size={16} />}
+                    </IconBox>
+                    <span className="min-w-0 flex-1 text-[15px] font-medium wrap-anywhere text-ink">
+                      <span className="sr-only">{record.good ? 'Good: ' : 'Bad: '}</span>
+                      {record.title}
+                    </span>
+                    <span className="text-sm text-muted">{longDay(record.date)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ) : null}
+      </div>
+      {sampled ? (
+        <Sample until="It goes when you start a review.">
+          <SampleReview />
+        </Sample>
       ) : null}
-    </div>
+    </>
   );
 }
 
+function SampleReview() {
+  const [review] = usePersonPage().person.reviews;
+  return review ? <ReviewEditor review={review} /> : null;
+}
+
 export function PerformanceView() {
-  const { person, reviewId } = usePersonPage();
+  const { person, reviewId, open } = usePersonPage();
+  const can = useCan();
   const review = person.reviews.find((r) => r.id === reviewId) ?? newestReview(person.reviews);
   return (
     <>
       <SlimBanner />
-      <div className="flex flex-1 flex-col px-6 pt-5 pb-10 max-sm:p-4 min-[2000px]:px-10">
+      <div className="flex flex-1 flex-col gap-4 px-6 pt-4 pb-10 max-sm:p-4 min-[2260px]:px-10">
+        <ViewTitle title={`${firstName(person.name)}’s Performance`}>
+          {can('review') ? (
+            <Press look="own" onClick={() => open({ kind: 'review' })}>
+              <Icon.Star />
+              Start a Review
+            </Press>
+          ) : null}
+        </ViewTitle>
         {review ? <ReviewEditor key={review.id} review={review} /> : <NoReviews />}
       </div>
     </>

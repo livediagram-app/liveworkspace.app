@@ -6,6 +6,7 @@ test('a new person, a catchup and what it leaves behind', async ({ page }) => {
   const api = await signIn(page, someone('Sam', 'Okafor'));
   await page.goto('/new');
   await page.getByRole('combobox', { name: 'Name' }).fill('Priya Nair');
+  await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Create Person' }).click();
   await expect(page.getByRole('heading', { name: 'Priya Nair', level: 1 })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Private\./ })).toBeVisible();

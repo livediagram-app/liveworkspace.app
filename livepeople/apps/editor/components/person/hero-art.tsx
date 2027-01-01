@@ -154,6 +154,34 @@ export const recordHeroArt: HeroArt = {
   ),
 };
 
+/** A path through three stops, the last still to reach. */
+export const journeyHeroArt: HeroArt = {
+  name: 'person-journey',
+  glyph: (
+    <Mark>
+      <circle cx="5" cy="15" r="2" />
+      <circle cx="15" cy="5" r="2" />
+      <path d="M7 15h6a2.5 2.5 0 0 0 0-5H7.5a2.5 2.5 0 0 1 0-5H13" />
+    </Mark>
+  ),
+  texture: heroTexture('dots', { fade: true }),
+  pieces: (
+    <Corner width={96}>
+      <path
+        d="M4 28C22 28 20 12 40 14s20 12 44-6"
+        fill="none"
+        stroke="var(--hero-line)"
+        strokeWidth="2"
+        strokeDasharray="3 4"
+      />
+      <circle cx="8" cy="27" r="4" fill="var(--hero-mark)" />
+      <circle cx="42" cy="14" r="4" fill="var(--hero-mark)" />
+      <Ring x={84} y={8} r={8} />
+      <circle cx="84" cy="8" r="5" fill="var(--hero-accent)" />
+    </Corner>
+  ),
+};
+
 /** A bell over the next catchup's card. */
 export const reminderHeroArt: HeroArt = {
   name: 'person-reminder',

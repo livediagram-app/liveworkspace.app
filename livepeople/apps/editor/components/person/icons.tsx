@@ -1,7 +1,32 @@
 import { lucideGlyph } from '@liveworkspace/ui';
 import {
   lucideAlarmClock,
+  lucideCalendarRange,
+  lucideFolder,
+  lucideListTree,
+  lucideSparkles,
   lucideAward,
+  lucideSprout,
+  lucideCode,
+  lucidePenTool,
+  lucidePackage,
+  lucideChartColumn,
+  lucideHandshake,
+  lucideMegaphone,
+  lucideHeadphones,
+  lucideBriefcase,
+  lucideCrown,
+  lucideBookOpen,
+  lucideSun,
+  lucideCompass,
+  lucideLeaf,
+  lucideShuffle,
+  lucidePlane,
+  lucideLuggage,
+  lucideArrowRight,
+  lucideChevronDown,
+  lucideGraduationCap,
+  lucideRoute,
   lucideBell,
   lucideCalendar,
   lucideCheck,
@@ -30,6 +55,7 @@ import {
   lucideStar,
   lucideStickyNote,
   lucideTag,
+  lucideLightbulb,
   lucideTrash2,
   lucideTrendingUp,
   lucideUpload,
@@ -38,6 +64,14 @@ import {
   lucideZap,
 } from '@liveworkspace/icons/lucide';
 
+export const Ai = lucideGlyph(lucideSparkles, 16);
+export const Write = lucideGlyph(lucideLightbulb, 16);
+export const Files = lucideGlyph(lucideFolder, 16);
+export const Journey = lucideGlyph(lucideRoute, 16);
+export const Course = lucideGlyph(lucideGraduationCap, 17);
+export const Down = lucideGlyph(lucideChevronDown, 18);
+export const Year = lucideGlyph(lucideCalendarRange, 16);
+export const Timeline = lucideGlyph(lucideListTree, 16);
 export const Reminder = lucideGlyph(lucideAlarmClock, 17);
 export const Award = lucideGlyph(lucideAward, 18);
 export const Bell = lucideGlyph(lucideBell, 18);
@@ -75,3 +109,21 @@ export const Import = lucideGlyph(lucideUpload, 16);
 export const People = lucideGlyph(lucideUsers, 16);
 export const Close = lucideGlyph(lucideX, 18);
 export const Automations = lucideGlyph(lucideZap, 16);
+export const Sprout = lucideGlyph(lucideSprout, 16);
+export const Code = lucideGlyph(lucideCode, 16);
+export const Pen = lucideGlyph(lucidePenTool, 16);
+export const Product = lucideGlyph(lucidePackage, 16);
+export const Data = lucideGlyph(lucideChartColumn, 16);
+export const Handshake = lucideGlyph(lucideHandshake, 16);
+export const Megaphone = lucideGlyph(lucideMegaphone, 16);
+export const Headphones = lucideGlyph(lucideHeadphones, 16);
+export const Briefcase = lucideGlyph(lucideBriefcase, 16);
+export const Crown = lucideGlyph(lucideCrown, 16);
+export const Book = lucideGlyph(lucideBookOpen, 16);
+export const Sun = lucideGlyph(lucideSun, 16);
+export const Compass = lucideGlyph(lucideCompass, 16);
+export const Leaf = lucideGlyph(lucideLeaf, 16);
+export const Shuffle = lucideGlyph(lucideShuffle, 16);
+export const Plane = lucideGlyph(lucidePlane, 16);
+export const Luggage = lucideGlyph(lucideLuggage, 16);
+export const Arrow = lucideGlyph(lucideArrowRight, 16);

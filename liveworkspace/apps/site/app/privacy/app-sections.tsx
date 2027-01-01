@@ -214,9 +214,11 @@ export const APP_SECTIONS: LegalSection[] = [
             share, never how a catchup felt, a performance entry or a private note.
           </li>
           <li>
-            <strong>No AI of ours reads it.</strong> livepeople sends no record to an AI model, and
-            people are left out of Ask. An assistant you connect yourself can read the people you
-            can open, and what it adds carries its name.
+            <strong>AI reads it only when asked.</strong> When the owner or an editor asks for a
+            draft, livepeople sends what is on that form, their records, or both, to the AI the
+            space uses, built-in or your own key, without adding the person&rsquo;s name or email.
+            Nothing is sent otherwise, and people are left out of Ask. An assistant you connect
+            yourself can read the people you can open, and what it adds carries its name.
           </li>
           <li>
             <strong>Never counted.</strong> Our anonymous usage counts say that a catchup or review

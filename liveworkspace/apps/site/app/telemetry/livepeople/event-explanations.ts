@@ -10,7 +10,7 @@ export const cliCommandSentence = (type: string) =>
 export const BY_ACTION: Readonly<Record<string, string>> = {
   ...SNAPSHOT_BY_ACTION,
   'Person|Created':
-    'Someone added a person: by typing a name, picking them from a team, starting blank or opening a file. Who it was is never sent.',
+    'Someone added a person: by typing a name, picking them from a team or starting blank. Who it was is never sent.',
   'Person|Opened': 'Someone opened one of a person’s views.',
   'Record|Created': 'Someone added a record to a person’s timeline. Only its kind is counted.',
   'Record|Changed': 'Someone finished a catchup.',

@@ -29,7 +29,7 @@ const PROMISES: readonly PrivacyPromise[] = [
   {
     title: 'Never sold, never used for training',
     description:
-      'We don’t sell or trade what you write, and it is not used to train AI models. Nothing about a person is a source for AI in any of our apps.',
+      'We don’t sell or trade what you write, and it is not used to train AI models. AI reads a record only when you press a button asking it to.',
     art: <NoSaleArt />,
   },
   {

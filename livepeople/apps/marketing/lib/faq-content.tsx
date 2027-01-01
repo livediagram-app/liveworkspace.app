@@ -135,7 +135,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'Does AI read my files on its own?',
-        a: 'No. Nothing about a person is a source for AI in any liveworkspace app. An assistant reads a file only when you have connected it and asked for that person, and it never reads inside the files connected to them on its own.',
+        a: 'No. AI in livepeople reads records only when you or an editor press a button asking for a draft. It sends what is on that form, their records, or both, to the AI the space uses. Nothing about a person is a source for Ask. An assistant reads a file only when you have connected it and asked for that person, and it never reads inside the files connected to them on its own.',
       },
       {
         q: 'What can an assistant not do?',

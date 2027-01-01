@@ -1,9 +1,10 @@
-// Every request the editor makes to its own API: the shared client, told this is livepeople. There is no guest: a request
-// is a signed-in person's or it carries nobody.
+// Every request the editor makes to its own API: the shared client, told this is livepeople. The API answers accounts
+// only. A guest's token is for the index, which lists who they keep in this browser.
 import { BUILD_ID_HEADER, PERSON_FORMAT_HEADER } from '@livepeople/api-schema';
 import { createSnapshotFence } from '@liveworkspace/snapshots/client';
 import { createApiCore } from '@liveworkspace/workbench/lib/api/core';
 import { noteServerBuild, noteServerFormat } from '@liveworkspace/workbench/lib/server-release';
+import { readGuestToken } from '../guest-token';
 import {
   markReported,
   reportApiError,
@@ -29,7 +30,7 @@ export const {
   setTokenProvider,
   writeCachedSharePassword,
 } = createApiCore({
-  readGuestToken: () => null,
+  readGuestToken: () => readGuestToken(),
   report: {
     apiError: reportApiError,
     apiWarning: reportApiWarning,

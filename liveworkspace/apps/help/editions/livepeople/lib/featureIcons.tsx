@@ -52,6 +52,12 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M3 5h18v14H3zM8.5 12.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5.5 16.5a3 3 0 0 1 6 0M14.5 9.5h4M14.5 13h4" />
     </Glyph>
   ),
+  // A winding path between two stops: a journey.
+  journeys: (
+    <Glyph>
+      <path d="M6 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16" />
+    </Glyph>
+  ),
   // Records down a rail: the Timeline.
   'person-timeline': (
     <Glyph>
@@ -66,12 +72,6 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
   ),
   'meetings-and-comments': lucide(lucideCalendar),
   'person-year': lucide(lucideChartLine),
-  // Panels of different sizes: the Dashboard.
-  'person-dashboard': (
-    <Glyph>
-      <path d="M3 4h11v9H3zM3 16h11v4H3zM17 4h4v6h-4zM17 13h4v7h-4z" />
-    </Glyph>
-  ),
   // A paperclip: a file connected to a person.
   'person-files': (
     <Glyph>
@@ -79,7 +79,7 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
     </Glyph>
   ),
   'person-style': lucide(lucidePalette),
-  'export-and-import-a-person': lucide(lucideDownload),
+  'export-a-person': lucide(lucideDownload),
   // A camera: the file as it stands.
   'person-snapshots': (
     <Glyph>

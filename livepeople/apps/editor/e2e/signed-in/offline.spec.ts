@@ -25,6 +25,7 @@ test('someone kept Offline reaches the server only when they are synced', async 
   });
   await page.goto('/new?offline=1');
   await page.getByRole('combobox', { name: 'Name' }).fill('Robin Vale');
+  await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Create Person' }).click();
   await expect(page.getByText('This Browser', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Comment', exact: true }).click();

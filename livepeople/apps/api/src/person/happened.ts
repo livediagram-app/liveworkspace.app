@@ -1,5 +1,5 @@
 // What a save to one record means to rules and to people: read from the record before and after it.
-import type { Action, PersonRecord } from '@livepeople/people';
+import { agreedIn, type Action, type PersonRecord } from '@livepeople/people';
 import type { ItemEventData } from '@liveworkspace/automations/item';
 
 export type Happened = {
@@ -8,8 +8,7 @@ export type Happened = {
   data?: ItemEventData;
 };
 
-const agreed = (record: PersonRecord | null): readonly Action[] =>
-  record?.kind === 'catchup' && !record.draft ? record.actions : [];
+const agreed = (record: PersonRecord | null): readonly Action[] => (record ? agreedIn(record) : []);
 
 export function happened(
   id: string,

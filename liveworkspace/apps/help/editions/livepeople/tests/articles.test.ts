@@ -80,9 +80,7 @@ describe('searchArticles', () => {
   });
 
   it('finds an article holding every word of a query, wherever they sit', () => {
-    expect(searchArticles('export person').map((a) => a.slug)).toContain(
-      'export-and-import-a-person',
-    );
+    expect(searchArticles('export person').map((a) => a.slug)).toContain('export-a-person');
     expect(searchArticles('export zzqqxx')).toEqual([]);
   });
 

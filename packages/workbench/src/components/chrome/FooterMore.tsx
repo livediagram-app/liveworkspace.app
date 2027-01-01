@@ -1,11 +1,11 @@
 'use client';
 
-// A phone's footer has room for the three view tabs and little else (docs/specs/030-knowledgebase/page-surface.md
+// liveknowledge and livepeople: a phone's footer has room for the view tabs and little else (docs/specs/030-knowledgebase/page-surface.md
 // "The footer"): the bar's other items (Learn, Tools, Settings, the appearance) stand behind this one More
 // button, in a card that opens above it. The items are the bar's own controls, drawn once, here.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Glyph, HoverCard, useClickOutside } from '@liveknowledge/ui';
-import { CHROME_BTN } from '@liveworkspace/workbench/components/chrome/chrome-button';
+import { Glyph, HoverCard, useClickOutside } from '@liveworkspace/ui';
+import { CHROME_BTN } from './chrome-button';
 
 export function FooterMore({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);

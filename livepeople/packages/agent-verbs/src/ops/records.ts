@@ -2,11 +2,14 @@
 import { z } from 'zod';
 import type { RecordDTO } from '@livepeople/api-schema';
 import {
+  actionsIn,
   readRecord as checkRecord,
   RECORD_KINDS,
   SENTIMENTS,
   type Action,
   type Catchup,
+  type JourneyPhase,
+  type JourneyStep,
   type NotePart,
   type PersonRecord,
   type RecordKind,
@@ -47,6 +50,31 @@ const actions = z
   )
   .describe('What was agreed on a catchup');
 
+const phases = z
+  .array(
+    z.object({
+      id: z
+        .string()
+        .optional()
+        .describe('Changes the phase with this id. Left out, it is a new one'),
+      title: z.string().optional(),
+      steps: z
+        .array(
+          z.object({
+            id: z
+              .string()
+              .optional()
+              .describe('Changes the step with this id. Left out, it is a new one'),
+            title: z.string().optional(),
+            text: z.string().optional().describe('One or two sentences on how'),
+            done: z.boolean().optional(),
+          }),
+        )
+        .optional(),
+    }),
+  )
+  .describe('Journey: its phases in order, each with steps');
+
 const fields = {
   date: day('The day it was').optional(),
   time: z.string().nullable().optional().describe('Catchup: when it started, such as 10:30'),
@@ -58,12 +86,13 @@ const fields = {
   sentiment: z.enum(SENTIMENTS).nullable().optional().describe('Catchup: how they were doing'),
   headline: z.string().optional().describe('Catchup: one line that sums it up'),
   parts: parts.optional(),
+  phases: phases.optional(),
   actions: actions.optional(),
   themes: z
     .array(z.string())
     .optional()
     .describe('Catchup or performance: short topics, such as Workload. Replaces the ones there'),
-  title: z.string().optional().describe('Performance or meeting: what it was'),
+  title: z.string().optional().describe('Performance, meeting or journey: what it is called'),
   good: z.boolean().optional().describe('Performance: whether it was good'),
   text: z.string().optional().describe('Performance, meeting or comment: the words'),
 };
@@ -87,8 +116,10 @@ const TAKES: Readonly<Record<RecordKind, readonly (keyof Given)[]>> = {
     'removeActions',
   ],
   performance: ['date', 'title', 'good', 'text', 'themes'],
-  meeting: ['date', 'title', 'text'],
+  meeting: ['date', 'title', 'text', 'actions', 'removeActions'],
   comment: ['date', 'text'],
+  journey: ['date', 'title', 'phases'],
+  action: ['date', 'actions'],
 };
 
 const set = <T extends object>(fresh: T): Partial<T> =>
@@ -129,6 +160,23 @@ const newCatchup = (date: string): Catchup => ({
   actions: [],
 });
 
+/** A record's actions with what was given added, changed or taken out. */
+const actionsFrom = (ctx: OpContext, was: readonly Action[], given: Given, me: string | null) =>
+  merged<Action, NonNullable<Given['actions']>[number]>(
+    was,
+    given.actions ?? [],
+    given.removeActions ?? [],
+    'action',
+    ({ text, due, for: whose }, old) => ({
+      id: old?.id ?? ctx.newId(),
+      text: text ?? old?.text ?? '',
+      due: due === undefined ? (old?.due ?? null) : due,
+      doneOn: old?.doneOn ?? null,
+      ...(old?.sentTo ? { sentTo: old.sentTo } : {}),
+      assignee: whose === undefined ? (old?.assignee ?? null) : whose === 'me' ? me : null,
+    }),
+  );
+
 async function recordFrom(
   ctx: OpContext,
   kind: RecordKind,
@@ -140,9 +188,9 @@ async function recordFrom(
     throw refuse(`A ${kind} has no ${wrong.join(' or ')}. It takes ${TAKES[kind].join(', ')}.`);
   const date = given.date ?? held?.date ?? today(ctx);
   let record: object;
+  const me = given.actions?.some((action) => action.for === 'me') ? await accountOf(ctx) : null;
   if (kind === 'catchup') {
     const was = held?.kind === 'catchup' ? held : newCatchup(date);
-    const me = given.actions?.some((action) => action.for === 'me') ? await accountOf(ctx) : null;
     const { removeParts = [], removeActions = [], ...plain } = given;
     record = {
       ...was,
@@ -159,17 +207,52 @@ async function recordFrom(
           shared: old?.shared ?? false,
         }),
       ),
-      actions: merged<Action, NonNullable<Given['actions']>[number]>(
-        was.actions,
-        given.actions ?? [],
-        removeActions,
-        'action',
-        ({ text, due, for: whose }, old) => ({
+      actions: actionsFrom(ctx, was.actions, given, me),
+    };
+  } else if (kind === 'meeting' || kind === 'action') {
+    const { removeActions: _, ...plain } = given;
+    record = {
+      ...held,
+      ...set(plain),
+      kind,
+      actions: actionsFrom(ctx, held ? actionsIn(held) : [], given, me),
+    };
+  } else if (kind === 'journey') {
+    const was = held?.kind === 'journey' ? held : null;
+    const { phases: changes = [], ...plain } = given;
+    record = {
+      actions: [],
+      ...was,
+      ...set(plain),
+      kind,
+      phases: merged<JourneyPhase, NonNullable<Given['phases']>[number]>(
+        was?.phases ?? [],
+        changes,
+        [],
+        'phase',
+        ({ title, steps = [] }, old) => ({
           id: old?.id ?? ctx.newId(),
-          text: text ?? old?.text ?? '',
-          due: due === undefined ? (old?.due ?? null) : due,
-          doneOn: old?.doneOn ?? null,
-          assignee: whose === undefined ? (old?.assignee ?? null) : whose === 'me' ? me : null,
+          title: title ?? old?.title ?? '',
+          steps: merged<JourneyStep, (typeof steps)[number]>(
+            old?.steps ?? [],
+            steps,
+            [],
+            'step',
+            (step, before) => {
+              if (before?.action && step.done !== undefined)
+                throw refuse('That step is an action now. Finish it with tick_action.');
+              return {
+                text: '',
+                doneOn: null,
+                action: null,
+                ...before,
+                id: before?.id ?? ctx.newId(),
+                title: step.title ?? before?.title ?? '',
+                ...(step.text === undefined ? {} : { text: step.text }),
+                ...(step.done === undefined ? {} : { doneOn: step.done ? today(ctx) : null }),
+              };
+            },
+          ),
         }),
       ),
     };
@@ -237,7 +320,7 @@ export const addRecord = defineOp({
   verb: 'record.add',
   title: 'Add a record',
   description:
-    'Add a catchup, a performance entry (good or bad), a meeting or a comment to someone’s timeline. It is marked as added by you, for the person you work for. Read their last catchup and what to bring up first, with read_person. A finished catchup you add never sends the summary email.',
+    'Add a catchup, a performance entry (good or bad), a meeting, a comment, a journey (phases of steps) or an action of its own (one in `actions`) to someone’s timeline. It is marked as added by you, for the person you work for. Read their last catchup and what to bring up first, with read_person. A finished catchup you add never sends the summary email.',
   behaviour: 'write',
   input: { personId, kind: z.enum(RECORD_KINDS).describe('What it is'), ...fields },
   output: saved,

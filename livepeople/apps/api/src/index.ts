@@ -11,6 +11,7 @@ import {
 import { bearerTokenOf } from '@liveworkspace/api-kit/request-auth';
 import { createTokenBearer } from '@liveworkspace/api-kit/bearer-credentials';
 import { clientRateKey } from '@liveworkspace/api-kit/client-ip';
+import { imageGateBytes, leavesImageUploadUnread } from '@liveworkspace/api-kit/image-upload';
 import { withCappedBody } from '@liveworkspace/api-kit/request-body';
 import {
   guardRequest,
@@ -24,6 +25,7 @@ import { PersonRoom as PersonRoomObject } from './person/room';
 import { CORS_HEADERS, forbidden, json, notFound, payloadTooLarge, rateLimited } from './responses';
 import type { RouteContext } from './routes/context';
 import { automationHook, emailOptOut, internalItems } from './routes/doors';
+import { handleImages } from './routes/images';
 import { handleOpenapi } from './routes/openapi';
 import { handleActions, handlePersons, handleShare } from './routes/persons';
 import {
@@ -68,6 +70,7 @@ const ROUTES: Readonly<Record<string, (ctx: RouteContext) => Response | Promise<
   capabilities: handleCapabilities,
   events: handleEvents,
   folders: handleFolders,
+  images: handleImages,
   'openapi.json': handleOpenapi,
   participants: handleParticipants,
   persons: handlePersons,
@@ -106,9 +109,14 @@ async function answer(
   if (token?.readOnly && writes && !revokesItself) return forbidden('read_only_token');
   if (writes) {
     const brings = resource === 'persons' && segments.length === 2;
-    const capped = await withCappedBody(request, brings ? FILE_BYTES_MAX : BODY_BYTES_MAX);
-    if (!capped) return payloadTooLarge();
-    request = capped;
+    const most =
+      resource === 'images' ? imageGateBytes(env) : brings ? FILE_BYTES_MAX : BODY_BYTES_MAX;
+    // With Pro on, an upload's own route reads it, no further than the uploader's plan allows.
+    if (!leavesImageUploadUnread(env, request.method, segments)) {
+      const capped = await withCappedBody(request, most);
+      if (!capped) return payloadTooLarge();
+      request = capped;
+    }
   }
   const limiter = writes ? env.WRITE_RATE_LIMITER : token ? env.API_TOKEN_READ_RATE_LIMITER : null;
   if (limiter && resource !== 'events') {

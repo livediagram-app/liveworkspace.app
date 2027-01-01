@@ -16,6 +16,7 @@ import { notifier } from '../email';
 import { INDEX_APP, indexService } from '../index-service';
 import { json, methodNotAllowed, notFound } from '../responses';
 import type { Env } from '../types';
+import { reportPhotos } from '../media';
 import { roomOf } from './context';
 
 const titleOf = (name: string) => capStoredName(name, null, 'person') || 'Untitled';
@@ -56,7 +57,12 @@ export const internalItems = (
     waitUntil,
     verifyGrant: (grant, id) => indexService.verifyGrant(env, grant, id),
     handlers: {
-      purge: (id) => roomOf(env, id).purge(id),
+      purge: async (id) => {
+        await roomOf(env, id).purge(id);
+        await reportPhotos(env, id, []).catch((error: unknown) =>
+          console.warn('[media] photos not let go', { error: String(error) }),
+        );
+      },
       standing: (id, standing) => roomOf(env, id).takeStanding(id, standing),
       renamed: (id, title) => roomOf(env, id).takeName(id, titleOf(title)),
       copy: async (from, to, tabId, copier, title) => {

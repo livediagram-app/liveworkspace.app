@@ -33,6 +33,10 @@ export const OPERATIONS: readonly Operation[] = [
     object({ name: text, details: ref('Details') }),
   ],
   ['delete', '/persons/{id}', 'Move a person to the Trash'],
+  ['get', '/images', 'List your Image Gallery, or a team’s with `team`'],
+  ['post', '/images', 'Upload a photo, sent as the body, to put in a person’s details'],
+  ['get', '/images/{imageId}', 'Read a person’s photo, naming the person as `d`'],
+  ['delete', '/images/{imageId}', 'Delete a picture from the gallery'],
   ['post', '/persons/{id}/copy', 'Copy a person', object({ name: text })],
   ['post', '/persons/{id}/archive', 'Put a person in the Archive'],
   [
@@ -120,6 +124,9 @@ const yes = { type: 'boolean' };
 const whole = { type: 'integer' };
 
 /** Each kind of record, by the fields its reader takes (`@livepeople/people` records.ts). */
+const ACTIONS = list(
+  object({ id: text, text, due: maybe(day), doneOn: maybe(day), assignee: maybe(text) }),
+);
 export const RECORDS: Readonly<Record<RecordKind, JsonSchema>> = {
   catchup: object(
     {
@@ -142,9 +149,7 @@ export const RECORDS: Readonly<Record<RecordKind, JsonSchema>> = {
         }),
       ),
       themes: list(text),
-      actions: list(
-        object({ id: text, text, due: maybe(day), doneOn: maybe(day), assignee: maybe(text) }),
-      ),
+      actions: ACTIONS,
     },
     ['kind', 'date'],
   ),
@@ -160,12 +165,46 @@ export const RECORDS: Readonly<Record<RecordKind, JsonSchema>> = {
     },
     ['kind', 'date', 'title', 'good'],
   ),
-  meeting: object({ kind: { const: 'meeting' }, date: day, title: text, text }, [
+  meeting: object({ kind: { const: 'meeting' }, date: day, title: text, text, actions: ACTIONS }, [
     'kind',
     'date',
     'title',
   ]),
   comment: object({ kind: { const: 'comment' }, date: day, text }, ['kind', 'date', 'text']),
+  action: object({ kind: { const: 'action' }, date: day, actions: ACTIONS }, [
+    'kind',
+    'date',
+    'actions',
+  ]),
+  journey: object(
+    {
+      kind: { const: 'journey' },
+      date: day,
+      title: text,
+      phases: list(
+        object({
+          id: text,
+          title: text,
+          steps: list(
+            object({
+              id: text,
+              title: text,
+              text,
+              doneOn: maybe(day),
+              action: {
+                ...maybe(text),
+                description:
+                  'The id of the action in `actions` this step became. Null for a plain step.',
+              },
+              course: object({ itemId: text, courseId: text }),
+            }),
+          ),
+        }),
+      ),
+      actions: ACTIONS,
+    },
+    ['kind', 'date', 'title'],
+  ),
 };
 export const REVIEW = object(
   {

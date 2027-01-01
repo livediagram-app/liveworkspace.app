@@ -23,6 +23,7 @@ import { useCan, usePersonPage, type Over } from './context';
 import * as Icon from './icons';
 import { MoodRibbon } from './MoodRibbon';
 import { fileHref } from './SideCards';
+import { Sample, useSampled } from './Sample';
 import { useBand, type Band } from './useBand';
 
 const MOOD_HEIGHT = 230;
@@ -439,8 +440,7 @@ function MonthRows({ year }: { year: Year }) {
                     <span className="truncate">{mark.words}</span>
                   </button>
                 ) : other &&
-                  other.record.kind !== 'catchup' &&
-                  other.record.kind !== 'performance' ? (
+                  (other.record.kind === 'meeting' || other.record.kind === 'comment') ? (
                   <button
                     type="button"
                     onClick={() =>
@@ -488,30 +488,57 @@ function MonthRows({ year }: { year: Year }) {
   );
 }
 
-export function YearView() {
-  const band = useBand();
-  const { open } = usePersonPage();
-  const can = useCan();
+/** The year itself, under the banner. */
+function YearBody({ band }: { band: Band }) {
   const year = useYear();
   const cards = yearCards(year.summary, year.year);
   if (band === 'phone')
     return (
       <>
+        <Card className="flex flex-col gap-3 overflow-hidden">
+          <YearHead {...year} />
+          {year.points.length > 0 ? (
+            <div className="relative -mx-4 h-[150px]">
+              <Mood {...year} height={150} narrow />
+            </div>
+          ) : (
+            <Quiet>{`No catchups in ${year.year}.`}</Quiet>
+          )}
+        </Card>
+        <MonthRows year={year} />
+        <Said cards={cards} />
+      </>
+    );
+  return (
+    <div className={`flex gap-5 ${band === 'wide' ? 'items-start !gap-7' : 'flex-col'}`}>
+      <Chart band={band} {...year} />
+      <div
+        className={`gap-5 empty:hidden ${band === 'desktop' ? 'grid auto-cols-fr grid-flow-col' : `flex flex-col ${band === 'wide' ? 'w-[440px] shrink-0' : ''}`}`}
+      >
+        <Said cards={cards} />
+      </div>
+    </div>
+  );
+}
+
+export function YearView() {
+  const band = useBand();
+  const { person, today, open } = usePersonPage();
+  const can = useCan();
+  const sampled = useSampled(person.records.length === 0);
+  const body = sampled ? (
+    // Read from December, so the example fills the year.
+    <Sample until="It goes when you add your first record." today={`${today.slice(0, 4)}-12-10`}>
+      <YearBody band={band} />
+    </Sample>
+  ) : (
+    <YearBody band={band} />
+  );
+  if (band === 'phone')
+    return (
+      <>
         <SlimBanner />
-        <div className="flex flex-1 flex-col gap-4 p-4">
-          <Card className="flex flex-col gap-3 overflow-hidden">
-            <YearHead {...year} />
-            {year.points.length > 0 ? (
-              <div className="relative -mx-4 h-[150px]">
-                <Mood {...year} height={150} narrow />
-              </div>
-            ) : (
-              <Quiet>{`No catchups in ${year.year}.`}</Quiet>
-            )}
-          </Card>
-          <MonthRows year={year} />
-          <Said cards={cards} />
-        </div>
+        <div className="flex flex-1 flex-col gap-4 p-4">{body}</div>
         <ComposerBar />
       </>
     );
@@ -531,16 +558,7 @@ export function YearView() {
           </Press>
         ) : null}
       </SlimBanner>
-      <div
-        className={`flex gap-5 px-6 pt-[18px] pb-10 ${band === 'wide' ? 'items-start !gap-7 !px-10 !pt-6' : 'flex-col'}`}
-      >
-        <Chart band={band} {...year} />
-        <div
-          className={`gap-5 empty:hidden ${band === 'desktop' ? 'grid auto-cols-fr grid-flow-col' : `flex flex-col ${band === 'wide' ? 'w-[440px] shrink-0' : ''}`}`}
-        >
-          <Said cards={cards} />
-        </div>
-      </div>
+      <div className={band === 'wide' ? 'px-10 pt-6 pb-10' : 'px-6 pt-[18px] pb-10'}>{body}</div>
     </>
   );
 }

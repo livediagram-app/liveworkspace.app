@@ -2,10 +2,12 @@
 
 // One record on the Timeline. Pressing its heading opens it.
 import type { RecordDTO } from '@livepeople/api-schema';
-import type { Catchup, Meeting, Performance } from '@livepeople/people';
+import { actionsIn, type Action, type Catchup, type Performance } from '@livepeople/people';
 import type { ReactNode } from 'react';
-import { fullDay, howLong, longDay } from '@/lib/person/dates';
-import { ActionRows } from './ActionRows';
+import { fullDay, howLong } from '@/lib/person/dates';
+import { dueWords } from '@/lib/person/reading';
+import { track } from '@/lib/telemetry';
+import { ActionRows, useWhose } from './ActionRows';
 import {
   Card,
   Face,
@@ -14,12 +16,16 @@ import {
   IconBox,
   Pill,
   Quiet,
+  TickBox,
   tintClass,
+  Whose,
   type Tint,
 } from './bits';
 import { KINDS } from './Composer';
-import { useCan, usePersonPage, type Over } from './context';
+import { recordOver, useCan, usePersonPage } from './context';
 import * as Icon from './icons';
+import { JourneySummary } from './JourneySummary';
+import { useDeleteRecord } from './useDeleteRecord';
 
 type Of<R> = { row: RecordDTO; record: R };
 
@@ -49,11 +55,6 @@ function AddedBy({ row }: { row: RecordDTO }) {
   return row.mine || !name || name === as.who.name ? null : <Pill>{`Added by ${name}`}</Pill>;
 }
 
-const over = (row: RecordDTO): Over =>
-  row.record.kind === 'catchup'
-    ? { kind: 'catchup', id: row.id }
-    : { kind: 'record', record: row.record.kind, id: row.id };
-
 function Heading({
   row,
   children,
@@ -68,7 +69,7 @@ function Heading({
     <h3 className={`font-bold tracking-tight text-ink ${large ? 'text-[17px]' : 'text-base'}`}>
       <button
         type="button"
-        onClick={() => open(over(row))}
+        onClick={() => open(recordOver(row.id, row.record))}
         className="cursor-pointer rounded text-left wrap-anywhere hover:underline focus-visible:outline-2 focus-visible:outline-own-ink"
       >
         {children}
@@ -76,6 +77,17 @@ function Heading({
     </h3>
   );
 }
+
+/** The actions a record came to, in the record itself. */
+const Agreed = ({ row, actions }: { row: RecordDTO; actions: readonly Action[] }) =>
+  actions.length > 0 ? (
+    <div className="rounded-[14px] bg-inner p-4">
+      <ActionRows
+        from={false}
+        rows={actions.map((action) => ({ recordId: row.id, from: row.record.date, action }))}
+      />
+    </div>
+  ) : null;
 
 function CatchupCard({ row, record }: Of<Catchup>) {
   const feeling = record.sentiment && FEELINGS[record.sentiment];
@@ -136,18 +148,7 @@ function CatchupCard({ row, record }: Of<Catchup>) {
               <AddedBy row={row} />
             </div>
           ) : null}
-          {record.actions.length > 0 ? (
-            <div className="rounded-[14px] bg-inner p-4">
-              <ActionRows
-                from={false}
-                rows={record.actions.map((action) => ({
-                  recordId: row.id,
-                  from: record.date,
-                  action,
-                }))}
-              />
-            </div>
-          ) : null}
+          <Agreed row={row} actions={record.actions} />
         </div>
       ) : null}
     </Card>
@@ -189,34 +190,88 @@ function PerformanceCard({ row, record }: Of<Performance>) {
   );
 }
 
-/** Meetings and comments sit straight on the page: they are the quiet ones. */
-function PlainRecord({ row, title, text }: { row: RecordDTO; title: string | null; text: string }) {
+/** When an action of its own is due and who it is for, with its tick. */
+function ActionFacts({ row, action }: { row: RecordDTO; action: Action }) {
+  const { today, change, as } = usePersonPage();
+  const can = useCan();
+  const whose = useWhose();
+  const done = action.doneOn !== null;
+  const said = dueWords(action.due, row.record.date, today, action.doneOn);
+  return (
+    <div className="flex items-center gap-3">
+      <TickBox
+        done={done}
+        label={`${done ? 'Reopen' : 'Finish'} ${action.text}`}
+        disabled={!can('tick-action', { mine: action.assignee === as.who.id })}
+        onClick={() => {
+          track('Action', 'Changed', done ? 'Reopened' : 'Finished');
+          void change('PUT', `records/${row.id}/actions/${action.id}`, {
+            doneOn: done ? null : today,
+          });
+        }}
+      />
+      <p className={`flex-1 text-sm ${said.late ? 'font-semibold text-bad-ink' : 'text-body'}`}>
+        {said.due}
+      </p>
+      <Whose {...whose(action.assignee)} />
+    </div>
+  );
+}
+
+/** A meeting or a comment, headed in its kind's colour as a catchup is in its feeling's. */
+function NoteCard({
+  row,
+  title,
+  text,
+  children,
+}: {
+  row: RecordDTO;
+  title: string | null;
+  text: string;
+  children?: ReactNode;
+}) {
   const { open } = usePersonPage();
   const can = useCan();
   const { kind, date } = row.record;
+  const { word, tint } = KINDS[kind];
+  const remove = useDeleteRecord();
   const mayEdit = can(kind === 'comment' ? 'edit-comment' : 'edit', { mine: row.mine });
+  // A journey's are its steps, on its own tab. An action's card is the action.
+  const actions = kind === 'journey' || kind === 'action' ? [] : actionsIn(row.record);
   return (
-    <div className="flex items-start gap-3 py-1 max-sm:rounded-[18px] max-sm:border max-sm:border-edge max-sm:bg-card max-sm:p-4 max-sm:shadow-card">
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-baseline gap-x-2.5">
-          {title ? <Heading row={row}>{title}</Heading> : null}
-          <p className="text-sm text-muted">
-            {title ? longDay(date) : `Comment, ${longDay(date)}`}
-          </p>
+    <Card className="overflow-hidden !p-0">
+      <header className={`flex items-center gap-3.5 px-5 py-3.5 max-sm:px-4 ${tintClass(tint)}`}>
+        {discIcon(row.record, 28)}
+        <div className="min-w-0 flex-1">
+          <Heading row={row} large>
+            {title ?? fullDay(date)}
+          </Heading>
+          <p className="text-sm text-body">{title ? `${word}, ${fullDay(date)}` : word}</p>
         </div>
-        {text ? (
-          <Quiet className="mt-0.5 text-[15px] wrap-anywhere whitespace-pre-line">{text}</Quiet>
+        {mayEdit && !title ? (
+          <div className="flex shrink-0">
+            <GlyphButton label="Edit Comment" onClick={() => open(recordOver(row.id, row.record))}>
+              <Icon.Edit />
+            </GlyphButton>
+            <GlyphButton label="Delete Comment" onClick={() => remove(row)}>
+              <Icon.Trash />
+            </GlyphButton>
+          </div>
         ) : null}
-        <div className="mt-2 empty:hidden">
-          <AddedBy row={row} />
+      </header>
+      {text || children || actions.length > 0 || !row.mine || row.addedBy.agent ? (
+        <div className="flex flex-col gap-3.5 p-5 max-sm:p-4">
+          {text ? (
+            <Quiet className="text-[15px] wrap-anywhere whitespace-pre-line">{text}</Quiet>
+          ) : null}
+          {children}
+          <div className="flex flex-wrap gap-2 empty:hidden">
+            <AddedBy row={row} />
+          </div>
+          <Agreed row={row} actions={actions} />
         </div>
-      </div>
-      {mayEdit && !title ? (
-        <GlyphButton label="Edit Comment" onClick={() => open(over(row))}>
-          <Icon.Edit />
-        </GlyphButton>
       ) : null}
-    </div>
+    </Card>
   );
 }
 
@@ -228,8 +283,22 @@ export function RecordCard({ row }: { row: RecordDTO }) {
     case 'performance':
       return <PerformanceCard row={row} record={record} />;
     case 'meeting':
-      return <PlainRecord row={row} title={(record satisfies Meeting).title} text={record.text} />;
+      return <NoteCard row={row} title={record.title} text={record.text} />;
+    case 'action': {
+      const [action] = record.actions;
+      return (
+        <NoteCard row={row} title={action.text} text="">
+          <ActionFacts row={row} action={action} />
+        </NoteCard>
+      );
+    }
+    case 'journey':
+      return (
+        <NoteCard row={row} title={record.title} text="">
+          <JourneySummary journey={record} />
+        </NoteCard>
+      );
     case 'comment':
-      return <PlainRecord row={row} title={null} text={record.text} />;
+      return <NoteCard row={row} title={null} text={record.text} />;
   }
 }

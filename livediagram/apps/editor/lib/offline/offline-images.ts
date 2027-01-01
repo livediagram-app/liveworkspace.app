@@ -19,9 +19,12 @@
 // element's current reference rather than aborting the whole conversion (a
 // kept R2 id still renders while online; a kept data URI renders anywhere).
 
+import { dataUrlToFile } from '@liveworkspace/workbench/lib/blob-data-url';
 import { originalImageIds, withMappedOriginalImageId, type Tab } from '@livediagram/document';
 import { apiFetchImageDataUrl } from '../api/images';
 import { uploadImageFile } from '../upload-image';
+
+export { dataUrlToFile };
 
 export function isDataImageId(imageId: string | null | undefined): boolean {
   return typeof imageId === 'string' && imageId.startsWith('data:');
@@ -60,22 +63,6 @@ export function rewriteImageIds(tabs: Tab[], mapping: Map<string, string>): Tab[
       );
     }),
   }));
-}
-
-// Decode a base64 data URL into a File for the shared upload flow. Pure
-// (given browser/Node 18+ globals); exported for tests.
-export function dataUrlToFile(dataUrl: string, name = 'offline-image'): File | null {
-  const match = /^data:([^;,]+);base64,(.*)$/s.exec(dataUrl);
-  if (!match) return null;
-  const [, mime, payload] = match;
-  try {
-    const binary = atob(payload!);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return new File([bytes], name, { type: mime! });
-  } catch {
-    return null;
-  }
 }
 
 // Take Offline: fetch each referenced R2 image (authenticated, before the

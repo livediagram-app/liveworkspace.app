@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { newDetails, writeFile } from '@livepeople/people';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ApiError } from '@/lib/api/core';
@@ -42,12 +41,16 @@ beforeEach(() => {
   net.createKept.mockReset().mockReturnValue(new Promise(() => {}));
 });
 afterEach(cleanup);
-const create = () => fireEvent.click(screen.getByRole('button', { name: 'Create Person' }));
+const press = (button: string) => fireEvent.click(screen.getByRole('button', { name: button }));
+const create = () => {
+  press('Next');
+  press('Create Person');
+};
 const name = () => screen.getByRole('combobox', { name: 'Name' });
 
 it('needs only a name', async () => {
   render(<NewPerson />);
-  create();
+  press('Next');
   expect((await screen.findByRole('alert')).textContent).toMatch(/name first/);
   fireEvent.change(name(), { target: { value: '  Priya Nair ' } });
   create();
@@ -107,24 +110,35 @@ it('keeps someone in this browser for a visitor with no account', async () => {
   expect(net.createPerson).not.toHaveBeenCalled();
 });
 
-it('opens an exported file, and says what comes with it or why it won’t', async () => {
-  const { baseElement } = render(<NewPerson />);
-  const pick = (text: string) =>
-    fireEvent.change(baseElement.querySelector('input[type=file]')!, {
-      target: { files: [new File([text], 'x.livepeople')] },
-    });
-  pick('not one');
-  expect((await screen.findByRole('alert')).textContent).toMatch(/isn’t a livepeople file/);
-  pick(
-    writeFile({
-      name: 'Priya Nair',
-      details: newDetails(),
-      records: [],
-      reviews: [],
-      reminders: [],
-      files: [],
-    }),
-  );
-  expect(await screen.findByText(/0 records and 0 reviews/)).toBeTruthy();
-  expect((name() as HTMLInputElement).value).toBe('Priya Nair');
+it('makes them in the style chosen, and Back keeps what was typed', async () => {
+  render(<NewPerson />);
+  fireEvent.change(name(), { target: { value: 'Tom' } });
+  press('Next');
+  press('Ocean');
+  press('Grid');
+  press('Back');
+  expect((name() as HTMLInputElement).value).toBe('Tom');
+  press('Next');
+  expect(screen.getByRole('button', { name: 'Ocean' }).getAttribute('aria-pressed')).toBe('true');
+  press('Create Person');
+  await waitFor(() => expect(net.createPerson).toHaveBeenCalled());
+  expect(net.createPerson.mock.calls[0]![1].file.details.style).toEqual({
+    colour: 'ocean',
+    backdrop: 'grid',
+  });
+});
+
+it('takes a team as typed, or the name of one of the account’s own', async () => {
+  render(<NewPerson />);
+  const team = () => screen.getByRole('combobox', { name: 'Team' }) as HTMLInputElement;
+  fireEvent.change(name(), { target: { value: 'Tom' } });
+  fireEvent.change(team(), { target: { value: 'store' } });
+  fireEvent.click(screen.getByRole('option', { name: /Storefront/ }));
+  expect(team().value).toBe('Storefront');
+  fireEvent.change(team(), { target: { value: 'Payments' } });
+  create();
+  await waitFor(() => expect(net.createPerson).toHaveBeenCalled());
+  const [, ask] = net.createPerson.mock.calls[0]!;
+  expect(ask.file.details.team).toBe('Payments');
+  expect(ask.teamId).toBeNull();
 });

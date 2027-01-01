@@ -20,4 +20,4 @@ Gold. Clearly yellower than livedocuments' amber (`#f59e0b`), and never pink.
 to look gold uses the 500 fill and dark text.
 
 **Style** is per person: a colour (Gold by default; Navy and the others beside it) and a backdrop (dots, grid, lines or
-plain). It changes the banner, buttons and Dashboard widgets. It has no fonts.
+plain). It changes the banner, buttons and cards. It has no fonts.

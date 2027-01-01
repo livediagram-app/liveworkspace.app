@@ -145,7 +145,7 @@ export function ConnectDialog({ onClose }: { onClose: () => void }) {
       <footer className="flex items-center justify-between gap-3 border-t border-edge px-6 py-3.5 max-sm:px-4">
         <Press look="text" onClick={() => open({ kind: 'create-file' })}>
           <Icon.Plus />
-          Create One Instead
+          Create New File
         </Press>
         <Press look="plain" onClick={onClose}>
           Done

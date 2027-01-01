@@ -1,3 +1,4 @@
+import type { ItemAiDoor } from '@liveworkspace/ask/server';
 import type { ItemHost } from '@liveworkspace/automations/room';
 import type { SubscriptionFetcher } from '@liveworkspace/subscription';
 import type { PersonRoom } from './person/room';
@@ -19,6 +20,8 @@ export type Env = {
   CLI_MIN_VERSION?: string;
   BUILD_ID?: string;
   MEDIA_KEY?: string;
+  MEDIA_URL?: string;
+  MEDIA?: Fetcher;
   DRIVE_KEY?: string;
   DATA_EXPORT_KEY?: string;
   COMMUNITY_KEY?: string;
@@ -34,6 +37,8 @@ export type Env = {
   TELEMETRY_URL?: string;
   TELEMETRY?: Fetcher;
   TELEMETRY_KEY?: string;
+  /** Workers AI, for the drafts someone asks for. Absent, only a space's own key answers. */
+  AI?: NonNullable<ItemAiDoor['builtIn']>;
   EMAIL?: SendEmail;
   EMAIL_FROM?: string;
   APP_BASE_URL?: string;

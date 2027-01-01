@@ -1,6 +1,7 @@
 // What falls due in a person's file on a day of its own, with nobody opening it: an action passing its due day, the day
 // before a catchup, a review's period ending, and longer than usual since the last catchup. Days are UTC's.
 import {
+  agreedIn,
   addDays,
   catchupStatus,
   dayOf,
@@ -30,9 +31,8 @@ export function momentsAfter(
   const moments: Moment[] = [];
   const catchups: string[] = [];
   for (const { record } of records) {
-    if (record.kind !== 'catchup' || record.draft) continue;
-    catchups.push(record.date);
-    for (const { id, text, due, doneOn } of record.actions)
+    if (record.kind === 'catchup' && !record.draft) catchups.push(record.date);
+    for (const { id, text, due, doneOn } of agreedIn(record))
       if (due && !doneOn)
         moments.push({ day: addDays(due, 1), what: 'action_overdue', id, text, due });
   }

@@ -8,10 +8,10 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'performance-entries': '#2563eb',
   'meetings-and-comments': '#0f766e',
   'person-year': '#16a34a',
-  'person-dashboard': '#4f46e5',
   'person-files': '#0284c7',
+  journeys: '#b45309',
   'person-style': '#ea580c',
-  'export-and-import-a-person': '#0f766e',
+  'export-a-person': '#0f766e',
   'person-snapshots': '#475569',
   'people-limits': '#7c3aed',
   // ---- Catchups ----

@@ -22,6 +22,7 @@
     "@livepeople/person-file": "workspace:*",
     "@livepeople/templates": "workspace:*",
     "@livepeople/ui": "workspace:*",
+    "@liveworkspace/ai": "workspace:*",
     "@liveworkspace/api-client": "workspace:*",
     "@liveworkspace/api-schema": "workspace:*",
     "@liveworkspace/attribution": "workspace:*",

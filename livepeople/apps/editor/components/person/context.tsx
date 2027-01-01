@@ -2,21 +2,35 @@
 
 // What every part of a person's page is given: the file, what the reader may do, and how to change it.
 import type { PersonDTO } from '@livepeople/api-schema';
-import { can, type Doing, type RecordKind } from '@livepeople/people';
+import { can, type Doing, type PersonRecord, type RecordKind } from '@livepeople/people';
 import { createContext, use, type ReactNode } from 'react';
 import type { TeamMember } from '@/lib/api/team-people';
 import type { Answered, AskAs } from '@/lib/person/client';
 import type { Act } from '@/lib/person/usePerson';
 
-export const VIEWS = ['timeline', 'year', 'dashboard', 'performance'] as const;
+/** The tabs, in the groups the bar parts: what has happened, what they are working on, and their files. */
+export const VIEW_GROUPS = [
+  ['timeline', 'year'],
+  ['actions', 'journeys', 'performance'],
+  ['files'],
+] as const;
+export const VIEWS = VIEW_GROUPS.flat();
 export type View = (typeof VIEWS)[number];
 
 /** What is open over the page. An `id` of null is a new one. */
 export type Over =
-  | { kind: 'catchup'; id: string | null }
-  | { kind: 'record'; record: Exclude<RecordKind, 'catchup'>; id: string | null }
-  | { kind: 'details'; plan?: boolean }
+  | { kind: 'catchup' | 'action'; id: string | null }
+  | {
+      kind: 'record';
+      record: Exclude<RecordKind, 'catchup' | 'journey' | 'action'>;
+      id: string | null;
+    }
+  | { kind: 'details'; plan?: boolean; tab?: 'actions' }
   | { kind: 'delete-record' | 'delete-review' | 'summary'; id: string }
+  /** Shows it on the Journeys tab. */
+  | { kind: 'journey' | 'edit-journey'; id: string }
+  | { kind: 'start-journey'; template?: string }
+  | { kind: 'step-action'; id: string; step: string }
   | { kind: 'review' }
   | {
       kind:
@@ -24,7 +38,6 @@ export type Over =
         | 'share'
         | 'connect'
         | 'create-file'
-        | 'actions'
         | 'reminder'
         | 'history'
         | 'automations'
@@ -33,17 +46,27 @@ export type Over =
         | 'trash';
     };
 
+/** What opens one record. */
+export const recordOver = (id: string, record: Pick<PersonRecord, 'kind'>): Over =>
+  record.kind === 'catchup' || record.kind === 'journey' || record.kind === 'action'
+    ? { kind: record.kind, id }
+    : { kind: 'record', record: record.kind, id };
+
 export type PersonPage = {
   person: PersonDTO;
   as: AskAs;
   /** Kept in this browser alone. */
   offline: boolean;
+  /** Not made yet: New Person draws them behind its form, so nothing is asked of the server about them. */
+  draft?: boolean;
   today: string;
   view: View;
   setView: (view: View) => void;
   /** The review open on the Performance view. */
   reviewId: string | null;
   openReview: (id: string | null) => void;
+  /** The journey a link or a press asked for. */
+  journeyId?: string | null;
   over: Over | null;
   open: (over: Over | null) => void;
   /** Everyone an action could be assigned to, when the person is in a team. */

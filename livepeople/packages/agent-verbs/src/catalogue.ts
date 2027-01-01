@@ -27,7 +27,7 @@ export const exportPeople = defineVerb({
   id: 'export',
   summary: 'One person or everyone to files, to keep or to read',
   description:
-    'Writes each person’s whole file, private notes included: a .livepeople file livepeople opens again, or their timeline as Markdown.',
+    'Writes each person’s whole file, private notes included: a .livepeople file, or their timeline as Markdown.',
   behaviour: 'read',
   local: true,
   files: true,
@@ -76,7 +76,7 @@ export const RESOURCES = [
   { name: 'reminder', summary: 'What to bring up in the next catchup' },
   { name: 'review', summary: 'Performance reviews' },
   { name: 'summary', summary: 'What a catchup’s summary email would say' },
-  { name: 'file', summary: 'Files from other apps on a person’s Dashboard' },
+  { name: 'file', summary: 'Files from other apps on a person’s Files tab' },
   { name: 'starter', summary: 'What a new person can start with' },
   { name: 'rule', summary: 'Automations rules: list, change, test and run them' },
   { name: 'folder', summary: 'Folders: their paths and ids, and a new one' },

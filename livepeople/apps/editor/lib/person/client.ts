@@ -69,8 +69,7 @@ export async function createPerson(who: Who, ask: NewPersonAsk, id?: string): Pr
 }
 
 /** The same, kept in this browser only. */
-export async function createKept(who: Who, ask: NewPersonAsk): Promise<string> {
-  const id = crypto.randomUUID();
+export async function createKept(who: Who, ask: NewPersonAsk, id: string): Promise<string> {
   await keepFile(ask.file, { id, ownerId: who.id, folderId: ask.folderId });
   return id;
 }

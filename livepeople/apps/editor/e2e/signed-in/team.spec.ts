@@ -39,6 +39,7 @@ test('picking a teammate copies their details, and neither shares nor tells them
   await page.goto('/new');
   await pick(page, maya);
   await expect(page.getByPlaceholder('name@example.com')).toHaveValue(maya.email);
+  await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Create Person' }).click();
   await page.waitForURL(/\/person\//);
   const id = new URL(page.url()).pathname.split('/').pop()!;
@@ -63,6 +64,7 @@ test('someone made in a team says who will see it all, and only that team can op
   await page.goto(`/new?team=${team.id}`);
   await expect(page.getByText(/Everyone in Storefront will see everything/)).toBeVisible();
   await page.getByRole('combobox', { name: 'Name' }).fill('Robin Vale');
+  await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Create Person' }).click();
   await page.waitForURL(/\/person\//);
   const id = new URL(page.url()).pathname.split('/').pop()!;

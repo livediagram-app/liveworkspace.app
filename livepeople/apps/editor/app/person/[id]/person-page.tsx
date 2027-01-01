@@ -21,36 +21,45 @@ import { NewVersionPrompt } from '@/components/chrome/NewVersionPrompt';
 import { ConversionHandoff } from '@/components/dialogs/ConversionHandoff';
 import {
   PersonProvider,
+  recordOver,
   VIEWS,
   type Over,
   type PersonPage,
   type View,
 } from '@/components/person/context';
-import { DashboardView } from '@/components/person/DashboardView';
+import { FilesView } from '@/components/person/FilesView';
+import { ActionsView } from '@/components/person/ActionsView';
+import { JourneysView } from '@/components/person/JourneysView';
 import { PerformanceView } from '@/components/person/PerformanceView';
 import { TimelineView } from '@/components/person/TimelineView';
 import { YearView } from '@/components/person/YearView';
 import { Overlays } from '@/components/shell/Overlays';
 import { PersonShell } from '@/components/shell/PersonShell';
 import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
+import { useGuestReady } from '@/hooks/persistence/useGuestReady';
 import { useToast } from '@/hooks/ui/useToast';
 import { apiTeamMembers, type TeamMember } from '@/lib/api/team-people';
 import { isKeptHere } from '@/lib/offline/kept';
 import { readCachedSharePassword, writeCachedSharePassword } from '@/lib/api/core';
 import { openLink, type AskAs } from '@/lib/person/client';
 import { refusalWords, usePerson } from '@/lib/person/usePerson';
+import { useSendActions } from '@/lib/person/useSendActions';
 import { track } from '@/lib/telemetry';
 
 const SHOWN = {
   timeline: TimelineView,
   year: YearView,
-  dashboard: DashboardView,
+  files: FilesView,
+  actions: ActionsView,
+  journeys: JourneysView,
   performance: PerformanceView,
 };
 const VIEW_EVENTS = {
   timeline: 'Timeline',
   year: 'Year',
-  dashboard: 'Dashboard',
+  files: 'Files',
+  actions: 'Actions',
+  journeys: 'Journeys',
   performance: 'Performance',
 } as const;
 
@@ -190,9 +199,15 @@ function Asked({ id, who, code }: { id: string; who: AskAs['who'] | null; code: 
   useEffect(() => {
     void isKeptHere(id).then(setKept, () => setKept(false));
   }, [id]);
-  if (kept === null) return <Waiting />;
+  const guestReady = useGuestReady(!who && kept === true);
+  if (kept === null || !guestReady) return <Waiting />;
   if (!who && !kept) return <SignIn />;
   return <Open id={id} who={who ?? { id: '', name: '' }} code={code} kept={kept} />;
+}
+
+function SendActions() {
+  useSendActions();
+  return null;
 }
 
 function useMembers(ownerId: string, teamId: string | null): readonly TeamMember[] {
@@ -233,6 +248,16 @@ function useView() {
   return { view, setView, recordId: at.get('r') };
 }
 
+/** The Journeys tab, at one of them. */
+function showJourney(id: string, how: 'push' | 'replace') {
+  const { pathname, search } = window.location;
+  const url = `${pathname}${search}#v=journeys&r=${encodeURIComponent(id)}`;
+  if (how === 'push') window.history.pushState(null, '', url);
+  else window.history.replaceState(null, '', url);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+  document.getElementById('person')?.scrollTo({ top: 0 });
+}
+
 function Open({
   id,
   who,
@@ -252,7 +277,12 @@ function Open({
   );
   const { state, act, reload } = usePerson(id, as);
   const { view, setView, recordId } = useView();
-  const [over, open] = useState<Over | null>(null);
+  const [over, setOver] = useState<Over | null>(null);
+  const open = useCallback((next: Over | null) => {
+    if (next?.kind !== 'journey') return setOver(next);
+    setOver(null);
+    showJourney(next.id, 'push');
+  }, []);
   const [reviewId, setReviewId] = useState<string | null>(null);
   const person = state.status === 'ready' ? state.person : null;
   const members = useMembers(who.id, person?.teamId ?? null);
@@ -267,12 +297,15 @@ function Open({
     recordId && recordId !== linked ? person?.records.find((r) => r.id === recordId) : null;
   if (row && recordId) {
     setLinked(recordId);
-    open(
-      row.record.kind === 'catchup'
-        ? { kind: 'catchup', id: row.id }
-        : { kind: 'record', record: row.record.kind, id: row.id },
-    );
+    if (row.record.kind !== 'journey') setOver(recordOver(row.id, row.record));
   }
+  // A link names a journey as it does any record, and the page turns to its tab.
+  const turnTo = row?.record.kind === 'journey' && view !== 'journeys' ? row.id : null;
+  const [turned, setTurned] = useState<string | null>(null);
+  if (turnTo && turnTo !== turned) setTurned(turnTo);
+  useEffect(() => {
+    if (turned) showJourney(turned, 'replace');
+  }, [turned]);
   const change = useCallback(
     async <T,>(...ask: Parameters<typeof act>) => {
       const answer = await act<T>(...ask);
@@ -344,6 +377,7 @@ function Open({
           setReviewId(next);
           setView('performance');
         },
+        journeyId: recordId,
         over,
         open,
         members,
@@ -359,6 +393,7 @@ function Open({
                 <Shown />
               </PersonShell>
               <Overlays />
+              <SendActions />
             </PersonAutomations>
           </div>
           <OfflineBanner readOnly={state.person.level === 'view'} />

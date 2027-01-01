@@ -72,7 +72,7 @@ export const categories: Category[] = [
     slug: 'people',
     title: 'People',
     description:
-      'Everything in a person’s file: the Timeline, details, performance, the Year, the Dashboard, connected files and Style.',
+      'Everything in a person’s file: the Timeline, details, performance, the Year, Actions, Journeys, connected files and Style.',
     articleCount: 10,
     kind: 'feature',
   },
@@ -167,9 +167,21 @@ export const articles: Article[] = [
     slug: 'person-details',
     title: 'A Person’s Details',
     description:
-      'Change a name, job title, team, how you know them, since when and their email. All of it is typed by you and can be left empty.',
+      'Change a name, job role, team, how you know them, since when and their email. You type all of it, and only a name and team are needed.',
     keywords:
       'edit name rename job title role team since start date email address picture photo avatar portrait relation',
+    category: 'People',
+    categorySlug: 'people',
+    group: 'The File',
+    apps: ['livepeople'],
+  },
+  {
+    slug: 'journeys',
+    title: 'Journeys',
+    description:
+      'A journey is a plan for someone, in phases with steps to tick. Start from a ready-made one, a course or a plan AI writes.',
+    keywords:
+      'journey onboarding new starter team plan phases steps milestones 30 60 90 days promotion template course training job role ai action',
     category: 'People',
     categorySlug: 'people',
     group: 'The File',
@@ -220,17 +232,6 @@ export const articles: Article[] = [
     apps: ['livepeople'],
   },
   {
-    slug: 'person-dashboard',
-    title: 'The Dashboard',
-    description:
-      'One screen about a person: their connected files live, the last six catchups, the next one, and the actions still open.',
-    keywords: 'dashboard glance overview widgets summary home panel',
-    category: 'People',
-    categorySlug: 'people',
-    group: 'Views',
-    apps: ['livepeople'],
-  },
-  {
     slug: 'person-files',
     title: 'Connected Files',
     description:
@@ -255,12 +256,11 @@ export const articles: Article[] = [
     apps: ['livepeople'],
   },
   {
-    slug: 'export-and-import-a-person',
-    title: 'Export and Import a Person',
+    slug: 'export-a-person',
+    title: 'Export a Person',
     description:
-      'Save a person as a file you keep, bring one back in, and see what Google Drive and Offline hold. Nothing imported is assigned to anyone.',
-    keywords:
-      'export import download backup file livepeople json move transfer copy duplicate drive offline restore',
+      'Save a person as a file you keep, and see what it holds and what Google Drive and Offline keep.',
+    keywords: 'export download backup file livepeople json markdown copy drive offline',
     category: 'People',
     categorySlug: 'people',
     group: 'The File',
@@ -381,7 +381,7 @@ export const articles: Article[] = [
     slug: 'next-catchup',
     title: 'The Next Catchup',
     description:
-      'Plan a day, a time and a length, and the Timeline opens with it and what to bring: reminders, open actions and last time.',
+      'Plan its day, and the Timeline opens with it and what to bring: reminders, open actions and last time.',
     keywords: 'next catchup plan schedule prepare agenda upcoming today date time start catchup',
     category: 'Catchups',
     categorySlug: 'catchups',
@@ -575,16 +575,6 @@ export const articles: Article[] = [
     description:
       'Why a nudge did not come, or came when you had already met, and how to change when it comes for each person.',
     keywords: 'nudge notification not received too many stop turn off late early',
-    category: 'Troubleshooting',
-    categorySlug: 'troubleshooting',
-    apps: ['livepeople'],
-  },
-  {
-    slug: 'person-import-refused',
-    title: 'A Person’s File Is Refused',
-    description:
-      'livepeople refuses a file with anything wrong in it, so you never get half a person. What to check, and how to get a good copy.',
-    keywords: 'import failed refused error invalid file livepeople corrupt cannot import',
     category: 'Troubleshooting',
     categorySlug: 'troubleshooting',
     apps: ['livepeople'],

@@ -1,11 +1,14 @@
 // Someone's file as an assistant reads it: plain fields, with the ids and versions a change needs.
 import type { ActionDTO, PersonDTO, RecordDTO, ReviewDTO } from '@livepeople/api-schema';
 import {
+  actionsIn,
+  holdsActions,
   byNewest,
   catchupStatus,
   dayOf,
   finishedCatchups,
   scaleOf,
+  stepDoneOn,
   type Action,
   type PersonDetails,
   type RecordKind,
@@ -25,9 +28,7 @@ export const accountOf = async ({ api }: OpContext) =>
   (await api.json<{ accountId: string }>('/tokens/current')).accountId;
 
 export async function whoseActions(ctx: OpContext, records: readonly RecordDTO[]) {
-  const given = records.some(
-    ({ record }) => record.kind === 'catchup' && record.actions.some((a) => a.assignee !== null),
-  );
+  const given = records.some(({ record }) => actionsIn(record).some((a) => a.assignee !== null));
   return given ? accountOf(ctx) : null;
 }
 
@@ -41,8 +42,8 @@ export function recordView(
     added: dayOf(addedAt),
     addedBy: addedBy.agent ? `${addedBy.agent}, for ${addedBy.name}` : addedBy.name,
   };
-  if (record.kind !== 'catchup') return { ...added, ...record };
-  const actions = record.actions.map(({ assignee, ...action }) => ({
+  if (!holdsActions(record)) return { ...added, ...record };
+  const actions = actionsIn(record).map(({ assignee, sentTo: _, ...action }) => ({
     ...action,
     for: forWhom({ assignee }, me),
   }));
@@ -76,7 +77,7 @@ export function personView(
   me: string | null,
 ) {
   const { id, name, level, teamId, details, reviews, reminders, files } = person;
-  const { style, scale, planned, ...about } = details;
+  const { style, scale, planned, actionsTo: _, ...about } = details;
   const wanted = byNewest(person.records.map((row) => ({ ...row, date: row.record.date }))).filter(
     ({ date, record }) =>
       (!from || date >= from) && (!to || date <= to) && (!kinds || kinds.includes(record.kind)),
@@ -165,7 +166,26 @@ export function recordLines(row: RecordView): string[] {
         ...(row.themes.length ? [`  Themes: ${row.themes.join(', ')}`] : []),
       ];
     case 'meeting':
-      return [head.join('  '), `  ${row.title}`, ...(row.text ? block(row.text) : [])];
+      return [
+        head.join('  '),
+        `  ${row.title}`,
+        ...(row.text ? block(row.text) : []),
+        ...row.actions.map((action) => `  ${actionLine(action)}`),
+      ];
+    case 'journey':
+      return [
+        head.join('  '),
+        `  ${row.title}`,
+        ...row.phases.flatMap((phase) => [
+          `  ${phase.title}  ${phase.id}`,
+          ...phase.steps.map(
+            (step) =>
+              `    [${stepDoneOn(row, step) ? 'x' : ' '}] ${step.title}  ${step.id}${step.action ? `  action ${step.action}` : ''}`,
+          ),
+        ]),
+      ];
+    case 'action':
+      return [head.join('  '), ...row.actions.map((action) => `  ${actionLine(action)}`)];
     case 'comment':
       return [head.join('  '), ...block(row.text)];
   }

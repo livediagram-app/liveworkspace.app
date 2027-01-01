@@ -1,7 +1,7 @@
 // What happens between catchups: actions, reminders, the summary and connected files.
 import { z } from 'zod';
 import type { ActionDTO, SummaryPreview } from '@livepeople/api-schema';
-import { CONNECTED_APPS, type Action, type Reminder } from '@livepeople/people';
+import { actionsIn, CONNECTED_APPS, type Action, type Reminder } from '@livepeople/people';
 import { defineOp, pick, refuse } from '../op';
 import { personPath, readPerson } from '../product';
 import {
@@ -76,12 +76,12 @@ export const finishAction = defineOp({
   },
   output: {
     personId: words('Whose file it is in.'),
-    record: row('The catchup it is in, as it is now.'),
+    record: row('The catchup or meeting it is in, as it is now.'),
   },
   run: async (ctx, { personId: id, action, done: finished = true, on }) => {
     const { records } = await readPerson(ctx.api, id);
     const all = records.flatMap(({ id: recordId, record }) =>
-      record.kind === 'catchup' ? record.actions.map((a) => ({ ...a, recordId })) : [],
+      actionsIn(record).map((a) => ({ ...a, recordId })),
     );
     const found = pick<Action & { recordId: string }>(all, action, 'action', ({ text }) => text);
     const doneOn = finished ? (on ?? today(ctx)) : null;
@@ -250,7 +250,7 @@ export const connectFile = defineOp({
   verb: 'file.connect',
   title: 'Connect a file',
   description:
-    'Connect a diagram, plan, doc, design, knowledgebase, site or huddle to someone, so it shows on their Dashboard. Each reader sees it with their own access to that file, so this shares nothing. To make a new file for someone, create it in its own app, then connect it here.',
+    'Connect a diagram, plan, doc, design, knowledgebase, site or huddle to someone, so it shows on their Files tab. Each reader sees it with their own access to that file, so this shares nothing. To make a new file for someone, create it in its own app, then connect it here.',
   behaviour: 'write',
   input: { personId, file: z.string().describe('The file, as "plan:<id>", or its link') },
   output: {
@@ -288,7 +288,7 @@ export const disconnectFile = defineOp({
   tool: 'disconnect_file',
   verb: 'file.disconnect',
   title: 'Disconnect a file',
-  description: 'Take a connected file off someone’s Dashboard. The file itself stays as it is.',
+  description: 'Take a connected file off someone’s Files tab. The file itself stays as it is.',
   behaviour: 'destructive',
   input: { personId, fileId: z.string().describe('The connection’s id, or the file’s own') },
   output: { disconnected: done },

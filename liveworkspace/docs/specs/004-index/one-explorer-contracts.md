@@ -666,6 +666,8 @@ steps, dueAt?, audience, people?, mine?, counts?, teams?}], admin, name}`. An ac
     `{admin, teams: [{id, name, members}]}` (a team's one team, or every live team of the organisation; `members` their
     joined account ids, at most 2,000 a team); `admin` for a team's admin role or its organisation's admin, and for an
     organisation's admin. 404 for someone in none of it.
+  - **`?own=1`**: the open courses of the person's own live knowledgebases, the ones in no team, with them as its only
+    person and admin. Accounts isn't asked. livepeople's Journeys reads it, and a team's, to offer a course as a step.
   - At most `SPACE_COURSES_MAX` (200), the person's own not yet passed first, then by due date.
 
 ## Closing an account

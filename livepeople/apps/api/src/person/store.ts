@@ -1,6 +1,9 @@
 // A person's file as rows: reads and writes, with no opinion on who may do either (request.ts asks that first).
 import type { PersonDTO } from '@livepeople/api-schema';
 import {
+  actionsIn,
+  holdsActions,
+  withActions,
   newDetails,
   type ConnectedFile,
   type Level,
@@ -86,7 +89,7 @@ export class PersonStore implements PersonRows {
     head: Pick<PersonHead, 'id' | 'name' | 'ownerId' | 'teamId' | 'details'>,
     at: number,
   ): void {
-    this.change(at, (sql) =>
+    this.change(at, (sql) => {
       sql.exec(
         `INSERT INTO person (id, name, owner_id, team_id, created_at, saved_at, version, details)
          VALUES (?, ?, ?, ?, ?, ?, 1, ?)`,
@@ -97,17 +100,24 @@ export class PersonStore implements PersonRows {
         at,
         at,
         JSON.stringify(head.details),
-      ),
-    );
+      );
+      if (head.details.photo) this.owe(sql, 'media', '');
+    });
   }
   saveHead(name: string, details: PersonDetails, at: number): void {
-    this.change(at, (sql) =>
+    const was = this.head()!.details;
+    this.change(at, (sql) => {
       sql.exec(
         'UPDATE person SET name = ?, details = ?, version = version + 1',
         name,
         JSON.stringify(details),
-      ),
-    );
+      );
+      if (details.photo !== was.photo) this.owe(sql, 'media', '');
+      // Kept in the file or not any more: every record owes the Inbox its actions again.
+      if ((details.actionsTo === 'file') !== (was.actionsTo === 'file'))
+        for (const { id } of sql.exec('SELECT id FROM records').toArray())
+          this.owe(sql, 'tab', text(id));
+    });
   }
   /** A name the index already holds, so nothing is owed for it. */
   takeName(name: string): void {
@@ -134,7 +144,7 @@ export class PersonStore implements PersonRows {
         row.addedBy.agent,
         JSON.stringify(row.record),
       );
-      if (row.record.kind === 'catchup') this.owe(sql, 'tab', row.id);
+      if (holdsActions(row.record)) this.owe(sql, 'tab', row.id);
     });
   }
   saveRecord(id: string, record: PersonRecord, at: number): void {
@@ -145,7 +155,7 @@ export class PersonStore implements PersonRows {
         JSON.stringify(record),
         id,
       );
-      if (record.kind === 'catchup') this.owe(sql, 'tab', id);
+      if (holdsActions(record)) this.owe(sql, 'tab', id);
     });
   }
 
@@ -258,6 +268,7 @@ export class PersonStore implements PersonRows {
         'UPDATE person SET details = ?, version = version + 1',
         JSON.stringify(file.details),
       );
+      this.owe(sql, 'media', '');
       this.fill(file, at);
       for (const { id, added_by } of authors)
         sql.exec('UPDATE records SET added_by = ? WHERE id = ?', added_by, id);
@@ -270,8 +281,7 @@ export class PersonStore implements PersonRows {
   anonymise(personId: string, name: string, at: number): number {
     const mine = this.records().filter(
       ({ addedById, record }) =>
-        addedById === personId ||
-        (record.kind === 'catchup' && record.actions.some((a) => a.assignee === personId)),
+        addedById === personId || actionsIn(record).some((a) => a.assignee === personId),
     );
     if (mine.length === 0) return 0;
     this.change(at, (sql) => {
@@ -281,15 +291,11 @@ export class PersonStore implements PersonRows {
         personId,
       );
       for (const { id, record } of mine) {
-        if (record.kind !== 'catchup') continue;
-        const actions = record.actions.map((a) =>
+        if (actionsIn(record).length === 0) continue;
+        const now = withActions(record, (a) =>
           a.assignee === personId ? { ...a, assignee: null } : a,
         );
-        sql.exec(
-          'UPDATE records SET data = ? WHERE id = ?',
-          JSON.stringify({ ...record, actions }),
-          id,
-        );
+        sql.exec('UPDATE records SET data = ? WHERE id = ?', JSON.stringify(now), id);
         this.owe(sql, 'tab', id);
       }
     });

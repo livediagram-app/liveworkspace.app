@@ -5,7 +5,7 @@ import { HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
 import { useId, type ReactNode } from 'react';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import type { HelpArticleKey } from '@/lib/help-articles';
-import { Press } from './bits';
+import { IconBox, Press, type Tint } from './bits';
 
 export const Field = ({
   label,
@@ -26,6 +26,30 @@ export const Field = ({
 };
 
 /** One of a few, as buttons in a row. */
+/** One thing to decide, with its own mark. */
+export const Part = ({
+  icon,
+  tint,
+  title,
+  aside,
+  children,
+}: {
+  icon: ReactNode;
+  tint: Tint;
+  title: string;
+  aside?: ReactNode;
+  children: ReactNode;
+}) => (
+  <section className="flex flex-col gap-3 rounded-2xl border border-edge p-4">
+    <div className="flex items-center gap-2.5">
+      <IconBox tint={tint}>{icon}</IconBox>
+      <h3 className="min-w-0 flex-1 text-sm font-semibold text-ink">{title}</h3>
+      {aside}
+    </div>
+    {children}
+  </section>
+);
+
 export function Choice<T extends string>({
   label,
   options,

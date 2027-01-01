@@ -6008,6 +6008,9 @@ importers:
       '@livepeople/templates':
         specifier: workspace:*
         version: link:../../packages/templates
+      '@liveworkspace/ai':
+        specifier: workspace:*
+        version: link:../../../packages/ai
       '@liveworkspace/api-core':
         specifier: workspace:*
         version: link:../../../packages/api-core
@@ -6017,6 +6020,9 @@ importers:
       '@liveworkspace/api-schema':
         specifier: workspace:*
         version: link:../../../packages/api-schema
+      '@liveworkspace/ask':
+        specifier: workspace:*
+        version: link:../../../packages/ask
       '@liveworkspace/attribution':
         specifier: workspace:*
         version: link:../../../packages/attribution
@@ -6041,6 +6047,9 @@ importers:
       '@liveworkspace/index-client':
         specifier: workspace:*
         version: link:../../../packages/index-client
+      '@liveworkspace/media':
+        specifier: workspace:*
+        version: link:../../../packages/media
       '@liveworkspace/settings':
         specifier: workspace:*
         version: link:../../../packages/settings
@@ -6157,6 +6166,9 @@ importers:
       '@livepeople/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@liveworkspace/ai':
+        specifier: workspace:*
+        version: link:../../../packages/ai
       '@liveworkspace/api-client':
         specifier: workspace:*
         version: link:../../../packages/api-client

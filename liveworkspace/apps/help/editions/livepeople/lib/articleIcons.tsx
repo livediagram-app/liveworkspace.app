@@ -3,7 +3,6 @@ import {
   lucideBraces,
   lucideChartColumn,
   lucideCircleAlert,
-  lucideFileUp,
   lucideKey,
   lucideListChecks,
   lucideLock,
@@ -80,7 +79,6 @@ export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
       <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4" />
     </Glyph>
   ),
-  'person-import-refused': lucide(lucideFileUp),
   // ---- Shared with every app ----
   'send-feedback': lucide(lucideSmile),
   // Supported devices: three siblings, told apart by proportion.

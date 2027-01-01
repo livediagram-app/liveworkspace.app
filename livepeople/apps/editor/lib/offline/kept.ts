@@ -1,6 +1,6 @@
 // The people kept in this browser alone (livepeople/docs/specs/007-editor/offline.md). Each record holds one person's file, and
 // the rules asked of it are the server's own (@livepeople/person-file).
-import { actionsOf, type PersonFile } from '@livepeople/people';
+import { actionsOf, sourceWord, type PersonFile, type PersonRecord } from '@livepeople/people';
 import {
   keptPerson,
   MemoryPerson,
@@ -46,7 +46,13 @@ const list = thisBrowserPublisher<KeptRecord & { opens: number | null }>(
   (opens) => (typeof opens === 'number' ? opens : null),
   () => inboxSnapshot.schedule(),
 );
-const listed = (rec: KeptRecord) => ({ ...rec, opens: rec.openedAt });
+// The shared list leaves out a file untouched since it was made, as blank. Someone with a name never is, so each counts as
+// changed from the start.
+const listed = (rec: KeptRecord) => ({
+  ...rec,
+  savedAt: Math.max(rec.savedAt, rec.createdAt + 1),
+  opens: rec.openedAt,
+});
 
 const ids = createOfflineIds<KeptRecord>({
   channel: APP_ITEMS.livepeople.offlineStore.db,
@@ -131,6 +137,9 @@ export async function askKept(
   return answer;
 }
 
+const wordOf = (records: readonly { id: string; record: PersonRecord }[], id: string) =>
+  sourceWord(records.find((row) => row.id === id)?.record.kind);
+
 /** The Inbox's rows for actions assigned to whoever is signed in, on people kept here. */
 export async function inboxRows(account: string): Promise<InboxLocalRows> {
   const actions: InboxAction[] = (await listKept()).flatMap((rec) =>
@@ -143,9 +152,9 @@ export async function inboxRows(account: string): Promise<InboxLocalRows> {
         itemTeamId: null,
         teamId: null,
         tabId: recordId,
-        tabName: 'Catchup',
+        tabName: wordOf(rec.person.records, recordId),
         elementId: recordId,
-        elementLabel: 'Catchup',
+        elementLabel: wordOf(rec.person.records, recordId),
         actionId: action.id,
         name: action.text,
         description: '',

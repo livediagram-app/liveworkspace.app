@@ -1,17 +1,20 @@
 'use client';
 
 // Adding someone (livepeople/docs/specs/007-editor/screens.md "New Person").
-import { readFile, type PersonDetails, type PersonFile, type Rhythm } from '@livepeople/people';
+import { DEFAULT_STYLE, type PersonDetails, type Rhythm } from '@livepeople/people';
 import { BLANK_STARTER, startedFrom, STARTERS, starterOf } from '@livepeople/templates';
 import { Spinner } from '@liveworkspace/ui';
 import { authHrefWithReturn } from '@liveworkspace/workbench/components/chrome/auth-routes';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { ImageUploadError } from '@liveworkspace/workbench/lib/upload-image';
+import { useId, useState, type FormEvent } from 'react';
 import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
+import { useGuestReady } from '@/hooks/persistence/useGuestReady';
 import { ApiError } from '@/lib/api/core';
 import { useTokenTeams } from '@/lib/explorer-host';
 import { createKept, createPerson } from '@/lib/person/client';
+import { keepPhoto } from '@/lib/person/photo';
 import { useCtaAttribution } from '@/hooks/ui/useCtaAttribution';
 import { track } from '@/lib/telemetry';
 import { LINE_FIELD, Press } from '../person/bits';
@@ -19,6 +22,11 @@ import { RHYTHM_OPTIONS } from '../person/DetailsDialog';
 import { Choice, Field } from '../person/Form';
 import * as Icon from '../person/icons';
 import { MoodRibbon } from '../person/MoodRibbon';
+import { PhotoField } from '../person/Photo';
+import { StylePicker } from '../person/StylePicker';
+import { RoleField } from '../person/RoleField';
+import { TeamField } from '../person/TeamField';
+import { Behind } from './Behind';
 import { NameField } from './NameField';
 import { usePeople } from './usePeople';
 
@@ -31,22 +39,26 @@ const RIBBON = LEVELS.map((level, i) => ({
   date: '',
 }));
 
-const FILE_MAX = 10_000_000;
-
 const PLACES: Readonly<Record<string, string>> = {
   team_forbidden: 'You’re no longer in that team. Open New Person from your own space instead.',
   folder_not_found: 'That folder is gone, or isn’t yours.',
   folder_scope_mismatch: 'That folder is in a different space.',
 };
 const failedWords = (err: unknown) =>
+  (err instanceof ImageUploadError && err.message) ||
   (err instanceof ApiError && err.code && PLACES[err.code]) ||
   'That didn’t save. Check your connection and try again.';
 
+const STEPS = { person: 'Step 1 of 2: The Person', style: 'Step 2 of 2: Their Style' } as const;
+
+/** The step just arrived at takes focus, as the button that was pressed is gone. */
+const takeFocus = (step: HTMLElement | null) => step?.focus();
+
 export default function NewPerson() {
   const titleId = useId();
-  const picker = useRef<HTMLInputElement>(null);
   const [asked] = useState(() => new URLSearchParams(window.location.search));
   const { accountUserId, accountDisplayName, authLoaded } = useAccountBootstrap();
+  const guestReady = useGuestReady(authLoaded && !accountUserId);
   const teams = useTokenTeams(!!accountUserId);
   const people = usePeople(accountUserId ?? null, teams);
   const [starterId, setStarterId] = useState(
@@ -54,8 +66,11 @@ export default function NewPerson() {
   );
   const [name, setName] = useState(() => (asked.get('q') ?? '').slice(0, 120));
   const [given, setGiven] = useState<Partial<PersonDetails>>({});
-  const [file, setFile] = useState<PersonFile | null>(null);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [picked, setPicked] = useState(false);
   const [id] = useState(() => crypto.randomUUID());
+  const [step, setStep] = useState<keyof typeof STEPS>('person');
+  const [moved, setMoved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState<string | null>(null);
   const countCreated = useCtaAttribution();
@@ -63,35 +78,39 @@ export default function NewPerson() {
   const starter = starterOf(starterId)!;
   const teamId = asked.get('team');
   const team = teams.find((t) => t.id === teamId);
+  // Someone made in a team's space starts in that team.
+  const asGiven = { ...given, team: given.team ?? team?.name ?? '' };
   const here = !accountUserId || asked.get('offline') !== null;
   const rhythm: Rhythm = given.rhythm ?? starter.rhythm;
+  const style = given.style ?? DEFAULT_STYLE;
+  const go = (next: keyof typeof STEPS) => {
+    setWrong(null);
+    setMoved(true);
+    setStep(next);
+  };
   const leave = () => window.location.assign(explorerHref(''));
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
     const typed = name.trim();
     if (!typed) return setWrong('Give them a name first.');
+    if (!asGiven.team?.trim()) {
+      if (step === 'style') go('person');
+      return setWrong('Give them a team first.');
+    }
+    if (step === 'person') return go('style');
     setBusy(true);
     setWrong(null);
     const who = { id: accountUserId ?? '', name: accountDisplayName ?? '' };
-    const ask = {
-      file: file ? { ...file, name: typed } : startedFrom(starter, typed, given),
-      folderId: asked.get('folder'),
-      teamId,
-    };
     try {
-      const made = here ? await createKept(who, ask) : await createPerson(who, ask, id);
-      track(
-        'Person',
-        'Created',
-        file
-          ? 'File'
-          : given.team !== undefined
-            ? 'Team'
-            : starterId === BLANK_STARTER
-              ? 'Blank'
-              : 'Typed',
-      );
+      const kept = photo && (await keepPhoto(who.id, photo, here ? 'browser' : { teamId }));
+      const ask = {
+        file: startedFrom(starter, typed, { ...asGiven, photo: kept }),
+        folderId: asked.get('folder'),
+        teamId,
+      };
+      const made = here ? await createKept(who, ask, id) : await createPerson(who, ask, id);
+      track('Person', 'Created', picked ? 'Team' : starterId === BLANK_STARTER ? 'Blank' : 'Typed');
       countCreated();
       window.location.replace(`/person/${encodeURIComponent(made)}`);
     } catch (err) {
@@ -100,17 +119,7 @@ export default function NewPerson() {
     }
   };
 
-  const open = async (picked: File | undefined) => {
-    if (!picked) return;
-    if (picked.size > FILE_MAX) return setWrong('That file is larger than 10 MB.');
-    const read = readFile(await picked.text());
-    if (!read) return setWrong('That isn’t a livepeople file we can open.');
-    setWrong(null);
-    setFile(read);
-    setName(read.name);
-  };
-
-  if (!authLoaded) {
+  if (!authLoaded || !guestReady) {
     return (
       <div className="flex h-dvh items-center justify-center bg-page" aria-busy="true">
         <Spinner />
@@ -118,7 +127,16 @@ export default function NewPerson() {
     );
   }
   return (
-    <main data-person-backdrop="dots" className="h-dvh">
+    <main>
+      <Behind
+        id={id}
+        name={name}
+        details={startedFrom(starter, name, asGiven).details}
+        photo={photo}
+        who={{ id: accountUserId ?? '', name: accountDisplayName ?? '' }}
+        teamId={here ? null : teamId}
+        offline={here}
+      />
       <Dialog
         open
         onClose={leave}
@@ -127,15 +145,25 @@ export default function NewPerson() {
         initialFocus="container"
         className="!max-w-[600px]"
       >
-        <form onSubmit={(e) => void save(e)} noValidate className="flex min-h-0 flex-col">
+        <form
+          onSubmit={(e) => void save(e)}
+          noValidate
+          data-person-colour={style.colour}
+          className="flex min-h-0 flex-col"
+        >
           <header className="person-banner relative h-[124px] shrink-0 overflow-hidden max-sm:h-24">
             <MoodRibbon points={RIBBON} height={124} />
-            <h1
-              id={titleId}
-              className="absolute bottom-5 left-[30px] text-[28px] leading-tight font-bold tracking-[-0.8px] text-white max-sm:left-5"
-            >
-              New Person
-            </h1>
+            <div className="absolute bottom-5 left-[30px] text-white max-sm:bottom-3.5 max-sm:left-5">
+              <p
+                aria-live="polite"
+                className="mb-1 w-fit rounded-full bg-[rgb(6_16_36/0.6)] px-2.5 py-0.5 text-[13px] font-semibold"
+              >
+                {STEPS[step]}
+              </p>
+              <h1 id={titleId} className="text-[28px] leading-tight font-bold tracking-[-0.8px]">
+                New Person
+              </h1>
+            </div>
           </header>
           <div className="flex min-h-0 flex-1 flex-col gap-[18px] overflow-y-auto px-[30px] py-6 max-sm:px-5">
             {teamId && !here ? (
@@ -143,31 +171,45 @@ export default function NewPerson() {
                 {`Everyone in ${team?.name ?? 'the team'} will see everything about them: every catchup and how it felt, performance, reviews and comments.`}
               </p>
             ) : null}
-            <Field label="Name">
-              {(fieldId) => (
-                <NameField
-                  id={fieldId}
-                  value={name}
-                  people={file ? [] : people}
-                  onType={setName}
-                  onPick={(who) => {
-                    setName(who.name);
-                    setGiven({ ...given, email: who.email, team: who.team });
-                  }}
+            {step === 'person' ? (
+              <div
+                key="person"
+                ref={moved ? takeFocus : undefined}
+                tabIndex={-1}
+                className="flex flex-col gap-[18px] outline-none"
+              >
+                <PhotoField
+                  id={id}
+                  name={name}
+                  colour={style.colour}
+                  value={photo}
+                  as={null}
+                  onChange={setPhoto}
                 />
-              )}
-            </Field>
-            {file ? (
-              <div className="flex items-center gap-3 rounded-xl bg-inner px-4 py-3 text-sm text-body">
-                <p className="flex-1">
-                  {`Everything in the file comes with them: ${file.records.length} ${file.records.length === 1 ? 'record' : 'records'} and ${file.reviews.length} ${file.reviews.length === 1 ? 'review' : 'reviews'}.`}
-                </p>
-                <Press look="text" onClick={() => setFile(null)}>
-                  Start Fresh
-                </Press>
-              </div>
-            ) : (
-              <>
+                <Field label="Name">
+                  {(fieldId) => (
+                    <NameField
+                      id={fieldId}
+                      value={name}
+                      people={people}
+                      onType={setName}
+                      onPick={(who) => {
+                        setName(who.name);
+                        setPicked(true);
+                        setGiven({ ...given, email: who.email, team: who.team });
+                      }}
+                    />
+                  )}
+                </Field>
+                <RoleField
+                  value={given.title ?? ''}
+                  onChange={(title) => setGiven({ ...given, title })}
+                />
+                <TeamField
+                  value={asGiven.team}
+                  teams={teams}
+                  onChange={(name) => setGiven({ ...given, team: name })}
+                />
                 <Field label="Email, If You Want to Send Summaries">
                   {(fieldId) => (
                     <div className="relative">
@@ -190,15 +232,6 @@ export default function NewPerson() {
                     </div>
                   )}
                 </Field>
-                <div className="flex flex-col gap-2">
-                  <p className="text-sm font-semibold text-ink">How Often Do You Catch Up?</p>
-                  <Choice
-                    label="How often do you catch up?"
-                    options={RHYTHM_OPTIONS}
-                    value={rhythm}
-                    onChange={(next) => setGiven({ ...given, rhythm: next })}
-                  />
-                </div>
                 <Field label="Start With">
                   {(fieldId) => (
                     <>
@@ -222,7 +255,31 @@ export default function NewPerson() {
                     </>
                   )}
                 </Field>
-              </>
+                <div className="flex flex-col gap-2">
+                  <p className="text-sm font-semibold text-ink">How Often Do You Catch Up?</p>
+                  <Choice
+                    label="How often do you catch up?"
+                    options={RHYTHM_OPTIONS}
+                    value={rhythm}
+                    onChange={(next) => setGiven({ ...given, rhythm: next })}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div
+                key="style"
+                ref={takeFocus}
+                tabIndex={-1}
+                role="group"
+                aria-label="Their Style"
+                className="flex flex-col gap-5 outline-none"
+              >
+                <StylePicker
+                  style={style}
+                  onPick={(next) => setGiven({ ...given, style: { ...style, ...next } })}
+                />
+                <p className="text-[13px] text-muted">You can change this later from Style.</p>
+              </div>
             )}
             {wrong ? (
               <p role="alert" className="text-sm font-medium text-bad-ink">
@@ -238,7 +295,7 @@ export default function NewPerson() {
               <span>
                 {here ? (
                   <>
-                    Kept only in this browser.{' '}
+                    Their records stay in this browser.{' '}
                     {accountUserId ? null : (
                       <a
                         href={authHrefWithReturn('/sign-in/', `/new${window.location.search}`)}
@@ -256,31 +313,38 @@ export default function NewPerson() {
                 )}
               </span>
             </p>
-            <Press look="plain" onClick={leave} className="max-sm:order-1 max-sm:w-full">
-              Cancel
-            </Press>
-            <Press look="own" type="submit" disabled={busy} className="max-sm:w-full">
-              {busy ? <Spinner /> : <Icon.Plus />}
-              Create Person
-            </Press>
+            {step === 'person' ? (
+              <>
+                <Press look="plain" onClick={leave} className="max-sm:order-1 max-sm:w-full">
+                  Cancel
+                </Press>
+                <Press key="next" look="own" type="submit" className="max-sm:w-full">
+                  Next
+                </Press>
+              </>
+            ) : (
+              <>
+                <Press
+                  look="plain"
+                  onClick={() => go('person')}
+                  disabled={busy}
+                  className="max-sm:order-1 max-sm:w-full"
+                >
+                  Back
+                </Press>
+                <Press
+                  key="create"
+                  look="own"
+                  type="submit"
+                  disabled={busy}
+                  className="max-sm:w-full"
+                >
+                  {busy ? <Spinner /> : <Icon.Plus />}
+                  Create Person
+                </Press>
+              </>
+            )}
           </footer>
-          {file ? null : (
-            <div className="border-t border-edge px-[30px] py-2.5 text-center max-sm:px-5">
-              <input
-                ref={picker}
-                type="file"
-                accept=".livepeople,application/json"
-                className="hidden"
-                onChange={(e) => {
-                  void open(e.target.files?.[0]);
-                  e.target.value = '';
-                }}
-              />
-              <Press look="text" onClick={() => picker.current?.click()}>
-                Open a livepeople File Instead
-              </Press>
-            </div>
-          )}
         </form>
       </Dialog>
     </main>

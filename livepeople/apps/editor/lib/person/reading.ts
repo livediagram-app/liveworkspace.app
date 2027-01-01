@@ -75,18 +75,14 @@ export function nextCatchup(person: PersonDTO, today: string) {
     catchups: finished(person).map((row) => row.record.date),
     today,
   });
-  return due ? { date: due, time: null, minutes: null, planned: false } : null;
+  return due ? { date: due, planned: false } : null;
 }
 
-/** "Catchup Today at 10:30", "Catchup Due Thursday 14 January", "Catchup Overdue Since 3 December". */
-export function nextTitle(
-  next: { date: string; time: string | null; planned: boolean },
-  today: string,
-): string {
-  const at = next.time ? ` at ${next.time}` : '';
-  if (next.date === today) return next.planned ? `Catchup Today${at}` : 'Catchup Due Today';
+/** "Catchup Today", "Catchup Due Thursday 14 January", "Catchup Overdue Since 3 December". */
+export function nextTitle(next: { date: string; planned: boolean }, today: string): string {
+  if (next.date === today) return next.planned ? 'Catchup Today' : 'Catchup Due Today';
   if (next.date < today) return `Catchup Overdue Since ${shortDay(next.date)}`;
-  return next.planned ? `Catchup ${fullDay(next.date)}${at}` : `Catchup Due ${fullDay(next.date)}`;
+  return next.planned ? `Catchup ${fullDay(next.date)}` : `Catchup Due ${fullDay(next.date)}`;
 }
 
 /** One line about a catchup: its headline, or how its first notes begin. */

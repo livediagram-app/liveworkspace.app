@@ -14,7 +14,7 @@ const TITLES: Readonly<Record<HelpArticleKey, string>> = {
   records: 'Records About People',
   firstPerson: 'Add Your First Person',
   summaryEmail: 'The Summary Email',
-  exportImport: 'Export and Import',
+  exportPerson: 'Export',
   logCatchup: 'Log a Catchup',
   actionList: 'The Action List',
   reminders: 'Reminders',
@@ -25,6 +25,7 @@ const TITLES: Readonly<Record<HelpArticleKey, string>> = {
   meetings: 'Meetings and Comments',
   details: 'A Person’s Details',
   files: 'Files From Other Apps',
+  journeys: 'Journeys',
   style: 'Style',
 };
 

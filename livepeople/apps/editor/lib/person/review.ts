@@ -1,6 +1,6 @@
 // What a review pulls in from its period, and the review as a file to keep.
 import type { PersonDTO, RecordDTO, ReviewDTO } from '@livepeople/api-schema';
-import { recordsIn, scaleOf, type Period } from '@livepeople/people';
+import { actionsIn, recordsIn, scaleOf, type Period } from '@livepeople/people';
 import { dayWithYear } from './dates';
 import { newest } from './reading';
 
@@ -27,9 +27,7 @@ export function pulledIn(person: PersonDTO, period: Period): PulledIn {
     ),
   );
   const count = (kind: string) => evidence.filter((r) => r.record.kind === kind).length;
-  const actions = evidence.flatMap(({ record }) =>
-    record.kind === 'catchup' ? record.actions : [],
-  );
+  const actions = evidence.flatMap(({ record }) => actionsIn(record));
   return {
     catchups: count('catchup'),
     performance: count('performance'),

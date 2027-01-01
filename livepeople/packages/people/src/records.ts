@@ -16,7 +16,14 @@ import {
 } from './read';
 import type { Fields } from './read';
 
-export const RECORD_KINDS = ['catchup', 'performance', 'meeting', 'comment'] as const;
+export const RECORD_KINDS = [
+  'catchup',
+  'performance',
+  'meeting',
+  'comment',
+  'journey',
+  'action',
+] as const;
 export type RecordKind = (typeof RECORD_KINDS)[number];
 
 /** How they were doing, lowest first. */
@@ -33,6 +40,8 @@ export const RECORD_LIMITS = {
   actionText: 500,
   parts: 50,
   minutes: 1_440,
+  phases: 20,
+  steps: 200,
 } as const;
 
 /** One headed section of a catchup's notes. Only a `shared` one can be in the summary email. */
@@ -46,6 +55,8 @@ export type Action = {
   /** The day it was finished, or null while it is open. */
   doneOn: string | null;
   assignee: string | null;
+  /** The plan it was made a card in, so it is never made one twice. */
+  sentTo?: string;
 };
 
 export type Catchup = {
@@ -70,9 +81,38 @@ export type Performance = {
   /** The catchup it was saved from, or null. */
   catchup: string | null;
 };
-export type Meeting = { kind: 'meeting'; date: string; title: string; text: string };
+export type Meeting = {
+  kind: 'meeting';
+  date: string;
+  title: string;
+  text: string;
+  /** Absent in one kept before meetings had any. */
+  actions?: Action[];
+};
 export type Comment = { kind: 'comment'; date: string; text: string };
-export type PersonRecord = Catchup | Performance | Meeting | Comment;
+/** One step of a journey. A step made into an action is done when that action is. */
+export type JourneyStep = {
+  id: string;
+  title: string;
+  text: string;
+  doneOn: string | null;
+  /** The action in the same journey it became, or null. */
+  action: string | null;
+  /** A course in a knowledgebase: which one it is, never how anyone is doing in it. */
+  course?: { itemId: string; courseId: string };
+};
+export type JourneyPhase = { id: string; title: string; steps: JourneyStep[] };
+/** A plan for someone, from the day it starts (livepeople/docs/specs/006-person/journeys.md). */
+export type Journey = {
+  kind: 'journey';
+  date: string;
+  title: string;
+  phases: JourneyPhase[];
+  actions: Action[];
+};
+/** One action of its own, agreed outside a catchup, meeting or journey. */
+export type SoloAction = { kind: 'action'; date: string; actions: [Action] };
+export type PersonRecord = Catchup | Performance | Meeting | Comment | Journey | SoloAction;
 
 export type RecordRead = { ok: true; record: PersonRecord } | { ok: false; why: string };
 
@@ -94,6 +134,7 @@ const readAction = (row: Fields): Action => ({
   due: check('actions', row.due ?? null, orNull(isDay)),
   doneOn: check('actions', row.doneOn ?? null, orNull(isDay)),
   assignee: check('actions', row.assignee ?? null, orNull(isId)),
+  ...(row.sentTo === undefined ? {} : { sentTo: check('actions', row.sentTo, isId) }),
 });
 
 const readPart = (row: Fields): NotePart => ({
@@ -108,6 +149,52 @@ function readParts(value: unknown): NotePart[] {
   const length = parts.reduce((sum, part) => sum + part.heading.length + part.text.length, 0);
   if (length > RECORD_LIMITS.text) throw new Wrong('parts');
   return parts;
+}
+
+const isCourseRef = (value: unknown): value is string =>
+  typeof value === 'string' && /^[\w-]{1,128}$/.test(value);
+
+const readStep = (row: Fields): JourneyStep => {
+  const course = row.course === undefined ? null : check('phases', row.course, isFields);
+  const action = check('phases', row.action ?? null, orNull(isId));
+  return {
+    id: check('phases', row.id, isId),
+    title: check('phases', row.title, written(RECORD_LIMITS.title)),
+    text: check('phases', row.text ?? '', upTo(2_000)),
+    doneOn: action ? null : check('phases', row.doneOn ?? null, orNull(isDay)),
+    action,
+    ...(course
+      ? {
+          course: {
+            itemId: check('phases', course.itemId, isCourseRef),
+            courseId: check('phases', course.courseId, isCourseRef),
+          },
+        }
+      : {}),
+  };
+};
+
+function readJourney(f: Fields, date: string): Journey {
+  const phases = rows('phases', f.phases ?? [], RECORD_LIMITS.phases, (row) => ({
+    id: check('phases', row.id, isId),
+    title: check('phases', row.title, written(RECORD_LIMITS.title)),
+    steps: rows('phases', row.steps ?? [], RECORD_LIMITS.steps, readStep),
+  }));
+  const steps = phases.flatMap((phase) => phase.steps);
+  if (steps.length > RECORD_LIMITS.steps) throw new Wrong('phases');
+  if (new Set(steps.map(({ id }) => id)).size !== steps.length) throw new Wrong('phases');
+  const actions = rows('actions', f.actions ?? [], RECORD_LIMITS.steps, readAction);
+  const named = steps.flatMap(({ action }) => action ?? []);
+  // An action is one step's, and a step names an action that is there.
+  if (new Set(named).size !== named.length || named.some((id) => !actions.some((a) => a.id === id)))
+    throw new Wrong('phases');
+  return {
+    kind: 'journey',
+    date,
+    title: check('title', f.title, written(RECORD_LIMITS.title)),
+    phases,
+    actions: actions.filter(({ id }) => named.includes(id)),
+  };
 }
 
 const READERS: Readonly<Record<RecordKind, (fields: Fields, date: string) => PersonRecord>> = {
@@ -137,12 +224,19 @@ const READERS: Readonly<Record<RecordKind, (fields: Fields, date: string) => Per
     date,
     title: check('title', f.title, written(RECORD_LIMITS.title)),
     text: check('text', f.text ?? '', upTo(RECORD_LIMITS.text)),
+    actions: rows('actions', f.actions ?? [], RECORD_LIMITS.actions, readAction),
   }),
   comment: (f, date) => ({
     kind: 'comment',
     date,
     text: check('text', f.text, written(RECORD_LIMITS.text)),
   }),
+  journey: readJourney,
+  action: (f, date) => {
+    const [action, ...others] = rows('actions', f.actions, 1, readAction);
+    if (!action || others.length) throw new Wrong('actions');
+    return { kind: 'action', date, actions: [action] };
+  },
 };
 
 const isKind = (value: unknown): value is RecordKind =>

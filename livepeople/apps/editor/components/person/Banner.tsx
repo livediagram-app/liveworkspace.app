@@ -11,16 +11,19 @@ import { Fragment, type ReactNode } from 'react';
 import { monthAndYear, MONTHS } from '@/lib/person/dates';
 import { alongTwelveMonths, moodPoints, moodY, type MoodPoint } from '@/lib/person/mood';
 import { finished, RHYTHM_WORDS } from '@/lib/person/reading';
-import { Face, FEELINGS, Portrait, Press } from './bits';
+import { Face, FEELINGS, Press } from './bits';
 import { useCan, usePersonPage, type Over } from './context';
 import * as Icon from './icons';
 import { MoodRibbon } from './MoodRibbon';
+import { PersonFace } from './Photo';
 import type { Band } from './useBand';
+import { useLifted } from './useLifted';
 
-/** The last twelve months' catchups, along the banner. */
+/** The last twelve months' catchups, along the banner. One day alone is no line yet, so it has none. */
 export function useMood(): MoodPoint[] {
   const { person, today } = usePersonPage();
-  return moodPoints(finished(person), (day) => alongTwelveMonths(day, today));
+  const points = moodPoints(finished(person), (day) => alongTwelveMonths(day, today));
+  return new Set(points.map((p) => p.date)).size > 1 ? points : [];
 }
 
 const GAP_WEEKS = 5;
@@ -39,7 +42,7 @@ const LABEL = 'absolute top-2.5 -translate-x-1/2 text-xs font-medium text-white/
 function MoodLine({ phone }: { phone: boolean }) {
   const { today } = usePersonPage();
   const points = useMood();
-  if (points.length === 0) return <div className={phone ? 'h-16' : 'h-20'} />;
+  if (points.length === 0) return <div className={phone ? 'h-4' : 'h-6'} />;
   const height = phone ? 132 : 176;
   const lowest = points.reduce((a, b) => (b.level < a.level ? b : a));
   const latest = points.at(-1)!;
@@ -115,23 +118,38 @@ export function Banner({ band }: { band: Band }) {
   const { details } = person;
   const phone = band === 'phone';
   const job = jobOf(details);
+  // The months start under the Share and account card.
+  const moods = useMood().length > 0;
+  // The page scrolls under it. The mood line goes first: only who this is, as tall as with no line, stays.
+  const goes = moods ? (phone ? 146 : 238) : 0;
+  const [banner, lifted] = useLifted(goes);
   return (
     <section
+      ref={banner}
+      data-lifted={lifted}
       aria-label={person.name}
-      className={`person-banner relative shrink-0 overflow-hidden ${phone ? '' : 'mx-6 mt-4 rounded-[20px] shadow-[0_14px_40px_rgb(15_35_70/0.28)] min-[2000px]:mx-10 min-[2000px]:mt-5'}`}
+      className={`person-banner sticky z-20 shrink-0 overflow-hidden ${phone || !moods ? '' : 'pt-14'}`}
+      style={{ top: -goes }}
     >
       <MoodLine phone={phone} />
       <div
-        className={`flex flex-wrap items-end gap-x-[22px] gap-y-4 ${phone ? 'px-4 pb-4' : 'px-10 pb-[26px] max-[1100px]:px-6'}`}
+        className={`flex flex-wrap items-end gap-x-[22px] gap-y-4 ${phone ? 'px-4 pb-4' : 'px-6 pb-6 min-[2260px]:px-10'}`}
       >
         <div className={`flex min-w-0 flex-1 items-end ${phone ? 'gap-4' : 'gap-[22px]'}`}>
-          <Portrait id={person.id} size={phone ? 78 : 112} ring={phone ? 3 : 4} />
+          <PersonFace
+            id={person.id}
+            name={person.name}
+            colour={person.details.style.colour}
+            photo={person.details.photo}
+            size={phone ? 78 : 112}
+            ring={phone ? 3 : 4}
+          />
           <div className="flex min-w-0 flex-1 flex-col gap-2 pb-0.5">
-            <h2
+            <h1
               className={`font-bold text-balance wrap-anywhere text-white ${phone ? 'text-[26px] leading-tight tracking-tight' : 'text-[40px] leading-[1.1] tracking-[-1.2px]'}`}
             >
               {person.name}
-            </h2>
+            </h1>
             {job ? (
               <p className="text-[17px] leading-tight font-medium text-white/95 max-sm:text-[15px]">
                 {job}
@@ -142,7 +160,8 @@ export function Banner({ band }: { band: Band }) {
         </div>
         {phone ? <Facts /> : null}
         {phone ? null : (
-          <div className="flex items-center gap-2.5">
+          // As wide as the Share and account card above it at least, so a long name never runs under that.
+          <div className="flex min-w-48 items-center justify-end gap-2.5">
             {can('edit') ? (
               <>
                 {band === 'tablet' ? null : (
@@ -157,7 +176,6 @@ export function Banner({ band }: { band: Band }) {
                 </Press>
               </>
             ) : null}
-            <MoreMenu look="banner" />
           </div>
         )}
       </div>
@@ -185,10 +203,13 @@ export function SlimBanner({ children }: { children?: ReactNode }) {
   const { person } = usePersonPage();
   const points = useMood();
   const job = jobOf(person.details);
+  const [banner, lifted] = useLifted();
   return (
     <section
+      ref={banner}
+      data-lifted={lifted}
       aria-label={person.name}
-      className="person-banner relative mx-6 mt-3.5 flex min-h-[76px] shrink-0 items-center gap-3.5 overflow-hidden rounded-2xl py-3 pr-5 pl-[18px] max-sm:m-0 max-sm:rounded-none max-sm:px-4 min-[2000px]:mx-10"
+      className="person-banner sticky top-0 z-20 flex min-h-[76px] shrink-0 items-center gap-3.5 overflow-hidden py-3 pr-[calc(var(--corner-card-span,0px)+24px)] pl-6 max-sm:px-4 min-[2260px]:pl-10"
     >
       <div
         aria-hidden
@@ -197,16 +218,33 @@ export function SlimBanner({ children }: { children?: ReactNode }) {
         <MoodRibbon points={points} />
       </div>
       <span className="relative">
-        <Portrait id={person.id} size={50} ring={3} />
+        <PersonFace
+          id={person.id}
+          name={person.name}
+          colour={person.details.style.colour}
+          photo={person.details.photo}
+          size={50}
+          ring={3}
+        />
       </span>
       <div className="relative min-w-0 flex-1">
-        <h2 className="truncate text-xl font-bold tracking-tight text-white">{person.name}</h2>
+        <h1 className="truncate text-xl font-bold tracking-tight text-white">{person.name}</h1>
         {job ? <p className="truncate text-sm font-medium text-white/95">{job}</p> : null}
       </div>
       <div className="relative flex shrink-0 items-center gap-2.5 max-sm:hidden">{children}</div>
     </section>
   );
 }
+
+/** What a view is, and what can be added to it. */
+export const ViewTitle = ({ title, children }: { title: string; children?: ReactNode }) => (
+  <div className="flex flex-wrap items-center gap-3">
+    <h2 className="min-w-0 flex-1 basis-60 text-xl font-semibold tracking-tight text-ink">
+      {title}
+    </h2>
+    <div className="flex gap-3 max-sm:w-full empty:hidden">{children}</div>
+  </div>
+);
 
 type Row = { label: string; icon: ReactNode; over: Over };
 
@@ -226,7 +264,6 @@ export function useMoreRows(): Row[][] {
         ]
       : [],
     [
-      row('All Actions', <Icon.Actions key="i" />, { kind: 'actions' }),
       ...(offline
         ? []
         : [
@@ -250,18 +287,13 @@ export function useMoreRows(): Row[][] {
   ].filter((group) => group.length > 0);
 }
 
-export function MoreMenu({ look }: { look: 'banner' | 'icon' }) {
+export function MoreMenu() {
   const { open } = usePersonPage();
   const menu = useMenuButton();
   const groups = useMoreRows();
   return (
     <>
-      <Press
-        look={look}
-        className={look === 'banner' ? 'px-[13px]' : ''}
-        aria-label="More Options"
-        {...menu.triggerProps}
-      >
+      <Press look="icon" className="shrink-0" aria-label="More Options" {...menu.triggerProps}>
         <Icon.More />
       </Press>
       {menu.open && menu.trigger ? (

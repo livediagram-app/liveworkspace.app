@@ -282,7 +282,7 @@ export function DetailsScene() {
           a photo
         </T>
         <Field x={124} y={32} w={250} name="Name" value="Priya Nair" />
-        <Field x={124} y={68} w={121} name="Job Title" value="Senior Engineer" />
+        <Field x={124} y={68} w={121} name="Job Role" value="Senior Engineer" />
         <Field x={253} y={68} w={121} name="Team" value="Storefront" />
         <Field x={124} y={104} w={121} name="How You Know Them" value="Reports to you" />
         <Field x={253} y={104} w={121} name="Since" value="March 2025" />

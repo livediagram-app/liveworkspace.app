@@ -246,21 +246,11 @@ export function Face({ cx, cy, r = 9, mood }: { cx: number; cy: number; r?: numb
   );
 }
 
-// A portrait is drawn in pixels from the file's id, never a photo: hair, face, eyes, mouth and shoulders.
-const PIXELS = [
-  '..hhhh..',
-  '.hhhhhh.',
-  '.hffffh.',
-  '.hefefh.',
-  '.hffffh.',
-  '.hfmmfh.',
-  '..ffff..',
-  '.ssssss.',
-];
+// A portrait is the person's initials on their file's colour, until they have a photo.
 const PEOPLE = {
-  Priya: { h: '#2c1512', f: '#c98a58', s: '#0f9f8f' },
-  Owen: { h: '#8a4b1f', f: '#f1c9a5', s: '#4453c8' },
-  Ella: { h: '#d6a23a', f: '#f6d5b8', s: '#1f7a54' },
+  Priya: { initials: 'PN', ground: '#f5c518', ink: '#2a1f00' },
+  Owen: { initials: 'OP', ground: '#1e3a8a', ink: '#ffffff' },
+  Ella: { initials: 'EN', ground: '#14532d', ink: '#ffffff' },
 } as const;
 export type PersonName = keyof typeof PEOPLE;
 
@@ -275,26 +265,20 @@ export function Portrait({
   size?: number;
   who?: PersonName;
 }) {
-  const c = PEOPLE[who];
-  const fill: Record<string, string> = { ...c, e: '#2c1512', m: '#a8443c' };
-  const p = size / 8;
+  const { initials, ground, ink } = PEOPLE[who];
   return (
     <g>
-      <rect x={x} y={y} width={size} height={size} rx={size * 0.22} style={{ fill: '#fbe08a' }} />
-      {PIXELS.flatMap((row, j) =>
-        [...row].map((k, i) =>
-          k === '.' ? null : (
-            <rect
-              key={`${i}-${j}`}
-              x={x + i * p}
-              y={y + j * p}
-              width={p + 0.2}
-              height={p + (j === 7 ? 0 : 0.2)}
-              style={{ fill: fill[k] }}
-            />
-          ),
-        ),
-      )}
+      <rect x={x} y={y} width={size} height={size} rx={size * 0.22} style={{ fill: ground }} />
+      <text
+        x={x + size / 2}
+        y={y + size * 0.64}
+        textAnchor="middle"
+        fontSize={size * 0.4}
+        fontWeight={700}
+        style={{ fill: ink }}
+      >
+        {initials}
+      </text>
     </g>
   );
 }

@@ -7,39 +7,16 @@ import { longDay, monthName, plural, shortDay, shortMonth } from '@/lib/person/d
 import { actionRing, finished, lastReview, openActions, performance } from '@/lib/person/reading';
 import { useConnectedItems } from '@/lib/person/useConnectedItems';
 import { ActionRows } from './ActionRows';
-import { Bar, Card, CardTitle, Face, FEELINGS, IconBox, Press, Quiet } from './bits';
+import { Bar, Card, CardTitle, Face, FEELINGS, IconBox, Press, Quiet, Ring } from './bits';
 import { useCan, usePersonPage } from './context';
 import * as Icon from './icons';
 
 const SHOWN = 4;
 
-function Ring({ done, all, size = 64 }: { done: number; all: number; size?: number }) {
-  const round = 2 * Math.PI * 26;
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className="shrink-0">
-      <circle cx="32" cy="32" r="26" fill="none" strokeWidth="8" className="stroke-own-tint" />
-      <circle
-        cx="32"
-        cy="32"
-        r="26"
-        fill="none"
-        strokeWidth="8"
-        strokeLinecap="round"
-        transform="rotate(-90 32 32)"
-        strokeDasharray={`${all ? (done / all) * round : 0} ${round}`}
-        className={`stroke-own-fill ${done ? '' : 'opacity-0'}`}
-      />
-      <text x="32" y="38" textAnchor="middle" className="fill-ink text-[17px] font-bold">
-        {done}
-      </text>
-    </svg>
-  );
-}
-
 const openWords = (n: number) => (n === 0 ? 'No Open Actions' : `${plural(n, 'Open Action')}`);
 
 export function ActionsCard() {
-  const { person, today, open } = usePersonPage();
+  const { person, today, setView } = usePersonPage();
   const rows = openActions(person);
   const ring = actionRing(person, today);
   if (rows.length === 0 && ring.all === 0) return null;
@@ -56,7 +33,7 @@ export function ActionsCard() {
       </div>
       {rows.length > 0 ? <ActionRows rows={rows.slice(0, SHOWN)} /> : null}
       {rows.length > SHOWN ? (
-        <Press look="plain" onClick={() => open({ kind: 'actions' })}>
+        <Press look="plain" onClick={() => setView('actions')}>
           {`See All ${rows.length}`}
         </Press>
       ) : null}
@@ -66,7 +43,7 @@ export function ActionsCard() {
 
 /** The phone's: one line that opens the list. */
 export function ActionsLine() {
-  const { person, today, open } = usePersonPage();
+  const { person, today, setView } = usePersonPage();
   const rows = openActions(person);
   const ring = actionRing(person, today);
   if (rows.length === 0) return null;
@@ -74,7 +51,7 @@ export function ActionsLine() {
   return (
     <button
       type="button"
-      onClick={() => open({ kind: 'actions' })}
+      onClick={() => setView('actions')}
       className="flex w-full cursor-pointer items-center gap-2.5 rounded-[18px] border border-edge bg-card px-4 py-2.5 text-left shadow-card focus-visible:outline-2 focus-visible:outline-own-ink"
     >
       <Ring {...ring} size={40} />

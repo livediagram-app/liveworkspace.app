@@ -2,6 +2,7 @@
 // (livepeople/docs/specs/006-person/file.md).
 import { isDay } from './dates';
 import { newDetails, readDetails, readName, type PersonDetails } from './person';
+import { withActions } from './actions';
 import { attempt, check, isFields, isId, orNull, rows, upTo, Wrong } from './read';
 import type { Fields } from './read';
 import { readRecord, RECORD_LIMITS, type PersonRecord } from './records';
@@ -65,9 +66,8 @@ const isItemId = (value: unknown): value is string =>
 
 /** An account in a file someone made could be anyone's, so nothing imported is assigned to one. */
 const unassigned = (record: PersonRecord): PersonRecord =>
-  record.kind === 'catchup'
-    ? { ...record, actions: record.actions.map((action) => ({ ...action, assignee: null })) }
-    : record;
+  // Nor is it on anyone's board.
+  withActions(record, ({ sentTo: _, ...action }) => ({ ...action, assignee: null }));
 
 function readStored(row: Fields): StoredRecord {
   const read = readRecord(row.record);

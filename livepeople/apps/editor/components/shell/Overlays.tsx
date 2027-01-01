@@ -1,27 +1,26 @@
 'use client';
 
 // Whatever is open over a person's page, one at a time.
+import { SyncFirst } from '../person/SyncFirst';
 import { useAutomationsDoor } from '@liveworkspace/automations-ui';
 import { downloadBlob } from '@liveworkspace/ui/download-blob';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
-import { SyncGateDialog } from '@liveworkspace/workbench/components/dialogs/SyncGateDialog';
-import { authHrefWithReturn } from '@liveworkspace/workbench/components/chrome/auth-routes';
-import { useItemSnapshotsDoor } from '@liveworkspace/snapshots/ui';
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useOfflineMoves } from '@/hooks/persistence/useOfflineMoves';
-import { API_BASE, apiFetch, apiHeaders } from '@/lib/api/core';
-import { moveFailure } from '@/lib/offline/move';
 import { PERSON_FILE, personFile, timelineText } from '@livepeople/person-file';
 import { track } from '@/lib/telemetry';
-import { ActionsDialog } from '../person/ActionsDialog';
 import { Press, Quiet } from '../person/bits';
 import { CatchupDrawer } from '../person/CatchupDrawer';
-import { useCan, usePersonPage } from '../person/context';
+import { usePersonPage } from '../person/context';
+import { usePersonSnapshots } from '../person/usePersonSnapshots';
 import { DetailsDialog } from '../person/DetailsDialog';
 import { ConnectDialog, CreateFileDialog } from '../person/FileDialogs';
 import { FormHead } from '../person/Form';
 import { exportHeroArt } from '@liveworkspace/ui/dialog-hero-art/export';
+import { ActionDialog } from '@/components/person/ActionDialog';
+import { EditJourney, StepAction } from '../person/JourneyDialog';
+import { StartJourney } from '../person/StartJourney';
 import { RecordDialog } from '../person/RecordDialog';
 import {
   AddReminder,
@@ -42,7 +41,7 @@ const SnapshotsDialog = dynamic(
 );
 
 export function Overlays() {
-  const { over, open } = usePersonPage();
+  const { over, open, as, offline } = usePersonPage();
   const close = () => open(null);
   switch (over?.kind) {
     case undefined:
@@ -52,13 +51,32 @@ export function Overlays() {
     case 'record':
       return <RecordDialog key={over.id} kind={over.record} recordId={over.id} onClose={close} />;
     case 'details':
-      return <DetailsDialog {...(over.plan ? { plan: true } : {})} onClose={close} />;
+      return (
+        <DetailsDialog
+          {...(over.plan ? { plan: true } : {})}
+          {...(over.tab ? { first: over.tab } : {})}
+          onClose={close}
+        />
+      );
+    case 'action':
+      return <ActionDialog id={over.id} onClose={close} />;
     case 'delete-record':
       return <DeleteRecord id={over.id} onClose={close} />;
     case 'delete-review':
       return <DeleteReview id={over.id} onClose={close} />;
     case 'summary':
       return <SummaryDialog recordId={over.id} onClose={close} />;
+    case 'journey':
+      // The page turned to it instead.
+      return null;
+    case 'start-journey':
+      return (
+        <StartJourney {...(over.template ? { template: over.template } : {})} onClose={close} />
+      );
+    case 'edit-journey':
+      return <EditJourney id={over.id} onClose={close} />;
+    case 'step-action':
+      return <StepAction id={over.id} step={over.step} onClose={close} />;
     case 'review':
       return <StartReview onClose={close} />;
     case 'style':
@@ -66,13 +84,20 @@ export function Overlays() {
     case 'share':
       return <Share onClose={close} />;
     case 'connect':
-      return <ConnectDialog onClose={close} />;
+      // The files are an account's, so someone signed out has none to pick from.
+      return as.who.id ? (
+        <ConnectDialog onClose={close} />
+      ) : (
+        <SyncFirst tool="Connect File" onClose={close} />
+      );
     case 'create-file':
-      return <CreateFileDialog onClose={close} />;
+      return offline ? (
+        <SyncFirst tool="Create New File" onClose={close} />
+      ) : (
+        <CreateFileDialog onClose={close} />
+      );
     case 'reminder':
       return <AddReminder onClose={close} />;
-    case 'actions':
-      return <ActionsDialog onClose={close} />;
     case 'history':
       return <History onClose={close} />;
     case 'automations':
@@ -88,42 +113,12 @@ export function Overlays() {
 
 /** Someone kept only here has to be in the account before anyone else can open them. */
 function Share({ onClose }: { onClose: () => void }) {
-  const { person, offline, as } = usePersonPage();
-  const { syncToCloud } = useOfflineMoves();
-  if (!offline) return <ShareHost onClose={onClose} />;
-  return (
-    <SyncGateDialog
-      app="livepeople"
-      tool="Share"
-      onSyncToCloud={() => syncToCloud(person)}
-      signInHref={
-        as.who.id
-          ? undefined
-          : authHrefWithReturn('/sign-in/', `/person/${encodeURIComponent(person.id)}`)
-      }
-      describeFailure={moveFailure}
-      onClose={onClose}
-    />
-  );
+  const { offline } = usePersonPage();
+  return offline ? <SyncFirst tool="Share" onClose={onClose} /> : <ShareHost onClose={onClose} />;
 }
 
 function History({ onClose }: { onClose: () => void }) {
-  const { person, as, offline } = usePersonPage();
-  const can = useCan();
-  const { shareCode } = as;
-  const { id: viewerId } = as.who;
-  const headers = useCallback(
-    (opts: { body?: boolean }) => apiHeaders(viewerId, { ...opts, share: shareCode ?? null }),
-    [viewerId, shareCode],
-  );
-  const door = useItemSnapshotsDoor({
-    allowed: !offline && can('edit'),
-    itemUrl: `${API_BASE}/persons/${encodeURIComponent(person.id)}`,
-    noun: 'person',
-    viewerId,
-    apiFetch,
-    apiHeaders: headers,
-  });
+  const door = usePersonSnapshots();
   return door ? <SnapshotsDialog door={door} onClose={onClose} /> : null;
 }
 
@@ -174,12 +169,12 @@ function Export({ onClose }: { onClose: () => void }) {
         titleId={titleId}
         title={`Export ${person.name}`}
         art={exportHeroArt}
-        help="exportImport"
+        help="exportPerson"
         subtitle="Both hold everything, private notes included. Keep them somewhere safe."
         onClose={onClose}
       />
       <div className="flex flex-col gap-3 p-6 max-sm:p-4">
-        {choice('livepeople File', 'Opens again in livepeople, exactly as it is now.', () =>
+        {choice('livepeople File', 'Everything in one file, to keep as a copy.', () =>
           save(personFile(person), PERSON_FILE.type, PERSON_FILE.ending),
         )}
         {choice('Timeline as Markdown', 'Every record in words, to read or print.', () =>
