@@ -11,17 +11,42 @@ export const APP_SECTIONS: LegalSection[] = [
         <p>
           When you import a photo of sticky notes, signed in or not, the notes are found in your
           browser, and crops of them are sent through our API to built-in AI (
-          <strong>Cloudflare</strong> Workers AI) to read the handwriting, or, if an AI key of the
-          space it is in applies, to that key&rsquo;s provider. We do not store the crops. If they
-          are read on your device instead (your choice, AI turned off, or the day&rsquo;s limit
-          used), nothing is sent: your browser downloads the reading model once from{' '}
-          <strong>Hugging Face</strong>, which sees your IP address.
+          <strong>Cloudflare</strong> Workers AI) to read the handwriting, or, if the space has its
+          own AI key, to that key&rsquo;s provider. We do not store the crops. If they are read on
+          your device instead (your choice, AI turned off, or built-in AI&rsquo;s limit used up),
+          nothing is sent: your browser downloads the reading model from{' '}
+          <strong>Hugging Face</strong> and the program that runs it from <strong>jsDelivr</strong>,
+          which each see your IP address.
         </p>
         <p>
-          livediagram&rsquo;s other AI features (Draw with AI, and the summary for Send to Knowledge
-          Base) are under <a href="#ai-features">AI features</a>.
+          livediagram&rsquo;s other AI features (Draw with AI, Write with AI for a picture&rsquo;s
+          description, and the summary for Send to Knowledge Base) are under{' '}
+          <a href="#ai-features">AI features</a>.
         </p>
       </>
+    ),
+  },
+  {
+    app: 'livediagram.app',
+    id: 'livediagram-github',
+    title: 'Diagrams in GitHub, and live status',
+    body: (
+      <ul>
+        <li>
+          <strong>GitHub.</strong> If you connect a repository to livediagram&rsquo;s GitHub App, we
+          keep your GitHub username and the access GitHub gives us (encrypted), which repositories
+          you connected, and which of them you can push to. For each diagram a repository keeps, we
+          hold where its file is, a copy of that file, who is editing it and its pull request. When
+          you lock a diagram you changed, the diagram goes to GitHub as a commit and a pull request
+          in your name, for anyone who can see the repository. Comments are never sent.
+          Disconnecting stops it, and each diagram stays as it is.
+        </li>
+        <li>
+          <strong>Live status.</strong> If a shape is set to show whether an address is up, our
+          server asks that address about once a minute while the diagram is open. It sends nothing
+          about you or the diagram.
+        </li>
+      </ul>
     ),
   },
   {
@@ -40,21 +65,22 @@ export const APP_SECTIONS: LegalSection[] = [
             <strong>GitHub.</strong> If a plan&rsquo;s editor connects it to liveplanner&rsquo;s
             GitHub App, we keep the installation, the GitHub account it belongs to, who connected it
             and when, and the repositories chosen. GitHub then tells us about pull requests in those
-            repositories, and for each we keep its address, title, state, latest commit and the
-            cards it names, so cards can show it and automations can act on it. Disconnecting ends
-            it.
+            repositories, and for each we keep its address, title, state, latest commit, check
+            results, the GitHub usernames of its author and reviewers with what each reviewer
+            decided, and the cards it names, so cards can show it and automations can act on it.
+            Disconnecting ends it.
           </li>
           <li>
             <strong>Email to Board.</strong> A board can have its own secret address. Mail sent to
             it is received by Cloudflare, checked, and turned into a card: its subject, message,
-            pictures and the sender&rsquo;s address go on the card. We also count, for an hour, how
-            much each sender has sent, to stop floods.
+            pictures, PDFs and the sender&rsquo;s address go on the card. We also count, for an
+            hour, how much each sender has sent, to stop floods.
           </li>
           <li>
             <strong>Calendar feeds.</strong> A plan, or your own work, can be subscribed to from a
-            calendar app through a secret link, which shows the cards&rsquo; titles and dates to
-            whatever calendar holds the link. We keep only a one-way hash of the link, and Reset
-            Link stops the old one.
+            calendar app through a secret link, which shows the cards&rsquo; titles and dates, their
+            board and column and a link to each, to whatever calendar holds the link. We keep only a
+            one-way hash of the link, and Reset Link stops the old one.
           </li>
         </ul>
       </>
@@ -99,50 +125,124 @@ export const APP_SECTIONS: LegalSection[] = [
   {
     app: 'livedesign.app',
     id: 'livedesign-everything-above',
-    title: 'Nothing beyond the above',
+    title: 'Logos, wireframes, photos and 3D models',
     body: (
       <p>
-        livedesign&rsquo;s logos and wireframes are stored as described under{' '}
-        <a href="#what-the-apps-store">What the apps store</a>, and photos you edit are images you
-        upload, handled the same way. It handles your data in no way of its own.
+        livedesign&rsquo;s logos, wireframes, social posts, photos and 3D models are stored as
+        described under <a href="#what-the-apps-store">What the apps store</a>. Photos you edit are
+        images you upload, handled the same way, and each edit&rsquo;s layers are kept with the
+        design, as are models you import. What Ask AI sends about a 3D model is under{' '}
+        <a href="#ai-features">AI features</a>. livedesign handles your data in no other way of its
+        own.
       </p>
     ),
   },
   {
     app: 'liveknowledge.app',
     id: 'liveknowledge-everything-above',
-    title: 'Search, Ask and agents',
+    title: 'Search, courses, reading and publishing',
     body: (
-      <p>
-        liveknowledge&rsquo;s knowledgebases and their pages are stored as described under{' '}
-        <a href="#what-the-apps-store">What the apps store</a>, and each knowledgebase&rsquo;s
-        search index is kept in its own storage beside its pages. What Ask, its other AI features
-        and a course&rsquo;s marking send, and a knowledgebase&rsquo;s own AI key, are under{' '}
-        <a href="#ai-features">AI features</a>. An agent connected through its MCP server sees only
-        what the person or token it acts for can open. A knowledgebase published as a public site
-        can be read by anyone, and its pages load fonts from Google Fonts.
-      </p>
+      <>
+        <p>
+          liveknowledge&rsquo;s knowledgebases and their pages are stored as described under{' '}
+          <a href="#what-the-apps-store">What the apps store</a>, and each knowledgebase&rsquo;s
+          search index is kept in its own storage beside its pages. What Ask, its other AI features
+          and a course&rsquo;s marking send, and a knowledgebase&rsquo;s own AI key, are under{' '}
+          <a href="#ai-features">AI features</a>. An agent connected through its MCP server sees
+          only what the person or token it acts for can open.{' '}
+        </p>
+        <ul>
+          <li>
+            <strong>Courses and required reading.</strong> When you take a course, the knowledgebase
+            keeps your answers, your marks and how far you got. When a page is marked for you to
+            read, it keeps that you confirmed it, and when. The people who run the course or the
+            page see both, by name.
+          </li>
+          <li>
+            <strong>Page activity.</strong> Who changed a page and what they did is kept for 30
+            days, and who watches a page or looks after it for as long as they do.
+          </li>
+          <li>
+            <strong>Publishing.</strong> A published knowledgebase can be read by anyone. Its pages
+            load fonts from Google Fonts, and show writers&rsquo; names only if whoever publishes it
+            turns that on.
+          </li>
+        </ul>
+      </>
     ),
   },
   {
     app: 'livesites.app',
     id: 'livesites-published-sites',
-    title: 'Published sites',
+    title: 'Your site',
     body: (
       <>
         <p>
-          livesites&rsquo;s sites and their pages are stored as described under{' '}
-          <a href="#what-the-apps-store">What the apps store</a>, and images you place on them are
-          images you upload, handled the same way. A site you publish is on the open web: anyone
-          with its address can read it, and search engines can index it.
+          A site you are building is stored as described under{' '}
+          <a href="#what-the-apps-store">What the apps store</a>, and images you place on it are
+          images you upload, handled the same way. Publishing adds to that:
         </p>
         <ul>
           <li>
-            <strong>Visitors to a published site.</strong> A published site sets no cookies (sending
-            a form sets one short-lived cookie, below), runs no tracking, and loads its fonts from
-            its own address, not a third party. Our servers log an error with the site it happened
-            on, never the visitor&rsquo;s address. What a site&rsquo;s owner puts on it from
-            elsewhere is covered next.
+            <strong>It becomes public.</strong> Anyone with a published site&rsquo;s address can
+            read it, and search engines can index it.
+          </li>
+          <li>
+            <strong>So does what you connect to it.</strong> Articles, knowledgebase pages, form
+            questions, designs, diagrams, slides, and the cards or sheet rows you show on a site
+            become public when you publish, for everyone who visits. From cards and sheets, only the
+            fields you choose to show are published. The site keeps its copy until it is next
+            published, so changing or deleting the original does not change the site by itself.
+          </li>
+          <li>
+            <strong>What we keep for it.</strong> Its address, and an earlier one for the 30 days it
+            forwards; whether it is live; the files, pictures and videos of its last 10 published
+            versions; and, for each time it was published, when and by whom.
+          </li>
+          <li>
+            <strong>Its own domain.</strong> If you connect a domain, we keep its name, the records
+            it needs and whether it works, and give the name to Cloudflare, which checks it and
+            makes its security certificate. A domain that has not connected after 7 days is
+            released.
+          </li>
+          <li>
+            <strong>Unpublishing and deleting.</strong> When you unpublish a site or move it to the
+            Trash, it goes offline, and its address is kept for it for 30 days. Its published
+            versions are kept with it, so you can publish again. When it is deleted for good, its
+            published files, its domain and its visitor numbers are deleted with it. We keep a short
+            record that it existed: its id, its owner&rsquo;s account id, and any hold or takedown
+            and why.
+          </li>
+          <li>
+            <strong>If we take it down.</strong> Nobody can visit it, and it can&rsquo;t be
+            published again unless we restore it. You can still open and edit it, and nothing in it
+            is deleted.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    app: 'livesites.app',
+    id: 'livesites-visitors',
+    title: 'Visitors to a published site',
+    body: (
+      <>
+        <ul>
+          <li>
+            <strong>Who is responsible.</strong> Both of us, for different things. The site&rsquo;s
+            owner decides what it says, what its forms ask for and what it shows from elsewhere, so
+            they are responsible for that, for what visitors send them, and for telling visitors
+            about it. We store and pass it on for them. We are responsible for what we do for
+            ourselves: keeping the site running and safe, checking that a person sent a form, and
+            handling reports.
+          </li>
+          <li>
+            <strong>Visiting.</strong> A published site sets no cookies (sending a form sets one
+            short-lived cookie, below), runs no tracking, and loads its fonts and pictures from its
+            own address, not a third party. Our servers log an error with the site it happened on,
+            never the visitor&rsquo;s address. Cloudflare keeps its standard request logs, as for
+            all our sites.
           </li>
           <li>
             <strong>Counting visits.</strong> As our server sends a page of a published site, it
@@ -153,17 +253,31 @@ export const APP_SECTIONS: LegalSection[] = [
             IP address, cookie, device, location or identifier, and nothing that joins one page
             opened to another, so nobody is followed from page to page. To leave out known bots we
             read the browser&rsquo;s name as the page is asked for, and don&rsquo;t keep it. The
-            people who can edit the site see the totals. We keep them for 400 days, and delete them
-            when the site is deleted.
+            people who can edit the site see the totals. Totals more than 400 days old are deleted
+            as new visits are counted, and all of them when the site is deleted.
           </li>
           <li>
-            <strong>YouTube and Vimeo videos on a site.</strong> Nothing is asked of YouTube or
-            Vimeo until a visitor presses play; the still picture comes from the site itself. When
-            they do, the player loads from YouTube (its youtube-nocookie.com address) or Vimeo,
-            which then sees their IP address and may set cookies or use the browser&rsquo;s storage,
-            under its own privacy policy. On a free address, play opens the video on YouTube or
-            Vimeo in a new tab. A video from a file link is copied to the site and asks nothing of
-            anyone else.
+            <strong>Forms.</strong> A form placed on a site is a liveplanner form: what a visitor
+            sends goes into that form&rsquo;s sheet in liveplanner, handled as liveplanner handles
+            any form, and is seen by the people who can open the sheet. A Contact form&rsquo;s
+            answers go to a plan or to the owner&rsquo;s email, and the site keeps only how many it
+            has sent.
+          </li>
+          <li>
+            <strong>Sending a form.</strong> Sending one opens a page of ours where Cloudflare
+            Turnstile checks that a person sent it, which gives Cloudflare the visitor&rsquo;s IP
+            address. Meanwhile we keep what they wrote for up to 10 minutes, then delete it, or as
+            soon as it is sent. If it can&rsquo;t be sent, we show it back to them so they can try
+            again or copy it. One cookie, on that page only and gone within 10 minutes, makes sure
+            nobody else can see it.
+          </li>
+          <li>
+            <strong>YouTube and Vimeo videos.</strong> Nothing is asked of YouTube or Vimeo until a
+            visitor presses play; the still picture comes from the site itself. When they do, the
+            player loads from YouTube (its youtube-nocookie.com address) or Vimeo, which then sees
+            their IP address and may set cookies or use the browser&rsquo;s storage, under its own
+            privacy policy. On a free address, play instead opens the video on YouTube or Vimeo in a
+            new tab. A video from a file link is copied to the site and asks nothing of anyone else.
           </li>
           <li>
             <strong>Other websites on a site.</strong> A site can show another website inside a
@@ -173,35 +287,27 @@ export const APP_SECTIONS: LegalSection[] = [
             into it goes to it, not to us. It can&rsquo;t read the page it is on.
           </li>
           <li>
-            <strong>Live files on a site.</strong> A site can show a file from another of our apps.
-            The person adding it must be allowed to share the file, and we make a view-only link on
-            it for that site, which every visitor then uses. Visitors never see its comments or the
-            people on it, nor any tab left out. The link stops when the file is deleted or archived,
-            or someone presses <strong>Stop Sharing</strong>.
+            <strong>Live files on a site.</strong> A site can show a file from another of our apps,
+            as it is now. The person adding it must be allowed to share the file, and we make a
+            view-only link on it for that site, which every visitor then uses. It loads in a frame
+            from that app, which works as the app does anywhere else (see{' '}
+            <a href="#cookies-and-local-storage">Cookies and local storage</a>). Visitors never see
+            its comments or the people on it, nor any tab left out. The link stops when the file is
+            deleted or archived, or someone presses <strong>Stop Sharing</strong>.
           </li>
           <li>
             <strong>Checking a link.</strong> When someone adds a video or a website, and again each
             time the site is published, our server asks that address for its title, its picture and
-            whether it lets other sites show it.
-          </li>
-          <li>
-            <strong>Forms on a site.</strong> A form placed on a site is a liveplanner form: what a
-            visitor sends goes into that form&rsquo;s sheet in liveplanner, handled as liveplanner
-            handles any form, and is seen by the people who can open the sheet. A Contact
-            form&rsquo;s answers go to a plan or to the owner&rsquo;s email, and the site keeps only
-            how many it has sent.
-          </li>
-          <li>
-            <strong>Sending a form.</strong> While we check that a person sent it, we keep what a
-            visitor wrote for up to 10 minutes, then delete it, or as soon as it is sent. If it
-            can&rsquo;t be sent, we show it back to them so they can try again or copy it. One
-            cookie, on that page only and gone within 10 minutes, makes sure nobody else can see it.
+            whether it lets other sites show it. When an editor opens the site&rsquo;s dashboard, it
+            also asks the other websites the site links to whether they are still there, at most
+            once a day each.
           </li>
           <li>
             <strong>Reports.</strong> Reporting a site sends the reason, an optional note and, only
-            if you give it, an email address for a reply. We keep a report for 90 days with a
-            one-way hash of the reporter&rsquo;s network, never their IP address, to count reports
-            fairly. The site&rsquo;s owner is not told who reported it.
+            if you give it, an email address for a reply. We keep them for 90 days with a one-way
+            hash of the reporter&rsquo;s network, never their IP address, to count reports fairly,
+            and then delete them the next time a site is reported. They stay that long even if the
+            site is deleted. The site&rsquo;s owner is not told who reported it.
           </li>
         </ul>
       </>
@@ -264,7 +370,7 @@ export const APP_SECTIONS: LegalSection[] = [
       <>
         <p>
           In a Space you can talk to the people near your character, turn on your camera and share
-          your screen. livehuddle&rsquo;s spaces, and everything on their boards, are stored as
+          your screen. livehuddle&rsquo;s Spaces, and everything on their boards, are stored as
           described under <a href="#what-the-apps-store">What the apps store</a>; what you say and
           show in a call is not stored at all.
         </p>
@@ -291,6 +397,12 @@ export const APP_SECTIONS: LegalSection[] = [
             if the stage is set to show cameras. Everyone on your tab can see when you are talking
             (a small level meter above your character, never the sound). Someone with view access
             can listen but never speak or turn on a camera.
+          </li>
+          <li>
+            <strong>Attendance.</strong> A Space keeps who was on each of its tabs: your name, your
+            picture if you have one, and when you joined and left, for 90 days. The people who can
+            edit or take part in the Space can see it. If you visit as a guest and type a name, the
+            Space keeps that name too.
           </li>
           <li>
             <strong>Your character.</strong> Where your character walks, the messages it says, its

@@ -897,7 +897,7 @@ in both environments to the sitemap's pages but the build's `--skip` (`/communit
 | `WARM_ASSETS_MAX`               | `80`                                                            | `item-warm.ts`              |
 | `WARM_TIMEOUT_MS`               | `8000`                                                          | `item-prefetch.ts`          |
 | `WORKSPACE_TOKEN_URL`           | `'/api/auth/workspace-token'`                                   | `token.ts`                  |
-| `LEGAL_UPDATED`                 | `'25 October 2026'`                                             | `legal.ts`                  |
+| `LEGAL_UPDATED`                 | `'1 January 2027'`                                              | `legal.ts`                  |
 | `CONTACT_URL`                   | `'https://www.liveplanner.app/form/90Bgj5sY9eTpVrjhx9tTZj'`     | `legal.ts`                  |
 | `LICENCE_APPS`                  | `(object or list, see file)`                                    | `apps.ts`                   |
 | `EMBEDDED_WORKS`                | `(object or list, see file)`                                    | `embedded-works.ts`         |

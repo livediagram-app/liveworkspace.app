@@ -976,6 +976,37 @@ Each step is its own PR, and both products build and pass their tests after ever
      of it; a route verb only some products have (`react`) is compared in the product, where its drift test reads it.
      Left: the changeset `after` modules (which emails and events follow a write is the product's).
 
+   - Fifteenth slice, the item room's doors and the routes around an item, each bound once by a product's file of the
+     same name, each difference a required binding with no default:
+     - `routes/access`: who a request is from and what it may do with an item, off the index's grant, which every route
+       and room door asks. Bound: the workbench session asking (livehuddle has none), whether a website's link is a
+       content-only pass (not in livehuddle and livesites), and what narrows a level further (liveknowledge's agent
+       scopes). Its `gateWrite` stays its own.
+     - `routes/tab-put`: the editor's whole-tab save, one order of steps for all seven. Bound: whether a save says what
+       it changed, what a one-tab link may not change or place, the fields another route owns, who signs a comment,
+       the last word on what is stored, and who is told. liveknowledge's page tree and liveplanner's form rounds each
+       have one named place in it.
+     - `routes/changesets`, `routes/tab-name`: an agent's writes and a rename. Bound: who may write (liveknowledge's
+       Participant may), 403 or 404 for a refused tab, and the level a token's read shows the room. livesites' submit
+       answers that a site has no elements to change.
+     - `routes/room-routes`, `room-session`, `room-internal`, `room-rules`: joining a room, what it pins on a session,
+       the calls its Worker makes into it, and what a hello may say. Bound: the headers only one room reads, whether a
+       ticket may be view-only, whose stickies are signed, the op kinds the Worker may send, and which name is shown.
+     - `routes/item-doors`: what the Worker settles before an item's Durable Object, starting an item on its first read,
+       and its tabs alone. Bound: the intent a create asks for, whose rename is the index's title too, and whether a
+       signed-in person who came through a link may start an item.
+     - `routes/index-routes`, `routes/teams`, `routes/trash`, `routes/account`, `routes/notify-action`, `limits`,
+       `connected-tab` and `openapi-document`, which assembles the public API document from a product's own manifest.
+
+     The modules that decide access are held at full coverage in api-core's own tests; each product's tests run its
+     binding, and none of them moved. A Durable Object class, its schema steps and `wrangler.toml` stay each product's.
+     Left, and why: the item room's class, its content and its frames, outbox and snapshots, whose copies differ in most
+     of their lines; the schema steps, which never move; `index.ts` and the items' own create, read and save inside the
+     room, where each product keeps its own fields; `room-client`, `walkthroughs`, `library` and the automations' kits,
+     already thin over a shared module; `room-participant`, `room-scope` and `room-op-gate`, which read each product's
+     elements; image routes, `media`, `thumbnail`, the manifests and `routes/auth`, which other open work changes; and
+     livesites' publishing, schedules and automations.
+
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite
    and head, the Avatar panel's body, the walker, walking and the camera, speech bubbles and the composer, the action
