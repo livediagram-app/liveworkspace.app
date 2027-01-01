@@ -7,12 +7,15 @@ import {
   archiveDoorOf,
   listAskedOf,
   shareLinkAskedOf,
+  moveDoorOf,
   throughArchiveDoor,
+  throughMoveDoor,
 } from '@liveworkspace/index-app';
 import { communityService } from '../community-service';
 import { documentRoom } from '../document-client';
 import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { json, noContent } from '../responses';
+import { teamPeople } from '../person/notify';
 import { purgeAtHeaders } from '@liveknowledge/api-schema';
 import { readOptionalBody, requireOwner, shareAccessOf, type RouteContext } from './context';
 import { clientFor, listAsked, refusal, shareLinkOf, summaryOf } from './index-adapters';
@@ -35,7 +38,7 @@ export async function handleDocumentList(ctx: RouteContext): Promise<Response> {
   }
 }
 
-// DELETE /api/documents/:id, POST /api/documents/:id/copy, /share, /archive and /unarchive. Null for anything else.
+// DELETE /api/documents/:id, POST /api/documents/:id/copy, /share, /archive, /unarchive and /move (GET too). Null for anything else.
 export async function handleDocumentIndexRoutes(ctx: RouteContext): Promise<Response | null> {
   const { request, segments, url } = ctx;
   const id = segments[2];
@@ -45,9 +48,30 @@ export async function handleDocumentIndexRoutes(ctx: RouteContext): Promise<Resp
   const isShare = segments.length === 4 && segments[3] === 'share' && request.method === 'POST';
   // To the owner's Archived and back out (@liveworkspace/index-app archive-doors.ts).
   const archiveDoor = archiveDoorOf(segments, request.method);
-  if (!isDelete && !isCopy && !isShare && !archiveDoor) return null;
+  // To another folder or space, and what that would do (@liveworkspace/index-app move-doors.ts).
+  const moveDoor = moveDoorOf(segments, request.method);
+  if (!isDelete && !isCopy && !isShare && !archiveDoor && !moveDoor) return null;
   const client = clientFor(ctx);
   if (client instanceof Response) return client;
+  if (moveDoor) {
+    const personId = requireOwner(ctx);
+    if (personId instanceof Response) return personId;
+    const done = await throughMoveDoor({
+      client,
+      door: moveDoor,
+      itemId: id,
+      team: url.searchParams.get('team'),
+      body: moveDoor === 'move' ? await readOptionalBody(request) : {},
+      personId,
+      teams: ctx.teams,
+      peopleOf: (spaceId) => teamPeople(ctx.env, spaceId),
+    });
+    if ('error' in done) {
+      const { status, ...refused } = done;
+      return json(refused, { status });
+    }
+    return json('move' in done ? done : { document: summaryOf(done.item) });
+  }
   try {
     if (isDelete) {
       // Taken offline (Offline Mode): the cloud copy goes for good, not to the Trash.
