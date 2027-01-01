@@ -5,7 +5,8 @@
 // message): a plan they lost, one of a team they left, or one in the Trash, takes nothing.
 // Then the plan's room makes one card in the type and status the site chose.
 //
-//   Body `answers?` ([{ label, value }]) fills the type's custom fields of the same labels; `check: true` only asks
+//   Body `sendId?` names the message: the same one sent again (its answer was lost) is the card already made, 201.
+//   `answers?` ([{ label, value }]) fills the type's custom fields of the same labels; `check: true` only asks
 //   whether the card could be made for them (200 { reachable: true }, or the same 403), and makes none.
 //   201 { made: true }; 401 bad key; 400 invalid; 403 not_editor; 409 gone; 413 full; 429 busy; 503 not_checked (no
 //   card was made) or unavailable
@@ -14,6 +15,7 @@ import { levelAtLeast } from '@liveplanner/api-schema';
 import type { GrantResponse } from '@liveworkspace/index-client';
 import { grantNow } from '../person/grant-now';
 import { planRoom } from '../plan-client';
+import { sendIdOf } from '../plan-room/taken-writes';
 import { json, methodNotAllowed } from '../responses';
 import type { Env } from '../types';
 
@@ -76,7 +78,9 @@ export async function handleSiteContact(request: Request, env: Env): Promise<Res
   if (grant === 'refused' || !editsWholePlan(grant)) return refuse(403, 'not_editor');
   // A reach check (livesites's editor asking whether the form's chooser still edits the plan): no card.
   if (body.check === true) return json({ reachable: true }, { status: 200 });
+  const sendId = sendIdOf(body.sendId);
   const outcome = await planRoom(env, planId).siteContact({
+    ...(sendId ? { sendId } : {}),
     siteId,
     siteName: text(body.siteName, 200),
     typeId,
