@@ -8,6 +8,7 @@ Derived from [Site dashboard](../site-dashboard.md).
 | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/api-schema/src/site-visits.ts`                         | The wire shapes (`SiteVisits`, `VisitBatch`, `SiteAnswers`, `DeadLinks`), the day key and `referrerName`. Pure; the host imports it alone                 |
 | `apps/host/src/visit.ts`                                         | `visitOf(request, answer, address)`: a view, a visit and its referring name, or null. Pure                                                                |
+| `apps/host/src/look.ts`                                          | `markLook`: a look's page with its own links marked                                                                                                       |
 | `apps/host/src/bots.ts`                                          | `isBot(userAgent)`                                                                                                                                        |
 | `apps/host/src/count.ts`                                         | `noteVisit`: the isolate's totals and their send after `FLUSH_MS`                                                                                         |
 | `apps/api/src/visits/entrypoint.ts`                              | `SiteCounts`, the named `WorkerEntrypoint` the host's `COUNTS` binding calls: `record(batches)`                                                           |
@@ -24,9 +25,10 @@ Derived from [Site dashboard](../site-dashboard.md).
 
 1. `index.ts` answers the request as before. For a `file` path whose answer is `200` or `304` and `text/html`, it calls
    `noteVisit` with the original request (before the free address's prefix and `Referer` are taken off), inside a
-   `try`.
+   `try`. A `text/html` answer to a marked address (`lookMarkOf`: `ls-look` is today or yesterday, UTC) is then rewritten:
+   every `a` and `area` whose `href` starts with one `/` gets the same mark, and the answer is `no-store` with no `ETag`.
 2. `visitOf` answers null unless: the method is `GET`; `Sec-Fetch-Dest`, when sent, is `document`; no `Sec-Purpose`,
-   `Purpose` or `X-Moz` names a prefetch; the user agent is present and not a bot's; and the request did not come from
+   `Purpose` or `X-Moz` names a prefetch; the address carries no live look mark; the user agent is present and not a bot's; and the request did not come from
    the app (`Referer`'s host is `APP_HOST` outside `/live/`, or, on a free address, `Sec-Fetch-Site` is `same-origin`
    with no `Referer`).
 3. The visit rule, in order: a `Referer` on this site (custom: the same host; free: the same host under `/live/<name>`)
@@ -90,6 +92,9 @@ Under `/api/sites/<id>/publish`, after the Publish panel's own checks. Each need
 - The dashboard's code is one dynamic import, asked for when the switch is pressed. The switch and the store are all the
   editor's first load gains.
 - The canvas stays mounted, `inert` and hidden, so Pages comes back as it was.
+- The live card's columns: picture (up to 374 px), words, and 248 px for the third from 896 px. `useBelowReady` holds the
+  rest until the reads settle, at most `HOLD_MS` (4 s). `current-part` watches the cards with one
+  `IntersectionObserver`: the part jumped to while it is three quarters in view, else the first that is.
 - The chart is one line, its last 7 days shaded, drawn in `currentColor`. The pointer, or Left, Right, Home and End once
   it is focused, reads a day out, in a tooltip and to a screen reader.
 - Opening it sends `UI / Opened / SiteDashboard` ([Telemetry](../../017-telemetry/telemetry.md)); what it shows is never
@@ -98,7 +103,7 @@ Under `/api/sites/<id>/publish`, after the Publish panel's own checks. Each need
 ## Tests
 
 `visit.test.ts`, `bots.test.ts` and `count.test.ts` (the host: every row of the spec's table on both kinds of address, hostile
-referrers, grouping, a failing and a hanging count), `visit-store.test.ts` (totals, caps, days under a pinned clock, a purged
+referrers, grouping, a failing and a hanging count), `look.test.ts`, `current-part.test.ts`, `visit-store.test.ts` (totals, caps, days under a pinned clock, a purged
 room), `dashboard-routes.test.ts` (each role on each door), `dead-links.test.ts`, `form-answers.test.ts`,
 `fingerprint.test.ts` (`changeList`), and the editor's `dashboard-model.test.ts`, `dashboard-problems.test.ts`,
 `SiteDashboard.test.tsx` and `dashboard-switch.test.tsx`. `e2e/signed-in/dashboard.spec.ts` publishes from the dashboard,

@@ -39,16 +39,27 @@ in the visits' place. An Offline site has no dashboard until it is synced.
 
 ## What it shows, in order
 
-1. **The live site.** A picture of the home page with its address, a status pill (green Live, amber Changes Not
-   Published, grey Not Published), one large line, the address with Copy Link and Open Site, when it was last published
-   and by whom, the publish button and Preview. Beside them **What Has Changed**: up to three pages or parts, each with
-   what changed ("Page edited", "Colours changed"), then how many more. With nothing changed, that side shows the
-   estimated speed figures of [Speed](publishing.md#speed).
-2. **Needs You.** One list of problems, then new answers, each with one button that does it. With nothing in it, a
-   designed all-clear state, never a bare line.
+1. **The live site.** A picture of the home page with its address, and beside it: a status pill (green Live, amber
+   Changes Not Published, grey Not Published), one large line, the address as a link that opens the site in a new tab,
+   with Copy Link and Open Site as icons beside it (each named, with a tooltip, and 44 px to touch), when it was last
+   published and by whom, then the publish button and Preview. A long address is cut short, never pushing the icons out.
+   In a third column, by what the site needs:
+   - **Never published:** **What Gets Published**: how many pages and their names, and what is worth a look, saying it
+     doesn't stop the publish only when none of it does. The address shown is the one the site's own name would get; an
+     unnamed site shows none. The picture is greyed.
+   - **Changes waiting:** **What Has Changed**: up to three pages or parts, each with what changed ("Page edited",
+     "Colours changed"), then how many more.
+   - **Up to date:** the estimated [Speed](publishing.md#speed) figures, one row each with Good, Needs Work or Poor. How
+     they are worked out is behind **Estimated**, read on hover, focus and by a screen reader.
+2. **Needs You.** One list of problems, then new answers, each with one button that does it. With nothing in it, one calm
+   row with a green tick, a heading and a sentence, with no picture or buttons of its own, never a bare line.
 3. **Visits** and **Came From**.
-4. **Pages**, most visited first, each with its views. Choosing one shows that page's own last 7 and 30 days and where
-   its visitors came from.
+4. **Pages**, most visited first, each with its views ("4,817 views", "1 view"), and "1 to Fix" on a page with problems
+   of its own. Five across where there is room, two on a phone. Choosing one shows that page's own last 7 and 30 days and
+   where its visitors came from.
+
+The jump list marks the part in view. Everything under the live site is drawn together once the visits, answers and links
+have answered, or after four seconds, so nothing on it jumps as they arrive.
 
 The foot says since when visits are counted and what a visit and a view are.
 
@@ -100,7 +111,14 @@ Both are told from that one request, so nobody is followed from page to page, an
 | Names nothing, and the browser says the person went there directly                 | Yes  | Yes   |
 | Names nothing, on a free address, and the browser says a page sent it there        | Yes  | No    |
 | Names nothing, on a custom domain, and the browser says another site sent it there | Yes  | Yes   |
-| Came from the app itself (Open Site, the person check's way back)                  | No   | No    |
+| Is a look from the editor, or a page pressed on to from one                        | No   | No    |
+| Came from the app itself (the person check's way back)                             | No   | No    |
+
+**A look from the editor** is marked on its address: Open Site and every other link the editor gives to the published
+site ends in `?ls-look=<today's UTC day>`. The host counts nothing for a marked request, and marks the links to the
+site's own pages on the page it answers, which is never cached, so pressing on through the site counts nothing either.
+The mark holds for that day and the next. It says nothing about who is looking, and no cookie is set. Copy Link copies the
+unmarked address. A link a page's own script follows, or a form's thank-you page, drops the mark.
 
 **A free address's own pages name nothing.** They run sandboxed ([Headers](hosting.md#headers)), so the browser hides
 where a press on one of their links came from and calls it "another site". Counting those as visits would make every page
@@ -110,7 +128,7 @@ a visit, Typed In or Unknown.
 
 **Left out**: previews (they are never served by the host), `HEAD` and every method but `GET`, pictures, files, feeds and
 anything that is not a page, error pages and redirects, prefetches and prerenders, requests that are not for a whole page
-in a tab, known bots and link previewers by their user agent, a request with no user agent, and looks from the app. Some
+in a tab, known bots and link previewers by their user agent, a request with no user agent, and looks from the editor. Some
 bots pass as people, so the numbers are close, not exact. The owner opening the address by hand counts: telling that
 apart would need to know who they are.
 
