@@ -337,6 +337,13 @@ read: the page is centred on (0, 0), `blank-logo` a 1024 x 1024 artboard from (-
 framed as its device: `blank-wireframe-phone` 423 x 876 from (-211.5, -438), `blank-wireframe-tablet`,
 `blank-wireframe-laptop`, `blank-wireframe-browser` and `blank-wireframe-watch` likewise. The numbers are typed into the description (building the templates when a Worker starts would cost its first request) and a test (`first-page.test.ts` in `packages/agent-verbs`) builds each named template and holds the numbers to its first page, so a template's change fails it.
 
+**Where it goes.** The optional `folder` (a name, a path or an id) and `space` (a team's name or id, or `personal`) file the
+design there; a `space` alone is its top. They are read as every app's create reads them
+([Folders and moving](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#folders-and-moving)): a name two folders have is
+refused with both listed, and so is a folder nobody has or one the person can't add to, before anything is made. The answer's
+`folder` then says the path and the space (`Clients/Acme in Ops`). With neither, the design is filed by its default folder, as
+any create that names no place.
+
 ### 4.3a `add_tab`
 
 Add a **new tab** (its own canvas) to an existing design. The motivating case:
@@ -1208,7 +1215,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (101,400 since the style fields name a border's weights and the paddings); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (102,100 since a create takes `folder` and `space`; 101,400 since the style fields name a border's weights and the paddings); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 129,584 before
   the element format moved and output schemas went shallow (2026-11-21), 93,104 after.
 - **A tab by its name.** Where a tool reads a tab (`read_design`, `update_design`, the tools that load a tab the same way,

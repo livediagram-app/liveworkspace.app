@@ -1,6 +1,6 @@
 import { ApiError } from '@liveworkspace/api-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createdFolderLabel } from './created-folder';
+import { createdFolderLabel, filingFor } from './created-folder';
 
 const clientOf = (json: (path: string) => Promise<unknown>) => ({
   json: json as <T>(path: string) => Promise<T>,
@@ -52,5 +52,34 @@ describe('createdFolderLabel', () => {
     });
     await createdFolderLabel(offline, { folderId: 'f1' }, 'create_x');
     expect(warn).toHaveBeenLastCalledWith('[mcp] create_x folder lookup failed status=network');
+  });
+});
+
+describe('filingFor', () => {
+  const json = vi.fn(async (path: string) =>
+    path === '/teams'
+      ? { teams: [{ id: 't1', name: 'Ops' }], own: null }
+      : { folders: [{ id: 'f1', name: 'Finance', parentId: null, teamId: 't1' }] },
+  );
+  afterEach(() => json.mockClear());
+
+  it('asks nothing and sends nothing with no place asked, so a default folder still answers', async () => {
+    const filing = await filingFor(clientOf(json), {}, 'create_x');
+    expect(filing.body).toEqual({});
+    expect(json).not.toHaveBeenCalled();
+    expect(await filing.label({ folderId: null })).toBe('My Work');
+    const own = new ApiError(403, '{"error":"not_team_member"}');
+    expect(() => filing.refused(own)).toThrow(own);
+  });
+
+  it('sends the place and says it, or the top when the folder went meanwhile', async () => {
+    const filing = await filingFor(clientOf(json), { folder: 'finance' }, 'create_x');
+    expect(filing.body).toEqual({ folderId: 'f1', teamId: 't1' });
+    expect(await filing.label({ folderId: 'f1', teamId: 't1' })).toBe('Finance in Ops');
+    expect(await filing.label(undefined)).toBe('Finance in Ops');
+    expect(await filing.label({ folderId: null, teamId: 't1' })).toBe('Ops');
+    expect(() => filing.refused(new ApiError(403, '{"error":"not_team_member"}'))).toThrow(
+      'You can’t add to “Finance” in Ops',
+    );
   });
 });

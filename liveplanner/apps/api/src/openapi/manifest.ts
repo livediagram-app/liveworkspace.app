@@ -16,6 +16,7 @@
 import { TAB_VIEW_NAMES } from '@liveplanner/api-schema';
 import { NAME_MAX_LENGTH } from '@liveplanner/project';
 import { FIND_QUERY_MAX_LENGTH, VIEW_BUDGET_MAX } from '@liveplanner/project-views';
+import { FOLDERS_TEAM_QUERY, moveRoutes } from '@liveworkspace/api-kit/move-openapi';
 import type { BodySchema } from '@liveworkspace/api-kit/openapi-types';
 import { TAB_DELTA_OPENAPI } from '@liveworkspace/api-kit/tab-delta-door';
 
@@ -492,6 +493,13 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     responseSchema: wrap('project', 'ProjectSummary'),
     statuses: [200, 400, 401, 403, 404, 409],
   },
+  ...moveRoutes({
+    collection: 'projects',
+    tag: 'Plans',
+    word: 'plan',
+    auth: 'guest-or-clerk' as const,
+    moved: wrap('project', 'ProjectSummary') as Record<string, unknown>,
+  }),
   {
     method: 'GET',
     path: '/projects/{id}/tabs/{tabId}',
@@ -2117,9 +2125,10 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/folders',
     segment: 'folders',
     tag: 'Folders',
-    summary: "List the folder tree of the caller's own space.",
+    summary: "List the folder tree of the caller's own space, or of another they are in.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
+    query: [FOLDERS_TEAM_QUERY],
     responseSchema: listOf('folders', 'Folder'),
     statuses: [200, 401],
   },

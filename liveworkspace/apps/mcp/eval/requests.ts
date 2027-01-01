@@ -425,6 +425,13 @@ export const REQUESTS: readonly EvalRequest[] = [
     ],
   },
 
+  // In a folder
+  {
+    id: 'plan-in-folder',
+    ask: 'Create me a new kanban board called Invoices in the Finance folder of my work.',
+    expect: [e('liveplanner', 'create_project', { folder: 'finance' })],
+  },
+
   // Item chores
   {
     id: 'share-diagram',

@@ -105,7 +105,7 @@ export const mcpCreateSite = mcpTool('create_site', {
     'no pages yet, and change_site\u2019s start begins it. Or start it in the same call: "site" with a template (an id ' +
     'from list_templates), blank: true, or describe: words AI drafts from. change_site then changes its pages, ' +
     'sections, words, pictures and theme. A site is made of pages and sections, never of drawn elements. It is tagged ' +
-    "as made by AI and filed at the top of the user's own space, or in the default folder they set. Returns the link " +
+    "as made by AI and filed in the folder or space named, else at the top of the user's own space, or in the default folder they set. Returns the link " +
     'and the folder.',
   inputSchema: createSiteShape,
   outputSchema: createSiteOutput,

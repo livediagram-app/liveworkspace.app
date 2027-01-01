@@ -212,6 +212,13 @@ eval run that knew only `create_document` had to guess both the template's name 
 **Style** (owner, 2026-11-25): `style` (a recipe or `"auto"`) and `font` dress every new tab, as
 [the style guide](../011-theme/style-guide.md) "Agents" says; the guide is the `livedocuments://guide/styles` resource.
 
+**Where it goes.** The optional `folder` (a name, a path or an id) and `space` (a team's name or id, or `personal`) file the
+document there; a `space` alone is its top. They are read as every app's create reads them
+([Folders and moving](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#folders-and-moving)): a name two folders have is
+refused with both listed, and so is a folder nobody has or one the person can't add to, before anything is made. The answer's
+`folder` then says the path and the space (`Clients/Acme in Ops`). With neither, the document is filed by its default folder, as
+any create that names no place.
+
 ### 4.3a `add_tab`
 
 Add a **new tab** (its own canvas) to an existing document. The motivating case:
@@ -1004,7 +1011,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (108,000 since `change_pages` names the eleven layout categories and `list_layouts` answers one category's layouts, in place of every layout's whenToUse line, so a new layout or category no longer grows it, at 107,090 bytes where it was 127,147, Work Tracker 1767; 128,000 since the Detail slides came in, seven where there were three, at 127,650 bytes, Work Tracker 1737; 127,500 since the Design slides came in, seven in a category that had none, at 127,223 bytes, Work Tracker 1736; 127,000 since the Agenda infographics came in, seven where there were four, at 126,567 bytes after their whenToUse lines were cut to about 90 characters each, Work Tracker 1740; 126,500 since the Time slides came in, seven where there were five, Work Tracker 1735; 126,000 since the Steps slides came in, seven where there were four, Work Tracker 1734; 125,500 since the Highlights slides say when to use each, when not and what to fill in, Work Tracker 1731; 124,000 since the Agenda slides came in, seven where there were four, Work Tracker 1729, and the Content slides' fuller when-to-use lines, Work Tracker 1730; 121,000 since each layout id carries when to use it, Work Tracker 1728; 107,000 until then, 105,000 until `style_document`); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (108,600 since a create takes `folder` and `space`; 108,000 since `change_pages` names the eleven layout categories and `list_layouts` answers one category's layouts, in place of every layout's whenToUse line, so a new layout or category no longer grows it, at 107,090 bytes where it was 127,147, Work Tracker 1767; 128,000 since the Detail slides came in, seven where there were three, at 127,650 bytes, Work Tracker 1737; 127,500 since the Design slides came in, seven in a category that had none, at 127,223 bytes, Work Tracker 1736; 127,000 since the Agenda infographics came in, seven where there were four, at 126,567 bytes after their whenToUse lines were cut to about 90 characters each, Work Tracker 1740; 126,500 since the Time slides came in, seven where there were five, Work Tracker 1735; 126,000 since the Steps slides came in, seven where there were four, Work Tracker 1734; 125,500 since the Highlights slides say when to use each, when not and what to fill in, Work Tracker 1731; 124,000 since the Agenda slides came in, seven where there were four, Work Tracker 1729, and the Content slides' fuller when-to-use lines, Work Tracker 1730; 121,000 since each layout id carries when to use it, Work Tracker 1728; 107,000 until then, 105,000 until `style_document`); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 136,821 before
   the element format moved and output schemas went shallow (2026-11-21), 96,528 after.
 - **A tab by its name.** Where a tool reads a tab (`read_document`, `update_document`, the tools that load a tab the same way,
