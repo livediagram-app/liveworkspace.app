@@ -64,7 +64,7 @@ const CONTACTS = [
 const POLICY = /\b(?:default|script|style|font|img|media|frame|connect|worker)-src [^;\n]*/g;
 // Our own sites, and names that reach no one (a service binding's, an example's).
 const OURS =
-  /(?:^|\.)live(?:workspace|diagram|planner|documents|design|huddle|knowledge|sites|people)\.app$|\.(?:internal|invalid|example|test|localhost)$|(?:^|\.)example\.(?:com|org|net)$|^[\d.]+$/;
+  /(?:^|\.)live(?:workspace|diagram|planner|documents|design|huddle|knowledge|sites|manage)\.app$|\.(?:internal|invalid|example|test|localhost)$|(?:^|\.)example\.(?:com|org|net)$|^[\d.]+$/;
 
 /**
  * The registered apps, by id.
