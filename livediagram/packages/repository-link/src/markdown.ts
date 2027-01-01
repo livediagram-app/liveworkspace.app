@@ -12,6 +12,15 @@ export function markdownText(text: string): string {
     );
 }
 
+// Words on one line: white space folded, and what draws as nothing or turns the line's direction left out (the joiner
+// inside an emoji stays).
+export function plainLine(text: string): string {
+  return text
+    .replace(/\s+/g, ' ')
+    .replace(/(?!\u200d)[\p{Cc}\p{Cf}]/gu, '')
+    .trim();
+}
+
 // Drawn as nothing, and it ends the run of text GitHub reads a mention, a reference or an address from.
 const BREAK = '\u200b';
 
@@ -19,7 +28,7 @@ const BREAK = '\u200b';
 // of what GitHub makes of plain text there, which a backslash does not stop: a mention, an issue or commit, a bare
 // address, maths.
 export function commentText(text: string): string {
-  return markdownText(text.replace(/\s+/g, ' ').trim())
+  return markdownText(plainLine(text))
     .replace(/@/g, `@${BREAK}`)
     .replace(/#(?=\d)/g, `#${BREAK}`)
     .replace(/GH-(?=\d)/gi, `$&${BREAK}`)

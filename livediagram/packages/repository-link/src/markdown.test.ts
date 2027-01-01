@@ -1,6 +1,6 @@
 import { cpuBudgetMs, cpuLeastMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
-import { codeSpan, commentText, fenceFor, markdownText } from './markdown';
+import { codeSpan, commentText, fenceFor, markdownText, plainLine } from './markdown';
 
 // Names and outlines made safe in Markdown (docs/specs/027-repositories/blueprints/repository-link.md "INDEX.md",
 // RL32).
@@ -23,6 +23,13 @@ describe('markdownText and entities', () => {
       '\\&\\#64;octocat \\&lt;b\\&gt; \\&\\#x40;',
     );
     expect(markdownText('Q&A, R & D; x')).toBe('Q&A, R & D; x');
+  });
+});
+
+describe('plainLine', () => {
+  it('folds white space and drops hidden and direction characters, keeping an emoji whole', () => {
+    expect(plainLine(' a\n\tb\u202e c\u200b\u0007 ')).toBe('a b c');
+    expect(plainLine('\u{1f469}\u200d\u{1f4bb} ok')).toBe('\u{1f469}\u200d\u{1f4bb} ok');
   });
 });
 
