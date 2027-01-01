@@ -91,6 +91,16 @@ The origins are `https://www.liveworkspace.app`, `https://liveworkspace.app` (fo
 | liveknowledge | `.liveknowledge` | `application/vnd.liveknowledge+json` | `liveknowledge.document` (`document-envelope.ts`) |
 | livesites     | `.livesites`     | `application/vnd.livesites+json`     | `livesites.design` (`design-envelope.ts`)         |
 
+### An uploaded file
+
+A file in the Explorer ([files.md](../006-media/files.md)) is itself in Drive: the same bytes, its own name and its own type,
+with the same `appProperties` (`lwApp` is `liveworkspace`). Its bytes come from the media service, which asks the index, with
+this service's key and the space, whether the sync may read each; they go to Google in a stream, never held here. They never
+change, so they are sent once: a rename or a move writes only that, and a file whose contents were changed in Drive gets its
+own back. Drive draws its thumbnail. Opening one with liveworkspace from Drive is `not_ours`: no app opens it.
+
+### An app's item
+
 - **Name:** the item's name plus its extension. A name Drive would alter is stored as Drive holds it, and the next
   inbound rename is compared against that stored form.
 - **Contents:** the app's whole-item envelope, `{ kind, schemaVersion, exportedAt, <item> }`, exactly what its CLI
@@ -717,7 +727,8 @@ service: the index's `drive_teams` flag (below) is the only record outside it.
 
 ### The index
 
-The service reaches the index through its `INDEX` service binding.
+The service reaches the index through its `INDEX` service binding, and the uploaded files' bytes
+([An uploaded file](#an-uploaded-file)) through its `MEDIA` one.
 
 - **The space's flag.** `PUT /app/teams/:id/drive` `{ actorId, folderName }`, `PATCH` the same with `from` (a rename) or
   `paused`, and `DELETE` the same with `stopped` when it stopped by itself, with the service's key: the `drive_teams` row

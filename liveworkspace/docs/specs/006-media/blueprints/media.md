@@ -571,8 +571,8 @@ before any request, and every caller keeps the path it had.
 - **Two rules, one function.** `betterLimits(own, item)` takes the larger of `imageMaxBytes` and of
   `walkthroughMaxMs` (what one upload may be), and the uploader's own `imageStorageBytes` and `walkthroughsStored`
   alone (what they keep). `owner` is the item's owner when its tier ranks above the uploader's, else the uploader's
-  own scope, and names whose tier an offer at Largest Image or Walkthrough Length is for; `storageOwner` is always
-  the uploader's own scope (null for a guest), for an offer at Image Storage or Walkthroughs Stored and for the
+  own scope, and names whose tier an offer at a picture's largest size or Walkthrough Length is for; `storageOwner` is always
+  the uploader's own scope (null for a guest), for an offer at File Storage or Walkthroughs Stored and for the
   `owner` of a `gallery_full` or `walkthroughs_full` refusal and of the list's `storage`.
 - **The header.** Read with `isOwnerScope`; the uploader's own scope, or anything that is not a scope, is dropped.
   An app's api builds it from `itemPayerScope(grant)` and only for a grant that lets the caller add to the item
