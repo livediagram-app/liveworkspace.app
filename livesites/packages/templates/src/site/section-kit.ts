@@ -108,6 +108,8 @@ export function text(
 export type ButtonContent = { text: string; link?: SiteLink };
 export type ImageContent = {
   src?: string;
+  /** `src`, when it is known to be its link's share picture (section-library.md "A link's share picture"). */
+  shareSrc?: string;
   alt?: string;
   art?: NodeProps['art'];
   /** A logo's built-in mark (a Logos section's: section-library.md "A logo may be a picture"). */
@@ -171,6 +173,7 @@ export function image(
     name,
     {
       ...(img.src ? { src: img.src } : {}),
+      ...(img.src && img.shareSrc === img.src ? { shareSrc: img.src } : {}),
       ...(img.alt ? { alt: img.alt } : {}),
       ...mediaOf(img),
       ...frameOf(img),

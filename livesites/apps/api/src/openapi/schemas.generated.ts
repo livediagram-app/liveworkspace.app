@@ -4740,7 +4740,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "string"
       },
       "reverse": {
-        "description": "A row drawn right to left: its last child first (alternating feature rows). A row that becomes a column on a phone stacks in its own order, so the words still come before or after the picture the same way each time.",
+        "description": "A row drawn right to left: its last child first (alternating feature rows). A column on a phone keeps its order.",
         "type": "boolean"
       },
       "ruled": {
@@ -4749,6 +4749,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "shape": {
         "description": "The frame's shape chosen for this picture, whatever its layout's (`aspect`); absent is the layout's.",
+        "type": "string"
+      },
+      "shareSrc": {
+        "description": "`src`, when it is known to be a link's share picture (share-pictures.ts); stale once `src` is another.",
         "type": "string"
       },
       "show": {
@@ -9153,6 +9157,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "shape": {
         "type": "string"
+      },
+      "share": {
+        "description": "`src` is the share picture (Open Graph image) of the website its item links to.",
+        "type": "boolean"
       },
       "show": {
         "$ref": "#/components/schemas/SitePictureShow",

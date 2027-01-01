@@ -45,7 +45,7 @@ export type DrawnPage = {
   lcp: PageWeight['lcp'];
   lcpImageBytes: number;
   /** For the checks: pictures the build could not serve, and pictures without words. */
-  missing: { src: string; nodeId: string | null }[];
+  missing: { src: string; nodeId: string | null; leftOut?: true }[];
   unlabelled: (string | null)[];
   /** Links that ran code, dropped from the page (their nodes). */
   unsafe: (string | null)[];
@@ -183,8 +183,10 @@ export function drawnProblems(
       code: 'picture_missing',
       route: d.page.route,
       ...(m.nodeId ? { nodeId: m.nodeId } : {}),
-      message: `A picture on ${where} couldn’t be fetched. Choose it again or remove it.`,
-      blocking: true,
+      message: m.leftOut
+        ? `The picture of a link on ${where} couldn’t be fetched, so its words show alone.`
+        : `A picture on ${where} couldn’t be fetched. Choose it again or remove it.`,
+      blocking: !m.leftOut,
     });
   if (d.videosMissing.length)
     problems.push({

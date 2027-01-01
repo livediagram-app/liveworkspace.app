@@ -145,6 +145,7 @@ export function parseProps(v: unknown): NodeProps {
   set('link', parseLink(v.link));
   set('src', str(v.src, 200_000));
   set('originalSrc', str(v.originalSrc, 200_000));
+  set('shareSrc', str(v.shareSrc, 2000));
   set('alt', str(v.alt, 300));
   set('art', oneOf(ART_KINDS, v.art));
   if (isAspect(v.aspect) || v.aspect === 'auto') out.aspect = v.aspect;
