@@ -323,7 +323,8 @@ name.
 - **Success and errors**, in the theme: the form's own confirmation ("Thanks, we'll be in touch") replaces the form;
   an error says what happened ("This form isn't taking answers right now.") and keeps the answers typed. With the
   script, without leaving the page; without it, the host answers by sending the visitor back to the page at the
-  form's success or error message (`#form-sent-<id>`, `#form-error-<id>`), which the page shows with no script.
+  form's success message (`#form-sent-<id>`), which the page shows with no script, or with the page that gives their
+  answers back ([Hosting](../040-publishing/hosting.md) "When it can't be sent").
 - **Abuse**: a form question that asks for a password or card details stops a publish on a free address, as the
   site's own fields do ([Abuse](../040-publishing/abuse.md) "Checks before a publish").
 

@@ -139,7 +139,8 @@ allow-popups-to-escape-sandbox allow-downloads allow-top-navigation-to-custom-pr
   `Cross-Origin-Opener-Policy: same-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()` (no `interest-cohort`: that feature
   was retired, and Chrome logs a console warning for it on every page).
 - The content type from the file's extension, `charset=utf-8` for text.
-- No cookie is ever set, and the host reads none. On a free address the visitor's browser sends the app's own cookies
+- No site's address ever sets or reads a cookie. The check page on the app's host has one of its own ("When it can't
+  be sent" below), sent to that page's address alone, and the host reads no other. On a free address the visitor's browser sends the app's own cookies
   with every request (the site shares the editor's origin); the host never reads, forwards or echoes them, and it
   passes on to liveplanner and the api only what each form names.
 
@@ -213,8 +214,9 @@ A connected form posts to its own site's address, `POST /_form/<code>` ([Connect
 "Forms"). The host takes it only for a code the live build lists (`/_host/forms.json`, which it never serves), checks
 the honeypot, the time trap and the person check ("The person check"), and passes the answers on to liveplanner's public response route with the visitor's
 address, so the site stays static and its Content Security Policy keeps `connect-src 'self'` and a `form-action` of
-its own address and the app's (the check page). The visitor is sent back to the page at the form's success or error
-message. Answers go through the `PLANNER_API` binding; `FORMS_API_ORIGIN`, set only in local development, names liveplanner's api instead and wins when set.
+its own address and the app's (the check page). The visitor is sent back to the page at the form's success message, or
+gets their answers back ("When it can't be sent"). A response that gets no answer in 20 seconds counts as failed, and
+each try carries the same `sendId`, so liveplanner takes it once. Answers go through the `PLANNER_API` binding; `FORMS_API_ORIGIN`, set only in local development, names liveplanner's api instead and wins when set.
 
 ## The person check
 
@@ -238,9 +240,10 @@ another site, is refused. With no secret set the check fails closed: nothing is 
   frame in it, and Turnstile's challenge frame does not complete inside it.) The host checks the post as before (a
   form the live build names, the honeypot, the time trap, some answers), then keeps the answers for the check: it
   stores them in `SITES_KV` under `check:<id>` (a random 128-bit id, base64url), for 10 minutes, with the site, its
-  build, the form, the site's address as the visitor knows it, and the page to come back to, and answers `303` to
-  `<app origin>/live/_check/<id>`. No answer ever rides in a URL. At most 5 checks a minute are kept per network
-  (`CHECK_RATE_LIMITER` on the host); past that the post is sent back at the form's failed message. A script's post
+  build, the form, the site's address as the visitor knows it, the page to come back to, the post's own id (`send`) and
+  a key, and answers `303` to `<app origin>/live/_check/<id>?k=<key>`, which swaps the key for a cookie and redirects
+  to the address without it ("When it can't be sent"). No answer ever rides in a URL. At most 5 checks a minute are kept per network
+  (`CHECK_RATE_LIMITER` on the host); past that the answers are given back ("When it can't be sent"). A script's post
   (`Accept: application/json`) can't be checked and gets the refusal as JSON, status 403. A post that already carries
   a token (`cf-turnstile-response`, only ever made on the check page) is checked and passed on at once.
 - **The check page**, `GET /live/_check/<id>` on the app's host (the router forwards `/live/_check/*` to the host,
@@ -252,16 +255,18 @@ another site, is refused. With no secret set the check fails closed: nothing is 
 img-src 'self' data:; style-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src
 https://challenges.cloudflare.com; connect-src 'self'; base-uri 'none'; form-action 'self' <the site's origin>;
 frame-ancestors 'none'`. An id that is unknown, used or out of time gets "This Step Has Expired" and "Go back to
-  the page and send it again." (410).
-- **Send.** When the widget answers, the page posts its token to its own address. The host takes the kept answers
-  and deletes them before anything else, so each is used once (KV is not atomic: two posts racing could both read
-  them, but each needs its own token). It checks the site is still live and that the page to come back to is still
+  the page and send it again." (410). Send opens once the widget answers, or when it fails or takes over 10 seconds,
+  and sends once however often it is pressed.
+- **Send.** When the widget answers, the page posts its token to its own address. The host checks the site is still live and that the page to come back to is still
   the site's own: an `http(s)` address whose host's `host:` record names the same site, a custom domain at its root
-  or the free address `/live/<name>/...` on the app's host. Anything else is never redirected to (the visitor gets
-  the expired page). Then the token is checked and the answers passed on (below), and the visitor is sent back
-  (`303`) to their page at the form's sent or failed message (`#form-sent-<section id>`, `#form-error-<section id>`).
+  or the free address `/live/<name>/...` on the app's host. Anything else is never redirected to. Then
+  the token is checked and the answers passed on (below). Once they are sent the host drops them, keeping only the way
+  back for the rest of their 10 minutes, and sends the visitor back (`303`) to their page at the form's sent message
+  (`#form-sent-<section id>`); a second press or a refresh goes there too. KV is not atomic, so two posts racing could
+  both read them: each needs its own token, and both carry the same `send` id, which each receiving end takes once. When
+  they can't be sent they stay kept ("When it can't be sent").
 - **What the visitor reads** when the check fails: "We couldn't check this was sent by a person. Try again." (a
-  script's post gets it as `{ ok: false, message }`, status 403); after the check page, the form's failed message.
+  script's post gets it as `{ ok: false, message }`, status 403), on the page that gives the answers back.
 - **Who checks.** A Contact form's token goes to the api with the answers (`POST /api/site-contact`, `challenge`),
   which checks it itself, since that door is public. A Form section's token is checked by the host through the api's
   `POST /api/site-challenge` (`{ siteId, token, action }`, over the `API` binding, with the visitor's address, limited
@@ -275,6 +280,53 @@ frame-ancestors 'none'`. An id that is unknown, used or out of time gets "This S
   read. The host's `APP_ORIGIN` (`http://localhost:3700`, the router, in `.dev.vars.example`) names where the check
   page is; deployed, it is `https://<APP_HOST>`. A deployed api with no secret refuses every post.
 
+## When it can't be sent
+
+A visitor whose form can't be sent never has to write it again. They get the host's **failed page**: "Your Message
+Wasn't Sent" ("Your Answers Weren't Sent" for a Form section), what went wrong in plain words, Try Again where trying
+can help, Back to the page, and **What You Wrote**, every answer under its question's words, as text to copy. The site's
+own page is never refilled: it is one cached copy for everyone, and a free address's can store nothing.
+
+**Where it is answered.**
+
+- _Before the answers are kept_ (sent too quickly, too many from the network, KV out of reach, too long, empty, a form
+  gone from the site): in the answer to the post itself, at the site's own address. Nothing is stored. Try Again posts
+  the same answers there again.
+- _After the check page_: on the check page's own address. The kept answers stay for what is left of their 10 minutes,
+  never longer. Try Again goes back to the check page, since a token works once, and sends from there.
+
+**What each failure offers.**
+
+| Failure                                                                                     | Offers                                         |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| A service down or silent, the check refused, unfinished or unavailable, too many, too quick | Try Again                                      |
+| Still being sent (an earlier try has the message)                                           | Try Again in a minute, never sent twice        |
+| An answer refused or too long                                                               | That answer to change there, then Try Again    |
+| The same, when one is a choice, a date or a mark                                            | Back to the page, and the answers to copy      |
+| The form closed, full or gone, its plan gone, the site offline, nothing written             | The answers to copy                            |
+| It may have arrived and nobody can say (an email the service never answered for)            | The answers to copy, and that it may have gone |
+
+A message is never cut short unsaid: a Contact answer over 10,000 characters, or a whole over 64 KB, is refused with
+the long answer named. Up to 512 KB is read so that it can be given back.
+
+**Who can read it.** The answers are personal, and the check page's address is not enough to see them. The host makes a
+second random key with each kept post and hands it over once, in the redirect to the check page, which keeps it in a
+cookie (`ls_check`: HttpOnly, `SameSite=Lax`, Secure, 10 minutes, its `Path` that one address) and drops it from the
+address. Only a browser with the cookie is shown the answers or may change them; another that has the address, or one
+that blocks cookies, can still send them but reads only that they are kept. Opening the address shows the check page,
+never the answers. Both pages are `no-store`, with `Referrer-Policy: strict-origin`, so the address is told to no other
+page. The failed page runs no script, Turnstile's included. Nothing of an answer is logged.
+
+**A failed page left open** past the 10 minutes still gives the answers back: Try Again carries what the page showed,
+and the host shows it once more to copy. It does so only for a post from its own page (`Origin`).
+
+**Sent once.** Every try of one post carries its `send` id. liveplanner takes a response once per id
+([liveplanner's forms](../../../../liveplanner/docs/specs/030-forms/forms.md)), and the api a Contact message
+("Contact answers").
+
+It works with no script: the heading takes the focus as the page opens (`autofocus`), so a screen reader starts at what
+happened, and the page's title says it too. A changed answer's error is its field's description.
+
 ## Contact answers
 
 A Contact section's form ([Section library](../030-site/section-library.md) "Where the answers go") posts to its
@@ -283,7 +335,7 @@ fields (id, label, kind) and where its answers go, so a post can choose nothing 
 a section that file names, at most 64 KB, with the honeypot and the time trap a Form section's has, and passes
 `{ siteId, sectionId, answers, challenge }` (each field's first value by field id, trimmed, at most 10,000 characters,
 at most 50 fields, the form's own `_`-prefixed parts and the Turnstile token never among them; `challenge` the token,
-once the check page has one) to the livesites api's `POST /api/site-contact` over the `API` binding with the visitor's network. The api checks the
+once the check page has one, and `sendId` the post's own id) to the livesites api's `POST /api/site-contact` over the `API` binding with the visitor's network. The api checks the
 token ("The person check"), reads the live build's `contact.json` again, keeps only the answers to the fields it names, limits posts per network
 and per site (`CONTACT_RATE_LIMITER`, 5 a minute each), and either emails the site owner's verified account email
 (`EMAIL`, Reply-To the visitor) or asks liveplanner's internal `POST /api/internal/site-contact` for one card with
@@ -292,8 +344,16 @@ livesites's key (`LIVEPLANNER_KEY`, liveplanner's `LIVEPLANNER_KEY_LIVESITES`), 
 the 10 minutes the check page holds the answers. A card refused (403), or one liveplanner says it never made because
 it couldn't tell whether it may (503 `not_checked`), is emailed instead ([Section library](../030-site/section-library.md)
 "Who chose the plan"); the api sends a Contact email before it answers, and one that fails is refused (503). The visitor
-is sent back to the page at the form's sent or
-failed message (its `Referer`'s path on the same host, and never one that starts `//`, else the home page) (`#form-sent-<section id>`, `#form-error-<section id>`). A page with a Contact form carries the one form
+is sent back to the page at the form's sent message (its `Referer`'s path on the same host, and never one that starts `//`, else the home page) (`#form-sent-<section id>`), or gets
+their message back ("When it can't be sent").
+
+**A message sent twice is delivered once.** The api notes each message's `sendId` in the site registry: that it is being
+sent, and then that it was. A try that finds it sent is answered as sent, and one that finds another try still sending
+it is told so (409 `sending`). A card is made by the same id, so a plan may be asked again after a silence. An email
+can't be: when the email service gives no answer the message counts as still being sent until it does, and if it never
+does the message is not sent again (409 `unsure`). A message whose card may have been made is never emailed as well. The
+note is the id and a time, nothing of the message or its writer, and is cleared by the next message after 15 minutes.
+The host waits at most 40 seconds for the api. A page with a Contact form carries the one form
 script a Form section's does.
 
 ## Local development
