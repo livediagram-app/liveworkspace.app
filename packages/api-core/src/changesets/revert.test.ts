@@ -1,3 +1,4 @@
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HeldSelection } from '@liveworkspace/api-kit/changeset-plans';
 import type { ChangesetFields } from '../changeset-store';
@@ -126,7 +127,7 @@ describe('revertChangeset', () => {
       status: 409,
       body: { error: 'elements_held' },
     });
-    expect(readSelections).toHaveBeenCalledWith({}, 'I', 't1', 'u1');
+    expect(readSelections).toHaveBeenCalledWith({}, 'I', 't1', await personTagFor('I', 'u1'));
     expect(confinedRefusal).not.toHaveBeenCalled();
     selections = null;
     expect((await revert({ tokenId: 'tok_2', tokenName: 'Bot' })).status).toBe(200);

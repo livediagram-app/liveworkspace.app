@@ -4,11 +4,11 @@ import {
 } from '@liveworkspace/api-core/changesets/revert';
 import type { Element, Tab } from '@livesites/design';
 import { getChangesetPart, lastChangesetRev, type ChangesetRecord } from '../db';
+import { readRoomSelections } from '../room-client';
 import type { SiteDTO, SiteEnv } from '../types';
 import { afterChangeset } from './after';
 import type { FrontDoor } from './front-door';
 import { planRevert } from './plans';
-import { readSelections } from './selections';
 import { readStoredTab } from './stored-tab';
 import { writeChangeset } from './write';
 
@@ -33,7 +33,7 @@ export const revertChangeset = createChangesetRevert<
   readStoredTab,
   lastChangesetRev: (...args) => lastChangesetRev(...args),
   planRevert,
-  readSelections,
+  readSelections: (...args) => readRoomSelections(...args),
   writeChangeset: (env, w) => writeChangeset(env, { ...w, stored: w.stored! }),
   after: afterChangeset,
   // What the history keeps of the revert.

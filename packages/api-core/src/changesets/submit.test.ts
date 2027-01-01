@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import type { HeldSelection } from '@liveworkspace/api-kit/changeset-plans';
 import type { ChangesetFields } from '../changeset-store';
 import { createChangesetSubmit, type SubmitArgs, type SubmitBindings } from './submit';
@@ -81,8 +82,10 @@ const bindings: Bind = {
   tabsOf: (item) => item.tabs,
   readStoredTab: async () => step('read', () => stored)(),
   lastChangesetRev: async () => 3,
-  readSelections: async (_env, _item, _tab, owner) =>
-    step(`selections:${owner}`, () => selections)(),
+  readSelections: async (_env, item, _tab, tag) => {
+    const whose = tag === (await personTagFor(item, 'u1')) ? 'u1' : 'nobody';
+    return step(`selections:${whose}`, () => selections)();
+  },
   checkBase: step('base', () => ({ ok: true as const, warnings: ['no_base'], rebasedOver: 2 })),
   engineRefusal: (errors) => ({ status: 422, body: { error: errors[0]!.code } }),
   formatResultLines: (results) => results,

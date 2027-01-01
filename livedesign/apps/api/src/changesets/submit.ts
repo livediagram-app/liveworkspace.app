@@ -25,7 +25,7 @@ import {
 import { rewriteCommentAuthors } from '../comments';
 import { lastChangesetRev, type ChangesetRecord } from '../db';
 import { readComponents } from '../db/components';
-import { relayPages } from '../room-client';
+import { readRoomSelections, relayPages } from '../room-client';
 import type { DesignDTO, DesignEnv } from '../types';
 import { afterChangeset } from './after';
 import type { FrontDoor } from './front-door';
@@ -34,7 +34,6 @@ import { checkBase } from './plans';
 import { engineRefusal, type ChangesetBody } from './request';
 import type { GalleryTeamClaim } from '@liveworkspace/media';
 import { scopedPictureRefusal } from './scoped-pictures';
-import { readSelections } from './selections';
 import { readStoredTab, type StoredTab } from './stored-tab';
 import { pagesRoomOps, TEMPLATE_TAB_FIELDS, writeTabAtRev } from './tab-fields';
 import { writeChangeset, type Author } from './write';
@@ -74,7 +73,7 @@ export const { submitChangeset, writtenFooter } = createChangesetSubmit<
   tabsOf: (design) => design.tabs,
   readStoredTab,
   lastChangesetRev: (...args) => lastChangesetRev(...args),
-  readSelections,
+  readSelections: (...args) => readRoomSelections(...args),
   checkBase,
   engineRefusal,
   formatResultLines,

@@ -7,11 +7,11 @@ import { formatResultLines } from '@liveplanner/edit-operations';
 import { getChangesetPart, lastChangesetRev, type ChangesetRecord } from '../db';
 import { foreignImageRefusal, foreignTabImages, type ImageWriter } from '../routes/scoped-images';
 import { structureChange, structureRefusal } from '../tab-structure';
+import { readRoomSelections } from '../room-client';
 import type { ProjectDTO, PlanEnv } from '../types';
 import { afterChangeset } from './after';
 import type { FrontDoor } from './front-door';
 import { planRevert } from './plans';
-import { readSelections } from './selections';
 import { readStoredTab } from './stored-tab';
 import { writtenFooter } from './submit';
 import { writeChangeset } from './write';
@@ -42,7 +42,7 @@ export const revertChangeset = createChangesetRevert<
   readStoredTab,
   lastChangesetRev: (...args) => lastChangesetRev(...args),
   planRevert,
-  readSelections,
+  readSelections: (...args) => readRoomSelections(...args),
   writeChangeset: writeChangeset,
   after: afterChangeset,
   textFor: (written, projectId, lint) =>

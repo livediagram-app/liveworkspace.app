@@ -12,6 +12,7 @@ import {
   type HeldSelection,
   type PlanElement,
 } from '@liveworkspace/api-kit/changeset-plans';
+import { personTagFor } from '@liveworkspace/api-kit/person-tag';
 import { nextOrderIndex } from '@liveworkspace/api-kit/tab-order';
 import type { ChangesetFields } from '../changeset-store';
 import type {
@@ -149,12 +150,12 @@ export type SubmitBindings<
   tabsOf: (item: Item) => readonly { orderIndex: number }[];
   readStoredTab: (env: Env, itemId: string, tabId: string) => Promise<StoredTab<T> | null>;
   lastChangesetRev: (env: Env, tabId: string) => Promise<number | null>;
-  /** The selections on the tab, `ownerId`'s own marked by their person tag; null when the room could not answer. */
+  /** The selections on the tab, those of the person tagged `tag` marked `mine`; null when the room could not answer. */
   readSelections: (
     env: Env,
     itemId: string,
     tabId: string,
-    ownerId: string,
+    tag: string,
   ) => Promise<HeldSelection[] | null>;
   checkBase: (
     base: ChangesetBase | undefined,
@@ -224,6 +225,24 @@ const refusal = (status: number, error: string, message: string): SubmitResult =
 const tooLarge = () =>
   refusal(413, 'too_large', 'the changeset or the tab it leaves is over the cap');
 const answer = (body: object): SubmitResult => ({ status: 200, body });
+
+/** The selections on a tab as a token's changeset meets them: its person's own marked, so what they hold is never held
+ *  against their agent, and what somebody else selected is never `selected`. */
+export const ownSelections = async <Env>(
+  bind: {
+    readSelections: (
+      env: Env,
+      itemId: string,
+      tabId: string,
+      tag: string,
+    ) => Promise<HeldSelection[] | null>;
+  },
+  env: Env,
+  itemId: string,
+  tabId: string,
+  ownerId: string,
+): Promise<HeldSelection[] | null> =>
+  bind.readSelections(env, itemId, tabId, await personTagFor(itemId, ownerId));
 
 const withRev = <T extends object>(stored: StoredTab<T> | null): (T & { rev: number }) | null =>
   stored ? { ...stored.tab, rev: stored.rev } : null;
@@ -335,7 +354,7 @@ export function createChangesetSubmit<
       const [stored, prevRev, selections] = await Promise.all([
         bind.readStoredTab(env, item.id, tabId),
         bind.lastChangesetRev(env, tabId),
-        args.tokenId ? bind.readSelections(env, item.id, tabId, args.author.id) : null,
+        args.tokenId ? ownSelections(bind, env, item.id, tabId, args.author.id) : null,
       ]);
       if (!stored && (request.body.kind !== 'replace' || bind.mayNotCreateTab(args)))
         return { status: 404, body: { error: 'not_found' } };

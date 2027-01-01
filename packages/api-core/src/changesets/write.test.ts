@@ -15,7 +15,10 @@ const el = (id: string, label = id): El => ({ id, type: 'shape', label });
 const tab = (...elements: El[]): Tab => ({ name: 'T', elements });
 
 let batches: Statement[][];
-let failures: unknown[];
+let failures: Error[];
+const stale = new Error('stale');
+const large = new Error('large');
+const other = new Error('other');
 const said: unknown[] = [];
 const relay = vi.fn<Bind['relay']>(async () => true);
 const statement = (s: Statement) => s as unknown as D1PreparedStatement;
@@ -42,8 +45,8 @@ const bindings: Bind = {
   insertChangesetStatement: (_env, record) => statement({ part: 'record', id: record.id }),
   insertChangesetPartStatement: (_env, id, part, data) => statement({ part, id, data }),
   revFromBatch: (results) => ((results[0] as unknown as Statement).part === 'tab' ? 40 : -1),
-  isTabRevStale: (err) => err === 'stale',
-  isTabTooLarge: (err) => err === 'large',
+  isTabRevStale: (err) => err === stale,
+  isTabTooLarge: (err) => err === large,
   relay,
   lockWrite: null,
   stampTab: (next) => next,
@@ -225,14 +228,14 @@ describe('writeChangeset', () => {
   it('refuses a part over the cap before writing, and a tab the store finds too large', async () => {
     expect(await write({}, { partMaxBytes: 50 })).toEqual({ kind: 'too_large' });
     expect(batches).toEqual([]);
-    failures = ['large'];
+    failures = [large];
     expect(await write()).toEqual({ kind: 'too_large' });
     expect(relay).not.toHaveBeenCalled();
   });
 
   it('answers a lost race, a create that lost to a create among them', async () => {
     const race = new Error('D1_ERROR: UNIQUE constraint failed: item_tabs.tab_id');
-    failures = ['stale'];
+    failures = [stale];
     expect(await write()).toEqual({ kind: 'stale' });
     for (const lost of [race, new Error('UNIQUE constraint failed: tabs.id')]) {
       failures = [lost];
@@ -240,8 +243,8 @@ describe('writeChangeset', () => {
     }
     failures = [race];
     await expect(write()).rejects.toBe(race);
-    failures = ['other'];
-    await expect(write({ stored: null })).rejects.toBe('other');
+    failures = [other];
+    await expect(write({ stored: null })).rejects.toBe(other);
     expect(relay).not.toHaveBeenCalled();
     expect(said).not.toContainEqual([expect.anything(), expect.anything()]);
   });

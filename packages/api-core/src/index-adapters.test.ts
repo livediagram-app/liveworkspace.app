@@ -76,8 +76,7 @@ describe('the index as an api answers it', () => {
   });
 
   it('reads the stats it has, an unreadable one as none', () => {
-    const stats = (summary: Record<string, unknown>) =>
-      adapters.summaryOf(item({ summary } as unknown as Partial<Item>));
+    const stats = (summary: Record<string, unknown>) => adapters.summaryOf(item({ summary }));
     expect(stats({ elements: 3, comments: 2, bytes: 9, empty: true, mode: 'draw' })).toMatchObject({
       empty: true,
       stats: { mode: 'draw', elements: 3, comments: 2, bytes: 9 },
@@ -107,7 +106,7 @@ describe('the index as an api answers it', () => {
 
   it('asks the index for this app’s items alone', async () => {
     await adapters.listItems(client as unknown as IndexClient, 'personal');
-    await adapters.listAsked(client as unknown as IndexClient, { team: 'all' } as never);
+    await adapters.listAsked(client as unknown as IndexClient, { team: 'all' });
     expect(client.listItems).toHaveBeenCalledTimes(2);
     for (const [asked] of client.listItems.mock.calls as unknown as [{ app: string }][])
       expect(asked.app).toBe('livediagram');

@@ -16,6 +16,7 @@ import {
 } from '@livehuddle/edit-operations';
 import { rewriteCommentAuthors } from '../comments';
 import { lastChangesetRev, type ChangesetRecord } from '../db';
+import { readRoomSelections } from '../room-client';
 import type { DocumentDTO, DocumentEnv } from '../types';
 import { afterChangeset } from './after';
 import type { FrontDoor } from './front-door';
@@ -23,7 +24,6 @@ import { checkBase } from './plans';
 import { engineRefusal, type ChangesetBody } from './request';
 import type { GalleryTeamClaim } from '@liveworkspace/media';
 import { scopedPictureRefusal } from './scoped-pictures';
-import { readSelections } from './selections';
 import { readStoredTab, type StoredTab } from './stored-tab';
 import { writeChangeset, type Author } from './write';
 
@@ -61,7 +61,7 @@ export const { submitChangeset, writtenFooter } = createChangesetSubmit<
   tabsOf: (document) => document.tabs,
   readStoredTab,
   lastChangesetRev: (...args) => lastChangesetRev(...args),
-  readSelections,
+  readSelections: (...args) => readRoomSelections(...args),
   checkBase,
   engineRefusal,
   formatResultLines,

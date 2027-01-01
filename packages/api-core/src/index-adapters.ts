@@ -81,13 +81,13 @@ export function createIndexAdapters<
 
     /** The index's refusal as this api answers it: its status and code. A share's sign-in refusal carries its domains,
      * for the visitor's restricted page. */
-    refusal(err: unknown): Response {
+    refusal: (err: unknown): Response => {
       const { status, ...answer } = indexRefusal(err);
       return json(answer, { status });
     },
 
     /** An index item as the clients' summary of one. */
-    summaryOf(item: Item) {
+    summaryOf: (item: Item) => {
       const s = item.summary ?? {};
       const elements = numberOr(s.elements, null);
       return {
@@ -117,7 +117,7 @@ export function createIndexAdapters<
     },
 
     /** A level this api does not know reads as a Viewer's, the least one. */
-    shareLinkOf(link: IndexShareLink) {
+    shareLinkOf: (link: IndexShareLink) => {
       const role: AccessLevel = isAccessLevel(link.level) ? link.level : 'view';
       return {
         code: link.code,

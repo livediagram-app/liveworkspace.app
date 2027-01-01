@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import type { StoredComment } from '../comments';
 import {
   createCommentRoutes,
@@ -195,7 +195,7 @@ function kit(elements: El[], over: Partial<Bindings> = {}) {
   };
 }
 
-let info: ReturnType<typeof vi.spyOn>;
+let info: MockInstance<typeof console.info>;
 beforeEach(() => void (info = vi.spyOn(console, 'info').mockImplementation(() => {})));
 afterEach(() => void vi.restoreAllMocks());
 
@@ -600,7 +600,7 @@ describe('the paths', () => {
       ['POST', '/c1/reply/more'],
     ] as const)
       expect(await call(method, rest)).toBeNull();
-    expect((await call('GET', '/c1/reply'))!.status).toBe(405);
-    expect((await call('GET', '/c1/react'))!.status).toBe(405);
+    for (const verb of ['reply', 'resolve', 'reopen', 'react'])
+      expect((await call('GET', `/c1/${verb}`))!.status, verb).toBe(405);
   });
 });

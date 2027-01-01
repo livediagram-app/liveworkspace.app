@@ -24,12 +24,12 @@ import {
 import { rewriteCommentAuthors, withoutNewElementComments } from '../comments';
 import { lastChangesetRev, type ChangesetRecord } from '../db';
 import { structureChange, structureRefusal } from '../tab-structure';
+import { readRoomSelections } from '../room-client';
 import type { ProjectDTO, PlanEnv } from '../types';
 import { afterChangeset } from './after';
 import type { FrontDoor } from './front-door';
 import { checkBase } from './plans';
 import { engineRefusal, type ChangesetBody } from './request';
-import { readSelections } from './selections';
 import { unboundSheetFrameIssue } from './sheet-frames';
 import { readStoredTab, type StoredTab } from './stored-tab';
 import { applyStyle } from './style';
@@ -66,7 +66,7 @@ export const { submitChangeset, writtenFooter } = createChangesetSubmit<
   tabsOf: (project) => project.tabs,
   readStoredTab,
   lastChangesetRev: (...args) => lastChangesetRev(...args),
-  readSelections,
+  readSelections: (...args) => readRoomSelections(...args),
   checkBase,
   engineRefusal,
   formatResultLines,

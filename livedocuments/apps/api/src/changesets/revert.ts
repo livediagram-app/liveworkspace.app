@@ -6,6 +6,7 @@ import type { LintReport } from '@livedocuments/api-schema';
 import type { Element, Tab } from '@livedocuments/document';
 import { formatResultLines } from '@livedocuments/edit-operations';
 import { getChangesetPart, lastChangesetRev, type ChangesetRecord } from '../db';
+import { readRoomSelections } from '../room-client';
 import type { DocumentDTO, DocumentEnv } from '../types';
 import { afterChangeset } from './after';
 import type { FrontDoor } from './front-door';
@@ -13,7 +14,6 @@ import { lintResult } from './lint';
 import { planRevert } from './plans';
 import type { GalleryTeamClaim } from '@liveworkspace/media';
 import { scopedPictureRefusal } from './scoped-pictures';
-import { readSelections } from './selections';
 import { readStoredTab } from './stored-tab';
 import { writtenFooter } from './submit';
 import { writeChangeset } from './write';
@@ -44,7 +44,7 @@ export const revertChangeset = createChangesetRevert<
   readStoredTab,
   lastChangesetRev: (...args) => lastChangesetRev(...args),
   planRevert,
-  readSelections,
+  readSelections: (...args) => readRoomSelections(...args),
   writeChangeset: writeChangeset,
   after: afterChangeset,
   textFor: (written, documentId, lint) =>

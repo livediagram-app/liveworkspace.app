@@ -257,7 +257,7 @@ describe('answerTabView', () => {
       [{ error: 'target_not_found', ...ref }, 404],
       [{ error: 'target_ambiguous', ...ref }, 400],
     ] as const) {
-      render.mockReturnValueOnce({ ok: false, refusal } as ReturnType<Bindings['render']>);
+      render.mockReturnValueOnce({ ok: false, refusal });
       const res = await answerTabView(ctx, ask(), ITEM, tab('t1'), 'user_1');
       expect(res.status).toBe(status);
       expect(await res.json()).toEqual(refusal);

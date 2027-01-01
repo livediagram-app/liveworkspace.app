@@ -205,16 +205,16 @@ export function createChangesetRequest<
     const [name, read] = source;
     const after = r.refuseAfterName(raw, name);
     if (after) return badBody(after);
-    const replace = read(raw, raw.layout as Layout | undefined);
+    const replace = read(raw, raw.layout);
     if (!replace) return badBody(`"replace.${name}" has the wrong type`);
     return {
       kind: 'replace',
       replace,
       ...(raw.theme !== undefined ? { theme: raw.theme } : {}),
-      ...(raw.finish !== undefined ? { finish: raw.finish as Finish } : {}),
+      ...(raw.finish !== undefined ? { finish: raw.finish } : {}),
       ...(raw.name !== undefined ? { name: raw.name } : {}),
       ...r.more(raw),
-    } as ReplaceRequest<Replace, Finish> & More;
+    };
   }
 
   function parseSummary(raw: unknown): { text: string | null } | Refused {

@@ -12,6 +12,7 @@ import type { ElementOp, OpElement } from '@liveworkspace/element-model/element-
 import type { ChangesetFields, ChangesetFingerprints } from '../changeset-store';
 import {
   SUBMIT_ATTEMPTS,
+  ownSelections,
   type AfterChangeset,
   type Named,
   type SubmitResult,
@@ -66,7 +67,7 @@ export type RevertBindings<
     env: Env,
     itemId: string,
     tabId: string,
-    ownerId: string,
+    tag: string,
   ) => Promise<HeldSelection[] | null>;
   writeChangeset: (env: Env, w: ChangesetWrite<T, Noun>) => Promise<ChangesetWriteOutcome<R>>;
   after: Pick<AfterChangeset<Env, Noun, Item, T, Door>, 'run'>;
@@ -122,7 +123,7 @@ export function createChangesetRevert<
       if (!stored) return notFound();
       const plan = bind.planRevert(stored.tab, ops, inverse, record.fingerprints);
       if (args.tokenId) {
-        const selections = await bind.readSelections(env, item.id, record.tabId, args.author.id);
+        const selections = await ownSelections(bind, env, item.id, record.tabId, args.author.id);
         const touched = ops.flatMap((op) =>
           op.kind === 'remove' ? [op.id] : op.kind === 'reorder' ? [] : [op.element.id],
         );

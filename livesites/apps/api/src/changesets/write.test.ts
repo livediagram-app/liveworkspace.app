@@ -12,14 +12,13 @@ import { writeChangeset } from './write';
 // content says, and in the one batch with the content it is about.
 
 const ANA = 'user_ana';
-const section = (id: string, more: object): SiteSection =>
-  ({
-    id,
-    pageId: 'home',
-    kind: 'hero',
-    root: { id: `r-${id}`, type: 'section', props: {} },
-    ...more,
-  }) as SiteSection;
+const section = (id: string, more: object): SiteSection => ({
+  id,
+  pageId: 'home',
+  kind: 'hero',
+  root: { id: `r-${id}`, type: 'section', props: {} },
+  ...more,
+});
 const site = (...sections: SiteSection[]): Site => ({
   v: 1,
   settings: { name: 'Harbour' },

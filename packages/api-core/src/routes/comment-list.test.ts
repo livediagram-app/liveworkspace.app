@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import {
   createCommentList,
   loggedCommentRoutes,
@@ -52,8 +52,8 @@ function kit(
 const listed = async (res: Response) =>
   (await res.json<{ threads: { tab: string }[] }>()).threads.map((t) => t.tab);
 
-let info: ReturnType<typeof vi.spyOn>;
-let warn: ReturnType<typeof vi.spyOn>;
+let info: MockInstance<typeof console.info>;
+let warn: MockInstance<typeof console.warn>;
 beforeEach(() => {
   info = vi.spyOn(console, 'info').mockImplementation(() => {});
   warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
