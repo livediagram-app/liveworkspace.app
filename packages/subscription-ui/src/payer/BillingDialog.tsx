@@ -11,6 +11,7 @@ import { ConfirmDialog } from '@liveworkspace/ui/confirm-dialog';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { upgradeHeroArt } from '@liveworkspace/ui/dialog-hero-art/upgrade';
 import { formatDay } from '../price';
+import { ProHelp } from '../ProHelp';
 import { useSubscriptionHost } from '../provider/hooks';
 import { TermsConsent } from '../TermsConsent';
 import { billingErrorMessage } from '../upgrade/billing-errors';
@@ -68,6 +69,7 @@ export function BillingDialog({
           art={upgradeHeroArt}
           titleId={titleId}
           title={`Billing for ${name}`}
+          help={<ProHelp />}
           onClose={onClose}
         />
         <div data-billing-dialog="" className="flex flex-col gap-4 px-6 py-4">
