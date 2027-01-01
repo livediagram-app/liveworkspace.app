@@ -236,7 +236,10 @@ export function pickableParts(site: Site, pageId: string): PickedPart[] {
   return out;
 }
 
-const DAY_WORD = /\b(mon|tues?|wed(nes)?|thu(rs)?|fri|sat(ur)?|sun)(days?)?\b/i;
+const DAY = String.raw`\b(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:days?)?\b`;
+const DAY_WORD = new RegExp(DAY, 'i');
+// Two days joined, so "delivered every Monday" and a sentence with an "and" in it are not hours.
+const DAY_RANGE = new RegExp(String.raw`${DAY}\s*(?:to\b|until\b|and\b|&|-|–)\s*${DAY}`, 'i');
 const CLOCK_WORD = /\b\d{1,2}([:.]\d{2})?\s?(am|pm)\b|\b\d{1,2}[:.]\d{2}\b/i;
 const HOURS_WORD = /\b(open(ing)?|closed|hours|daily|noon|midnight|late)\b/i;
 
@@ -251,8 +254,7 @@ export function hoursPart(site: Site): (PickedPart & { text: string }) | null {
       const text = readWords(site, part);
       if (text.length > 160) continue;
       const signs = [DAY_WORD, CLOCK_WORD, HOURS_WORD].filter((r) => r.test(text)).length;
-      if (signs >= 2 || (DAY_WORD.test(text) && /\b(to|until|and)\b|[-–]/i.test(text)))
-        return { ...part, text };
+      if (signs >= 2 || DAY_RANGE.test(text)) return { ...part, text };
     }
   return null;
 }

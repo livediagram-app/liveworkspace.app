@@ -200,6 +200,19 @@ describe('picking a part', () => {
     none.sections[0]!.root.children![0]!.props.text = 'Slow bread for quick mornings';
     expect(hoursPart(none)).toBeNull();
   });
+
+  it('reads two days joined as hours, and a sentence that only names one day as none', () => {
+    const said = (words: string) => {
+      const s = site();
+      s.sections[0]!.root.children![0]!.props.text = words;
+      return hoursPart(s)?.text ?? null;
+    };
+    for (const hours of ['Mon-Fri', 'Saturday and Sunday', 'Wednesday until Saturday'])
+      expect(said(hours)).toBe(hours);
+    const flour = 'Stoneground wheat and rye from a mill inland, delivered every Monday.';
+    expect(said(flour)).toBeNull();
+    expect(said('Sunday lunch, from farm to table.')).toBeNull();
+  });
 });
 
 describe('a notice', () => {
