@@ -1,3 +1,4 @@
+import { describeLiveEmbedPictures } from '@liveworkspace/api-core/testing/embed-pictures-suite';
 import { describeRoomAgents } from '@liveworkspace/api-core/testing/room-agents-suite';
 import { describeRoomFanout } from '@liveworkspace/api-core/testing/room-fanout-suite';
 import { describeRoomFacilitator } from '@liveworkspace/api-core/testing/room-facilitator-suite';
@@ -60,6 +61,8 @@ const kit = roomKit({
   attachment: { isOwner: false },
 });
 const { newRoom, scopedSession } = kit;
+
+describeLiveEmbedPictures(kit);
 // Each is pinned in its own case below: sent to one session alone, an Editor's, the room's to decide (`calls-check` in
 // document-room-fanout.test.ts, `call-session` in document-room-calls.test.ts), or taking part, a Participant's too.
 const ADDRESSED = [

@@ -1,3 +1,4 @@
+import { describeLiveEmbedPictures } from '@liveworkspace/api-core/testing/embed-pictures-suite';
 import { describeRoomAgents } from '@liveworkspace/api-core/testing/room-agents-suite';
 import { describeRoomFanout } from '@liveworkspace/api-core/testing/room-fanout-suite';
 import { describeRoomOrder } from '@liveworkspace/api-core/testing/room-order-suite';
@@ -51,6 +52,8 @@ const kit = roomKit({
   namesFromHello: true,
 });
 const { newRoom } = kit;
+
+describeLiveEmbedPictures(kit);
 
 describeRoomFanout(kit, {
   format: { format: DOCUMENT_FORMAT },

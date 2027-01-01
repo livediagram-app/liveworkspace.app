@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@liveworkspace/api-schema": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/subscription": "workspace:*",
     "@liveworkspace/subscription-ui": "workspace:*",
     "@liveworkspace/ui": "workspace:*",

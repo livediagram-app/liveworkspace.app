@@ -3,6 +3,7 @@
 // cut into chunks under the 2 MB row limit, measured before anything is written, and only the latest SNAPSHOTS_KEPT
 // stay. The item's generation lives beside them.
 
+import { withCoarsePictures } from '@liveworkspace/model-core/coarse-picture';
 import { SNAPSHOTS_KEPT, SNAPSHOT_CHUNK_CHARS, SNAPSHOT_MAX_BYTES } from './limits';
 import type { SnapshotAuthor, SnapshotKind, SnapshotSummary } from './wire';
 
@@ -193,13 +194,15 @@ type TakeResult = { ok: true; snapshot: SnapshotSummary } | { ok: false; reason:
 /** SN4, SN5, SN35: the text kept as a snapshot, refused whole when over the cap, the oldest past SNAPSHOTS_KEPT
  *  removed in the same transaction, those in `keptIds` left alone and uncounted. */
 export async function takeSnapshot(db: SnapshotDb, input: TakeInput): Promise<TakeResult> {
-  const bytes = utf8Bytes(input.text);
+  // An embedded file's picture is kept coarse (live-embeds.md "The snapshot picture").
+  const text = withCoarsePictures(input.text);
+  const bytes = utf8Bytes(text);
   if (bytes > SNAPSHOT_MAX_BYTES) return { ok: false, reason: 'too_large' };
   await ensureSchema(db);
   const id = input.id ?? snapshotId();
   const now = input.now ?? Date.now();
   const keep = input.keep === undefined ? SNAPSHOTS_KEPT : input.keep;
-  const chunks = chunkText(input.text);
+  const chunks = chunkText(text);
   const statements: SnapshotStatement[] = [
     db
       .prepare(`INSERT INTO snapshots (${COLUMNS}, item_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
@@ -271,7 +274,8 @@ export async function readSnapshotText(
     .all<{ seq: number; data: string }>();
   const rows = res.results ?? [];
   if (rows.length !== head.chunks || rows.some((r, i) => r.seq !== i)) return null;
-  return rows.map((r) => r.data).join('');
+  // Whole first: a picture can stand across two chunks.
+  return withCoarsePictures(rows.map((r) => r.data).join(''));
 }
 
 /** SN8: false when the item holds no such snapshot. */
@@ -306,8 +310,9 @@ export async function rewriteSnapshotText(
   db: SnapshotDb,
   itemId: string,
   id: string,
-  text: string,
+  whole: string,
 ): Promise<'ok' | 'too_large' | 'missing'> {
+  const text = withCoarsePictures(whole);
   const bytes = utf8Bytes(text);
   if (bytes > SNAPSHOT_MAX_BYTES) return 'too_large';
   await ensureSchema(db);

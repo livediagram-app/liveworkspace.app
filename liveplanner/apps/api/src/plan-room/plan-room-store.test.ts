@@ -1,3 +1,4 @@
+import { describeStoredEmbedPictures } from '@liveworkspace/api-core/testing/embed-pictures-suite';
 import {
   itemStoreKit,
   OWNER,
@@ -47,6 +48,8 @@ const kit = itemStoreKit({
   shape: 'square',
 });
 const { box, create, drain, link, two, world } = kit;
+
+describeStoredEmbedPictures(kit, { embeds: false, dashboards: true });
 
 describeItemStore(kit, {
   media: null,
