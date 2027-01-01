@@ -226,7 +226,7 @@ function JourneyCard({ row, start }: { row: Held; start: boolean }) {
     <section aria-label={journey.title} className="flex flex-col gap-3.5">
       <Card className="overflow-hidden !p-0">
         <header
-          className={`flex items-center gap-4 px-6 py-4 max-sm:flex-wrap max-sm:gap-x-3 max-sm:px-4 ${tintClass(tint)}`}
+          className={`flex items-center gap-4 px-6 py-4 max-sm:gap-3 max-sm:pr-2 max-sm:pl-4 ${tintClass(tint)}`}
         >
           <Mark size={32} />
           <div className="min-w-0 flex-1">
@@ -242,7 +242,7 @@ function JourneyCard({ row, start }: { row: Held; start: boolean }) {
             </h3>
             <p className="text-sm text-body">{`Started ${longDay(journey.date)}`}</p>
           </div>
-          <div className="flex shrink-0 max-sm:-ml-3 max-sm:w-full">
+          <div className="flex shrink-0">
             {can('edit') ? (
               <>
                 <GlyphButton
