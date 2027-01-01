@@ -82,15 +82,34 @@ describe('an uploaded file', () => {
     );
   });
 
+  it('that breaks off part way is named, and the rest still arrive', async () => {
+    const t = testContext();
+    t.sources.items = [file('f1', '', encode('x')), file('f2', 'B.txt', encode('b'))];
+    const read = t.sources.fileBytes;
+    t.sources.fileBytes = async (scope, requestedBy, id) =>
+      id === 'f1'
+        ? new ReadableStream<Uint8Array>({
+            start: (controller) => controller.enqueue(encode('half')),
+            pull: (controller) => controller.error(new Error('cut off')),
+          })
+        : read(scope, requestedBy, id);
+    const zip = await exported(t);
+    expect([...zip.keys()].filter((n) => n.startsWith('files/'))).toEqual(['files/B (f2).txt']);
+    expect(text(zip.get('README.txt')!.data)).toContain('- files: f1 (its file could not be read)');
+  });
+
   it('that changes between its two reads is read again, never half written', async () => {
     const t = testContext();
+    // The double counts every file's reads together, so B counts its own.
+    let readsOfB = 0;
     t.sources.items = [
       file('f1', 'A.txt', (read) => encode(read === 2 ? 'cut' : 'whole thing')),
-      file('f2', 'B.txt', (read) => (read === 4 ? null : encode('b'))),
+      file('f2', 'B.txt', () => (++readsOfB === 2 ? null : encode('b'))),
     ];
     const zip = await exported(t);
     expect(text(zip.get('files/A (f1).txt')!.data)).toBe('whole thing');
     expect(text(zip.get('files/B (f2).txt')!.data)).toBe('b');
+    expect(readsOfB).toBeGreaterThan(2);
   });
 });
 
@@ -117,6 +136,11 @@ describe('its bytes', () => {
       'x-index-person': 'user_ada',
       'x-index-teams': 't1',
     });
+  });
+  it('are an empty file when media answers with no body', async () => {
+    const body = await sources(() => new Response(null)).fileBytes(TEAM.scope, 'a', 'f');
+    expect(body).not.toBeNull();
+    expect(await new Response(body).text()).toBe('');
   });
   it('are nothing when it is gone, and a failure when media is down', async () => {
     expect(
