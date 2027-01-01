@@ -148,6 +148,7 @@ describe('the doors', () => {
       page: 'Order',
       moved: true,
       places: [{ key: 'email:owner', label: 'The Owner’s Email', kind: 'email' }],
+      sends: true,
       unsent: 0,
     });
     await w.send('POST', `${BASE}/forms/seen`, { form: 'sec_1' });

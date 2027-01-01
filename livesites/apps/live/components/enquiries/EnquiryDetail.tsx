@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { Button, buttonClassName, lucideGlyph } from '@livesites/ui';
 import { ButtonContent, CompactEmptyState, TrashIcon } from '@liveworkspace/ui';
+import { Callout } from '@liveworkspace/ui/callout';
 import {
   lucideChevronLeft,
   lucideCircleAlert,
@@ -27,7 +28,6 @@ import { cameInFull, notSentWords, placeWords, replyHref, wholeDate } from './en
 const BackGlyph = lucideGlyph(lucideChevronLeft, 18);
 const ReplyGlyph = lucideGlyph(lucideReply, 15);
 const SendGlyph = lucideGlyph(lucideSend, 16);
-const ClockGlyph = lucideGlyph(lucideClock, 16);
 const DoneGlyph = lucideGlyph(lucideCircleCheck, 15);
 const FailedGlyph = lucideGlyph(lucideCircleAlert, 15);
 const WaitGlyph = lucideGlyph(lucideClock, 15);
@@ -148,26 +148,18 @@ export function EnquiryDetail({
 
       <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-4 sm:px-5">
         {waiting ? (
-          <div className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
-            <p className="flex gap-2 text-[13px] font-semibold">
-              <span aria-hidden className="mt-px shrink-0">
-                <ClockGlyph />
-              </span>
-              <span>{waiting.why}</span>
-            </p>
-            <p className="text-xs text-pretty">{waiting.safe}</p>
-            <div>
-              <Button
-                variant="secondary"
-                size="xs"
-                className="max-sm:min-h-11"
-                disabled={!enquiry}
-                onClick={() => enquiry && onSendOn(enquiry)}
-              >
-                Send On
-              </Button>
-            </div>
-          </div>
+          <Callout tone="warning" size="md" title={waiting.why}>
+            <span className="block text-xs text-pretty">{waiting.safe}</span>
+            <Button
+              variant="secondary"
+              size="xs"
+              className="mt-2 max-sm:min-h-11"
+              disabled={!enquiry}
+              onClick={() => enquiry && onSendOn(enquiry)}
+            >
+              Send On
+            </Button>
+          </Callout>
         ) : null}
 
         {enquiry ? (

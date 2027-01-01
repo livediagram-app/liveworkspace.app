@@ -26,7 +26,7 @@ export function EnquiryPill({ row }: { row: Pick<EnquiryRow, 'state' | 'repliedA
       className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${TONE[pill]}`}
     >
       <span aria-hidden>{Glyph ? <Glyph /> : <Spinner size={11} />}</span>
-      {PILL_WORDS[pill]}
+      <span className="text-optical-line">{PILL_WORDS[pill]}</span>
     </span>
   );
 }
