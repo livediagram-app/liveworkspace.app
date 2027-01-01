@@ -12,12 +12,16 @@ import { lucideSparkles } from '@liveworkspace/icons/lucide';
 import {
   PaletteTray,
   PaletteTrayAction,
+  PILL_TOP_PX,
   pillPlace,
   usePaletteStripBox,
   useToolbarBox,
+  useUnderDockPill,
 } from '../chrome/PaletteTray';
 import { TopCenterBanner } from '../chrome/TopCenter';
 import { useViewportHeight } from '../../hooks/ui/useViewportHeight';
+import { belowToolbarStyle } from '../../lib/below-toolbar';
+import { useUiScale } from '../providers/ui-scale';
 import { restoreEmptyCard } from '../canvas/empty-card-dismissed';
 import { useEmptyCardDismissed } from '../canvas/useEmptyCardDismissed';
 
@@ -38,13 +42,19 @@ export function StartAgainTray({
 }) {
   const closed = useEmptyCardDismissed(closedKey);
   const strip = usePaletteStripBox(closed);
+  const toolbarScale = useUiScale('toolbar');
   if (!closed) return null;
   const reopen = () => restoreEmptyCard(closedKey);
   if (!strip) {
     return dockSelector ? (
       <DockedPill dockSelector={dockSelector} tabName={tabName} onReopen={reopen} />
     ) : (
-      <StartAgainPill className="top-20" tabName={tabName} onReopen={reopen} />
+      <StartAgainPill
+        className="top-20"
+        style={belowToolbarStyle(PILL_TOP_PX, toolbarScale)}
+        tabName={tabName}
+        onReopen={reopen}
+      />
     );
   }
   return (
@@ -66,7 +76,9 @@ type PillProps = { tabName: string; onReopen: () => void };
 function DockedPill({ dockSelector, ...pill }: PillProps & { dockSelector: string }) {
   const dock = useToolbarBox(dockSelector);
   const viewportHeight = useViewportHeight();
-  return <StartAgainPill style={pillPlace(dock, viewportHeight)} {...pill} />;
+  useUnderDockPill(dock, viewportHeight);
+  const toolbarScale = useUiScale('toolbar');
+  return <StartAgainPill style={pillPlace(dock, viewportHeight, toolbarScale)} {...pill} />;
 }
 
 function StartAgainPill({

@@ -101,6 +101,7 @@ their bottom-row buttons. What changes to fit the width:
     the end (**Cancel**, **Done**). On a phone (below `sm`) a message too long for the row wraps to a second line.
   - It fades in (`fade-in`; still under reduced motion) and goes when its message does.
   - While a mode banner shows, the top-centre stack (timer, vote) starts below it.
+  - They start under the top row of chrome at every toolbar size ([UI scale](ui-scale.md#behaviour)).
 - Zen hides the menu button along with the rest of the chrome. Read-only sessions keep the menu button.
 
 ## Look
