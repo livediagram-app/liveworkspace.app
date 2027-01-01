@@ -60,11 +60,13 @@ export type AutomationScheduled = {
 };
 
 // On a Date: one day, once. `until`: a later moment the rule runs again at, its undoable steps doing the opposite.
+// `yearly`: every year from `on`'s on that day, its end the same stretch after it.
 export type AutomationOnDate = {
   kind: 'on_date';
   on: string;
   at: AutomationClock;
   until?: { on: string; at: AutomationClock };
+  yearly?: true;
 };
 
 // ---- A rule ----------------------------------------------------------------------------------------------------------

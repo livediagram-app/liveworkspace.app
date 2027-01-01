@@ -58,6 +58,14 @@ export const dayNo = (day: string): number => dayNumber(day) ?? 0;
 
 export const addDays = (day: string, n: number): string => dayKey(dayNo(day) + n);
 
+export const yearOf = (day: string): number => Number(day.slice(0, 4));
+
+// The same day in another year: 29 February is the 28th in a year without one.
+export function dayInYear(day: string, year: number): string {
+  const same = `${String(year).padStart(4, '0')}${day.slice(4)}`;
+  return dayNumber(same) === undefined ? `${same.slice(0, 8)}28` : same;
+}
+
 // 0 Sunday to 6 Saturday, as a schedule's `days` count them.
 export const weekdayOf = (day: string): number => new Date(dayNo(day) * DAY_MS).getUTCDay();
 
@@ -66,6 +74,9 @@ export function dayWords(day: number): string {
   const p = utcParts(day);
   return `${p.date} ${MONTH_SHORT[p.month]} ${p.year}`;
 }
+
+// "11 Nov" for `2026-11-11`: a day that comes every year.
+export const dayOfYearText = (day: string): string => dayText(day).replace(/ \d{4}$/, '');
 
 // "11 Nov 2026" for `2026-11-11`; anything else as it is.
 export function dayText(day: string): string {
