@@ -140,7 +140,8 @@ route with a ticket that says who it was made for, signed, for six hours. The ti
 
 **Every read is checked.** For each request, a range of a film included, the media service asks the index whether that person,
 or that link, may still open that file. Somebody taken out of the space, a link revoked, run out or given a new password or
-sign-in rule, and a file deleted all stop the next read. Nothing of the answer is kept.
+sign-in rule, and a file deleted all stop the next read. Nothing of the answer is kept. Who is in a team is the one thing
+remembered, for 30 seconds, as everywhere the index asks it: somebody taken out of a team is stopped within that.
 
 Every answer carries:
 
