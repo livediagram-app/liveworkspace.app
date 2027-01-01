@@ -5,6 +5,8 @@ import {
   type RefObject,
   type SetStateAction,
 } from 'react';
+import type { LeaveAsIs } from '@liveworkspace/workbench/lib/remote-op-log';
+import { peerElements } from './room-op-apply';
 import type { Tab } from '@livedesign/design';
 import { apiLoadDesign, apiLoadShared, apiLoadTabRevisioned } from '@/lib/api-client';
 import { track } from '@/lib/telemetry';
@@ -186,7 +188,7 @@ export function useRoomResync(opts: {
       if (list) closeStartsOnReplacedTabs(savedTabs, list.tabs, startClosedKeys);
       // The list first, as a peer's `design-meta` op is applied: a tab added or deleted here and not saved yet stays
       // as it is here.
-      applyRemoteOp((prev) =>
+      const taken = (prev: Tab[]) =>
         (list ? applyTabListOnScreen(prev, list, loaded, savedTabs) : prev).map((t) => {
           const next = byId.get(t.id);
           if (!next) return t;
@@ -195,6 +197,19 @@ export function useRoomResync(opts: {
             folder: t.folder,
             folderColor: t.folderColor,
           };
+        });
+      // An undo snapshot keeps its own edits the same way, but for what others changed in an element meanwhile, which is
+      // theirs (liveworkspace/docs/specs/011-workbench/undo-with-others.md).
+      applyRemoteOp(
+        Object.assign(taken, {
+          onSnapshot: (prev: Tab[], leave: LeaveAsIs) =>
+            peerElements.underSnapshot(
+              taken(prev),
+              prev,
+              [...savedBefore.values()],
+              [...byId.values()],
+              leave,
+            ),
         }),
       );
       // The name as a peer's `design-meta` op sets it, except a rename here not saved yet, which

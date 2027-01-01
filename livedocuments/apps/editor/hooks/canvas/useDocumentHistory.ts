@@ -15,6 +15,7 @@ import {
 } from '@liveworkspace/workbench/lib/remote-op-log';
 import { keepHeldWriting, type HeldIn } from '@/lib/article/article-hold-undo';
 import { peerHeldBlocks } from '@liveworkspace/workbench/lib/article/article-holds-store';
+import { useUndoLeftSignal } from '@liveworkspace/workbench/hooks/editor/useUndoLeftNotice';
 import { endUndoBursts } from '@liveworkspace/workbench/lib/undo-bursts';
 
 // Bounded undo/redo over the tabs array. See docs/specs/008-canvas/canvas-and-palette.md ("Undo / Redo").
@@ -244,6 +245,7 @@ export function useDocumentHistory(initialTabs: Tab[]): DocumentHistory {
     present: initialTabs,
     future: [],
   });
+  useUndoLeftSignal(history.leftAsIs);
 
   const commit = (mapTabs: (tabs: Tab[]) => Tab[]) => {
     setHistory((h) => historyCommit(h, mapTabs));

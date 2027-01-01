@@ -1,11 +1,16 @@
 import { settlePeerTabList } from '@liveworkspace/workbench/lib/peer-tab-list';
-import { applyMergedElementOps } from '@liveworkspace/workbench/lib/merged-element-ops';
-import type { RemoteOp } from '@liveworkspace/workbench/lib/remote-op-log';
+import {
+  createPeerElementOps,
+  type PeerElementOp,
+  type PeerElementOps,
+} from '@liveworkspace/workbench/lib/peer-element-ops';
+import type { LeaveAsIs, RemoteOp } from '@liveworkspace/workbench/lib/remote-op-log';
 import {
   carryConnection,
   fromSummary,
 } from '@liveworkspace/workbench/components/connect/tab-connection';
 import {
+  LIVE_ELEMENT_FIELDS,
   applyDashboardPatch,
   settleTabFields,
   applyElementDelta,
@@ -21,9 +26,11 @@ import {
   type DashboardPatch,
   type ElementOp,
   type Tab,
+  type Element,
 } from '@liveplanner/project';
 import { keepRounds, takeRounds } from '@liveplanner/forms';
 import type { RoomOp } from '@liveplanner/api-schema';
+import { keepUnsavedEdits } from './rebase-local-edits';
 import { META_SKIP, mergeRemoteTab, mergeRemoteVote } from './tab-broadcast-ops';
 
 // The project-changing room ops, as a pure function over a tab list.
@@ -218,56 +225,82 @@ export function applyDeltaToTabs(
   });
 }
 
+// A peer's element ops as the undo snapshots take them: only what each changed
+// (liveworkspace/docs/specs/011-workbench/undo-with-others.md).
+// A person's `el` keeps our board set-up (it reached us as deltas); an agent's changeset, which sends none, has its own
+// taken.
+const elementsWith = (merging: { keepBoard?: false }) =>
+  createPeerElementOps<Element>({
+    merge: (local, incoming) => mergeIncomingElement(local, incoming, merging),
+    applyAll: applyElementOps,
+    applyOne: applyRoomElementOp,
+    live: LIVE_ELEMENT_FIELDS,
+  });
+export const peerElements: PeerElementOps<Element> = elementsWith({});
+const changesetElements = elementsWith({ keepBoard: false });
+
 // A run of element ops on one tab, each merged over the element as the ops before it left it, all applied in one
 // pass (applyMergedElementOps): a run of peers' `el` ops an undo snapshot takes together (remoteRoomOp). It costs the
-// tab's size plus the ops', not one walk of the tab per op. `keepBoard` is the merge's: a person's `el` keeps our
-// board set-up (it reached us as deltas), an agent's changeset, which sends none, has its own taken.
+// tab's size plus the ops', not one walk of the tab per op. `from` has the merge.
 function applyMergedRun(
   tabs: Tab[],
   tabId: string,
   ops: readonly unknown[],
-  keepBoard: boolean,
+  from: typeof peerElements,
+  leave?: LeaveAsIs,
 ): Tab[] {
   return updateTab(tabs, tabId, (tab) => {
-    const elements = applyMergedElementOps(
-      tab.elements,
-      ops as ElementOp[],
-      (local, incoming) =>
-        mergeIncomingElement(local, incoming, keepBoard ? {} : { keepBoard: false }),
-      applyElementOps,
-    );
+    const elements = from.onSnapshot(tab.elements, ops as PeerElementOp<Element>[], leave);
     return elements === tab.elements ? tab : { ...tab, elements };
   });
 }
 
 // Two runs, so a peer's `el` ops and an agent's changeset ops never join one merge.
-const applyElementRun = (tabs: Tab[], tabId: string, ops: readonly unknown[]): Tab[] =>
-  applyMergedRun(tabs, tabId, ops, true);
-const applyChangesetRun = (tabs: Tab[], tabId: string, ops: readonly unknown[]): Tab[] =>
-  applyMergedRun(tabs, tabId, ops, false);
+type ApplyRun = NonNullable<RemoteOp<Tab[]>['run']>['applyAll'];
+const applyElementRun: ApplyRun = (tabs, tabId, ops, leave) =>
+  applyMergedRun(tabs, tabId, ops, peerElements, leave);
+const applyChangesetRun: ApplyRun = (tabs, tabId, ops, leave) =>
+  applyMergedRun(tabs, tabId, ops, changesetElements, leave);
 
 // The op as the undo history logs it (historyApplyRemoteOp, docs/specs/012-collaboration/realtime-conflict-resolution.md
-// "Locked decisions"): a pure function of the tabs, and for an element op (a peer's `el`, a changeset that creates
-// no tab and rebuilds no Dashboard) the run it can join with the ops beside it, so a snapshot catching up on many of
-// them walks the tab once.
-export function remoteRoomOp(op: RoomOp): RemoteOp<Tab[]> {
+// "Locked decisions"): on screen a pure function of the tabs; on a snapshot only what it changed in `base`, the tabs as
+// everyone had them before it (the save baseline), so undo takes back an edit made here before it. An element op (a
+// peer's `el`, a changeset that creates no tab and rebuilds no Dashboard) has the run it can join with the ops beside it,
+// so a snapshot catching up on many of them walks the tab once.
+export function remoteRoomOp(op: RoomOp, base?: readonly Tab[]): RemoteOp<Tab[]> {
   const apply = (tabs: Tab[]) => applyRoomOpToTabs(tabs, op);
-  const run = elementRunOf(op);
+  const run = elementRunOf(op, base);
   return run ? Object.assign(apply, { run }) : apply;
 }
 
-// The element ops an op applies to one tab whatever else the tabs hold: a non-patch `el` op, or a changeset that
-// creates no tab and rebuilds no Dashboard. Anything else is applied alone.
-function elementRunOf(op: RoomOp): RemoteOp<Tab[]>['run'] | null {
+// The element ops an op applies to one tab whatever else the tabs hold: an `el` op, or a changeset that creates no tab
+// and rebuilds no Dashboard. Anything else is applied alone, as is a patch of an element `base` does not hold.
+function elementRunOf(op: RoomOp, base: readonly Tab[] | undefined): RemoteOp<Tab[]>['run'] | null {
+  const was = (tabId: string) => base?.find((t) => t.id === tabId)?.elements;
   if (op.kind === 'el') {
-    return op.op.kind === 'patch'
-      ? null
-      : { key: op.tabId, items: [op.op], applyAll: applyElementRun };
+    const items = peerElements.changedBy([op.op], was(op.tabId));
+    return items && { key: op.tabId, items, applyAll: applyElementRun };
   }
   if (op.kind === 'changeset' && !op.tab && !op.dashboard) {
-    return { key: op.tabId, items: op.elementOps ?? [], applyAll: applyChangesetRun };
+    const items = changesetElements.changedBy(op.elementOps ?? [], was(op.tabId));
+    return items && { key: op.tabId, items, applyAll: applyChangesetRun };
   }
   return null;
+}
+
+// A peer's whole tab: on screen as applyRoomOpToTabs, what was edited here and not saved yet back on top of it. A snapshot
+// keeps its own edits the same way, but for what the peer changed in an element since `savedBefore`, which is theirs.
+export function remoteTabOp(
+  op: Extract<RoomOp, { kind: 'tab' }>,
+  savedBefore: readonly Tab[],
+): RemoteOp<Tab[]> {
+  const take = (prev: Tab[]) =>
+    keepUnsavedEdits(prev, applyRoomOpToTabs(prev, op), savedBefore, op.tabId);
+  const theirs = [{ ...op.tab, id: op.tabId }];
+  return Object.assign(take, {
+    onSnapshot: (prev: Tab[], leave: LeaveAsIs) =>
+      peerElements.underSnapshot(take(prev), prev, savedBefore, theirs, leave),
+  });
 }
 
 // Replace one tab by id, keeping the array (and so the autosave's identity

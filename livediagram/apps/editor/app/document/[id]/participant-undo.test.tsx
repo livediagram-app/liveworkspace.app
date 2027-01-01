@@ -6,6 +6,7 @@ import {
   createImage,
   createShape,
   createSticky,
+  createTable,
   createText,
   flowchartConnectors,
   type Element,
@@ -243,6 +244,26 @@ describe("a Participant's undo on a tab someone else is changing", () => {
     s.undo();
     s.save();
     expect(ids(s.stored())).toEqual(['start']);
+  });
+
+  it("takes back a Participant's own cell of a table an Editor typed in since", () => {
+    const table = { ...createTable(0, 0), id: 'table', cells: [['', '']] } as Element;
+    const cells = (els: readonly Element[], next?: string[][]) =>
+      next
+        ? els.map((el) => (el.id === 'table' ? ({ ...el, cells: next } as Element) : el))
+        : (byId(els, 'table') as { cells?: string[][] }).cells;
+    const s = openSharedTab('participate', tabOf([table]));
+    s.run(() => s.editor().editing.commit((els) => cells(els, [['mine', '']]) as Element[]));
+    s.save();
+    s.peer((els) => cells(els, [['mine', 'theirs']]) as Element[]);
+    s.undo();
+    s.save();
+    expect(s.refused).toEqual([]);
+    expect(cells(s.elements())).toEqual([['', 'theirs']]);
+    expect(cells(s.stored())).toEqual([['', 'theirs']]);
+    s.redo();
+    s.save();
+    expect(cells(s.stored())).toEqual([['mine', 'theirs']]);
   });
 
   it('leaves an Editor free to undo a step someone is connected to, the arrow kept', () => {
