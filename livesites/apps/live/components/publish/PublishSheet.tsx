@@ -18,12 +18,13 @@ import { AddressField, useAddressCheck, type AddressCheck } from './AddressField
 import {
   clearPublishRun,
   closePublish,
+  closePublishForm,
   refreshPublishStatus,
   startPublish,
   usePublishState,
   type PublishRun,
 } from './publish-store';
-import { useChangedSourcesToPublish, usePublishStatus } from './usePublishStatus';
+import { useChangedSourcesToPublish, usePublishMode, usePublishStatus } from './usePublishStatus';
 import { ChangedSources } from '@/components/site/connected/ChangedSources';
 import { ERROR_WORDS, finishName, primaryAddressWords } from './publish-words';
 import { BuiltWithSetting } from './BuiltWithSetting';
@@ -34,6 +35,7 @@ import { PublishFoot } from './PublishFoot';
 import { PublishHistory } from './PublishHistory';
 import { PublishOverview } from './PublishOverview';
 import { PublishProgress } from './PublishProgress';
+import { PublishReader } from './PublishReader';
 import { PublishSpeed } from './PublishSpeed';
 import { PanelHeading, Reveal } from './publish-ui';
 import { SitePictures } from './pictures/SitePictures';
@@ -47,14 +49,23 @@ type Parts = { body: ReactNode; foot: ReactNode };
 
 export function PublishSheet({ siteName, onUpgrade }: { siteName: string; onUpgrade: () => void }) {
   const phone = useIsMobileViewport();
-  const title = `Publish ${siteName.trim() || 'Site'}`;
+  // To someone who only reads it, the panel is named as its button is, and never says Publish.
+  const reader = usePublishMode() === 'read';
+  const title = reader ? 'Site Status' : `Publish ${siteName.trim() || 'Site'}`;
+  const closeLabel = reader ? 'Close Site Status' : 'Close Publish';
   return (
     <PublishPanel onUpgrade={onUpgrade}>
       {({ body, foot }) =>
         phone ? (
-          <PhoneDrawer name={title} labelledBy={TITLE_ID} onClose={closePublish} layer="modal">
+          <PhoneDrawer
+            name={title}
+            labelledBy={TITLE_ID}
+            onClose={closePublish}
+            onEscape={closePublishForm}
+            layer="modal"
+          >
             <div className="flex min-h-0 flex-col" data-publish-sheet="">
-              <SheetHeader title={title} />
+              <SheetHeader title={title} closeLabel={closeLabel} />
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5">
                 {body}
               </div>
@@ -62,7 +73,7 @@ export function PublishSheet({ siteName, onUpgrade }: { siteName: string; onUpgr
             </div>
           </PhoneDrawer>
         ) : (
-          <SideSheet title={title} foot={foot}>
+          <SideSheet title={title} closeLabel={closeLabel} foot={foot}>
             {body}
           </SideSheet>
         )
@@ -71,12 +82,13 @@ export function PublishSheet({ siteName, onUpgrade }: { siteName: string; onUpgr
   );
 }
 
-function SheetHeader({ title }: { title: string }) {
+function SheetHeader({ title, closeLabel }: { title: string; closeLabel: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
-  // The title takes focus as the sheet opens, so a screen reader starts at its name.
+  // The title takes focus as the sheet opens, so a screen reader starts at its name, and again when a changed role
+  // changes what the panel is (its close button's name follows it), since the control in hand may have gone.
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
-  }, []);
+  }, [closeLabel]);
   return (
     <div className="flex shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-3 sm:px-6 sm:pt-5">
       <h2
@@ -87,17 +99,19 @@ function SheetHeader({ title }: { title: string }) {
       >
         {title}
       </h2>
-      <HeaderCloseWell onClose={closePublish} closeLabel="Close Publish" />
+      <HeaderCloseWell onClose={closePublish} closeLabel={closeLabel} />
     </div>
   );
 }
 
 function SideSheet({
   title,
+  closeLabel,
   foot,
   children,
 }: {
   title: string;
+  closeLabel: string;
   foot: ReactNode;
   children: ReactNode;
 }) {
@@ -114,7 +128,7 @@ function SideSheet({
       if (document.querySelector('[data-picture-window]')) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      closePublish();
+      if (!closePublishForm()) closePublish();
     };
     window.addEventListener('keydown', onKey, { capture: true });
     return () => window.removeEventListener('keydown', onKey, { capture: true });
@@ -137,7 +151,7 @@ function SideSheet({
         onPointerDown={(e) => e.stopPropagation()}
         className="fixed inset-y-0 right-0 z-[var(--z-modal)] flex w-[460px] max-w-full flex-col bg-white text-sm text-slate-900 shadow-[-12px_0_40px_rgb(15_23_42/0.18)] outline-none motion-safe:animate-view-forward dark:bg-slate-900 dark:text-slate-100 dark:shadow-[-12px_0_40px_rgb(0_0_0/0.5)]"
       >
-        <SheetHeader title={title} />
+        <SheetHeader title={title} closeLabel={closeLabel} />
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6">
           {children}
         </div>
@@ -155,6 +169,7 @@ function PublishPanel({
   children: (parts: Parts) => ReactNode;
 }) {
   const status = usePublishStatus();
+  const mode = usePublishMode();
   const loadError = usePublishState((s) => s.loadError);
   const loading = usePublishState((s) => s.loading);
   const run = usePublishState((s) => s.run);
@@ -163,7 +178,7 @@ function PublishPanel({
   const blocked = usePublishBlocked();
   // The first publish's name: the suggestion until it is typed over. Checked only while it is being chosen.
   const [typed, setTyped] = useState<string | null>(null);
-  const choosing = status?.state === 'never' && status.can.publish;
+  const choosing = status?.state === 'never' && mode === 'publish';
   const name = typed ?? status?.suggestion ?? '';
   // Checked and published as it will be kept: a hyphen still being typed at the end is not part of it.
   const chosen = finishName(name);
@@ -190,7 +205,8 @@ function PublishPanel({
     }
     return children({ body: <Loading busy={loading} />, foot: null });
   }
-  if (!status.can.signedIn) return children({ body: <SignInToPublish />, foot: null });
+  if (mode === 'sign-in') return children({ body: <SignInToPublish />, foot: null });
+  if (mode === 'read') return children({ body: <PublishReader status={status} />, foot: null });
 
   const liveUrl = status.state === 'live' ? (status.address?.url ?? null) : null;
   const shownRun = run ?? lastRun;
@@ -218,7 +234,7 @@ function PublishPanel({
       <Reveal open={!(run?.outcome === 'done' && status.domain?.state !== 'live')}>
         {status.state === 'never' ? (
           <FirstAddress
-            status={status}
+            base={status.freeAddressBase}
             name={name}
             onName={setTyped}
             check={check}
@@ -231,7 +247,7 @@ function PublishPanel({
       </Reveal>
       <CustomDomainSection status={status} onUpgrade={onUpgrade} />
       <SitePictures status={status} />
-      {status.can.publish ? <PublishContents showMe={showMe} /> : null}
+      <PublishContents showMe={showMe} />
       {status.state !== 'never' ? <ChangedSourcesToPublish /> : null}
       {status.liveBuild && status.state !== 'never' ? (
         <PublishSpeed build={status.liveBuild} />
@@ -240,7 +256,7 @@ function PublishPanel({
         <PublishHistory
           history={status.history}
           liveBuildId={status.state === 'live' ? (status.liveBuild?.id ?? null) : null}
-          canPublish={status.can.publish && status.state !== 'taken-down'}
+          canPublish={status.state !== 'taken-down'}
           locked={running}
         />
       ) : null}
@@ -335,14 +351,14 @@ function Notice({ tone, children }: { tone: 'info' | 'warning' | 'error'; childr
 
 /** Before the first publish: the free address, chosen in its field, which the foot's Publish submits. */
 function FirstAddress({
-  status,
+  base,
   name,
   onName,
   check,
   blocked,
   running,
 }: {
-  status: PublishStatus;
+  base: string;
   name: string;
   onName: (name: string) => void;
   check: AddressCheck;
@@ -352,29 +368,23 @@ function FirstAddress({
   return (
     <section aria-labelledby="publish-free-address" className="flex flex-col gap-2.5">
       <PanelHeading id="publish-free-address">Free Address</PanelHeading>
-      {status.can.publish ? (
-        <form
-          id={FIRST_FORM_ID}
-          onSubmit={(e) => {
-            e.preventDefault();
-            const chosen = finishName(name);
-            if (running || blocked || !chosen || check.verdict === 'refused') return;
-            void startPublish(chosen);
-          }}
-        >
-          <AddressField
-            value={name}
-            onChange={onName}
-            base={status.freeAddressBase}
-            check={check}
-            hint="Your site goes live at this address."
-          />
-        </form>
-      ) : (
-        <p className="text-sm text-slate-700 dark:text-slate-200">
-          This site hasn’t been published yet. Its editors can publish it.
-        </p>
-      )}
+      <form
+        id={FIRST_FORM_ID}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const chosen = finishName(name);
+          if (running || blocked || !chosen || check.verdict === 'refused') return;
+          void startPublish(chosen);
+        }}
+      >
+        <AddressField
+          value={name}
+          onChange={onName}
+          base={base}
+          check={check}
+          hint="Your site goes live at this address."
+        />
+      </form>
     </section>
   );
 }

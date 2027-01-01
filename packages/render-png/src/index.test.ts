@@ -122,6 +122,26 @@ describe('a stretch of a text both underlined and struck through', () => {
   });
 });
 
+describe('where a drawing’s shapes lie', () => {
+  const at = (inside: string) =>
+    createPngRenderer(loaders()).drawnBox(
+      `<svg xmlns="http://www.w3.org/2000/svg">${inside}</svg>`,
+    );
+
+  it('is their box in the drawing’s own units, wherever that is', async () => {
+    expect(await at('<rect x="-20" y="500" width="80" height="40"/>')).toEqual({
+      x: -20,
+      y: 500,
+      width: 80,
+      height: 40,
+    });
+  });
+
+  it('is nothing for a drawing with none', async () => {
+    expect(await at('<g/>')).toBeNull();
+  });
+});
+
 describe('fonts for one render', () => {
   it('takes faces beyond its own for a render, Inter drawing whatever they lack', async () => {
     const renderer = createPngRenderer(loaders());

@@ -1,6 +1,7 @@
 // The account API under /api/account (liveworkspace/docs/specs/003-accounts/accounts.md "Teams" and "API tokens"):
 //   - for the signed-in person on liveworkspace.app, by their session cookie: their teams, members and
-//     invitations, their API tokens, their settings shared by every app (and resetting all of them), and their profile;
+//     invitations, their API tokens, their settings shared by every app (and resetting all of them), their profile, and
+//     where they are signed in (account-api/session-routes.ts);
 //   - for the apps' servers, by their OAuth client credentials (/api/account/internal/*): checking an
 //     API token, making one for a connecting AI tool, a token revoking itself, which tokens still
 //     work, the teams change feed, a team made in an app, reading and writing someone's settings, and
@@ -24,7 +25,10 @@ import { handleInternal } from './account-api/internal.ts';
 import {
   handleCommunityOrganisations,
   handleIndexCommunitySpaces,
+  handleIndexNewFileSpace,
   handleIndexOrganisationTeams,
+  handleIndexOwnSpaces,
+  handleIndexSpacesEnded,
   handleIndexSpaceMembers,
   handleIndexPeople,
   handleIndexTeams,
@@ -79,6 +83,15 @@ export async function handleAccountApi(
   }
   if (parts[0] === 'index' && parts[1] === 'teams-deleted' && parts.length === 2) {
     return handleIndexTeamsDeleted(request, env);
+  }
+  if (parts[0] === 'index' && parts[1] === 'new-file-space' && parts.length === 2) {
+    return handleIndexNewFileSpace(request, env);
+  }
+  if (parts[0] === 'index' && parts[1] === 'own-spaces' && parts.length === 2) {
+    return handleIndexOwnSpaces(request, env);
+  }
+  if (parts[0] === 'index' && parts[1] === 'spaces-ended' && parts.length === 2) {
+    return handleIndexSpacesEnded(request, env);
   }
   if (parts[0] === 'index' && parts[1] === 'space-members' && parts.length === 2) {
     return handleIndexSpaceMembers(request, env);

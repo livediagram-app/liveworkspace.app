@@ -16,11 +16,13 @@ const mine = (tier: 'free' | 'pro' = 'free') => ({
   summary: { ...summary(ME, tier), members: 1 },
   members: 1,
   mine: true,
+  name: 'My Work',
 });
 const garden = (tier: 'free' | 'pro' = 'free', members = 3) => ({
   summary: { ...summary(GARDEN, tier), members },
   members,
   mine: false,
+  name: 'Garden',
 });
 
 const what = (changes: ReturnType<typeof lapsedChanges>, key: string) =>
@@ -130,6 +132,20 @@ describe('spaceStanding', () => {
 
   it('says My Work’s members as any space’s, with no word of who runs it', () => {
     expect(spaceStanding(myWork!, me.prices)).toMatch(/^2 seats · /);
+  });
+
+  it('says who the person is in their own space once it is an ordinary one with others in it', () => {
+    const line = (role: 'admin' | 'member', members: number) =>
+      spaceStanding(
+        spacesOf({
+          ...me,
+          personal: { ...personal('free', { members }), name: 'Ada’s Space', role },
+        })[0]!,
+        me.prices,
+      );
+    expect(line('admin', 1)).toMatch(/^Just you · Free/);
+    expect(line('admin', 2)).toMatch(/^You’re an admin · 2 members · Free · Pro is/);
+    expect(line('member', 2)).toBe('You’re a member · 2 members · Free');
   });
 
   it('names no price for a space its organisation pays for', () => {

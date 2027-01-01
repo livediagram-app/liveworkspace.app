@@ -88,6 +88,7 @@ export async function handleEmbedPreview(
       version: item.updatedAt,
       tabId: null,
       code: null,
+      site: false,
       appearance,
     },
     defer,

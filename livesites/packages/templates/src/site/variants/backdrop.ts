@@ -20,6 +20,7 @@ import {
 } from '../section-kit';
 import type { ItemContent, SectionContent } from '../section-content';
 import type { SectionVariant } from '../section-variant';
+import { featureWords } from './features-words';
 import { detail, form } from './contact';
 
 const items = (c: SectionContent) => c.items ?? [];
@@ -52,6 +53,7 @@ const HERO: SectionVariant[] = [
     kind: 'hero',
     label: 'Full Bleed Photo',
     blurb: 'The headline and buttons centred over a full photo.',
+    goodFor: 'A place or a mood: a strong photo that can sit behind words.',
     backdrop: true,
     build: (c) =>
       section(
@@ -81,6 +83,7 @@ const HERO: SectionVariant[] = [
     kind: 'hero',
     label: 'Video Hero',
     blurb: 'A tall band over a looping video, its picture first.',
+    goodFor: 'Showing a place in motion, with a short looping film.',
     backdrop: true,
     build: (c) =>
       section(
@@ -116,6 +119,7 @@ const HERO: SectionVariant[] = [
     kind: 'hero',
     label: 'Photo Card',
     blurb: 'A full photo, the words on a card at its left.',
+    goodFor: 'A busy photo, as the words sit on their own card.',
     backdrop: true,
     build: (c) =>
       section(
@@ -158,6 +162,7 @@ const TEXT: SectionVariant[] = [
     kind: 'text',
     label: 'Over a Picture',
     blurb: 'A short run of words centred on a tinted picture.',
+    goodFor: 'A short thought between longer sections, set over a photo.',
     backdrop: true,
     build: (c) =>
       section(
@@ -184,6 +189,7 @@ const FEATURES: SectionVariant[] = [
     kind: 'features',
     label: 'Over a Picture',
     blurb: 'The points on outlined tiles over a picture.',
+    goodFor: 'A few short points where a photo sets the scene.',
     backdrop: true,
     build: (c) => {
       const n = items(c).length;
@@ -209,10 +215,12 @@ const FEATURES: SectionVariant[] = [
                     padding: 'sm',
                     radius: 'theme',
                   }),
-                  stack({ gap: 'xs' }, [
-                    text(SLOTS.itemTitle, item.title, 'h3'),
-                    text(SLOTS.itemText, item.text, 'body', { color: { token: 'muted' } }),
-                  ]),
+                  featureWords(c, item, {
+                    group: { gap: 'xs' },
+                    title: { style: 'h3' },
+                    text: { style: 'body', props: { color: { token: 'muted' } } },
+                    narrow: n === 4 ? 'always' : 'tablet',
+                  }),
                 ],
                 SLOTS.item,
                 { phone: { padding: 'lg' } },
@@ -232,6 +240,7 @@ const TESTIMONIALS: SectionVariant[] = [
     kind: 'testimonials',
     label: 'Quote over Photo',
     blurb: 'One quote large and centred over a photo.',
+    goodFor: 'One strong quote, with a photo of the place or person.',
     backdrop: true,
     build: (c) => {
       const item = items(c)[0];
@@ -264,6 +273,7 @@ const TESTIMONIALS: SectionVariant[] = [
     kind: 'testimonials',
     label: 'Cards over Photo',
     blurb: 'The quotes on cards over a photo.',
+    goodFor: 'Two or three short quotes over a photo.',
     backdrop: true,
     build: (c) =>
       section(
@@ -303,6 +313,7 @@ const CONTACT: SectionVariant[] = [
     kind: 'contact',
     label: 'Form over Photo',
     blurb: 'The details over a photo, the form on a card.',
+    goodFor: 'A contact form for a place people visit.',
     backdrop: true,
     build: (c) =>
       section(
@@ -352,6 +363,7 @@ const CTA: SectionVariant[] = [
     kind: 'cta',
     label: 'Photo Band',
     blurb: 'The ask and buttons centred over a photo.',
+    goodFor: 'A closing ask over a photo that sells it.',
     backdrop: true,
     build: (c) =>
       section(
@@ -375,6 +387,7 @@ const CTA: SectionVariant[] = [
     kind: 'cta',
     label: 'Photo Panel',
     blurb: 'A rounded panel with its own photo behind the ask.',
+    goodFor: 'A closing ask with a photo, between plain sections.',
     backdrop: true,
     build: (c): SiteNode =>
       section({ spacing: 'normal', width: 'wide' }, [
@@ -411,6 +424,7 @@ const STATS: SectionVariant[] = [
     kind: 'stats',
     label: 'Over a Picture',
     blurb: 'Big numbers in a row over a tinted picture.',
+    goodFor: 'Three or four figures about a place or a team.',
     backdrop: true,
     build: (c) =>
       section(

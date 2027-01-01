@@ -8,7 +8,7 @@ import { columnLines } from '../footer-links';
 const home = { kind: 'url' as const, url: '/' };
 // The site's name, linking home, with its logo (when it has one) left of it in the same link (section-library.md
 // "A header's logo sits left of its name").
-const brand = (c: SectionContent, style: 'h3' | 'display' = 'h3', oneLine = false) =>
+const brand = (c: SectionContent, style: 'h3' | 'h2' = 'h3', oneLine = false) =>
   link(
     { text: c.brand || 'Your Site', link: home },
     {
@@ -53,6 +53,7 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
     kind: 'header',
     label: 'Classic',
     blurb: 'Brand, links and a button in one row.',
+    goodFor: 'Most sites: a name, a few pages and one button.',
     build: (c) => section({ spacing: 'tight', width: 'wide' }, [brandBar(c)]),
   },
   {
@@ -60,6 +61,7 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
     kind: 'header',
     label: 'Centred',
     blurb: 'The brand centred, its links underneath.',
+    goodFor: 'A small site with a strong name and few pages.',
     build: (c) =>
       section({ spacing: 'tight', width: 'wide' }, [
         stack({ gap: 'md', align: 'center', padding: 'none' }, [brand(c, 'h3'), nav()], 'Bar', {
@@ -72,6 +74,7 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
     kind: 'header',
     label: 'Bar',
     blurb: 'A slim bar: brand, links and a button, tighter.',
+    goodFor: 'A compact site or an app, where the bar should stand out.',
     build: (c) =>
       section(
         {
@@ -89,6 +92,7 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
     kind: 'header',
     label: 'Centred Links',
     blurb: 'The brand at the left, links centred, a button right.',
+    goodFor: 'A site with a few pages and one clear action.',
     // The brand and the button take equal shares, so the links sit at the page's true centre. From Tablet the links
     // fold into their menu at the right, and the button (whose page is in the menu) steps out: the brand needs the row.
     build: (c) =>
@@ -124,6 +128,7 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
     kind: 'header',
     label: 'Floating Pill',
     blurb: 'Brand, links and a button on a rounded floating bar.',
+    goodFor: 'A modern product or studio site.',
     build: (c) =>
       section({ spacing: 'tight', width: 'wide' }, [
         row(
@@ -156,6 +161,7 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
     kind: 'header',
     label: 'Two Rows',
     blurb: 'The brand and a button over a full row of links.',
+    goodFor: 'A site with many pages to list.',
     // The links have a line of their own, so they stay out of the menu until a phone, where the bar folds back into
     // one row: the brand, then the menu.
     build: (c) => {
@@ -215,6 +221,7 @@ export const FOOTER_VARIANTS: readonly SectionVariant[] = [
     kind: 'footer',
     label: 'Simple',
     blurb: 'Brand, a line and the small print, in one band.',
+    goodFor: 'A small site: a name, small print and a few links.',
     build: (c) =>
       section({ spacing: 'compact', width: 'wide', border: undefined }, [
         node('divider', undefined, {}),
@@ -232,6 +239,7 @@ export const FOOTER_VARIANTS: readonly SectionVariant[] = [
     kind: 'footer',
     label: 'Columns',
     blurb: 'Brand and a line beside columns of links.',
+    goodFor: 'A site with several groups of links.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', background: { token: 'surface' } }, [
         grid(
@@ -255,6 +263,7 @@ export const FOOTER_VARIANTS: readonly SectionVariant[] = [
     kind: 'footer',
     label: 'Big Name',
     blurb: 'The name set large under its links, on a contrasting band.',
+    goodFor: 'A bold end to the page, with the name as its picture.',
     build: (c) =>
       section(
         {
@@ -265,7 +274,7 @@ export const FOOTER_VARIANTS: readonly SectionVariant[] = [
         },
         [
           row({ gap: '2xl', justify: 'between', wrap: true }, columns(c, true), SLOTS.items),
-          brand(c, 'display'),
+          brand(c, 'h2'),
           text(SLOTS.note, c.note, 'small'),
         ],
       ),
@@ -275,6 +284,7 @@ export const FOOTER_VARIANTS: readonly SectionVariant[] = [
     kind: 'footer',
     label: 'Centred',
     blurb: 'Everything centred: brand, a line, links, small print.',
+    goodFor: 'A quiet, small site with a few links.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', align: 'center', gap: '2xl' }, [
         stack({ gap: 'sm', align: 'center' }, [
@@ -297,6 +307,7 @@ export const FOOTER_VARIANTS: readonly SectionVariant[] = [
     kind: 'footer',
     label: 'Statement',
     blurb: 'A line set large beside the columns, the name below.',
+    goodFor: 'Ending on one line that sums up the business.',
     build: (c) =>
       section({ spacing: 'roomy', width: 'wide', gap: '3xl' }, [
         row(
@@ -328,6 +339,7 @@ export const FOOTER_VARIANTS: readonly SectionVariant[] = [
     kind: 'footer',
     label: 'Accent Card',
     blurb: 'The footer on an accent card inset from the edges.',
+    goodFor: 'A colourful end to a page of plain sections.',
     build: (c) =>
       section({ spacing: 'compact', width: 'wide' }, [
         stack(

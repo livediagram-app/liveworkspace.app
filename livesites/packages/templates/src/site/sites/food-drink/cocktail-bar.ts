@@ -26,7 +26,7 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
     'private hire',
   ],
   theme: templateTheme({
-    type: themeType('syne', 'dm-sans', 600, 1.33, { headingTracking: -0.02 }),
+    type: themeType('red-hat-display', 'dm-sans', 700, 1.33, { headingTracking: -0.02 }),
     // Night: neon pink on deep blue-black ink, darker still in dark mode.
     palette: {
       background: '#0d0f1a',

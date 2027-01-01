@@ -29,7 +29,7 @@ MCP's job is to (a) hand that model the site's pages, sections and the changes i
 asks for, and (c) **persist** it through the same REST API the web app uses. The MCP carries no
 model of its own and makes no LLM calls.
 
-**Keep the surface small.** Twenty-four tools (see [§4](#4-tools)). Each tool is a thin wrapper over an existing `/api` route plus
+**Keep the surface small.** Twenty-five tools (see [§4](#4-tools)). Each tool is a thin wrapper over an existing `/api` route plus
 shared helpers from `packages/design`; the MCP adds no business logic that
 isn't reusable.
 
@@ -221,8 +221,8 @@ browser. The api reports the one MCP as its `oauthIssuer` (`OAUTH_ISSUER` in `ap
 
 ## 4. Tools
 
-Twenty-four tools, the interactive view's two among them: the ones for sites and their gallery, and the two site tools
-that change a site's model and publish it ([§4.9h](#49h-the-site-tools)). None draws elements
+Twenty-five tools, the interactive view's two among them: the ones for sites and their gallery, and the three site tools
+that change a site's model, say what its section layouts hold and publish it ([§4.9h](#49h-the-site-tools)). None draws elements
 ([§4.3a](#43a-tools-a-site-no-longer-has)). The search/view capability is two tools (find, then read); create
 and change are separate because their inputs and intent differ;
 list_templates exposes the template catalogue ([§4.5](#45-list_templates)), search_icons the icon catalogue
@@ -277,7 +277,7 @@ Fetch one site's content **and, asked, render it**: this is the "visualise" capa
 `tabId` (defaults to the first tab of its own: a [connected tab](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md)
 stands for another file, so it is read only when named; every tool that defaults to the first tab reads it so).
 Returns the [site view](../024-agents/site-for-agents.md) (its pages, sections and slots, with the ids `change_site`
-takes), plus the deep-link `url`. A tab that holds no site yet says so and how to start one. With `image: true` it also
+takes; one section in full, every word of it), plus the deep-link `url`. A tab that holds no site yet says so and how to start one. With `image: true` it also
 attaches an inline **PNG** as MCP image content ([§5](#5-visualise-inline-image-render)); without it a read costs no
 image tokens. The picture is of a page ([A site's picture](../030-site/site-picture.md)): the home page, the page `page`
 or `ref` names, or the section `ref` names alone, at `breakpoint` (`desktop`, `tablet` or `phone`), with a line saying
@@ -305,7 +305,7 @@ are refused before anything is written: `change_site` fills the site in once mad
 must be one of the theme ids the description lists; an unknown one is refused by the input check
 rather than taken silently as the Default scheme. The MCP:
 
-1. **Tags it as made by AI.** The create sends `source: 'mcp'`, which the Explorer's **Made by AI** filter (`made-by:ai`, [Explorer filters](../013-workspace/explorer-filters.md)) reads, so a user's own work and AI-made sites can be told apart wherever either is filed. Unfiled, it sits at the root of My Work like any other site, with its **Made by AI** badge. The create also sends the creation `intent` and the template it used, so with no folder named the server files it in the user's [default folder](../013-workspace/default-folders.md) for that intent, when they have one.
+1. **Tags it as made by AI.** The create sends `source: 'mcp'`, which the Explorer's **Made by AI** filter (`made-by:ai`, [Explorer filters](../013-workspace/explorer-filters.md)) reads, so a user's own work and AI-made sites can be told apart wherever either is filed. Unfiled, it sits at the root of the user's [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) like any other site, with its **Made by AI** badge. The create also sends the creation `intent` and the template it used, so with no folder named the server files it in the user's [default folder](../013-workspace/default-folders.md) for that intent, when they have one.
 2. **Persists** the tab via `POST /api/sites`, which makes the site from its template ([API app](api.md)), so the MCP
    and the [CLI](cli.md) build sites alike.
    Making a site is a use of it, so it joins the user's
@@ -314,9 +314,16 @@ rather than taken silently as the Default scheme. The MCP:
    ([API](api.md#marking-a-design-used)) for a model making many sites in one go,
    so a batch never pushes the user's own work out of reach. Absent, nothing is sent and the
    create counts.
-3. **Returns** the new `id`, tab count + ids, the folder ("My Work" for the root,
+3. **Returns** the new `id`, tab count + ids, the folder (the own space's name for the root, such as "Ada’s Space",
    or the name of the default folder it was filed in), the deep-link `url`,
    **and the rendered PNG of the first tab** so the user sees the result inline.
+
+**Where it goes.** The optional `folder` (a name, a path or an id) and `space` (a team's name or id, or `personal`) file the
+site there; a `space` alone is its top. They are read as every app's create reads them
+([Folders and moving](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#folders-and-moving)): a name two folders have is
+refused with both listed, and so is a folder nobody has or one the person can't add to, before anything is made. The answer's
+`folder` then says the path and the space (`Clients/Acme in Ops`). With neither, the site is filed by its default folder, as
+any create that names no place.
 
 ### 4.3a Tools a site no longer has
 
@@ -388,10 +395,8 @@ user uploaded, such as a screenshot: `{ query?, limit?, image? }` answers `{ ima
 size, uploadedAt }], more }`, newest first, `query` matching the name, `limit` 20 by default and at most 50, `size`
 in bytes. An id is what an image slot of a section takes. Names are often a camera's or a screenshot tool's
 ("Screenshot 2026-10-12 at 14.03.png"), so `image: true` adds a **contact sheet**: one PNG of the listed images (the
-first 12), each drawn to fit a cell above its place in the list and its name, through the same image embedding as
-the preview ([§5](#5-visualise-inline-image-render)). The sheet spends the preview's picture budget itself, from the
-sizes and dimensions the gallery lists: it draws pictures in order only while they stay within it, and each one past
-that keeps a placeholder captioned "too large to draw here", and its bytes are not fetched. The gallery is the caller's own (`GET /api/images`, owner
+first 12), each whole in a cell of its own above its place in the list and its name, whatever its size or type
+([Contact sheets](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#contact-sheets)). The gallery is the caller's own (`GET /api/images`, owner
 only): a teammate's uploads are not in it. Read-only, so a read-only token may call it. A deployment without image
 storage answers that images are not available here.
 
@@ -400,21 +405,26 @@ Pictures reach the gallery through the editor (upload, paste or drop) and throug
 
 ### 4.5c `upload_image`
 
+It takes the site the picture is for (`siteId`) and files it in that site's space; `list_images` and `delete_image`
+take it or `teamId` too, and every answer names the gallery ([Whose gallery a picture is
+in](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#whose-gallery-a-picture-is-in)).
+
 Adds a picture to the user's image gallery, so an `image` element can show something the assistant made itself (a
-render, a chart, a logo from a repository): `{ data?, url?, name? }`, exactly one of `data` and `url`, answers
-`{ id, name, width, height, size, uploadedAt, deduped }`, the same image fields `list_images` gives, its `id` what an
+render, a chart, a logo from a repository): `{ data?, url?, name?, size? }`, exactly one of `data` and `url`, answers
+`{ id, name, width, height, size, uploadedAt, deduped, note? }`, the same image fields `list_images` gives, its `id` what an
 element's `imageId` takes. The shared code is `@liveworkspace/agent-verbs`'s `packages/agent-verbs/src/images/upload.ts`; the tool is
 `packages/agent-verbs/src/mcp/image-tools.ts`'s, wired by `apps/mcp/src/image-tools.ts`.
 
-- **The bytes.** `data` is base64, or a `data:` URL whose payload is base64 (`data:image/png;base64,...`); line
+- **The bytes.** `data` is base64, or a `data:` URL whose payload is base64 (`data:image/png;base64,...`), or an SVG's own text; line
   breaks are allowed. The request carrying it is at most 15 MiB (`@liveworkspace/mcp-kit`'s `MCP_MAX_REQUEST_BYTES`, room for a 10 MB picture's base64, where the SDK's own default of 4 MiB would stop at about 3 MB), so the text is decoded and the decoded bytes are held to the cap. `url` is a public https URL of the picture itself, which the server fetches
   (below). `name` is the name the gallery lists it by; without one, a URL's last path segment, else none.
 - **What it takes.** What the media service stores
   ([liveworkspace media "Uploads"](../../../../liveworkspace/docs/specs/006-media/media.md#uploads)): PNG, JPEG, WebP
   and GIF, at most `MAX_IMAGE_BYTES` (10 MB). The type is read from the bytes (`sniffImageType`), never a header or a
-  file name, and the width and height from the format's own header (`imageDimensions`). SVG is refused with words of
-  its own ("SVG or other markup, which the gallery never stores"): it can carry a script, so the service never stores
-  it on any path and an assistant renders it to a PNG first. A file whose header gives no size is refused as damaged.
+  file name, and the width and height from the format's own header (`imageDimensions`). An SVG is never stored: it can
+  carry a script. It is made safe and stored as the PNG it draws, `size` pixels on its longest side (1024 by default)
+  with its see-through background kept, and `note` says what was changed or left out ([An SVG logo](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#an-svg-logo)).
+  A file whose header gives no size is refused as damaged.
 - **The upload.** `POST /api/images` as the caller, with their own bearer token, the route the editor's upload uses:
   the service checks the type against the bytes again, dedupes the same bytes to the image the gallery already holds
   (`deduped: true`), strips a JPEG's metadata and holds the per-person caps. The upload names its tool
@@ -486,7 +496,7 @@ assistant to "rename that" or "delete the old one":
   ([§4.3a](#43a-tools-a-site-no-longer-has)).
 - **`delete_site`**: `{ siteId }`. Moves the site to the
   [Trash](../013-workspace/trash.md) (`DELETE /api/sites/<id>`), restorable
-  for 7 days on Free or 30 on Pro (the space owner's plan), and says how long in its result (`trashed: true`,
+  for 7 days on Free or 30 on Pro (the space's plan), and says how long in its result (`trashed: true`,
   `restorableForDays`, from the delete's `X-Trash-Purge-At`).
   There is no permanent option: an AI tool can only ever bin a site, never
   destroy it. A permanent delete stays with the person (the Explorer's Trash) or
@@ -532,7 +542,7 @@ index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are de
   team, or `teamId: 'personal'`). Returns `{ unarchived, id, name, library, url }`, `library` as `find_sites` names it. A site that is not archived is refused 409
   `not_archived` and stays where it is.
 - **`find_sites` with `archived: true`** lists only the archived sites of every space the user is in, `library` naming each
-  one's; **`archivedIn`** (`personal`, or a team's id or name) those of one space (`&team=<id>` in place of `team=all`; `GET /api/sites?team=all&archived=1`,
+  one's; **`archivedIn`** (a team's id or name; for the user's own space `personal`, My Work, its name or its id; a name two spaces have is refused, with both ids) those of one space (`&team=<id>` in place of `team=all`; `GET /api/sites?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived site is never listed.
 - While archived, every tool that opens or changes the site (`read_site`, `change_site` and the rest) is
   refused 409 `archived`, in words that name `unarchive_site` (`@liveworkspace/agent-verbs/api-refusal`). So is `delete_site`, whether it deletes the site or one of its tab: a refusal the api names by code (`archived`, `trashed`, `not_owner`,
@@ -623,18 +633,23 @@ Publish, as [Sites for agents](../024-agents/site-for-agents.md) defines it, ove
 - **`change_site`** (destructive, as it removes pages and sections): `{ siteId, tabId?, changes }`, up to 50 site
   changes in order as one edit (`start`, `add_page`, `set_page`, `move_page`, `duplicate_page`, `remove_page`,
   `add_section`, `move_section`, `duplicate_section`, `remove_section`, `swap_section`, `fill_section`, `add_item`,
-  `duplicate_item`, `remove_item`, `move_item`, `set_node`, `reset_node`, `theme`, `settings`, `connect`, `disconnect`), through `POST /api/sites/:id/tabs/:tabId/site`.
+  `duplicate_item`, `remove_item`, `move_item`, `set_node`, `reset_node`, `set_media`, `theme`, `settings`, `connect`, `disconnect`), through `POST /api/sites/:id/tabs/:tabId/site`.
   `add_section`'s
   `page` is needed only on a site of several pages, and the `op`'s description says so.
-  Answers `{ siteId, tabId, rev, lines, pages, checks, url }`. A refusal names the change and writes nothing.
+  Answers `{ siteId, tabId, rev, lines, pages, checks, url }`, the checks naming sample text left in what it changed. A
+  refusal names the change and writes nothing.
+- **`list_site_layouts`** (read-only): `{ layout }`, a section kind or one layout; answers `{ kind, about, layouts }`, what
+  each layout is good for and holds ([Sites for agents](../024-agents/site-for-agents.md#list_site_layouts)). The library is
+  bundled, so it makes no api call.
 - **`publish_site`** (destructive: it makes the site public, or takes it down): `{ siteId, name?, unpublish? }`
-  through the Publish panel's routes; answers the publish state and address.
+  through the Publish panel's routes; answers the publish state and address, and warns of sample text and
+  buttons with no link.
 - **`create_site`** takes `site` (`{ template }`, `{ blank: true }` or `{ describe }`, up to 600 characters): an item
   of one tab named Site, started as `change_site`'s `start` starts one; the answer adds the site's pages.
 - **The schema**: one change object, its `op` and the fields most changes take (`page`, `section`, `variant`,
   `content`, `props`, `source`) declared, the rest open, and each op's fields said once in the `op`'s description, so
   the tool list stays small; the api reads every change strictly and refuses one naming its field.
-- Under the one MCP these are `read_site`, `change_site`, `publish_site` and `create_site`: the names already say
+- Under the one MCP these are `read_site`, `change_site`, `list_site_layouts`, `publish_site` and `create_site`: the names already say
   site, so the fold leaves them as they are.
 
 ### 4.10 Prompts (discoverability)
@@ -712,11 +727,11 @@ which is how the gap was found.
 Three behaviours cover the tools, and each is a preset in
 `apps/mcp/src/tool-annotations.ts`:
 
-| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                                           |
-| --------------- | -------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **read**        | `true`         | (not applicable)  | `find_sites`, `read_site`, `list_templates`, `search_icons`, `list_trash`, `list_images`, `list_threads`, `list_rules`, `view_tab`, `view_live` |
-| **write**       | `false`        | `false`           | `create_site`, `style_site`, `rename_site`, `restore_site`, `unarchive_site`, `upload_image`                                                    |
-| **destructive** | `false`        | `true`            | `change_site`, `publish_site`, `delete_site`, `archive_site`, `delete_image`, `share_site`, `change_threads`, `change_rules`                    |
+| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                                                                |
+| --------------- | -------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **read**        | `true`         | (not applicable)  | `find_sites`, `read_site`, `list_templates`, `list_site_layouts`, `search_icons`, `list_trash`, `list_images`, `list_threads`, `list_rules`, `view_tab`, `view_live` |
+| **write**       | `false`        | `false`           | `create_site`, `style_site`, `rename_site`, `restore_site`, `unarchive_site`, `upload_image`                                                                         |
+| **destructive** | `false`        | `true`            | `change_site`, `publish_site`, `delete_site`, `archive_site`, `delete_image`, `share_site`, `change_threads`, `change_rules`                                         |
 
 Two tools state one hint more than their behaviour's preset, through the verb (`idempotent`, `openWorld` on
 `mcpTool`) and `@liveworkspace/mcp-kit`'s `toolAnnotations`: `delete_image` is `idempotentHint: true` (removing
@@ -999,7 +1014,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (59,500; it was 101,100 while the tools that drew elements each carried the
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (61,400 since a create takes `folder` and `space`; 59,500; it was 101,100 while the tools that drew elements each carried the
   element format); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose.
 - **A tab by its name.** Where a tool reads a tab (`read_site`, `change_site`, `style_site` and the rest), `tabId` takes the tab's id or its name, in any case, when exactly one tab has that name
@@ -1231,7 +1246,7 @@ failed: production counted no successful `view_tab` in the five days after the v
 
 - **Streaming progress** from tools (the SDK supports it; v1 returns once).
 - **Folder / team management** via MCP: there are no tools to list, rename, or
-  move folders (create_site files new sites at the root of the user's My Work, or their default folder);
+  move folders (create_site files new sites at the root of the user's own space, or their default folder);
   more `/api` surface can be wrapped later if demand appears. (Share-link
   creation IS in scope now: `share_site`, [§4.8](#48-share_site); managing
   folders/teams themselves stays out.)

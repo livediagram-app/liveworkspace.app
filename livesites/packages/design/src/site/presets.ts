@@ -34,7 +34,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     blurb: 'Bakeries, cafes, makers',
     theme: {
       preset: 'warm-craft',
-      type: type('fraunces', 'inter', 400, 1.4, { headingTracking: -0.035 }),
+      type: type('fraunces', 'inter', 400, 1.33, { headingTracking: -0.035 }),
       palette: {
         background: '#f6efe4',
         surface: '#fbf7f0',
@@ -63,7 +63,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     blurb: 'Studios, architects, loud launches',
     theme: {
       preset: 'brutal',
-      type: type('archivo', 'archivo', 900, 1.4, {
+      type: type('archivo', 'archivo', 900, 1.36, {
         headingUpper: true,
         headingTracking: -0.03,
         baseSize: 17,
@@ -75,6 +75,15 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
         muted: '#47473f',
         accent: '#c8250f',
         'accent-ink': '#ffffff',
+      },
+      // Its own dark pair: the derived one, its accent lifted until small words in it read.
+      dark: {
+        background: '#141411',
+        surface: '#201f1c',
+        text: '#efefea',
+        muted: '#b7b7b7',
+        accent: '#ed4e36',
+        'accent-ink': '#1f1f1f',
       },
       shape: 'square',
       motion: 'snappy',
@@ -88,7 +97,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     blurb: 'Portfolios, photographers, artists',
     theme: {
       preset: 'gallery',
-      type: type('instrument-serif', 'inter', 400, 1.4, { headingTracking: -0.02 }),
+      type: type('instrument-serif', 'inter', 400, 1.36, { headingTracking: -0.02 }),
       palette: {
         background: '#ffffff',
         surface: '#f3f3f1',
@@ -96,6 +105,15 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
         muted: '#5c5c58',
         accent: '#141414',
         'accent-ink': '#ffffff',
+      },
+      // Its own dark pair: the accent is the ink, as in light. A grey one reads muddy as a band or a button.
+      dark: {
+        background: '#141414',
+        surface: '#1f1f1f',
+        text: '#eeeeee',
+        muted: '#b7b7b7',
+        accent: '#eeeeee',
+        'accent-ink': '#141414',
       },
       shape: 'square',
       motion: 'calm',
@@ -109,7 +127,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     blurb: 'Journals, magazines, long reads',
     theme: {
       preset: 'broadsheet',
-      type: type('playfair-display', 'source-serif-4', 700, 1.38, {
+      type: type('playfair-display', 'source-serif-4', 700, 1.3, {
         headingTracking: -0.015,
         baseSize: 18,
       }),
@@ -120,6 +138,15 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
         muted: '#514c44',
         accent: '#9b1c1c',
         'accent-ink': '#ffffff',
+      },
+      // Its own dark pair: the derived one, its accent lifted until small words in it read.
+      dark: {
+        background: '#16140f',
+        surface: '#211f1a',
+        text: '#f1eee7',
+        muted: '#b7b7b7',
+        accent: '#dd5d53',
+        'accent-ink': '#1f1f1f',
       },
       shape: 'square',
       motion: 'none',
@@ -141,6 +168,15 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
         accent: '#6d4fc2',
         'accent-ink': '#ffffff',
       },
+      // Its own dark pair: the derived one, its accent lifted until small words in it read.
+      dark: {
+        background: '#151312',
+        surface: '#211f1d',
+        text: '#f1eeec',
+        muted: '#bbb3c7',
+        accent: '#8e73e8',
+        'accent-ink': '#1f1f1f',
+      },
       shape: 'round',
       motion: 'calm',
       transition: 'rise',
@@ -152,7 +188,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     blurb: 'Agencies, design studios, freelancers',
     theme: {
       preset: 'studio',
-      type: type('space-grotesk', 'ibm-plex-sans', 700, 1.38, { headingTracking: -0.04 }),
+      type: type('space-grotesk', 'ibm-plex-sans', 700, 1.32, { headingTracking: -0.04 }),
       palette: {
         background: '#f4f4f0',
         surface: '#ffffff',
@@ -160,6 +196,15 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
         muted: '#52524c',
         accent: '#2f55e4',
         'accent-ink': '#ffffff',
+      },
+      // Its own dark pair: the derived one, its accent lifted until small words in it read.
+      dark: {
+        background: '#141411',
+        surface: '#1f1f1d',
+        text: '#efefeb',
+        muted: '#b7b7b7',
+        accent: '#4e7eff',
+        'accent-ink': '#1f1f1f',
       },
       shape: 'soft',
       motion: 'snappy',
@@ -172,7 +217,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     blurb: 'Events, music, after dark',
     theme: {
       preset: 'night',
-      type: type('syne', 'manrope', 700, 1.4, { headingTracking: -0.03 }),
+      type: type('red-hat-display', 'manrope', 800, 1.32, { headingTracking: -0.03 }),
       palette: {
         background: '#0b0f14',
         surface: '#151b23',
@@ -221,7 +266,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     blurb: 'Florists, gardens, weddings',
     theme: {
       preset: 'botanical',
-      type: type('cormorant-garamond', 'work-sans', 600, 1.41, { headingTracking: -0.01 }),
+      type: type('cormorant-garamond', 'work-sans', 600, 1.36, { headingTracking: -0.01 }),
       palette: {
         background: '#f1f3ec',
         surface: '#e3e8da',
@@ -250,7 +295,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     blurb: 'Travel, hotels, outdoors',
     theme: {
       preset: 'coastal',
-      type: type('dm-serif-display', 'dm-sans', 400, 1.4, { headingTracking: -0.02 }),
+      type: type('dm-serif-display', 'dm-sans', 400, 1.33, { headingTracking: -0.02 }),
       palette: {
         background: '#f3f7f8',
         surface: '#e2edf0',
@@ -279,14 +324,23 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     blurb: 'Kids, food trucks, festivals',
     theme: {
       preset: 'playful',
-      type: type('unbounded', 'outfit', 700, 1.35, { headingTracking: -0.02 }),
+      type: type('nunito', 'nunito', 800, 1.3, { headingTracking: -0.02 }),
       palette: {
         background: '#fff7e6',
         surface: '#ffe9b8',
         text: '#1d1a2f',
         muted: '#4c4763',
-        accent: '#d6245a',
+        accent: '#ce1854',
         'accent-ink': '#ffffff',
+      },
+      // Its own dark pair: the derived one, its accent lifted until small words in it read.
+      dark: {
+        background: '#181309',
+        surface: '#241f12',
+        text: '#f2eee6',
+        muted: '#b6b5ca',
+        accent: '#f1436f',
+        'accent-ink': '#1f1f1f',
       },
       shape: 'round',
       motion: 'lively',

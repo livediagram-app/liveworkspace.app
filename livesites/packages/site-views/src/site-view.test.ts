@@ -8,7 +8,12 @@ import {
   type Site,
   type SiteNode,
 } from '@livesites/design/site';
-import { SITE_TEMPLATES, buildSection, buildSiteFromTemplate } from '@livesites/templates/site';
+import {
+  SITE_TEMPLATES,
+  buildSection,
+  buildSiteFromTemplate,
+  type SectionContent,
+} from '@livesites/templates/site';
 import { estimateTokens } from './budget';
 import { noSiteView, siteView } from './site-view';
 
@@ -93,7 +98,7 @@ describe('siteView theme and head', () => {
       settings: { ...site.settings, name: '', language: 'en-GB' },
       theme: {
         ...theme,
-        type: { ...theme.type, heading: 'no-such-face', headingUpper: true },
+        type: { ...theme.type, heading: 'no-such-face', headingUpper: true, posterHeadings: true },
         locks: ['muted'],
         palette: { ...theme.palette, muted: theme.palette.surface },
       },
@@ -101,9 +106,26 @@ describe('siteView theme and head', () => {
     const text = viewText(custom);
     expect(text).toMatch(/^site "Untitled Site": \d+ pages, \d+ sections, language en-GB/);
     expect(text).toContain('theme: custom; headings no-such-face');
-    expect(text).toContain(' capitals,');
+    expect(text).toContain(' capitals, poster headings, body');
     expect(text).toContain('; locked muted');
     expect(text).toMatch(/contrast: .*\(needs [\d.]+:1\)/);
+  });
+
+  it('names the section and words a failing pair is drawn in, and says how to fix it', () => {
+    const site = bakery();
+    const hero = sectionsOf(site, site.pages[0]!.id)[0]!;
+    const faint: Site = {
+      ...site,
+      sections: site.sections.map((s) =>
+        s.id === hero.id
+          ? { ...s, root: { ...s.root, props: { ...s.root.props, background: { token: 'text' } } } }
+          : s,
+      ),
+    };
+    const text = viewText(faint);
+    expect(text).toMatch(/contrast: “[^”]+” in the Hero on Home is [\d.]+:1 \(needs [\d.]+:1\)/);
+    expect(text).toContain(`section ${hero.id} node `);
+    expect(text).toContain("change_site's theme fixContrast fixes what it can");
   });
 
   it('names the page transition and its speed, and none for a site without one', () => {
@@ -268,7 +290,35 @@ describe('siteView pages and sections', () => {
       ),
     });
     expect(viewText(bare('First words here'))).toMatch(/^header \S+ \S+ "First words here"/m);
-    expect(viewText(bare(undefined))).toMatch(/^header \S+ \S+$/m);
+    expect(viewText(bare(undefined))).toMatch(/^header \S+ \S+, stays in view$/m);
+  });
+
+  it('prints a section’s own look, and a picture’s own choice in its section', () => {
+    const site = bakery();
+    const page = site.pages[0]!.id;
+    const add = (variant: string, content: SectionContent) => ({
+      ...buildSection(variant, content, { sample: false }),
+      pageId: page,
+    });
+    const src = 'https://pictures.example/ferry.png';
+    const work = add('work.showcase', {
+      items: [{ title: 'Ferry', image: { src, show: 'fill', focus: 'left', shape: '1/1' } }],
+      look: { pictures: { show: 'whole', shape: '4/3', size: 960 } },
+    });
+    const plain = add('work.grid', { items: [{ title: 'Ferry', image: { src } }] });
+    const jobs = add('features.list', {
+      items: [{ title: 'Designer', subtitle: 'Fernway', meta: '2018 to 2022' }],
+      look: { details: 'column' },
+    });
+    const text = viewText({ ...site, sections: [...site.sections, work, plain, jobs] });
+    expect(text).toContain(', pictures whole shape 4/3 size 960');
+    expect(text).toMatch(new RegExp(`${plain.id} .*, pictures whole(?:,|$)`, 'm'));
+    expect(text).toContain(', details column');
+    const one = siteView(
+      { ...site, sections: [...site.sections, work] },
+      { budget: 8000, ref: work.id },
+    );
+    expect('text' in one && one.text).toMatch(/show fill.*shape 1\/1.*focus left/);
   });
 });
 
@@ -326,6 +376,40 @@ describe('siteView refs', () => {
     expect(text).toMatch(/… \d+ more nodes: read one section with ref <section id>\./);
   });
 
+  it('gives a connected file’s whole name in its section’s own view, cut in the whole one', () => {
+    const site = bakery();
+    const [s] = sectionsOf(site, site.pages[0]!.id);
+    const name = `Journal ${'of the harbour '.repeat(12)}bakery`;
+    const source = { app: 'livedocuments', kind: 'articles', itemId: 'doc_1', name };
+    const edited = {
+      ...site,
+      sections: site.sections.map((x) => (x.id === s!.id ? { ...x, source } : x)),
+    } as Site;
+    expect(viewText(edited, { budget: 8000, ref: s!.id })).toContain(`"${name}" (doc_1)`);
+    const whole = viewText(edited);
+    expect(whole).not.toContain(name);
+    expect(whole).toContain('connected livedocuments "Journal of the harbour');
+  });
+
+  it('says no text was shortened when only nodes were cut', () => {
+    const site = bakery();
+    const [s] = sectionsOf(site, site.pages[0]!.id);
+    const children = Array.from({ length: 60 }, (_, i) => ({
+      id: `n${i}`,
+      type: 'stack',
+      props: {},
+    }));
+    const edited = {
+      ...site,
+      sections: site.sections.map((x) =>
+        x.id === s!.id ? { ...x, root: { ...x.root, children } } : x,
+      ),
+    } as unknown as Site;
+    const text = viewText(edited, { budget: 200, ref: s!.id });
+    expect(text).toMatch(new RegExp(`… \\d+ more nodes: read ref ${s!.id} with budget \\d+\\.$`));
+    expect(text).not.toContain('shortened');
+  });
+
   it('cuts long words in the key text and the page title', () => {
     const site = bakery();
     const long = 'word '.repeat(60);
@@ -334,5 +418,57 @@ describe('siteView refs', () => {
       { budget: 8000 },
     );
     expect(text).toContain('…');
+  });
+
+  it('names a section’s video or embed, and never an embedded file’s link', () => {
+    const site = bakery();
+    const section = sectionsOf(site, site.pages[0]!.id)[0]!;
+    const picture = (id: string, props: SiteNode['props']): SiteNode => ({
+      id,
+      type: 'image',
+      props,
+    });
+    const children = [
+      picture('m1', {
+        media: 'video',
+        video: { url: 'https://vimeo.com/76979871', title: 'Tour' },
+      }),
+      picture('m2', { media: 'video' }),
+      picture('m3', { media: 'embed', embed: { kind: 'web', url: 'https://tablebell.example/' } }),
+      picture('m4', {
+        media: 'embed',
+        embed: {
+          kind: 'file',
+          app: 'liveplanner',
+          itemId: 'p1',
+          code: 'SECRETCODE',
+          title: 'Launch',
+          tab: { id: 't', name: 'Board' },
+        },
+      }),
+      picture('m5', { media: 'embed', embed: { kind: 'card', url: 'https://bank.example/' } }),
+      picture('m6', { media: 'embed' }),
+      picture('m7', {
+        media: 'embed',
+        embed: { kind: 'file', app: 'livedesign', itemId: 'd1', code: '', name: 'Home Page' },
+      }),
+    ];
+    const text = viewText(
+      {
+        ...site,
+        sections: site.sections.map((s) =>
+          s.id === section.id ? { ...s, root: { ...s.root, children } } : s,
+        ),
+      },
+      { budget: 8000, ref: section.id },
+    );
+    expect(text).toContain('video https://vimeo.com/76979871 "Tour"');
+    expect(text).toContain('video, none yet');
+    expect(text).toContain('embed https://tablebell.example/');
+    expect(text).toContain('embed liveplanner p1 "Launch" tab "Board"');
+    expect(text).toContain('link card https://bank.example/');
+    expect(text).toContain('embed, none yet');
+    expect(text).toContain('embed livedesign d1 "Home Page" (choose it again)');
+    expect(text).not.toContain('SECRETCODE');
   });
 });

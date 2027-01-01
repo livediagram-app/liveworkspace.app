@@ -16,7 +16,11 @@ export {
   type LiveEmbedConnect,
 } from './LiveEmbedChooser';
 
-export function LiveEmbedPicker(props: LiveEmbedChooserProps) {
+/** `subtitle`: the window's line where the embed isn't each reader's own access (a website's visitors). */
+export function LiveEmbedPicker({
+  subtitle,
+  ...props
+}: LiveEmbedChooserProps & { subtitle?: string }) {
   const titleId = useId();
   return (
     <Dialog open onClose={props.onClose} titleId={titleId} size="lg" className="max-h-[90vh]">
@@ -24,7 +28,7 @@ export function LiveEmbedPicker(props: LiveEmbedChooserProps) {
         art={liveEmbedPickerHeroArt}
         titleId={titleId}
         title={liveEmbedWords.title}
-        subtitle={liveEmbedWords.subtitle}
+        subtitle={subtitle ?? liveEmbedWords.subtitle}
         help={workbenchHelp('embedFile')}
         onClose={props.onClose}
       />

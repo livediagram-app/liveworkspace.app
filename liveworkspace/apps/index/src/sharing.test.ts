@@ -1034,3 +1034,134 @@ describe('what a link opens, and Shared with me', () => {
     ).toBe(404);
   });
 });
+
+// A website's link to an item (one-explorer-contracts.md "A site's link", livesites' video-and-embeds.md).
+describe("a site's link", () => {
+  it('is made by someone who may share, always at view, on one tab when asked', async () => {
+    const ada = await person('user_a');
+    const eve = await person('user_e');
+    const item = await makeItem(ada.auth);
+    const link = await share(ada.auth, item.id, {
+      siteId: 'site-1',
+      tabId: 'tab-1',
+      level: 'edit',
+    } as never);
+    expect(link).toMatchObject({
+      level: 'view',
+      tabId: 'tab-1',
+      siteId: 'site-1',
+      expiry: 'never',
+    });
+    const refused = await call(`/items/${item.id}/share`, {
+      method: 'POST',
+      auth: eve.auth,
+      body: { siteId: 'site-1' },
+    });
+    expect(refused.status).toBe(404);
+    const up = await call(`/share/${link.code}`, {
+      method: 'PATCH',
+      auth: ada.auth,
+      body: { level: 'edit' },
+    });
+    expect(up.status).toBe(400);
+  });
+
+  it('is made only for an app that serves one, never a livehuddle Space', async () => {
+    const ada = await person('user_a');
+    for (const app of ['livehuddle', 'livesites'] as const) {
+      const item = await makeItem(ada.auth, { app });
+      const res = await call(`/items/${item.id}/share`, {
+        method: 'POST',
+        auth: ada.auth,
+        body: { siteId: 'site-1' },
+      });
+      expect(res.status).toBe(400);
+    }
+  });
+
+  it('is never both a post’s and a site’s', async () => {
+    const ada = await person('user_a');
+    const item = await makeItem(ada.auth);
+    const res = await call(`/items/${item.id}/share`, {
+      method: 'POST',
+      auth: ada.auth,
+      body: { siteId: 'site-1', public: true },
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it('opens as a viewer for everyone, says so, and is kept under nobody’s Shared', async () => {
+    const ada = await person('user_a');
+    const bob = await person('user_b');
+    const item = await makeItem(ada.auth);
+    const { code } = await share(ada.auth, item.id, { siteId: 'site-1' } as never);
+    for (const auth of [undefined, bob.auth, ada.auth]) {
+      const res = await call(`/share/${code}`, auth ? { auth } : {});
+      expect(await body(res)).toMatchObject({ level: 'view', siteId: 'site-1' });
+    }
+    expect(h.db.sql.prepare('SELECT COUNT(*) AS n FROM shared_with').get()).toEqual({ n: 0 });
+    const grant = await call(`/items/${item.id}/grant`, {
+      method: 'POST',
+      headers: { 'X-Share-Code': code },
+    });
+    const { grant: token } = await body<{ grant: string }>(grant);
+    const claims = JSON.parse(atob(token.split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/')));
+    expect(claims).toMatchObject({ level: 'view', site: true, link: code });
+  });
+
+  // own-space.md: the id of a space made for a person names them, and a site's visitor may be anyone.
+  it('shows a file in a converted own space, and never says whose space it is', async () => {
+    const ada = await person('user_a', { teams: [{ id: 'my_user_a', own: true }] });
+    h.db.sql.exec(
+      `INSERT INTO own_spaces (person_id, space_id, converted_at) VALUES ('user_a', 'my_user_a', 1)`,
+    );
+    const item = await makeItem(ada.auth);
+    expect(h.db.sql.prepare('SELECT team_id FROM items WHERE id = ?').get(item.id)).toEqual({
+      team_id: 'my_user_a',
+    });
+    const { code } = await share(ada.auth, item.id, { siteId: 'site-1' } as never);
+    for (const res of [
+      await call(`/share/${code}`),
+      await call(`/items/${item.id}`, { headers: { 'X-Share-Code': code } }),
+    ]) {
+      expect(res.status).toBe(200);
+      expect(await res.text()).not.toContain('my_user_a');
+    }
+  });
+
+  it('takes no copy, and closes behind a password, a revoke and an archive', async () => {
+    const ada = await person('user_a');
+    const bob = await person('user_b');
+    const item = await makeItem(ada.auth);
+    const { code } = await share(ada.auth, item.id, { siteId: 'site-1' } as never);
+    const copy = await call(`/items/${item.id}/copy`, {
+      method: 'POST',
+      auth: bob.auth,
+      headers: { 'X-Share-Code': code },
+      body: {},
+    });
+    expect(copy.status).toBe(404);
+    const password = (value: string | null) =>
+      call(`/items/${item.id}/share-password`, {
+        method: 'PUT',
+        auth: ada.auth,
+        body: { password: value },
+      });
+    await password('hunter2!');
+    expect((await call(`/share/${code}`)).status).toBe(404);
+    await password(null);
+    expect((await call(`/share/${code}`)).status).toBe(200);
+    // Its preview is asked for as a website's visitor's, never as a post's.
+    const read = await call(`/items/${item.id}`, { headers: { 'X-Share-Code': code } });
+    expect(await body(read)).toMatchObject({ site: true, publicCode: null });
+    const archived = await call(`/items/${item.id}/archive`, { method: 'POST', auth: ada.auth });
+    expect(archived.ok).toBe(true);
+    expect((await call(`/share/${code}`)).status).toBe(404);
+    const other = await makeItem(ada.auth);
+    const { code: stopped } = await share(ada.auth, other.id, { siteId: 'site-1' } as never);
+    expect((await call(`/share/${stopped}`, { method: 'DELETE', auth: ada.auth })).status).toBe(
+      204,
+    );
+    expect((await call(`/share/${stopped}`)).status).toBe(404);
+  });
+});

@@ -34,7 +34,7 @@ export const TRIGGER_GROUPS: readonly {
   },
   { id: 'comments', name: 'Comments', kinds: ['comment_added', 'threads_resolved', 'mentioned'] },
   { id: 'links', name: 'Links', kinds: ['card_unblocked', 'related_done'] },
-  { id: 'times', name: 'Times', kinds: ['scheduled', 'due_in', 'overdue', 'stuck'] },
+  { id: 'times', name: 'Times', kinds: ['scheduled', 'on_date', 'due_in', 'overdue', 'stuck'] },
   // Only where the deployment has liveplanner's GitHub App (offeredGroups).
   {
     id: 'github',
@@ -67,6 +67,7 @@ export const TRIGGER_LINES: Readonly<Record<AutomationTriggerKind, string>> = {
     'The last card blocking a card is done or archived. The unblocked card runs the rule.',
   related_done: 'The last of a card’s children, or linked cards, is done. That card runs the rule.',
   scheduled: 'A time comes round. The rule runs once on each card its conditions match.',
+  on_date: 'One day you pick comes, once. The rule runs once on each card its conditions match.',
   due_in: 'A card’s due date is the chosen number of days away. Once for each due date it has.',
   overdue:
     'A card’s due date has passed and it is not in a done column. Once for each due date it has.',
@@ -101,7 +102,11 @@ export const filterTriggerKinds = (
   AUTOMATION_TRIGGER_KINDS.filter((k) => githubEnabled || !GITHUB_KINDS.has(k) || used.has(k));
 
 export const isTimeKind = (kind: AutomationTriggerKind): boolean =>
-  kind === 'scheduled' || kind === 'due_in' || kind === 'overdue' || kind === 'stuck';
+  kind === 'scheduled' ||
+  kind === 'on_date' ||
+  kind === 'due_in' ||
+  kind === 'overdue' ||
+  kind === 'stuck';
 
 /** A trigger's first form: Field Changed on the plan's first field, Column Over Limit on its first column past 5,
  *  Related Cards Done on children, a time at 9:00, the rest as they are. From one GitHub trigger to another (`from`),
@@ -133,6 +138,7 @@ function firstForm(
     case 'pull_request_checks':
       return { kind, result: 'failing' };
     case 'scheduled':
+    case 'on_date':
     case 'due_in':
     case 'overdue':
     case 'stuck':

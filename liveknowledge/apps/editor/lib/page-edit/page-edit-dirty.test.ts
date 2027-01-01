@@ -5,6 +5,7 @@ import {
   draftOf,
   layOutPages,
   pagesOf,
+  withArticlePageHeight,
   withZonesFitted,
   type ArticleBlock,
   type ArticleFlow,
@@ -189,5 +190,18 @@ describe('throughPageLens', () => {
     )(ts);
     expect(draftOf(out[0]!)!.flow.blocks[0]).toEqual(para('a', 'Wide'));
     expect(flowOf(out[0]!)).toBe(flowOf(ts[0]!));
+  });
+
+  it('runs on the page as it was being edited when asked for, though Cancel let go of it before it ran', () => {
+    const ts = [page()];
+    const ref = { current: editing.current as (typeof editing)['current'] | null };
+    const taller = (tabs: Tab[]) => tabs.map((t) => withArticlePageHeight(t, 'art-1', 3_000));
+    const typed = withTypedWriting('t1', 'art-1', [para('a', 'Typed')]);
+    const asked = throughPageLens(ref, { current: null }, (tabs) => taller(typed(tabs)));
+    ref.current = null;
+    const out = asked(ts)[0]!;
+    expect(draftOf(out)!.flow.blocks).toEqual([para('a', 'Typed')]);
+    expect(flowOf(out)).toBe(flowOf(ts[0]!));
+    expect(out.pages).toEqual(ts[0]!.pages);
   });
 });

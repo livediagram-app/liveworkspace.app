@@ -272,6 +272,18 @@ export const articles: Article[] = [
     group: 'Look and Content',
     apps: ['livesites'],
   },
+  {
+    slug: 'videos-and-embeds',
+    title: 'Videos and Embeds',
+    description:
+      'Put a video visitors can play on a page, another website such as a booking page, or a live file from your apps.',
+    keywords:
+      'video videos film youtube vimeo mp4 webm play player captions subtitles still poster chapters playlist embed embeds iframe website booking form widget live file diagram plan document design knowledgebase media section cookies refused to connect new tab free address stop sharing',
+    category: 'Your Site',
+    categorySlug: 'site',
+    group: 'Look and Content',
+    apps: ['livesites'],
+  },
   // ---- Publishing ----
   {
     slug: 'publish-your-site',
@@ -280,6 +292,17 @@ export const articles: Article[] = [
       'Publish a site to its free livesites.app address, see each step, publish changes, and unpublish.',
     keywords:
       'publish publishing go live live site website address livesites.app subdomain free address build unpublish take down online web hosting host favicon tab icon site icon browser tab bookmark',
+    category: 'Publishing',
+    categorySlug: 'publishing',
+    apps: ['livesites'],
+  },
+  {
+    slug: 'site-dashboard',
+    title: 'Site Dashboard',
+    description:
+      'See whether your site is live, what needs fixing, how many visits it had and which websites they came from.',
+    keywords:
+      'dashboard visits visitors views traffic analytics statistics stats counter referrer referring websites came from popular pages most visited broken links problems new answers privacy cookies bots',
     category: 'Publishing',
     categorySlug: 'publishing',
     apps: ['livesites'],

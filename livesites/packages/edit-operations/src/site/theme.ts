@@ -15,24 +15,31 @@ import {
   THEME_SHAPES,
   TRANSITION_SPEEDS,
   applyPreset,
+  contrastLines,
   editColour,
   editTheme,
   BODY_FONTS,
+  HEADING_FONTS,
   editType,
-  fixPalette,
+  fixSiteContrast,
   normaliseHex,
   setCapitals,
   setDarkMode,
+  setPosterHeadings,
   setTransition,
+  siteFont,
+  textStyleSpec,
   type DarkMode,
   type PageTransition,
   type PaletteRole,
+  type Site,
   type SiteTheme,
   type ThemeMotion,
   type ThemeShape,
   type TransitionSpeed,
 } from '@livesites/design/site';
 import type { SiteChange } from '@livesites/api-schema';
+import { kindLabel } from '@livesites/templates/site';
 import { SiteRefused } from './refused';
 
 type ThemeChange = Extract<SiteChange, { op: 'theme' }>;
@@ -46,8 +53,23 @@ function oneOf<T extends string>(list: readonly T[], v: unknown, field: string):
 
 function fontOf(id: unknown, field: string) {
   const font = SITE_FONTS.find((f) => f.id === id);
-  if (!font) throw refuse(`${field} takes a face: ${SITE_FONTS.map((f) => f.id).join(', ')}.`);
+  if (font?.retired)
+    throw refuse(
+      `${font.label} is no longer offered; the nearest is ${siteFont(font.instead).label} (${font.instead}).`,
+    );
+  if (!font) throw refuse(`${field} takes a face: ${HEADING_FONTS.map((f) => f.id).join(', ')}.`);
   return font;
+}
+
+/** From this size at Desktop, px, a theme's biggest heading is very large for most sites. */
+const VERY_LARGE_PX = 60;
+
+/** What to say where a change leaves headings very large, or null. */
+function largeHeadings(t: SiteTheme): string | null {
+  const { desktop, phone } = textStyleSpec(t, 'display');
+  return desktop >= VERY_LARGE_PX
+    ? `headings come out very large (the biggest ${Math.round(desktop)} px on a desktop, ${Math.round(phone)} px on a phone): most sites suit a scale of 1.25 to 1.33`
+    : null;
 }
 
 function numberIn(v: unknown, min: number, max: number, field: string): number {
@@ -85,7 +107,7 @@ export function themeAfter(theme: SiteTheme, c: ThemeChange): { theme: SiteTheme
     said.push(`body in ${font.label}`);
   }
   if (c.headingWeight !== undefined) {
-    const font = fontOf(t.type.heading, 'heading');
+    const font = siteFont(t.type.heading);
     if (!font.weights.includes(c.headingWeight))
       throw refuse(`headingWeight takes ${font.label}'s weights: ${font.weights.join(', ')}.`);
     t = editType(t, { headingWeight: c.headingWeight });
@@ -103,6 +125,15 @@ export function themeAfter(theme: SiteTheme, c: ThemeChange): { theme: SiteTheme
   if (c.baseSize !== undefined) {
     t = editType(t, { baseSize: numberIn(c.baseSize, BASE_SIZE_MIN, BASE_SIZE_MAX, 'baseSize') });
     said.push(`body size ${c.baseSize}`);
+  }
+  if (c.scale !== undefined || c.baseSize !== undefined) {
+    const large = largeHeadings(t);
+    if (large) said.push(large);
+  }
+  if (c.posterHeadings !== undefined) {
+    if (typeof c.posterHeadings !== 'boolean') throw refuse('posterHeadings takes true or false.');
+    t = setPosterHeadings(t, c.posterHeadings);
+    said.push(c.posterHeadings ? 'poster headings on' : 'poster headings off');
   }
   if (c.palette !== undefined) {
     if (typeof c.palette !== 'object' || c.palette === null)
@@ -152,16 +183,23 @@ export function themeAfter(theme: SiteTheme, c: ThemeChange): { theme: SiteTheme
     });
     said.push(`page transition speed ${c.transitionSpeed}`);
   }
-  if (c.fixContrast) {
-    const palette = fixPalette(t.palette, t.locks ?? []);
-    if (JSON.stringify(palette) !== JSON.stringify(t.palette)) {
-      t = editTheme(t, { palette });
-      const { dark: _dark, ...rest } = t;
-      t = rest;
-    }
-    said.push('contrast fixed');
-  }
-  if (!said.length)
+  // `fixContrast` alone changes the theme's colours or the words' own, so it reads the whole site (fixedContrast).
+  if (!said.length && !c.fixContrast)
     throw new SiteRefused('invalid_change', 'theme changes nothing: give a field to change.');
   return { theme: t, said };
+}
+
+const pairs = (n: number) => `${n} colour ${n === 1 ? 'pair' : 'pairs'}`;
+
+/** `fixContrast`: the site with what is hard to read fixed, and in words what was fixed and what it can't fix. */
+export function fixedContrast(site: Site): { site: Site; said: string } {
+  const fix = fixSiteContrast(site);
+  if (!fix.fixed && !fix.left.length) return { site, said: 'contrast already passes' };
+  const said = [
+    fix.fixed ? `contrast fixed for ${pairs(fix.fixed)}` : null,
+    fix.left.length
+      ? `contrast it can't fix: ${contrastLines(fix.site, fix.left, kindLabel).join('; ')} (unlock a colour, or change its background)`
+      : null,
+  ].filter(Boolean);
+  return { site: fix.site, said: said.join('; ') };
 }

@@ -50,7 +50,9 @@ export function creatorStandingStatements(
     const pause = standingPause(event);
     if (!pause) return [];
     const owner = myWorkOwner(pause.teamId);
-    const reached = reachedIn(owner ? 'owner_id = ?3 AND team_id IS NULL' : 'team_id = ?3');
+    const reached = reachedIn(
+      owner ? "(team_id = 'my_' || ?3 OR (owner_id = ?3 AND team_id IS NULL))" : 'team_id = ?3',
+    );
     const args = [now, pause.personId, owner ?? pause.teamId, event.id] as const;
     return [
       // What was waiting is given up first, while the connections still read as live.

@@ -57,7 +57,7 @@ answers with one signature list the same Inbox.
 `noticeRows(data, viewerId, here, viewerName)`: every row that would notify, each `{ key, at, kind, who, what, quote, place, href }`:
 
 - Threads, unresolved, whose `latestAuthorId` is set and is not the reader: `mention` when `mentionsYou` (who is
-  `mentionedBy.name`, else the latest author), else `comment` when `onYourItem` (**commented**) or `youCommented`
+  `threadMentioner`: `mentionedBy`'s `agent`, else its `name`, else the latest author), else `comment` when `onYourItem` (**commented**) or `youCommented`
   (**replied**). A card thread read through two items is one row (`c:<app>:<elementId>`), the newer. The quote is
   the latest comment's first line through `nameMentions`: each whole-token `@handle` (the rule of model-core's
   `mentionSegments`) that is `mentionHandle` of the reader's name (`viewerName`, the deferred auth's profile

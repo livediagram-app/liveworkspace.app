@@ -63,7 +63,9 @@ trashedAt, trashReason, archivedAt, summary, access, lastOpenedAt, hiddenFromRec
 7. A named id with a `purge_tombstones` row: `drainTombstonesSoon([id])` first (the app asked to drop the content
    now). `insertItem`: the row and its `created` event (`synced` when `synced: true`, an offline item put back) in one
    batch, the row inserted `WHERE NOT EXISTS` a tombstone for its id; none inserted is `ItemPurgingError` →
-   `409 item_purging`, and no event (the event reads the row). A taken id is `409 item_exists`. A non-`person` source puts `{ source }` in the event's detail.
+   `409 item_purging`, and no event (the event reads the row). A taken id is `409 item_exists`. Made by
+   somebody else in a My Work not converted yet, the row keeps their id in `made_by`
+   ([own-space.md](../../003-accounts/blueprints/own-space.md#index-migration-0048)). A non-`person` source puts `{ source }` in the event's detail.
 8. `201 { item, grant }` (an `edit` grant for the maker); logged `[index] created { app, team, filed }`.
 
 ### The name cap
@@ -223,7 +225,9 @@ account purge deletes both (`byPerson`).
 `items` columns: `id`, `app` (CHECK the seven apps), `kind` (CHECK the seven kinds, `space` livehuddle's, `knowledgebase`
 liveknowledge's and `site` livesites's), `owner_id`,
 `team_id`, `scope`, `folder_id` (`ON DELETE SET NULL`), `title`, `source` (CHECK), `intent`, `summary` (JSON ≤ 2 KB,
-default `'{}'`), `created_at`, `updated_at`, `trashed_at`, `trash_reason` (CHECK `deleted`/`empty`), `empty_swept_for`.
+default `'{}'`), `created_at`, `updated_at`, `trashed_at`, `trash_reason` (CHECK `deleted`/`empty`), `empty_swept_for`,
+`made_by` (0053: who made it where that isn't `owner_id`, or `unknown`; partial index `items_made_by`; never in an answer,
+[own-space.md](../../003-accounts/blueprints/own-space.md#index-migration-0048)).
 Foreign keys from `opens`, `use_days` and `pins` cascade. The `favourites` table, unread since Favourites were removed
 (one-explorer.md "Favourites removed"), was dropped with its two indexes by `0023_drop_favourites.sql`.
 
@@ -338,9 +342,15 @@ in 51 scopes and 30,000 events: about 20 ms CPU locally, `home-dash.test.ts`). A
 - `IDX4`: a copy reached through a link lands at the root of the copier's own space, in no team.
 - `IDX5`: a move leaves `updated_at` alone; only a rename or a content push moves it.
 
-## A shared My Work
+## A person's own space
 
-`my-work.ts`: `placeOf(personId, teamId)` turns a wire id into what a row stores (`my_<owner>` into `owner_id` the owner,
-`team_id` null, scope `p:<owner>`). `teamScope('my_<owner>')` is `p:<owner>`. `directAccess` lets a person whose teams hold
-`my_<row.owner_id>` edit a row whose `team_id` is null and that is not its owner's alone (`isOwnersAlone`, [archive.md](archive.md)), `via: 'team'`, and `toItem` then answers
-`teamId: my_<owner>`.
+The index's half is in [the accounts blueprint](../../003-accounts/blueprints/own-space.md#index-migration-0048), and its
+code in `own-spaces.ts` and `my-work.ts`. A row can be in either form until its account is converted:
+
+- `placeOf(env, person, teamId)` answers what a new row stores: `teamId` null is the person's own space, by the
+  `own_spaces` pointer. For somebody not converted yet, `my_<owner>` is `owner_id` the owner, `team_id` null, scope `p:<owner>`.
+- `spaceScopes` answers both scopes of a `my_<id>`. `spaceIdOf(row)` is a row's space in either form, null for one that is
+  its owner's alone (`isOwnersAlone`, [archive.md](archive.md)).
+- `directAccess` lets a person whose teams hold a row's space edit it, `via: 'team'`. `spaceSeenBy(row, person)` is what
+  `toItem` answers as `teamId`: null for the reader's own space, its id to everyone else.
+- Every write that can leave a row in the old form ends its batch with `settleOwnSpace`.

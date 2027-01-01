@@ -139,12 +139,21 @@ describe('rules', () => {
       parseLibraryActor({ owner: 'user_a', teams: [{ id: 't', name: 'T', role: 'owner' }] }),
     ).toBeNull();
     expect(
-      parseLibraryActor({ owner: 'user_a', teams: Array.from({ length: 51 }, () => ({})) }),
+      parseLibraryActor({ owner: 'user_a', teams: Array.from({ length: 52 }, () => ({})) }),
     ).toBeNull();
     expect(libraryActorOf('user_a', [{ id: 't', name: 'T', role: 'viewer' }]).teams[0]!.role).toBe(
       'member',
     );
     expect(libraryActorOf('user_a', null).teams).toEqual([]);
+    // Their own space is said to be, and somebody else's is a space like any other.
+    const own = { id: 'my_user_a', name: 'A’s Space', role: 'admin' as const, own: true as const };
+    const others = { id: 'my_user_b', name: 'B’s Space', role: 'member' as const };
+    const actor = libraryActorOf('user_a', [own, others]);
+    expect(actor.teams).toEqual([own, others]);
+    expect(parseLibraryActor(JSON.parse(JSON.stringify(actor)))).toEqual(actor);
+    // Fifty teams, and their own space over them.
+    const most = [own, ...Array.from({ length: 50 }, (_, i) => ({ ...others, id: `t${i}` }))];
+    expect(parseLibraryActor({ owner: 'user_a', teams: most })?.teams).toHaveLength(51);
   });
 
   it('lets a member use a team library and only an admin tidy it; Personal is its owner’s', () => {

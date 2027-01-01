@@ -3,6 +3,7 @@
 // (liveworkspace/docs/specs/006-media/previews.md): the router sends `/api/share/<code>/image.svg|image.png|card` there, and the
 // canvas only draws (routes/internal-items.ts, the export door).
 
+import { SITE_VISIT } from '@liveworkspace/community';
 import { documentRoom } from '../document-client';
 import { json, notFound } from '../responses';
 import type { RouteContext } from './context';
@@ -28,11 +29,11 @@ async function resolveLink(ctx: RouteContext, code: string): Promise<Response> {
   const { request, env } = ctx;
   const client = clientFor(ctx);
   if (client instanceof Response) return client;
-  let resolved: { id: string; level: string; tabId: string | null };
+  let resolved: { id: string; level: string; tabId: string | null; site: boolean };
   try {
     const password = request.headers.get('X-Share-Password');
-    const { item, level, tabId } = await client.resolveShare(code, password);
-    resolved = { id: item.id, level, tabId };
+    const { item, level, tabId, siteId } = await client.resolveShare(code, password);
+    resolved = { id: item.id, level, tabId, site: siteId !== undefined };
   } catch (err) {
     return refusal(err);
   }
@@ -58,6 +59,6 @@ async function resolveLink(ctx: RouteContext, code: string): Promise<Response> {
     document,
     role: isCommunity ? 'view' : resolved.level,
     tabId: isCommunity ? null : resolved.tabId,
-    ...(community ? { community } : {}),
+    ...(community ? { community } : resolved.site ? { community: SITE_VISIT } : {}),
   });
 }

@@ -59,6 +59,14 @@ export type AutomationScheduled = {
   at: AutomationClock;
 };
 
+// On a Date: one day, once. `until`: a later moment the rule runs again at, its undoable steps doing the opposite.
+export type AutomationOnDate = {
+  kind: 'on_date';
+  on: string;
+  at: AutomationClock;
+  until?: { on: string; at: AutomationClock };
+};
+
 // ---- A rule ----------------------------------------------------------------------------------------------------------
 
 // What a person writes in the builder: everything but the stamps.

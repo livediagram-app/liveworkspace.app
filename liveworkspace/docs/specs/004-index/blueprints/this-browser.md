@@ -25,6 +25,13 @@ Spec: [one-explorer.md "Offline, a Space"](../one-explorer.md#offline-a-space) a
   pill and Changed line, and `ThisBrowserItemMenu`.
 - `packages/explorer/src/explorer/this-browser-space/`: the sidebar row and its folder subtree, the folder card and
   its menu, the folder dialogs.
+- `packages/explorer/src/sync-into-place.ts` (`@liveworkspace/explorer/sync-into-place`): where a synced item goes and putting it
+  there, for the dialog and the action page alike, with none of the Explorer's screens in it. `sameNameFolder` (the own
+  space's folders, answered with no space or its id), `useOfferedPlace` (waits for the folders, `FOLDERS_WAIT_MS`, 8 seconds, at
+  most, then fixes the place; `unread` when they couldn't be read), `listAllFolders` (every page), `syncIntoPlace` (sync, then
+  `putInPlace`) and `putInPlace` (reads the item back, and moves it only when it isn't there).
+- `packages/explorer/src/explorer/this-browser-space/SyncLocalDialog.tsx`: the `sync-local` dialog. Its `to` is a place the person
+  chose, or `{ named }`, the local folder's name, matched once the account's folders are in.
 - `packages/explorer/src/explorer/this-browser-space/useSyncPlaces.ts`: applies the page's sync-place notes once the item is in the
   account.
 - Offline on liveworkspace.app (one-explorer.md "Offline on liveworkspace.app", contracts "Offline pointers"):
@@ -41,8 +48,10 @@ Spec: [one-explorer.md "Offline, a Space"](../one-explorer.md#offline-a-space) a
   - `packages/explorer/src/offline-action.ts`: the action page's address (`offlineActionHref`, `readOfflineAction`,
     `safeOfflineReturn`, `fromWorkspace`), shared by liveworkspace.app (which builds it) and the apps (which read it).
   - `packages/workbench/src/components/offline-action/OfflineActionPage.tsx`: the action page's run and its states
-    (start, ask, pick, working, done, stopped), with the app's own Delete and Sync handed in; each app's
-    `app/offline-action/page.tsx` mounts it. `OfflineActionCard.tsx` is its frame (the app's `Brand`, the Offline
+    (start, ask, place, pick, working, done, unplaced, stopped), with the app's own Delete and Sync handed in; each app's
+    `app/offline-action/page.tsx` mounts it. `place` is Sync's question (`OfflineActionPlace.tsx`): it lists the own space's
+    folders (`GET /folders?team=personal`) only for an item in a local folder. `unplaced` is synced but not moved. Before Sync asks or runs the
+    page reads the own space's name from the person's token (`sayTokenOwnSpace`), at most `IDENTITY_WAIT_MS`. `OfflineActionCard.tsx` is its frame (the app's `Brand`, the Offline
     pill, the stage, the item chip) and `OfflineActionArt.tsx` the drawings: one SVG per verb (`delete`, `sync`, `move`, `archive`, `unarchive`) plus `none` (the bare sheet) and `start` (the `BrandMark`), each in a `phase` (`rest`,
     `working`, `done`, `stopped`) drawn in `brand-*` classes so each app's palette colours it. Its keyframes are
     a `<style>` the drawing carries (`OFFLINE_ART_CSS`, loaded only on this page), looping and so ambient under
@@ -79,5 +88,7 @@ duplicate id hidden, no binding); the writer (an untouched item left out, the fi
 the debounce, unchanged within a day skipped, a day later sent again, another person or browser sent at once, no
 token or no browser skipped, a failure retried at the next change); the action page (each of the four, `do` and
 `return` refused, a return to another site falling back, the referrer deciding whether it asks, an item not kept
-here); and liveworkspace.app's host (an item opening in its app, another browser's disabled with its reason, each verb's
+here; Sync's place: the same name, another case, nested, two of a name, none, folders refused, folders later than the wait,
+the top of Offline, an archived item, a guest, a converted and an unconverted person, a move refused and tried again, a
+double press; and each app's own sync landing in the folder); and liveworkspace.app's host (an item opening in its app, another browser's disabled with its reason, each verb's
 address).

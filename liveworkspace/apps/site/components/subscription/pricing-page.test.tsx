@@ -230,9 +230,9 @@ describe('the pricing page, signed in', () => {
     return chooser();
   };
 
-  it('shows My Work’s usage, and Free’s button opens My Work', async () => {
+  it('shows the person’s own space’s usage, and Free’s button opens it', async () => {
     const { card } = pricing({}, 'in');
-    await waitFor(() => expect(screen.getByText('Comparing My Work’s usage')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Comparing your own space’s usage')).toBeTruthy());
     const table = screen.getByRole('table', { name: 'What each tier allows' });
     expect(within(table).getByRole('columnheader', { name: 'Your Usage Now' })).toBeTruthy();
     const runs = table.querySelector('[data-limit-row="automationRunsPerMonth"]') as HTMLElement;
@@ -240,7 +240,7 @@ describe('the pricing page, signed in', () => {
       expect(within(runs).getAllByRole('cell')[0]!.textContent).toBe('205 of 250 this month'),
     );
     expect(
-      within(card('free')).getByRole('link', { name: 'Open My Work' }).getAttribute('href'),
+      within(card('free')).getByRole('link', { name: 'Open Your Space' }).getAttribute('href'),
     ).toBe('/explorer/all');
     // What Get Pro agrees to, under the cards, before the checkout (Work Tracker 1953).
     expect(document.querySelector('[data-terms-consent]')?.textContent).toBe(
@@ -325,7 +325,8 @@ describe('the pricing page, signed in', () => {
         at('team_choir');
         pricing({ me }, 'in');
         await chooser();
-        expect(seen).toContain('team_choir');
+        // An effect scrolls to it, which can run after the list is on the page.
+        await waitFor(() => expect(seen).toContain('team_choir'));
       } finally {
         delete (Element.prototype as Partial<Element>).scrollIntoView;
       }
@@ -510,11 +511,11 @@ describe('the pricing page, signed in', () => {
     cleanup();
 
     expect(standingSentence(summary('p:user_ada', 'pro', { periodEnd: day }))).toBe(
-      `My Work’s Pro renews on ${formatDay(day)}. Cancel any time in Manage Billing.`,
+      `Pro in your own space renews on ${formatDay(day)}. Cancel any time in Manage Billing.`,
     );
     expect(
       standingSentence(summary('p:user_ada', 'pro', { state: 'cancelling', periodEnd: day })),
-    ).toBe(`My Work’s Pro ends on ${formatDay(day)}. Keep it in Manage Billing.`);
+    ).toBe(`Pro in your own space ends on ${formatDay(day)}. Keep it in Manage Billing.`);
     expect(standingSentence(summary('p:user_ada', 'pro', { periodEnd: null }))).toBeNull();
     expect(standingSentence(summary('p:user_ada', 'free'))).toBeNull();
     expect(
@@ -532,7 +533,7 @@ describe('the pricing page, signed in', () => {
     await waitFor(() => expect(line()).not.toBeNull());
     expect(line()!.getAttribute('data-standing')).toBe('past_due');
     expect(line()!.textContent).toBe(
-      `The payment for My Work’s Pro failed. It stays on until ${formatDay(day)}: update your payment in Manage Billing.`,
+      `The payment for Pro in your own space failed. It stays on until ${formatDay(day)}: update your payment in Manage Billing.`,
     );
     expect(line()!.className).toContain('text-amber-800');
     expect(screen.queryByText(/Monthly, with no yearly commitment/)).toBeNull();

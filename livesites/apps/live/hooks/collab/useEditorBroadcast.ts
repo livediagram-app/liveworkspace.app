@@ -5,6 +5,7 @@
 
 import { useEffect, useEffectEvent, useRef } from 'react';
 import type { RoomOutgoing } from '@livesites/api-schema';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 const BROADCAST_THROTTLE_MS = 33;
 // The viewport (docs/specs/012-collaboration/follow-me-viewport.md) publishes at ~10 Hz, a third of the cursor's rate: a
@@ -58,6 +59,8 @@ type ViewportSample = {
 };
 
 export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastApi {
+  // Published while anyone else can be here: a link, or a space with others in it.
+  const sharedSpace = useSharedSpace(deps.siteTeamId);
   const lastCursorSentRef = useRef(0);
   // The cursor position a throttle window held back, sent when the window ends: the last move of a quick drag or
   // flick lands inside one, and dropping it left peers seeing the cursor parked short of where it stopped.
@@ -81,7 +84,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   );
 
   const broadcastCursor = (pos: { x: number; y: number } | null) => {
-    if (!deps.hydrated || !deps.siteId || (!deps.siteShareable && !deps.siteTeamId)) return;
+    if (!deps.hydrated || !deps.siteId || (!deps.siteShareable && !sharedSpace)) return;
     const send = (at: { x: number; y: number } | null) => {
       lastCursorSentRef.current = performance.now();
       deps.roomRef.current?.send({
@@ -128,7 +131,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
     zoom: number,
     size: { width: number; height: number },
   ) => {
-    if (!deps.hydrated || !deps.siteId || (!deps.siteShareable && !deps.siteTeamId)) return;
+    if (!deps.hydrated || !deps.siteId || (!deps.siteShareable && !sharedSpace)) return;
     const send = (view: ViewportSample) => {
       lastViewportSentRef.current = performance.now();
       deps.roomRef.current?.send({

@@ -5,10 +5,11 @@
 import { hasBackdrop, type Site, type SiteNode } from '@livesites/design/site';
 import { writeTag } from './html';
 import { mediaPath, rootOf } from './pictures';
+import { videoFiles } from './media/media';
 import { elementRanges } from './tree';
 import type { BuildAssets } from './types';
 
-/** Every background video address a site's sections and groups play, each once, in the order met: what the api
+/** Every video file address a site plays, behind its sections and groups or on a press, each once, in the order met: what the api
  *  fetches before a build. */
 export function videoAddresses(site: Site): string[] {
   const out = new Set<string>();
@@ -19,6 +20,8 @@ export function videoAddresses(site: Site): string[] {
     for (const child of node.children ?? []) walk(child);
   };
   for (const section of site.sections) walk(rootOf(site, section));
+  // And the ones a visitor plays (media/media.ts).
+  for (const url of videoFiles(site).videos) out.add(url);
   return [...out];
 }
 

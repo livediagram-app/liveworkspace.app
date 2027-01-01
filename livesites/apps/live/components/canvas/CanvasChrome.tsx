@@ -32,10 +32,13 @@ import {
   SitePagesSidebar,
   useSitePagesWidth,
 } from '@/components/site/pages/SitePagesSidebar';
+import { SiteDashboardSurface } from '@/components/site/dashboard/SiteDashboardSurface';
+import { useSiteViewSwitch } from '@/components/site/dashboard/useSiteViewSwitch';
 import { setSiteEditor, useSiteEditor } from '@/components/site/site-editor-store';
 import { SiteToolbar } from '@/components/site/SiteToolbar';
 import { useSite } from '@/components/site/useSite';
 import { useAppearance } from '@/hooks/ui/useAppearance';
+import { toolbarTopClearancePx } from '@/lib/canvas-chrome';
 import { selectionBoxColors } from '@/lib/selection-box';
 import { getTheme } from '@/lib/themes';
 import { panelEnabled } from '@/lib/user-preferences';
@@ -49,6 +52,11 @@ const IdentityPrompt = dynamic(
     import('@liveworkspace/workbench/components/palette/IdentityPrompt').then(
       (m) => m.IdentityPrompt,
     ),
+  { ssr: false },
+);
+// The site's Dashboard (docs/specs/040-publishing/site-dashboard.md), loaded the first time it is opened.
+const SiteDashboard = dynamic(
+  () => import('@/components/site/dashboard/SiteDashboard').then((m) => m.SiteDashboard),
   { ssr: false },
 );
 // The name tray a guest visitor sees instead of the card (liveworkspace/docs/specs/011-workbench/first-edit.md), loaded
@@ -143,6 +151,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
   // A site's Pages sidebar (docs/specs/004-interface-design/site-editor.md "Pages sidebar"): always there on a desktop,
   // in Contents' place, the menu box heading it; folded, the rail under the menu box.
   const sitePagesRail = usePagesRail();
+  const { dashboard } = useSiteViewSwitch();
   const sitePagesWidth = useSitePagesWidth().width;
   const sitePagesShown = siteTab && !isMobile && !chromeHidden && !zenMode;
   const sitePagesDocked = sitePagesShown && !sitePagesRail;
@@ -221,6 +230,22 @@ export function CanvasChrome(props: CanvasChromeProps) {
         <NameTray name={selfParticipant.name} onChange={askNameCard} onKeep={onCancelIdentity} />
       ) : null}
 
+      {dashboard && !zenMode ? (
+        <SiteDashboardSurface
+          left={
+            sitePagesShown
+              ? sitePagesRail
+                ? (12 + SITE_PAGES_RAIL_WIDTH) * panelScale
+                : sitePagesWidth * panelScale
+              : 0
+          }
+          top={sitePagesShown && sitePagesRail ? toolbarTopClearancePx(panelScale) : 0}
+          leading={menuInStrip ? explorerMenuButton : undefined}
+        >
+          <SiteDashboard />
+        </SiteDashboardSurface>
+      ) : null}
+
       <MarqueeRect store={marquee} stroke={marqueeColors.stroke} fill={marqueeColors.fill} />
 
       {/* The Offline and follow-me banners, at the top of the canvas. */}
@@ -235,77 +260,79 @@ export function CanvasChrome(props: CanvasChromeProps) {
       {sitePagesShown ? sitePagesRail ? <SitePagesFolded /> : <SitePagesSidebar /> : null}
       {/* The site's toolbar (docs/specs/004-interface-design/site-editor.md "Chrome"). With no site yet an Editor sees
           Start a Site, and anyone else the empty-canvas card. */}
-      {siteTab ? (
+      {siteTab && !dashboard ? (
         <SiteToolbar hidden={chromeHidden} leading={menuInStrip ? explorerMenuButton : undefined} />
       ) : null}
 
       {/* Bottom-right cluster, left to right: Undo / Redo, the pinned bar, Style, then the zoom controls. The buttons
           open their panels as popovers above them (docs/specs/007-editor/live-app.md). */}
-      <div
-        data-zoom-cluster=""
-        data-region="controls"
-        // Drawn at the UI scale, still 16px from the corner, or clear of a landscape notch.
-        style={
-          cornerScale === 1
-            ? {
-                right: atLeastInset(`${clusterRight}px`, 'right'),
-                ...(clusterLeft === null ? {} : { left: clusterLeft }),
-              }
-            : {
-                ...uiScaleStyle(cornerScale),
-                right: atLeastInset(`${toSurfacePx(clusterRight, cornerScale)}px`, 'right'),
-                ...(clusterLeft === null ? {} : { left: toSurfacePx(clusterLeft, cornerScale) }),
-                bottom: toSurfacePx(16, cornerScale),
-              }
-        }
-        // On a phone the cluster stays one row: its buttons share the width there is, PHONE_CLUSTER_BUTTON_WIDTH,
-        // from 36px up to their usual 44px (always 44px tall to tap), so Undo, Style and Fit fill the
-        // row on a 360px screen and up. It may still wrap, from the right, on a narrower one, so Undo is never
-        // pushed off the screen.
-        // On a phone Start a Site's sheet (no site yet, an Editor's) runs to the bottom edge: the cluster goes while it
-        // shows, rather than sitting over its cards.
-        className={`pointer-events-none absolute bottom-4 right-4 z-[var(--z-panel)] flex items-center gap-2 phone:left-4 phone:flex-wrap phone:justify-end phone:gap-1.5 ${clusterLeft === null ? '' : 'flex-wrap-reverse justify-end'} ${!siteTab && siteApi.canEdit ? 'phone:hidden' : ''} ${PHONE_CLUSTER_BUTTON_WIDTH} ${PHONE_TOOLBAR_ITEMS}`}
-      >
-        {/* Undo / Redo: see UndoRedoClusterStrip. A Participant undoes its own changes too
+      {dashboard ? null : (
+        <div
+          data-zoom-cluster=""
+          data-region="controls"
+          // Drawn at the UI scale, still 16px from the corner, or clear of a landscape notch.
+          style={
+            cornerScale === 1
+              ? {
+                  right: atLeastInset(`${clusterRight}px`, 'right'),
+                  ...(clusterLeft === null ? {} : { left: clusterLeft }),
+                }
+              : {
+                  ...uiScaleStyle(cornerScale),
+                  right: atLeastInset(`${toSurfacePx(clusterRight, cornerScale)}px`, 'right'),
+                  ...(clusterLeft === null ? {} : { left: toSurfacePx(clusterLeft, cornerScale) }),
+                  bottom: toSurfacePx(16, cornerScale),
+                }
+          }
+          // On a phone the cluster stays one row: its buttons share the width there is, PHONE_CLUSTER_BUTTON_WIDTH,
+          // from 36px up to their usual 44px (always 44px tall to tap), so Undo, Style and Fit fill the
+          // row on a 360px screen and up. It may still wrap, from the right, on a narrower one, so Undo is never
+          // pushed off the screen.
+          // On a phone Start a Site's sheet (no site yet, an Editor's) runs to the bottom edge: the cluster goes while it
+          // shows, rather than sitting over its cards.
+          className={`pointer-events-none absolute bottom-4 right-4 z-[var(--z-panel)] flex items-center gap-2 phone:left-4 phone:flex-wrap phone:justify-end phone:gap-1.5 ${clusterLeft === null ? '' : 'flex-wrap-reverse justify-end'} ${!siteTab && siteApi.canEdit ? 'phone:hidden' : ''} ${PHONE_CLUSTER_BUTTON_WIDTH} ${PHONE_TOOLBAR_ITEMS}`}
+        >
+          {/* Undo / Redo: see UndoRedoClusterStrip. A Participant undoes its own changes too
                 (docs/specs/013-workspace/share-roles.md). */}
-        {!zenMode && (!readOnly || !!props.participantPalette) ? (
-          <UndoRedoClusterStrip
-            onUndo={onUndo}
-            onRedo={onRedo}
-            canUndo={canUndo}
-            canRedo={canRedo}
-          />
-        ) : null}
-        {/* The pinned bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The pinned bar"): the tools pinned in Tools,
+          {!zenMode && (!readOnly || !!props.participantPalette) ? (
+            <UndoRedoClusterStrip
+              onUndo={onUndo}
+              onRedo={onRedo}
+              canUndo={canUndo}
+              canRedo={canRedo}
+            />
+          ) : null}
+          {/* The pinned bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The pinned bar"): the tools pinned in Tools,
                 right of Undo / Redo. */}
-        {zenMode ? null : <PinnedToolsStrip />}
-        {/* Style (site-editor.md "Style"), an Editor's alone: it opens the Style popover from here (a sheet on a
+          {zenMode ? null : <PinnedToolsStrip />}
+          {/* Style (site-editor.md "Style"), an Editor's alone: it opens the Style popover from here (a sheet on a
             phone), as livedocuments' Style does. */}
-        {!zenMode && siteTab && siteApi.canEdit ? (
-          <ThemeStrip
-            title="Style"
-            description="One-click presets and fine tuning for the whole site's look."
-            open={siteStyleOpen}
-            onOpenTheme={() =>
-              setSiteEditor({
-                panel: siteStyleOpen ? null : 'style',
-                styleView: null,
-                insertAt: null,
-              })
-            }
+          {!zenMode && siteTab && siteApi.canEdit ? (
+            <ThemeStrip
+              title="Style"
+              description="One-click presets and fine tuning for the whole site's look."
+              open={siteStyleOpen}
+              onOpenTheme={() =>
+                setSiteEditor({
+                  panel: siteStyleOpen ? null : 'style',
+                  styleView: null,
+                  insertAt: null,
+                })
+              }
+            />
+          ) : null}
+          <ViewZoomControls
+            onZoomIn={props.handleZoomIn}
+            onZoomOut={props.handleZoomOut}
+            onSetZoom={props.handleSetZoom}
+            onFitToScreen={onFitToScreen}
+            onToggleZen={onToggleZen}
+            zenActive={zenMode}
+            zenEnterHere={readOnly}
+            pinchOnly={isMobile}
           />
-        ) : null}
-        <ViewZoomControls
-          onZoomIn={props.handleZoomIn}
-          onZoomOut={props.handleZoomOut}
-          onSetZoom={props.handleSetZoom}
-          onFitToScreen={onFitToScreen}
-          onToggleZen={onToggleZen}
-          zenActive={zenMode}
-          zenEnterHere={readOnly}
-          pinchOnly={isMobile}
-        />
-      </div>
+        </div>
+      )}
     </>
   );
 }

@@ -15,22 +15,25 @@
 // Owners are as the media service names them (a guest's id is a one-way hash there), learned from the service once
 // per image and kept in `image_owners`. The app supplies the three things only it knows: how to ask the service who
 // owns an image, how the service names a person, and a team's joined people.
+//
+// A person's own space has one gallery under two names, their bare media owner and `team:my_<them>` (media.md "A
+// person's own space"), and an item in it says no team or `my_<them>`: whichever each says, they are one space.
 
+import { isGuestSpace } from '@liveworkspace/api-schema/own-space';
+import {
+  personOfGallery,
+  sameGallery,
+  teamGalleryOwner,
+  teamOfGalleryOwner,
+} from '@liveworkspace/media';
 import { editedOf, type SqlExec } from './outbox';
 
-// A team's gallery as the media service names it (@liveworkspace/media team-gallery.ts; media.md "Team galleries"):
-// its pictures are the team's, so an item of that team serves them as an owner's own item serves theirs.
-const TEAM_OWNER = 'team:';
-const teamOfOwner = (owner: string): string | null =>
-  owner.startsWith(TEAM_OWNER) && owner.length > TEAM_OWNER.length
-    ? owner.slice(TEAM_OWNER.length)
-    : null;
-
-/** Whether `owner` is the item's own: its owner's media name, or its team's gallery. */
+/** Whether `owner` is the item's own: its owner's media name, or the gallery of the space it is in (a team's pictures
+ *  are the team's, so an item of that team serves them as an owner's own item serves theirs). */
 function ownsItem(owner: string, itemOwner: string | null, item: ImageGrantItem): boolean {
   if (owner === '') return false;
   if (owner === itemOwner) return true;
-  return item.teamId !== null && teamOfOwner(owner) === item.teamId;
+  return sameGallery(owner, item.teamId === null ? itemOwner : teamGalleryOwner(item.teamId));
 }
 
 // The two tables, in the item's SQLite. Idempotent.
@@ -54,6 +57,9 @@ export function ensureImageGrantSchema(sql: SqlExec): void {
 export type ImageGrantSql = {
   all<T>(query: string, ...bindings: unknown[]): Promise<T[]>;
   run(query: string, ...bindings: unknown[]): Promise<void>;
+  // The item whose SQLite it is: whose a picture is is asked for it, as it may hold its space's own copy (media.md
+  // "Pictures follow their file").
+  itemId?: string;
 };
 
 export function imageGrantSqlOf(sql: SqlExec): ImageGrantSql {
@@ -66,8 +72,9 @@ export function imageGrantSqlOf(sql: SqlExec): ImageGrantSql {
   };
 }
 
-export function imageGrantSqlOfD1(db: Pick<D1Database, 'prepare'>): ImageGrantSql {
+export function imageGrantSqlOfD1(db: Pick<D1Database, 'prepare'>, itemId?: string): ImageGrantSql {
   return {
+    ...(itemId === undefined ? {} : { itemId }),
     all: async <T>(query: string, ...bindings: unknown[]) =>
       (
         await db
@@ -88,8 +95,9 @@ export function imageGrantSqlOfD1(db: Pick<D1Database, 'prepare'>): ImageGrantSq
 export type ImageGrantItem = { ownerId: string | null; teamId: string | null };
 
 export type ImageGrantDeps = {
-  // The image's owner as the media service names them, or null for an id it does not know (or no service).
-  lookupOwner: (imageId: string) => Promise<string | null>;
+  // The image's owner as the media service names them, for the item asking (`itemId`), or null for an id it does not
+  // know (or no service).
+  lookupOwner: (imageId: string, itemId?: string) => Promise<string | null>;
   // A person (an account id, or a guest's id) as the media service names them.
   mediaOwnerOf: (personId: string) => Promise<string>;
   // A team's joined account ids (invited people are not entitled). Remembered per isolate for `teamTtlMs`.
@@ -144,6 +152,8 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
   async function imageOwners(
     sql: ImageGrantSql,
     ids: readonly string[],
+    // Told each id the service was asked about just now.
+    asked?: Set<string>,
   ): Promise<Map<string, string>> {
     const owners = new Map<string, string>();
     if (ids.length === 0) return owners;
@@ -152,11 +162,9 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
       JSON.stringify(ids),
     );
     for (const row of rows) owners.set(row.image_id, row.owner_id);
-    await askOwners(
-      sql,
-      ids.filter((id) => !owners.has(id)),
-      owners,
-    );
+    const unknown = ids.filter((id) => !owners.has(id));
+    for (const id of unknown) asked?.add(id);
+    await askOwners(sql, unknown, owners);
     return owners;
   }
 
@@ -171,7 +179,7 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
     for (let i = 0; i < ids.length; i += inFlight) {
       await Promise.all(
         ids.slice(i, i + inFlight).map(async (id) => {
-          const owner = (await deps.lookupOwner(id)) ?? '';
+          const owner = (await deps.lookupOwner(id, sql.itemId)) ?? '';
           owners.set(id, owner);
           learned.push([id, owner]);
         }),
@@ -194,9 +202,11 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
 
   // Of `ids` (owners known), those whose owner is entitled here right now: an editor since the last push, or a
   // joined teammate; a team's picture (another team's than the item's), while an editor since the last push is one
-  // of that team's joined members. The teams are read only when there is someone else's image to judge.
+  // of that team's joined members; the item's owner's own space's, while they are in that space. The teams are read
+  // only when there is someone else's image to judge.
   async function entitled(
     item: ImageGrantItem,
+    itemOwner: string | null,
     ids: readonly string[],
     owners: Map<string, string>,
     editorKeys: EditorKeys,
@@ -204,7 +214,9 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
     if (ids.length === 0) return [];
     const [editors, members] = await Promise.all([
       editorsOf(editorKeys),
-      item.teamId ? joinedMembersOf(item.teamId) : Promise.resolve(new Set<string>()),
+      item.teamId && !isGuestSpace(item.teamId)
+        ? joinedMembersOf(item.teamId)
+        : Promise.resolve(new Set<string>()),
     ]);
     // Each other team whose picture is here, asked once: is any editor since the last push one of its people?
     const teamsOf = new Map<string, Promise<boolean>>();
@@ -223,8 +235,10 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
       ids.map(async (id) => {
         const owner = owners.get(id)!;
         if (editors.has(owner) || members.has(owner)) return true;
-        const team = teamOfOwner(owner);
-        return team !== null && (await editorIn(team));
+        const team = teamOfGalleryOwner(owner);
+        if (team === null) return false;
+        const itsOwners = itemOwner !== null && personOfGallery(owner) === itemOwner;
+        return (itsOwners && (await joinedMembersOf(team)).has(itemOwner)) || editorIn(team);
       }),
     );
     return ids.filter((_, i) => verdicts[i]);
@@ -245,15 +259,39 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
     ): Promise<Set<string>> {
       const servable = new Set<string>();
       if (ids.length === 0) return servable;
-      const [owners, granted] = await Promise.all([imageOwners(sql, ids), grantedOf(sql, ids)]);
+      const asked = new Set<string>();
+      const [owners, granted] = await Promise.all([
+        imageOwners(sql, ids, asked),
+        grantedOf(sql, ids),
+      ]);
       const itemOwner = item.ownerId ? await deps.mediaOwnerOf(item.ownerId) : null;
-      const others: string[] = [];
-      for (const id of ids) {
-        const owner = owners.get(id) ?? '';
-        if (granted.has(id) || ownsItem(owner, itemOwner, item)) servable.add(id);
-        else if (owner !== '') others.push(id);
+      const judge = async (open: readonly string[]) => {
+        const others: string[] = [];
+        for (const id of open) {
+          const owner = owners.get(id) ?? '';
+          if (granted.has(id) || ownsItem(owner, itemOwner, item)) servable.add(id);
+          else if (owner !== '') others.push(id);
+        }
+        for (const id of await entitled(item, itemOwner, others, owners, editorKeys))
+          servable.add(id);
+      };
+      const remembered = new Map(owners);
+      await judge(ids);
+      // One about to be refused by an owner remembered from before may have followed its file here since (media.md
+      // "Pictures follow their file"): asked again once, and only then.
+      const refused = ids.filter(
+        (id) => !servable.has(id) && !asked.has(id) && owners.get(id) !== '',
+      );
+      if (refused.length > 0) {
+        try {
+          await askOwners(sql, refused, owners);
+        } catch (error) {
+          // No answer: refused, as remembered.
+          console.warn('[images] not asked again', { count: refused.length, error: String(error) });
+          return servable;
+        }
+        await judge(refused.filter((id) => owners.get(id) !== remembered.get(id)));
       }
-      for (const id of await entitled(item, others, owners, editorKeys)) servable.add(id);
       return servable;
     },
 
@@ -279,7 +317,7 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
         const owner = owners.get(id) ?? '';
         return owner !== '' && !ownsItem(owner, itemOwner, item);
       });
-      const grants = await entitled(item, foreign, owners, editorKeys);
+      const grants = await entitled(item, itemOwner, foreign, owners, editorKeys);
       await grantImages(sql, grants, at);
       return grants.length;
     },
@@ -305,7 +343,7 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
         ids.map(async (id) => {
           const owner = owners.get(id) ?? '';
           if (owner !== '' && owner === person) return true;
-          const team = teamOfOwner(owner);
+          const team = teamOfGalleryOwner(owner);
           return team !== null && (await joinedMembersOf(team)).has(person);
         }),
       );
@@ -338,11 +376,11 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
         sql,
         open.filter((id) => {
           const owner = owners.get(id)!;
-          return owner !== '' && owner !== nextOwner && teamOfOwner(owner) === null;
+          return owner !== '' && owner !== nextOwner && teamOfGalleryOwner(owner) === null;
         }),
         owners,
       );
-      const theirs = open.filter((id) => teamOfOwner(owners.get(id)!) === left);
+      const theirs = open.filter((id) => sameGallery(owners.get(id), teamGalleryOwner(left)));
       await grantImages(sql, theirs, at);
       return theirs.length;
     },

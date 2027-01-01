@@ -162,7 +162,7 @@ export async function readSheetRows(
   name: string,
 ): Promise<ConnectedCards> {
   const [sheet] = await readSheetChoices(r, source.itemId, source.sheet);
-  if (!sheet) throw new ReadFailure('gone', "This sheet isn't there any more.");
+  if (!sheet) throw new ReadFailure('gone', 'This sheet isn’t there any more.');
   const query = rowsQuery(sheet, source);
   if (!query) return sheetRowsOf(sheet, { rows: [], total: 0 }, source, name);
   const grant = await r.grantFor(source.itemId, 'plan');

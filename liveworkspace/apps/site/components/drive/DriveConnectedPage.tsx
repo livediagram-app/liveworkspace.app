@@ -30,6 +30,7 @@ import {
   useSignedIn,
 } from './DrivePage';
 import { DriveWait, useSlow } from './DriveProgress';
+import { useOwnSpaceName } from '@liveworkspace/ui/own-space';
 
 // Google's way back is read once per address: React may run an effect twice in development, and the session settling
 // (checking, then in) runs it again. A second read would find the remembered return page already taken and send a
@@ -77,6 +78,7 @@ function failedBody(reason: FailedReason): string {
 }
 
 export function DriveConnectedPage() {
+  const ownName = useOwnSpaceName();
   const here = useHere();
   const signedIn = useSignedIn();
   const [step, setStep] = useState<Step>({ kind: 'working' });
@@ -132,7 +134,7 @@ export function DriveConnectedPage() {
           title="Nothing to connect here"
           body="This address doesn’t carry a Google Drive connection. Connect from the People tab of the space you want to sync."
         >
-          <PrimaryLink href={myWork}>Go to My Work</PrimaryLink>
+          <PrimaryLink href={myWork}>{`Go to ${ownName}`}</PrimaryLink>
         </DriveMessage>
       </DriveShell>
     );

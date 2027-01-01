@@ -72,15 +72,15 @@ export function LinksCard({
   links,
   loading,
   failed,
-  mine,
+  alone,
   now,
   className,
 }: {
   links: ShownDash['links'];
   loading: boolean;
   failed: boolean;
-  /** My Work's: its empty state speaks of the person's own files. */
-  mine: boolean;
+  /** Nobody else is in the space: its empty state speaks of the reader alone. */
+  alone: boolean;
   now: number | null;
   className?: string;
 }) {
@@ -111,7 +111,7 @@ export function LinksCard({
           icon={<ShieldIcon />}
           title="No share links"
           description={
-            mine
+            alone
               ? `Only you can open your ${words.lowerMany}, unless you share them.`
               : `Only people in this space can open its ${words.lowerMany}.`
           }

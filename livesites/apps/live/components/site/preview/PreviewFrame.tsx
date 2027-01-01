@@ -9,7 +9,7 @@
 // it has loaded.
 import { useEffect, useRef } from 'react';
 import { builtMarkup, setSrcdoc } from '@livesites/ui';
-import { startAnimations, type SiteTheme } from '@livesites/design/site';
+import { startAnimations, startHeader, type SiteTheme } from '@livesites/design/site';
 import { deferPictures, fillPictures } from '../pictures/site-pictures';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import { previewLinkAction } from './preview-links';
@@ -118,6 +118,8 @@ export function PreviewFrame({
         // (docs/specs/030-site/animation.md "The editor and Preview"). Run after the scroll, so what is in view
         // shows as it is.
         startAnimations(doc);
+        // A header that stays in view closes its menu and measures itself, as its published script does.
+        startHeader(doc);
       };
       frame.addEventListener('load', onLoad);
       // The renderer's own markup: every piece of content in it escaped (builtMarkup's contract). The editor's own

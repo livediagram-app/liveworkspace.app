@@ -6,6 +6,7 @@
 // top cannot be chosen (only a folder inside the team). The Explorer opens it as a dialog; a host's Settings page
 // renders <DefaultFoldersSettings> with the same rows.
 
+import { useOwnSpaceName } from '@liveworkspace/ui/own-space';
 import { useId, useMemo, useState } from 'react';
 import { Callout } from '@liveworkspace/ui/callout';
 import type { App, Folder, IndexClient } from '@liveworkspace/index-client';
@@ -61,6 +62,7 @@ function DefaultFoldersList({
   loading?: boolean;
 }) {
   const [changing, setChanging] = useState<DefaultEntry | null>(null);
+  const ownName = useOwnSpaceName();
   const names = useMemo(() => new Map(lists.teams.map((t) => [t.id, t.name])), [lists.teams]);
   const teamName = (id: string | null) => (id ? (names.get(id) ?? 'Team') : null);
   if (defaults.status === 'failed') {
@@ -84,12 +86,12 @@ function DefaultFoldersList({
           const text = !where
             ? 'Loading…'
             : where.kind === 'root'
-              ? 'My Work'
+              ? ownName
               : where.kind === 'folder'
                 ? where.teamName
                   ? `${where.folder.name} · ${where.teamName}`
                   : where.folder.name
-                : `A folder you can no longer reach, using ${where.fallback?.name ?? 'My Work'}`;
+                : `A folder you can no longer reach, using ${where.fallback?.name ?? ownName}`;
           return (
             <li
               key={entry.key}
@@ -173,6 +175,7 @@ function DefaultFolderPickerDialog({
         placementValue(null, current)
       : 'unsorted';
   const [placement, setPlacement] = useState(start);
+  const ownName = useOwnSpaceName();
   const personal = useMemo(
     () => lists.folders.filter((f) => f.teamId === null).map(pick),
     [lists.folders],
@@ -236,7 +239,7 @@ function DefaultFolderPickerDialog({
           disabled={placement === start || teamTop}
           onClick={() => commit(placement)}
         >
-          {folderId === null && !teamTop ? 'Use My Work' : 'Use This Folder'}
+          {folderId === null && !teamTop ? `Use ${ownName}` : 'Use This Folder'}
         </Button>
       </DialogFooter>
     </Dialog>

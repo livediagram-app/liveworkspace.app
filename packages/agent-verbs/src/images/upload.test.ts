@@ -82,8 +82,18 @@ describe('decodeImageData', () => {
     expect(fromBase64).toHaveBeenCalledWith('AQ==');
   });
 
+  it('takes an SVG as its own text, or as the data: URL a page writes', () => {
+    const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
+    expect(text(decodeImageData('\n <svg/>\n'))).toBe('<svg/>');
+    expect(text(decodeImageData('data:image/svg+xml,%3Csvg/%3E'))).toBe('<svg/>');
+    expect(text(decodeImageData('data:image/svg+xml;utf8,<svg width="50%"/>'))).toBe(
+      '<svg width="50%"/>',
+    );
+    expect(text(decodeImageData(`data:image/svg+xml;base64,${btoa('<svg/>')}`))).toBe('<svg/>');
+  });
+
   it('refuses a data: URL that is not base64, and text that is not base64', async () => {
-    expect((await refusalOf(() => decodeImageData('data:image/svg+xml,<svg/>'))).code).toBe(
+    expect((await refusalOf(() => decodeImageData('data:image/png,%89PNG'))).code).toBe(
       'invalid_data',
     );
     const bad = await refusalOf(() => decodeImageData('not*base64!'));
@@ -123,6 +133,12 @@ describe('prepareImage', () => {
       status: 413,
       message: 'That picture is 10.0 MB; the gallery takes files up to 10 MB.',
     });
+  });
+
+  it('never unpacks a compressed file (svgz)', async () => {
+    const refused = await refusalOf(() => prepareImage(new Uint8Array([0x1f, 0x8b, 8, 0]), null));
+    expect(refused.code).toBe('compressed_file');
+    expect(refused.message).toContain('.svgz');
   });
 
   it('refuses SVG by name, and anything else that is not a picture it takes', async () => {
@@ -225,6 +241,7 @@ describe('uploadToGallery', () => {
       height: 48,
       size: 33,
       uploadedAt: '2026-11-11T00:00:00.000Z',
+      gallery: 'My Work',
       deduped: false,
     });
     const [{ headers, body }] = seen as [(typeof seen)[number]];
@@ -452,6 +469,44 @@ describe('addImage', () => {
         });
       },
     });
+
+  it('has an SVG drawn, sends the PNG and passes on what was said of it', async () => {
+    const requests: Request[] = [];
+    const svg = vi.fn(async () => ({ png: png(), notes: ['Drawn.', 'Left out: a script.'] }));
+    const options = { source: 'mcp', words: WORDS, svg } as const;
+    const from = { data: '<svg/>', name: 'Logo.SVG', size: 64 };
+    const stored = await addImage(answering(requests), from, options);
+    expect(svg).toHaveBeenCalledWith(new TextEncoder().encode('<svg/>'), 64);
+    expect(stored.note).toBe('Drawn. Left out: a script.');
+    expect(requests[0]!.headers.get('Content-Type')).toBe('image/png');
+    expect(requests[0]!.headers.get('X-Image-Original-Name')).toBe('Logo.png');
+    await addImage(answering(requests), { data: '<svg/>' }, options);
+    expect(requests[1]!.headers.get('X-Image-Original-Name')).toBeNull();
+    // A picture that is not one goes as it is, and says a size did nothing.
+    const plain = await addImage(answering(requests), { data: base64(png()), size: 64 }, options);
+    expect(plain.note).toContain('only for an SVG');
+    expect(svg).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks an address for an SVG too only when one can be drawn', async () => {
+    const accepts: (string | null)[] = [];
+    const fetchOptions = {
+      resolve: async () => ['93.184.216.34'],
+      fetch: async (request: Request) => {
+        accepts.push(request.headers.get('Accept'));
+        return new Response('<svg/>');
+      },
+    };
+    const url = 'https://example.com/logo.svg';
+    const options = { source: 'mcp', words: WORDS, fetch: fetchOptions } as const;
+    const requests: Request[] = [];
+    const svg = async () => ({ png: png(), notes: [] });
+    await addImage(answering(requests), { url }, { ...options, svg });
+    expect(requests[0]!.headers.get('X-Image-Original-Name')).toBe('logo.png');
+    const refused = await refusalOf(() => addImage(answering(requests), { url }, options));
+    expect(refused.code).toBe('unsupported_type');
+    expect(accepts.map((a) => a?.includes('svg'))).toEqual([true, false]);
+  });
 
   it('uploads base64 data, named as given', async () => {
     const requests: Request[] = [];

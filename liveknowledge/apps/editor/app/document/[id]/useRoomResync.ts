@@ -1,4 +1,5 @@
 import { knowledgeSettingsStore } from '@/lib/knowledge-settings/knowledge-settings-store';
+import { peerElements } from './room-op-apply';
 import {
   useCallback,
   type Dispatch,
@@ -186,13 +187,15 @@ export function useRoomResync(opts: {
         });
       // The list first, as a peer's `document-meta` op is applied (useRoomConnection): a tab added or deleted here
       // and not saved yet stays as it is here.
-      applyRemoteOp((prev) =>
+      const taken = (prev: Tab[]) =>
         (list ? applyTabListOnScreen(prev, list, loaded, savedTabs) : prev).map((t) => {
           const next = byId.get(t.id);
           if (!next) return t;
           return { ...rebaseLocalEdits(next, t, savedBefore.get(t.id)), folder: t.folder };
-        }),
-      );
+        });
+      // An undo snapshot keeps its own edits the same way, but for what others changed in an element meanwhile, which is
+      // theirs (liveworkspace/docs/specs/011-workbench/undo-with-others.md).
+      applyRemoteOp(peerElements.wholeTabs(taken, [...savedBefore.values()], [...byId.values()]));
       // The name as a peer's `document-meta` op sets it, except a rename here not saved yet, which
       // stays on screen while the baseline moves (so the autosave still writes it).
       if (list && list.name !== lastSavedNameRef.current) {

@@ -102,6 +102,7 @@ const subjectOf = (
   version: item.updatedAt,
   tabId,
   code: item.publicCode,
+  site: item.site,
   appearance,
 });
 
@@ -127,7 +128,7 @@ async function itemPreview(request: Request, env: Env, url: URL, id: string, def
     url.searchParams.get(PREVIEW_READER_PARAM) === (await previewReaderKey(request.headers));
   const cache = !named
     ? PREVIEW_UNNAMED_READER_CACHE
-    : item.publicCode
+    : item.publicCode || item.site
       ? PREVIEW_PUBLIC_ITEM_CACHE
       : PREVIEW_ITEM_CACHE;
   // The summary already says the first tab has nothing to draw: no call at all.
@@ -152,6 +153,14 @@ async function shareDoor(
   const item = await reachLink(env, request, code);
   if (isRefused(item)) return refusedAnswer(item, PUBLIC_HEADERS);
   const isPublic = item.publicCode !== null;
+  // A website's link: its picture goes as soon as a post's does, and says whether its tab is still there.
+  const nothing = () =>
+    item.site
+      ? new Response(null, {
+          status: 204,
+          headers: { 'Cache-Control': PREVIEW_DENIED_CACHE, ...PUBLIC_HEADERS },
+        })
+      : denied(PUBLIC_HEADERS);
 
   if (door === 'card') {
     // A public link's name shows only while its app still shows the link anything.
@@ -177,11 +186,13 @@ async function shareDoor(
     if (item.tabId !== null && asked !== null && asked !== item.tabId)
       return denied(PUBLIC_HEADERS);
     const tabId = item.tabId ?? (asked || null);
-    if (item.empty && tabId === null) return denied(PUBLIC_HEADERS);
+    if (item.empty && tabId === null) return nothing();
     const d = await drawing(env, subjectOf(item, tabId), defer);
     if (d.kind === 'svg') {
-      return svgResponse(d, isPublic ? PUBLIC_LINK_CACHE : SHARE_IMAGE_CACHE, PUBLIC_HEADERS);
+      const cache = isPublic || item.site ? PUBLIC_LINK_CACHE : SHARE_IMAGE_CACHE;
+      return svgResponse(d, cache, PUBLIC_HEADERS);
     }
+    if (d.kind === 'empty') return nothing();
     if (d.kind === 'unavailable') return unavailable();
     return denied(PUBLIC_HEADERS);
   }
@@ -199,7 +210,7 @@ const brandCard = () =>
 async function shareCard(env: Env, item: PreviewItem, defer: Defer): Promise<Response> {
   const bucket = env.MEDIA;
   if (!bucket) return unavailable();
-  const cache = item.publicCode !== null ? PUBLIC_LINK_CACHE : SHARE_CARD_CACHE;
+  const cache = item.publicCode !== null || item.site ? PUBLIC_LINK_CACHE : SHARE_CARD_CACHE;
   const png = (body: ReadableStream | Uint8Array) =>
     new Response(body, {
       headers: { 'Content-Type': 'image/png', 'Cache-Control': cache, ...PUBLIC_HEADERS },

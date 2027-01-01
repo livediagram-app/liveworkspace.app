@@ -33,7 +33,8 @@ relative to the repository root; `<editor>` is `apps/editor` in every product bu
   others render it from their start panels where the start would show for an Editor:
   livedocuments and liveknowledge `emptyCardShownOf(editor)` (`useTemplateStartShown.ts`), livedesign
   `useEmptyCardShown()`, liveplanner `showEmptyCard` (`EditorStartPanels.tsx`). A Participant's line is chosen by
-  `ctx.can.level === 'participate'` where the product has one.
+  `ctx.can.addContent && !ctx.createBlocked` in a read-only session where the product has one; liveplanner also asks
+  that the tab is a canvas (no Dashboard, Form or Session tab), and `isTouchFirstSync()` picks its touch line.
 
 ## Performance and limits
 

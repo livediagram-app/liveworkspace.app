@@ -196,7 +196,8 @@ logging `[new] restored, back out <target>` (`../packages/workbench/src/hooks/ui
   it makes the create a cloud one whoever is creating.
 - **Filed** in the `/new?folder=` / `?team=` context when there is one (an explicit placement); otherwise the create
   carries no placement and liveworkspace's index files it in the person's
-  [default folder](../013-workspace/default-folders.md) for its intent, else the root of My Work.
+  [default folder](../013-workspace/default-folders.md) for its intent, else the root of their
+  [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md).
 - **`/new?offline=<folderId>`** (`root` for Offline's root; the Explorer's New in Offline,
   liveworkspace/docs/specs/004-index/one-explorer.md "New in Offline") keeps the new design **Offline** whoever is
   creating, and once it is made files it in that local folder of Offline (`moveThisBrowserItem`; a folder gone by then

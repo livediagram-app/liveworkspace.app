@@ -1,7 +1,7 @@
-// The media service's one-off move of pictures from before team galleries (liveworkspace/docs/specs/006-media/media.md
-// "Team galleries"): it asks here, with INDEX_KEY_MEDIA, which team each item placing a picture is.
-// POST /internal/item-teams { items: [{ app, id }] } answers { items: [{ app, id, team }] } for the items the index
-// holds, in the Trash or not; `team` is null for a person's own. An item it doesn't hold is left out.
+// Pictures follow their file (liveworkspace/docs/specs/006-media/media.md "Pictures follow their file"): the media service
+// asks here, with INDEX_KEY_MEDIA, whose each item placing a picture is.
+// POST /internal/item-teams { items: [{ app, id }] } answers { items: [{ app, id, team, owner }] } for the items the
+// index holds, in the Trash or not; `team` is null for a person's own. An item it doesn't hold is left out.
 
 import { isApp } from '@liveworkspace/index-client';
 import { isMediaCaller } from './auth';
@@ -31,16 +31,18 @@ export async function handleItemTeams(request: Request, env: Env): Promise<Respo
   const ids = [...new Set(items.map((item) => item.id))];
   // One primary-key probe per id.
   const { results } = await env.INDEX_DB.prepare(
-    `SELECT i.id AS id, i.app AS app, i.team_id AS team
+    `SELECT i.id AS id, i.app AS app, i.team_id AS team, i.owner_id AS owner
        FROM json_each(?) AS asked CROSS JOIN items AS i ON i.id = asked.value`,
   )
     .bind(JSON.stringify(ids))
-    .all<{ id: string; app: string; team: string | null }>();
+    .all<{ id: string; app: string; team: string | null; owner: string }>();
   const held = new Map(results.map((row) => [row.id, row]));
   const answered = items.flatMap((item) => {
     const row = held.get(item.id);
     // An id the index holds under another app is not the item asked about.
-    return row && row.app === item.app ? [{ app: item.app, id: item.id, team: row.team }] : [];
+    return row && row.app === item.app
+      ? [{ app: item.app, id: item.id, team: row.team, owner: row.owner }]
+      : [];
   });
   return json({ items: answered });
 }

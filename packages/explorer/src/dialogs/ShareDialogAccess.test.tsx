@@ -2,7 +2,7 @@
 // The Share dialog's Team tab and Sign In card (one-explorer-contracts.md "Sharing and access", Work Tracker 1330,
 // 1331 and 1338): where a team item opens, its link and the way to Passes; Require Sign In and email domains, typed,
 // checked and saved, the team item's suggested domain, and the host's lock.
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -78,6 +78,13 @@ beforeEach(() => {
 });
 
 const toggle = (name: RegExp) => screen.getByRole('switch', { name });
+/** The email domain switch, once the item's rules are read: until then it is busy and a press does nothing. */
+const domainSwitch = async () => {
+  await waitFor(() =>
+    expect(toggle(/Anybody With Email Address Domain/).hasAttribute('aria-busy')).toBe(false),
+  );
+  return toggle(/Anybody With Email Address Domain/);
+};
 
 describe('the Team tab', () => {
   it('opens a team item on Team, first in the tab row, with its own link to copy', async () => {
@@ -107,7 +114,7 @@ describe('the Team tab', () => {
     expect(screen.getByText('Issue a pass for non-team members to access this plan.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Issue a Pass' }));
     expect(screen.getByRole('tab', { name: 'Passes' }).getAttribute('aria-selected')).toBe('true');
-    expect(await screen.findByText('Only the team can open this plan.')).toBeTruthy();
+    expect(await screen.findByText('Only people in its space can open this plan.')).toBeTruthy();
     // And back.
     fireEvent.click(screen.getByRole('tab', { name: 'Team' }));
     expect(screen.getByText('Everyone in the team can already open this plan')).toBeTruthy();
@@ -297,8 +304,7 @@ describe('the Sign In card', () => {
 
   it('opens the domain box, checks what is typed, saves it normalised and shows chips with Change', async () => {
     const { set } = renderDialog();
-    await screen.findByText('Anybody With Email Address Domain');
-    fireEvent.click(toggle(/Anybody With Email Address Domain/));
+    fireEvent.click(await domainSwitch());
     const box = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Email domains' });
     expect(box.value).toBe('');
     const save = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
@@ -343,9 +349,7 @@ describe('the Sign In card', () => {
   it('starts a team item’s box with the sharer’s own domain', async () => {
     renderDialog({ item: TEAM_ITEM, initialView: 'passes' }, { suggestedDomain: 'acme.com' });
     fireEvent.click(screen.getByRole('tab', { name: 'Passes' }));
-    await screen.findByText('Anybody With Email Address Domain');
-    await act(async () => {});
-    fireEvent.click(toggle(/Anybody With Email Address Domain/));
+    fireEvent.click(await domainSwitch());
     expect(
       (await screen.findByRole<HTMLInputElement>('textbox', { name: 'Email domains' })).value,
     ).toBe('@acme.com');
@@ -357,8 +361,7 @@ describe('the Sign In card', () => {
   it('keeps the box open and says why when the index refuses', async () => {
     const fake = renderDialog();
     fake.refuseWith(new IndexError(400, 'invalid_domain'));
-    await screen.findByText('Anybody With Email Address Domain');
-    fireEvent.click(toggle(/Anybody With Email Address Domain/));
+    fireEvent.click(await domainSwitch());
     fireEvent.change(await screen.findByRole('textbox', { name: 'Email domains' }), {
       target: { value: 'acme.com' },
     });

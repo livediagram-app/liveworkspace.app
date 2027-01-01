@@ -9,7 +9,7 @@ import {
 } from './account-purge';
 import { NOTICE_GIVE_UP_MS, NOTICE_RETRY_AFTER_MS } from './notice-queue';
 import { drainPersonNotices, PERSON_ITEMS_PER_CALL } from './person-notices';
-import { body, call, h, settle, useHarness } from './test-support';
+import { body, call, h, makeItem, person, settle, useHarness } from './test-support';
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 
 useHarness();
@@ -202,6 +202,26 @@ describe('POST /internal/purge-person', () => {
     expect((await purge({ personId: 'link:abc' })).status).toBe(400);
     expect((await purge({ personId: ADA, teamIds: 'D' })).status).toBe(400);
     expect((await purge({ personId: ADA, teamIds: [1] })).status).toBe(400);
+  });
+
+  it('keeps a space of theirs accounts says is open, with no media service here, and forgets whose once it closes', async () => {
+    const own = () => rows('SELECT person_id, space_id FROM own_spaces');
+    const ada = await person(ADA);
+    const item = await makeItem(ada.auth);
+    h.db.sql.exec(
+      `INSERT INTO own_spaces (person_id, space_id, converted_at) VALUES ('user_other', 'elsewhere', 1)`,
+    );
+    const made = `my_${ADA}`;
+    expect((await purge({ personId: ADA, ownSpaceOpen: true })).status).toBe(200);
+    expect(rows('SELECT owner_id, team_id FROM items')).toEqual([
+      { owner_id: ANONYMISED_PERSON, team_id: made },
+    ]);
+    expect(item.id).toBeTruthy();
+    expect(own()).toContainEqual({ person_id: ADA, space_id: made });
+    // Closed with the last person in it.
+    expect((await purge({ personId: BEA, teamIds: [made] })).status).toBe(200);
+    expect(own()).toEqual([{ person_id: 'user_other', space_id: 'elsewhere' }]);
+    await settle();
   });
 
   it('purges everything that is theirs and anonymises what only names them', async () => {
@@ -618,8 +638,9 @@ describe('POST /internal/purge-person', () => {
       ADA,
       Date.now(),
     );
-    // One call records the notices, one reads her names (none here), two make each chunk of her items go.
-    const first = await purgePerson(h.db.env, ADA, [], { deadline: Date.now() + 60_000, calls: 5 });
+    // One call records the notices, one reads her names (none here), two look for what others made in
+    // her My Work, two make each chunk of her items go.
+    const first = await purgePerson(h.db.env, ADA, [], { deadline: Date.now() + 60_000, calls: 7 });
     expect(first).toMatchObject({ done: false, items: 500 });
     expect(count('SELECT COUNT(*) AS n FROM items WHERE owner_id = ?', ADA)).toBe(700);
 

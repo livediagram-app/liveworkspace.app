@@ -1,8 +1,16 @@
 // Theme tokens (docs/specs/030-site/site-model.md "The Theme"): the text styles a theme's type derives, the radii its
 // shape gives, its motion's timings, and the CSS custom properties every page's CSS reads them through, so a theme
 // change restyles a page by changing its root's variables alone.
-import { contrastRatio, hexToOklch, isDark, mix, oklchToHex, type Oklch } from './colour';
-import { fixPalette, nearestPassing } from './contrast';
+import {
+  contrastRatio,
+  hexToOklch,
+  isDark,
+  luminance,
+  mix,
+  oklchToHex,
+  type Oklch,
+} from './colour';
+import { fixPalette, nearestPassing, readablePalette } from './contrast';
 import { bodyFontId, siteFont, snapWeight } from './fonts';
 import type {
   ColourRef,
@@ -16,7 +24,9 @@ import type {
 import { BREAKPOINT_WIDTHS } from './types';
 
 export const SCALE_MIN = 1.125;
-export const SCALE_MAX = 1.75;
+export const SCALE_MAX = 1.4;
+/** The steepest scale a stored theme may hold (the range before 2026-12-31): kept as it is, drawn at SCALE_MAX. */
+export const SCALE_STORED_MAX = 1.75;
 /** Body text is never under 16px (theme-studio.md "Readable type"). */
 export const BASE_SIZE_MIN = 16;
 export const BASE_SIZE_MAX = 20;
@@ -26,18 +36,23 @@ export const BASE_SIZE_MAX = 20;
 const STYLE_RULES: Readonly<
   Record<TextStyleId, { step: number; phone: number; line: number; heading: boolean }>
 > = {
-  display: { step: 5, phone: 0.52, line: 1.0, heading: true },
-  h1: { step: 4, phone: 0.6, line: 1.05, heading: true },
-  h2: { step: 3, phone: 0.7, line: 1.1, heading: true },
-  h3: { step: 2, phone: 0.85, line: 1.2, heading: true },
+  display: { step: 4, phone: 0.7, line: 1.06, heading: true },
+  h1: { step: 3.2, phone: 0.74, line: 1.06, heading: true },
+  h2: { step: 2.4, phone: 0.8, line: 1.1, heading: true },
+  h3: { step: 1.6, phone: 0.88, line: 1.2, heading: true },
   lead: { step: 1, phone: 0.92, line: 1.5, heading: false },
   body: { step: 0, phone: 1, line: 1.6, heading: false },
   small: { step: -0.6, phone: 1, line: 1.55, heading: false },
   eyebrow: { step: -0.8, phone: 1, line: 1.3, heading: false },
 };
 
-/** The largest a text style is drawn, whatever the scale. */
-const MAX_SIZE = 132;
+/** The heading styles that step down when their words are long, and tighten as big type does. */
+const BIG_HEADINGS: ReadonlySet<TextStyleId> = new Set(['display', 'h1', 'h2']);
+export const isBigHeading = (id: string | undefined): boolean =>
+  BIG_HEADINGS.has(id as TextStyleId);
+
+/** Capitals' line height: a line of capitals has no descenders to clear, so it sets tighter than lower case. */
+const UPPER_LINE: Partial<Record<TextStyleId, number>> = { display: 1, h1: 1.05 };
 
 /** Readable type (theme-studio.md "Readable type"): the least a small style is drawn, so a steep scale never shrinks
  *  card text, captions or labels below easy reading, and the most a heading is drawn, so a steep scale never sets a
@@ -50,17 +65,21 @@ export const READABLE_TYPE = {
   /** Small text (card text, captions, meta) and the capitals of an eyebrow. */
   smallMin: 15,
   eyebrowMin: 13,
-  /** A Heading 3 (a card's title) at Desktop, in base sizes. */
-  h3MaxRatio: 1.9,
-  /** Each heading's largest at Phone, px. */
-  phoneMax: { display: 56, h1: 48, h2: 38, h3: 28 } as Partial<Record<TextStyleId, number>>,
-  /** Each heading's largest at Tablet, px: a Split layout gives a heading half of a tablet's width, where a desktop's
-   *  headline would break a word or two to the line. */
-  tabletMax: { display: 72, h1: 58, h2: 46, h3: 32 } as Partial<Record<TextStyleId, number>>,
+  /** Each heading's largest at Phone, Tablet and Desktop, px, whatever the scale (theme-studio.md "Heading sizes"). */
+  headingMax: {
+    display: [40, 52, 64],
+    h1: [32, 40, 46],
+    h2: [29, 33, 38],
+    h3: [24, 26, 29],
+  } as Partial<Record<TextStyleId, readonly [number, number, number]>>,
+  /** Each heading's least at Phone, px: a gentle scale's still reads as a heading. */
+  phoneMin: { display: 30, h1: 27, h2: 24, h3: 22 } as Partial<Record<TextStyleId, number>>,
 } as const;
 
 export type TextStyleSpec = {
   id: TextStyleId;
+  /** The least it is drawn, however long its words, px; 0 where none is set. */
+  floor: number;
   /** Size at Desktop, at Tablet and at Phone, px; between them it scales with the page's width (fluidSize). */
   desktop: number;
   tablet: number;
@@ -73,6 +92,8 @@ export type TextStyleSpec = {
   upper: boolean;
 };
 
+const NO_MAX = [Infinity, Infinity, Infinity] as const;
+
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 /** The size big headings in Capitals are set at, of the scale's: capitals run wider than lower case, and at full size
@@ -84,31 +105,34 @@ export function textStyleSpec(theme: SiteTheme, id: TextStyleId): TextStyleSpec 
   const { type } = theme;
   const base = Math.max(BASE_SIZE_MIN, type.baseSize);
   const body = bodyFontId(type.body);
-  const floor =
+  const least =
     id === 'small' ? READABLE_TYPE.smallMin : id === 'eyebrow' ? READABLE_TYPE.eyebrowMin : 0;
-  const ceiling = id === 'h3' ? base * READABLE_TYPE.h3MaxRatio : MAX_SIZE;
-  const capitals = rule.heading && !!type.headingUpper && rule.step >= 3 ? UPPER_SIZE : 1;
-  const desktop = Math.max(floor, Math.min(ceiling, base * type.scale ** rule.step * capitals));
-  const phone = Math.min(
-    READABLE_TYPE.phoneMax[id] ?? Infinity,
-    Math.max(Math.min(desktop, base * 0.85), desktop * rule.phone),
-  );
-  const phoneSize = round1(Math.min(desktop, phone));
-  const desktopSize = round1(desktop);
+  const [maxPhone, maxTablet, maxDesktop] = READABLE_TYPE.headingMax[id] ?? NO_MAX;
+  const scale = Math.min(SCALE_MAX, type.scale);
+  const capitals = !!type.headingUpper && isBigHeading(id) ? UPPER_SIZE : 1;
+  const full = Math.max(least, base * scale ** rule.step * capitals);
+  const desktop = Math.min(maxDesktop, full);
+  const floor = Math.min(desktop, READABLE_TYPE.phoneMin[id] ?? 0);
+  const share = Math.max(Math.min(full, base * 0.85), full * rule.phone);
+  const phone = Math.min(desktop, maxPhone, Math.max(floor, share));
   // Tablet: where the straight line from Phone to Desktop meets Tablet's width, held to the heading's Tablet cap.
   const { phone: narrow, tablet: mid, desktop: wide } = BREAKPOINT_WIDTHS;
-  const between = phoneSize + ((desktopSize - phoneSize) * (mid - narrow)) / (wide - narrow);
-  const tablet = Math.max(phoneSize, Math.min(READABLE_TYPE.tabletMax[id] ?? Infinity, between));
+  const from = Math.max(floor, share);
+  const between = from + ((desktop - from) * (mid - narrow)) / (wide - narrow);
+  const tablet = Math.max(phone, Math.min(maxTablet, desktop, between));
+  const phoneSize = round1(phone);
+  const desktopSize = round1(desktop);
   const eyebrow = id === 'eyebrow';
   const upper = eyebrow || (rule.heading && !!type.headingUpper);
   // Big type tightens further than small headings; capitals at a small heading's size never close up.
-  const headingTracking = type.headingTracking * (rule.step >= 3 ? 1 : 0.5);
+  const headingTracking = type.headingTracking * (isBigHeading(id) ? 1 : 0.5);
   return {
     id,
+    floor: round1(floor),
     desktop: desktopSize,
     tablet: round1(tablet),
     phone: phoneSize,
-    lineHeight: rule.line,
+    lineHeight: (rule.heading && upper && UPPER_LINE[id]) || rule.line,
     heading: rule.heading,
     weight: rule.heading
       ? snapWeight(type.heading, type.headingWeight)
@@ -116,13 +140,51 @@ export function textStyleSpec(theme: SiteTheme, id: TextStyleId): TextStyleSpec 
         ? snapWeight(body, 600)
         : snapWeight(body, 400),
     tracking: rule.heading
-      ? upper && rule.step < 3
+      ? upper && !isBigHeading(id)
         ? Math.max(0.01, headingTracking)
         : headingTracking
       : eyebrow
         ? 0.12
         : 0,
     upper,
+  };
+}
+
+// --- Headings sized to their words (theme-studio.md "Long headings", "Poster Headings") ----------------------------
+
+/** A heading past each length is drawn at this share of its style's size, the longest with a wider measure. */
+export const LONG_HEADING = [
+  { over: 60, size: 0.85, measure: 1.35 },
+  { over: 30, size: 0.92, measure: 1 },
+] as const;
+
+/** The step a heading's words take, or null for one short enough for its style's full size. */
+export const longHeading = (text: string | undefined) =>
+  LONG_HEADING.find((l) => (text ?? '').trim().length > l.over) ?? null;
+
+/** The most letters a poster heading holds and its longest word may (a longer one would break mid-word on a phone), how
+ *  much larger than Display it is, and its limits at Phone, Tablet and Desktop, px. */
+export const POSTER = { letters: 24, word: 10, size: 1.5, max: [54, 72, 96] } as const;
+
+/** Whether a hero's Display heading with these words is drawn as a poster under this theme. */
+export const isPoster = (theme: SiteTheme, text: string | undefined): boolean => {
+  const words = (text ?? '').trim();
+  return (
+    !!theme.type.posterHeadings &&
+    words.length > 0 &&
+    words.length <= POSTER.letters &&
+    words.split(/[\s-]+/).every((w) => w.length <= POSTER.word)
+  );
+};
+
+/** A poster heading's size at Phone, Tablet and Desktop, px. */
+export function posterSizes(theme: SiteTheme): { phone: number; tablet: number; desktop: number } {
+  const d = textStyleSpec(theme, 'display');
+  const [p, t, w] = POSTER.max;
+  return {
+    phone: round1(Math.min(p, d.phone * POSTER.size)),
+    tablet: round1(Math.min(t, d.tablet * POSTER.size)),
+    desktop: round1(Math.min(w, d.desktop * POSTER.size)),
   };
 }
 
@@ -210,6 +272,37 @@ export function colourCss(ref: ColourRef | undefined): string | undefined {
   return 'token' in ref ? roleVar(ref.token) : ref.hex;
 }
 
+/** The lightest a palette's dark colour may be and still read 4.5:1 on every tint that takes it (render-backdrop.ts). */
+const DARK_INK_MAX_LUMINANCE = 0.02;
+
+/** What a light custom overlay's content reads. The tint is the same light colour in every scheme, so a light palette
+ *  gives its own colours and a dark one, whose words are light, the darker of its text and background (near black
+ *  where neither is dark enough), with its buttons filled in that ink. */
+function lightTintVariables(p: ThemePalette): Record<string, string> {
+  let roles = {
+    text: p.text,
+    muted: p.muted,
+    accent: p.accent,
+    'accent-ink': p['accent-ink'],
+    border: mix(p.background, p.text, 0.16),
+    surface: p.surface,
+  };
+  if (isDark(p.background)) {
+    const textIsDarker = luminance(p.text) < luminance(p.background);
+    const [darker, lighter] = textIsDarker ? [p.text, p.background] : [p.background, p.text];
+    const ink = luminance(darker) <= DARK_INK_MAX_LUMINANCE ? darker : '#111111';
+    roles = {
+      text: ink,
+      muted: mix(lighter, ink, 0.82),
+      accent: ink,
+      'accent-ink': lighter,
+      border: mix(lighter, ink, 0.3),
+      surface: mix(lighter, ink, 0.08),
+    };
+  }
+  return Object.fromEntries(Object.entries(roles).map(([k, v]) => [`--ls-tint-light-${k}`, v]));
+}
+
 /** A palette as the CSS custom properties a page reads its colours through, the rule colour included. */
 export function paletteVariables(p: ThemePalette): Record<string, string> {
   return {
@@ -220,20 +313,44 @@ export function paletteVariables(p: ThemePalette): Record<string, string> {
     '--ls-accent': p.accent,
     '--ls-accent-ink': p['accent-ink'],
     '--ls-border': mix(p.background, p.text, 0.16),
+    // An Accent overlay's tint and the ink on it (render-backdrop.ts). Set here only: the accent and its ink swap on
+    // that overlay's content, and two properties of one element that name each other are both dropped.
+    '--ls-tint-accent': p.accent,
+    '--ls-tint-ink': p['accent-ink'],
+    ...lightTintVariables(p),
     ...bandAccent(p),
   };
 }
 
-/** The accent a band in the text colour (a dark hero on a light page) draws its buttons, links and eyebrows in: the
- *  accent where it stands out from the band (3:1, as large text and controls need), else the page's background
- *  colour with the text colour as its ink, so a primary button never melts into its band. */
-export function bandAccent(p: ThemePalette): Record<string, string> {
-  const shows = contrastRatio(p.accent, p.text) >= 3;
+/** The accent a band draws in, on its `ground`, in its own `words` colour: for buttons, icons and headings the accent
+ *  where it stands out (3:1, as large text and controls need), else the band's words, so a primary button never melts
+ *  into its band; for small accent words (`at`: an eyebrow, a link) the accent only where it reads (4.5:1). */
+export function accentOnBand(p: ThemePalette, ground: string, words: string) {
+  const ratio = contrastRatio(p.accent, ground);
   return {
-    '--ls-band-accent': shows ? p.accent : p.background,
-    '--ls-band-accent-ink': shows ? p['accent-ink'] : p.text,
+    accent: ratio >= 3 ? p.accent : words,
+    ink: ratio >= 3 ? p['accent-ink'] : ground,
+    at: ratio >= 4.5 ? p.accent : words,
   };
 }
+
+const bandVariables = (b: ReturnType<typeof accentOnBand>): Record<string, string> => ({
+  '--ls-band-accent': b.accent,
+  '--ls-band-accent-ink': b.ink,
+  '--ls-band-at': b.at,
+});
+
+/** The accent a band in the text colour (a dark hero on a light page) draws its buttons, links and eyebrows in. */
+export const bandAccent = (p: ThemePalette): Record<string, string> =>
+  bandVariables(accentOnBand(p, p.text, p.background));
+
+/** What a band in the text colour reads where the dark palette `d` is drawn on a light theme (bandDarkCss): the
+ *  palette's surface as its ground and text as its words, with the accent that shows there. */
+export const bandDarkVariables = (d: ThemePalette): Record<string, string> => ({
+  '--ls-text': d.surface,
+  '--ls-background': d.text,
+  ...bandVariables(accentOnBand(d, d.surface, d.text)),
+});
 
 /** The theme as CSS custom properties, for the page root's style. */
 export function themeVariables(theme: SiteTheme): Record<string, string> {
@@ -291,4 +408,14 @@ export function deriveDarkPalette(light: ThemePalette): ThemePalette {
 /** The palette a theme draws in the dark: its own dark pair when it has one, else one made from its light palette. */
 export function darkPalette(theme: Pick<SiteTheme, 'palette' | 'dark'>): ThemePalette {
   return theme.dark ?? deriveDarkPalette(theme.palette);
+}
+
+/** The theme with a dark pair of its own where the one derived for it would leave accent words hard to read: the same
+ *  palette, its accent a step lighter. For a look being made (Shuffle, From a Photo, a preset over locked colours);
+ *  a saved site's derived palette is never moved under it, the contrast check offers this instead. */
+export function withReadableDark(theme: SiteTheme): SiteTheme {
+  if (theme.dark || isDark(theme.palette.background)) return theme;
+  const derived = deriveDarkPalette(theme.palette);
+  const dark = readablePalette(derived);
+  return dark.accent === derived.accent ? theme : { ...theme, dark };
 }

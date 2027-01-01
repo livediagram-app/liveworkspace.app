@@ -207,6 +207,14 @@ export type EngineRoom = {
     [itemId: string, by: { id: string; name: string; requestId?: string }],
     Promise<unknown>
   >;
+  // Absent in a product that offers no approvals.
+  approvalGiven?: Bound<
+    [
+      itemId: string,
+      given: { approvalId: string; approverId: string; approverName: string | null },
+    ],
+    Promise<unknown>
+  >;
   incomingHook: Bound<[itemId: string, ruleId: string, call: object], Promise<unknown>>;
   emailOptOut: Bound<[itemId: string, token: string], Promise<boolean>>;
   takeStanding: Bound<

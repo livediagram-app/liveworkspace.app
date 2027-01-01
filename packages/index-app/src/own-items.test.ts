@@ -41,7 +41,7 @@ describe('purgeOwnItems', () => {
   it('deletes the person’s own live and trashed items for good, several at a time, and only theirs', async () => {
     const live = Array.from({ length: 25 }, (_, i) => item(`l${i}`));
     const index = fakeIndex([...live, item('theirs', 'other')], [item('t1')]);
-    expect(await purgeOwnItems(index.client, 'liveplanner', 'me')).toEqual({
+    expect(await purgeOwnItems(index.client, 'liveplanner', 'me', null)).toEqual({
       count: 26,
       more: false,
     });
@@ -49,12 +49,26 @@ describe('purgeOwnItems', () => {
     expect(index.most()).toBe(ROOM_PURGE_CONCURRENCY);
   });
 
+  it('leaves it to the index once their own space is one others may be in', async () => {
+    const index = fakeIndex([item('l1')], [item('t1')]);
+    const own = [{ id: 'my_me', own: true as const }];
+    expect(await purgeOwnItems(index.client, 'liveplanner', 'me', own)).toEqual({
+      count: 0,
+      more: false,
+    });
+    expect(index.deleted).toEqual([]);
+    // A space that isn't said to be theirs changes nothing.
+    expect(
+      await purgeOwnItems(index.client, 'liveplanner', 'me', [{ id: 'team_1' }]),
+    ).toMatchObject({ count: 2 });
+  });
+
   it('stops after its pages and says some are left', async () => {
     const live = Array.from({ length: OWN_PURGE_PAGE * OWN_PURGE_PAGES + 1 }, (_, i) =>
       item(`l${i}`),
     );
     const index = fakeIndex(live);
-    expect(await purgeOwnItems(index.client, 'liveplanner', 'me')).toEqual({
+    expect(await purgeOwnItems(index.client, 'liveplanner', 'me', null)).toEqual({
       count: OWN_PURGE_PAGE * OWN_PURGE_PAGES,
       more: true,
     });
@@ -63,7 +77,7 @@ describe('purgeOwnItems', () => {
   it('reads past a page holding none of the person’s own items', async () => {
     const others = Array.from({ length: OWN_PURGE_PAGE }, (_, i) => item(`o${i}`, 'other'));
     const index = fakeIndex([...others, item('mine')], [...others.slice(0, 1), item('t1')]);
-    expect(await purgeOwnItems(index.client, 'liveplanner', 'me')).toEqual({
+    expect(await purgeOwnItems(index.client, 'liveplanner', 'me', null)).toEqual({
       count: 2,
       more: false,
     });
@@ -74,7 +88,7 @@ describe('purgeOwnItems', () => {
     const live = Array.from({ length: OWN_PURGE_PAGE * (OWN_PURGE_PAGES - 1) }, (_, i) =>
       item(`l${i}`),
     );
-    expect(await purgeOwnItems(fakeIndex(live).client, 'liveplanner', 'me')).toEqual({
+    expect(await purgeOwnItems(fakeIndex(live).client, 'liveplanner', 'me', null)).toEqual({
       count: live.length,
       more: false,
     });
@@ -84,12 +98,14 @@ describe('purgeOwnItems', () => {
     const own = (n: number, prefix: string) =>
       Array.from({ length: n }, (_, i) => item(`${prefix}${i}`));
     const cap = OWN_PURGE_PAGE * OWN_PURGE_PAGES;
-    expect(await purgeOwnItems(fakeIndex(own(cap, 'e')).client, 'liveplanner', 'me')).toEqual({
-      count: cap,
-      more: false,
-    });
+    expect(await purgeOwnItems(fakeIndex(own(cap, 'e')).client, 'liveplanner', 'me', null)).toEqual(
+      {
+        count: cap,
+        more: false,
+      },
+    );
     const trashLeft = fakeIndex(own(cap, 'f'), own(1, 't'));
-    expect(await purgeOwnItems(trashLeft.client, 'liveplanner', 'me')).toEqual({
+    expect(await purgeOwnItems(trashLeft.client, 'liveplanner', 'me', null)).toEqual({
       count: cap,
       more: true,
     });
@@ -98,7 +114,9 @@ describe('purgeOwnItems', () => {
 
   it('fails on a refused delete once its batch has settled', async () => {
     const index = fakeIndex([item('a'), item('b'), item('c')], [], 'b');
-    await expect(purgeOwnItems(index.client, 'liveplanner', 'me')).rejects.toThrow('index refused');
+    await expect(purgeOwnItems(index.client, 'liveplanner', 'me', null)).rejects.toThrow(
+      'index refused',
+    );
     expect(index.inFlight()).toBe(0);
     expect(index.deleted.sort()).toEqual(['a', 'c']);
   });

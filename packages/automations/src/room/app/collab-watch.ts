@@ -301,8 +301,8 @@ export class CollabWatch {
   }
 }
 
-/** Every rule write from now on: the watch follows what the rules hear. Called once, by the room's constructor. */
-export function watchRules(engine: ItemEngine, watch: CollabWatch): void {
+/** Every rule write from now on: the watch follows what the rules hear. Called once a watch, by the room's constructor. */
+export function watchRules(engine: ItemEngine, watch: Pick<CollabWatch, 'rulesChanged'>): void {
   const synced = engine.store.onSchedule;
   engine.store.onSchedule = () => {
     synced();

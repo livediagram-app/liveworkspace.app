@@ -5,7 +5,12 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ItemsPane, preloadExplorerPanesWhenIdle, preloadExplorerView } from './lazy-panes';
+import {
+  ItemsPane,
+  preloadExplorerPanesWhenIdle,
+  preloadExplorerView,
+  SpacePage,
+} from './lazy-panes';
 
 const read = (path: string) => readFileSync(join(__dirname, path), 'utf8');
 const staticImports = (src: string) =>
@@ -150,6 +155,27 @@ describe('Offline, Details and the lens’s chips', () => {
     }
   });
 
+  // A space's page (liveworkspace/docs/specs/010-site/blueprints/site.md "A space's page and the team error words"): Home
+  // draws none, and it brought the team page's states, a team's details and the removal rules with it.
+  it('only the lists’ own chunk imports a space’s page, and nothing up front the team page or its details', () => {
+    const upFront = ['explorer/Explorer.tsx', 'explorer/lazy-panes.ts', 'explorer/Sidebar.tsx'].map(
+      (file) => join(src, file),
+    );
+    expect(importsOf('explorer/space-tabs/SpacePage')).toEqual([
+      join(src, 'explorer/ItemsPane.tsx'),
+    ]);
+    expect(read('lazy-panes.ts')).toContain("import('./space-tabs/SpacePage')");
+    expect(read('lazy-panes.ts')).toContain('  SpacePage,\n');
+    for (const target of ['explorer/TeamPane', 'teams/team-details', 'teams/rules'])
+      for (const file of upFront) expect(importsOf(target), target).not.toContain(file);
+  });
+
+  it('the account client passes the team error words on, and uses none', () => {
+    const teams = read('../data/teams.ts');
+    expect(teams).not.toMatch(/^import\s[^;]*from '\.\/team-errors'/m);
+    expect(staticImports(read('../data/team-unconfirmed.ts'))).toEqual([]);
+  });
+
   it('the guard sees a static import', () => {
     // It would pass on an empty tree: ItemsPane's own static import of the lazy lens is found.
     expect(importsOf('explorer/lazy-lens')).toContain(join(src, 'explorer/ItemsPane.tsx'));
@@ -159,13 +185,16 @@ describe('Offline, Details and the lens’s chips', () => {
 describe('preloadExplorerView', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('fetches a list’s code for any view but Home, and nothing for Home', () => {
+  it('fetches a list’s and a space’s page’s code for any view but Home, and nothing for Home', () => {
     const preload = vi.spyOn(ItemsPane, 'preload').mockResolvedValue();
+    const page = vi.spyOn(SpacePage, 'preload').mockResolvedValue();
     preloadExplorerView({ kind: 'home' });
     expect(preload).not.toHaveBeenCalled();
+    expect(page).not.toHaveBeenCalled();
     preloadExplorerView({ kind: 'recent' });
     preloadExplorerView({ kind: 'trash' });
     expect(preload).toHaveBeenCalledTimes(2);
+    expect(page).toHaveBeenCalledTimes(2);
   });
 });
 

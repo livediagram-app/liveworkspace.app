@@ -4,6 +4,7 @@
 // card, a List row and Home's Pinned tiles draw them: each mark a glyph named for a screen reader and on hover, Made by
 // AI's in violet; the app's coin; the brand dot of a change since you looked; the live dot of who is here.
 
+import { useSharedSpace } from '@liveworkspace/ui/own-space';
 import { useMemo, type ReactNode } from 'react';
 import { BrandGlyph } from '@liveworkspace/brand';
 import { Tooltip } from '@liveworkspace/ui';
@@ -87,7 +88,8 @@ export function MarkBare({ mark, size = 14 }: { mark: FileMark; size?: number })
 /** The app's coin, first in the row: its prism in its accent on a white disc; "only you" said here for a private one. */
 export function AppCoin({ item }: { item: ShownItem }) {
   const site = siteOf(item.app);
-  const label = `${kindWordOf(item)} in ${site.name}${onlyYou(item) ? ', only you' : ''}`;
+  const shared = useSharedSpace(item.teamId);
+  const label = `${kindWordOf(item)} in ${site.name}${onlyYou(item, shared) ? ', only you' : ''}`;
   return (
     <Tooltip label={label}>
       <span
@@ -173,7 +175,8 @@ export function useFileFacts(item: ShownItem): { marks: FileMark[]; line: FileLi
   const edit = item.lastEdit;
   const ask = edit && !edit.editor.name && edit.editor.id !== viewerId ? edit.editor.id : null;
   const editorName = usePersonName(people, ask);
-  const marks = useMemo(() => fileMarks(item, pinned), [item, pinned]);
+  const shared = useSharedSpace(item.teamId);
+  const marks = useMemo(() => fileMarks(item, pinned, shared), [item, pinned, shared]);
   const line = now ? fileLine(item, now, viewerId, editorName) : null;
   return { marks, line };
 }

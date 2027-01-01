@@ -50,6 +50,7 @@ const bindings: Bind = {
   recordFields: () => ({}),
   tabChange: () => null,
   firstStatements: () => [],
+  besideTab: null,
   addTab: async (_env, _w, write) => {
     said.push('adding');
     return write();
@@ -192,6 +193,26 @@ describe('writeChangeset', () => {
     const out = await write({}, { firstStatements: () => [statement({ part: 'first' })] });
     expect(batches[0]!.map((s) => s.part).slice(0, 2)).toEqual(['first', 'tab']);
     expect(out).toMatchObject({ record: { rev: 40 } });
+  });
+
+  it('runs what the product keeps beside the tab right after it, read once from the tab as stored', async () => {
+    const besideTab = vi.fn<NonNullable<Bind['besideTab']>>(async () => [
+      statement({ part: 'beside' }),
+    ]);
+    failures = [new Error('UNIQUE constraint failed: agent_changesets.id')];
+    const out = await write(
+      {},
+      {
+        besideTab,
+        firstStatements: () => [statement({ part: 'first' })],
+        stampTab: (next) => ({ ...next, name: 'Stamped' }),
+      },
+    );
+    for (const batch of batches)
+      expect(batch.map((s) => s.part).slice(0, 4)).toEqual(['first', 'tab', 'beside', 'record']);
+    expect(out).toMatchObject({ record: { rev: 40 } });
+    expect(besideTab).toHaveBeenCalledOnce();
+    expect(besideTab.mock.calls[0]![2]).toMatchObject({ name: 'Stamped' });
   });
 
   it("names a token's write once, by a key the room can group on", async () => {

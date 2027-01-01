@@ -179,6 +179,28 @@ describe('cardsCollabPush', () => {
     expect(push.threads[0]!.mentionedBy).not.toHaveProperty('user_ada');
   });
 
+  it('says the assistant when an AI’s comment mentioned someone', async () => {
+    const by = { authorId: 'user_ada', authorName: 'Ada', authorColor: '', text: '@Bea' };
+    const cards = [
+      await card('c1', {
+        threads: [
+          {
+            id: 'th-1',
+            title: 'T',
+            resolved: false,
+            comments: [
+              { ...by, createdAt: 1, mentionIds: ['user_bea'], ai: true, agent: 'Claude Code' },
+            ],
+          },
+        ],
+      }),
+    ];
+    const { push } = await cardsCollabPush(cards, { people: [], hashOf, fallbackAssignerId: 'o' });
+    expect(push.threads[0]!.mentionedBy).toEqual({
+      user_bea: { id: 'user_ada', name: 'Ada', agent: 'Claude Code' },
+    });
+  });
+
   // The calendar feed (one-explorer-contracts.md "Calendar feeds"): a card's days ride its actions, never its threads.
   it('keeps a card’s Start and Due on its actions and off its threads', async () => {
     const dated = await card('c1', {

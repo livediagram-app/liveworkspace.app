@@ -4,6 +4,7 @@
 // someone signs in with that cookie, the guest's settings and profile move to the account and the
 // index is told to move the guest's things too.
 import type { GenericEndpointContext } from 'better-auth';
+import { endGuestSpaces } from './teams/own-space.ts';
 import { readCookie } from '@liveworkspace/auth-client/silent';
 import { clearedCookies, cookieDomain, domainAttribute } from './cookie-scope.ts';
 import { AUTH_BASE_PATH } from './auth-options.ts';
@@ -364,8 +365,13 @@ export async function mergeGuestInto(
     body: JSON.stringify(options.legacy ? { guestId, userId, legacy: true } : { guestId, userId }),
     signal: AbortSignal.timeout(MERGE_TIMEOUT_MS),
   }).then(
-    (response) => {
+    async (response) => {
       if (!response.ok) console.error(`Guest merge failed: ${response.status}`);
+      // Their space ends once its work is in the account's (teams/own-space.ts): never before, or it would be in none.
+      else if (config.db)
+        await config.db
+          .batch(endGuestSpaces(config.db, '= ?', [guestId]))
+          .catch((error: unknown) => console.warn('[own-space] guest’s not ended', String(error)));
       return response.ok;
     },
     (error: unknown) => {

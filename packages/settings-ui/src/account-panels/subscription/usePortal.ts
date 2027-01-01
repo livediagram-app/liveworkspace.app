@@ -13,24 +13,32 @@ import { billingErrorMessage, useBilling } from '@liveworkspace/subscription-ui'
  */
 export function usePortal(): {
   open: (owner: OwnerScope) => void;
+  /** Opens the checkout instead: Add a Card (subscription.md "Whose card pays"). */
+  addCard: (owner: OwnerScope) => void;
   opening: OwnerScope | null;
   error: string | null;
+  /** Whose button was refused. */
+  failed: OwnerScope | null;
 } {
   const billing = useBilling();
   const [opening, setOpening] = useState<OwnerScope | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState<OwnerScope | null>(null);
   usePageRestore(() => setOpening(null));
-  const open = useCallback(
-    (owner: OwnerScope) => {
+  const leave = useCallback(
+    (owner: OwnerScope, how: 'portal' | 'checkout') => {
       if (!billing) return;
       setOpening(owner);
       setError(null);
-      billing.portal(owner).catch((failure: unknown) => {
+      billing[how](owner).catch((failure: unknown) => {
         setOpening(null);
         setError(billingErrorMessage(failure));
+        setFailed(owner);
       });
     },
     [billing],
   );
-  return { open, opening, error };
+  const open = useCallback((owner: OwnerScope) => leave(owner, 'portal'), [leave]);
+  const addCard = useCallback((owner: OwnerScope) => leave(owner, 'checkout'), [leave]);
+  return { open, addCard, opening, error, failed };
 }

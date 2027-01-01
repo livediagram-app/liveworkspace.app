@@ -65,8 +65,10 @@ export function scopedSenderMayRelay(op: unknown, tabScope: string | null): bool
 // A tab's name is structure, so a scoped session never renames its tab
 // (docs/specs/013-workspace/tab-scoped-share-links.md "No rename from a scoped session"). Its `tab-meta` rename is
 // refused by scopedRenames below; its whole-`tab` op, which every receiver merges name and all, goes out stamped
-// with the stored name. `storedName` reads the room's store and is called only for that one case; a tab the store
-// does not name (null) passes as sent.
+// with the stored name, and without a connected tab's `targetName` (the file's name kept beside a name of its own,
+// liveworkspace/docs/specs/004-index/connected-tabs.md "A tab's own name"), so a receiver keeps the one it has.
+// `storedName` reads the room's store and is called only for that one case; a tab the store does not name (null)
+// keeps the name it was sent with.
 export function scopedTabOp(
   op: unknown,
   tabScope: string | null,
@@ -77,18 +79,28 @@ export function scopedTabOp(
   if (o?.kind !== 'tab' || typeof o.tabId !== 'string') return op;
   if (typeof o.tab !== 'object' || o.tab === null) return op;
   const name = storedName(o.tabId);
-  if (name === null) return op;
-  return { ...o, tab: { ...o.tab, name } };
+  if (name === null && !Object.hasOwn(o.tab, 'targetName')) return op;
+  const { targetName: _targetName, ...tab } = o.tab as Record<string, unknown>;
+  void _targetName;
+  return { ...o, tab: name === null ? tab : { ...tab, name } };
 }
 
-// Whether a scoped session's op renames its tab: a `tab-meta` patch that sets `name` or clears it.
+// Whether a scoped session's op renames its tab: a `tab-meta` patch that sets or clears `name`, or a connected tab's
+// `targetName`.
+const NAME_FIELDS = ['name', 'targetName'];
 export function scopedRenames(op: unknown, tabScope: string | null): boolean {
   if (tabScope === null) return false;
   const o = op as { kind?: unknown; patch?: unknown; clear?: unknown } | null;
   if (o?.kind !== 'tab-meta') return false;
   const patch = o.patch;
-  if (typeof patch === 'object' && patch !== null && Object.hasOwn(patch, 'name')) return true;
-  return Array.isArray(o.clear) && o.clear.includes('name');
+  if (
+    typeof patch === 'object' &&
+    patch !== null &&
+    NAME_FIELDS.some((f) => Object.hasOwn(patch, f))
+  )
+    return true;
+  const { clear } = o;
+  return Array.isArray(clear) && NAME_FIELDS.some((f) => clear.includes(f));
 }
 
 // document-meta carries every tab's name and folder. Other tabs keep their id

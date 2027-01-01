@@ -24,6 +24,23 @@ export type VisibleTimerDeps = {
   doc?: VisibilityDoc | null;
 };
 
+// Held while the page waits on the person (Where Should New Files Go?): that wait is theirs, not a slow load.
+let held = 0;
+const holdChanged = new Set<() => void>();
+
+/** Stops every visible timer until the returned release is called. */
+export function holdVisibleTimers(): () => void {
+  held += 1;
+  holdChanged.forEach((changed) => changed());
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    held -= 1;
+    holdChanged.forEach((changed) => changed());
+  };
+}
+
 /** Calls `onFire` once `ms` of visible, running time has passed. `cancel` stops it; it never fires after. */
 export function startVisibleTimer(
   ms: number,
@@ -41,7 +58,7 @@ export function startVisibleTimer(
   // deadline then fires on its next late tick rather than restarting forever.
   let restarted = false;
 
-  const hidden = () => doc?.visibilityState === 'hidden';
+  const hidden = () => held > 0 || doc?.visibilityState === 'hidden';
 
   function arm(): void {
     if (done || timer !== null || hidden()) return;
@@ -81,9 +98,11 @@ export function startVisibleTimer(
     if (timer !== null) clearTimeout(timer);
     timer = null;
     doc?.removeEventListener('visibilitychange', onVisibility);
+    holdChanged.delete(onVisibility);
   }
 
   doc?.addEventListener('visibilitychange', onVisibility);
+  holdChanged.add(onVisibility);
   arm();
   return { cancel: stop };
 }

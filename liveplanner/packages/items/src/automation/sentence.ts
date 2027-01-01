@@ -18,6 +18,7 @@ import {
 import {
   AUTOMATION_NOTIFY_NAMES,
   addressWords,
+  dayText,
   notifyChip as notifyWords,
   sentenceOrList,
   waitWords,
@@ -104,6 +105,7 @@ export const AUTOMATION_TRIGGER_NAMES: Readonly<Record<AutomationTriggerKind, st
   comment_added: 'Comment Added',
   manual: 'Run from a Card',
   scheduled: 'Scheduled',
+  on_date: 'On a Date',
   due_in: 'Due In',
   overdue: 'Overdue',
   incoming_webhook: 'Incoming Webhook',
@@ -189,6 +191,7 @@ export function timeTriggerWords(
   if (trigger.kind === 'overdue') return `Overdue ${at}`;
   if (trigger.kind === 'stuck')
     return `Stuck for ${trigger.days} Day${trigger.days === 1 ? '' : 's'} ${at}`;
+  if (trigger.kind === 'on_date') return `On ${dayText(trigger.on)} ${at}`;
   switch (trigger.every) {
     case 'day':
       return `Every Day ${at}`;
@@ -429,12 +432,15 @@ export function triggerParts(
   trigger: AutomationTrigger,
   outline: RuleSentenceOutline,
 ): RuleSentencePart[] {
-  // A schedule reads as the design draws it, "Every [Weekday at 9:00]"; the other times "When [Overdue at 9:00]".
+  // A schedule reads as the design draws it, "Every [Weekday at 9:00]"; a date "On [15 Jan 2027 at 9:00]"; the
+  // other times "When [Overdue at 9:00]".
   if (isTimeTrigger(trigger)) {
     const words = timeTriggerWords(trigger, outline.clock);
     return words.startsWith('Every ')
       ? [{ word: 'Every' }, { chip: words.slice('Every '.length), trigger: true }]
-      : [{ word: 'When' }, { chip: words, trigger: true }];
+      : trigger.kind === 'on_date'
+        ? [{ word: 'On' }, { chip: words.slice('On '.length), trigger: true }]
+        : [{ word: 'When' }, { chip: words, trigger: true }];
   }
   if (trigger.kind === 'incoming_webhook')
     return [{ word: 'When a' }, { chip: 'Webhook Is Received', trigger: true }];

@@ -3,6 +3,7 @@
 // opens; with none, built-in AI, as the conflict check chooses (conflict-check.ts). A team whose admins turned AI off
 // sends nothing. Built-in drafts are bounded a day a knowledgebase (COURSE_DRAFTS_PER_DAY) and spend the owner's AI
 // credits where Pro meters them.
+import { isGuestSpace } from '@liveworkspace/api-schema/own-space';
 import { reportServerEvent } from '../server-telemetry';
 import {
   DRAFT_QUESTIONS_MAX,
@@ -45,7 +46,7 @@ async function callerFor(
   documentId: string,
 ): Promise<{ caller: ModelCaller; builtIn: boolean } | 'no_ai'> {
   const meta = await readDocumentMeta(env, documentId);
-  if (meta?.teamId) {
+  if (meta?.teamId && !isGuestSpace(meta.teamId)) {
     const credentials = accountCredentials(env);
     if (credentials && (await teamAiOffFor(credentials, meta.teamId)) !== 'on') return 'no_ai';
   }

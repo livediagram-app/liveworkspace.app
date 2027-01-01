@@ -27,7 +27,8 @@ import {
   type KeyAnswer,
   type KeyProviderId,
 } from '@liveworkspace/ai';
-import { itemSpaceId, myWorkId } from '@liveworkspace/api-schema/my-work';
+import { itemSpaceId } from '@liveworkspace/api-schema/my-work';
+import { ownSpaceIdOf } from '@liveworkspace/api-schema/own-space';
 import { aiKeyFor, aiOffFor, type AiKeyAnswer } from '@liveworkspace/auth-client/ai-key';
 import type { KnowledgeAiSettings } from '@liveknowledge/api-schema';
 import { accountCredentials } from '../auth/accounts';
@@ -131,15 +132,19 @@ export async function openAi(
 type AiAsker = {
   accessToken: string;
   spaceId: string | null;
-  /** That space is the asker's own My Work, whose key is theirs to manage. */
+  /** That space is the asker's own, and they run it: its key is theirs to manage. */
   own?: boolean;
 };
 
 /** What says which space the knowledgebase is in: its own stored owner and team. */
 type Placed = { ownerId?: string | null; teamId?: string | null };
 
+// Theirs alone until they are converted (no claim says so); from then on a space whose admins can change their role.
+const runsOwnSpace = (person: string, teams: RouteContext['teams'], spaceId: string | null) =>
+  spaceId === ownSpaceIdOf(person, teams) && teams?.find((t) => t.own)?.role !== 'member';
+
 export function askerOf(
-  ctx: Pick<RouteContext, 'accountUserId' | 'token' | 'workbench' | 'bearer'>,
+  ctx: Pick<RouteContext, 'accountUserId' | 'token' | 'workbench' | 'bearer' | 'teams'>,
   item: Placed,
 ): AiAsker | null {
   if (!ctx.accountUserId || ctx.token || ctx.workbench || !ctx.bearer) return null;
@@ -147,7 +152,7 @@ export function askerOf(
   return {
     accessToken: ctx.bearer,
     spaceId,
-    ...(spaceId === myWorkId(ctx.accountUserId) ? { own: true } : {}),
+    ...(runsOwnSpace(ctx.accountUserId, ctx.teams, spaceId) ? { own: true } : {}),
   };
 }
 

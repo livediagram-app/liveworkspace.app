@@ -1,9 +1,24 @@
+import { personCanOpen } from '../knowledge/page-fields-save';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { knowledgeKit, OWNER, page, type Kit, type Who } from './knowledge-test-kit';
 import { clearTestProfiles, setTestProfile } from '../test-profiles';
 import { personToken } from '../knowledge/viewer-people';
 
 vi.mock('../person/profiles', () => import('../test-profiles'));
+// Who accounts says is in the knowledgebase's space.
+const people = vi.hoisted(() => ({ members: [] as string[] }));
+vi.mock('../person/notify', async (original) => ({
+  ...(await original<typeof import('../person/notify')>()),
+  readTeam: async () =>
+    people.members.map((userId) => ({
+      id: userId,
+      userId,
+      email: '',
+      name: null,
+      role: 'member',
+      status: 'joined',
+    })),
+}));
 
 // docs/specs/030-knowledgebase/verification.md and insights.md "Always in Context".
 vi.mock('../index-service', async (original) => {
@@ -242,6 +257,32 @@ describe('PUT pages/:tab/knowledge', () => {
       expect(stored(kit, 'holidays').knowledge).toBeUndefined();
     },
   );
+
+  // own-space.md "Nobody owns it": who made a knowledgebase owns no page of it once they are out of its space.
+  it('takes a member of its space, and never whoever made it once they are out', async () => {
+    const kit = await knowledgeKit();
+    const may = (person: string, teamId: string | null) =>
+      // An env of its own each time: a space's people are held a few seconds for one.
+      personCanOpen({ ...kit.db.env }, { id: 'kb', ownerId: 'user_maker', teamId }, person);
+    people.members = [OWNER, 'user_bea'];
+    expect(await may('user_bea', 'my_user_maker')).toBe(true);
+    expect(await may('user_maker', 'my_user_maker')).toBe(false);
+    people.members = [OWNER, 'user_maker'];
+    expect(await may('user_maker', 'my_user_maker')).toBe(true);
+    expect(await may('user_maker', null)).toBe(true);
+    expect(await may('user_bea', null)).toBe(false);
+  });
+
+  it("takes a teammate as the owner of a page in a team's knowledgebase, and nobody outside the team", async () => {
+    const kit = await knowledgeKit();
+    kit.db.sql.exec("UPDATE document SET team_id = 'team_1' WHERE id = 'kb'");
+    people.members = [OWNER, 'user_mate'];
+    const put = (owner: string) =>
+      kit.call('editor', 'PUT', '/api/documents/kb/pages/deploys/knowledge', { owner });
+    expect((await put('user_mate')).status).toBe(200);
+    expect(stored(kit).knowledge).toEqual({ owner: 'user_mate' });
+    expect((await put('user_outside')).status).toBe(400);
+  });
 
   it('takes only an owner who can open the knowledgebase, and only the listed values', async () => {
     const kit = await knowledgeKit();

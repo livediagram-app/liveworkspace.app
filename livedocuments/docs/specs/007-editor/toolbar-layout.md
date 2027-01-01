@@ -59,7 +59,7 @@ under the pointer as a category is switched.
   (`useBarLabels`). Measured, not estimated: the menu card is wider with a long tab name, and an
   estimate let the bar run under it. **Too wide even bare**, as on a tablet (768px) where the glyphs can need more
   than the centring leaves, the strip sits at the right instead, 12px from the edge, clear of
-  the card (`useStripCrowded`, measured the same way); it centres again once there is room. An article's docked formatting crowded so ([Article pages](article-pages.md) "The page toolbar"), wider than the room beside the card (a narrow window, or a side by side pane), starts clear of the card instead, its gap after it, and its controls scroll in the strip's rail as on a phone, the selection mode and Search keeping their size: it never runs under the card. A phone always shows the names (owner, 2026-11-09: "on mobile, show the labels on the palette categories, its okay, we can scroll"), and the bar swipes
+  the card (`useStripCrowded`, measured the same way); it centres again once there is room. An article's docked formatting crowded so ([Article pages](article-pages.md) "The page toolbar"), wider than the room beside the card (a narrow window, or a side by side pane), starts clear of the card instead, its gap after it, and its controls scroll in the strip's rail as on a phone, the selection mode and Search keeping their size: it never runs under the card. It always keeps one of those controls in view and never squeezes the selection mode or Search out of its card: shorter of room than that, it ends at the gap's right and reaches left over the Contents sidebar's top row (`railGiveOf`, Work Tracker 2181). A phone always shows the names (owner, 2026-11-09: "on mobile, show the labels on the palette categories, its okay, we can scroll"), and the bar swipes
   sideways while the selection mode and Search stay put ("On a phone"). A swiping rail (the bar, an article's dock)
   fades the edge with more beyond it over 20px (`scroll-edge-fade`, a scroll-driven
   mask where the browser has them), so a glyph cut by the edge reads as more to swipe to, not a stray sliver of an
@@ -72,7 +72,10 @@ under the pointer as a category is switched.
   once and where each button ends is kept, so how many show follows from the room alone. More lists the folded
   categories by name (Down Arrow opens it, as a category's flyout); choosing one opens that category's flyout under
   More, which carries the open marker while it is open. The arrow keys walk the shown categories, then More. Every
-  category comes back once there is room. A phone never folds: its bar swipes.
+  category comes back once there is room. A phone never folds: its bar swipes. Still wider than the gap with every
+  category folded (a large toolbar scale in the narrowest pane), the strip ends at the gap's right, never under the
+  corner card, and takes its room from the menu box, which drops its wordmark; the selection mode, More and Search
+  always show (Work Tracker 2181).
 - **The open category** is pressed (the brand tint) with a short brand bar under it.
 
 ### Opening a flyout
@@ -251,7 +254,9 @@ still reopens on the group it was left on. Nothing about the bar is stored acros
   (`useMenuCardRoom`, `@liveworkspace/workbench`, measured from the strip's real place as it moves;
   `useMenuCardFit`, `menu-card-form.ts`), never capped:
   - **Whole** wherever the whole box fits.
-  - **Bare** below that; the menu button keeps its size at every width, never capped or cut.
+  - **Bare** below that: the logo's wordmark goes, leaving its mark (Work Tracker 2181). The menu button keeps its
+    height and its name at every width, never capped or cut. Heading the docked Contents, the box keeps the sidebar's
+    width and only its wordmark goes, where a strip with nothing left to give reaches over it.
 
   The strip decides where it goes from the box as it stands whole (`menuNaturalRight`, its width kept while the
   box is compact), so a compact form never un-crowds the strip and pulls it back over the box.

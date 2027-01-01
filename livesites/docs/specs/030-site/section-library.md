@@ -1,6 +1,6 @@
 # The Section Library
 
-Where a page's sections come from: the **kinds** of section, gathered into five galleries on the editor's category
+Where a page's sections come from: the **kinds** of section, gathered into six galleries on the editor's category
 bar, and each kind's **variants**, cards in its gallery, each always showing a live preview in the site's own theme
 ([Site editor](../004-interface-design/site-editor.md) "The category bar"). The preview stands alone on a stand-in
 site of four sample pages (Home, Work, About, Contact), so a header's or footer's card lists real-looking links. One press inserts one; a drag drops it
@@ -8,8 +8,8 @@ where the pointer lets go. Code: `packages/templates/src/site/`.
 
 ## Kinds
 
-Hero, Features, Work, Text, Gallery, Testimonials, Team, Pricing, FAQ, Contact, Call to Action, Logos and Stats, then
-Header and Footer (`LIBRARY_KINDS`). Each has a one-word **short name** for the bar (`short`: Testimonials is
+Hero, Features, Work, Text, Gallery, Video, Embed, Testimonials, Team, Pricing, FAQ, Contact, Call to Action, Logos and
+Stats, then Header and Footer (`LIBRARY_KINDS`). Each has a one-word **short name** for the bar (`short`: Testimonials is
 **Quotes**, Call to Action is **Action**, the rest their own name) and a one-line **blurb** saying what it is for
 ("What it does, point by point, each with an icon or a picture."), its flyout's line. A site has one header and one footer, shown on every page
 ([The site model](site-model.md) "Sections"): choosing a Header or Footer variant replaces the site's own, its words
@@ -65,8 +65,8 @@ the floor described):
   Desktop; a project with no picture is a row of words alone, as a CV's jobs, a programme or a list of essays read, and
   built-in art never stands in), Feature, Swipe Row (up to four across, more wrapping to a new row; two at Tablet; a row
   to swipe on a phone), **Case Studies** (each project one tinted panel, its picture flush
-  to one edge and its meta, title and story padded beside it, sides turning) and **Showcase** (projects one under another, each picture the full width, its
-  title beside its line). A project may link to a page or an address: "A project's link" below.
+  to one edge and its meta, title and story padded beside it, sides turning) and **Showcase** (projects one under another, each on the full width, its
+  picture at the section's Size, its title beside its line). How their pictures sit: "Pictures, whole or filling" below. A project may link to a page or an address: "A project's link" below.
 - **Team**: Portraits, List, Cards, **Circles** (round portraits, the names centred under them), **Side Intro** (the
   intro at the left, portraits two across beside it) and **Lead and List** (one person large, the rest as ruled rows
   with small round portraits, level with the lead's name).
@@ -84,16 +84,16 @@ the floor described):
   and **Marquee** (one row that scrolls sideways without end, its logos repeated, pausing under the pointer; under
   reduced motion or a still theme it stands still, the logos wrapped and centred). Every Logos layout draws pictures
   and words alike ("A logo may be a picture").
-- **Stats**: Big Numbers, Cards (Heading 2 from four cards a row), With Intro, **Accent Band** (the numbers in the
-  display style on an accent band, Heading 1 from four, words in its ink), **Ledger** (each number on its own ruled line with its label beside it, stacked under it on a
-  phone) and **Spotlight** (the first number leading on a tall card of its own in the display style, its words at
+- **Stats**: Big Numbers, Cards (Heading 2 from four cards a row), With Intro, **Accent Band** (the numbers in
+  Heading 1 on an accent band, words in its ink), **Ledger** (each number on its own ruled line with its label beside it, stacked under it on a
+  phone) and **Spotlight** (the first number leading on a tall card of its own in Heading 1, its words at
   the foot; the rest running down beside it, each on its rule, the number left and its words right).
 - **Pricing**: Cards, Rows, Split, **Highlighted** (the plans as outlined rows, the one most choose opened up on an
   accent card, its points beside its price), **Ruled Columns** (open columns, each under a bar of one weight so the
   names and prices share a line, the chosen plan's bar in the accent and the others in the surface colour, each price
   in Heading 1) and **Price List** (a menu: each plan's name and price on a rule, its
   points ticked under it; one column, two from four plans; the section's own buttons centred under it).
-- **Call to Action**: Accent Band, Centred, With Image, **Big Type** (the ask in the display style, a rule, then the
+- **Call to Action**: Accent Band, Centred, With Image, **Big Type** (the ask in Heading 2 over the full width, a rule, then the
   words and the buttons), **Inset Card** (a card in the text colour held inside the page, centred) and **Slim Bar** (a
   sparkle disc, a short line and the buttons in one slim tinted strip).
 - **Contact**: Details and Form, Form, Details, **Accent Panel** (the intro and the details on an accent panel joined
@@ -177,8 +177,8 @@ A Contact section with fields is a working form on the published site (Thomas, 2
 form that posts to the site's own address (`/_contact/<section id>`, [Hosting](../040-publishing/hosting.md) "Contact
 answers"), and its button with no link of its own sends it. The form is the innermost block holding every field and
 that button, so a details panel beside it (the address, the phone, the hours) is never part of it. The visitor sees the
-section's thanks in place of the form's fields and button only, at their width, the details staying, or why it couldn't be sent, in a notice under the whole form at its full width (never a column beside its fields, however
-the section lays them out). In the editor the form stays a drawing and sends nothing. Its section's Design panel has
+section's thanks in place of the form's fields and button only, in a box with the form's own padding, width and ground and no taller than its words, the details staying, or why it couldn't be sent, in a notice inside the form's own box, under its button and as wide as the form (never a
+column beside it, however the section lays it out). In the editor the form stays a drawing and sends nothing. Its section's Design panel has
 **Send Answers To** under Look, one or the other, never both (`sendTo`, absent is Email):
 
 - **Email** (the default): each message is emailed to the site owner's own account email, the verified address they
@@ -205,11 +205,20 @@ writer's. What the client sends there is never read, and a copy of the site carr
 owner is asked for. A form saved before the stamp existed has none, and is read as its owner's.
 
 - When a message arrives, its card is written for the chooser only while they can still edit that plan whole (the
-  plan's grant for them, which liveplanner checks on every card). An Editor who made a plan for the answers (below)
+  plan's grant for them, which liveplanner checks on every card): a plan of their own, one in a team's space while they
+  are in that team, or one in somebody's own space they were added to. An Editor who made a plan for the answers (below)
   is that plan's chooser, so their own plan is never refused for not being the site owner's.
 - When the chooser can't (they left the plan, it was trashed, they left the team), no card is made: the message is
   emailed to the site owner's verified account email instead, as an Email form's is, saying the plan couldn't be
   reached, and the visitor is told it was sent.
+- When liveplanner can't tell whether they can (accounts or the index out of reach) and so makes no card (its 503
+  `not_checked`), the message is emailed the same way, saying only that the card couldn't be added just now, and the
+  visitor is told it was sent. Nothing else is taken as that answer: a request to liveplanner that fails or times out,
+  or any other refusal of its, may have come after the card was written, so the visitor is told it couldn't be sent and
+  nothing is emailed. The owner's address is read from accounts, so while accounts is out of reach there is nothing to
+  email: the visitor is told it couldn't be sent.
+- A Contact form's message is only ever said to be sent once its card is made or its email is accepted: an email that
+  fails is a message that couldn't be sent.
 - The editor says so before a message is lost to it: the form's **Send Answers To** shows "The plan this form sends to
   can't be reached." under its dropdowns, in the notice style, and What Gets Published lists it
   ([Publishing](../040-publishing/publishing.md) "The Publish panel" 5), both from the api's reach check
@@ -241,7 +250,9 @@ A layout's numbers (a step's, a story picture's, a question's) and its marks are
 swap carries the words, never them. Each layout has its own glyph on its card (`kind-icons.tsx`) and a one-line
 **blurb** saying how it
 lays its content out ("Three to six points in a grid, each with an icon."), shown on its card; a blurb is one
-sentence of at most 60 characters. A variant is a builder: content in, a section
+sentence of at most 60 characters. Beside it a **good for** line (`goodFor`, at most 70 characters) says when to choose
+the layout; only `list_site_layouts` shows it, to an agent
+([Sites for agents](../024-agents/site-for-agents.md#list_site_layouts)). A variant is a builder: content in, a section
 tree out (`SectionVariant.build`), an auto-layout tree whose colours are theme tokens and whose sizes are text styles
 and space tokens, so it takes any theme and reflows at Tablet and Phone with no work
 ([The site model](site-model.md) "Responsive with no work"). Its id, `<kind>.<name>` (`hero.split`), is stored on
@@ -331,6 +342,83 @@ press), and a picture can be chosen for any of them.
   does for a visitor, and while it or one of its logos is selected, so a logo can be picked and its toolbar stays on
   it. A press on the repeat picks the Marquee itself.
 
+### A header that stays in view
+
+A header may stay in view as visitors scroll (Work Tracker 2132): `NodeProps.sticky` on the header's root, the same at
+every size, chosen as **When Scrolling** in the Design panel. A new site's header has it; absent, it scrolls away, so a
+site saved before is as it was. Swap Layout, Shuffle, a new header in its place and an agent's fill all keep it
+(`section-look.ts`). Code: `sticky-header.ts`, `header-script.ts`.
+
+- **One row stays**, slimmer once the page moves, never more than 74 px while its words keep to a line:
+
+  | Layout                              | At rest, Desktop | Scrolled | At rest, phone | Scrolled |
+  | ----------------------------------- | ---------------- | -------- | -------------- | -------- |
+  | Classic, Bar, Centred Links         | 88 px            | 64 px    | 72 px          | 56 px    |
+  | Floating Pill                       | 128 px           | 74 px    | 88 px          | 60 px    |
+  | Centred, Two Rows (the links alone) | their own        | 65 px    | 72 px          | 56 px    |
+
+  In Centred and Two Rows the first row scrolls away and the links stay; on a phone they are one row, as every layout is.
+
+- **Nothing on the page moves.** The header slims by the page's own scroll (`animation-timeline: scroll()`): what it
+  gives up in padding it takes back as margin under it, over as many pixels of scroll as it gives up, so what follows
+  stays where it was to the pixel. The height is worked out from the header's own spacing and its bar's padding, not
+  written down, so a header a person has made roomier slims as exactly. A browser without scroll timelines keeps the
+  full height and still sticks. With reduced motion it slims in one step. On paper it prints once, at the top.
+- **Its words stay readable over anything**: it stands on the page's background (Bar on its band, the pill on its own
+  surface, any other on the background it was given), solid, over whatever scrolls beneath, with a hairline under it, or a
+  shadow under the pill.
+- **Jump links and the keyboard's focus stop clear of it** (`scroll-padding-top`, 16 px more than its height), and a Docs
+  section's side column and a Split form's intro stick 24 px under it.
+- **The phone menu** opens under it and scrolls inside itself, never off the screen. It closes on a second press, on Escape
+  (the focus back on its button), on a press outside it and on a link within the page: the header's script
+  (`_assets/header.<hash>.js`), on such a page alone, which also measures a header whose words wrap. Without the script
+  the menu opens and closes by its button.
+- The canvas is zoomed and panned rather than scrolled, so it draws the header at rest; **See It in Preview** shows it
+  sticking.
+
+### A feature's subtitle and detail
+
+A Features item may also have a **Subtitle** (`subtitle`: a company, a place; the text node `Item Subtitle`, under the
+title in the words' colour) and a **Detail** (`meta`: dates, a price, a time; `Item Meta`, small and quiet) (Work Tracker
+2133). Each is optional, and an item without one has no gap where it would be. Code: `variants/features-words.ts` lays an
+item's words out, `item-parts.ts` reads and adds the parts.
+
+- **All seven layouts draw both.** `NodeProps.details` on the section's root says where the details sit, the same for
+  every item: **Above** the title (`above`, and absent), **Beside** it at the end of its line (`beside`; under the title
+  where four stand across and on a phone), or in their **Own Column** to its left (`column`). Only Side List has room for
+  a column; every other layout, and a phone, draws it Above. An item with no detail keeps the column's room, so the
+  titles stay in one line.
+- **Words wrap between words**, never inside one, and a short detail (16 letters or fewer) keeps to one line.
+- **A detail that was never drawn stays hidden.** Before this, a Features item kept a `meta` its layouts had no place for
+  (from another kind, or an agent). It is kept as a hidden node and never appears by itself, through any Swap Layout or
+  fill; the panel offers it by its own words (**Show 2018 to 2022**). One given by `change_site` from now on is drawn.
+- **Swap Layout and Shuffle keep** every part's words and where the details sit, also through a layout that can't show
+  one.
+
+### Pictures, whole or filling
+
+A **Work**, **Gallery**, **Features** or **Hero** section has one choice for all its pictures, `NodeProps.pictures` on
+its root, and a picture may have its own (`show`, `shape`, `focus`); both are the same at every size (Work Tracker 2134).
+Code: `pictures.ts` (`framedTree` settles the choice on each picture before the section is drawn, for the HTML, the CSS
+and the published picture sizes alike).
+
+- **Show**: **Whole** (`whole`), all of the picture inside its frame, at its own shape and never enlarged past its own
+  size, on a soft ground; **Own Shape** (`own`), a frame of the picture's own shape; **Fill** (`fill`), the frame filled
+  and the picture cut to it. The ground is 8% of the words' colour, so it suits a light or dark theme, a band or a card;
+  in a card whose picture runs to its edges the card itself is the ground.
+- **Shape** (`shape`): the frame's shape in place of the layout's: Square, 4:3, Tall, Wide or Banner. Auto, held as
+  absent, is the layout's own.
+- **Size** (`size`), in Showcase alone: the widest a picture is drawn, **480**, **720**, **960** or **Full** (the
+  section's width). It starts at 720. Another layout remembers it and draws as it does.
+- **Keep in View** (`focus`), one of nine places, for a picture that fills its frame: the part its frame does not cut.
+- **A new Work section starts Whole**, so no layout cuts the words or the logo off a picture until someone chooses Fill.
+  Any section saved before, and every new Gallery, Features and Hero (which mostly hold photos), has no choice and draws
+  as it always has.
+- **A video or an embed** takes Shape and Size only, since its player fits its own frame. **Built-in art** always fills:
+  it is drawn for its frame and has no words to lose.
+- **Swap Layout, Shuffle and `fill_section` keep** the section's choice and each picture's own, which goes wherever its
+  picture does. The rules (`ls-whole`, `ls-keep`) are on a page only when a picture there needs them.
+
 ### A project's link
 
 A project in a Work section can go somewhere: a page of the site, a web address, or an email (Work Tracker 2101). It is
@@ -376,6 +464,8 @@ A section's words and pictures (`SectionContent`: eyebrow, heading, body and mor
 image, buttons, items, brand, the brand's logo, fields) live in its nodes, each named by its **slot** (Heading, Body,
 Item, Item Title, ...: `SLOTS`). `extractContent` reads them back. So:
 
+- **A section's own look** (a header's When Scrolling) is not its layout's: it is kept on the section's root and goes with
+  the section to every layout (`section-look.ts`).
 - **Swap Layout** (the section toolbar) rebuilds the section as its kind's next variant from its own content. The
   section keeps its id, page and place; one undo step.
 - **Swap Layout keeps everything.** Content moves across by its role (eyebrow, heading, body, note, picture,
@@ -551,7 +641,7 @@ The library has no panel of its own: the category bar is the library ([Site edit
 "The category bar"). The Section Library panel the toolbar's Add Section used to open is retired; everything it did
 is in the bar, so nothing keeps it reachable.
 
-- **The galleries**: Intro (Header, Hero), Content (Features, Text, Gallery, Work, Team, FAQ), Proof (Testimonials,
+- **The galleries**: Intro (Header, Hero), Content (Features, Text, Gallery, Work, Team, FAQ), Media (Video, Embed: [Video and embeds](video-and-embeds.md) "Layouts"), Proof (Testimonials,
   Logos, Stats), Convert (Pricing, Call to Action, Contact; Thomas, 2026-12-29: "Conversion -> Convert") and Footers (Footer) on the bar, and Connected
   (Articles, Docs, Forms, Sites) in More (`SITE_GALLERIES`, `apps/live/components/site/bar/site-galleries.ts`).
   Every kind is in exactly one gallery.
@@ -651,5 +741,6 @@ and with one and with many items (a contact sheet of each kind's layouts side by
 kind are near-duplicates: a picture-and-words zigzag, a row of pictures or a ruled list appears once in a kind, and a
 second kind using one gives it a structure of its own (Case Studies' joined panels, Story's single numbered column,
 Filmstrip's full-width strip). And by tests: each builds from
-its sample, uses only theme tokens for colour, round-trips its content through `extractContent`, and swaps to every
+its sample, reads in every theme preset, light and dark (`section-contrast.test.ts`, by the contrast check itself),
+uses only theme tokens for colour, round-trips its content through `extractContent`, and swaps to every
 other variant of its kind keeping its heading.

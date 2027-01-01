@@ -90,7 +90,8 @@ An Editor's `el` op is relayed as today. A Participant's `el` op takes the parti
    guards on the row's version (`rev` with `updated_at`), which the `tabs_rev_advances` trigger advances on every
    write of `data`, so the stored body is never bound again to be compared.
 4. **Relay.** An `applied` op is sequenced from the sender to everyone but the sender when it equals what the sender
-   sent, and to everyone including the sender when the rule changed it (SR3). A `refused` op sends the sender its
+   sent, and to everyone including the sender when the rule changed the element it adds (SR3); a place the
+   rule clamped is not such a change. A `refused` op sends the sender its
    `correction` alone. A failed write sends the sender `catchup { resync: true }`.
    Every op dealt with is answered with a `cursor` frame naming its `ref`; one not stored gets none, and its save is
    tried again.
@@ -173,6 +174,12 @@ passes `guardCommit`, which runs `participantTabChange(before, after, adderKey)`
 stamped on what it adds, only when the rule would take it unchanged; anything the room would refuse or trim is
 held back. Running a session stays shut through `sessionStartBlocked` (`isReadOnly`, `EditorCanvasHost`).
 
+An add that lands through `commitTabs` itself (a tile dragged from the palette, a double-click) does not pass `guardCommit`, so
+`commitTabs` stamps every element a Participant's commit adds (`stampNewAdder`,
+`../packages/model-core/src/adder.ts`; `useEditorProject`, `adderStampRef` filled in `useEditorEditing`).
+An add sent unstamped would come back to its sender from the room, be taken as a peer's op by its undo snapshots, and
+so outlive its undo. An Editor's adds are never stamped.
+
 A Participant's save: the autosave runs for a Participant, but takes the participant branch
 (`relayParticipantChanges`): the ops are `diffToElementOps(before, after)` without `reorder`, sent over the socket as
 `el` ops; no tab PUT, no tab delete, no project metadata, no whole `tab`. The socket being closed fails the save,
@@ -191,7 +198,7 @@ Invariants:
 - **I1** Every level gate compares through `levelAtLeast`; no gate reads `role === 'edit'` by itself.
 - **I2** Every reader parses through `parseStoredLevel`: an unknown level reads as `view`.
 - **I3** A Participant's content change reaches the plan's store and peers only through `applyParticipantOp`.
-- **I4** `addedBy` is written only by `applyParticipantOp`, from the room's verified adder key; an Editor's save
+- **I4** The stored `addedBy` is written only by `applyParticipantOp`, from the room's verified adder key; an Editor's save
   keeps whatever the stored element carries.
 - **I6** The server enforces every level; `can` only decides what renders.
 
@@ -452,6 +459,7 @@ The Share dialog is a lazy chunk; a third card adds no request. A Participant's 
 | Items and Sheets doors at participate                                            | `apps/api/src/routes/item-routes.test.ts`, `sheet-routes.test.ts`           |
 | Capabilities per level                                                           | `apps/editor/lib/editor-capabilities.test.ts`                               |
 | Participant save branch                                                          | `apps/editor/app/project/[id]/tab-save-flow.test.ts`                        |
+| Undo and redo of each add, per level                                             | `apps/editor/app/project/[id]/editor-state/participant-add-stamp.test.tsx`  |
 | MCP default and enum                                                             | `packages/agent-verbs` MCP schema tests                                     |
 
 ## Constants and configuration

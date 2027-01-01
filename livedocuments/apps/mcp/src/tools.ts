@@ -34,7 +34,7 @@ import {
   type LiveDoc,
   type TrashedDocument,
 } from '@livedocuments/api-schema';
-import { createdFolderLabel } from '@liveworkspace/mcp-kit/created-folder';
+import { filingFor } from '@liveworkspace/mcp-kit/created-folder';
 import { createdTabRev } from '@liveworkspace/mcp-kit/app-view-step';
 import { ApiError, apiFetch, apiJson, clientFor, reportApiFailure } from './api';
 import { readDocument } from './read-document';
@@ -45,6 +45,7 @@ import {
   deleteRefusal,
   namedDeleteRefusal,
   savedDesigns,
+  whoseDesign,
   searchDocuments,
   withSavedDesigns,
 } from '@livedocuments/agent-verbs';
@@ -125,7 +126,7 @@ export function registerTools(server: McpServer, env: Env): void {
             savedDesigns: saved.map((d) => ({
               id: d.id,
               title: d.title,
-              whose: d.scope === 'personal' ? 'My Work' : (d.team ?? 'a team'),
+              whose: whoseDesign(d),
             })),
           }
         : {}),
@@ -266,6 +267,7 @@ export function registerTools(server: McpServer, env: Env): void {
         for (const [i, t] of tabs.entries())
           tabs[i] = withTabPageDesign(t, tabDesignFor(t, choice));
       }
+      const filing = await filingFor(clientFor(env, token), args, 'create_document');
       const id = crypto.randomUUID();
       // Tag the document as made by AI (docs/specs/013-workspace/folders.md): the Explorer's Made by AI
       // filter and badge read source != null, wherever the document is filed.
@@ -284,11 +286,12 @@ export function registerTools(server: McpServer, env: Env): void {
             name: args.name,
             tabs,
             source: 'mcp',
+            ...filing.body,
             intent,
             ...(args.markUsed !== undefined ? { markUsed: args.markUsed } : {}),
           }),
         },
-      );
+      ).catch(filing.refused);
       // The elements given beside a template go onto its first tab as update_document's add ops would
       // (docs/specs/015-api/mcp-server.md §4.3), so a page template holds them rather than dropping them.
       let shown: Tab = tabs[0]!;
@@ -317,7 +320,7 @@ export function registerTools(server: McpServer, env: Env): void {
           tabCount: tabs.length,
           tabIds,
           ...(await createdTabRev(shown, () => getTab(env, token, id, shown.id))),
-          folder: await createdFolderLabel(clientFor(env, token), created, 'create_document'),
+          folder: await filing.label(created),
           url: deepLink(env, id),
           lint,
         },

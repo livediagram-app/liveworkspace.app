@@ -4,6 +4,7 @@
 // has, docs/specs/012-collaboration/presentation-mode.md "Saved data") is never read or written: whatever a site
 // holds there stays as it is.
 
+import { copiedPictureNames } from '@liveworkspace/media';
 import {
   componentRefIdsFromData,
   remapComponentTabLinks,
@@ -11,7 +12,7 @@ import {
   type CanvasComponent,
   type Element,
 } from '@livesites/design';
-import { withoutContactChoosers } from '@livesites/design/site';
+import { withoutContactChoosers, withoutFileLinks } from '@livesites/design/site';
 import { redactTabDataForCommunity } from '@liveworkspace/community/app';
 import { redactTabDataAuthors } from '../comments';
 import { copyDataWithoutPeople, ownIdIs } from '@liveworkspace/api-kit/hidden-people';
@@ -21,6 +22,7 @@ import {
   componentRefAddStatements,
   readComponents,
 } from '../db/components';
+import { sourcePeopleStatements } from '../connected/source-people';
 import { servableImageIds } from '../db/image-grants';
 import { imageRefAddStatements } from '../db/image-refs';
 import { tabStatsOfData, tabStatsStatement } from '../db/tab-stats';
@@ -40,6 +42,7 @@ import {
   type CopiedRules,
 } from '@liveworkspace/automations/room';
 import { tabFolderColourOf } from '@liveworkspace/api-schema/tab-folder-colour';
+import { mediaClient } from '../media';
 import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 
 // What the site knows of itself (site-schema.ts): its name, owner, team, provenance and creation intent. Null
@@ -252,6 +255,9 @@ export async function claimCommentNotify(
 // carries (as placement grants, docs/specs/009-elements/images.md "Placement grants"). Sent as one RPC message, so a site past the 32 MiB a message may carry cannot be copied this
 // way (the follow-up is to stream it in pages).
 export type SiteCopy = {
+  // Who makes the copy, as the server knows them: whom its connected sources are held to (connected/source-people.ts).
+  // Never from a file; absent from a copy an older object sends, and null where the index named nobody.
+  by?: string | null;
   // The copy's name, the index's title for it (internal-items.ts); absent from an index that does not send one,
   // and from a Drive file's import, which names the site as it starts it.
   name?: string;
@@ -341,8 +347,11 @@ export async function exportSiteCopy(
   // Every fresh tab id minted up front, so a tab or element link on one tab can be re-pointed at its sibling's copy.
   const tabIdMap = new Map(rows.map((row) => [row.id, crypto.randomUUID()]));
   const tabs = rows.map((row) => {
-    // A copy names no one as a Contact form's plan chooser (section-library.md "Who chose the plan").
-    const remapped = withoutChoosersInData(remapTabDataLinks(row.data, tabIdMap));
+    // A copy names no one as a Contact form's plan chooser (section-library.md "Who chose the plan"), nor carries a
+    // file embed's link.
+    const remapped = withoutFileLinksInData(
+      withoutChoosersInData(remapTabDataLinks(row.data, tabIdMap)),
+    );
     return {
       id: tabIdMap.get(row.id)!,
       name: row.name,
@@ -364,7 +373,10 @@ export async function exportSiteCopy(
     };
   });
   const placed = [...new Set(rows.flatMap((row) => tabImageRefIdsFromData(row.data)))];
-  const grants = [...(await servableImageIds(env, siteId, placed))];
+  // A copy names the pictures this one holds now (media.md "Pictures follow their file").
+  const names = await copiedPictureNames(mediaClient(env), siteId, placed);
+  const grants = names.ids([...(await servableImageIds(env, siteId, placed))]);
+  for (const tab of tabs) tab.data = names.text(tab.data);
   const owners = await env.SITE_DB.prepare(
     'SELECT image_id AS id, owner_id FROM image_owners WHERE image_id IN (SELECT value FROM json_each(?))',
   )
@@ -378,12 +390,15 @@ export async function exportSiteCopy(
   );
   const rules = withRules && !community ? copiedRulesOf(env, tabIdMap) : null;
   return {
+    by: copierId,
     opensIn: siteItem?.opens_in ?? null,
     tabKind: siteItem?.tab_kind ?? null,
     tabs,
     grants,
-    owners: owners.results.map((r): [string, string] => [r.id, r.owner_id]),
-    ...(components.length > 0 ? { components } : {}),
+    owners: owners.results.map((r): [string, string] => [names.text(r.id), r.owner_id]),
+    ...(components.length > 0
+      ? { components: JSON.parse(names.text(JSON.stringify(components))) as typeof components }
+      : {}),
     ...(rules ? { automations: rules } : {}),
   };
 }
@@ -397,6 +412,29 @@ export function withoutChoosersInData(data: string): string {
     return site === tab.site ? data : JSON.stringify({ ...tab, site });
   } catch {
     return data;
+  }
+}
+
+// A tab's stored `data` with no embedded file's site link, which is the copied site's own (video-and-embeds.md "Our own
+// files"): parsed only when it may hold one.
+export function withoutFileLinksInData(data: string): string {
+  if (!data.includes('"embed"') || !data.includes('"code"')) return data;
+  try {
+    const tab = JSON.parse(data) as { site?: unknown };
+    const site = withoutFileLinks(tab.site);
+    return site === tab.site ? data : JSON.stringify({ ...tab, site });
+  } catch {
+    return data;
+  }
+}
+
+// The site in a tab's stored `data`: parsed only when it may connect something.
+function siteOfData(data: string): unknown {
+  if (!data.includes('"source"')) return undefined;
+  try {
+    return (JSON.parse(data) as { site?: unknown } | null)?.site;
+  } catch {
+    return undefined;
   }
 }
 
@@ -469,6 +507,9 @@ export async function importSiteCopy(
       ...componentRefAddStatements(env, tab.id, componentRefIdsFromData(tab.data)),
     );
     if (tab.connection) stmts.push(tabConnectionStatement(db, tab.id, tab.connection));
+    stmts.push(
+      ...(await sourcePeopleStatements(db, null, siteOfData(tab.data), copy.by ?? null, now)),
+    );
   }
   stmts.push(...componentInsertStatements(env, copy.components ?? []));
   if (copy.owners.length > 0) {

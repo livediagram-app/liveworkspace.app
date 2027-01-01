@@ -252,7 +252,8 @@ export async function joinByInviteLink(
         .prepare(
           `INSERT INTO team_member (id, teamId, userId, email, role, status, invitedBy, createdAt, updatedAt, rev)
            SELECT ?, ?, ?, ?, 'member', 'joined', NULL, ?, ?, ${REV}
-           WHERE ${JOINED_TEAMS} < ? AND ${OPEN_MEMBERS} < ?`,
+           WHERE ${JOINED_TEAMS} < ? AND ${OPEN_MEMBERS} < ?
+             AND EXISTS (SELECT 1 FROM team WHERE id = ? AND deletedAt IS NULL)`,
         )
         .bind(
           memberId,
@@ -265,6 +266,7 @@ export async function joinByInviteLink(
           MAX_TEAMS_PER_ACCOUNT,
           team.id,
           limit,
+          team.id,
         ),
       joinedEvent(memberId, {
         sql: 'EXISTS (SELECT 1 FROM team_member WHERE id = ?)',

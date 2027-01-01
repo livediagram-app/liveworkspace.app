@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { SiteChangesAnswer } from '@livesites/api-schema';
-import { SITE_TEMPLATES, buildSiteFromTemplate } from '@livesites/templates/site';
+import { LAYOUT_KINDS, SITE_TEMPLATES, buildSiteFromTemplate } from '@livesites/templates/site';
 import { VerbRefusal } from '../define';
 import { contextOf, DOC_A, fakeApi, library, tabsOfA } from '../testing/fake-api';
-import { siteChange, siteOutline, sitePublish, siteStart } from './site-model';
+import { siteChange, siteLayouts, siteOutline, sitePublish, siteStart } from './site-model';
 
 // The site verbs and calls (docs/specs/024-agents/site-for-agents.md "The front doors").
 const ONE = 'tab-one-0000';
@@ -65,6 +65,36 @@ describe('site outline', () => {
     );
     expect(e).toBeInstanceOf(VerbRefusal);
     expect((e as VerbRefusal).message).toContain('No page or section "/nowhere"');
+  });
+});
+
+describe('site layouts', () => {
+  it('prints a kind’s layouts a few lines each, asking the api nothing', async () => {
+    const { ctx, sent } = setUp();
+    const out = await siteLayouts.run!(ctx, siteLayouts.input.parse({ layout: 'features' }));
+    const lines = siteLayouts.text!(out);
+    expect(lines).toContain('features.list  Points that need a sentence or two each.');
+    expect(lines).toContain('  items leave out: picture, points, button, link');
+    expect(siteLayouts.quiet!(out)).toContain('features.bento');
+    expect(sent).toEqual([]);
+  });
+
+  it('prints no line for a fact a layout has none of, and none empty for any kind', async () => {
+    for (const layout of LAYOUT_KINDS) {
+      const out = await siteLayouts.run!(setUp().ctx, siteLayouts.input.parse({ layout }));
+      expect(siteLayouts.text!(out).filter((l) => /:\s*$|undefined/.test(l))).toEqual([]);
+      const [first] = out.layouts;
+      const bare = siteLayouts.text!({ ...out, layouts: [{ ...first!, draws: '' }] });
+      expect(bare).toHaveLength(siteLayouts.text!({ ...out, layouts: [first!] }).length - 1);
+    }
+  });
+
+  it('refuses a kind there is none of, naming those there are', async () => {
+    const e = await refusal(
+      siteLayouts.run!(setUp().ctx, siteLayouts.input.parse({ layout: 'banner' })),
+    );
+    expect(e).toBeInstanceOf(VerbRefusal);
+    expect((e as VerbRefusal).message).toContain('Kinds: hero, features');
   });
 });
 

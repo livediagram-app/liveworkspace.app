@@ -6,6 +6,7 @@ import { createDriveClient, type DriveClient } from '@liveworkspace/drive/client
 import type { ExplorerDriveHost } from '@liveworkspace/explorer';
 import { workspaceOrigin } from '../explorer/page-app';
 import { workspaceIdentity } from '../explorer/token';
+import { ownSpaceOfToken } from '@liveworkspace/index-client/browser';
 
 export const driveClient = createDriveClient({
   getToken: async () => {
@@ -21,7 +22,7 @@ export const explorerDrive = (): ExplorerDriveHost => ({
   team: driveClient,
 });
 
-/** The welcome's Connect step, which offers Google Drive for the person's My Work: `myWork` its id, null for a guest. */
+/** The welcome's Connect step, which offers Google Drive for the person's own space: `myWork` its id, null for a guest. */
 export type WelcomeDrive = {
   client: Pick<DriveClient, 'config' | 'teamConnection'>;
   workspaceOrigin: string;
@@ -32,6 +33,8 @@ export const welcomeDrive = (): WelcomeDrive => ({
   workspaceOrigin: workspaceOrigin(),
   myWork: async () => {
     const identity = await workspaceIdentity();
-    return identity?.kind === 'account' ? myWorkId(identity.sub) : null;
+    return identity?.kind === 'account'
+      ? (ownSpaceOfToken(identity.token)?.id ?? myWorkId(identity.sub))
+      : null;
   },
 });

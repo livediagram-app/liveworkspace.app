@@ -110,6 +110,18 @@ describe('the rule tools and verbs', () => {
     expect(schema).not.toContain('component_changed');
   });
 
+  it('describe every part a website has of its own, and the two every app gained', () => {
+    const format = JSON.stringify(mcpChangeRules.input.toJSONSchema());
+    for (const kind of [
+      ...['on_date', 'approval_given', 'site_published', 'publish_failed'],
+      ...['connected_changed', 'changes_waiting', 'publish_site', 'show_section'],
+      ...['site_unpublished', 'site_problems', 'site_publish'],
+    ])
+      expect(format, kind).toContain(`"kind\\":\\"${kind}\\"`);
+    for (const value of ['site.address', 'site.changes', 'site.problems'])
+      expect(format, value).toContain(value);
+  });
+
   it('list the rules, each in the words this product’s kinds give it', async () => {
     const { client } = api();
     const ls = verbById('rule.ls')!;

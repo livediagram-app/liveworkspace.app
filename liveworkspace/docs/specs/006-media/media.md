@@ -45,6 +45,9 @@ exactly the pictures its person sees in the editor and no others. A picture's ad
 the link a read tool lists, `https://www.<app>.app/api/images/<id>?p=<plan>`) is read by `@liveworkspace/media`'s
 `parsePictureAddress`, and the item parameter each app takes by `pictureItemParam`.
 
+The document a read names may hold its space's own copy in a picture's place
+([Pictures follow their file](#pictures-follow-their-file)), so every read of a picture for an item names the item.
+
 The app writes a placement grant only at a trusted moment: an Editor's write (the document's push), a copy,
 the document leaving a team ([Team galleries](#team-galleries), "Leaving a team"), or a **placement claim**. A Participant's element ops reach the document through its room, which knows no
 person, so their editor first asks the app to let the document serve the pictures those ops place
@@ -66,9 +69,49 @@ item, or copied into the team's Library ([Team galleries](#team-galleries)).
   id. A guest's images therefore stay in the app they were added in.
 - **Signing up** moves a guest's images to the account (`POST /app/owners/merge`), except an image whose
   bytes the account already holds, which stays on the guest so every reference to its id keeps working.
-- **Deleting an account** deletes every image it uploaded, in every app (`DELETE /app/owners/<owner>`). A team's
-  pictures stay the team's, whoever uploaded them.
-- **A team** is `team:<teamId>` ([Team galleries](#team-galleries)).
+- **Deleting an account** deletes every image kept as that person's alone, in every app (`DELETE /app/owners/<owner>`).
+  A space's pictures stay the space's, whoever uploaded them, and that person's own space's too once it is converted:
+  other people may be in it. A space that closes with the account loses its pictures as any deleted team does
+  ([libraries.md](libraries.md#account-and-guest-lifecycle)).
+- **A team** is `team:<teamId>` ([Team galleries](#team-galleries)), and so is a person's own space
+  ([below](#a-persons-own-space)).
+
+## A person's own space
+
+A person's own space ([own-space.md](../003-accounts/own-space.md)) has a gallery like any other space's: everyone in it
+sees its pictures and adds to it, and its admins delete. Its owner is `team:my_<accountId>`.
+
+**One gallery, two names.** Until an account is converted its gallery is kept under the bare account id, `x`, and is
+that person's alone; from then on it is `team:my_x`. The service reads both as one gallery for good, so a picture written
+under the old name at the wrong moment is never lost, and `@liveworkspace/media`'s `sameGallery` is the one place that
+says two owners are the same gallery.
+
+**What is a person's own** is another question (what a tab-scoped writer may place, what a person may claim), and
+`isOwnPicture` answers it from the teams in their token: what is theirs alone, and their own space's as the token names it.
+The space made for them counts only until a token says their own is another, so someone taken out of it can place nothing
+of it as theirs.
+
+- `x` as an owner in a request is **that person asking for their own gallery**: their own space's, whichever it is now.
+- `team:my_x` is the gallery of **the space made for them**, for anyone in it. While it is not converted it is still x's
+  alone: someone added to it adds to it and never sees it (`404`), and counts against its Image Storage.
+
+**What was private stays private.** A picture that came from a personal gallery is marked with the one account that
+sees it (`private_to`). Only that person finds it in a list, a count of what is used or unused, the picker, the Library or
+by a hash, and only they delete it; an admin of the space doesn't. It counts against the space's storage like any other,
+and whoever can open a file that places it sees it there. One added since is everyone's in the space.
+
+- **Who is asking** goes with every call about a team's gallery (`?viewer=`, a media owner). A call that names nobody is
+  shown no private picture. The bare id is its own viewer.
+- **The same bytes.** A gallery holds the same bytes once. When someone else in the space uploads the bytes of a picture
+  only one person sees, it becomes the space's, under the name it was uploaded with this time; the answer doesn't say it
+  was there. By that person themself, or by a call that names nobody, it stays theirs.
+- **Whose a picture is**, as the service answers it, is that person's bare id for a private one, so an app's direct read
+  lets in exactly who it did before.
+- **Moved to another space** with its file, a picture is that space's, for everyone in it.
+- **Taken out of the space**, a person still sees what was theirs alone there, beside their new space's gallery, and
+  nothing else of it.
+- **Guests** keep a gallery in each app, `guest:<hash>`. Signing up moves those to the account's own space, still theirs
+  alone to see.
 
 ## Team galleries
 
@@ -76,15 +119,17 @@ Each team has a gallery of its own, so a team has one shared set of pictures (Wo
 "everybody in a team should be able to see the stuff in the image gallery for that team"). It is the media owner
 `team:<teamId>`, the one the Library already copies a team item's pictures into ([libraries.md](libraries.md#pictures)),
 so nothing in the service's tables changes: no migration, no new column. The service keeps treating an owner as a
-name; each app's api decides who may act for a team, from the caller's teams (the token's `teams` claim, and accounts
+name (but for a [person's own space](#a-persons-own-space)); each app's api decides who may act for a team, from the caller's teams (the token's `teams` claim, and accounts
 for a team joined since, as the Library does: [libraries.md](libraries.md#who-may-do-what)).
 
-| Action                                 | My Work (the person's own) | A team's gallery                         |
-| -------------------------------------- | -------------------------- | ---------------------------------------- |
-| See its pictures, and read their bytes | its owner                  | every member (admin or member)           |
-| Upload to it                           | its owner                  | every member                             |
-| Place its pictures in an item          | its owner                  | every member (the placement rules below) |
-| Delete a picture                       | its owner                  | the team's admins                        |
+| Action                                 | A person's own, not converted | A team's gallery, an own space's included |
+| -------------------------------------- | ----------------------------- | ----------------------------------------- |
+| See its pictures, and read their bytes | that person                   | every member (admin or member)            |
+| Upload to it                           | that person                   | every member                              |
+| Place its pictures in an item          | that person                   | every member (the placement rules below)  |
+| Delete a picture                       | that person                   | the team's admins                         |
+
+One marked as a single person's to see is theirs alone in every row ([A person's own space](#a-persons-own-space)).
 
 There is no rename: a picture keeps the name its file had. A team the caller is not in answers `404`, as missing; a
 member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
@@ -94,24 +139,14 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
   every member sees it. Any other upload goes to the uploader's own gallery, as before, and so does an upload a
   caller sends with `?team=` for a team they are not in (refused, 404). An explicit `?team=<id>` (the Explorer's team
   Gallery) uploads to that team's. The editor names the item on every upload (`?d=`), whether Pro is on or off.
-- **A shared My Work.** An upload for an item in someone else's My Work ([accounts.md](../003-accounts/accounts.md#sharing-my-work)),
-  by a person in it who may add to the item, goes to its owner's gallery and counts against its Image Storage, 5 GB for
-  each of its members on Pro. The gallery itself stays the owner's alone: `?team=my_…` answers `404`, and the uploader
-  reads such a picture only through the item. liveplanner keeps its uploads in their uploader's gallery, there as in a
-  team. Nobody's Library is shared with their My Work.
-- **Pictures from before team galleries move once** (owner, 2026-12-01: a team document's pictures sat in its
-  uploader's My Work). The service's daily run looks at every picture a person uploaded before the move first ran, a
-  page at a time, until it has seen each once (`team_gallery_backfill` keeps its place and when it finished). A
-  picture moves to a team's gallery when every item that places it (its confirmed references) is that one team's,
-  its uploader is a joined member of the team, and no liveplanner plan places it (liveplanner keeps its pictures in
-  their uploader's gallery, below). Anything else stays its uploader's, in My Work: a picture a personal item places
-  too, or two teams' items, or a Library item, or nothing; a guest's; one whose bytes the team's gallery already holds (one copy of the
-  same bytes per gallery); and one the index or accounts gave no answer for, which the next day's run asks about
-  again. A moved picture keeps its id, so every placement keeps loading, and it counts against the team's Image
-  Storage from then on, past the team's caps if need be (they limit uploads, not this move). The run asks the index
-  which team each placing item is (`POST /api/index/internal/item-teams`, `INDEX_KEY_MEDIA`, through the `INDEX`
-  binding) and accounts which uploaders are members (`POST /api/account/media/team-members`, `ACCOUNTS_KEY_MEDIA`).
-  Without `INDEX_KEY_MEDIA` it does nothing. Pictures uploaded after it first ran follow the upload rule above alone.
+- **An item that names no team** is in its owner's own space. An upload for one of someone else's, by a person in that
+  space who may add to the item, goes to `team:my_<owner>` and counts against its Image Storage, 5 GB for each of its
+  members on Pro; until that person is converted, the uploader reads such a picture only through the item
+  ([accounts.md](../003-accounts/accounts.md#sharing-my-work)). An upload for an item in the caller's own space, whichever
+  way the item names it, goes to that space, and the answer names no team. liveplanner keeps its uploads in their
+  uploader's gallery, there as in a team.
+- **A picture follows its file.** A file moved to another space takes its pictures there
+  ([Pictures follow their file](#pictures-follow-their-file)), and pictures placed before that rule are put right once.
 - **Placed.** A team's picture is served by an item when the item is the team's (its team owns it, as the uploader's
   own item serves theirs), and otherwise by the rules every picture follows: a placement grant, written while an
   editor of the item is a member of that team (`grantPlaced`), or a member's own claim (`grantOwn`, a Participant's
@@ -133,27 +168,105 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
   Tracker 1612: liveplanner's Gallery read livediagram's api and always said "Couldn't load your gallery").
 - **liveplanner** keeps its Image fields' pictures in their uploader's gallery: a plan records each picture it was
   given (its own grants), so everyone who may read the plan already sees it, and its picker lists the person's own.
-  Only the Explorer's explicit `?team=<id>` uploads to a team's gallery there; a plan's upload (`?p=`) never does.
+  Only the Explorer's explicit `?team=<id>` uploads to a team's gallery there; a plan's upload (`?p=`) never does, and a plan that moves to another space leaves them where they are: whoever
+  may read the plan sees them there too (Work Tracker 2140, kept on purpose).
   Its gallery routes answer the person themself only: an API token and a workbench session are refused (`403`), as
   its picker always was, since no liveplanner tool reads or deletes the gallery.
 - **Leaving a team.** An item that leaves a team, by a move to My Work or to another team or because the team was
   deleted, keeps showing the team's pictures it places. The app learns that its item's team changed from the first
   grant that says so, and before it takes the new team it grants the item the pictures it holds at that moment (in its
   tabs, and in the snapshots and versions kept of it, so a restore shows them too) that are in the old team's gallery.
-  Until then the item still counts as the team's and serves them, however long nobody opens it. The pictures stay in
-  the team's gallery. Another team's picture is granted nothing by this, and one of the old team's added afterwards
+  Until then the item still counts as the team's and serves them, however long nobody opens it. The pictures that
+  came with the item leave with it and the team's own stay, the item taking a copy
+  ([Pictures follow their file](#pictures-follow-their-file)); this grant is what serves them until that has run, and
+  for good where it can't. Another team's picture is granted nothing by this, and one of the old team's added afterwards
   follows the rules above. If the service can't be asked, the item takes its new team at the next grant instead. An
   item whose team has not changed reads nothing for this.
 - **A team deleted** loses the pictures in its gallery that nothing places; one an item still places stays, and goes
   on the daily run after the last item placing it does
   ([libraries.md](libraries.md#account-and-guest-lifecycle)). A kept one is in nobody's gallery or storage. A member
   leaving, or being removed, moves nothing: the pictures they added stay the team's.
-- **In the editors.** An image picker opened on a team's item shows the team's pictures first, under the team's
+- **In the editors.** An image picker opened on a team's item (not the person's own space's) shows the team's pictures first, under the team's
   name, then the person's own under My Work; another team's pictures are not offered there. A member's picker offers
   no Delete on a team's picture (an admin deletes it in the Explorer). On a person's own item the picker shows only
   their own, as before.
   A link visitor with no identity (an Embed in a frame) has no gallery: the editor lists none and asks for none, rather
   than send a list the api answers 400 `auth_required`.
+
+## Pictures follow their file
+
+A file moved to another space takes its pictures with it (Work Tracker 2140; owner, 2026-12: "if I move one file to
+another space, then obviously the image will only live in one"), so they show in that space's Assets, Images, count
+against its storage and outlive the account of whoever uploaded them. "Space" here is a gallery: a person's own space's
+or a team's. A person's own space is one place by either of its names, so a move the index wrote before the account was
+converted settles as it would have. "My Work" in the table is somebody's own space, converted or not: its pictures leave
+with their file.
+
+| The picture the moved file holds                                                                | What happens                                                                                                 |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| In the My Work it leaves, and used by nothing outside the new space                             | It moves: the same picture, the same id, in the new gallery                                                  |
+| In the My Work it leaves, and used by anything outside the new space                            | The new space gets its own copy; the original stays for the files left behind                                |
+| In the team it leaves, having come there with a file, and used by nothing outside the new space | It moves on with the file, so undoing a move puts it back                                                    |
+| In the team it leaves, uploaded there                                                           | The team keeps it (only its admins take pictures out of it), and the new space gets its own copy             |
+| Someone else's, a joined member of the new team                                                 | The new space gets its own copy; theirs stays in their My Work                                               |
+| Anyone else's                                                                                   | Nothing: it stays where it is, and the file keeps serving it by its placement grant                          |
+| The new gallery already holds the same bytes                                                    | That one is used and no copy is made; the one left with no use leaves the old gallery if it would have moved |
+
+"Used" is any confirmed or unconfirmed reference, in any app: another file, a liveplanner plan, a Library item (which
+therefore keeps its picture, the file taking a copy), or a document the index doesn't know. Everything the file keeps
+counts as the file's: its tabs, snapshots and versions report one set ([References](#references)). A folder's files, or
+several moved together, are all in the new space by the time their pictures are looked at, so a picture they share moves
+once, or is copied once.
+
+**No file is ever rewritten.** A picture that moves keeps its id. Where a file is given another picture (a copy, or the
+one already there), the service remembers it per file: `moved_refs` says that when document `D` names picture `P`, it
+holds `Q` (an index item's id is one across the apps, so another app that shows the file reads the same). An app names the document with every read (`GET /images/<id>?document=`, `/bytes?document=`), and the
+service answers `Q`'s bytes and owner. So the tabs, comments, versions, snapshots and an open editor's undo history all
+keep the id they had and show the right picture, an edit made during the move can't be lost or clash with it, and a
+restored version needs nothing done to it. Rewriting the file instead would have to reach every kept version and every
+open tab's undo stack, and could not. References are translated the same way as they are reported, so the Gallery's
+"Used in", a release and the sweep all see what the file really shows. A copy of such a file (Make a Copy, a template)
+is new content, so it is written with the ids its source holds now (`POST /held`).
+
+**When.** The index records every move ([one-explorer-contracts.md](../004-index/one-explorer-contracts.md)) and tells
+the service at once that there is something to read (`POST /app/moves`, no detail). The service reads the moves it has
+not settled from the index (`POST /api/index/internal/item-moves`), asks where each file is **now**
+(`/internal/item-teams`) and settles it. A file moved twice, or moved back, is settled for where it is. Only one run works
+at a time; a move that lands during one is picked up by it. The index calls again every 15 minutes and
+the daily run reads the same list, so a call that never came costs little.
+
+**How long.** Usually a few seconds. A document reports its pictures at most once a minute ([References](#references)),
+so one placed in the minute before the move may not be known yet: the index's next 15-minute call settles it, and until
+then the file keeps showing it from the gallery it left.
+
+**Safe to repeat and to stop halfway.** The order is always: store the copy, point the file at it, then let the old one
+go. A run cut short leaves at most a copy nothing uses yet, which the next run finds by its bytes and uses. The place in
+the list moves on only after a page is settled. A picture that keeps failing holds nothing else up: it is tried again for
+two days, then left as it is: in its old gallery, still shown by the file.
+
+**Letting go.** A picture that would have moved but was not needed (the new space already had it, or a move was undone and
+the copy made for it is no use) leaves its gallery and its storage figure at once, and its bytes are kept for 30 days: a
+file that turns out to place it brings it back, and so does moving the file back or uploading it again.
+
+**Who may.** The index decided the move ([one-explorer-contracts.md](../004-index/one-explorer-contracts.md)): someone
+who can't add to the space can't move a file there, and then nothing here happens. The service copies only what the
+file could already serve: a picture of the gallery it left that was there when it moved, or of a joined member of the
+team. A picture's id pasted into a file by someone who may not see it is copied nowhere. After a move the space's members
+see its files' pictures, and nobody else gains anything.
+
+**Storage.** A picture counts against the gallery it is in, so My Work goes down and the space goes up in the same step.
+Moves and copies go past the space's Image Storage if need be, as the caps limit uploads and a move must never lose a
+picture; the space then takes no more uploads until it is under.
+
+**Files already moved** (criterion 12). The moves of the last 30 days, as long as the index keeps them, are settled by
+the first runs as if just made. Older ones left no record, so the daily run also walks every picture a person had uploaded
+by the day it first ran, once, a page at a time (`picture_moves` keeps its place): one placed by a team's items goes to
+that team when nothing else uses it and its uploader is a joined member, and otherwise the team gets its own copy, as
+long as the uploader is a member or still that item's owner. Two teams' items each get theirs. This took the place of the
+one-off move from before team galleries (owner, 2026-12-01), which only ever moved. A picture placed from My Work in a
+team's item after that walk began stays its uploader's, as before.
+
+**liveplanner** plans are left out: their pictures stay with the uploader ([Team galleries](#team-galleries)).
 
 ## The API
 
@@ -183,19 +296,25 @@ tried again (`syncRefs`, `mergeOwner`, `forgetOwner`, a purge) throw `MediaUnava
 plain error, counted as a crash. Liveplanner's picture read once counted every such failure as a crash with no
 caller's report beside it: 16 `Internal.Get.Images` on 20 December 2026 (Work Tracker 2010).
 
-| Route                                 | What it does                                                                        |
-| ------------------------------------- | ----------------------------------------------------------------------------------- |
-| `GET /images?owner=`                  | The owner's pictures from every app, newest first: `{ images: MediaImage[] }`       |
-| `POST /images?owner=`                 | Upload (below): `{ image, deduped }`                                                |
-| `GET /images/<id>`                    | The image and whose it is: `{ image, owner }`                                       |
-| `GET /images/<id>/bytes`              | The bytes, with their `Content-Type` and the owner in `X-Media-Owner`               |
-| `DELETE /images/<id>?owner=`          | Its owner deletes it, row then bytes. Documents that place it show a broken picture |
-| `POST /images/<id>/release?document=` | A document no longer places it: deleted at once when nothing else could (below)     |
-| `GET /usage?owner=`                   | Which documents, in which apps, place each of the owner's images: `{ usage }`       |
-| `GET /unused?owner=&document=&ids=`   | Which of those images nothing but that document places (below): `{ unused }`        |
-| `POST /refs`                          | `{ documents: [{ document, images }], pending?, complete? }`, at most 500 (below)   |
-| `POST /owners/merge`                  | `{ from, to }`: a guest signed up. `{ moved, kept }`                                |
-| `DELETE /owners/<owner>`              | An account deleted: every image it uploaded goes. `{ deleted }`                     |
+| Route                                       | What it does                                                                                                                                                                                                               |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /images?owner=&viewer=`                | The owner's pictures `viewer` sees, from every app, newest first: `{ images: MediaImage[] }`, each one only they see `private: true`                                                                                       |
+| `POST /images?owner=`                       | Upload (below): `{ image, deduped }`                                                                                                                                                                                       |
+| `GET /images/<id>?document=`                | The image and whose it is: `{ image, owner }`, as that document holds it when named                                                                                                                                        |
+| `GET /images/<id>/bytes?document=`          | The bytes, with their `Content-Type` and the owner in `X-Media-Owner`, the same way                                                                                                                                        |
+| `DELETE /images/<id>?owner=&viewer=&admin=` | Its owner deletes it, row then bytes. Documents that place it show a broken picture. By a person's bare id, one everyone in their space sees is `403 admin_only` without `admin=1`, the app's word that they are its admin |
+| `POST /images/<id>/release?document=`       | A document no longer places it: deleted at once when nothing else could (below)                                                                                                                                            |
+| `GET /usage?owner=`                         | Which documents, in which apps, place each of the owner's images: `{ usage }`                                                                                                                                              |
+| `GET /unused?owner=&document=&ids=`         | Which of those images nothing but that document places (below): `{ unused }`                                                                                                                                               |
+| `POST /refs`                                | `{ documents: [{ document, images }], pending?, complete? }`, at most 500 (below)                                                                                                                                          |
+| `POST /held`                                | `{ document, images }`: `{ held }`, those the document now holds as another picture                                                                                                                                        |
+| `POST /moves`                               | The index's word that files moved: `{ more }` (above)                                                                                                                                                                      |
+| `POST /owners/merge`                        | `{ from, to }`: a guest signed up. `{ moved, kept }`                                                                                                                                                                       |
+| `DELETE /owners/<owner>`                    | An account deleted: every image kept as theirs alone goes. `{ deleted }`                                                                                                                                                   |
+
+`viewer` goes with `POST /images`, `/usage` and `/unused` the same way. Beside these, `POST /api/media/internal/own-space`
+is the index passing on accounts' word about a person's own space, with the key the two share
+([own-space.md](../003-accounts/blueprints/own-space.md#the-one-call)).
 
 `MediaImage` is `{ id, contentType, byteSize, width, height, originalName?, createdAt, app, source? }`, `app` being
 where it was uploaded and `source` the tool that uploaded it (below), absent for a person's own upload. The owner and the hash never appear in it. The bytes route names the owner in a
@@ -222,7 +341,7 @@ The body is the file's raw bytes. Headers: `Content-Type`, `Content-Length`, `X-
 1. A declared type not in `ACCEPTED_IMAGE_TYPES` (PNG, JPEG, WebP, GIF; never SVG) or `ACCEPTED_FILE_TYPES` (PDF):
    `415 unsupported_type` with `acceptedTypes`.
 2. A missing length (`400 missing_length`), or one over 10 MB (`413 file_too_large` with `limitBytes`).
-3. A known `X-Image-Sha256` answers with the owner's existing image without reading the body. An app
+3. A known `X-Image-Sha256` answers with the owner's existing image, one its asker sees, without reading the body. An app
    sends this header only for the owner's own editor or a guest: for an API token or a workbench session
    a bare hash would let them probe the gallery, so they upload the body and still dedupe on its real
    hash.
@@ -298,7 +417,8 @@ The MCP's `upload_image` reads a picture's width and height from its bytes, as t
 browser's decode: `@liveworkspace/media`'s `imageDimensions` parses the PNG `IHDR`, a JPEG's first frame header, the
 GIF screen descriptor and the WebP `VP8 `, `VP8L` and `VP8X` headers, without decoding a pixel, and turns that size by the
 JPEG's or PNG's Orientation, so a phone's portrait photo is as tall as it is shown. A picture whose size it cannot read
-is refused before it is sent.
+is refused before it is sent. An SVG never reaches the service: the MCP makes it safe and sends the PNG it draws ([An SVG
+logo](../021-mcp/mcp.md#an-svg-logo)).
 
 ## With Pro on
 
@@ -340,7 +460,8 @@ was, and the two limits follow two rules:
   their usage: `POST /app/usage/owners` with `{ owners }` (up to 60 owner scopes), `X-Media-App: subscription` and
   the key the two share (this service's `SUBSCRIPTION_KEY`), answered `{ usage: { <scope>: { imageStorageBytes,
 walkthroughsStored } } }` from the rows the caps are enforced on, in one batch of two indexed reads. A team's scope
-  is its gallery (`team:<id>`); an owner that holds nothing is absent. So the figure shown is the figure enforced,
+  is its gallery (`team:<id>`); `p:<x>` and the scope of x's own space answer the same, x's walkthroughs included (a
+  walkthrough stays under who recorded it); an owner that holds nothing is absent. So the figure shown is the figure enforced,
   whatever changed it: an upload, a delete, a release, the retention sweep, a copy, a guest signing up, an account
   deleted. Only with Pro on; that caller reaches no other route.
 
@@ -605,5 +726,5 @@ CI's deploy ships it ([docs/ci.md](../../../../docs/ci.md#deploys) at the reposi
 Each app's key, `MEDIA_KEY_<APP>`, is generated once per environment with the same value as that app's api Worker's
 `MEDIA_KEY`, by `corepack pnpm keys install` or a deploy's top-up (liveworkspace/docs/specs/001-platform-scope/service-keys.md); secrets survive every deploy.
 `INDEX_KEY_MEDIA` is set the same way, once per environment, with the same value as the index Worker's
-`INDEX_KEY_MEDIA`: the one-off move of pictures from before team galleries asks the index with it
-([Team galleries](#team-galleries)). Unset, the move waits.
+`INDEX_KEY_MEDIA`: the index says files moved with it, and the service asks the index with it
+([Pictures follow their file](#pictures-follow-their-file)). Unset, pictures stay where they are.

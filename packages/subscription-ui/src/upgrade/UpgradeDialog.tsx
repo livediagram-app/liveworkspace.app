@@ -13,6 +13,7 @@ import { usePrices, useSubscriptionHost } from '../provider/hooks';
 import { billingErrorMessage } from './billing-errors';
 import { initialSpace, membersWords, spacesOf } from '../spaces';
 import { upgradeAction } from './upgrade-model';
+import { payerNotice } from '../payer/payer-copy';
 import { ProHelp } from '../ProHelp';
 import { TermsConsent } from '../TermsConsent';
 
@@ -84,6 +85,12 @@ export function UpgradeDialog({ target, onClose }: { target: UpgradeTarget; onCl
       setError(billingErrorMessage(failure));
     }
   };
+
+  // On Pro already, so its checkout is for another card: when that is first charged (subscription.md "Whose card pays").
+  const addsCard =
+    action.kind === 'checkout' && space && space.summary.tier !== 'free'
+      ? payerNotice(space.summary)
+      : null;
 
   // What the space would pay: its joined members, each one's month.
   const cost =
@@ -197,7 +204,9 @@ export function UpgradeDialog({ target, onClose }: { target: UpgradeTarget; onCl
                 ? 'Pro belongs to an account, so it follows you to every device.'
                 : action.kind === 'none'
                   ? `${action.reason}.`
-                  : 'Everything on Free stays free. Nothing is deleted when you reach a limit, on any tier.'}
+                  : addsCard
+                    ? addsCard.body
+                    : 'Everything on Free stays free. Nothing is deleted when you reach a limit, on any tier.'}
               {/* Said here at every width: beside the price it would run under the header's art. */}
               {!signedOut && action.kind !== 'none' ? (
                 <span data-upgrade-cancel> Cancel any time.</span>

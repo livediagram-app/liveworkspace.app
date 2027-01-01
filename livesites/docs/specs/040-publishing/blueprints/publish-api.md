@@ -58,13 +58,14 @@ to subdomains is a change there:
 
 ### Design Durable Object tables
 
-- `publish_builds (id TEXT PRIMARY KEY, at INTEGER NOT NULL, by TEXT NOT NULL, by_name TEXT, kind TEXT NOT NULL CHECK (kind IN ('publish','rollback')), of_build TEXT, pages INTEGER NOT NULL, bytes INTEGER NOT NULL, manifest TEXT NOT NULL, kept INTEGER NOT NULL)`:
-  the manifest carries the build's fingerprints (for the changes count), its page weights and vitals, and whether it
-  showed the badge. The hourly count is a count of these rows.
+- `publish_builds (id TEXT PRIMARY KEY, at INTEGER NOT NULL, by TEXT NOT NULL, by_name TEXT, kind TEXT NOT NULL CHECK (kind IN ('publish','rollback')), of_build TEXT, pages INTEGER NOT NULL, bytes INTEGER NOT NULL, manifest TEXT NOT NULL, kept INTEGER NOT NULL, rule TEXT)`:
+  `rule` is the rule that made it, by id (absent for a person's): the rules' 20 an hour is a count of these. The manifest carries the build's fingerprints (for the changes count), its page weights and vitals, and whether it
+  showed the badge, and the connected sources it shows (`shown`, for a rule's source check). The hourly count is a count of these rows.
 - `publish_pictures (address TEXT PRIMARY KEY, sha TEXT NOT NULL, width INTEGER NOT NULL, height INTEGER NOT NULL, content_type TEXT NOT NULL, bytes INTEGER NOT NULL)`:
   by the address a node names, so a publish after the first reads no picture again.
 - `publish_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`: `fonts:<stylesheet>`, the font files a Theme's faces
-  came to.
+  came to; `waiting_since`, the first save since the last publish; `stopped:<rule key>` (one for each rule, its last stop),
+  `told` and `republished`, what a rule's publish leaves for the panel and the owner ("A publish by a rule").
 
 A build id is `b_` and 20 base32 characters from `crypto.getRandomValues`.
 
@@ -82,7 +83,7 @@ All under `/api/sites/<id>/publish`, answered inside the site's Durable Object a
 | `GET  .../publish/address?name=` | edit          |                | `{ name, ok, reason? }`                                                          |
 | `PUT  .../publish/address`       | manage        | `{ name }`     | `PublishStatus`                                                                  |
 | `POST .../publish/domain`        | manage, Pro   | `{ hostname }` | `PublishStatus`                                                                  |
-| `POST .../publish/domain/check`  | participate   |                | `PublishStatus` (asks Cloudflare, 10 s floor)                                    |
+| `POST .../publish/domain/check`  | edit          |                | `PublishStatus` (asks Cloudflare, 10 s floor)                                    |
 | `DELETE .../publish/domain`      | manage        |                | `PublishStatus`                                                                  |
 | `PUT  .../publish/badge`         | manage, Pro   | `{ show }`     | `PublishStatus` (takes effect at the next publish)                               |
 | `GET  .../publish/contact-reach` | edit          |                | `{ unreachable: [section id] }`: Contact forms whose plan its chooser can't edit |
@@ -96,6 +97,10 @@ All under `/api/sites/<id>/publish`, answered inside the site's Durable Object a
   the address field shows before the name.
   `changes` is null before a first publish. `customDomains` is `{ available, included }`: `available` false when
   `CUSTOM_DOMAINS` is off; `included` from the owner's entitlement (`customDomains`), null with Pro off (included).
+- **What each role is sent** (`status-for.ts` `statusFor`, on every door that answers a status): **manage**, all of it.
+  **edit** without manage, no domain set-up (`records` empty, `detail` and `releasesAt` null) and nothing of the
+  owner's plan (`customDomains.included` null, `badge.canHide` false). **participate**, the same, and `domain` only while
+  it is Live. A Viewer and a link to one tab get `404 not_found` from every door.
 - `PublishEvent`: `{ type: 'step', step: 'snapshot'|'pictures'|'build'|'check'|'upload'|'live', detail }`, then
   one `{ type: 'done', status, warnings }` or `{ type: 'failed', error, message, problems?, retryAfter? }`.
 - The modules: `publish-routes.ts` (the doors and who may use them), `publish-service.ts` (the publish, Roll Back
@@ -132,18 +137,49 @@ All under `/api/sites/<id>/publish`, answered inside the site's Durable Object a
 3. Connected content: every connected section's source is read as the publisher
    ([Connected content blueprint](../../050-connected-content/blueprints/reads-and-publish.md) "Publishing"); a
    source that can't be read answers `422 checks_failed`.
+   Then its videos and embeds (`publish/media.ts` `readMedia`): what has gone, what refuses to be framed, and that each of
+   our own files' links is a view-only link of this very site to that file, asked of the index as a visitor; one that
+   isn't answers `422 checks_failed` (`embed_not_shared`).
 4. Pictures: for each `imageId` used, `publish_pictures` or, the first time, the media service's `get` and `bytes`,
    hashed and written to `sites/<siteId>/media/<sha>` (`httpMetadata.contentType`). Fonts: `ensureFonts` reads the
    Google Fonts CSS for the Theme's faces with a WOFF2-capable user agent, keeps the `latin` and `latin-ext` faces,
    writes each `fonts/<sha>.woff2` once (a `head` first).
 5. `buildSite`; any blocking problem answers `422 checks_failed`.
 6. Upload every file to `sites/<siteId>/<buildId>/<path>` (`Promise.all` in batches of 8), with its content type and
-   `Cache-Control` in `httpMetadata`.
-7. `registry.goLive({ siteId, buildId, owner, name, … })`: refuses a taken-down site; claims the name on a first
+   `Cache-Control` in `httpMetadata`, and a page's frames in `customMetadata.frames`.
+7. `registry.goLive({ siteId, buildId, owner, name, frameOrigins, … })`: refuses a taken-down site; claims the name on a first
    publish; writes `site:<siteId>` (and `host:<name>.<SITES_DOMAIN>` on a claim). Only after it answers is the build
    recorded as live in `publish_builds` and `publish_meta.live_build`.
 8. Prune: builds past the newest 10 lose their files (`list` by prefix, `delete` in batches of 1000), `kept = 0`.
 9. Answer. The editor records `Document·Exported·Publish` once a publish goes live and `UI·Opened·Publish` when the sheet opens (the closed vocabulary already holds both; no site, name or address is ever sent).
+
+### A publish by a rule
+
+`run-publish.ts` `runPublish` is the one path a person's press and a rule both take: one at a time for each site
+(`publish_running`, held from the first line so two presses together can't both begin), the events its rules hear once
+it is live or stopped, and what waited cleared. `rule-publish.ts` `publishByRule` stands before it:
+
+1. The author, asked of the index now (`authorRead`, `editor` on the whole site). No longer one, or no account (a guest):
+   the run pauses the rule (`NO_SITE_ACCESS`). The index unreachable: a failed run, nothing published, never a pause.
+2. One already under way is waited for (`RUNNING_WAIT_MS`), then Skipped.
+3. `publishIdle`: the site must be live (never published, unpublished by hand, held or taken down are each Skipped with
+   why), and something must differ from the live build, a part of the site or a source. Whether it is live is read again
+   just before `goLive`, so a site taken down while it built stays down.
+4. The rules' share of the hour (`RULE_PUBLISH_PER_HOUR`, 20 of the site's 60) and the author's own rate limit.
+5. `runPublish` with an `authorReaderFor` reader behind the source check (reads-and-publish.md "Publishing"): each source
+   read by a grant minted for it, at View, as the author, once it is live already or whoever put it there can open it.
+6. Stopped: `keepStopped` for the panel, under the rule's own key so two at one moment never replace each other
+   (`PublishStatus.stopped`, newest first, at most `STOPPED_SHOWN_MAX`), and the owner emailed once for each rule and
+   reason until a publish goes live.
+
+### Telling the room
+
+`env.PUBLISH_CHANGED` (the room's, absent outside one) broadcasts `{ kind: 'publish-changed' }`, which carries nothing:
+each session reads the status by its own grant. Called by `runPublish` once live, by `publishByRule` once a stop is
+kept, and by the roll back, unpublish, address and badge doors. A wake in which a rule tried to publish sends it once
+more at its end with `rules: true`, when the rules' own next times, pauses and runs are written.
+
+`status-for.ts` leaves `stopped` and `republished` out of the status for anyone but an Editor.
 
 Roll Back is steps 1 and 7 with the chosen build's id; Unpublish is `registry.unpublish(siteId)`.
 
@@ -177,6 +213,12 @@ and still never verified, so a domain that went Live or was replaced during the 
 
 - `POST /api/site-reports` (public, `REPORT_RATE_LIMITER` per network: 5 an hour, kept in the registry): form or JSON
   `{ host, reason, note?, email? }`. Always `204` (or a thank-you page for a form post) so it reveals nothing.
+- `GET /api/site-file/:siteId/:code[/still][?tab=]` (public, `src/publish/site-file.ts`, `WRITE_RATE_LIMITER` keyed
+  `site-file:<network>`): what a file's site link opens now, asked of the index as nobody (the index counts no wrong code
+  against a page's visitor; this door's own limit bounds them). `{ name }`, or `{ gone: true }` for the index's 401, 403,
+  404 or 410, a link of another site or level, or a tab out of reach; `503` for any other failure, `429` over the limit.
+  A link held to one tab also asks the previews service whether the tab is still there. `/still` answers
+  the previews service's `image.svg` for the link, over `STILL_SVG_MAX` (500 KB) its `image.png`; `404` when gone or with nothing to draw.
 - `POST /api/site-reports` and `/api/moderation/*` are answered before identity in `src/index.ts`, beside the
   other doors that carry no person.
 - `POST /api/moderation/sites/<siteId>` with `Authorization: Bearer <MODERATION_TOKEN>` and `{ action: 'hold' |

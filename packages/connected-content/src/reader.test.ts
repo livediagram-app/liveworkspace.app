@@ -91,7 +91,8 @@ function world(over: Partial<{ grant: (id: string) => Response }> = {}) {
       if (path.endsWith('/tabs')) return json({ tabs: [{ id: 't1', name: 'One', kind: 'form' }] });
       if (path.startsWith('/api/documents/doc1/tabs/t1'))
         return json({ tab: articleTab('Spring Menu Notes', 'Bread and butter and more bread.') });
-      if (path.includes('/form-link')) return json({ link: { code: 'CODE', open: true } });
+      if (path.includes('/form-link'))
+        return json({ link: { code: 'CODE', open: true }, responses: 38, unseen: 3 });
       if (path.startsWith('/api/forms/'))
         return json({
           state: 'open',
@@ -206,7 +207,7 @@ describe('the reader', () => {
     const { reader } = world({ grant: () => json({ error: 'not_found' }, 404) });
     await expect(reader.read({ kind: 'docs', itemId: 'kb' })).rejects.toMatchObject({
       code: 'no_access',
-      message: "You can't open this knowledgebase.",
+      message: 'You can’t open this knowledgebase.',
     });
   });
 
@@ -250,6 +251,13 @@ describe('the reader', () => {
     expect(await reader.forms('plan')).toEqual([
       { tabId: 't1', name: 'One', code: 'CODE', open: true },
     ]);
+  });
+
+  it("counts a form's responses and the person's new ones, with their grant", async () => {
+    const { reader, calls } = world();
+    expect(await reader.formAnswers('plan', 't1')).toEqual({ responses: 38, unseen: 3 });
+    const asked = calls.find((c) => c.path === '/api/projects/plan/tabs/t1/form-link')!;
+    expect(new Headers(asked.init?.headers).has('X-Index-Grant')).toBe(true);
   });
 
   it('reads design pages as SVG pictures, sized', async () => {

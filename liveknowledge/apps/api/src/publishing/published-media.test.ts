@@ -276,13 +276,14 @@ describe('a picture comes down with its page', () => {
     expect((await read(kit, '/kb/handbook/media/pic-a')).status).toBe(404);
     // Its grant gone: refused before any byte is read.
     kit.db.sql.exec(`UPDATE image_owners SET owner_id = 'user_x' WHERE image_id = 'pic-cover'`);
+    media.sql.prepare("UPDATE images SET owner = 'user_x' WHERE id = 'pic-cover'").run();
     clearImageGrantCachesForTests();
     expect((await read(kit, '/kb/handbook/media/pic-cover')).status).toBe(404);
   });
 
   it('serves no picture once the site’s place was refused (publishing.md "Tiers")', async () => {
     const { kit } = await setUp();
-    proEnv(kit.db.env, fakeSubscription({ [`p:${OWNER}`]: 'pro' }));
+    proEnv(kit.db.env, fakeSubscription({ [`t:my_${OWNER}`]: 'pro' }));
     expect((await publish(kit)).status).toBe(200);
     expect((await read(kit, '/kb/handbook/media/pic-a')).status).toBe(200);
     // Its place refused (the owner back on Free): every public address is the same not-found, pictures too.

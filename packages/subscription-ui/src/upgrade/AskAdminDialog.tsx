@@ -2,7 +2,9 @@
 
 import { useId, useState } from 'react';
 import {
+  formatTierLimit,
   limitRow,
+  sameSpace,
   SubscriptionRequestError,
   TEAM_REQUEST_NOTE_MAX,
   TIER_NAMES,
@@ -55,12 +57,19 @@ export function AskAdminDialog({
   const load = useSubscription();
   const billing = useBilling();
   const team =
-    load.status === 'ready' ? load.me.teams.find((t) => t.owner === target.owner) : undefined;
+    load.status === 'ready'
+      ? [load.me.personal, ...load.me.teams].find((space) => sameSpace(space.owner, target.owner))
+      : undefined;
   const spaceName = team?.name ?? null;
   const tier = TIER_NAMES.pro;
   const [note, setNote] = useState(() => {
     const ask = `Could we move ${spaceName ?? 'this space'} to ${tier}?`;
-    return target.limit ? `We reached the limit for ${limitRow(target.limit).label}. ${ask}` : ask;
+    if (!target.limit) return ask;
+    const row = limitRow(target.limit);
+    // Something Free leaves out has no limit to reach.
+    return formatTierLimit(row, 'free') === 'Not included'
+      ? `We need ${tier} for ${row.label}. ${ask}`
+      : `We reached the limit for ${row.label}. ${ask}`;
   });
   const { copied, flash } = useCopiedFlash();
   const [blocked, setBlocked] = useState(false);

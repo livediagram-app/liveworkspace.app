@@ -306,28 +306,31 @@ describe('the Settings panel, on All', () => {
 
   it('opens Profile on who is signed in, where they are signed in, and signs out of another browser', async () => {
     fetchMock.mockImplementation((url, init) => {
-      if (url.endsWith('/list-sessions')) {
-        return json(200, [
-          {
-            id: 's1',
-            token: 't1',
-            userAgent: 'Mozilla/5.0 (Macintosh) Chrome/156.0',
-            createdAt: '2026-10-20T10:00:00Z',
-            updatedAt: '2026-10-25T10:00:00Z',
-          },
-          {
-            id: 's2',
-            token: 't2',
-            userAgent: 'Mozilla/5.0 (iPhone) Version/19.0 Mobile Safari/604.1',
-            createdAt: '2026-10-20T10:00:00Z',
-            updatedAt: '2026-10-24T10:00:00Z',
-          },
-        ]);
+      // As Better Auth answers anyone who signed in over a day ago (Work Tracker 2164): never asked.
+      if (url.endsWith('/list-sessions')) return json(403, { code: 'SESSION_NOT_FRESH' });
+      if (url === '/api/account/sessions/s2') return json(200, { id: 's2' });
+      if (url === '/api/account/sessions') {
+        return json(200, {
+          sessions: [
+            {
+              id: 's1',
+              current: true,
+              userAgent: 'Mozilla/5.0 (Macintosh) Chrome/156.0',
+              createdAt: '2026-10-20T10:00:00Z',
+              updatedAt: '2026-10-25T10:00:00Z',
+            },
+            {
+              id: 's2',
+              current: false,
+              userAgent: 'Mozilla/5.0 (iPhone) Version/19.0 Mobile Safari/604.1',
+              createdAt: '2026-10-20T10:00:00Z',
+              updatedAt: '2026-10-24T10:00:00Z',
+            },
+          ],
+        });
       }
-      if (url.endsWith('/get-session')) return json(200, { session: { id: 's1' } });
       if (url.endsWith('/list-accounts')) return json(200, []);
       if (url.endsWith('/sign-in-options')) return json(200, { google: true });
-      if (url.endsWith('/revoke-session')) return json(200, { status: true });
       return answer(url, init);
     });
     await open(null, { initialCategoryId: 'account:account' });
@@ -344,8 +347,8 @@ describe('the Settings panel, on All', () => {
         .click(),
     );
     await settle();
-    const revoke = fetchMock.mock.calls.find(([url]) => url.endsWith('/revoke-session'))!;
-    expect(JSON.parse(revoke[1]!.body as string)).toEqual({ token: 't2' });
+    const revoke = fetchMock.mock.calls.find(([url]) => url === '/api/account/sessions/s2')!;
+    expect(revoke[1]!.method).toBe('DELETE');
     // The whole Sign Out row is its press (owner, 2026-12-12).
     const signOutButton = pane().querySelector<HTMLButtonElement>(
       '[data-settings-cell="signOut"] button[aria-labelledby="signOut-label"]',
@@ -376,7 +379,7 @@ describe('the Settings panel, on All', () => {
     // The old pointer to an app's Settings is gone: the real control is here.
     expect(document.querySelector('[data-settings-cell="closeAccount"]')).toBeNull();
     expect(cell()!.textContent).toContain(
-      'Permanently deletes your liveworkspace account and everything you own in every liveworkspace app.',
+      'Permanently deletes your liveworkspace account and everything that is only yours. A space with other people in it carries on without you.',
     );
     expect(cell()!.querySelector('a')).toBeNull();
     const before = fetchMock.mock.calls.length;
@@ -390,7 +393,9 @@ describe('the Settings panel, on All', () => {
     await until(dialog);
     // Nothing is asked until the person goes through it; it names no app and nothing Offline.
     expect(fetchMock.mock.calls.length).toBe(before);
-    expect(dialog()!.textContent).toContain('everything you own in every liveworkspace app');
+    expect(dialog()!.textContent).toContain(
+      'everything that is only yours in every liveworkspace app',
+    );
     expect(dialog()!.textContent).not.toContain('not just');
     expect(dialog()!.textContent).not.toContain('Offline');
     expect(buttonNamed(dialog(), 'Send Code')!.disabled).toBe(true);

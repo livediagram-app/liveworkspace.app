@@ -162,11 +162,11 @@ export function SiteStyle() {
             </div>
           ) : view === 'colours' ? (
             <div className="pt-3">
-              <PaletteSection theme={theme} setTheme={edit} />
+              <PaletteSection site={site} setTheme={edit} commit={commit} />
             </div>
           ) : view === 'dark' ? (
             <div className="pt-3">
-              <DarkModeSection theme={theme} setTheme={edit} />
+              <DarkModeSection site={site} setTheme={edit} />
             </div>
           ) : view === 'shape' ? (
             <div className="pt-3">

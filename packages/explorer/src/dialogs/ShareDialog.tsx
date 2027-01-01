@@ -8,6 +8,7 @@
 // opens and applies each change at once, taking it back if the index refuses. Everything app-specific (the links'
 // address, the embed and live image, help articles, telemetry, the guest's name) comes from the host.
 
+import { isOwnSpace, isSharedSpace, useSpacesHere } from '@liveworkspace/ui/own-space';
 import {
   useCallback,
   useEffect,
@@ -83,7 +84,8 @@ const COPIED_MS = 1500;
 
 export type ShareDialogProps = {
   client: IndexClient;
-  // `teamId`: the item sits in a team's library, so every member can open it (the status line says so).
+  // `teamId`: the space it is in, null for the reader's own. While anyone else is in it, they can all open the item (the
+  // status line says so).
   item: ItemRef & { title: string; teamId?: string | null };
   // The item's own address in its app, for the Team tab's link; left out, the item's path on this page's origin (an
   // editor, which runs on its app's site).
@@ -168,8 +170,12 @@ export function ShareDialog({
   // Approval (approvals.md): for an Editor where the editor offers approvals; the badge opens the dialog on it.
   const approvals = useApprovalDoor();
   const approvalTab = Boolean(approvals?.door.canRequest);
-  // Team (one-explorer-contracts.md "Sharing and access"): first, for an item in a team's space.
-  const teamTab = Boolean(item.teamId);
+  // Team (one-explorer-contracts.md "Sharing and access"): first, for an item in a space others are in.
+  const here = useSpacesHere();
+  const teamTab = isSharedSpace(here, item.teamId ?? null);
+  const spaceName =
+    teamName ??
+    (here.own?.converted && isOwnSpace(here, item.teamId ?? null) ? here.own.name : null);
   const views = useMemo<ShareView[]>(
     () => [
       ...(teamTab ? (['team'] as const) : []),
@@ -300,7 +306,7 @@ export function ShareDialog({
     passes: active.length,
     password: share.passwordSet,
     signIn: share.signIn,
-    team: Boolean(item.teamId),
+    team: teamTab,
     word,
     publicNote,
     // Never "Private" before the passes are read, nor when they couldn't be.
@@ -358,7 +364,7 @@ export function ShareDialog({
         >
           <TeamPanel
             url={itemUrl ?? ownAddress(item)}
-            teamName={teamName ?? share.teamName}
+            teamName={spaceName ?? share.teamName}
             word={word}
             members={teamMembers}
             notify={notify}
@@ -444,7 +450,7 @@ export function ShareDialog({
                   {...(share.links.length === 0
                     ? {
                         title: 'No Passes Yet',
-                        description: `${item.teamId ? 'Only the team' : 'Only you'} can open this ${word}.`,
+                        description: `${teamTab ? 'Only people in its space' : 'Only you'} can open this ${word}.`,
                       }
                     : {
                         title: 'Every Pass Has Expired',
@@ -493,8 +499,8 @@ export function ShareDialog({
                         })
                       }
                       onRescope={
-                        // A Community post's link opens what the post shows; the post picks that, not the pass.
-                        multiTab && !link.public
+                        // A Community post's link, or a website's, opens what the post or the site shows; they pick that, not the pass.
+                        multiTab && !link.public && !link.siteId
                           ? (tabId) =>
                               void share.update(link.code, { tabId }).then((ok) => {
                                 if (ok) onTelemetry?.('Shared', 'Rescoped');

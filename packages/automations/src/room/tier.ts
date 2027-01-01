@@ -47,8 +47,7 @@ export const itemRulesOver = (store: Held): boolean => store.count() > store.rul
 
 // --- Automation Runs: the owner's month ---
 
-/** A run the owner's month held back: the rule's one Audit Trail line a UTC day (automation-log.ts monthLineId). */
-export const RUNS_USED = 'This month’s automation runs are used';
+export { RUNS_USED } from '../words';
 
 type MonthStore = { monthUsed(now: number): RunsUsed | null; runsUsed: RunsUsed | null };
 

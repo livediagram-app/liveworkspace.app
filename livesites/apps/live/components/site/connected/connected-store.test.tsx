@@ -107,7 +107,7 @@ describe('reading', () => {
     read.mockRejectedValueOnce(new Error('boom'));
     store.refreshConnected(DOCS);
     await waitFor(() =>
-      expect(store.peekConnected(DOCS)).toEqual({ error: "Couldn't read it. Try again." }),
+      expect(store.peekConnected(DOCS)).toEqual({ error: 'Couldn’t read it. Try again.' }),
     );
   });
 

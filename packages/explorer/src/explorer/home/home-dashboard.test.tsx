@@ -14,6 +14,7 @@ import { createFakeIndex, madeLater, makeItem } from '../../test/fakeClient';
 import { Explorer, type ExplorerProps } from '../Explorer';
 import { HOME_LAYOUT_KEY } from './useHomeLayout';
 import { hintOf } from '../../test/hint';
+import { pressWhenReady } from '../../test/press-when-ready';
 import { comeBackToPage, leaveReturnClock } from '../../data/return-to-tab-testing';
 
 const NOW = Date.now();
@@ -126,10 +127,10 @@ describe('Pinned', () => {
     const pin = await screen.findByRole('button', { name: 'Pin Plan 5' });
     fireEvent.click(pin);
     await waitFor(() => expect(pinnedTiles()).toEqual(['item-5']));
-    expect(index.pins).toEqual(['item-5']);
+    await waitFor(() => expect(index.pins).toEqual(['item-5']));
     fireEvent.click(await screen.findByRole('button', { name: 'Unpin Plan 5' }));
     await waitFor(() => expect(pinnedTiles()).toEqual([]));
-    expect(index.pins).toEqual([]);
+    await waitFor(() => expect(index.pins).toEqual([]));
   });
 
   it('pins an item the person only views, from its menu', async () => {
@@ -248,7 +249,7 @@ describe('one column', () => {
     );
     const items = opened(12);
     home(createFakeIndex({ items, pins: ['item-8', 'item-9'] }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
+    await pressWhenReady('Edit Layout');
     expect(await screen.findByRole('button', { name: 'Drag Inbox' })).toBeTruthy();
     act(() => observers.forEach((o) => o(800)));
     await waitFor(() =>
@@ -274,7 +275,7 @@ describe('Edit Layout', () => {
     await waitFor(() =>
       expect(columns()).toEqual(topped({ main: ['recent'], side: ['inbox', 'live', 'used'] })),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Edit Layout' }));
+    await pressWhenReady('Edit Layout');
     await screen.findByRole('button', { name: 'Drag Inbox' });
     // No arrow buttons, only the grip (and Remove on an added widget).
     expect(screen.queryByRole('button', { name: /^Move Inbox/ })).toBeNull();
@@ -334,7 +335,7 @@ describe('Edit Layout', () => {
       }),
     );
     await waitFor(() => expect(columns().main).toEqual(['continue', 'used']));
-    fireEvent.click(screen.getByRole('button', { name: 'Edit Layout' }));
+    await pressWhenReady('Edit Layout');
     await screen.findByRole('button', { name: 'Drag Most Used' });
     press('Most Used', 'ArrowRight');
     await waitFor(() => expect(columns().main).toEqual(['continue']));
@@ -346,7 +347,7 @@ describe('Edit Layout', () => {
     await waitFor(() => expect(columns().main).toEqual(['continue', 'used']));
     expect(index.count('saveHomeLayout')).toBe(0);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Edit Layout' }));
+    await pressWhenReady('Edit Layout');
     fireEvent.click(await screen.findByRole('button', { name: 'Reset' }));
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     await waitFor(() => expect(index.count('resetHomeLayout')).toBe(1));
@@ -355,7 +356,7 @@ describe('Edit Layout', () => {
 
   it('leaves the edit alone on an Escape a dialog already took, as Add Widget’s own close does', async () => {
     home(createFakeIndex({ items: opened() }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
+    await pressWhenReady('Edit Layout');
     fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add Widget' }, FIRST_OPEN);
     fireEvent.click(dialog.querySelector<HTMLButtonElement>('[data-picker-tile="changed"]')!);
@@ -375,7 +376,7 @@ describe('Edit Layout', () => {
   });
 
   const recentToSide = async () => {
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
+    await pressWhenReady('Edit Layout');
     await screen.findByRole('button', { name: 'Drag Recent' });
     press('Recent', 'ArrowRight');
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
@@ -750,7 +751,7 @@ describe('widgets you add', () => {
       }),
     );
     home(index);
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
+    await pressWhenReady('Edit Layout');
     fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add Widget' }, FIRST_OPEN);
     // Ask Knowledge is offered only where the page reaches liveknowledge.
@@ -771,7 +772,7 @@ describe('widgets you add', () => {
     await waitFor(() => expect(index.home.layout?.side[1]).toBe('cards'));
 
     // Added once, Add Widget marks it Added.
-    fireEvent.click(screen.getByRole('button', { name: 'Edit Layout' }));
+    await pressWhenReady('Edit Layout');
     fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
     const again = await screen.findByRole('dialog', { name: 'Add Widget' });
     const added = again.querySelector<HTMLButtonElement>('[data-picker-tile="cards"]')!;
@@ -796,7 +797,7 @@ describe('widgets you add', () => {
     ];
     const index = createFakeIndex({ items, folders: [folder] });
     home(index);
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
+    await pressWhenReady('Edit Layout');
     fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add Widget' }, FIRST_OPEN);
     fireEvent.click(dialog.querySelector<HTMLButtonElement>('[data-picker-tile="folder"]')!);
@@ -907,7 +908,7 @@ describe('widgets you add', () => {
 });
 
 // Work Tracker 1784: on Home in no app, Recently Changed's empty New and Home's own Create are the same menu, and each
-// makes the app picked, in My Work's root.
+// makes the app picked, naming no place: it goes to their default space.
 describe('Home’s New in no app', () => {
   const EVERY_APP = ['livediagram', 'liveplanner', 'livedocuments'] as const;
   const labels = (menu: HTMLElement) =>

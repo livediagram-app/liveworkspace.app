@@ -7,13 +7,13 @@ import { ImagePicker as DiagramImagePicker } from '@/editions/livediagram/compon
 export const metadata = helpMetadata({
   title: 'Images',
   description:
-    'Drop an image onto the canvas, upload the file once or search for an openly licensed one, and reuse anything from your personal gallery.',
+    'Drop an image onto the canvas, upload the file once or search for an openly licensed one, and reuse anything from your gallery.',
   path: '/help/palette/tools/images/',
 });
 
-<ArticleLayout path="palette/tools/images" title="Images" description="Add screenshots, photos, and mockups to a page. Upload a file once, then reuse it across your work from your personal gallery." categoryTitle="Palette" categorySlug="palette" parentArticle={{ title: "Tools", slug: "tools" }} subArticles={getSubArticles("images")}>
+<ArticleLayout path="palette/tools/images" title="Images" description="Add screenshots, photos, and mockups to a page. Upload a file once, then reuse it across your work from your gallery." categoryTitle="Palette" categorySlug="palette" parentArticle={{ title: "Tools", slug: "tools" }} subArticles={getSubArticles("images")}>
 
-Images bring screenshots, photos, logos, and mockups onto the canvas alongside your shapes and arrows. You drop an image element, attach a file, and it renders right there on the <Noun />. Anything you upload is kept in a personal gallery, so the second time you need the same picture you pick it instead of uploading it again.
+Images bring screenshots, photos, logos, and mockups onto the canvas alongside your shapes and arrows. You drop an image element, attach a file, and it renders right there on the <Noun />. Anything you upload is kept in the gallery of the space it is in, so the second time you need the same picture you pick it instead of uploading it again.
 
 ## Adding an image
 
@@ -166,7 +166,7 @@ The cut-out is saved to your gallery as a new picture, and the original stays th
 
 ## Your image gallery
 
-Every image you upload is indexed in a personal gallery, shared across all your <Noun plural />.
+Every image you upload is kept in the gallery of the space it is in, to use again across your <Noun plural />.
 
 <Figure caption="The image picker's Gallery tab shows everything you have uploaded, ready to reuse.">
   <DiagramImagePicker />

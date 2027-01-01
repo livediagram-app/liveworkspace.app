@@ -8,6 +8,7 @@
 //   GET    /api/images/usage[?team=]    galleryUsageAnswer
 //   DELETE /api/images/:id[?team=]      galleryDeleteAnswer
 
+import { myWorkId } from '@liveworkspace/api-schema/my-work';
 import {
   galleryUsage,
   pickerTeamGallery,
@@ -29,6 +30,8 @@ export type GalleryCaller = {
   own: string;
   // `?team=`, or null (always null for a workbench session, which reaches its one item only).
   team: string | null;
+  // Their own space by its name, for the answer to name their own gallery by; null or absent before they convert.
+  space?: { id: string; name: string } | null;
   // The caller's teams, read only when a team is in question.
   teams: GalleryTeamsReader;
 };
@@ -43,9 +46,14 @@ export type GalleryAnswer =
 const ok = (body: Record<string, unknown>): GalleryAnswer => ({ status: 200, body });
 const notFound = (): GalleryAnswer => ({ notFound: true });
 
-/** An image as the gallery lists it: the service's, less the app it was uploaded in. */
-export const gallerySummary = ({ app: _app, ...image }: MediaImage): Omit<MediaImage, 'app'> =>
-  image;
+type GalleryImage = Omit<MediaImage, 'app' | 'private'>;
+
+/** An image as the gallery lists it: the service's, less the app it was uploaded in and that only the caller sees it. */
+export const gallerySummary = ({
+  app: _app,
+  private: _private,
+  ...image
+}: MediaImage): GalleryImage => image;
 
 // A refusal from the service, passed on as it came (an unknown image), except one about this api's own key or the
 // service itself, which the person can do nothing about.
@@ -59,8 +67,8 @@ function serviceAnswer(failed: { status: number; body: Record<string, unknown> }
 
 /**
  * `GET /api/images`: the caller's own gallery, every app's pictures, newest first, or with `?team=` the team's, for a
- * member (404 for anyone else), with `space: { id, name, admin }` so the Explorer offers Delete to admins alone. With
- * Pro on, `storage`. `pickerItem` (an editor's picker on an item, `?d=`) adds that item's team's pictures, for a
+ * member (404 for anyone else), with `space: { id, name, admin }` so the Explorer offers Delete to admins alone. Their own says its space's name as `own`. With
+ * Pro on, `storage`. A picture only one person sees (media.md "A person's own space") is listed for them alone. `pickerItem` (an editor's picker on an item, `?d=`) adds that item's team's pictures, for a
  * member, as `team`. `onListed` hears each listed image's owner (an app's owner cache).
  */
 export async function galleryListAnswer({
@@ -76,10 +84,13 @@ export async function galleryListAnswer({
 }): Promise<GalleryAnswer> {
   const gallery = await requestGalleryOf(caller);
   if (!gallery) return notFound();
-  const listed = await media.list(gallery.owner);
+  const listed = await media.list(gallery.owner, caller.own);
   if (!listed.ok) return serviceAnswer(listed);
   const { images } = listed.value;
-  for (const image of images) onListed?.(image.id, gallery.owner);
+  // One only the caller sees is theirs, whichever gallery it is in: remembered as the space's, anyone in it could read it.
+  const heard = (image: MediaImage, owner: string) =>
+    onListed?.(image.id, image.private ? caller.own : owner);
+  for (const image of images) heard(image, gallery.owner);
   const team =
     gallery.team || !pickerItem
       ? null
@@ -87,9 +98,9 @@ export async function galleryListAnswer({
           item: pickerItem,
           teams: caller.teams,
           list: async (teamOwner) => {
-            const read = await media.list(teamOwner);
+            const read = await media.list(teamOwner, caller.own);
             if (!read.ok) return null;
-            for (const image of read.value.images) onListed?.(image.id, teamOwner);
+            for (const image of read.value.images) heard(image, teamOwner);
             return read.value.images.map(gallerySummary);
           },
         });
@@ -97,8 +108,11 @@ export async function galleryListAnswer({
     images: images.map(gallerySummary),
     ...galleryStorageOf(listed.value),
     ...(team ? { team } : {}),
+    ...(!gallery.team && caller.space ? { own: caller.space } : {}),
     // The team gallery's own: its name, and whether the caller is an admin (who alone deletes).
-    ...(gallery.team ? { space: gallery.team } : {}),
+    ...(gallery.team
+      ? { space: { id: gallery.team.id, name: gallery.team.name, admin: gallery.team.admin } }
+      : {}),
   });
 }
 
@@ -111,7 +125,7 @@ export type GalleryLookup = (ids: string[]) => Promise<readonly UsageDocument[]>
  * lookup, asked only when some image is placed (null when this api can't reach the index). The caller's own gallery
  * keeps their own items, or with `everyItem` every item the index lets them open (livedesign's rule, media.md
  * "Usage": each app keeps its own rule on whose items show); a team's keeps every item the index lets them see (a
- * member may place the team's pictures in their own items). When the service or the index can't be read, the whole
+ * member may place the team's pictures in their own items), and so does the caller's own once it is their space's. When the service or the index can't be read, the whole
  * answer is unknown, so the Gallery never calls a placed image unused.
  */
 export async function galleryUsageAnswer({
@@ -127,7 +141,7 @@ export async function galleryUsageAnswer({
 }): Promise<GalleryAnswer> {
   const gallery = await requestGalleryOf(caller);
   if (!gallery) return notFound();
-  const answered = await media.usage(gallery.owner);
+  const answered = await media.usage(gallery.owner, caller.own);
   if (!answered.ok) {
     console.error('[images] media usage answered', answered.status);
     return ok(usageUnknown());
@@ -140,7 +154,7 @@ export async function galleryUsageAnswer({
   }
   const lookup = index();
   if (!lookup) return ok(usageUnknown());
-  const keepAll = everyItem || gallery.team !== null;
+  const keepAll = everyItem || gallery.team !== null || answered.value.space === true;
   return ok(
     await galleryUsage(answered.value.usage, lookup, {
       // Not theirs: not in the badge (gone, or another app's id, the index leaves out).
@@ -152,7 +166,8 @@ export async function galleryUsageAnswer({
 
 /**
  * `DELETE /api/images/:id`: the caller's own picture, or with `?team=` the team's, by its admins alone (`403
- * admin_only` for a member, 404 outside the team). Items that place it keep their reference and show a broken
+ * admin_only` for a member, 404 outside the team). Their own gallery is their space's: what only they see is always theirs
+ * to delete, and the rest while they are an admin of the space, which is asked only when the service says it matters. Items that place it keep their reference and show a broken
  * picture. `onRemoved` hears the deleted id (an app's owner cache).
  */
 export async function galleryDeleteAnswer({
@@ -169,7 +184,12 @@ export async function galleryDeleteAnswer({
   const gallery = await requestGalleryOf(caller);
   if (!gallery) return notFound();
   if (gallery.team && !gallery.team.admin) return { status: 403, body: { error: 'admin_only' } };
-  const removed = await media.remove(gallery.owner, imageId);
+  let removed = await media.remove(gallery.owner, imageId, { viewer: caller.own });
+  if (!removed.ok && !gallery.team && removed.body.error === 'admin_only') {
+    const own = (await caller.teams(myWorkId(caller.person))).find((team) => team.own);
+    if (own?.role === 'admin')
+      removed = await media.remove(gallery.owner, imageId, { viewer: caller.own, admin: true });
+  }
   if (!removed.ok) return serviceAnswer(removed);
   onRemoved?.(imageId);
   return ok({ ok: true });

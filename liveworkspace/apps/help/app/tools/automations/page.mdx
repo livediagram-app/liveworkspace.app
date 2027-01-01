@@ -81,13 +81,13 @@ An **automation rule** does the small step that always follows the same thing: e
         last: '2h ago',
       },
       {
-        name: 'Tell Slack When This Changes',
-        sentence: 'When Edited, Then Quiet then Post to Slack',
+        name: 'Republish When an Article Changes',
+        sentence: 'When Connected Content Changed then Publish Site',
         last: 'Yesterday',
       },
       {
-        name: 'Snapshot Every Friday',
-        sentence: 'When Weekly on Friday at 17:00 then Take Snapshot',
+        name: 'Publish Every Friday',
+        sentence: 'When Every Fri at 17:00 then Publish Site',
         last: 'Friday',
       },
     ]}
@@ -180,7 +180,7 @@ The screen has four tabs:
 - **Templates**: ready-made rules (below).
 - **Connections**: the Slack and Microsoft Teams channels and your own services that rules post to (below).
 
-At the right of the tabs, **Runs today** shows how many of the <Noun />'s 1,000 runs a day have been used. With subscriptions on, the <Noun />'s owner sees **Runs This Month** instead: their automation runs this month, over everything they own.
+At the right of the tabs, **Runs today** shows how many of the <Noun />'s 1,000 runs a day have been used. With subscriptions on, the <Noun />'s owner sees **Runs This Month** instead: the automation runs this month of the space it is in, over everything in it.
 
 ## Start From a Template
 
@@ -224,6 +224,12 @@ The **Templates** tab, and the empty Rules list, show ready-made rules in groups
   **Is This Still Current?** and **Access Requests to Slack**.
 </AppNote>
 
+<AppNote app="livesites">
+  **Run the Website** comes first: **Publish Every Friday**, **Republish When an Article Changes**,
+  **Publish When Approved**, **Tell Me When It's Live**, **Tell Slack When a Publish Fails**,
+  **Remind Me About Unpublished Changes** and **Put an Offer Up and Take It Down**.
+</AppNote>
+
 <AppNote app="livehuddle">
   In four groups. **Keep It Safe**: **Reset Every Night** (a workshop Space back to a snapshot at
   midnight, so it starts clean each day), **Tidy Up When Everyone Leaves** (back to a snapshot 10
@@ -250,6 +256,7 @@ Press **New Rule**, then **Blank Rule**. The rule reads from top to bottom: **Wh
 Every app has these:
 
 - **Scheduled**: every day, every weekday, weekly on the days you pick, or monthly on a day, at a time on the quarter hour, in your time zone when you saved the rule.
+- **On a Date**: one day you pick, at a time, once.<ForApps app="livesites"> It can have an end, when the rule runs again and a section it showed is hidden.</ForApps>
 - **Run by Hand**: you start it with **Run Rule** (below).
 - **Incoming Webhook**: another tool starts it by calling the rule's own address ([below](#start-a-rule-from-another-tool)).
 - **<TabWord capital /> Added** and **<TabWord capital /> Removed**.
@@ -258,6 +265,9 @@ Every app has these:
 - **Snapshot Taken**: someone takes a snapshot by hand.
 - **Someone Joined**: a person opens the <Noun /> through a share link for the first time.
 - **Access Requested**: someone asks for access to the <Noun />.
+<NotFor app="livehuddle">
+- **Approval Given**: everyone asked to approve the <Noun /> has approved it.
+</NotFor>
 
 <NotFor app="livehuddle">
 
@@ -304,6 +314,10 @@ Verifying a page, changing its owner and Always in Context are never edits, so t
 
 <AppNote app="livesites">
 
+- **Site Published**: the site goes live with new changes, published by a person or a rule.
+- **Publish Failed**: a check, a source or an error stopped a publish. The live site is as it was.
+- **Connected Content Changed**: something the site shows from another app was edited, then left for five minutes, so an hour of writing is one run. Pick one item, or hear anything the site shows. Only what the rule's author can open is heard.
+- **Changes Waiting**: changes have been left unpublished for 1 to 90 days, checked once a day at a time you pick.
 - **Agent Made Changes**: an AI agent or a script changes the <Noun />: its pages, sections or theme.
 - There is no **Component Changed** for a site. A section you save as a component is part of the site itself, so changing it is an edit to the site, which **Edited, Then Quiet** hears (and **Agent Made Changes**, when an agent makes it).
 
@@ -326,6 +340,11 @@ A tab picked on Someone Arrived or Everyone Left means that tab; with none, each
 - **Who Did It**: whoever started the rule is, or is not, a person you pick, an Editor, a Participant or an agent. A rule on a time, Edited, Then Quiet or an Incoming Webhook has nobody behind it, so this isn't offered there.
 - **Day of Week**: today, in the rule's time zone, is one of the days you pick.
 - **Text**: a value (a comment, a webhook field) contains, or does not contain, some text, in any case.
+
+<AppNote app="livesites">
+  **Has Unpublished Changes** and **Has Problems** ask whether anything is waiting to be published,
+  and whether a check would stop it. Each can be turned round.
+</AppNote>
 
 ### Steps
 
@@ -368,6 +387,13 @@ There is no Verify step: verifying says a person vouches for the page, and a rul
 
 A failed step stops the run; the steps before it stay done.
 
+<AppNote app="livesites">
+
+- **Publish Site**: puts everything waiting live, as the **Publish** button does, with the same checks and limits. If someone connects something new that they can't open themselves, the rule stops and asks for one publish by hand first. See [Publishing by a Rule](/help/publishing/publish-your-site/#publishing-by-a-rule).
+- **Show or Hide a Section**: turns a section's **Visibility** on or off, on every device you want. Follow it with Publish Site for visitors to see it.
+
+</AppNote>
+
 ### Insert a Value
 
 Text a rule writes (a snapshot's name, an email, a message) can hold values filled in when it runs. Pick one from **Insert a Value**: the <Noun />'s name and link, the run's <TabWord /> and its link, **Who Did It**, the comment, the rule's name, today's date or a day before or after it, and the **Summary** a Summarise with AI step made. An Incoming Webhook rule adds **Webhook Field…**, which reads a field of the call's body by its path, such as `build.status`. They show as chips in the text.
@@ -388,6 +414,11 @@ Text a rule writes (a snapshot's name, an email, a message) can hold values fill
 </AppNote>
 
 <AppNote app="livedesign">A Component Changed rule adds the component's name.</AppNote>
+
+<AppNote app="livesites">
+  **Site Address** is the live site's address, **What Changed** names what a publish sent (or what is
+  waiting), and **Problems Found** says what stopped one. None of them holds anything a visitor typed.
+</AppNote>
 
 <AppNote app="livehuddle">
   An Everyone Left rule adds who was there (up to 20 names, in the order they came), how many and
@@ -484,6 +515,7 @@ A snapshot a rule took, and the safety snapshot its revert takes first, show in 
 - **Write a Page in a Knowledgebase**: a page under a parent you pick, from a title and a body. The page says **Written by the rule** and the rule's name, and reads **Never verified** until someone presses **Mark Verified**.
 - **Post in a Space**: a note pinned on the first Notice Board of a Space's tab you pick. A tab with no Notice Board pauses the rule.
 - **Add a Tab**: a tab from a template you pick, in a livedocuments or livediagram item.
+- **Publish a Site**: puts everything waiting on a livesites site live, for a site already published once. "When the launch card is Done, publish the site" is one rule in the plan.
 - **Notify**: a line in the Inbox of the people you pick, in every app.
 
 Each text box takes values with **Insert a Value**, and the **Preview** under it shows what will land as you type. A rule holds up to 5 of these steps, at its top level.
@@ -500,8 +532,8 @@ A rule's changes don't start other rules, so two rules can never keep answering 
 
 - A <Noun /> holds up to 50 rules, each with up to 10 conditions and 20 steps, a name of up to 60 characters, unique in the <Noun />.
 - A <Noun /> makes up to 1,000 runs a day (UTC); a No Match doesn't count. Up to 500 triggers can wait to run at once; a burst past that is let go, and the Audit Trail says so once.
-- With subscriptions on, the owner's tier counts their runs over everything they own, in every app: Free makes 250 runs a month, and Pro 2,000 for each member, shared by the space. Neither limits how many rules you have. Each message a rule sends counts as one run. Once the month is used, rules wait until the 1st; they stay on, and the Audit Trail says so once a rule a day.
-- Each AI ask, rules and Describe a Rule together, spends 1 AI credit from the owner's month (50 on Free, 300 a member on Pro), which is the limit. A <Noun />'s abuse ceiling is 3,000 AI asks a day. On a server with subscriptions off, a <Noun /> makes up to 100 AI asks a day instead.
+- With subscriptions on, the tier of the space it is in counts its runs over everything in that space, in every app: Free makes 250 runs a month, and Pro 2,000 for each member, shared by the space. Neither limits how many rules you have. Each message a rule sends counts as one run. Once the month is used, rules wait until the 1st; they stay on, and the Audit Trail says so once a rule a day.
+- Each AI ask, rules and Describe a Rule together, spends 1 AI credit from the space's month (50 on Free, 300 a member on Pro), which is the limit. A <Noun />'s abuse ceiling is 3,000 AI asks a day. On a server with subscriptions off, a <Noun /> makes up to 100 AI asks a day instead.
 - A rule holds up to 3 Waits, and up to 500 runs can be waiting in a <Noun />.
 - A rule that fails 10 times in a row turns itself off and is marked **Paused** with the reason. Fix what it names, then press **Resume**.
 - A time the <Noun /> missed runs late, once, when it is less than a day late; older is skipped, and the Audit Trail says so.

@@ -13,6 +13,7 @@ import type { useIsometricCamera } from '@/hooks/canvas/useIsometricCamera';
 import type { useSpotlight } from '@liveworkspace/workbench/hooks/canvas/useSpotlight';
 import { useLongPress } from '@liveworkspace/workbench/hooks/ui/useLongPress';
 import { useRightClickRelease } from '@liveworkspace/workbench/hooks/canvas/useRightClickRelease';
+import { surfaceTakesText } from '@liveworkspace/workbench/hooks/canvas/useCanvasSurfaceGestures';
 import { isHeldPenIntent } from '@/lib/draw-mode';
 import { markPenSeen, penSeen } from '@/lib/pen-seen';
 import { whiteboardPointerRoute } from '@/lib/whiteboard-tool';
@@ -529,15 +530,17 @@ export function useCanvasSurfaceGestures({
   };
 
   // The bare surface around the content layer: the layer is scaled with the zoom, so zoomed out (a phone's usual
-  // view) most of the empty canvas is <main> itself. Only a finger's double-tap means anything there: it zooms
-  // (docs/specs/008-canvas/canvas-and-palette.md "Double-tap to zoom"). The tools that make the layer inert
-  // (Spotlight, Isometric) give every press on <main> a meaning of their own.
+  // view) most of the empty canvas is <main> itself. A finger's double-tap zooms there and a mouse's double-click drops
+  // text, as on the layer (docs/specs/008-canvas/canvas-and-palette.md "Quick text drop", "Double-tap to zoom"). The
+  // tools that make the layer inert (Spotlight, Isometric) give every press on <main> a meaning of their own.
   const onSurfaceDoubleClick = (e: ReactMouseEvent) => {
-    if (e.target !== e.currentTarget || !pressedByFinger()) return;
+    if (e.target !== e.currentTarget) return;
     if (canvasTool === 'spotlight' || canvasTool === 'isometric' || canvasTool === 'magnifier')
       return;
+    const byFinger = pressedByFinger();
+    if (!byFinger && !surfaceTakesText(canvasTool, pendingDraw)) return;
     const at = doublePressAt(e);
-    if (at) onCanvasDoubleClick(at.x, at.y, true);
+    if (at) onCanvasDoubleClick(at.x, at.y, byFinger);
   };
 
   return {

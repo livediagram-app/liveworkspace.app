@@ -18,7 +18,7 @@ import { settleCoursesOnPages } from '../knowledge/course-settle';
 import { SOMEONE, asTabWriter } from '@liveworkspace/automations/room';
 import { pageCreatorOf } from '../knowledge/knowledge-caller';
 import { keepStoredKnowledge, ownerPatch } from '../knowledge/page-knowledge';
-import { savedBy } from '../knowledge/page-writer';
+import { savedWriter } from '../knowledge/page-writer';
 import { notePageWrite, savedPageChanged } from '../knowledge/page-authors';
 import { noteWatched, personActor } from '../knowledge/watch-notes';
 import {
@@ -57,7 +57,7 @@ import { emailEnabled } from '../email/client';
 import { notifyMentions, notifyNewComment } from '../email/notifications';
 import { pushItemOf, pushNewComments } from '../person/push';
 import { MAX_TAB_BYTES, bodyExceedsCap, storeTab } from '../limits';
-import { capStoredName } from '@liveworkspace/api-kit/stored-name';
+import { capStoredName, keepStoredTargetName } from '@liveworkspace/api-kit/stored-name';
 import { badRequest, conflict, json, notFound, payloadTooLarge } from '../responses';
 import { applyRoomLedger, fetchRoomLedger, relayPages } from '../room-client';
 import { readStoredPages, tabParentRefusal } from '../document-room/page-tree-store';
@@ -221,6 +221,8 @@ export async function writeTabSave(
     // tab gone (deleted while its editor was open) reads as missing rather than coming back.
     if (scoped && existingTab) {
       body.name = existingTab.name;
+      // Nor a connected tab's file name kept beside its own (connected-tabs.md "A tab's own name").
+      keepStoredTargetName(body, existingTab);
       if (existingTab.parent === undefined) delete body.parent;
       else body.parent = existingTab.parent;
     }
@@ -233,6 +235,7 @@ export async function writeTabSave(
         stored: existingTab,
         ownersOf: (ids) => imageOwners(env, ids),
         writer: () => mediaOwner(owner),
+        teams: ctx.teams ?? null,
       });
       if (drop.size > 0) Object.assign(body, withoutImageIds(body, drop));
     }
@@ -317,7 +320,7 @@ export async function writeTabSave(
       await notePageWrite(
         env,
         tabId,
-        savedBy(owner, writerParticipant?.name),
+        savedWriter(owner, writerParticipant?.name),
         undefined,
         writerParticipant && !holdsDraft(sanitised)
           ? [

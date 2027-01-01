@@ -15,6 +15,12 @@ vi.mock('@/app/document/[id]/EditorContext', () => ({
 vi.mock('@/hooks/persistence/useIsOfflineDocument', () => ({
   useIsOfflineDocument: () => state.offline,
 }));
+const { sharedSpace } = vi.hoisted(() => ({
+  sharedSpace: vi.fn((teamId?: string | null) => teamId ?? null),
+}));
+vi.mock('@liveworkspace/workbench/hooks/collab/useSharedSpace', () => ({
+  useSharedSpace: sharedSpace,
+}));
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => toast }));
 
 import { ConversionInProgressError } from '@/lib/offline/offline-convert';
@@ -62,6 +68,20 @@ afterEach(() => vi.clearAllMocks());
 const view = () => render(<StartSaveSwitch palette={PALETTE} />);
 
 describe('StartSaveSwitch', () => {
+  it('goes by who is in the space, not by whether the item names one', () => {
+    // Their own space with somebody added: it names no space, and others have it.
+    sharedSpace.mockReturnValueOnce('my_user-1');
+    const own = view();
+    expect(screen.queryByRole('switch')).toBeNull();
+    own.unmount();
+    // A team nobody else is in.
+    state.ctx = fresh({ documentTeamId: 'team-1' });
+    sharedSpace.mockReturnValueOnce(null);
+    view();
+    expect(screen.getByRole('switch')).toBeTruthy();
+    expect(sharedSpace).toHaveBeenLastCalledWith('team-1');
+  });
+
   it('names the switch for a document and shows it on, on the server, for a signed-in owner', () => {
     view();
     const sw = screen.getByRole('switch', { name: 'Sync Document to Server' });

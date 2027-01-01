@@ -235,7 +235,7 @@ export const articles: Article[] = [
     slug: 'library',
     title: 'The Library',
     description:
-      'Save elements to your Personal or a team Library, then place copies of them again in any liveworkspace app.',
+      'Save elements to your own or a team Library, then place copies of them again in any liveworkspace app.',
     keywords:
       'library save to reuse reusable saved items personal team shared assets logo component snippet favourites favorites folder place drag copy livedocuments livedesign shapes components brand kit symbols snippets drop share across apps blocks folders insert rename delete asset',
     category: 'Palette',

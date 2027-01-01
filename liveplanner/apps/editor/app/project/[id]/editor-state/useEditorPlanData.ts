@@ -49,6 +49,7 @@ import type { EditorProjectSlice } from './useEditorProject';
 import type { EditorDialogsSlice } from './useEditorDialogs';
 import type { EditorCollaborationSlice } from './useEditorCollaboration';
 import type { EditorPersistenceSlice } from './useEditorPersistence';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 // This editor's tab calls' draft doors, for the shared drafts hook (read when called).
 const TAB_DRAFT_DOORS: TabDraftDoors<Tab> = {
@@ -505,10 +506,11 @@ export function useEditorPlanData(
     cursorsHidden: voteCursorsHidden || planCursorSpace(activeTab) === 'none',
     cursorSpace: planCursorSpace(activeTab),
   });
+  const sharedSpace = useSharedSpace(projectTeamId);
   // Our drags, live for collaborators (docs/specs/008-canvas/drag-preview.md), whenever the room is open.
   useDragPreviewBroadcast({
     roomRef,
-    live: hydrated && !!projectId && (projectShareable || !!projectTeamId),
+    live: hydrated && !!projectId && (projectShareable || !!sharedSpace),
     activeId,
   });
   // Viewport state (pan offset, zoom, the canvas wrapper ref the

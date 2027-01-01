@@ -71,6 +71,8 @@ export type ItemGrant = {
   iat?: number;
   // The same moment in epoch milliseconds, when the index signed one (an older grant has `iat` alone).
   iatMs?: number;
+  // Reached through a site's link (the index's `site` claim): content alone, as a Community post's link is.
+  site?: true;
 };
 
 // Who the app asks for: an account it checked itself (an API token's, a workbench session's owner) with the
@@ -109,6 +111,7 @@ export function itemGrantOf(
     // The grant's own word first: a caller who leaves the share header off still came through the link.
     shareCode: claims.link ?? linkCodeOf(claims.sub) ?? shareCode,
     ...(claims.trashed ? { trashed: true } : {}),
+    ...(claims.site ? { site: true as const } : {}),
     iat: claims.iat,
     ...(claims.iatMs === undefined ? {} : { iatMs: claims.iatMs }),
   };

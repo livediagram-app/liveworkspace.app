@@ -20,22 +20,24 @@ server is shaped to pick better than five servers, and the eval says whether it 
 
 ## Three layers
 
-1. **Core verbs, always listed.** Twelve tools that work on any item:
+1. **Core verbs, always listed.** Fourteen tools that work on any item:
 
-   | Tool                   | Does                                                                                                                 |
-   | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
-   | `find_items`           | Finds items by name across the apps; `kind` narrows to one kind, `where` reads archived or the Trash                 |
-   | `read_item`            | Reads one item (its tabs and their content, as the app's own read tool does)                                         |
-   | `create_item`          | Makes an item of a `kind`: diagram, deck, article, infographic, plan, design, knowledgebase, site                    |
-   | `share_item`           | Shares an item by link with a role                                                                                   |
-   | `rename_item`          | Renames an item                                                                                                      |
-   | `trash_item`           | Moves an item to the Trash                                                                                           |
-   | `restore_item`         | Restores an item from the Trash                                                                                      |
-   | `style_item`           | Changes an item's theme, font or finish at any time (one tab or every tab); a doc or diagram also takes a whole look |
-   | `view_image`           | Shows one picture an item holds (or one of the person's own), as image content ([below](#seeing-a-picture))          |
-   | `list_app_tools`       | Lists one kind's editing tools, with their input schemas                                                             |
-   | `read_with_app_tool`   | Calls one of those tools that only reads (`readOnlyHint`), by name                                                   |
-   | `change_with_app_tool` | Calls one of those tools that changes something, by name                                                             |
+   | Tool                   | Does                                                                                                                                      |
+   | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+   | `find_items`           | Finds items by name across the apps; `kind` narrows to one kind, `where` reads archived or the Trash                                      |
+   | `read_item`            | Reads one item (its tabs and their content, as the app's own read tool does)                                                              |
+   | `create_item`          | Makes an item of a `kind`: diagram, deck, article, infographic, plan, design, knowledgebase, site, in a folder or space when one is named |
+   | `share_item`           | Shares an item by link with a role                                                                                                        |
+   | `rename_item`          | Renames an item                                                                                                                           |
+   | `list_folders`         | Lists the folders of each space the person is in, with their paths ([below](#folders-and-moving))                                         |
+   | `move_item`            | Moves an item to another folder or space ([below](#folders-and-moving))                                                                   |
+   | `trash_item`           | Moves an item to the Trash                                                                                                                |
+   | `restore_item`         | Restores an item from the Trash                                                                                                           |
+   | `style_item`           | Changes an item's theme, font or finish at any time (one tab or every tab); a doc or diagram also takes a whole look                      |
+   | `view_image`           | Shows one picture an item holds (or one of the person's own), as image content ([below](#seeing-a-picture))                               |
+   | `list_app_tools`       | Lists one kind's editing tools, with their input schemas                                                                                  |
+   | `read_with_app_tool`   | Calls one of those tools that only reads (`readOnlyHint`), by name                                                                        |
+   | `change_with_app_tool` | Calls one of those tools that changes something, by name                                                                                  |
 
    `style_item` calls the app's own restyle tool (`style_document`, `style_project`, `style_design`): a theme
    recolours what still wears the old theme's colours and keeps colours set by hand. `tab` narrows it to one tab.
@@ -60,7 +62,7 @@ server is shaped to pick better than five servers, and the eval says whether it 
 
 2. **Editing tools, on demand.** Each app's other tools (diagram elements, board cards, sheet cells, article
    writing, knowledgebase pages) come back from `list_app_tools(kind)`, each marked `readOnly` or not, and run through
-   `read_with_app_tool` or `change_with_app_tool`. An assistant normally sees twelve tools, not about 150.
+   `read_with_app_tool` or `change_with_app_tool`. An assistant normally sees fourteen tools, not about 150.
    So that finding a tool takes one call, not two, `list_app_tools`' description names every kind's tools, reads
    and changes apart (about 1,250 tokens more); a name it gets wrong answers with the names it has. And the item a
    tool works on can be given as a ref, on the verb (`ref`) or in its arguments: it goes in as the app's own id
@@ -96,7 +98,7 @@ The server is built to be listed in Claude's connector directory, so it meets it
 - **Every tool has a `title` and the hints that apply**, said in full rather than left to the defaults:
   `readOnlyHint: true` on a tool that only reads, `destructiveHint` true or false on every other. An editing tool
   keeps its app's own annotations, title and all, under its new name. A tool that deletes, trashes, archives,
-  overwrites or shares is destructive (`share_item` and every app's share tool among them: a link opens the item to
+  overwrites, shares or moves to other people is destructive (`move_item`, and `share_item` and every app's share tool among them: a link opens the item to
   anyone who has it), so a client asks before each call; a tool named for reading (`find_`, `read_`, `list_`,
   `search_`, `get_`) only reads. A test over every listed tool, the core verbs and `?tools=all`, keeps it so.
 - **Reading and changing never share a tool.** The directory refuses one tool that does both, so an editing tool
@@ -208,6 +210,117 @@ report sees its screenshot.
 
 Every read tool that lists pictures says in its description how to see them, naming `view_image`: liveplanner's
 `list_items` (here `list_cards`), and each app's `list_images`.
+
+### Contact sheets
+
+`list_images` with `image: true` attaches one PNG of the first 12 pictures it lists, so an assistant can tell which is
+which. Every app that has the tool (livediagram, livedocuments, livedesign, liveknowledge and livesites; liveplanner has no
+gallery tool) answers with the same sheet, drawn by the one shared package (`@liveworkspace/agent-pictures`).
+
+- **Every picture is on it, whole.** Each sits in a cell of its own, fitted and centred on a grey plate, so a see-through
+  logo shows whether it is dark or white, above its place in the list and its name. The sheet is an SVG of its own, as
+  large as its cells: never a tab, since an app that draws a tab as pages draws only what falls on one. A few pictures
+  take fewer columns, so no row is mostly empty.
+- **A large picture is shrunk, never replaced by a box.** Pictures are read and shrunk one after another, so at most one is
+  held at a time, and none whole but a WebP: a PNG and a GIF are read a row at a time, a JPEG by the lowest frequencies of
+  its blocks, which is all a small copy needs. Each small copy is between one and two times its cell.
+- **PNG, JPEG, WebP and GIF are all drawn**, turned by their Orientation as a browser turns them, a moving one as its
+  first frame. WebP is decoded by libwebp (`@jsquash/webp`), in a memory of its own that goes with the picture.
+- **What is not drawn is said.** A picture whose file is gone or damaged keeps its cell and its caption, with "could not
+  be drawn", and a line before the sheet names its place and why. Limits, each far past a camera's: 100 million pixels a
+  picture and 250 million a sheet (time), and 12.6 million for a WebP (memory: libwebp holds it whole).
+
+### An SVG logo
+
+Most logos are kept as SVG, and the gallery never stores one: it is a document, which can carry a script or call an
+outside address ([Media](../006-media/media.md#uploads)). So `upload_image`, in every app, takes an SVG by address or as
+data (base64, a `data:` URL, or its own text) and stores the PNG it draws, see-through where the drawing is. A picture a
+page's Markdown names by address is taken the same way. People's own uploads, the CLIs' and a `putUrl`'s are as they
+were.
+
+- **Its size.** 1024 pixels on the longest side, or `size`, 16 to 2048. Its shape is its own `width` and `height`, else its
+  `viewBox`, else what it draws. One too complex to draw at 1024 is drawn at the largest of 768, 512, 384 and 256 it can
+  be, saying so; at a size that was asked for it is refused, saying to ask for less.
+- **What is drawn is what is on a list.** The file is read by a tokenizer into elements, and a new drawing is made of only
+  the shapes, text, paints, clips, masks, markers, filters, attributes and style properties the list names, each value
+  checked; the file itself never reaches the renderer. A link goes only to an id in the file. An embedded picture is a
+  PNG, JPEG or GIF by its own bytes. So a script, an event attribute, a `foreignObject`, an outside picture, style sheet or
+  font, a `javascript:` address and an animation are not in the drawing.
+- **Refused unread:** a DOCTYPE with rules of its own (entities), text that is not UTF-8 or not well formed, and a
+  compressed file (`.svgz`).
+- **Limits, checked before anything is drawn**, since the renderer can't be stopped once it has begun: 2 MB, 10,000 elements
+  64 deep, 5,000 letters, 20,000 shapes once every copy, pattern, mask and marker is followed, 4 megapixels of embedded
+  pictures, no number past a million, and an estimate of the CPU time and memory the drawing takes at its size.
+- **What the person hears.** `note` says the size it was drawn at, names a font that was swapped (text is set in the app's
+  own fonts where it has them, else Inter) and what was left out. An SVG that can't be drawn, or draws nothing, is
+  refused with the reason and what to do.
+- **By address,** it is fetched as any picture is: https, public addresses alone, each redirect checked, 10 seconds.
+
+### Whose gallery a picture is in
+
+A picture an assistant adds goes where the editor would put it, and an assistant can use a space's own pictures (Work
+Tracker 2141). The rules are the apps' ([media.md](../006-media/media.md#team-galleries)); these tools only name the
+file or the space. "The file" is each app's own item (`documentId`, `designId`, `siteId`).
+
+- **`upload_image`** takes the file the picture is for and files it in that file's space, under the space's Image
+  Storage. A file in a space made for somebody else files it there. With no file, or one the person can't add to, it goes to
+  their own space. The answer says where it went: `gallery`, the space's name ([their own by its name](#a-persons-own-space-by-its-name) too), with `teamId` for any space but their own. Images
+  a page's Markdown names by URL are filed for that page's file the same way.
+- **`list_images`** takes the file, and lists its space's pictures with the person's own, or `teamId` for one space's
+  alone. Each picture says its `gallery`.
+- **Placing.** A tool that writes elements to a file accepts a picture of the person's own or of that file's space. One of
+  another space is refused by name, as before.
+- **`delete_image`** takes the file or `teamId` to remove a space's pictures, for the space's admins alone: anyone else is
+  told so and nothing is deleted. Without either it removes the person's own.
+- **Someone outside the space** gets nothing: the api answers a space they are not in as missing, the file's space is
+  only read for a member, and an upload for such a file stays in their own gallery.
+- **The CLIs** follow the same rules: `image ls` and `image add` take `--for <file>`, `image ls` and `image rm` take
+  `--space <id>`, and each prints the gallery.
+- **liveplanner is different on purpose.** Its `upload_image` always takes the plan, which keeps the grant that lets
+  everyone on it see the picture, and the picture stays in the uploader's gallery, as its editor does. It has no list or
+  delete.
+
+### A person's own space, by its name
+
+An assistant and a CLI are told the name a person's own space has, such as "Ada’s Space"
+([own-space.md](../003-accounts/own-space.md#its-name)), wherever they are told where something is or went: a new file at its top, a picture's `gallery`, an
+unarchived file, a saved Page Design's `whose`, and the folder a repository's `INDEX.md` gives.
+
+- **"My Work"** is said for a guest, for an account not converted yet, by an api from before the name was answered, and
+  when the name can't be read. A name that can't be read never fails what was asked.
+- **`library`** still answers `personal` for a file of theirs, as scripts and older clients read it.
+- **As input**, `personal`, no space at all, "My Work", the space's name (case ignored, `'` or `’` alike) and its id all
+  mean it. A name another space they are in has too is refused as ambiguous, listing both ids. A space really called
+  "Personal" or "My Work" is reached by its id.
+- **Somebody else's own space** is a space like any other: its own name, for someone in it. Its id is never answered as
+  the caller's, and is refused for anyone outside it.
+
+### Folders and moving
+
+An assistant puts a thing where the person says, in their words ("in the Finance folder of my work"), and files it
+elsewhere later (Work Tracker 2142).
+
+- **`list_folders`** lists the folders of every space the person is in, their own first, each with its path
+  (`Clients/Acme`) and id; `space` narrows it to one, `query` to paths holding each word.
+- **`create_item`**, and every app's own create tool, takes an optional `folder` and `space`. A `space` alone is its top.
+  With neither, the item goes where it always did: the default folder for its kind, else the top of their own space.
+- **`move_item`** moves an item of any kind to a `folder`, a `space` (its top), or both. An archived item, or one in the
+  Trash, is refused, saying how to bring it back first.
+- **A folder in words.** It is named by its id (or the start of it), its name in any case, its path, or the end of its path,
+  and `space` by its name or id, as [a person's own space](#a-persons-own-space-by-its-name) is. Only the spaces the person is
+  in are looked through. Several folders of one name are refused with each listed, its path, space and id, for the person to
+  choose; a folder that is in another space than the one named is said to be there, never used; an unknown one names the nearest.
+- **Where it is now.** Every answer says: `folder` on a create (`Clients/Acme in Ada’s Space`), `where`, `space` and `folder`
+  on a move. Should the folder leave its space in the same moment, the item is at the top, and that is what is said.
+- **To another space, the person agrees first.** Who can open the item changes, so the first `move_item` moves nothing and
+  answers what the Explorer's Move Folder step says ([one-explorer.md](../004-index/one-explorer.md)): how many people **gain**
+  and **lose access** (never who: an API token isn't told a space's members), that its share link keeps working, and that a Community post stops
+  showing where the organisation has publishing off. It carries a `confirm` value, and only that value, sent back, moves it.
+  If any of it has changed by then, nothing moves and the new facts come with a new `confirm`. While accounts can't say who is
+  in a space, that is said, and the move is still offered. Within a space there is nothing to agree to: it just moves.
+- **The index decides who may** ([one-explorer-contracts.md](../004-index/one-explorer-contracts.md#moving-a-folder-to-another-space)):
+  someone joined in both spaces, never a link's visitor. A folder the person can't add to is refused by name, and a read-only
+  connection is told it is one. A move inside a space names no space to the index, so it can't become a move to another.
 
 ### Nothing an app's MCP offers is lost
 
@@ -434,7 +547,7 @@ restore_item`, `find_items lists them`).
 Before the server is listed anywhere, an eval measures whether it picks better than the five servers:
 
 - about 60 realistic requests, each with the tool it should lead to and the key arguments;
-- run against (a) the five app servers' tool lists together and (b) this server, both its default ten and
+- run against (a) the five app servers' tool lists together and (b) this server, both its default fourteen and
   `?tools=all`, with a current Claude model and a smaller one;
 - reports the right-tool rate, the right-arguments rate, calls per task and the tool-list tokens.
 
@@ -451,5 +564,9 @@ picking.
 
 - Requests are as each app's MCP allows: the router adds no limit of its own beyond mcp-kit's registration limits.
 - `view_image` reads at most 25 MB (the largest picture any tier uploads) and sends at most 3.5 MB.
-- One `find_items` call is at most six app calls; any other call is one app call (two for the first call in an
+- A contact sheet draws at most 12 pictures, 100 million pixels each (a WebP 12.6 million) and 250 million together.
+- An SVG is at most 2 MB and drawn at most 2048 pixels on its longest side.
+- `list_folders` answers at most 300 folders, saying to narrow it past that, and reads at most 4,000.
+- One `find_items` call is at most six app calls; `list_folders` is two reads of one app's api, and `move_item` up to four
+  of its item's (the spaces, the folders, what the move would do, the move); any other call is one app call (two for the first call in an
   isolate, which also reads that app's tool list).

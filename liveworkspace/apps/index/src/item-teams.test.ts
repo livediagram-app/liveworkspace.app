@@ -30,9 +30,9 @@ describe('item teams for the media service', () => {
     ]);
     expect(res.status).toBe(200);
     expect((await body<Answer>(res)).items).toEqual([
-      { app: 'livediagram', id: own.id, team: null },
-      { app: 'livediagram', id: team.id, team: 'team_1' },
-      { app: 'liveplanner', id: trashed.id, team: 'team_1' },
+      { app: 'livediagram', id: own.id, team: null, owner: 'user_a' },
+      { app: 'livediagram', id: team.id, team: 'team_1', owner: 'user_a' },
+      { app: 'liveplanner', id: trashed.id, team: 'team_1', owner: 'user_a' },
     ]);
   });
 

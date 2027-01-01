@@ -212,7 +212,10 @@ describe('the file card', () => {
   });
 
   it('in the Trash is greyed, counts down and restores', async () => {
-    const trashed = makeItem(1, { trashedAt: NOW - HOUR, purgeAt: NOW + 12 * 86_400_000 - HOUR });
+    const trashed = makeItem(1, {
+      trashedAt: NOW - 18 * 86_400_000,
+      purgeAt: NOW + 12 * 86_400_000 + HOUR,
+    });
     const index = draw([trashed]);
     const el = card('item-1');
     expect(el.hasAttribute('data-trashed')).toBe(true);
@@ -256,7 +259,7 @@ describe('a List row', () => {
     );
     const row = document.querySelector('[data-item-row="item-1"]')!;
     expect(markNames(row, '[data-file-marks] [data-file-mark]')).toEqual([
-      'Team: everyone in the team can open it',
+      'Team: everyone in its space can open it',
       'Made by AI',
     ]);
     expect(row.querySelector('[data-file-line]')!.textContent).toBe('Canvas · 2 hours ago');
@@ -330,9 +333,9 @@ describe('the Trash', () => {
   // Fresh each time: the fake index's Restore changes the item it was given.
   const deleted = () => [
     makeItem(1, {
-      trashedAt: NOW - HOUR,
+      trashedAt: NOW - 18 * 86_400_000,
       trashReason: 'deleted',
-      purgeAt: NOW + 12 * 86_400_000 - HOUR,
+      purgeAt: NOW + 12 * 86_400_000 + HOUR,
     }),
   ];
   const pane = (mode: 'card' | 'list', trashed = deleted()) => (

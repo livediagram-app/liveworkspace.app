@@ -1,4 +1,3 @@
-import { keepUnsavedEdits } from './rebase-local-edits';
 import { receiveKnockOp } from '@/lib/office/knock-inbox';
 import { receiveMeetingOp } from '@/lib/meeting/meeting-invites';
 import { receiveBellOp } from '@/lib/office/reception-bell';
@@ -10,7 +9,7 @@ import { parseViewport } from '@livehuddle/api-schema';
 import type { RoomHandlers } from '@/lib/api-client';
 import type { PresenceCoalescer } from './presence-coalescer';
 import { receiveNudgeOp } from '@/lib/nudge/nudge-inbox';
-import { applyRoomOpToTabs, remoteRoomOp } from './room-op-apply';
+import { applyRoomOpToTabs, remoteRoomOp, remoteTabOp } from './room-op-apply';
 import { keepUnsavedTabChanges } from './meta-keep-local';
 import { foldRemoteOpIntoBaseline } from './save-baseline';
 import { isSupersededByOwnWrite } from './own-element-writes';
@@ -116,8 +115,8 @@ export function receiveRoomOp(
       op.kind === 'document-meta'
         ? (prev) => keepUnsavedTabChanges(prev, applyRoomOpToTabs(prev, op), savedBefore)
         : op.kind === 'tab'
-          ? (prev) => keepUnsavedEdits(prev, applyRoomOpToTabs(prev, op), savedBefore, op.tabId)
-          : remoteRoomOp(op),
+          ? remoteTabOp(op, savedBefore)
+          : remoteRoomOp(op, savedBefore),
     );
     foldRemoteOpIntoBaseline(saveBaseline, op);
     // In the same batch as the tabs update, so the render that shows the op also counts it.

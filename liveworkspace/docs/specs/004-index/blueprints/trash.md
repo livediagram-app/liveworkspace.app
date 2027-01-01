@@ -107,7 +107,7 @@ app `DELETE <app>/api/internal/items/:id`, 6 at a time; a `404` counts as done; 
    tiers are read once a space (`trashDaysForHeads`, 6 at a time, on the entitlement cache), never once an item. A
    space whose tier keeps longer (an upgrade, or Pro off) has its items' dates moved out and stored; one whose tier
    cannot be learnt waits for the next run. No audit row: no person did it.
-3. Drive signals for the owners of personal items moved or purged.
+3. Drive signals for the spaces of the items moved or purged.
 4. Up to 200 tombstones, longest waiting first, drained.
 5. Up to 1,000 events about no item that no scope sees, deleted.
 6. Up to 5,000 team audit rows older than a year, oldest first, deleted (`sweepTeamAudit`,
@@ -133,15 +133,16 @@ first 25 purged items are drained at once, and person notices sent.
    statements). In the threads they are in, `@<name>` and
    `@<handle>` in `latest_text` become `@Deleted account` and `@deleted-account`, whole matches at an `@` that starts a word
    (read 500 at a time in key order, rewritten where they changed and still as read).
-3. Items and folders in a team that outlives them: owner becomes `deleted`.
-4. Their own items (including those in teams closed with them): tombstones in, rows out.
+3. Items and folders in a space that outlives them, their own included: owner becomes `deleted`.
+4. What others made in their My Work, still held as theirs (`MAKER`, `makers.ts`), becomes its maker's in `t:my_<them>` or
+   its Archive, for the deleted teams' run to take home. Then every item still theirs (those in spaces closed with them, those that name no space, and what only they could see): tombstones in, rows out.
 5. Everything else theirs: folders (defaults cascade), opens, use days, Shared with me, placement defaults,
    form reads, thread people; their id in threads' participants and mentions becomes `deleted`, and a thread's
    `latest_author_name` `Deleted account` where its `latest_author_id` is them; actions assigned to
    or by them name `deleted`, their name beside it null; an `action_assigned` event's and delivery's detail naming
    them as `assigneeId` take `deleted` and `assigneeName` null (the events through the `aa:` id range); their old `favourited` events deleted, then `actor_id
 'deleted'` and `actor_name NULL` on the rest of their events; on account events (`item_id` null) whose detail's `personId` is
-   them, `personId 'deleted'` and `memberName NULL`; their `drive_people` row and their My Work's `drive_teams` one; `actor_id 'deleted'`, `actor_name NULL`
+   them, `personId 'deleted'` and `memberName NULL`; their `drive_people` row, the `drive_teams` one of each space that closed, and their `own_spaces` and `own_space_undo` rows; `actor_id 'deleted'`, `actor_name NULL`
    on webhook deliveries they did (`webhookDeliveryPurgeStatement`). Then the team audit log
    (`teamAuditPurgeStatements`): the rows of teams closed with them go; `actor_id 'deleted'`, `actor_name NULL` where
    they acted; `subject_id 'deleted'` and the detail's `personId 'deleted'`, `memberName NULL` where a team event is
@@ -166,7 +167,8 @@ within 20 s and 300 calls, up to `TEAMS_PER_RUN` (2,000):
    account closed, which is nobody), else `admin`; asked about the same way.
 4. The items of everyone with somebody to go to, `CHUNK` (200) a batch, every statement guarded by the team's scope: a
    `moved` event (no actor, `{ folderName: null, teamId: null, fromTeamId }`), `item_calls.made` 0, then `owner_id`,
-   `team_id` null, `scope` `p:<owner>`, `folder_id` null. Then the Drive signals of the team and each new owner.
+   `team_id` null, `scope` `p:<owner>`, `folder_id` null (`made_by` is kept where the file goes to its own
+   `owner_id`, else only `unknown` is), then `settleOwnSpace` for an owner who is converted. Then the Drive signals of the team and each new owner.
 5. No item left: the team's folders, `CHUNK` a statement. An item with nobody to go to keeps them, and is counted (`left`).
 
 A team with such items costs its reads again each run and no write. Logged `[index] deleted teams` with

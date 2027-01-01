@@ -12,6 +12,7 @@ import {
 } from '@livesites/design/site';
 import { SLOTS } from './section-kit';
 import type { SectionContent } from './section-content';
+import { withLook } from './section-look';
 import { KEPT_GROUP } from './section-keep';
 import type { SectionVariant } from './section-variant';
 
@@ -82,8 +83,8 @@ export function layOutMore(kind: SectionKind, root: SiteNode, content: SectionCo
   return out;
 }
 
-/** A variant whose build lays out every paragraph and button. */
+/** A variant whose build lays out every paragraph and button, and wears the section's own look. */
 export function withMore(v: SectionVariant): SectionVariant {
   const build = v.build;
-  return { ...v, build: (c) => layOutMore(v.kind, build(c), c) };
+  return { ...v, build: (c) => withLook(v.kind, layOutMore(v.kind, build(c), c), c.look) };
 }

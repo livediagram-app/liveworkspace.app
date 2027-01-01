@@ -8,6 +8,7 @@ import { VerbRefusal } from '../define';
 import {
   addImage,
   type ImageFrom,
+  type SvgDrawer,
   type UploadedImage,
   type UploadWords,
 } from '@liveworkspace/agent-verbs/images/upload';
@@ -85,12 +86,15 @@ export async function uploadForPlan(
   projectId: string,
   from: ImageFrom,
   source: 'mcp' | 'cli',
+  // What draws an SVG: the MCP's. Without it one is refused.
+  svg?: SvgDrawer,
 ): Promise<UploadedImage> {
   try {
     return await addImage(api, from, {
       source,
       words: GALLERY_WORDS,
       path: planUploadPath(projectId),
+      svg,
     });
   } catch (err) {
     planRefusal(err);

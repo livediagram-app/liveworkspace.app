@@ -371,9 +371,9 @@ describe('POST /api/page-drafts', () => {
     replies = ['{"category":"agenda"}', '{"layout":"agenda"}', '{"title":"Fine"}'];
     expect((await draft({}, { extra: pro })).status).toBe(200);
     expect(service.to('spend').map((s) => [s.owner, s.meter, s.amount])).toEqual([
-      ['p:user_owner', 'aiCredits', 1],
+      ['t:my_user_owner', 'aiCredits', 1],
     ]);
-    service.spent.set('p:user_owner:aiCredits', 50);
+    service.spent.set('t:my_user_owner:aiCredits', 50);
     replies = ['{"category":"agenda"}', '{"layout":"agenda"}', '{"title":"Fine"}'];
     const used = await draft({}, { extra: pro });
     expect(used.status).toBe(429);

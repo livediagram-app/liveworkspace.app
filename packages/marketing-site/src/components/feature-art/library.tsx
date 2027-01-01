@@ -17,7 +17,7 @@ function Lockup({ x, y, colour }: { x: number; y: number; colour: string }) {
   );
 }
 
-/** Save to Library: a selected lock-up on a page, saved, landing in the palette's Library under Personal and a team. */
+/** Save to Library: a selected lock-up on a page, saved, landing in the palette's Library under a person’s own space and a team. */
 export function LibraryArt() {
   const tiles = [
     { x: 182, y: 34, colour: SKY },
@@ -65,11 +65,11 @@ export function LibraryArt() {
           strokeDasharray="2.5 2"
         />
 
-        {/* The palette's Library: Personal and the team's, its items in folders. */}
+        {/* The palette's Library: the person’s own and the team's, its items in folders. */}
         <Panel x={170} y={6} w={112} h={84} title="Library" />
         <rect x="176" y="18" width="32" height="9" rx="4.5" fill={VIOLET} fillOpacity="0.15" />
         <text x="192" y="24.2" textAnchor="middle" fontSize="4.8" fontWeight="700" fill={VIOLET}>
-          Personal
+          Ada’s Space
         </text>
         <text
           x="226"

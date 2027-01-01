@@ -74,7 +74,7 @@ describe('an item restored while the Trash is being purged', () => {
 
 describe('a delete sets the purge date by the space’s owner’s tier', () => {
   it('gives a Free account’s item 7 days and a Pro account’s 30', async () => {
-    fake.tiers.set('p:user_pro', 'pro');
+    fake.tiers.set('t:my_user_pro', 'pro');
     const free = await person('user_free');
     const pro = await person('user_pro');
     const a = await makeItem(free.auth);
@@ -92,7 +92,7 @@ describe('a delete sets the purge date by the space’s owner’s tier', () => {
   });
 
   it('follows the team’s tier for a team’s item, never the person who deleted it', async () => {
-    fake.tiers.set('p:user_pro', 'pro');
+    fake.tiers.set('t:my_user_pro', 'pro');
     fake.tiers.set('t:team_paid', 'pro');
     const pro = await person('user_pro', { teams: [{ id: 'team_free' }, { id: 'team_paid' }] });
     const free = await person('user_free', { teams: [{ id: 'team_paid' }] });
@@ -163,14 +163,14 @@ describe('the Trash’s list', () => {
     const trashedAt = trashedAtOf(a.id);
     expect(purgeAtOf(a.id)).toBe(trashedAt + 7 * DAY);
 
-    fake.set('p:user_owner', 'pro');
+    fake.set('t:my_user_owner', 'pro');
     const listed = await body<{ items: { purgeAt: number }[] }>(
       await call('/trash', { auth: owner.auth }),
     );
     expect(listed.items[0]!.purgeAt).toBe(trashedAt + 30 * DAY);
     expect(purgeAtOf(a.id)).toBe(trashedAt + 30 * DAY);
 
-    fake.set('p:user_owner', 'free');
+    fake.set('t:my_user_owner', 'free');
     const after = await body<{ items: { purgeAt: number }[] }>(
       await call('/trash', { auth: owner.auth }),
     );
@@ -201,7 +201,7 @@ describe('the Trash’s list', () => {
 
 describe('the daily purge by tier', () => {
   it('purges a Free item past its 7 days and keeps everything that is not due', async () => {
-    fake.tiers.set('p:user_pro', 'pro');
+    fake.tiers.set('t:my_user_pro', 'pro');
     const free = await person('user_free');
     const pro = await person('user_pro');
     const now = Date.now();
@@ -263,7 +263,7 @@ describe('the daily purge by tier', () => {
     h.appAnswer = () => new Response(null, { status: 404 });
     fake.calls.length = 0;
     expect((await sweep(h.db.env, now)).purged).toBe(5);
-    expect(fake.to('entitlement')).toEqual([{ owner: 'p:user_ada' }]);
+    expect(fake.to('entitlement')).toEqual([{ owner: 't:my_user_ada' }]);
   });
 
   it('settles nothing and asks nothing when no row is due', async () => {
@@ -283,7 +283,7 @@ describe('the daily purge by tier', () => {
 
 describe('a sweep’s move into the Trash', () => {
   it('stores Free’s shorter date for an empty item, and leaves Pro’s at 30', async () => {
-    fake.tiers.set('p:user_pro', 'pro');
+    fake.tiers.set('t:my_user_pro', 'pro');
     const free = await person('user_free');
     const pro = await person('user_pro');
     const a = await makeItem(free.auth);

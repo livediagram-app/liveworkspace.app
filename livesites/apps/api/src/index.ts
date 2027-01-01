@@ -22,8 +22,10 @@ import { handleAutomationHook } from './routes/automation-hook-route';
 import { handleEmailOptOut } from './routes/email-optout-route';
 import { handleModeration } from './publish/moderation';
 import { handleSiteReports } from './publish/site-reports';
+import { SiteCounts } from './visits/entrypoint';
 import { handleSiteContact } from './publish/site-contact';
 import { handleSiteChallenge } from './publish/challenge';
+import { handleSiteFile } from './publish/site-file';
 import { CORS_HEADERS, forbidden, json, notFound, payloadTooLarge, rateLimited } from './responses';
 import { handleEvents } from './routes/events';
 import { handleImages } from './routes/images';
@@ -46,6 +48,7 @@ import { handleCatalogues } from './routes/catalogues';
 import { handleCapabilities } from './routes/capabilities';
 import { handleOpenapi } from './routes/openapi';
 import { handleUnfurl } from './routes/unfurl';
+import { handleSiteMedia } from './routes/site-media';
 import { handlePictureLink } from './routes/picture-link';
 import type { RouteContext, WorkbenchContext } from './routes/context';
 import { handleSites } from './routes/sites';
@@ -128,10 +131,17 @@ async function routeApiRequest(
     return handleSiteReports(request, env, (p) => executionCtx?.waitUntil(p));
   if (segments[1] === 'moderation') return handleModeration(request, env);
   // A published Contact form's answers, from the host (publish/site-contact.ts): limited per network and per site.
-  if (segments[1] === 'site-contact')
-    return handleSiteContact(request, env, (p) => executionCtx?.waitUntil(p));
+  if (segments[1] === 'site-contact') return handleSiteContact(request, env);
   // A Form section's person check, from the host (publish/challenge.ts): limited per network.
   if (segments[1] === 'site-challenge') return handleSiteChallenge(request, env);
+  // What one of our own files on a site is now, from the host's `/_file/<code>` (publish/site-file.ts): its name and
+  // picture through its site link, limited per network.
+  if (segments[1] === 'site-file' && segments.length <= 5)
+    return handleSiteFile(request, env, {
+      siteId: segments[2],
+      code: segments[3],
+      part: segments[4],
+    });
 
   // Workbench pairing, tickets and sessions are liveworkspace's (liveworkspace/docs/specs/011-workbench/workbench.md): the router sends
   // /api/workbench/* there itself; a caller that reaches this api directly (the CLI against `wrangler dev`) is
@@ -331,6 +341,9 @@ async function routeApiRequest(
     case 'unfurl':
       return await handleUnfurl(ctx);
     // A picture on another site, read for Remove Background (docs/specs/009-elements/images.md "Remove Background").
+    // What a pasted video or website link is (docs/specs/030-site/video-and-embeds.md "In the editor").
+    case 'site-media':
+      return await handleSiteMedia(ctx);
     case 'picture-link':
       return await handlePictureLink(ctx);
     case 'events':
@@ -456,5 +469,8 @@ const worker = {
       );
   },
 } satisfies ExportedHandler<Env>;
+
+// The host's visits, over its COUNTS binding (docs/specs/040-publishing/site-dashboard.md).
+export { SiteCounts };
 
 export default serviceKeysHandler(worker);

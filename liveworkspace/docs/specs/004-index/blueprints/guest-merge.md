@@ -36,7 +36,8 @@ differ. Then one batch, in order:
 
 1. `recordPersonMerges`: a row per app in `APPS` (an upsert that renews `user_id`, `created_at`, `legacy`, and resets
    the attempts), first so the apps hear of it however the rest goes.
-2. Items and folders: `owner_id` the user, a personal one's `scope` to `p:<user>`.
+2. Items and folders: `owner_id` the user, those in the guest's space (`p:<guest>` or `t:my_<guest>`) to the user's: `p:<user>`,
+   then `settleOwnerSpace` names their own space where they are converted. The guest's `own_spaces` row goes.
 3. Opens (the later `last_opened_at`, hidden only if both), use days, Shared with me, placement defaults,
    form reads (the further `seen`), thread people: copied with `INSERT OR IGNORE` or the upsert shown (the account's
    own wins), then the guest's deleted.

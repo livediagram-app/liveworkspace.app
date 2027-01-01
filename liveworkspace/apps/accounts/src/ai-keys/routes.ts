@@ -17,6 +17,7 @@ import { error, json, readBody, type WaitUntil } from '../account-api/http.ts';
 import type { Env } from '../env.ts';
 import { rangeOf } from '../rate-limit.ts';
 import { myWorkId, myWorkOwner } from '@liveworkspace/api-schema/my-work';
+import { readOwnSpace } from '../teams/own-space.ts';
 import { getTeamAuthority } from '../teams.ts';
 import { myWorkOf } from '../teams/my-work.ts';
 import { readAiOff, writeAiOff } from './ai-off.ts';
@@ -88,7 +89,8 @@ export const isAiKeyPath = (parts: string[]): boolean =>
 
 async function readState(env: Env, userId: string) {
   const db = env.AUTH_DB;
-  const myWork = myWorkId(userId);
+  const held = await readOwnSpace(db, userId);
+  const myWork = held?.space_id ?? myWorkId(userId);
   const [own, shared, spaces, off, teamsOff] = await Promise.all([
     readSpaceKey(db, myWork),
     myWorkOf(db, userId),
@@ -96,14 +98,31 @@ async function readState(env: Env, userId: string) {
     readAiOff(db, userId),
     readTeamsAiOff(db, userId),
   ]);
+  const me = held ? await getTeamAuthority(db, myWork, userId) : null;
+  // Its ending is its admins' to see, as in any space.
+  const canManage = !me || me.role === 'admin';
+  const ownKey = own ? stateOf(own) : null;
   return {
     available: aiKeySecrets(env) !== null,
     // No AI: every app hides its AI features for this person, and every AI call for them is refused.
     off,
     // A page from before keys belonged to spaces reads a personal key here: there is none.
     key: null,
-    // Their own My Work, shared or not: its key is theirs to manage.
-    myWork: { id: myWork, shared: shared !== null, key: own ? stateOf(own) : null },
+    // Their own space, and what it is called once it is an ordinary one: its admins manage its key.
+    // Null for someone with no space of their own (ending-a-space.md): there is no key to show or add.
+    myWork:
+      held && !me
+        ? null
+        : {
+            id: myWork,
+            shared: shared !== null,
+            key: ownKey && !canManage ? { ...ownKey, hint: '' } : ownKey,
+            ...(me && {
+              name: me.teamName,
+              canManage,
+              noAi: teamsOff.get(myWork)?.team ?? false,
+            }),
+          },
     teams: spaces.map((team) => {
       const { canManage } = team;
       const state = team.key ? stateOf(team.key) : null;
@@ -132,7 +151,8 @@ async function keyStanding(
 ): Promise<{ admin: boolean; teamName: string | null } | null> {
   const me = await getTeamAuthority(db, spaceId, actorId);
   if (me) return { admin: me.role === 'admin', teamName: me.teamName };
-  return myWorkOwner(spaceId) === actorId ? { admin: true, teamName: null } : null;
+  if (myWorkOwner(spaceId) !== actorId || (await readOwnSpace(db, actorId))) return null;
+  return { admin: true, teamName: null };
 }
 
 /** The AI key routes: `['ai-key']` (read) and `['teams', id, 'ai-key']`. Null for any other path. */

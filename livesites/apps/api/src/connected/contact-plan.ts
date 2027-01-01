@@ -22,8 +22,8 @@ const ID = /^[A-Za-z0-9_.:-]{1,100}$/;
 
 export const CONTACT_PLAN_WORDS = {
   signedOut: 'Sign in to make a plan.',
-  invalid: "That form can't be made a plan.",
-  failed: "Couldn't make the plan. Try again.",
+  invalid: 'That form can’t be made a plan.',
+  failed: 'Couldn’t make the plan. Try again.',
 } as const;
 
 /** The body, checked and trimmed, or null. */

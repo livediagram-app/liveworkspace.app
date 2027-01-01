@@ -10,6 +10,9 @@ import { Callout } from '@liveworkspace/ui/callout';
 import { isConnectedKind, type Site, type SiteSection } from '@livesites/design/site';
 import { connectedShowOf, kindLabel } from '@livesites/templates/site';
 import type { ListedSource } from '@liveworkspace/connected-content';
+import { useAutomationsAccess } from '@liveworkspace/automations-ui/AutomationsContext';
+import { RepublishChoice } from '@/components/shortcuts/lazy';
+import { useToast } from '@/hooks/ui/useToast';
 import { track } from '@/lib/telemetry';
 import { setSiteEditor, useSiteEditor } from '../site-editor-store';
 import { SitePanel } from '../site-ui';
@@ -81,6 +84,19 @@ function Sheet({
   const readable = !!state && typeof state === 'object' && 'kind' in state;
   const canConnect = !!source && readable && !routeProblem;
 
+  // Republish When This Changes, set by the rule Connect writes (docs/specs/013-workspace/automations.md
+  // "Shortcuts"); null until it is touched. `left`: what this section showed, once nothing else on the site shows it.
+  const access = useAutomationsAccess();
+  const toast = useToast();
+  const [republish, setRepublish] = useState<boolean | null>(null);
+  const was = section.source;
+  const left =
+    was &&
+    was.itemId !== pickedId &&
+    !site.sections.some((s) => s.id !== section.id && s.source?.itemId === was.itemId)
+      ? { id: was.itemId, name: was.name || KIND_APP[kind] }
+      : null;
+
   const pick = (item: ListedSource) =>
     setDraft((d) => ({
       ...d,
@@ -124,6 +140,20 @@ function Sheet({
       `SiteConnected${kindLabel(kind).replace(/s$/, '').replace(/\s+/g, '')}`,
     );
     setSiteEditor({ panel: null, connectFor: null, selection: { sectionId: section.id } });
+    if (access && (republish !== null || left))
+      void import('@/components/shortcuts/republish')
+        .then((m) =>
+          m.applyRepublish(access, {
+            source: { id: source.itemId, name: source.name || KIND_APP[kind] },
+            left,
+            want: republish,
+          }),
+        )
+        .catch(() =>
+          toast.error(
+            'Connected, but couldn’t set it to republish. Turn that on in the section’s settings.',
+          ),
+        );
   };
 
   return (
@@ -192,6 +222,14 @@ function Sheet({
                 <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
                   {publicSentence(source)}
                 </p>
+                {access ? (
+                  <RepublishChoice
+                    source={{ id: source.itemId, name: source.name ?? '' }}
+                    was={left?.id ?? null}
+                    value={republish}
+                    onChange={setRepublish}
+                  />
+                ) : null}
               </>
             ) : null}
           </>

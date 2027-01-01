@@ -32,6 +32,7 @@ import type { FrontDoor } from './front-door';
 import { lintResult } from './lint';
 import { checkBase } from './plans';
 import { engineRefusal, type ChangesetBody } from './request';
+import type { GalleryTeamClaim } from '@liveworkspace/media';
 import { scopedPictureRefusal } from './scoped-pictures';
 import { readSelections } from './selections';
 import { readStoredTab, type StoredTab } from './stored-tab';
@@ -46,6 +47,8 @@ type SubmitArgs = SharedArgs<DesignEnv, 'design', DesignDTO, ChangesetBody, Fron
   // The caller's grant is confined to this tab (docs/specs/013-workspace/tab-scoped-share-links.md): the library it
   // places and detaches from, and names in a refusal, is the mains its tab already uses.
   tabScoped?: boolean;
+  // The author's teams, as their token names them: a tab-scoped grant places its author's own pictures.
+  teams: readonly GalleryTeamClaim[] | null;
 };
 
 type Lint = { lint: LintReport | null };
@@ -90,7 +93,7 @@ export const { submitChangeset, writtenFooter } = createChangesetSubmit<
     }),
   compiledRefusal: async (args, stored, compiled) =>
     args.tabScoped && stored
-      ? scopedPictureRefusal(args.env, args.author.id, stored.tab, compiled.tab)
+      ? scopedPictureRefusal(args.env, args.author.id, args.teams, stored.tab, compiled.tab)
       : null,
   withServerRules,
   finishTab: null,

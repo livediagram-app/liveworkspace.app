@@ -6,20 +6,20 @@ Tracker 1560; a phone's corner, Work Tracker 1561), with
 
 ## Files
 
-| File                                                           | Role                                                                                                    |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `packages/avatar/src/walk-stick.ts`                            | Pure: `stickPush`, `stickPace`, `steerDirection`, `steerPace`, the constants, the channel               |
-| `packages/avatar/src/arrow-turn.ts`                            | The camera's turn as set (exact); `planDir` rounds it, `planVector` turns a screen vector               |
-| `packages/avatar/src/hooks/useAvatarStick.ts`                  | The walk's listener on the channel: writes `heldRef.current.stick`, stands you up, rests                |
-| `packages/avatar/src/hooks/useAvatarKeys.ts`                   | `AvatarHeldKeys.stick`; a key change keeps the stick's push                                             |
-| `packages/avatar/src/hooks/useAvatarWalkLoop.ts`               | Steers by `steerDirection`, at `steerPace`                                                              |
-| `apps/editor/components/canvas/walk-stick/WalkStick.tsx`       | The pad and the knob: its own pointer, the knob moved by a ref, the run rim, the spring, its hover card |
-| `apps/editor/components/canvas/walk-stick/walk-stick-place.ts` | `walkStickCorner`: whether it shows, where in the row, and whether a phone's Turn and Fit show (pure)   |
-| `apps/editor/components/canvas/CanvasChrome.tsx`               | Mounts the stick in the bottom-right cluster's row while the avatar palette shows                       |
-| `apps/editor/components/calls/useCallDockFit.ts`               | Counts the stick as one of the row's buttons (its `[data-cluster-buttons]` span), unchanged             |
-| `apps/editor/hooks/canvas/useCanvasPinchZoom.ts`               | Counts only the touches not on the stick (`[data-walk-stick]`)                                          |
-| `apps/editor/hooks/canvas/useCanvasPanAndMarquee.ts`           | A pan follows only the pointer that started it (`PanState.pointerId`)                                   |
-| `apps/editor/hooks/canvas/useCanvasSurfaceGestures.ts`         | Starts a pan with its pointer's id; the stick is `[data-floating-panel]`, so it walks never             |
+| File                                                            | Role                                                                                                    |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `packages/avatar/src/walk-stick.ts`                             | Pure: `stickPush`, `stickPace`, `steerDirection`, `steerPace`, the constants, the channel               |
+| `packages/avatar/src/arrow-turn.ts`                             | The camera's turn as set (exact); `planDir` rounds it, `planVector` turns a screen vector               |
+| `packages/avatar/src/hooks/useAvatarStick.ts`                   | The walk's listener on the channel: writes `heldRef.current.stick`, stands you up, rests                |
+| `packages/avatar/src/hooks/useAvatarKeys.ts`                    | `AvatarHeldKeys.stick`; a key change keeps the stick's push                                             |
+| `packages/avatar/src/hooks/useAvatarWalkLoop.ts`                | Steers by `steerDirection`, at `steerPace`                                                              |
+| `apps/editor/components/canvas/walk-stick/WalkStick.tsx`        | The pad and the knob: its own pointer, the knob moved by a ref, the run rim, the spring, its hover card |
+| `apps/editor/components/canvas/walk-stick/walk-stick-place.ts`  | `walkStickCorner`: whether it shows, where in the row, and whether a phone's Turn and Fit show (pure)   |
+| `apps/editor/components/canvas/CanvasChrome.tsx`                | Mounts the stick in the bottom-right cluster's row while the avatar palette shows                       |
+| `apps/editor/components/calls/useCallDockFit.ts`                | Counts the stick as one of the row's buttons (its `[data-cluster-buttons]` span), unchanged             |
+| `apps/editor/hooks/canvas/useCanvasPinchZoom.ts`                | Counts only the touches not on the stick (`[data-walk-stick]`)                                          |
+| `packages/workbench/src/hooks/canvas/useCanvasPanAndMarquee.ts` | A pan follows only the pointer that started it (`PanState.pointerId`)                                   |
+| `apps/editor/hooks/canvas/useCanvasSurfaceGestures.ts`          | Starts a pan with its pointer's id; the stick is `[data-floating-panel]`, so it walks never             |
 
 ## Domain and naming
 
@@ -146,7 +146,7 @@ Tracker 1560; a phone's corner, Work Tracker 1561), with
 | Shown on every device while walking only; a phone's corner   | `apps/editor/components/canvas/walk-stick/walk-stick-place.test.ts`      |
 | Mouse drag steers; placed by the row; hover card             | `apps/editor/components/canvas/walk-stick/WalkStick.test.tsx`            |
 | A pinch ignores the stick's finger                           | `apps/editor/hooks/canvas/useCanvasPinchZoom.test.tsx`                   |
-| A pan follows only its own pointer                           | `apps/editor/hooks/canvas/useCanvasPanAndMarquee.test.tsx`               |
+| A pan follows only its own pointer                           | `packages/workbench/src/hooks/canvas/useCanvasPanAndMarquee.test.tsx`    |
 
 ## Constants and configuration
 

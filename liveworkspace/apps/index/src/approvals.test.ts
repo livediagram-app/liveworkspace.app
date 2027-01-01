@@ -138,6 +138,24 @@ describe('asking for approval', () => {
     });
   });
 
+  it('tells the item’s app once when everyone asked has approved, for its rules', async () => {
+    const { ada, bo, cy, item } = await setup();
+    await ask(ada.auth, item.id, { approverIds: ['user_b', 'user_c'] });
+    const given = async () => {
+      await settle();
+      return h.appCalls
+        .map((c) => c.body as { type?: string } | undefined)
+        .filter((b) => b?.type === 'approval_given');
+    };
+    await decide(bo.auth, item.id, 'approve');
+    await decide(cy.auth, item.id, 'request_changes');
+    expect(await given()).toEqual([]);
+    await decide(cy.auth, item.id, 'approve');
+    expect(await given()).toEqual([
+      expect.objectContaining({ approverId: 'user_c', approverName: 'Cy' }),
+    ]);
+  });
+
   it('refuses malformed requests', async () => {
     const { ada, item } = await setup();
     const bad = async (input: Record<string, unknown>, code: string) => {

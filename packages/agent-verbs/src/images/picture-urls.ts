@@ -1,6 +1,6 @@
 // The pictures an agent writes by address (liveknowledge/docs/specs/024-agents/knowledgebase-for-agents.md "Pictures in
 // a page's Markdown"; livedocuments/docs/specs/024-agents/pages-for-agents.md "Pictures in an article's Markdown"):
-// before a tool that writes Markdown (liveknowledge's create_page, write_page and suggest_edit, livedocuments'
+// (`file`: the one written to, whose space's gallery takes them) before a tool that writes Markdown (liveknowledge's create_page, write_page and suggest_edit, livedocuments'
 // write_article, and their CLI commands) sends it, each `![alt](https://...)` outside code is fetched into the
 // caller's gallery through upload_image's own SSRF-safe fetch and upload (upload.ts), and its gallery id written in
 // its place.
@@ -15,9 +15,12 @@ import {
 import { VerbRefusal } from '../define';
 import { addImage } from './upload';
 
-// How the pictures are uploaded: as which tool, the gallery's tools in words, and the fetch's own options (a test's
-// resolver and fetch; the SSRF rules are fetchImageUrl's, never these).
-type UploadOptions = Pick<Parameters<typeof addImage>[2], 'source' | 'words' | 'fetch'>;
+// How the pictures are uploaded: as which tool, the gallery's tools in words, what draws an SVG, and the fetch's own
+// options (a test's resolver and fetch; the SSRF rules are fetchImageUrl's, never these).
+type UploadOptions = Pick<
+  Parameters<typeof addImage>[2],
+  'source' | 'words' | 'fetch' | 'file' | 'svg'
+>;
 
 /** The most picture URLs one call fetches. */
 export const PICTURE_URLS_MAX = 20;

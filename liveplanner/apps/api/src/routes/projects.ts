@@ -201,7 +201,8 @@ function createRequestOf(
     ...(typeof body.folderId === 'string' || body.folderId === null
       ? { folderId: body.folderId }
       : {}),
-    ...(typeof body.teamId === 'string' ? { teamId: body.teamId } : {}),
+    // Null is the caller's own space, on purpose; left out, it is their default space.
+    ...(typeof body.teamId === 'string' || body.teamId === null ? { teamId: body.teamId } : {}),
     intent: indexIntentOf(intent),
     source: itemSourceOf(body.source),
   };
@@ -284,7 +285,7 @@ export async function handlePlanRequest(ctx: PlanRouteContext): Promise<Response
       // (docs/specs/025-community/community.md "Viewing a post's plan"); a tab-scoped visitor
       // (docs/specs/013-workspace/tab-scoped-share-links.md) sees the other tabs locked.
       const caller = ctx.resolveOwner();
-      const reader = redactProjectForReader(d, caller);
+      const reader = redactProjectForReader(d, caller, ctx.teams);
       // Its space's own read carries the post's state, for the header's Public badge after a reload.
       const seen =
         caller !== null && grant.shareCode === null
@@ -331,7 +332,9 @@ export async function handlePlanRequest(ctx: PlanRouteContext): Promise<Response
       // An agent's tab order and folders (the MCP's change_tabs, tab-folders.md "Agents") reach them the same way.
       if (ctx.token && liveDoc && (name !== existing.name || order))
         ctx.waitUntil?.(relayProjectRename(env, id, liveDoc.name, liveDoc.tabs));
-      return json({ project: liveDoc ? redactProjectForReader(liveDoc, owner) : liveDoc });
+      return json({
+        project: liveDoc ? redactProjectForReader(liveDoc, owner, ctx.teams) : liveDoc,
+      });
     }
   }
 

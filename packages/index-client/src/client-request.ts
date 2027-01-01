@@ -49,6 +49,10 @@ export type IndexClientOptions = {
   // Sent on every call besides the token: an app's server acting for a person (createIndexDelegateClient).
   headers?: Record<string, string>;
   fetch?: typeof fetch;
+  // A page that can ask its person for a default space (liveworkspace/docs/specs/003-accounts/ending-a-space.md "The
+  // default space"): called when a file that names no place finds them out of theirs, and answers whether they picked
+  // one. The file is then made; not picked, the create is refused as `pick_default_space`. Without it nobody is asked.
+  pickSpace?: () => Promise<boolean>;
   // How long a read (a GET answered as JSON) may take before it fails as a TimeoutError; 0 for no limit.
   readTimeoutMs?: number;
 };

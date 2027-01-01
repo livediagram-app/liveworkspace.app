@@ -3,7 +3,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { MigrationApp } from '@liveworkspace/migration';
 import type { OwnerMap } from '../owner-map.ts';
-import type { LedgerView, SqlWriter } from '../sql.ts';
+import { literal, type LedgerView, type SqlWriter } from '../sql.ts';
 import type { Report } from './report.ts';
 
 // Each database's tables in the order their rows may point at each other (sql.ts SqlWriter).
@@ -69,5 +69,23 @@ export type PlanContext = {
 
 export const scopeOf = (owner: string, teamId: string | null): string =>
   teamId ? `t:${teamId}` : `p:${owner}`;
+
+/**
+ * The `team_id` and `scope` the index's row is written with. A person's own work names no space, but for an account whose
+ * own space the index holds a record of (liveworkspace/docs/specs/003-accounts/blueprints/own-space.md, `own_spaces`),
+ * where every row does: the statement reads that record as it runs, so none is ever left in the form from before.
+ */
+export function placeColumns(
+  owner: string,
+  teamId: string | null,
+): { teamId: string | null | { raw: string }; scope: string | { raw: string } } {
+  if (teamId !== null || !owner.startsWith('user_'))
+    return { teamId, scope: scopeOf(owner, teamId) };
+  const own = `(SELECT space_id FROM own_spaces WHERE person_id = ${literal(owner)})`;
+  return {
+    teamId: { raw: own },
+    scope: { raw: `COALESCE('t:' || ${own}, ${literal(scopeOf(owner, null))})` },
+  };
+}
 
 export const DAY_MS = 86_400_000;

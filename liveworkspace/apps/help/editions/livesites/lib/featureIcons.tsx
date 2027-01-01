@@ -96,11 +96,28 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M7.5 11v3.5a2 2 0 0 0 2 2H12" />
     </Glyph>
   ),
+  // A film in a page's window.
+  'videos-and-embeds': (
+    <Glyph>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M3 8.5h18M6 6.25h.01" />
+      <path d="M10.5 11.5v5l4-2.5z" />
+    </Glyph>
+  ),
   // A globe: the site on the web.
   'publish-your-site': (
     <Glyph>
       <circle cx="12" cy="12" r="9" />
       <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
+    </Glyph>
+  ),
+  // A page of cards, a line of visits rising across the widest.
+  'site-dashboard': (
+    <Glyph>
+      <rect x="3" y="3" width="18" height="11" rx="2" />
+      <path d="M6 11l3.5-3.5L12.5 9 18 5.5" />
+      <rect x="3" y="17" width="7.5" height="4" rx="1" />
+      <rect x="13.5" y="17" width="7.5" height="4" rx="1" />
     </Glyph>
   ),
   // An address bar with a padlock: your own domain over HTTPS.

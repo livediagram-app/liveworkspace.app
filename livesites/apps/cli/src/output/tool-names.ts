@@ -27,6 +27,7 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   upload_image: 'image add',
   delete_image: 'image rm',
   change_site: 'site change',
+  list_site_layouts: 'site layouts',
   publish_site: 'site publish',
 };
 

@@ -19,7 +19,9 @@ export function ModifierHint({
 } & Omit<ComponentProps<typeof SharedModifierHint>, 'altHint'>) {
   const movingNote = useInsertionDragInHand();
   const palette = usePaletteDragPreview();
-  const insertBetween = movingNote || (esBoard && palette?.note === true);
+  // Not offered to anyone read-only (a Participant among them): the gate that opens the slot refuses them
+  // (lib/insert-between.ts canInsertBetweenOn).
+  const insertBetween = !hint.readOnly && (movingNote || (esBoard && palette?.note === true));
   return (
     <SharedModifierHint
       {...hint}

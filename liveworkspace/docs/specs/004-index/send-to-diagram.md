@@ -44,7 +44,7 @@ the caption links back to the exact place (`#t=<tab>&el=<element>`, as Send to P
   source on every send, as Send to Plan does.
 - **Edit on the diagram**, for a new tab or an update: the person's own Editor access to the whole diagram (never
   through a share link), checked by the index on every write; a diagram in the Trash or archived is refused.
-- A new diagram is the person's own personal item: nobody else gains anything, and the source is never changed.
+- A new diagram is in the person's own space: nobody outside it gains anything, and the source is never changed.
 
 ## The picker
 

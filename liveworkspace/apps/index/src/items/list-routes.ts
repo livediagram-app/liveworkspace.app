@@ -19,7 +19,7 @@ import {
   LIST_LIMIT_MAX,
   ITEM_VIEWS,
 } from '@liveworkspace/index-client';
-import { type Person, teamScope, ownScopes, withArchives } from '../auth';
+import { type Person, ownScopes, spaceScopes, withArchives } from '../auth';
 import { isId, parseLimit, decodeCursor, decodeTrashCursor } from '../codec';
 import { PURGE_NOW_MAX } from '../config';
 import type { PersonContext } from '../context';
@@ -136,14 +136,14 @@ export async function parseListSpec(
   if (cursor) spec.cursor = cursor;
   if (scopes) spec.scopes = scopes;
   // A space's Drive sync lists that space's items only, in every view: nothing shared with whoever connected it.
-  if (person.driveSpace) spec.scopes = [teamScope(person.driveSpace)];
+  if (person.driveSpace) spec.scopes = spaceScopes(person.driveSpace);
   // The data export lists one scope: the person's personal items, or the one team it named.
   if (person.export) {
     spec.view = 'all';
     // The Archive with it: Download Your Data holds every document they own, and a team's every one of the team's.
     spec.scopes = person.teams[0]
-      ? withArchives(person.id, [teamScope(person.teams[0])])
-      : ownScopes(person.id);
+      ? withArchives(person.id, spaceScopes(person.teams[0]))
+      : ownScopes(person);
   }
   const folder = params.get('folder');
   if (folder !== null) {
@@ -211,7 +211,7 @@ export async function handleList(ctx: PersonContext, view: ItemView): Promise<Re
   const answer = await listItems(ctx.env, ctx.person, spec);
   // The Trash shows each item's date as its space's tier now keeps it, stored so a downgrade never takes it back
   // (trash-retention.ts, Work Tracker 1582).
-  if (spec.view === 'trash') await extendListedDates(ctx.env, answer.items);
+  if (spec.view === 'trash') await extendListedDates(ctx.env, answer.items, ctx.person);
   return json(answer);
 }
 
@@ -236,7 +236,7 @@ export async function handleTrash(ctx: PersonContext): Promise<Response> {
   if (team && !(await inTeamNow(env, person, team))) return forbidden('not_team_member');
   // A space's Trash holds its archived items' too (blueprints/archive.md).
   const scopes = JSON.stringify(
-    team ? withArchives(person.id, [teamScope(team)]) : ownScopes(person.id),
+    team ? withArchives(person.id, spaceScopes(team)) : ownScopes(person),
   );
   const { results: listed } = await env.INDEX_DB.prepare(
     `SELECT id, app FROM items WHERE scope IN (SELECT value FROM json_each(?)) AND trashed_at IS NOT NULL${appParam ? ' AND app = ?' : ''}
@@ -252,7 +252,8 @@ export async function handleTrash(ctx: PersonContext): Promise<Response> {
     { trashed: true },
   );
   // From the Trash: the mirror's read of the Trash shows them gone, so no item needs naming.
-  if (results.length > 0) touchItem(ctx.drive, { owner_id: person.id, team_id: team || null });
+  if (results.length > 0)
+    touchItem(ctx.drive, { owner_id: person.id, team_id: team || (person.own ?? null) });
   if (results.length > 0) {
     const ids = results.slice(0, PURGE_NOW_MAX).map((r) => r.id);
     ctx.waitUntil(drainTombstonesSoon(env, ids));

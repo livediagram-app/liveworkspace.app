@@ -76,7 +76,9 @@ describe('layerStackTourSteps', () => {
     expect(sel('edit')).toBe('[data-element-id="st"] [data-concept-row="0"]');
     expect(sel('notes')).toBe('[data-element-id="st"] [data-concept-note="0"]');
     expect(sel('colours')).toBe('[data-element-id="st"] [data-concept-row="2"]');
-    expect(sel('add')).toBe('[data-quick-ring] button[aria-label="Add Layer"]');
+    expect(sel('add')).toBe(
+      '[data-next-ghost][aria-label="Add Layer"], [data-quick-ring] button[aria-label="Add Layer"]',
+    );
     expect(sel('rows')).toBe('[data-tour-menu-target]');
   });
 
@@ -114,6 +116,19 @@ describe('layerStackTourSteps', () => {
     add.cleanup!(a);
     expect(clicks).toEqual(['below', 'below']);
     expect(below.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('rests on the ghost where the stack shows one, opening nothing', async () => {
+    document.body.innerHTML =
+      '<button data-next-ghost="row" aria-label="Add Layer"></button><button data-quick-plus="below" aria-expanded="false"></button>';
+    const clicked = vi.fn();
+    document.querySelector('[data-quick-plus]')!.addEventListener('click', clicked);
+    const add = layerStackTourSteps(ctxOf()).find((s) => s.id === 'add')!;
+    await add.prepare!(api());
+    expect(clicked).not.toHaveBeenCalled();
+    expect(document.querySelector(add.selector!(api())!)).toBe(
+      document.querySelector('[data-next-ghost]'),
+    );
   });
 
   it('previews Build on the animation step only, and stops it on leaving', async () => {

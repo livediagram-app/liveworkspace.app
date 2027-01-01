@@ -4,6 +4,7 @@
 // spaces, the confirmations, This Browser's dialogs and the dialog frame) loads from its own chunk, the first time a
 // dialog opens or once the page is idle (Dialogs.tsx, lazy-dialogs.ts), never in the Explorer's first load.
 
+import { isSharedSpace, spacesHere, useSpacesHere } from '@liveworkspace/ui/own-space';
 import { lazy, Suspense, useMemo, useRef } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
 import { isWithin } from '../data/useFolders';
@@ -24,7 +25,6 @@ import {
   UseAsDefaultDialog,
 } from './lazy-dialogs';
 import {
-  noteSyncPlace,
   setThisBrowserArchived,
   THIS_BROWSER_REFUSED,
   thisBrowserDeleteCopy,
@@ -32,6 +32,7 @@ import {
 } from '../this-browser';
 import { MoveFolderDialog } from './MoveFolderDialog';
 import { LocalSpaceDialog } from './this-browser-space/LocalDialogs';
+import { SyncLocalDialog } from './this-browser-space/SyncLocalDialog';
 import { ArchiveIcon } from '../ui/icons';
 import { kindWords } from '../words';
 import { canArchiveItem } from '@liveworkspace/api-schema/archive-rules';
@@ -84,6 +85,7 @@ const THIS_BROWSER_SPACE: PlacementSpace = {
 export function OpenDialog() {
   const ctx = useExplorer();
   const teamsCtx = useTeams();
+  const ownId = useSpacesHere().own?.id ?? null;
   // New Team in Move, name only: the same `create` as the sidebar's, the item then filed into it.
   const onCreateTeam = teamsCtx.canRun
     ? async (name: string) => {
@@ -253,18 +255,22 @@ export function OpenDialog() {
     case 'share': {
       const item = dialog.item;
       const loadTabs = shareHost?.loadTabs;
+      // The space whose people the Team tab lists: the reader's own has an id once it is one, or is shared.
+      const spaceId = item.teamId ?? ownId;
       const community = shareHost?.community?.(item);
       const share = {
         client,
         item,
         // The Team tab's link: the item's own address, absolute, as a member opens it (never through a link).
         itemUrl: absoluteHref(itemHref({ ...item, sharedVia: null })),
-        teamName: item.teamId ? (teams.find((t) => t.id === item.teamId)?.name ?? null) : null,
+        teamName: item.teamId
+          ? (teams.find((t) => t.id === item.teamId)?.name ?? null)
+          : ctx.spaceName(null),
         // The Team tab's list, from accounts.
         loadTeamMembers:
-          item.teamId && teamsCtx.host
+          spaceId && teamsCtx.host
             ? async () => {
-                const details = await teamsCtx.host!.team(item.teamId!);
+                const details = await teamsCtx.host!.team(spaceId);
                 return (details?.members ?? []).map((m) => ({
                   ...m,
                   self: m.id === details!.team.myMemberId,
@@ -360,54 +366,8 @@ export function OpenDialog() {
         />
       );
     }
-    case 'sync-local': {
-      const { item, to } = dialog;
-      const name = item.title || 'Untitled';
-      const place = to.folderId
-        ? (folders.byId.get(to.folderId)?.name ?? 'the folder')
-        : to.teamId
-          ? (ctx.teamName(to.teamId) ?? 'the team')
-          : SIDEBAR_LABELS.myWork;
-      const sync = thisBrowser?.sync;
-      const syncHref = thisBrowser?.syncHref?.(item);
-      if (!sync && !syncHref) return null;
-      return (
-        <ConfirmDialog
-          open
-          title={`Sync ${quoted(name)} to your account?`}
-          message={
-            sync
-              ? `It’s kept only in this browser. To go into ${place} it moves to your account first, and then it’s on every device you sign in on.`
-              : to.folderId || to.teamId
-                ? `It’s kept only in this browser. To go into ${place} it moves to your account first: it opens in the editor to sync, and it goes into ${place} the next time you’re here.`
-                : `It’s kept only in this browser. It opens in the editor to sync, and goes into ${place} in your account.`
-          }
-          confirmLabel={sync ? 'Sync and Move' : `Sync ${ctx.kind.one}`}
-          onCancel={close}
-          onConfirm={() => {
-            close();
-            // Out of Archived first: the editor opens it to sync, and it opens no archived one.
-            if (dialog.archived) setThisBrowserArchived(ctx.app, item.id, null);
-            if (!sync) {
-              // Where it should land, for the next Explorer here to move it once the index has it (useSyncPlaces).
-              noteSyncPlace(ctx.app, item.id, to);
-              window.location.assign(syncHref!);
-              return;
-            }
-            // In place (the editor's panel): once it's in the account, under the same id, it moves where it was dropped.
-            void Promise.resolve(sync(item))
-              .then(() => client.getItem(item.id))
-              .then(({ item: synced }) =>
-                synced.folderId === to.folderId && synced.teamId === to.teamId
-                  ? true
-                  : actions.move(synced, to),
-              )
-              .catch(() => false)
-              .finally(ctx.reloadLists);
-          }}
-        />
-      );
-    }
+    case 'sync-local':
+      return <SyncLocalDialog key={dialog.item.id} dialog={dialog} />;
     case 'use-as-default':
       return <UseAsDefaultDialog folderId={dialog.folderId} onClose={close} />;
     case 'default-folders':
@@ -429,10 +389,10 @@ export function OpenDialog() {
   }
 }
 
-/** What emptying this Trash deletes: whose, every app's items in it. */
+/** What emptying this Trash deletes: whose, every app's items in it, and that others lose it too where they are in it. */
 function emptyTrashMessage(target: { teamId: string | null; title: string }): string {
-  if (target.teamId) {
-    return `Everything in ${target.title}’s Trash is deleted for good, for the whole team. This can’t be undone.`;
+  if (isSharedSpace(spacesHere(), target.teamId)) {
+    return `Everything in ${target.title}’s Trash is deleted for good, for everyone in the space. This can’t be undone.`;
   }
   return 'Everything in your Trash is deleted for good. This can’t be undone.';
 }

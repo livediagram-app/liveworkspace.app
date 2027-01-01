@@ -67,6 +67,7 @@ export const TESTIMONIALS_VARIANTS: readonly SectionVariant[] = [
     kind: 'testimonials',
     label: 'Cards',
     blurb: 'Three quotes in cards, with names and places.',
+    goodFor: 'Three quotes of about the same length.',
     build: (c) =>
       section({ gap: '2xl' }, [
         intro(c, { align: 'center', measure: 20 }),
@@ -108,6 +109,7 @@ export const TESTIMONIALS_VARIANTS: readonly SectionVariant[] = [
     kind: 'testimonials',
     label: 'Big Quote',
     blurb: 'One quote set large, with a portrait.',
+    goodFor: 'One quote worth a section of its own.',
     build: (c) => {
       const item = c.items?.[0];
       return section({ spacing: 'roomy', width: 'wide' }, [
@@ -143,6 +145,7 @@ export const TESTIMONIALS_VARIANTS: readonly SectionVariant[] = [
     kind: 'testimonials',
     label: 'Columns',
     blurb: 'Quotes side by side, each under a rule.',
+    goodFor: 'Two or three longer quotes.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         intro(c, { measure: 20 }),
@@ -172,6 +175,7 @@ export const TESTIMONIALS_VARIANTS: readonly SectionVariant[] = [
     kind: 'testimonials',
     label: 'Spotlight',
     blurb: 'The first quote on an accent card, the rest beside it.',
+    goodFor: 'One best quote with a few more to back it.',
     build: (c) => {
       const [lead, ...rest] = c.items ?? [];
       return section({ gap: '2xl', width: 'wide' }, [
@@ -240,6 +244,7 @@ export const TESTIMONIALS_VARIANTS: readonly SectionVariant[] = [
     kind: 'testimonials',
     label: 'Centred',
     blurb: 'One quote centred, its portrait and name below.',
+    goodFor: 'One short quote between two sections.',
     build: (c) => {
       const item = c.items?.[0];
       return section({ spacing: 'roomy', width: 'normal', align: 'center', gap: '2xl' }, [
@@ -295,6 +300,7 @@ export const TESTIMONIALS_VARIANTS: readonly SectionVariant[] = [
     kind: 'testimonials',
     label: 'Rows',
     blurb: 'Each quote on a ruled line, its author to the left.',
+    goodFor: 'Several quotes to read down the page.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         intro(c, { measure: 20 }),

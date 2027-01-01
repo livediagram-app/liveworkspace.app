@@ -4,6 +4,11 @@ Follow the references below only as needed; never upfront.
 
 - ./sign-in.md - when working on how signing in works: the OAuth flow, the sign-in and registration pages, closing an account, registering an app, security notes
 - ./accounts.md - when working on what an account holds: guests, sessions on app addresses, teams, API tokens, settings, profiles, onboarding and notification emails, the account API
+- ./own-space.md - when working on a person's own space (once My Work): how it is made at sign-up, its name and its
+  mark, whose it is, guests' spaces, and converting the ones from before
+- ./ending-a-space.md - when working on deleting or leaving any space: the last-space rule, where the files go, what
+  happens when an account closes, and the default space for new files
+- ./own-space-runbook.md - when converting accounts on staging or production: every step, what good looks like, undo
 - ./organisations.md - when working on organisations: the parent of teams, its admins and members, entering a team
   you are not in, the directory and join requests, a team moving in, merging, its audit log and its routes
 - ./ai-keys.md - when working on AI keys: a space's own provider key, which key is used where, the Settings

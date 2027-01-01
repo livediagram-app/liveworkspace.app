@@ -40,10 +40,11 @@ export interface Env {
   // binding, with the key the two share (accounts' ACCOUNTS_KEY_MEDIA). Either unset, every team's Library stays.
   ACCOUNTS?: Fetcher;
   ACCOUNTS_KEY_MEDIA?: string;
-  // The one-off team gallery move (team-move.ts): the index's INDEX_KEY_MEDIA, with which it asks which team each
-  // item placing a picture is, through the INDEX binding. Unset, the move waits.
+  // Pictures follow their file (picture-moves/): the index's INDEX_KEY_MEDIA, with which the index says files moved and
+  // this service asks it, through the INDEX binding, which and where to. Unset, pictures stay where they are.
   // Also what proves the visitor whose wrong share codes the index counts (previews/access.ts): unset, a wrong code at
-  // a preview door counts against no one.
+  // a preview door counts against no one. The index also passes on, with it, accounts' word about a person's own space
+  // (own-space/route.ts).
   INDEX_KEY_MEDIA?: string;
   // Pro (liveworkspace/docs/specs/019-subscription/subscription.md): the four vars `subscriptionClientOf(env,
   // 'liveworkspace.app')` reads. PRO_ENABLED is the flag (`true`, `1` or `on`; unset is off, and nothing asks the

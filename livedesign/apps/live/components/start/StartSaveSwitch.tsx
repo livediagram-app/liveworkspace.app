@@ -8,6 +8,7 @@ import { useToast } from '@/hooks/ui/useToast';
 import { ConversionInProgressError, syncFailureMessage } from '@/lib/offline/offline-convert';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import type { StartPalette } from './start-palette';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 const KIND = kindWords('livedesign').one;
 
@@ -19,6 +20,7 @@ export function StartSaveSwitch({ palette }: { palette: StartPalette }) {
   const ctx = useOptionalEditorContext();
   const toast = useToast();
   const onServer = !useIsOfflineDesign(ctx?.designId ?? null);
+  const sharedSpace = useSharedSpace(ctx?.designTeamId);
   if (!ctx) return null;
   const selfId = ctx.selfParticipant.id;
   const shown = showsSaveSwitch({
@@ -28,7 +30,7 @@ export function StartSaveSwitch({ palette }: { palette: StartPalette }) {
     embedded: ctx.embedMode || ctx.workbenchMode,
     tabCount: ctx.tabs.length,
     empty: ctx.activeTab.elements.length === 0,
-    shared: ctx.designShareable || !!ctx.designTeamId || !!ctx.sessionShareCode,
+    shared: ctx.designShareable || sharedSpace !== null || !!ctx.sessionShareCode,
     othersPresent: ctx.livePresence.some((p) => p.id !== selfId),
   });
   return (

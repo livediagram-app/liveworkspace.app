@@ -8,6 +8,7 @@
 import { useState } from 'react';
 import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { SwitchRow } from '@liveworkspace/ui';
+import { useSpacesHere, type SpacesHere } from '@liveworkspace/ui/own-space';
 import { AiMark, type AiMarkKind } from '../../ai-source/marks';
 import { BUTTON, ErrorNote } from '../account-ui';
 import { accountErrorMessage, formatAccountDate } from '../errors';
@@ -50,7 +51,7 @@ export function SpacesAi({
   onChanged,
 }: {
   answer: AiKeysAnswer;
-  // My Work's key's health, which the page's In Use Now card reads too: one check for both.
+  // The person's own space's key's health, which the page's In Use Now card reads too: one check for both.
   myWorkHealth: Health;
   onChanged: (next: AiKeysAnswer) => void;
 }) {
@@ -84,6 +85,14 @@ export function SpacesAi({
   );
 }
 
+/** A My Work that isn't an ordinary space yet has no switch: No AI above is its owner's. The person's own says so by
+ *  having none in the answer, and somebody else's by accounts' list of the person's spaces. */
+function hasSwitch(space: AiSpaceKey, mine: boolean, here: SpacesHere): boolean {
+  if (mine) return space.noAi !== undefined;
+  const owner = myWorkOwner(space.id);
+  return owner === null || (here.members !== null && !here.myWorksOf.has(owner));
+}
+
 function SpaceRow({
   space,
   answer,
@@ -93,7 +102,7 @@ function SpaceRow({
 }: {
   space: AiSpaceKey;
   answer: AiKeysAnswer;
-  // The person's own My Work.
+  // The person's own space.
   mine: boolean;
   shared: Health | null;
   onChanged: (next: AiKeysAnswer) => void;
@@ -104,6 +113,7 @@ function SpaceRow({
   const health = shared ?? own;
   const off = space.noAi === true || space.organisationNoAi === true;
   const now = spaceAnswer(answer, space);
+  const here = useSpacesHere();
   const headingId = `ai-space-${space.id}`;
 
   return (
@@ -133,8 +143,7 @@ function SpaceRow({
         </p>
       </div>
 
-      {/* A My Work has no switch: No AI above is its owner's. */}
-      {myWorkOwner(space.id) ? null : <SpaceAiSwitch space={space} onChanged={onChanged} />}
+      {hasSwitch(space, mine, here) ? <SpaceAiSwitch space={space} onChanged={onChanged} /> : null}
 
       {/* With AI off in the space its admins still reach a saved key, to replace or remove it. */}
       {off && !space.canManage ? null : (
@@ -277,7 +286,7 @@ function SpaceKeyPart({
       </div>
       {mine && key ? (
         <p className="text-sm text-slate-600 dark:text-slate-400" data-ai-my-work-only="">
-          This key covers My Work only. Each of your other spaces needs its own.
+          This key covers <bdi>{space.name}</bdi> only. Each of your other spaces needs its own.
         </p>
       ) : null}
     </div>

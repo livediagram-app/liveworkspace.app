@@ -16,7 +16,14 @@ import {
   type ListCounts,
   type MineCount,
 } from '@liveworkspace/index-client';
-import { archivesOf, personalScope, scopesOf, teamScope, withArchives, type Person } from './auth';
+import {
+  archivesOf,
+  ownLiveScopes,
+  scopesOf,
+  spaceScopes,
+  withArchives,
+  type Person,
+} from './auth';
 import { encodeCursor, type Cursor, type TrashCursor } from './codec';
 import type { Env } from './env';
 import {
@@ -217,8 +224,8 @@ export function filterClauses(
     const { mine, shared, teams } = filters.space;
     // A space's Archive with it (only the Archive, Search and the Trash ever meet those rows).
     const scopes = withArchived(person, [
-      ...(mine ? [personalScope(person.id)] : []),
-      ...teams.map(teamScope),
+      ...(mine ? ownLiveScopes(person) : []),
+      ...teams.flatMap(spaceScopes),
     ]);
     const parts: string[] = [];
     if (scopes.length > 0) {

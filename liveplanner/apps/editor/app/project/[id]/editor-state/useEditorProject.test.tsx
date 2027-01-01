@@ -31,7 +31,10 @@ function mount(opts: { tabs?: Tab[]; stamp?: { tabId: string; layerId: string } 
   const selection = { activeId: 't1' } as unknown as EditorSelectionSlice;
   const stampRef = { current: opts.stamp ?? null };
   return renderHook(() =>
-    useEditorProject(env, selection, { activeLayerStampRef: () => stampRef }),
+    useEditorProject(env, selection, {
+      activeLayerStampRef: () => stampRef,
+      adderStampRef: () => ({ current: null }),
+    }),
   );
 }
 

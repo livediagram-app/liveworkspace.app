@@ -7,7 +7,7 @@ describe('privacyPromises', () => {
   it('draws six promises with the product words in the right cards', () => {
     expect(base).toHaveLength(6);
     expect(base[1]!.description).toContain('Export a board as CSV whenever you like');
-    expect(base[4]!.description).toContain('A new plan is visible only to you');
+    expect(base[4]!.description).toContain('A new plan is private');
     expect(base[5]!.title).toBe('Open source, auditable');
   });
 
@@ -32,7 +32,7 @@ describe('privacyPromises', () => {
     expect(cased[0]!.title).toBe('No Third-Party Analytics');
     expect(cased[1]!.title).toBe('Your Pages Are Yours');
     expect(cased[2]!.description).toMatch(/Ask goes to built-in AI\.$/);
-    expect(cased[4]!.description).toContain('A new knowledgebase is visible');
+    expect(cased[4]!.description).toContain('A new knowledgebase is private');
     expect(cased[4]!.description).toMatch(/Agents see only what you can\.$/);
     expect(cased[5]).toBe(last);
     expect(

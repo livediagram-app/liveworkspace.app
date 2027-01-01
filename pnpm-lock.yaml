@@ -235,18 +235,9 @@ importers:
       '@livedesign/design-views':
         specifier: workspace:*
         version: link:../../packages/design-views
-      '@liveworkspace/api-client':
-        specifier: workspace:*
-        version: link:../../../packages/api-client
-      '@liveworkspace/api-schema':
-        specifier: workspace:*
-        version: link:../../../packages/api-schema
       '@liveworkspace/cli-kit':
         specifier: workspace:*
         version: link:../../../packages/cli-kit
-      '@liveworkspace/render-png':
-        specifier: workspace:*
-        version: link:../../../packages/render-png
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -622,9 +613,6 @@ importers:
       '@liveworkspace/render-png':
         specifier: workspace:*
         version: link:../../../packages/render-png
-      '@liveworkspace/telemetry':
-        specifier: workspace:*
-        version: link:../../../packages/telemetry
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.3
         version: 1.32.3(zod@4.6.7)
@@ -638,6 +626,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^5.20261217.1
         version: 5.20261217.1
+      '@liveworkspace/agent-pictures':
+        specifier: workspace:*
+        version: link:../../../packages/agent-pictures
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -1860,9 +1851,6 @@ importers:
       '@liveworkspace/render-png':
         specifier: workspace:*
         version: link:../../../packages/render-png
-      '@liveworkspace/telemetry':
-        specifier: workspace:*
-        version: link:../../../packages/telemetry
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.3
         version: 1.32.3(zod@4.6.7)
@@ -1876,6 +1864,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^5.20261217.1
         version: 5.20261217.1
+      '@liveworkspace/agent-pictures':
+        specifier: workspace:*
+        version: link:../../../packages/agent-pictures
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -2765,12 +2756,6 @@ importers:
       '@livedocuments/document-views':
         specifier: workspace:*
         version: link:../../packages/document-views
-      '@liveworkspace/api-client':
-        specifier: workspace:*
-        version: link:../../../packages/api-client
-      '@liveworkspace/api-schema':
-        specifier: workspace:*
-        version: link:../../../packages/api-schema
       '@liveworkspace/cli-kit':
         specifier: workspace:*
         version: link:../../../packages/cli-kit
@@ -3185,9 +3170,6 @@ importers:
       '@liveworkspace/render-png':
         specifier: workspace:*
         version: link:../../../packages/render-png
-      '@liveworkspace/telemetry':
-        specifier: workspace:*
-        version: link:../../../packages/telemetry
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.3
         version: 1.32.3(zod@4.6.7)
@@ -3201,6 +3183,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^5.20261217.1
         version: 5.20261217.1
+      '@liveworkspace/agent-pictures':
+        specifier: workspace:*
+        version: link:../../../packages/agent-pictures
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -5294,24 +5279,12 @@ importers:
       '@liveworkspace/api-client':
         specifier: workspace:*
         version: link:../../../packages/api-client
-      '@liveworkspace/icons':
-        specifier: workspace:*
-        version: link:../../../packages/icons
       '@liveworkspace/mcp-kit':
         specifier: workspace:*
         version: link:../../../packages/mcp-kit
-      '@liveworkspace/render-png':
-        specifier: workspace:*
-        version: link:../../../packages/render-png
-      '@liveworkspace/telemetry':
-        specifier: workspace:*
-        version: link:../../../packages/telemetry
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.3
         version: 1.32.3(zod@4.6.7)
-      '@resvg/resvg-wasm':
-        specifier: ^2.6.2
-        version: 2.6.2
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -5319,6 +5292,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^5.20261217.1
         version: 5.20261217.1
+      '@liveworkspace/agent-pictures':
+        specifier: workspace:*
+        version: link:../../../packages/agent-pictures
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -6094,6 +6070,9 @@ importers:
       '@liveworkspace/community-service':
         specifier: workspace:^
         version: link:../../../liveworkspace/apps/community
+      '@liveworkspace/index-service':
+        specifier: workspace:*
+        version: link:../../../liveworkspace/apps/index
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -6136,12 +6115,6 @@ importers:
       '@liveplanner/project-views':
         specifier: workspace:*
         version: link:../../packages/project-views
-      '@liveworkspace/api-client':
-        specifier: workspace:*
-        version: link:../../../packages/api-client
-      '@liveworkspace/api-schema':
-        specifier: workspace:*
-        version: link:../../../packages/api-schema
       '@liveworkspace/cli-kit':
         specifier: workspace:*
         version: link:../../../packages/cli-kit
@@ -6535,9 +6508,6 @@ importers:
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../../../packages/model-core
-      '@liveworkspace/telemetry':
-        specifier: workspace:*
-        version: link:../../../packages/telemetry
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.3
         version: 1.32.3(zod@4.6.7)
@@ -7393,12 +7363,6 @@ importers:
       '@livesites/site-views':
         specifier: workspace:*
         version: link:../../packages/site-views
-      '@liveworkspace/api-client':
-        specifier: workspace:*
-        version: link:../../../packages/api-client
-      '@liveworkspace/api-schema':
-        specifier: workspace:*
-        version: link:../../../packages/api-schema
       '@liveworkspace/cli-kit':
         specifier: workspace:*
         version: link:../../../packages/cli-kit
@@ -7606,6 +7570,9 @@ importers:
       '@liveworkspace/e2e-kit':
         specifier: workspace:*
         version: link:../../../packages/e2e-kit
+      '@liveworkspace/editor-suites':
+        specifier: workspace:^
+        version: link:../../../packages/editor-suites
       '@liveworkspace/next-config':
         specifier: workspace:*
         version: link:../../../packages/next-config
@@ -7815,6 +7782,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^5.20261217.1
         version: 5.20261217.1
+      '@liveworkspace/agent-pictures':
+        specifier: workspace:*
+        version: link:../../../packages/agent-pictures
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -9023,6 +8993,12 @@ importers:
       '@livesites/mcp':
         specifier: workspace:*
         version: link:../../../livesites/apps/mcp
+      '@liveworkspace/agent-verbs':
+        specifier: workspace:*
+        version: link:../../../packages/agent-verbs
+      '@liveworkspace/api-client':
+        specifier: workspace:*
+        version: link:../../../packages/api-client
       '@liveworkspace/api-kit':
         specifier: workspace:*
         version: link:../../../packages/api-kit
@@ -9069,9 +9045,6 @@ importers:
       '@livesites/api-schema':
         specifier: workspace:*
         version: link:../../../livesites/packages/api-schema
-      '@liveworkspace/api-client':
-        specifier: workspace:^
-        version: link:../../../packages/api-client
       '@liveworkspace/cli-kit':
         specifier: workspace:*
         version: link:../../../packages/cli-kit
@@ -9911,8 +9884,51 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
+  packages/agent-pictures:
+    dependencies:
+      '@jsquash/webp':
+        specifier: 1.5.0
+        version: 1.5.0
+      '@liveworkspace/api-kit':
+        specifier: workspace:*
+        version: link:../api-kit
+      '@liveworkspace/media':
+        specifier: workspace:*
+        version: link:../media
+      '@liveworkspace/model-core':
+        specifier: workspace:*
+        version: link:../model-core
+      '@liveworkspace/render-png':
+        specifier: workspace:*
+        version: link:../render-png
+    devDependencies:
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
   packages/agent-verbs:
     dependencies:
+      '@liveworkspace/agent-pictures':
+        specifier: workspace:*
+        version: link:../agent-pictures
       '@liveworkspace/api-client':
         specifier: workspace:*
         version: link:../api-client
@@ -11155,9 +11171,21 @@ importers:
       '@liveworkspace/element-model':
         specifier: workspace:*
         version: link:../element-model
+      '@liveworkspace/explorer':
+        specifier: workspace:^
+        version: link:../explorer
+      '@liveworkspace/icons':
+        specifier: workspace:*
+        version: link:../icons
+      '@liveworkspace/index-client':
+        specifier: workspace:*
+        version: link:../index-client
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../model-core
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../vitest-config
       '@liveworkspace/workbench':
         specifier: workspace:*
         version: link:../workbench
@@ -11675,6 +11703,9 @@ importers:
 
   packages/mcp-kit:
     dependencies:
+      '@liveworkspace/agent-pictures':
+        specifier: workspace:*
+        version: link:../agent-pictures
       '@liveworkspace/agent-verbs':
         specifier: workspace:*
         version: link:../agent-verbs

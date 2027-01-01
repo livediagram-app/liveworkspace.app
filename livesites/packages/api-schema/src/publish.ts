@@ -34,9 +34,13 @@ export type SiteRecord = {
   buildId: string | null;
   /** The primary address (`www.example.com` while a custom domain is Live, else the free one's internal key). */
   primary: string;
-  /** Origins a connected section embeds (CSP `frame-src`). */
+  /** Every origin the live build frames (video-and-embeds.md "Checks and reports"): a page's `frame-src` is what it
+   *  uses of these. */
   frameOrigins?: string[];
 };
+
+/** An origin a page's policy may name: https and a plain hostname, nothing that could end a directive. */
+export const FRAME_ORIGIN = /^https:\/\/[a-z0-9.-]+$/i;
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -62,7 +66,9 @@ export function readSiteRecord(value: unknown): SiteRecord | null {
     ...(Array.isArray(value.frameOrigins)
       ? {
           frameOrigins: value.frameOrigins.filter(
-            (o): o is string => typeof o === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(o),
+            (o): o is string =>
+              typeof o === 'string' &&
+              (FRAME_ORIGIN.test(o) || /^http:\/\/localhost:\d{2,5}$/.test(o)),
           ),
         }
       : {}),
@@ -141,6 +147,23 @@ export type PublishAddress = {
   url: string;
 };
 
+/** What a published page is told of one of our own files on it (`/_file/<code>`, video-and-embeds.md "What the page
+ *  carries of a file"): its name while its site link opens it, or that it has gone, and never why. */
+export type SiteFileAnswer = { name: string } | { gone: true };
+
+export type ThemePart = 'colours' | 'type' | 'shape' | 'motion';
+
+/** One of the changes `changes` counts, named (site-dashboard.md "What it shows, in order"). */
+export type PublishChange =
+  | {
+      kind: 'page';
+      pageId: string;
+      /** Null for one removed. */ title: string | null;
+      change: 'added' | 'edited' | 'removed';
+    }
+  | { kind: 'theme'; /** Empty when it can't be said. */ parts: ThemePart[] }
+  | { kind: 'header' | 'footer' | 'settings' | 'badge' };
+
 export type PublishState = 'never' | SiteState;
 
 export type PublishStatus = {
@@ -149,6 +172,8 @@ export type PublishStatus = {
   liveBuild: BuildSummary | null;
   /** How many changes the live site is behind the saved site; null before a first publish. */
   changes: number | null;
+  /** What they are. Absent before a first publish. */
+  changed?: PublishChange[];
   /** Newest first, at most 20. */
   history: BuildSummary[];
   domain: DomainStatus | null;
@@ -180,6 +205,23 @@ export type PublishStatus = {
   /** The live build's connected sections and the version of what each drew (docs/specs/050-connected-content
    *  "Publishing"): the editor counts each whose source has changed since as one more change to publish. */
   connected?: Record<string, string>;
+  /** The publishes rules made that were stopped since the last one that went live, newest first and one for each rule
+   *  (an Editor's alone). Absent with none. */
+  stopped?: StoppedPublish[];
+  /** The last publish made because connected content changed (an Editor's alone). */
+  republished?: { at: number; source: string; name: string; edits: number };
+};
+
+/** A rule's publish that was stopped: the live site stayed as it was. */
+export type StoppedPublish = {
+  /** Epoch ms. */
+  at: number;
+  /** The rule's id, for one of this site's; its name either way. */
+  ruleId: string | null;
+  rule: string;
+  error: PublishError;
+  message: string;
+  problems: PublishProblem[];
 };
 
 export type PublishProblem = {

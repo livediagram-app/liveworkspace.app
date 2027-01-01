@@ -9,6 +9,7 @@
 // the answer can't feed back on itself.
 
 import { useLayoutEffect, useState, type RefObject } from 'react';
+import { watchEditorViewport } from '../../lib/editor-viewport';
 import { stripCrowdsCorners } from '../../lib/strip-crowds-corners';
 
 // The Toolbar layout's strip: its tile row, not the full-width positioning layer around it.
@@ -51,10 +52,10 @@ export function useStripCrowdsCorners(
     const observer = new ResizeObserver(measure);
     observer.observe(strip);
     tops.forEach((el) => observer.observe(el));
-    window.addEventListener('resize', measure);
+    const stopWatching = watchEditorViewport(measure);
     return () => {
       observer.disconnect();
-      window.removeEventListener('resize', measure);
+      stopWatching();
     };
   }, [corners, selector, occupancy, scaleKey]);
 

@@ -35,6 +35,25 @@ const data = (over: Partial<InboxResponse> = {}) =>
   }) as unknown as InboxResponse;
 
 describe('inboxRows', () => {
+  it('names who mentioned the viewer whoever replied after, and the assistant when it did', () => {
+    const quinn = { id: 'u3', name: 'Quinn' };
+    const mention = { mentionsYou: true, latestAgent: 'Claude' };
+    const rows = inboxRows(
+      data({
+        threads: [
+          thread({ ...mention, latestAt: 3_000, mentionedBy: quinn }),
+          thread({
+            ...mention,
+            elementId: 'el2',
+            mentionedBy: { ...quinn, agent: 'Claude Code' },
+          }),
+        ] as never,
+      }),
+      'u1',
+    );
+    expect(rows.map((r) => r.who)).toEqual(['Quinn', 'Claude Code']);
+  });
+
   it('lists threads newest first, a mention said as one, with a link to the tab', () => {
     const rows = inboxRows(
       data({

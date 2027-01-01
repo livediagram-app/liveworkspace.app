@@ -367,10 +367,8 @@ describe('a double press', () => {
     expect(args.onCanvasDoubleClick).toHaveBeenCalledTimes(2);
   });
 
-  it('zooms on the bare surface only for a finger, and not in the Spotlight', () => {
+  it('zooms on the bare surface for a finger, and not in the Spotlight', () => {
     const { result, args, main } = setup();
-    result.current.onSurfaceDoubleClick(dbl(main, main));
-    expect(args.onCanvasDoubleClick).not.toHaveBeenCalled();
     result.current.onPointerDownCapture(press({ pointerType: 'touch', target: main }));
     result.current.onSurfaceDoubleClick(dbl(document.createElement('div'), main));
     expect(args.onCanvasDoubleClick).not.toHaveBeenCalled();
@@ -382,6 +380,42 @@ describe('a double press', () => {
     );
     spot.result.current.onSurfaceDoubleClick(dbl(spot.main, spot.main));
     expect(spot.args.onCanvasDoubleClick).not.toHaveBeenCalled();
+  });
+
+  // canvas-and-palette.md "Quick text drop": a 1280 by 672 canvas at 38% zoom, whose layer covers only part of it.
+  it('drops text for a mouse beside a zoomed-out layer, at the pointer', () => {
+    const { result, args, main, wrapper } = setup({ viewportZoom: 0.38, canvasTool: 'pan' });
+    wrapper.getBoundingClientRect = () => ({ left: 758, top: 352 }) as DOMRect;
+    result.current.onSurfaceDoubleClick(dbl(main, main));
+    expect(args.onCanvasDoubleClick).toHaveBeenCalledWith(
+      (110 - 758) / 0.38,
+      (220 - 352) / 0.38,
+      false,
+    );
+  });
+
+  it('drops none beside the layer off the pages, where a finger still zooms', () => {
+    const offPage = vi.fn(() => true);
+    const { result, args, main } = setup({ offPage });
+    result.current.onSurfaceDoubleClick(dbl(main, main));
+    expect(offPage).toHaveBeenCalledWith(expect.objectContaining({ clientX: 110, clientY: 220 }));
+    expect(args.onCanvasDoubleClick).not.toHaveBeenCalled();
+    result.current.onPointerDownCapture(press({ pointerType: 'touch', target: main }));
+    result.current.onSurfaceDoubleClick(dbl(main, main));
+    expect(args.onCanvasDoubleClick).toHaveBeenCalledWith(50, 100, true);
+  });
+
+  it('drops none beside the layer with a tool or an armed tile in hand', () => {
+    for (const over of [
+      { canvasTool: 'laser' },
+      { canvasTool: 'eraser' },
+      { canvasTool: 'spotlight' },
+      { pendingDraw: { type: 'text' } },
+    ]) {
+      const { result, args, main } = setup(over);
+      result.current.onSurfaceDoubleClick(dbl(main, main));
+      expect(args.onCanvasDoubleClick).not.toHaveBeenCalled();
+    }
   });
 
   it('does nothing without a wrapper to measure', () => {

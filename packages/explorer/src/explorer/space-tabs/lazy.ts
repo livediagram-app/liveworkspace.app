@@ -13,7 +13,8 @@ export const SpaceHead = lazyPanel<Parameters<typeof Head>[0]>(
   { fallback: SpaceHeadPlaceholder },
 );
 
-function SpaceHeadPlaceholder() {
+/** The block that stands in for the head, and for it at the top of a space's page while that loads (lazy-panes.ts). */
+export function SpaceHeadPlaceholder() {
   return createElement('div', {
     'aria-hidden': true,
     'data-space-head-placeholder': '',

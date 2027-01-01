@@ -12,7 +12,16 @@ import { useSite } from '@/components/site/useSite';
 import { StateChip, useNow } from './publish-ui';
 import { overviewWords } from './publish-words';
 
-export function PublishOverview({ status, running }: { status: PublishStatus; running: boolean }) {
+export function PublishOverview({
+  status,
+  running,
+  reader = false,
+}: {
+  status: PublishStatus;
+  running: boolean;
+  /** For someone who only reads the panel. */
+  reader?: boolean;
+}) {
   const { site } = useSite();
   const home = site?.pages.find((p) => p.route === HOME_ROUTE) ?? site?.pages[0] ?? null;
   // The header and the first section, as the Pages panel's rows draw them.
@@ -22,7 +31,7 @@ export function PublishOverview({ status, running }: { status: PublishStatus; ru
     return { ...out, sections: out.sections.slice(0, 2) };
   }, [site, home]);
   const now = useNow(60_000);
-  const words = overviewWords(status, now, running);
+  const words = overviewWords(status, now, running, reader);
   return (
     <div data-publish-overview="" className="flex items-center gap-4">
       <span

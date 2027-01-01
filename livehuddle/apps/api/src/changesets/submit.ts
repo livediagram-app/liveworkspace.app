@@ -21,6 +21,7 @@ import { afterChangeset } from './after';
 import type { FrontDoor } from './front-door';
 import { checkBase } from './plans';
 import { engineRefusal, type ChangesetBody } from './request';
+import type { GalleryTeamClaim } from '@liveworkspace/media';
 import { scopedPictureRefusal } from './scoped-pictures';
 import { readSelections } from './selections';
 import { readStoredTab, type StoredTab } from './stored-tab';
@@ -33,6 +34,8 @@ export { SUBMIT_ATTEMPTS, type SubmitResult } from '@liveworkspace/api-core/chan
 type SubmitArgs = SharedArgs<DocumentEnv, 'document', DocumentDTO, ChangesetBody, FrontDoor> & {
   // A tab-scoped grant's: it places only its own tab's pictures (scoped-pictures.ts).
   tabScoped?: boolean;
+  // The author's teams, as their token names them: a tab-scoped grant places its author's own pictures.
+  teams: readonly GalleryTeamClaim[] | null;
 };
 
 type Lint = { lint: null };
@@ -73,7 +76,7 @@ export const { submitChangeset, writtenFooter } = createChangesetSubmit<
   applyEdit: (stored, body, options) => applyEditOperations(stored, body.operations, options),
   compiledRefusal: async (args, stored, compiled) =>
     args.tabScoped && stored
-      ? scopedPictureRefusal(args.env, args.author.id, stored.tab, compiled.tab)
+      ? scopedPictureRefusal(args.env, args.author.id, args.teams, stored.tab, compiled.tab)
       : null,
   withServerRules,
   finishTab: null,

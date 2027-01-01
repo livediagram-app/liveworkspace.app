@@ -12,7 +12,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="collaboration/teams/team-shared-designs" title="Team Shared Designs" description="A shared library of designs and folders that everyone on the team can manage." categoryTitle="Collaboration" categorySlug="collaboration" parentArticle={{ title: "Teams", slug: "teams" }} subArticles={getSubArticles("teams").filter((a) => a.slug !== "team-shared-designs")}>
 
-Every team has a shared library: a folder tree plus <Noun plural /> that all joined members can see and manage. It works just like your personal folder tree, only shared. It is the **Files** tab of the team's page in the Explorer.
+Every team has a shared library: a folder tree plus <Noun plural /> that all joined members can see and manage. It works just like your own space. It is the **Files** tab of the team's page in the Explorer.
 
 <Figure caption="A team's library shows one folder level at a time, with the view toggle and New.">
   <Per
@@ -40,14 +40,14 @@ Members open a <Noun /> directly from the library and don't need a link. A share
 
 ## How <Noun plural /> are placed
 
-A <Noun /> lives in exactly one place: your personal tree, or one team's library. Within a team, a <Noun /> sits either in a folder or at the team's root, listed beside its folders.
+A <Noun /> lives in exactly one space: your own, or one team's. Within a team, a <Noun /> sits either in a folder or at the team's root, listed beside its folders.
 
-- **Moving a <Noun /> into a team** files it in that team's library and removes it from your personal lists. Only the <Noun />'s owner can move a personal <Noun /> into a team, and only into a team they have joined.
-- **Moving a <Noun /> out of a team** into your own personal library makes you its owner, since personal folders are tied to their owner. You need to be a member of that team.
+- **Moving a <Noun /> into a team** files it in that team's library and takes it out of the space it was in. You need to be in both. Its pictures [go with it](/help/explorer/image-gallery/), into the team's gallery.
+- **Moving a <Noun /> out of a team** into your own space makes it yours. You need to be a member of that team.
 - **Moving a <Noun /> to another team** needs you to be a member of both teams.
 - **Re-foldering within the team** can be done by any joined member.
 
-**Change Folder** opens a browser of every place you can file a <Noun />: pick a space first (**My Work**, or one of your teams), then browse into the folder you want, so you can file a <Noun /> anywhere you have access from one place. A <Noun /> already in a folder opens the picker where it is, that folder selected. On a team's own page the picker opens on that team, with My Work and your other teams one step back, at **Choose a Space**, so a team <Noun /> can always be moved back to your personal tree.
+**Change Folder** opens a browser of every place you can file a <Noun />: pick a space first (your own, or one of your teams), then browse into the folder you want, so you can file a <Noun /> anywhere you have access from one place. A <Noun /> already in a folder opens the picker where it is, that folder selected. On a team's own page the picker opens on that team, with your own space and your other teams one step back, at **Choose a Space**, so a team <Noun /> can always be moved back to your own space.
 
 ## When someone leaves
 
@@ -55,13 +55,13 @@ When a member leaves the team or is removed, the <Noun plural /> and folders the
 
 ## When a team is deleted
 
-Deleting a team removes it and its member list for everyone. Each of its <Noun plural /> goes to whoever made it, or to the person who deleted the team if the maker's account is closed: it lands in their My Work, out of its folder, and one in the team's Trash goes to their Trash. Links you shared keep working. The team's folders go, and so does its Library, but its <Noun plural /> keep the pictures they show. A picture in the team's gallery that nothing uses is deleted for good by a daily clean-up.
+Deleting a team removes it and its member list for everyone. Each of its <Noun plural /> goes to whoever made it, or to the person who deleted the team if the maker's account is closed: it lands in their own space, out of its folder, and one in the team's Trash goes to their Trash. Links you shared keep working. The team's folders go, and so does its Library, but its <Noun plural /> keep the pictures they show. A picture in the team's gallery that nothing uses is deleted for good by a daily clean-up.
 
 A <Noun /> in a team library wears a **Team** badge in the Explorer instead of **Private**, and the line under the Share dialog's title starts with **Team**, since every joined member can open it. If you also share that <Noun /> with a link, the Explorer badge reads **Shared** as normal and the Share dialog adds the number of live passes: share links and team membership are separate, independent grants.
 
 <Tip>
   Press **New**, then **New <Noun capital />**, from within a team folder so the fresh <Noun /> lands in
-  the folder you are browsing rather than at the root of your My Work.
+  the folder you are browsing rather than at the top of your own space.
 </Tip>
 
 </ArticleLayout>

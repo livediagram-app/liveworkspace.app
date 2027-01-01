@@ -13,7 +13,7 @@ export type CheckoutStart = {
   owner: PayerScope;
   /** The person's or the space's name, as the checkout shows it. */
   ownerName: string;
-  /** The space paid for, as Stripe's checkout and invoices name it: "My Work" for a person's own. */
+  /** The space paid for, as Stripe's checkout and invoices name it: "My Work" for one not converted yet. */
   spaceName: string;
   seats: number;
   currency: Currency;
@@ -24,17 +24,28 @@ export type CheckoutStart = {
   by: string;
   /** That account's email, which the checkout fills in, or null when its sign-in carries none. */
   email: string | null;
+  /** The subscription this one takes over from, set to end, and when its paid month does: the first charge. Null for a
+   *  space on Free; a null `firstChargeAt` is charged at once. */
+  takesOver: { subscription: string; firstChargeAt: number | null } | null;
 };
 
-export type PortalOpen = { owner: PayerScope; ownerName: string; returnTo: string; by: string };
+export type PortalOpen = {
+  owner: PayerScope;
+  ownerName: string;
+  returnTo: string;
+  by: string;
+  /** The payer's own customer, or null for a subscription whose payer isn't known. */
+  customer: string | null;
+};
 
 export type BillingProvider = {
   name: string;
-  /** Where to send the person to pay, or that a checkout they had open was paid meanwhile. */
+  /** Where to send the person to pay, that a checkout open for the space was paid meanwhile, or that none could be
+   *  kept as others were started. */
   startCheckout: (
     start: CheckoutStart,
     now: number,
-  ) => Promise<{ url: string } | 'already_subscribed'>;
+  ) => Promise<{ url: string } | 'already_subscribed' | 'billing_unavailable'>;
   /** Where to send the person to manage what they pay for, or that the provider can't say yet. */
   openPortal: (open: PortalOpen, now: number) => Promise<{ url: string } | 'billing_unavailable'>;
 };

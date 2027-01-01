@@ -1,5 +1,5 @@
-// The site tools (docs/specs/024-agents/site-for-agents.md, docs/specs/015-api/mcp-server.md §4.9h): change_site and
-// publish_site, over the calls the CLI shares (@livesites/agent-verbs). The site view is read_site's view "site".
+// The site tools (docs/specs/024-agents/site-for-agents.md, docs/specs/015-api/mcp-server.md §4.9h): change_site,
+// list_site_layouts and publish_site, over the calls the CLI shares (@livesites/agent-verbs). The site view is read_site's view "site".
 // A refusal is a tool error that names the change and what it takes.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
@@ -8,7 +8,8 @@ import {
   type SiteChangeInput,
   type SiteDone,
 } from '@livesites/agent-verbs';
-import { mcpChangeSite, mcpPublishSite } from '@livesites/agent-verbs/mcp';
+import { mcpChangeSite, mcpListSiteLayouts, mcpPublishSite } from '@livesites/agent-verbs/mcp';
+import { layoutsNamed } from '@livesites/templates/site';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { clientFor } from './api';
 import { registerTool } from './tool-annotations';
@@ -43,6 +44,13 @@ export function registerSiteTools(server: McpServer, env: Env): void {
     );
     if (!done.ok) return errorResult(siteRefusalText(done));
     return textResult(siteAnswerOf(env, done));
+  });
+
+  // The layouts are bundled, so what one holds needs no api call.
+  registerTool(server, env, mcpListSiteLayouts, async (args, extra) => {
+    requireToken(extra);
+    const found = layoutsNamed(args.layout);
+    return 'unknown' in found ? errorResult(found.unknown) : textResult(found);
   });
 
   registerTool(server, env, mcpPublishSite, async (args, extra) => {

@@ -93,6 +93,7 @@ import {
   apiFetch as itemApiFetch,
   apiHeaders as itemApiHeaders,
 } from '@/lib/api/core';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 // Loaded when first drawn (docs/specs/016-platform/web-performance.md): search while it is open. Its code is
 // fetched once the editor is idle (EDITOR_SURFACE_CODE), so opening it does not wait.
@@ -199,6 +200,8 @@ export function EditorView() {
     apiFetch: itemApiFetch,
     apiHeaders: itemApiHeaders,
   });
+  // The space of the open item, while anyone else is in it.
+  const sharedSpace = useSharedSpace(ctx.documentTeamId);
   // Approvals (docs/specs/013-workspace/approvals.md): the header's badge, the approver's banner and the Share dialog's
   // Approval tab, for a signed-in account; asking and cancelling for an Editor of the whole document.
   const approvalDoor = useEditorApprovalDoor({
@@ -208,7 +211,7 @@ export function EditorView() {
     workbench: ctx.workbench,
     accountId: ctx.accountUserId ?? null,
     itemId: ctx.documentId,
-    teamId: ctx.documentTeamId ?? null,
+    teamId: sharedSpace,
     level: ctx.can.level,
     isStructureReadOnly: ctx.isStructureReadOnly,
     shareCode: ctx.sessionShareCode,
@@ -246,7 +249,6 @@ export function EditorView() {
     contextMenu,
     copying,
     documentId,
-    documentTeamId,
     formatSourceId,
     hydrated,
     canShareDocument,
@@ -370,7 +372,7 @@ export function EditorView() {
       !!offlineOwnerId &&
       !!documentId,
     offline: isOffline,
-    team: !!documentTeamId,
+    team: sharedSpace !== null,
     community: !!headerCommunity,
     sync: documentId
       ? () =>
@@ -506,7 +508,7 @@ export function EditorView() {
                           // The Community bar leads the header, so the whole header layer starts below it and it spans both panes
                           // side by side (liveworkspace/docs/specs/022-interface-design/blueprints/action-parity.md "Where it sits").
                           header={
-                            sessionCommunity && appChrome && hydrated ? (
+                            sessionCommunity && !sessionCommunity.site && appChrome && hydrated ? (
                               <>
                                 <CommunityBar
                                   community={sessionCommunity}

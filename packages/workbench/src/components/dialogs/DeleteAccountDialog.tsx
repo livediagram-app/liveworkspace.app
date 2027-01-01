@@ -12,6 +12,7 @@
 // Then `deleteAccount()` ends this app's session, and `onDeleted` goes to liveworkspace.app's Sorry to See You Go page
 // (`goodbyeUrlFor` in @liveworkspace/sites; Work Tracker 1759).
 
+import { isSharedSpace, MY_WORK_NAME, useSpacesHere } from '@liveworkspace/ui/own-space';
 import { intoView } from '../../lib/into-view';
 import {
   Button,
@@ -66,6 +67,8 @@ function refusalOf(result: Exclude<AccountDeletion, 'deleted'>, appName?: string
       return 'Too many attempts. Wait a minute and try again.';
     case 'account_not_closed':
       return `Your ${appName ? `${appName} ` : ''}data was deleted, but closing your liveworkspace account failed. Try again.`;
+    case 'own_space_unavailable':
+      return 'Other people are in your space, and it couldn’t be left to them just now. Nothing was deleted. Try again in a moment.';
     case 'failed':
       return 'Could not delete server-side data. Try again.';
   }
@@ -112,6 +115,13 @@ export function DeleteAccountDialog({
   useModalGuard(open);
   const { user, deleteAccount: endSession } = useDeferredAuth();
   const expectedEmail = user?.email ?? '';
+  // With other people in it their own space stays theirs, plan and all, converted or not
+  // (liveworkspace/docs/specs/003-accounts/ending-a-space.md "Closing an account").
+  const spaces = useSpacesHere();
+  const ownName = spaces.own?.name ?? MY_WORK_NAME;
+  const ownStays = spaces.own !== null && isSharedSpace(spaces, null);
+  // Who is in the spaces isn't read yet, or never is on this page: nothing may be said to go that might stay.
+  const whoUnknown = spaces.members === null;
 
   const [step, setStep] = useState<Step>('confirm');
   const [typed, setTyped] = useState('');
@@ -245,19 +255,44 @@ export function DeleteAccountDialog({
             >
               <p>
                 This permanently deletes your liveworkspace account and{' '}
-                <strong className={strong}>everything you own in every liveworkspace app</strong>
-                {appName ? `, not just ${appName}` : ''}:
+                <strong className={strong}>
+                  everything that is only yours in every liveworkspace app
+                </strong>
+                {appName ? `, not just ${appName}` : ''}. A space with other people in it carries on
+                without you. What goes:
               </p>
               <ul className="list-disc space-y-1 pl-5">
                 <li>
                   every canvas, plan, document, design, space, knowledgebase and site in
                   livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and
-                  livesites, including the Trash
+                  livesites, including the Trash, apart from what is in a space other people are in
                 </li>
+                {ownStays ? null : (
+                  <li>
+                    any older file in your own space that other people may have made, where nothing
+                    says who did
+                  </li>
+                )}
                 <li>your folders, settings and API tokens</li>
                 <li>any team you run on your own</li>
-                <li>any paid plan you or those teams have, which ends straight away</li>
+                <li>
+                  any paid plan for{' '}
+                  {whoUnknown
+                    ? 'those teams, or for a space nobody else is in'
+                    : ownStays || spaces.none
+                      ? 'those teams'
+                      : `${ownName} or those teams`}
+                  , which ends straight away
+                </li>
               </ul>
+              {ownStays ? (
+                <p>What is in {ownName} stays with the other people in it, your work included.</p>
+              ) : null}
+              <p>
+                If your card pays for {ownStays ? `${ownName}, ` : ''}
+                {whoUnknown ? 'a space, ' : ''}a team or an organisation other people are in, it
+                isn’t charged again. They keep what you paid for until it runs out.
+              </p>
               <p>
                 You will be signed out of every app.{' '}
                 <strong className={strong}>This can’t be undone.</strong>

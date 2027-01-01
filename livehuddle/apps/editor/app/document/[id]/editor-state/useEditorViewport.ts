@@ -20,6 +20,7 @@ import type { EditorSelectionSlice } from './useEditorSelection';
 import type { EditorToolsSlice } from './useEditorTools';
 import type { EditorCollaborationSlice } from './useEditorCollaboration';
 import type { EditorActiveTabSlice } from './useEditorActiveTab';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 // The viewport (pan, zoom, the canvas element), Avatar mode's camera, and what is broadcast beside it: cursors,
 // avatars, calls, drags and Bring Focus. A slice of useEditorState (../useEditorState.ts): it takes the slices
@@ -66,10 +67,11 @@ export function useEditorViewport({
     // The roster holds our peers; the room holds us too.
     roomSize: livePresence.length + 1,
   });
+  const sharedSpace = useSharedSpace(documentTeamId);
   // Our drags, live for collaborators (docs/specs/008-canvas/drag-preview.md), whenever the room is open.
   useDragPreviewBroadcast({
     roomRef,
-    live: hydrated && !!documentId && (documentShareable || !!documentTeamId),
+    live: hydrated && !!documentId && (documentShareable || !!sharedSpace),
     activeId,
   });
   // Viewport state (pan offset, zoom, the canvas wrapper ref the

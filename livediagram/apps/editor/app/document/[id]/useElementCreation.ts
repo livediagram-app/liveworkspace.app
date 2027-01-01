@@ -456,9 +456,9 @@ export function useElementCreation(opts: {
     // hidden active layer it stamped the text onto an unrendered layer,
     // which read as "double-click does nothing".
     if (editsBlocked) return;
-    const TEXT_W = 160;
-    const TEXT_H = 48;
-    const el = createText(x - TEXT_W / 2, y - TEXT_H / 2);
+    // Centred on the pointer by the box's own size (docs/specs/008-canvas/canvas-and-palette.md "Quick text drop").
+    const box = createText(x, y);
+    const el = { ...box, x: x - box.width / 2, y: y - box.height / 2 };
     commitTabs((ts) =>
       ts.map((t) =>
         t.id === activeId ? { ...t, elements: [...t.elements, el], templateChosen: true } : t,

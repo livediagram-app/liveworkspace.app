@@ -32,17 +32,12 @@ import {
   UNEXPIRED,
 } from './reads.ts';
 import { isMyWorkOwner } from './my-work.ts';
+import { defaultSpaceStatements } from './default-space.ts';
+import { afterLeavingStatements, HAS_ANOTHER_SPACE, readOwnSpace } from './own-space.ts';
 import { memberLimitRefusal, type SpaceLimit, withoutPro } from './space-limit.ts';
 import { newDeclineToken } from './tokens.ts';
 import { deleteTeamRows } from './manage.ts';
-import {
-  leavingEveryTeamStatements,
-  leavingStatements,
-  NOTHING_TO_STOP,
-  type StopBefore,
-} from './leaving.ts';
-import { ANONYMISED_PERSON } from '@liveworkspace/index-client';
-import { closeAccountOrganisationStatements } from '../organisations/writes.ts';
+import { leavingStatements, NOTHING_TO_STOP, type StopBefore } from './leaving.ts';
 import { domainRefusal } from '../organisations/domains.ts';
 
 export async function inviteMember(
@@ -301,7 +296,8 @@ export async function setMemberRole(
   const target = await openMember(db, teamId, memberId);
   if (!target) return fail(404, 'not_found');
   if (target.role === rawRole) return ok({ id: memberId, role: rawRole });
-  if (isMyWorkOwner(teamId, target.userId)) return fail(409, 'owner_of_my_work');
+  if (isMyWorkOwner({ id: teamId, madeForPerson: me.madeForPerson }, target.userId))
+    return fail(409, 'owner_of_my_work');
   // A team always keeps someone who can run it.
   if (
     target.status === 'joined' &&
@@ -345,6 +341,15 @@ export async function setMemberRole(
   return ok({ id: memberId, role: rawRole });
 }
 
+/** Whether `personId` has a space besides `teamId` now, for the answer: the write asks again. */
+async function hasAnother(db: D1Database, personId: string, teamId: string): Promise<boolean> {
+  const row = await db
+    .prepare(`SELECT ${HAS_ANOTHER_SPACE('?1', '?2')} AS y`)
+    .bind(personId, teamId)
+    .first<{ y: number }>();
+  return row?.y === 1;
+}
+
 // An admin removes a member or withdraws an invitation; anyone may remove themselves (leave). The
 // last admin can't leave while others remain; the last member leaving deletes the team. A member's own things in it stop
 // first (`stopBefore`, leaving.ts): one that can't be stopped now keeps them in it.
@@ -355,7 +360,17 @@ export async function removeMember(
   memberId: string,
   now = Date.now(),
   stopBefore: StopBefore = NOTHING_TO_STOP,
-): Promise<Result<{ id: string; teamDeleted: boolean; removed: 'self' | 'invite' | 'member' }>> {
+  // For someone leaving their default space: the one they picked instead (ending-a-space.md "The default space").
+  defaultSpaceId: unknown = null,
+): Promise<
+  Result<{
+    id: string;
+    teamDeleted: boolean;
+    removed: 'self' | 'invite' | 'member';
+    // Whoever is out of their own space, which is another id from now on: the services are to hear of it.
+    ownSpaceOf?: string;
+  }>
+> {
   const me = await getTeamAuthority(db, teamId, actor.id);
   if (!me) return fail(404, 'not_found');
   const self = me.memberId === memberId;
@@ -363,8 +378,17 @@ export async function removeMember(
   const target =
     (await openMember(db, teamId, memberId)) ?? (await declinedMember(db, teamId, memberId));
   if (!target) return fail(404, 'not_found');
-  // A My Work's owner is always in it: nobody removes them, and they can't leave.
-  if (isMyWorkOwner(teamId, target.userId)) return fail(409, 'owner_of_my_work');
+  // Until it is converted, a My Work's owner is always in it: nobody removes them, and they can't leave.
+  if (isMyWorkOwner({ id: teamId, madeForPerson: me.madeForPerson }, target.userId))
+    return fail(409, 'owner_of_my_work');
+  const own =
+    target.status === 'joined' && target.userId ? await readOwnSpace(db, target.userId) : null;
+  const theirOwn = own?.space_id === teamId;
+  // Nobody leaves the last space they have (ending-a-space.md), said before what stops as they go; the write holds to it.
+  if (self && !(await hasAnother(db, actor.id, teamId))) return fail(409, 'last_space');
+  // While it is being converted, tokens may still be about that don't name it. An admin may take them out all the same.
+  if (self && theirOwn && own.told_at === null && own.ready_at === null)
+    return fail(409, 'own_space_not_ready');
   // Who went: the person themselves leaving, an invitation withdrawn, or a member removed.
   const removed = self ? 'self' : target.status === 'joined' ? 'member' : 'invite';
   // Asked once every check has passed, and once only.
@@ -377,6 +401,10 @@ export async function removeMember(
       actorId: actor.id,
       place: memberId,
     }));
+  const nextDefault = (guard: { sql: string; args: unknown[] }) =>
+    self && typeof defaultSpaceId === 'string' && defaultSpaceId !== teamId
+      ? defaultSpaceStatements(db, actor.id, defaultSpaceId, now, guard)
+      : [];
   if (target.status === 'joined' && target.role === 'admin') {
     const joined = await db
       .prepare(`SELECT COUNT(*) AS n FROM team_member WHERE teamId = ? AND status = 'joined'`)
@@ -385,10 +413,19 @@ export async function removeMember(
     // Only the last member leaving deletes the team. An organisation's admin outside it removing its one admin falls
     // to the last-admin refusal below: a removal never deletes a team (accounts.md "Teams").
     if (self && (joined?.n ?? 0) <= 1) {
+      // The last one in it leaving deletes it. Their own is deleted by that name, which asks what becomes of its files.
+      if (theirOwn) return fail(409, 'delete_instead');
       const stopped = await stop();
       if (!stopped.ok) return stopped;
-      const [, deleted] = await db.batch(deleteTeamRows(db, teamId, now, memberId, actor.id));
+      const [, deleted] = await db.batch([
+        ...deleteTeamRows(db, teamId, now, memberId, actor.id, {
+          sql: HAS_ANOTHER_SPACE('?', 'team.id'),
+          args: [actor.id, actor.id],
+        }),
+        ...nextDefault(memberGuard(memberId, 'removed', now)),
+      ]);
       if (deleted?.meta?.changes) return ok({ id: memberId, teamDeleted: true, removed });
+      if (!(await hasAnother(db, actor.id, teamId))) return fail(409, 'last_space');
       // Someone joined since the count: the team is theirs too, so its only admin can't leave.
     }
     if ((await adminCount(db, teamId)) <= 1) return fail(409, 'last_admin');
@@ -410,10 +447,13 @@ export async function removeMember(
     db
       .prepare(
         `UPDATE team_member SET status = 'removed', updatedAt = ?2, rev = ${REV} WHERE id = ?3 AND status = ?4
-         ${KEEPS_AN_ADMIN}`,
+         ${KEEPS_AN_ADMIN}${self ? ` AND ${HAS_ANOTHER_SPACE('team_member.userId', '?1')}` : ''}`,
       )
       .bind(teamId, now, memberId, target.status),
     ...theirs,
+    // Out of their own, nothing made for them lands there again; out of their last, they have a new, empty one.
+    ...(target.status === 'joined' ? afterLeavingStatements(db, teamId, now) : []),
+    ...nextDefault(gone),
     // A member removed, or leaving; an invitation withdrawn or a refusal cleared is no news.
     ...(target.status === 'joined'
       ? [
@@ -443,11 +483,19 @@ export async function removeMember(
     const after = await openMember(db, teamId, memberId);
     if (!after) return fail(404, 'not_found');
     if (after.status !== target.status)
-      return removeMember(db, actor, teamId, memberId, now, stopBefore);
-    return fail(409, 'last_admin');
+      return removeMember(db, actor, teamId, memberId, now, stopBefore, defaultSpaceId);
+    return fail(
+      409,
+      self && !(await hasAnother(db, actor.id, teamId)) ? 'last_space' : 'last_admin',
+    );
   }
   await stopped.value();
-  return ok({ id: memberId, teamDeleted: false, removed });
+  return ok({
+    id: memberId,
+    teamDeleted: false,
+    removed,
+    ...(theirOwn ? { ownSpaceOf: target.userId! } : {}),
+  });
 }
 
 // The invited person's yes or no. Only an account whose verified address is the one invited may
@@ -572,102 +620,4 @@ export async function joinLimit(
     (await db.prepare(`SELECT ${JOINED_MEMBERS} AS n`).bind(teamId).first<{ n: number }>())?.n ?? 0;
   const limit = await limitOf(teamId, joined);
   return limit === 'unknown' || joined >= limit ? memberLimitRefusal(limit) : limit;
-}
-
-// What a closed account's team rows say in place of its address (as the apps say it in place of its name).
-export const DELETED_MEMBER_EMAIL = 'Deleted account';
-
-// Before an account is deleted: it leaves every team. A team it ran alone goes with it; one where it
-// was the only admin passes to the longest-standing member. Then its address comes off every team row
-// it had (those it joined, was removed from or left, and invitations to it it turned down), each row
-// moved on in the change feed so the apps' copies lose it too. An invitation still waiting for its
-// address is withdrawn in the same update (`removed`, as an admin withdrawing it), so the hourly sweep
-// sends no more reminders to an address whose account closed (Work Tracker 1947). Every row it invited names
-// ANONYMISED_PERSON as its inviter (invitedBy has no foreign key; the change feed doesn't carry it).
-// Answers the teams that closed with the account (those it ran alone).
-export async function leaveAllTeams(
-  db: D1Database,
-  userId: string,
-  now = Date.now(),
-  // Statements for the end of the same batch, given the teams that close (the account deletion's purge record), so what
-  // closed is written down with the closing itself: a retry after a later step failed finds those teams gone. A team
-  // someone joined since the count is among them and stays open, so a statement checks it is deleted.
-  alongside: (closing: string[]) => D1PreparedStatement[] = () => [],
-): Promise<string[]> {
-  const { results } = await db
-    .prepare(
-      `SELECT m.id, m.teamId, m.role,
-              (SELECT COUNT(*) FROM team_member c WHERE c.teamId = m.teamId AND c.status = 'joined') AS joined,
-              (SELECT COUNT(*) FROM team_member c WHERE c.teamId = m.teamId AND c.status = 'joined' AND c.role = 'admin') AS admins
-       FROM team_member m WHERE m.userId = ? AND m.status = 'joined'`,
-    )
-    .bind(userId)
-    .all<{ id: string; teamId: string; role: TeamRole; joined: number; admins: number }>();
-  // Every team AI key the account set, and its choice in every team's work, go with it (leaving.ts).
-  const statements: D1PreparedStatement[] = [
-    ...leavingEveryTeamStatements(db, userId),
-    // An organisation it was the only admin of passes to someone in it first (organisations.md).
-    ...closeAccountOrganisationStatements(db, userId, now),
-  ];
-  // Each team it ran alone, with its delete's place in the batch.
-  const alone: { teamId: string; at: number }[] = [];
-  for (const row of results) {
-    // Its own My Work ends with it, whoever is in it, and never passes to them: the work was always its owner's.
-    if (isMyWorkOwner(row.teamId, userId)) {
-      statements.push(...deleteTeamRows(db, row.teamId, now));
-      continue;
-    }
-    if (row.joined <= 1) {
-      // Only while nobody else is in it, checked inside the delete; should someone have joined since the count, the
-      // statements below pass the team to them, and otherwise they find the row already removed and change nothing.
-      alone.push({ teamId: row.teamId, at: statements.length + 1 });
-      statements.push(...deleteTeamRows(db, row.teamId, now, row.id));
-    }
-    if (row.role === 'admin' && row.admins <= 1) {
-      statements.push(
-        db.prepare(BUMP),
-        db
-          .prepare(
-            `UPDATE team_member SET role = 'admin', updatedAt = ?, rev = ${REV}
-             WHERE id = (SELECT id FROM team_member WHERE teamId = ? AND status = 'joined' AND id != ?
-                         ORDER BY createdAt, id LIMIT 1)`,
-          )
-          .bind(now, row.teamId, row.id),
-      );
-    }
-    statements.push(
-      db.prepare(BUMP),
-      db
-        .prepare(
-          `UPDATE team_member SET status = 'removed', updatedAt = ?, rev = ${REV} WHERE id = ? AND status = 'joined'`,
-        )
-        .bind(now, row.id),
-    );
-  }
-  const user = await db
-    .prepare('SELECT email FROM "user" WHERE id = ?')
-    .bind(userId)
-    .first<{ email: string }>();
-  statements.push(
-    db.prepare(BUMP),
-    db
-      .prepare(
-        `UPDATE team_member SET email = ?, updatedAt = ?, rev = ${REV},
-           status = CASE WHEN status = 'invited' THEN 'removed' ELSE status END
-         WHERE (userId = ? OR (email = ? AND status IN ('invited', 'declined', 'removed')))
-           AND email != ?`,
-      )
-      .bind(
-        DELETED_MEMBER_EMAIL,
-        now,
-        userId,
-        user?.email.toLowerCase() ?? '',
-        DELETED_MEMBER_EMAIL,
-      ),
-    db
-      .prepare('UPDATE team_member SET invitedBy = ? WHERE invitedBy = ?')
-      .bind(ANONYMISED_PERSON, userId),
-  );
-  const written = await db.batch([...statements, ...alongside(alone.map((team) => team.teamId))]);
-  return alone.filter(({ at }) => written[at]?.meta.changes).map((team) => team.teamId);
 }

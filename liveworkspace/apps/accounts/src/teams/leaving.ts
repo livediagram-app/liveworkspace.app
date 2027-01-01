@@ -13,8 +13,12 @@
 import { myWorkId } from '@liveworkspace/api-schema/my-work';
 import type { KeyProviderId } from '@liveworkspace/ai';
 import { aiKeyLeavingStep, teamAiKeyEvent } from '../ai-keys/notify.ts';
+import { billingLeavingStep } from '../billing-notice.ts';
 import { driveLeavingStep } from '../drive-leaving.ts';
 import type { Env } from '../env.ts';
+import { ownSpaceLeavingStep } from '../own-spaces/settle.ts';
+import { endingLeavingStep } from './ending.ts';
+import { readOwnSpace } from './own-space.ts';
 import { type Actor, fail, ok, type Result } from './shared.ts';
 
 /** Who is going, from which spaces, and why: they left or were removed (`left`), or their account is closing. `actorId`
@@ -36,12 +40,21 @@ export interface LeavingStep {
   refusal: string;
   /** Stops it, and answers once it has: what to do after they have gone, null for nothing, or `failed`. */
   stop(leaving: Leaving): Promise<AfterLeaving | null | 'failed'>;
+  /** When it is done, by why they are going (`TURN`): each turn starts once the one before has stopped, and finds what it
+   *  left. With none, last. */
+  turn?(reason: Leaving['reason']): number;
 }
+
+/** `late`: what an account that stays open would have been changed by for nothing, so after all that can refuse. */
+export const TURN = { first: 0, refusing: 1, late: 2, rest: 3 } as const;
 
 /** Every step, for a request: what `removeMember`, an organisation's admin's removal and an account's close run. */
 export const leavingSteps = (env: Env): LeavingStep[] => [
+  ownSpaceLeavingStep(env),
+  endingLeavingStep(env),
   driveLeavingStep(env),
   aiKeyLeavingStep(env),
+  billingLeavingStep(env),
 ];
 
 /** Runs `steps` before anything ends: what to run after, or the refusal of one that couldn't be confirmed. */
@@ -51,10 +64,14 @@ export const stopBeforeLeaving =
   (steps: readonly LeavingStep[]): StopBefore =>
   async (leaving) => {
     if (leaving.spaces.length === 0) return ok(async () => {});
-    const outcomes = await Promise.all(steps.map((step) => step.stop(leaving)));
-    const failed = outcomes.indexOf('failed');
-    if (failed >= 0) return fail(503, steps[failed]!.refusal);
-    const after = outcomes.filter((outcome) => typeof outcome === 'function');
+    const after: AfterLeaving[] = [];
+    for (const now of Object.values(TURN)) {
+      const turn = steps.filter((s) => (s.turn?.(leaving.reason) ?? TURN.rest) === now);
+      const outcomes = await Promise.all(turn.map((step) => step.stop(leaving)));
+      const failed = outcomes.indexOf('failed');
+      if (failed >= 0) return fail(503, turn[failed]!.refusal);
+      after.push(...outcomes.filter((outcome) => typeof outcome === 'function'));
+    }
     return ok(async () => {
       for (const then of after) await then();
     });
@@ -75,7 +92,9 @@ export async function spacesOf(db: D1Database, userId: string): Promise<string[]
     )
     .bind(userId)
     .all<{ id: string }>();
-  return [...new Set([myWorkId(userId), ...results.map((row) => row.id)])];
+  // A My Work nobody was added to has no row, until it is an ordinary space.
+  const mine = (await readOwnSpace(db, userId)) ? [] : [myWorkId(userId)];
+  return [...new Set([...mine, ...results.map((row) => row.id)])];
 }
 
 /** The statements for one team, in the batch that removes them, each only if they went (`gone`): an AI key they

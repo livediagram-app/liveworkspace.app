@@ -2,6 +2,7 @@
 // address it has. Host to site to build to file, with the host's own pages when there is nothing to serve. No business
 // logic: publishing, addresses and moderation are the api's, and it tells the host through KV.
 
+import { lookMarkOf } from '@livesites/api-schema/site-visits';
 import {
   freeAddressLabel,
   freeAddressPath,
@@ -9,7 +10,7 @@ import {
   type SiteRecord,
 } from '@livesites/api-schema/publish';
 import { localHostsOn, type Env } from './env';
-import { readAcrossSandbox, securityHeaders } from './headers';
+import { readAcrossSandbox, securityHeaders, withFrames } from './headers';
 import { addressOf, atSiteRoot, hostnameOf, type Address } from './hostname';
 import { lookupHost, lookupSite } from './lookup';
 import { serveFont, serveMedia } from './media';
@@ -17,11 +18,14 @@ import { noSitePage, reportPage, unavailablePage, unpublishedPage } from './page
 import { resolvePath } from './paths';
 import { submitForm } from './forms';
 import { submitContact } from './contact';
+import { countPage } from './count';
 import { forwardReport } from './report';
+import { markLook } from './look';
 import { CHECK_PREFIX } from './challenge';
 import { answerCheck, appOrigin } from './check';
 import { underPrefix } from './rewrite';
 import { hostCss, serveBuildFile } from './serve';
+import { serveSiteFile } from './site-file';
 
 type Ctx = { waitUntil(p: Promise<unknown>): void };
 
@@ -66,16 +70,16 @@ export async function handle(request: Request, env: Env, ctx: Ctx): Promise<Resp
   // the site's own.
   const onApp = localHostsOn(env) || hostnameOf(request) === (env.APP_HOST ?? '').toLowerCase();
   if (onApp && url.pathname.startsWith(CHECK_PREFIX))
-    return answerCheck(request, env, securityHeaders(null, true, url.protocol === 'https:'));
+    return answerCheck(request, env, securityHeaders(true, url.protocol === 'https:'));
   const address = addressOf(request, env);
-  if (address?.kind !== 'free') return answerSite(request, env, ctx, address);
+  if (address?.kind !== 'free') return answerSite(request, env, ctx, address, request);
   // `/live/<name>` alone has no root for the site's relative paths to resolve against.
   if (address.rest === '')
     return new Response(null, {
       status: 301,
       headers: { Location: `${address.prefix}/${url.search}`, 'Cache-Control': 'no-store' },
     });
-  const answer = await answerSite(atSiteRoot(request, address.prefix), env, ctx, address);
+  const answer = await answerSite(atSiteRoot(request, address.prefix), env, ctx, address, request);
   const out = await underPrefix(answer, address.prefix, request.method);
   // The page is sandboxed (headers.ts): its own scripts read JSON from an opaque origin.
   if (!readAcrossSandbox(out.headers.get('content-type'))) return out;
@@ -90,12 +94,14 @@ async function answerSite(
   env: Env,
   ctx: Ctx,
   address: Address | null,
+  /** As it reached the host, before a free address's prefix and `Referer` were taken off: what a visit is told from. */
+  asSent: Request,
 ): Promise<Response> {
   const url = new URL(request.url);
   const secure = url.protocol === 'https:';
   const host = address ? (address.kind === 'free' ? address.key : address.host) : null;
   const free = address?.kind === 'free';
-  const plain = securityHeaders(null, free, secure);
+  const plain = securityHeaders(free, secure);
   const path = resolvePath(url.pathname);
   const isReportPost = request.method === 'POST' && path.kind === 'report';
   const isFormPost = request.method === 'POST' && (path.kind === 'form' || path.kind === 'contact');
@@ -130,7 +136,10 @@ async function answerSite(
     log(404, 'no_site_record', siteId);
     return hostPage(noSitePage(), 404, plain);
   }
-  const security = securityHeaders(site, free, secure, appOrigin(env));
+  const security = securityHeaders(free, secure, appOrigin(env));
+  // A page's own frames, on top of what every answer carries.
+  const framed = (frames: string | undefined) =>
+    withFrames(security, site, frames, { free, local: localHostsOn(env) });
   // Where the site is as the visitor sees it, for the person check's way back (check.ts).
   const place =
     address?.kind === 'free'
@@ -195,6 +204,8 @@ async function answerSite(
       return hostPage(noSitePage(), 400, security);
     case 'redirect':
       return new Response(null, { status: 301, headers: { Location: path.to + url.search } });
+    case 'site-file':
+      return serveSiteFile(request, env, siteId, path, url.searchParams.get('tab'), security);
     case 'media': {
       const res = await serveMedia(
         request,
@@ -221,10 +232,17 @@ async function answerSite(
         siteId,
         site.buildId,
         path.path,
-        security,
+        framed,
         (p) => ctx.waitUntil(p),
       );
-      if (res) return res;
+      if (res) {
+        // The answer is ready: what is counted of it never changes or holds it (count.ts).
+        if (address) countPage(env, ctx, { siteId, request: asSent, address, answer: res });
+        const look = res.headers.get('Content-Type')?.startsWith('text/html')
+          ? lookMarkOf(url)
+          : null;
+        return look ? markLook(res, look) : res;
+      }
       break;
     }
   }
@@ -235,7 +253,7 @@ async function answerSite(
     siteId,
     site.buildId,
     '404.html',
-    security,
+    framed,
     (p) => ctx.waitUntil(p),
     404,
   );

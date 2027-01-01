@@ -274,7 +274,7 @@ describe('with Pro on', () => {
     expect((await upload(png(16), paidPlan, FREE_MAX + 1)).status).toBe(413);
     const allowed = await upload(png(1024), paidPlan);
     expect(allowed.status).toBe(200);
-    expect(uploads.at(-1)).toMatchObject({ owner, itemOwner: `p:${paid}` });
+    expect(uploads.at(-1)).toMatchObject({ owner, itemOwner: `t:my_${paid}` });
   });
 
   it('never takes a tier or a plan owner from the browser', async () => {

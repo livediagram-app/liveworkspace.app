@@ -200,7 +200,7 @@ canvas overrides; the model then personalises labels via `update_document`'s
    piled at ~one point (`nodesLookUnplaced`). The server never overrides the
    model's spatial intent; when it does lay out it reuses the editor's engine, so
    the model is never _forced_ into pixel-perfect placement.
-3. **Tags it as made by AI.** The create sends `source: 'mcp'`, which the Explorer's **Made by AI** filter (`made-by:ai`, [Explorer filters](../013-workspace/explorer-filters.md)) reads, so a user's own work and AI-made documents can be told apart wherever either is filed. Unfiled, it sits at the root of My Work like any other document, with its **Made by AI** badge. (Earlier this find-or-created a real "Generated" folder, then the Explorer showed a Generated view; provenance is a filter, not a place.) The create also sends the creation `intent` of the first tab it built and the template it used, so with no folder named the server files it in the user's [default folder](../013-workspace/default-folders.md) for that intent, when they have one.
+3. **Tags it as made by AI.** The create sends `source: 'mcp'`, which the Explorer's **Made by AI** filter (`made-by:ai`, [Explorer filters](../013-workspace/explorer-filters.md)) reads, so a user's own work and AI-made documents can be told apart wherever either is filed. Unfiled, it sits at the root of the user's [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) like any other document, with its **Made by AI** badge. (Earlier this find-or-created a real "Generated" folder, then the Explorer showed a Generated view; provenance is a filter, not a place.) The create also sends the creation `intent` of the first tab it built and the template it used, so with no folder named the server files it in the user's [default folder](../013-workspace/default-folders.md) for that intent, when they have one.
 4. **Persists** all tabs via `POST /api/documents` (which seeds a `tabs[]` array
    and accepts `source`). A tab given as a `template` travels
    as such and is compiled by the api ([API app](api.md)), so the MCP and the
@@ -215,9 +215,16 @@ canvas overrides; the model then personalises labels via `update_document`'s
    (`suggest`, `unverified` or `any`) and `aiEditUnverifies`, sent as the create's `knowledgeSettings`. The maker is
    its owner, an Editor, so the level is theirs to choose; ask for one only when the person did. A level other than
    the default is an AI Editing Changed event in its History.
-5. **Returns** the new `id`, tab count + ids, the folder ("My Work" for the root,
+5. **Returns** the new `id`, tab count + ids, the folder (the own space's name for the root, such as "Ada’s Space",
    or the name of the default folder it was filed in), the deep-link `url`,
    **and the rendered PNG of the first tab** so the user sees the result inline.
+
+**Where it goes.** The optional `folder` (a name, a path or an id) and `space` (a team's name or id, or `personal`) file the
+knowledgebase there; a `space` alone is its top. They are read as every app's create reads them
+([Folders and moving](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#folders-and-moving)): a name two folders have is
+refused with both listed, and so is a folder nobody has or one the person can't add to, before anything is made. The answer's
+`folder` then says the path and the space (`Clients/Acme in Ops`). With neither, the knowledgebase is filed by its default folder, as
+any create that names no place.
 
 ### 4.3a `add_tab`
 
@@ -322,10 +329,8 @@ user uploaded, such as a screenshot: `{ query?, limit?, image? }` answers `{ ima
 size, uploadedAt }], more }`, newest first, `query` matching the name, `limit` 20 by default and at most 50, `size`
 in bytes. An id is what an `image` element's `imageId` takes. Names are often a camera's or a screenshot tool's
 ("Screenshot 2026-10-12 at 14.03.png"), so `image: true` adds a **contact sheet**: one PNG of the listed images (the
-first 12), each drawn to fit a cell above its place in the list and its name, through the same image embedding as
-the preview ([§5](#5-visualise-inline-image-render)). The sheet spends the preview's picture budget itself, from the
-sizes and dimensions the gallery lists: it draws pictures in order only while they stay within it, and each one past
-that keeps a placeholder captioned "too large to draw here", and its bytes are not fetched. The gallery is the caller's own (`GET /api/images`, owner
+first 12), each whole in a cell of its own above its place in the list and its name, whatever its size or type
+([Contact sheets](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#contact-sheets)). The gallery is the caller's own (`GET /api/images`, owner
 only): a teammate's uploads are not in it. Read-only, so a read-only token may call it. A deployment without image
 storage answers that images are not available here.
 
@@ -334,21 +339,26 @@ Pictures reach the gallery through the editor (upload, paste or drop) and throug
 
 ### 4.5c `upload_image`
 
+It takes the knowledgebase the picture is for (`documentId`) and files it in that knowledgebase's space; `list_images` and `delete_image`
+take it or `teamId` too, and every answer names the gallery ([Whose gallery a picture is
+in](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#whose-gallery-a-picture-is-in)).
+
 Adds a picture to the user's image gallery, so an `image` element can show something the assistant made itself (a
-render, a chart, a logo from a repository): `{ data?, url?, name? }`, exactly one of `data` and `url`, answers
-`{ id, name, width, height, size, uploadedAt, deduped }`, the same image fields `list_images` gives, its `id` what an
+render, a chart, a logo from a repository): `{ data?, url?, name?, size? }`, exactly one of `data` and `url`, answers
+`{ id, name, width, height, size, uploadedAt, deduped, note? }`, the same image fields `list_images` gives, its `id` what an
 element's `imageId` takes. The shared code is `@liveworkspace/agent-verbs`'s `packages/agent-verbs/src/images/upload.ts`; the tool is
 `packages/agent-verbs/src/mcp/image-tools.ts`'s, wired by `apps/mcp/src/image-tools.ts`.
 
-- **The bytes.** `data` is base64, or a `data:` URL whose payload is base64 (`data:image/png;base64,...`); line
+- **The bytes.** `data` is base64, or a `data:` URL whose payload is base64 (`data:image/png;base64,...`), or an SVG's own text; line
   breaks are allowed. The request carrying it is at most 15 MiB (`@liveworkspace/mcp-kit`'s `MCP_MAX_REQUEST_BYTES`, room for a 10 MB picture's base64, where the SDK's own default of 4 MiB would stop at about 3 MB), so the text is decoded and the decoded bytes are held to the cap. `url` is a public https URL of the picture itself, which the server fetches
   (below). `name` is the name the gallery lists it by; without one, a URL's last path segment, else none.
 - **What it takes.** What the media service stores
   ([liveworkspace media "Uploads"](../../../../liveworkspace/docs/specs/006-media/media.md#uploads)): PNG, JPEG, WebP
   and GIF, at most `MAX_IMAGE_BYTES` (10 MB). The type is read from the bytes (`sniffImageType`), never a header or a
-  file name, and the width and height from the format's own header (`imageDimensions`). SVG is refused with words of
-  its own ("SVG or other markup, which the gallery never stores"): it can carry a script, so the service never stores
-  it on any path and an assistant renders it to a PNG first. A file whose header gives no size is refused as damaged.
+  file name, and the width and height from the format's own header (`imageDimensions`). An SVG is never stored: it can
+  carry a script. It is made safe and stored as the PNG it draws, `size` pixels on its longest side (1024 by default)
+  with its see-through background kept, and `note` says what was changed or left out ([An SVG logo](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#an-svg-logo)).
+  A file whose header gives no size is refused as damaged.
 - **The upload.** `POST /api/images` as the caller, with their own bearer token, the route the editor's upload uses:
   the service checks the type against the bytes again, dedupes the same bytes to the image the gallery already holds
   (`deduped: true`), strips a JPEG's metadata and holds the per-person caps. The upload names its tool
@@ -531,7 +541,7 @@ assistant to "rename that" or "delete the old one":
   (`PUT /api/documents/<id>/tabs/<tabId>/name`, no whole-tab save). Non-destructive.
 - **`delete_document`**: `{ documentId, tabId? }`. Moves the document to the
   [Trash](../013-workspace/trash.md) (`DELETE /api/documents/<id>`), restorable
-  for 7 days on Free or 30 on Pro (the space owner's plan), and says how long in its result (`trashed: true`,
+  for 7 days on Free or 30 on Pro (the space's plan), and says how long in its result (`trashed: true`,
   `restorableForDays`, from the delete's `X-Trash-Purge-At`).
   There is no permanent option: an AI tool can only ever bin a document, never
   destroy it. A permanent delete stays with the person (the Explorer's Trash) or
@@ -590,7 +600,7 @@ index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are de
   team, or `teamId: 'personal'`). Returns `{ unarchived, id, name, library, url }`, `library` as `find_documents` names it. A knowledgebase that is not archived is refused 409
   `not_archived` and stays where it is.
 - **`find_documents` with `archived: true`** lists only the archived documents of every space the user is in, `library` naming each
-  one's; **`archivedIn`** (`personal`, or a team's id or name) those of one space (`&team=<id>` in place of `team=all`; `GET /api/documents?team=all&archived=1`,
+  one's; **`archivedIn`** (a team's id or name; for the user's own space `personal`, My Work, its name or its id; a name two spaces have is refused, with both ids) those of one space (`&team=<id>` in place of `team=all`; `GET /api/documents?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived document is never listed.
 - While archived, every tool that opens or changes the document (`read_document`, `update_document` and the rest) is
   refused 409 `archived`, in words that name `unarchive_document` (`@liveworkspace/agent-verbs/api-refusal`). So is `delete_document`, whether it deletes the document or one of its page: a refusal the api names by code (`archived`, `trashed`, `not_owner`,
@@ -1049,6 +1059,10 @@ as they can be without saying less.
 
 ## 5. Visualise: inline image render
 
+liveknowledge's tools write pages as Markdown and draw none of them any more, so its own copy of the preview is gone; the
+one picture they answer with is `list_images`' contact sheet ([Contact sheets](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#contact-sheets)).
+What follows is how the shared preview draws a tab in the apps that still do.
+
 `create_document`, `add_tab` and `update_document` return, and `read_document` with `image: true` returns, an **inline
 PNG** so the pages show in the chat. This needs headless rendering inside a
 Worker (no DOM, no React).
@@ -1244,7 +1258,7 @@ failed: production counted no successful `view_tab` in the five days after the v
 
 - **Streaming progress** from tools (the SDK supports it; v1 returns once).
 - **Folder / team management** via MCP: there are no tools to list, rename, or
-  move folders (create_document files new documents at the root of the user's My Work, or their default folder);
+  move folders (create_document files new documents at the root of the user's own space, or their default folder);
   more `/api` surface can be wrapped later if demand appears. (Share-link
   creation IS in scope now: `share_document`, [§4.8](#48-share_document); managing
   folders/teams themselves stays out.)

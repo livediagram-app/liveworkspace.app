@@ -95,7 +95,7 @@ FROM refs WHERE image_id = ?1) AND NOT EXISTS (SELECT 1 FROM pending_refs WHERE 
 true }`, logged `[media] released`. None: `getImage` says why, `200 { released: false, reason }` with `missing`, a
   claim by another document or app (`not_claimed`), a confirmed reference (`referenced`), else `unconfirmed`; logged
   `[media] release kept` with the reason.
-- **An owner** (`DELETE /app/owners/:owner`): `DELETE … RETURNING id`, then R2 deletes in pages of 1000.
+- **An owner** (`DELETE /app/owners/:owner`, `own-space/forget.ts`): `DELETE … RETURNING id`, then R2 deletes in pages of 1000. A converted person's pictures are a space's, so none goes: their private Library items and undo rows do.
 - **An item's previews** (`DELETE /app/previews/:itemId`): every object under `previews/<caller's app>/<itemId>/`,
   listed and deleted page by page; `200 { deleted }`.
 - **An embedded file's picture** (`GET /app/embeds/:hostId/:itemId?appearance=light|dark`, previews.md "An embedded
@@ -109,7 +109,7 @@ true }`, logged `[media] released`. None: `getImage` says why, `200 { released: 
 ### Guest merge (`mergeOwner`)
 
 `UPDATE images SET owner = to WHERE owner = from AND NOT EXISTS (to holds the same sha256) RETURNING id`; the rest
-stay on the guest. `200 { moved, kept }` (ids, sorted); `400 invalid_body` when `from === to` or either is not an id.
+stay on the guest. `to` is the account's own gallery (`galleryNamed`), with `private_to` the account once it is a space's. `200 { moved, kept }` (ids, sorted); `400 invalid_body` when `from === to` or either is not an id.
 
 ### References (`syncRefs`)
 
@@ -197,15 +197,15 @@ hash. `source` is present only for a tool's upload.
 
 ### Team galleries (each app's `/api/images`, media.md "Team galleries")
 
-The service is unchanged: a team's gallery is the owner `team:<teamId>` on every route above. Each app's api decides
-who acts for it, with `@liveworkspace/media`'s `team-gallery.ts`:
+A team's gallery is the owner `team:<teamId>` on every route above. Each app's api decides who acts for it, with
+`@liveworkspace/media`'s `team-gallery.ts`, and names the caller as `viewer`:
 
-| Function                                      | What it answers                                                                                                                                                                                  |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `teamGalleryOwner(teamId)`                    | `team:<teamId>`                                                                                                                                                                                  |
-| `teamOfGalleryOwner(owner)`                   | The team id of a `team:` owner, else null                                                                                                                                                        |
-| `galleryTeamIn(teams, teamId)`                | `{ id, name, admin }` when `teams` (the caller's, claim then accounts) holds `teamId`, else null                                                                                                 |
-| `uploadGalleryOf({ own, team, item, teams })` | The owner an upload goes to: `?team=` (a member), else the item's team (a member, grant `edit`/`participate`, not trashed), else `own`; `null` for `?team=` of a team the caller is not in (404) |
+| Function                                      | What it answers                                                                                                                                                                                                                                                                                   |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `teamGalleryOwner(teamId)`                    | `team:<teamId>`                                                                                                                                                                                                                                                                                   |
+| `teamOfGalleryOwner(owner)`                   | The team id of a `team:` owner, else null                                                                                                                                                                                                                                                         |
+| `galleryTeamIn(teams, teamId)`                | `{ id, name, admin }` when `teams` (the caller's, claim then accounts) holds `teamId`, else null                                                                                                                                                                                                  |
+| `uploadGalleryOf({ own, team, item, teams })` | The owner an upload goes to: `?team=` (a member), else the item's team (a member, grant `edit`/`participate`, not trashed), else `team:my_<owner>` for an item with no team whose owner's space the caller is in (`shared`), else `own`; `null` for `?team=` of a team the caller is not in (404) |
 
 | App route                             | Who                                       | Answers                                                                                                |
 | ------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -240,40 +240,80 @@ Leaving a team: `sqlItemHeadSync` (`room/sessions/head.ts`) calls its `leaving(l
 row whose team was `left` and is not any more, and only then, so a grant that agrees costs nothing. The five apps with
 a `document` or `design` room pass `keepLeftTeamImages` (`room/storage/outbox.ts`), which gives the ids the item places
 and its kept save points name to `grantLeaving`: the ungranted ones whose owner is `team:<left>` are granted. An
-`image_owners` row naming a person other than the next owner is asked again first, since `moveTeamPictures` may have
-moved the picture since. A throw (the service unreached) leaves the row as it was, and the next grant tries again. A
+`image_owners` row naming a person other than the next owner is asked again first, since the picture may have moved. A throw (the service unreached) leaves the row as it was, and the next grant tries again. A
 liveplanner plan serves by its own grants (`card_image_grants`), which name no team, so its pictures never depended on one.
 
-### The one-off team gallery move (the daily cron, `moveTeamPictures`, media.md "Team galleries")
+### A person's own space (media.md "A person's own space")
 
-`src/team-move.ts`. Runs after the deleted-team sweep and before the unused-image sweep. Needs the `INDEX` and
-`ACCOUNTS` bindings, `INDEX_KEY_MEDIA` and `ACCOUNTS_KEY_MEDIA`; any unset, it logs `[media] team move skipped` and
-does nothing. Its place is one row of `team_gallery_backfill` (migration `0008_team_gallery_backfill.sql`):
-`{ id = 1, started_at, cursor, finished_at }`. `finished_at` set, the run does nothing.
+`src/own-space/`: `gallery.ts` (which gallery an owner names, and who sees what in it), `convert.ts`, `route.ts`
+(`POST /api/media/internal/own-space`, [own-space.md](../../003-accounts/blueprints/own-space.md#the-one-call)),
+`forget.ts` (an account closed). Migration `0011_own_spaces.sql`:
 
-1. The first run writes `started_at` (now). Each run reads up to `TEAM_MOVE_PAGES` (10) pages of
-   `TEAM_MOVE_PAGE` (100) pictures: `owner` not `team:` nor `guest:`, `created_at < started_at`, `id > cursor`, in
-   `id` order, with their confirmed `refs` (`app`, `document`).
-2. A picture with no reference, or one a `liveplanner` reference, a Library reference or a document id the index
-   could never hold (not `[A-Za-z0-9_-]{1,128}`, which would refuse the whole call) places, stays. The others' items are asked in
-   chunks of 100: `POST https://index/api/index/internal/item-teams { items: [{ app, id }] }`, `Bearer
-INDEX_KEY_MEDIA`, 10 s.
-3. A picture whose items all answered with the one team `T` is a candidate. Its `(T, owner)` pairs are asked in
-   chunks of 100: `POST https://accounts/api/account/media/team-members { pairs: [{ team, person }] }`, `Bearer
-ACCOUNTS_KEY_MEDIA`, 10 s.
-4. Each candidate whose uploader is a member: `UPDATE images SET owner = 'team:T' WHERE id = ? AND owner = ? AND NOT
-EXISTS (the same sha256 under 'team:T')`, all of a page in one batch, then `cursor` moves to the page's last id.
-5. Any answer but `200` stops the run where it is (logged `[media] team move not answered`); the page is asked
-   again tomorrow. A page shorter than `TEAM_MOVE_PAGE` sets `finished_at`. A run that moved any logs `[media] team
-move` once, with counts, never ids.
+| Store            | Columns                                                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `own_spaces`     | `person_id` (PK), `space_id` (indexed): the space that is their own; `converted_at`: null while their gallery is kept under `x` |
+| `own_space_undo` | `person_id`, `what` (`image` or `library`), `row_id` (PK); `scope`, `owner`: what the row said before                           |
+| `private_to`     | On `images` and `library_items`: the one account that sees the row when browsing                                                |
 
-The index's side (`liveworkspace/apps/index/src/item-teams.ts`): `POST` only (else `404`), the bearer compared with
-`INDEX_KEY_MEDIA` (else `401`), `items` an array of at most `ITEM_TEAMS_MAX` (100) `{ app, id }` (else `400`);
-answers `{ items: [{ app, id, team }] }` for the items it holds, trashed ones too, `team` null for a person's.
+1. **Names.** `galleryNamed(env, owner, viewer?)`, one read by primary key, at the start of every route that takes an
+   owner. It answers `into` (the owner a new row takes), `owners` (every name a row the asker may see is under) and the
+   viewer, which a bare id is itself. `x` whose pointer is another space reads that space's, with `team:my_x` and `x` for
+   what is private to x.
+2. **Seen** (`seenSql`, and `seesIn` for one row): private to the viewer, kept under the viewer's bare id, or in the
+   space and private to nobody. The list, usage, unused and delete use it; a bare hash finds only what it lets through.
+   Totals and the cap count every row under both names.
+3. `convert`, one batch: undo rows, then `x` to `team:my_x` and `left:x` to `left:team:my_x` with `private_to = x`,
+   `personal`/`x` to `team`/`my_x`, then the pointer. A picture whose bytes `team:my_x` already has keeps the name `x`:
+   both stay, by their ids, in the one gallery, x's still x's alone. `converted_at` is set once.
+4. `put_back`, one batch: rows with an undo row, still in `team:my_x` and still private to x, go back (not where `x` has
+   the bytes by now), then the undo rows and the pointer go. Nothing when the pointer names another space. `left` counts
+   what is still under the space's name, which goes on being read with `x`.
+5. `point` to another space converts first; to `my_x` alone it only records the pointer. `count` answers `{ counts: {
+images, library, letGo } }`, both forms together; every other op `{ ok: true, counts }`. A guest's id is answered and
+   never stored.
+6. `answeredOwner`: every route answers a private picture's owner as its person's bare id.
 
-Accounts' side (`media-door.ts`, `handleMediaTeamMembers`): as `teams-deleted`; `pairs` at most
-`MAX_TEAM_MEMBER_PAIRS` (100) `{ team, person }`; answers `{ members: [{ team, person }] }`, the pairs with a
-`team_member` row `status = 'joined'` in a team not deleted.
+In the apps: `sameGallery` and `personOfGallery` (`one-gallery.ts`) compare the galleries of an item or a move.
+`isOwnPicture(owner, own, claims)`, and `ownsPicture` with a teams reader, say what is a person's own: `foreignImageIds`
+(a tab-scoped save, changeset and revert) and liveplanner's `scoped-images.ts` and claim take the writer's `teams`. `image-grants.ts` serves a space's gallery in its items whichever way each
+names it, and `team:my_x` in an item x owns elsewhere while x is in `my_x`.
+
+### Pictures follow their file (media.md "Pictures follow their file")
+
+A gallery is compared by `galleryKey`, so a file with no team and one naming `my_<owner>` are in one place. A picture
+leaves with its file when it is private to someone, kept under a bare id, in a space somebody has as their own
+(`own_spaces.space_id`) or came with a file.
+
+`src/picture-moves/`: `run.ts` (the runs), `settle.ts` (what happens to each picture), `place.ts` (the writes),
+`ask.ts` (the index and accounts), `held.ts` (what a document holds). Migration `0010_picture_moves.sql`:
+
+| Store                     | Columns                                                                                                                                                               |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `moved_refs`              | `document`, `image_id` (PK): what the document's content names; `held_id`: the picture it holds                                                                       |
+| `picture_moves` (one row) | `after_at`, `after_id`: the last move settled; `lease_until`, `kicks`: the one run at a time; `walk_started_at`, `walk_cursor`, `walk_finished_at`: the one-time walk |
+| `images.arrived_at`       | When it came to this gallery with a file; null for an upload                                                                                                          |
+| `images.left_at`          | When it was let go: its `owner` is then `left:<gallery>`, so no gallery, total or dedupe sees it. Reads answer the gallery itself as its owner                        |
+
+1. `POST /app/moves` (`X-Media-App: index`, `Bearer INDEX_KEY_MEDIA`) adds to `kicks` and takes the lease (60 s, renewed
+   a page) or answers `{ more: false }` when a run holds it. The run frees the lease only if `kicks` is what it last
+   read, else reads again. `more` when it stopped at `COPIES_PER_RUN` (100) copies: the index calls again, at most 20 times.
+2. A page is up to 100 moves. liveplanner's are dropped. Their references give the pictures; those pictures' every
+   reference gives the documents to ask the index about, in chunks of 100.
+3. `settle.ts` decides per picture and gallery (the table in media.md); accounts is asked once a page, and only when a
+   picture is a third person's. No answer from either stops the run with its place kept.
+4. `place.ts`: pictures that move go in one D1 batch, each `UPDATE` guarded by its owner, no reference outside the
+   documents settled and the bytes not being there already. One the guard refused, and every other, goes one at a time:
+   the gallery's own copy (or one it let go, brought back), else R2 `put` then `INSERT OR IGNORE`; then one batch points
+   the documents at it (`moved_refs`, `refs`); then the old one is let go, guarded by having no reference.
+5. The daily run: the same pages, the walk (up to 10 pages of 100 pictures in `id` order), then `left` pictures: one a
+   reference names goes back to its gallery, one let go 30 days ago goes for good, row then bytes.
+
+The index's side (`liveworkspace/apps/index/src/picture-moves.ts`): `POST /internal/item-moves` and `tellPictures`, called
+after an item's move, a folder's, a file placed beside its host and a deleted team's work going back. A `moved` event
+carries `fromOwnerId` whenever the owner changed. `item-teams.ts` answers each item's team and owner.
+
+In the apps, `createImageGrants` asks whose a picture is with the item's id, and asks again before refusing one it
+remembers as someone else's, since it may have moved.
 
 ### Previews (`/api/previews`, browsers)
 
@@ -416,6 +456,7 @@ thrown.
 | Test                                         | Pins                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `apps/media/src/index.test.ts`               | key auth; off and outside paths; 503 without a bucket; store and list newest first; dedupe across apps; the hash shortcut unread; type, size and dimension refusals; JPEG stripping; caps across apps; bytes with the owner header; one image with owner; owner-only delete; owner delete everywhere; refs per document and usage; malformed sync; guest merge keeping held bytes                                                    |
+| `apps/media/src/own-space/*.test.ts`         | converting twice, two at once, halfway and again; the same bytes under both names; putting back, after uploads and moves; who sees each picture and item before and after; hashes; moves settled at every stage; closing an account in each; the reads' indexes                                                                                                                                                                      |
 | `apps/media/src/release.test.ts`             | a claimed, unreferenced image goes with its bytes; kept for another document's claim, another app's, an unclaimed upload, another document's or the Library's reference, the document's own reference, a copy's unconfirmed one (until its own report lands); missing; key auth; a bad document                                                                                                                                      |
 | `apps/media/src/retention.test.ts`           | waits for every keyed app; a claimed image waits only for the other apps; an unconfirmed reference keeps an image, logged and counted; an unclaimed one, and a claim whose document never reported, survive; keeps young and placed images; the tripwire page; no bucket; the tripwire bounds                                                                                                                                        |
 | `apps/media/src/jpeg-strip.test.ts`          | no SOI unchanged; clean JPEG unchanged; APP0 to APP15 and COM dropped but ICC profile chunks and Adobe kept; Exif Orientation written back alone (both byte orders, first Exif only, nothing for 1 or a broken Exif); a real phone photo keeps profile and orientation and loses camera, GPS, XMP and comment; SOS and scan copied verbatim; segments between scans walked; nothing after EOI kept; RST kept; truncated input throws |

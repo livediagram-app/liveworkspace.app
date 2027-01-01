@@ -126,7 +126,8 @@ export function EditorStartPanels() {
             tabId={activeTab.id}
             tabName={activeTab.name}
             readOnly={isReadOnly}
-            participant={ctx.can.addContent && isReadOnly}
+            // Only while the tab takes what their palette adds.
+            participant={isReadOnly && ctx.can.addContent && !ctx.createBlocked}
           />
         ) : null}
       </StartViewTransition>

@@ -110,6 +110,9 @@ export type ChangesetWriteBindings<
   tabChange: (stored: T, next: T) => TabChange<Env> | null;
   /** Statements that run first in the batch, before the tab moves: they land with the write or not at all. */
   firstStatements: (env: Env, w: W, now: number) => D1PreparedStatement[];
+  /** What a write keeps beside the tab's own rows, read before the batch and run right after the tab moves: `next` is
+   * the tab as the store takes it. Null for a product that keeps nothing there. */
+  besideTab: ((env: Env, w: W, next: T, now: number) => Promise<D1PreparedStatement[]>) | null;
   /** Runs a write that makes its tab, so a Tab Added rule hears who made it. */
   addTab: (env: Env, w: W, write: () => Promise<D1Result[]>) => Promise<D1Result[]>;
   /** A token wrote changeset `id`: once per changeset, in the same stretch as the write. */
@@ -167,6 +170,7 @@ export function createChangesetWrite<
     const rev = expected + 1;
     const now = Date.now();
     const kept = bind.stampTab(next, w);
+    const beside = bind.besideTab ? await bind.besideTab(env, w, kept, now) : [];
     const writtenAs = (id: string): ChangesetWritten => ({
       id,
       tabId: w.tabId,
@@ -214,6 +218,7 @@ export function createChangesetWrite<
             .batch([
               ...first,
               ...bind.tabWriteStatements(env, itemId, kept, w.orderIndex, { expected }, now),
+              ...beside,
               bind.insertChangesetStatement(env, record),
               bind.insertChangesetPartStatement(env, record.id, 'ops', parts.ops),
               bind.insertChangesetPartStatement(env, record.id, 'inverse', parts.inverse),

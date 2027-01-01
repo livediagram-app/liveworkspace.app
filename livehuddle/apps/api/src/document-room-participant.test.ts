@@ -1,135 +1,39 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describeParticipantWrites } from '@liveworkspace/api-core/testing/room-participant-suite';
+import {
+  frames,
+  ME,
+  ops,
+  participantRoom,
+  send,
+  sticky,
+  storedElements,
+  tabStore,
+  wsOf,
+} from '@liveworkspace/api-core/testing/room-participant-kit';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // A Participant in the room (docs/specs/013-workspace/share-roles.md "Integrity"): content ops go through the
 // participant content rule against what D1 holds and only the rule's result reaches anyone; dots and comment
 // reactions relay like an Editor's and reach D1 without one; everything else from a Participant is dropped.
 
-const { store } = vi.hoisted(() => {
-  const store: { data: string | null; rev: number; writes: number } = {
-    data: '',
-    rev: 0,
-    writes: 0,
-  };
-  return { store };
-});
-vi.mock('./db', async (orig) => ({
-  ...(await orig<typeof import('./db')>()),
-  getTabRow: async () =>
-    store.data === null ? null : { data: store.data, rev: store.rev, updatedAt: 0 },
-  swapTabData: async (
-    _env: unknown,
-    _d: string,
-    _t: string,
-    expected: { rev: number },
-    next: string,
-  ) => {
-    if (store.rev !== expected.rev) return false;
-    store.data = next;
-    store.rev++;
-    store.writes++;
-    return true;
-  },
-}));
+vi.mock('./db', async (original) =>
+  (await import('@liveworkspace/api-core/testing/room-participant-kit')).withTabStore(
+    await original<typeof import('./db')>(),
+  ),
+);
 
 import { DocumentRoom } from './document-room/document-room';
 import { ANSWERS_FLUSH_MS } from './room-participant';
 
-const ME = 'a'.repeat(32);
-const box = { x: 0, y: 0, width: 100, height: 80 };
-const sticky = (id: string, extra: Record<string, unknown> = {}) => ({
-  id,
-  type: 'sticky',
-  ...box,
-  label: 'x',
-  ...extra,
-});
-const shape = (id: string, extra: Record<string, unknown> = {}) => ({
-  id,
-  type: 'shape',
+const participant = {
+  item: 'document',
+  makeRoom: (state: DurableObjectState, env: never) => new DocumentRoom(state, env),
   shape: 'signpost',
-  ...box,
-  label: 'Column',
-  ...extra,
-});
+};
 
-type Socket = { sent: string[]; attachment: unknown };
+describeParticipantWrites({ ...participant, writesWords: false });
 
-function socket(attachment: Record<string, unknown>): Socket {
-  return { sent: [], attachment };
-}
-
-function newRoom() {
-  const sockets: Socket[] = [];
-  const kv = new Map<string, unknown>();
-  const state = {
-    acceptWebSocket: () => {},
-    // Every socket through one WebSocket object each, since the room compares them by identity.
-    getWebSockets: () => sockets.map(wsOf),
-    storage: {
-      get: (k: string) => Promise.resolve(kv.get(k)),
-      put: (k: string, v: unknown) => Promise.resolve(void kv.set(k, v)),
-      delete: (k: string) => Promise.resolve(kv.delete(k)),
-      list: ({ prefix }: { prefix: string }) =>
-        Promise.resolve(new Map([...kv].filter(([k]) => k.startsWith(prefix)))),
-      setAlarm: () => Promise.resolve(),
-      deleteAlarm: () => Promise.resolve(),
-    },
-    blockConcurrencyWhile: (fn: () => Promise<void>) => fn(),
-    waitUntil: () => {},
-  };
-  const room = new DocumentRoom(state as unknown as DurableObjectState, {} as never);
-  const join = (
-    id: string,
-    role: 'view' | 'participate' | 'edit',
-    adderKey: string | null = null,
-  ) => {
-    const s = socket({
-      presenceId: id,
-      verifiedRole: role,
-      presence: { id, key: `key-${id}`, name: id, color: '#abc', role },
-      adderKey,
-      documentId: 'd1',
-    });
-    sockets.push(s);
-    return s;
-  };
-  return { room, join };
-}
-
-function asWs(s: Socket): WebSocket {
-  return {
-    send: (d: string) => void s.sent.push(d),
-    serializeAttachment: (v: unknown) => void (s.attachment = v),
-    deserializeAttachment: () => s.attachment,
-    __socket: s,
-  } as unknown as WebSocket;
-}
-
-// The room compares sockets by identity, so every frame from one fake must come through one WebSocket object.
-const wsCache = new WeakMap<Socket, WebSocket>();
-function wsOf(s: Socket): WebSocket {
-  let ws = wsCache.get(s);
-  if (!ws) {
-    ws = asWs(s);
-    wsCache.set(s, ws);
-  }
-  return ws;
-}
-
-const frames = (s: Socket) => s.sent.map((f) => JSON.parse(f) as Record<string, unknown>);
-const ops = (s: Socket) => frames(s).filter((f) => f.kind === 'op');
-const storedElements = () => (JSON.parse(store.data!) as { elements: unknown[] }).elements;
-const settle = () => new Promise((r) => setTimeout(r, 0));
-
-async function send(room: DocumentRoom, from: Socket, op: unknown, ref?: number) {
-  room.webSocketMessage(wsOf(from), JSON.stringify({ kind: 'op', op, ...(ref ? { ref } : {}) }));
-  await settle();
-}
-
-beforeEach(() => {
-  store.data = JSON.stringify({ elements: [shape('col'), sticky('ed')] });
-  store.writes = 0;
-});
+const { newRoom, shape } = participantRoom(participant);
 
 afterEach(() => {
   vi.useRealTimers();
@@ -144,7 +48,7 @@ const board = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 const withBoard = () => {
-  store.data = JSON.stringify({ elements: [shape('col'), sticky('ed'), board()] });
+  tabStore.data = JSON.stringify({ elements: [shape('col'), sticky('ed'), board()] });
 };
 
 describe('DocumentRoom: a Participant changes only a piece', () => {
@@ -157,7 +61,7 @@ describe('DocumentRoom: a Participant changes only a piece', () => {
       tabId: 't1',
       op: { kind: 'add', element: sticky('n'), at: 2 },
     });
-    expect(store.writes).toBe(0);
+    expect(tabStore.writes).toBe(0);
     expect(storedElements()).toHaveLength(2);
     expect(ops(editor)).toEqual([]);
     expect(ops(part)).toEqual([
@@ -175,7 +79,7 @@ describe('DocumentRoom: a Participant changes only a piece', () => {
     const part = join('P', 'participate', ME);
     const op = { kind: 'update', element: shape('col', { label: 'Start doing' }) };
     await send(room, part, { kind: 'el', tabId: 't1', op });
-    expect(store.writes).toBe(0);
+    expect(tabStore.writes).toBe(0);
     expect(storedElements()[0]).not.toHaveProperty('label', 'Start doing');
     expect(ops(editor)).toEqual([]);
   });
@@ -223,23 +127,12 @@ describe('DocumentRoom: a Participant changes only a piece', () => {
     expect(ops(part)).toEqual([]);
   });
 
-  it('re-hydrates the sender when the element is not saved yet', async () => {
-    const { room, join } = newRoom();
-    const part = join('P', 'participate', ME);
-    await send(room, part, {
-      kind: 'el',
-      tabId: 't1',
-      op: { kind: 'update', element: sticky('unsaved') },
-    });
-    expect(frames(part)).toContainEqual(expect.objectContaining({ kind: 'catchup', resync: true }));
-  });
-
   it("refuses to delete an Editor's sticky: nothing written, the sender gets it back", async () => {
     const { room, join } = newRoom();
     const editor = join('E', 'edit');
     const part = join('P', 'participate', ME);
     await send(room, part, { kind: 'el', tabId: 't1', op: { kind: 'remove', id: 'ed' } }, 8);
-    expect(store.writes).toBe(0);
+    expect(tabStore.writes).toBe(0);
     expect(ops(editor)).toEqual([]);
     expect(ops(part)).toEqual([
       {
@@ -255,7 +148,7 @@ describe('DocumentRoom: a Participant changes only a piece', () => {
   it('re-hydrates the sender when the tab is gone', async () => {
     const { room, join } = newRoom();
     const part = join('P', 'participate', ME);
-    store.data = null;
+    tabStore.data = null;
     await send(room, part, {
       kind: 'el',
       tabId: 't1',
@@ -282,7 +175,7 @@ describe('DocumentRoom: a Participant changes only a piece', () => {
       await send(room, part, op);
     }
     expect(ops(editor)).toEqual([]);
-    expect(store.writes).toBe(0);
+    expect(tabStore.writes).toBe(0);
   });
 
   it('lets an Editor relay content as before, with no write by the room', async () => {
@@ -292,7 +185,7 @@ describe('DocumentRoom: a Participant changes only a piece', () => {
     const op = { kind: 'el', tabId: 't1', op: { kind: 'remove', id: 'ed' } };
     await send(room, editor, op);
     expect(ops(part)).toEqual([expect.objectContaining({ from: 'E', op })]);
-    expect(store.writes).toBe(0);
+    expect(tabStore.writes).toBe(0);
   });
 
   it('drops every content op and answer from a Viewer', async () => {
@@ -306,7 +199,7 @@ describe('DocumentRoom: a Participant changes only a piece', () => {
     });
     await send(room, viewer, { kind: 'vote', tabId: 't1', elementId: 'ed', voter: 'V', delta: 1 });
     expect(ops(editor)).toEqual([]);
-    expect(store.writes).toBe(0);
+    expect(tabStore.writes).toBe(0);
   });
 });
 
@@ -314,7 +207,7 @@ describe("DocumentRoom: a Participant's answers", () => {
   // docs/specs/002-project-scope/not-in-livehuddle.md "The Vote": an old client's dot reaches nobody and writes nothing.
   it("drops an old client's dot, from a Participant or an Editor", async () => {
     vi.useFakeTimers();
-    store.data = JSON.stringify({ elements: [sticky('ed')] });
+    tabStore.data = JSON.stringify({ elements: [sticky('ed')] });
     const { room, join } = newRoom();
     const editor = join('E', 'edit');
     const part = join('P', 'participate', ME);
@@ -331,27 +224,6 @@ describe("DocumentRoom: a Participant's answers", () => {
     expect(ops(viewer)).toEqual([]);
     expect(ops(editor)).toEqual([]);
     await vi.advanceTimersByTimeAsync(ANSWERS_FLUSH_MS);
-    expect(store.writes).toBe(0);
-  });
-});
-
-// "A page that closes sends everything still unsaved at once": the whole change arrives in one tick.
-describe('DocumentRoom: a whole change in one burst', () => {
-  it('takes every one of 400 changes sent at once, and answers each', async () => {
-    const { room, join } = newRoom();
-    const part = join('P', 'participate', ME);
-    const ids = Array.from({ length: 400 }, (_, i) => `n${i}`);
-    store.data = JSON.stringify({ elements: ids.map((id) => sticky(id, { addedBy: ME })) });
-    ids.forEach((id, i) => {
-      const element = sticky(id, { label: `moved ${id}`, addedBy: ME });
-      const op = { kind: 'el', tabId: 't1', op: { kind: 'update', element } };
-      room.webSocketMessage(wsOf(part), JSON.stringify({ kind: 'op', op, ref: i + 1 }));
-    });
-    await settle();
-    await settle();
-    const answered = frames(part).flatMap((f) => (f.kind === 'cursor' && f.ref ? [f.ref] : []));
-    expect(answered).toEqual(ids.map((_, i) => i + 1));
-    // Drained together, never a write each.
-    expect(store.writes).toBeLessThanOrEqual(2);
+    expect(tabStore.writes).toBe(0);
   });
 });

@@ -15,8 +15,8 @@ name the theme's tokens rather than colours and sizes of their own.
   suits.
   Twelve: **Warm Craft**, **Brutal**, **Gallery**, **Broadsheet**, **Soft**, **Studio**, **Night**, **Clean SaaS**,
   **Botanical**, **Coastal**, **Playful** and **Terminal**. Every preset passes the contrast check
-  (`presets.test.ts`), and none draws a Desktop headline over 96 px (6rem) or a section heading over 52 px: a scale
-  of at most 1.41 at a 17 px body (Thomas, 2026-12-29: "giant text and poor layouts").
+  (`presets.test.ts`), and none draws a heading past the limits under "Heading sizes" (Thomas, 2026-12-29: "giant text
+  and poor layouts"). Night's headings are Red Hat Display at 800 (Work Tracker 2130).
 - Pressing a tile applies it: type, palette, shape, motion and page transition together, as **one undo step**, and the toast says
   what changed: "Brutal theme on 7 pages and 31 sections", with **Compare** and **Undo**. Locked palette roles are
   kept.
@@ -36,15 +36,66 @@ with a back button to Style; Escape goes back, then closes.
 
 ## Type
 
-- **Heading** and **Body**: each a row showing the face's name in that face, opening a picker of faces by category,
-  each face's name set in it. Heading offers every face in `SITE_FONTS` (Serif, Sans, Display, Mono); **Body offers
-  the text faces alone** (`BODY_FONTS`, Serif and Sans), see "Readable type".
+- **Heading** and **Body**: each a row showing the face's name in that face, opening the list of faces as a popover of
+  its own over Style on a desktop and a sheet on a phone (`FontPicker`), so nothing under the row moves. Every face
+  shows at once under its kind, in three columns on a desktop: Serif, Sans, then Condensed, Rounded and Display, and
+  Mono; each name is set in its own letters (the list loads one weight of each) and the one in use is ticked. Heading
+  offers the 30 faces of `HEADING_FONTS`; **Body offers the 16 text faces alone** (`BODY_FONTS`), see "Readable type".
 - **Weight** for headings, from the face's weights; **Capitals** for headings.
-- **Contrast Between Sizes**: a slider from 1.125 to 1.75, the ratio each text style steps up from the body. Its
-  value shows as a word as well (Gentle, Balanced, Bold, Dramatic).
+- **Heading Sizes**: a slider from 1.125 to 1.4, the ratio each text style steps up from the body, Gentle at one end and
+  Bold at the other, its value a word (Gentle, Balanced, Bold: the range in thirds). A line under it says what it comes
+  to and follows the drag: "Biggest heading: 48 px on a desktop, 34 px on a phone."
+- **Poster Headings**: a switch, "Short hero headings can reach 96 px" (below).
 - **Body Size**: 16 to 20 px.
-- The text styles (Display, Heading 1 to 3, Lead, Body, Small, Eyebrow) show beneath as a ladder of samples at
-  their Desktop sizes, each with how many places use it.
+- The text styles (Display, Heading 1 to 3, Lead, Body, Small, Eyebrow) show beneath as a ladder of samples with their
+  real Desktop sizes, each with how many places use it.
+
+### Fonts no longer offered
+
+Syne, Unbounded, Bebas Neue and Space Mono are retired (`SiteFont.retired`, Work Tracker 2130). None is offered in
+Theme Studio, by an agent's change, a preset, a template or Shuffle. A site already set in one keeps it: it is read,
+drawn and published as before, and the list shows it first and ticked, with "No longer offered. Your site keeps it
+until you pick another." `change_site` asking for one is refused, naming the nearest on offer (`instead`): Red Hat
+Display, Nunito, Barlow Condensed and JetBrains Mono in turn. Every face is under the SIL Open Font License 1.1, which
+allows a published site to serve it from its own address; none is bundled with the app, so none is on the licences page.
+
+### Only what a page uses
+
+A published site loads its two faces in the weights its pages set (`siteFontWeights`, `site-fonts.ts`): the heading's own;
+the body's 400, 500 and 600, and 700 where connected content, a video or an embed may draw bold; the heading face's 700
+and 800 too where a built-in logo mark draws its name.
+
+### Heading sizes
+
+Headings have a sensible limit on each device whatever the scale (Work Tracker 2131; `STYLE_RULES`,
+`READABLE_TYPE.headingMax`, `phoneMin`):
+
+| Style     | Steps over the body | Share kept at Phone | Largest at Phone, Tablet, Desktop | Least at Phone |
+| --------- | ------------------- | ------------------- | --------------------------------- | -------------- |
+| Display   | 4                   | 0.70                | 40, 52, 64 px                     | 30 px          |
+| Heading 1 | 3.2                 | 0.74                | 32, 40, 46 px                     | 27 px          |
+| Heading 2 | 2.4                 | 0.80                | 29, 33, 38 px                     | 24 px          |
+| Heading 3 | 1.6                 | 0.88                | 24, 26, 29 px                     | 22 px          |
+
+- Display and Heading 1 have a line height of 1.06; in Capitals, which have no descenders to clear, 1 and 1.05.
+- **A stored scale over 1.4** (the range went to 1.75 before) is kept as it is and drawn as 1.4 (`SCALE_STORED_MAX`).
+- **Long headings step down** (`longHeading`): past 30 letters a heading is drawn at 92% of its size, past 60 at 85% with
+  a measure 1.35 times as wide, never under its least. A section's own Display, Heading 1 or Heading 2 only: an item's
+  title and a figure keep their row's size, so a row of cards stays even.
+- A published site keeps the sizes it has until its next publish.
+
+### Poster Headings
+
+`ThemeType.posterHeadings`, absent (off) by default and on in the Band and Festival templates: a hero's Display heading
+of 24 letters or fewer is drawn 1.5 times Display's size, to 54, 72 and 96 px at most (`POSTER`). One with a word over
+10 letters is not, since that word would break across two lines on a phone.
+
+### One big heading a page
+
+Display is for one heading a page, its hero's. No other layout sets one: Big Type and Big Name use Heading 2; Story's
+numbers, Highlighted's price, the Stats figures and Full Bleed's title use Heading 1. A section new to a page that has
+its Display heading already (added, swapped or duplicated) takes Heading 1 for its own (`withOneDisplay`). A heading set to Display by
+hand stays Display.
 
 ### Readable type
 
@@ -55,18 +106,17 @@ to read results, investigate and fix"). The rules live in the type system, not i
 
 - **Paragraphs are set in text faces only.** A face is a text face (`SiteFont.text`) when it stays readable for
   paragraphs at 16 px: Newsreader, Source Serif 4, Lora, Libre Caslon Text, Inter, DM Sans, Manrope, Archivo, IBM
-  Plex Sans, Work Sans, Outfit and Plus Jakarta Sans. Display faces (Anton, Bebas Neue, Syne, Unbounded, Bricolage
-  Grotesque), the hairline display serifs (Fraunces, Playfair Display, DM Serif Display, Instrument Serif, Cormorant
-  Garamond, EB Garamond), Space Grotesk and the monospaced faces set headings only. A body in any of them (an older
+  Plex Sans, Work Sans, Outfit, Plus Jakarta Sans, Figtree, Instrument Sans, Bitter and Nunito. Condensed and display
+  faces (Anton, Barlow Condensed, Bricolage Grotesque), the hairline display serifs (Fraunces, Playfair Display, DM
+  Serif Display, Instrument Serif, Cormorant Garamond, EB Garamond, Marcellus), Red Hat Display, Space Grotesk and the
+  monospaced faces set headings only. A body in any of them (an older
   document, an agent's change, a pasted theme) is drawn, parsed and edited as the text face of its character
   (`bodyFontId`: Source Serif 4 for a serif, Inter otherwise); an agent asking for one is refused, naming the list.
 - **Body** at 16 px or more, weight 400, line height 1.6; **Lead** 1.5; **Small** (card text, captions, meta) never
   under 15 px at line height 1.55; an **Eyebrow**'s capitals never under 13 px. A steep scale no longer shrinks them.
-- **Headings are capped where a steep scale made them unreadable**: Heading 3 (a card's title) at most 1.9 times the
-  body at Desktop, and at Phone Display 56, Heading 1 48, Heading 2 38 and Heading 3 28 px, so a heading never breaks
-  a word or two to a line on a phone. At Tablet (834 wide, where a Split layout gives a heading half the width)
-  Display is at most 72, Heading 1 58, Heading 2 46 and Heading 3 32 px, never under its Phone size, so a desktop's
-  big headline scales down with the page and keeps its shape in half the width. Capitals at Heading 3 are never tracked tighter than 0.01 em.
+- **Headings are held to a limit on each device** ("Heading sizes"), so a heading never breaks a word or two to a line
+  on a phone and a desktop's headline keeps its shape in half a tablet's width. Capitals at Heading 3 are never tracked
+  tighter than 0.01 em.
 - **Headings in Capitals keep their lines**: capitals run wider than lower case, so where a theme sets headings in
   Capitals, Display, Heading 1 and Heading 2 are set at 0.85 of the scale's size (`UPPER_SIZE`), and a heading's
   measure, set in `ch` (a lower-case figure's width), is 1.3 times as wide (`UPPER_MEASURE`), still never past its
@@ -81,23 +131,33 @@ to read results, investigate and fix"). The rules live in the type system, not i
 - **From a Photo** asks for a picture (from the device or the site's own), draws it small and proposes a palette
   from its colours (`paletteFromPixels`), locked roles kept, passing the contrast check; applying it is one undo
   step.
-- **The contrast check** under the swatches: "All Text Passes Contrast" with a tick when every pair passes; else a
-  line per failing pair with its ratio and **Fix**, which moves the unlocked colour in lightness to the nearest pass
-  (`fixContrast`). **Fix All** fixes them in one step.
+- **The contrast check** under the swatches reads every section as it is drawn ([The site model](site-model.md)
+  "Contrast check"): "All Text Passes Contrast" with a tick when everything reads; else the worst three findings, each
+  naming the section and its words (or the palette's pair, with where it shows under it), its ratio, what it needs, how
+  many more are like it, and **Fix**. More than three are counted on one line under them ("And 4 more colour pairs hard
+  to read."), and **Fix All** fixes every one in one step. A fix moves an unlocked palette colour, or gives the words a
+  colour of their own where that would spoil something else. One nothing fixes says so and what to do ("No fix found.
+  Unlock a colour, or change what is behind it."), its Fix not offered. A finding in the dark palette ends "in the
+  Dark". While a colour is dragged the findings follow it; which of them can be fixed is worked out once it rests.
+- **A palette livesites makes** (a preset, Shuffle, From a Photo) has an accent that also reads as small words, 4.5 to 1
+  on the page and its surfaces, in the light and in the dark (`readablePalette`, `withReadableDark`), since most
+  layouts set an eyebrow in it.
 
 ## Dark Mode for Visitors
 
 - Under the palette: **Dark Mode for Visitors**, three choices: **Off** (the default), **Follow System** (the
   published site turns dark when the visitor's device is set to dark) and **Always** (it is dark for everyone).
 - The dark palette is the theme's own **dark pair** where it has one (Warm Craft, Clean SaaS, Botanical and Coastal
-  carry one), else it is **derived** from the light palette ([The site model](site-model.md) "The Theme"); either
-  way every pair passes the contrast check, and the panel shows the dark palette's six swatches with the same
-  "All Text Passes Contrast" line. A theme already dark needs no dark pair: the panel says so.
+  carry one, as does every other light preset whose derived accent would be too faint for small words), else it is **derived** from the light palette ([The site model](site-model.md) "The Theme"); either
+  way the palette's own pairs pass, and the panel shows the dark palette's six swatches with "All Text Passes Contrast in
+  the Dark", or the worst words that are hard to read in it, a count of the rest and **Fix in Colours**. A derived
+  palette's accent can be too faint for an eyebrow on a site saved before 2026-12-31: the check says so and its fix
+  gives the theme a dark pair of its own. A theme already dark needs no dark pair: the panel says so.
 - **A band in the text colour stays a dark band** (a Statement hero, a Big footer, an Inset Card, any box painted in
   the text colour; Thomas, 2026-12-29, the template review): where the dark palette is drawn on a light theme, its
   text and background colours swap to the dark palette's surface and text inside it (`bandDarkCss`, the band's
   `ls-band` class), so it reads as a dark band with light words, never a near-white slab on a dark page; its accent
-  is the dark palette's where that shows on the surface (3:1), else the dark text. The Bar header keeps its own rule
+  is the dark palette's where that shows on the surface (3:1, or 4.5:1 for small words), else the dark text. The Bar header keeps its own rule
   (the surface, with the text colour). A theme whose own palette is dark draws such bands as they are, so no
   template whose palette is dark uses them (site-templates.md "Quality bar").
 - Applying a preset keeps the choice and takes the preset's dark pair; Shuffle keeps the choice too, and a palette
@@ -186,7 +246,7 @@ auto }` and keyframes on `::view-transition-old(root)` and `::view-transition-ne
   each section to the layout its tile drew (`applyLook`), never a fresh draw from the layouts the site has now. So
   applying a tile leaves every tile as it was, pressing another gives that one, pressing one twice changes nothing
   more, and the tile in use is ringed, as a preset is. Each look is drawn by `shuffleTheme`: a type
-  pairing from the curated pairings with its scale nudged within 1.25 to 1.7, a palette (mostly one made around a
+  pairing from the curated pairings with its scale nudged within 1.2 to 1.4, a palette (mostly one made around a
   random hue, a preset's about one time in seven, the locked roles kept and the rest built around them), and a shape
   and motion, all passing the contrast check. **Every press is a new random look, never a fixed sequence** (Thomas,
   2026-12-20: "shuffle is meant to randomise the presets, not fixed all the time"): each press takes a fresh seed from

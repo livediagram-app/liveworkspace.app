@@ -60,6 +60,23 @@ describe('sendDeletionCode', () => {
   });
 });
 
+describe('an account with a space of its own', () => {
+  it('is told so with the code, and refused while the space can’t be left to the others in it', async () => {
+    const confirms = (body: object, status = 200) =>
+      confirmDeletionCode(credentials, 'at', '123456', answering(body, status));
+    expect(await confirms({ ok: true })).toMatchObject({ ok: true, ownSpace: false });
+    expect(await confirms({ ok: true, ownSpace: true })).toMatchObject({
+      ok: true,
+      ownSpace: true,
+    });
+    expect(await confirms({ error: 'own_space_unavailable' }, 503)).toEqual({
+      ok: false,
+      answer: { status: 503, body: { error: 'own_space_unavailable' } },
+    });
+    expect(await confirms({ error: 'other' }, 503)).toMatchObject({ answer: { status: 502 } });
+  });
+});
+
 describe('checkDeletionCode', () => {
   it('sends the code with the token', async () => {
     const fetchImpl = answering({ ok: true });

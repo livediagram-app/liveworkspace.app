@@ -178,6 +178,12 @@ or Code into text, keeps its line breaks.
   a quote or heading becomes a paragraph; otherwise it joins the block before (a divider or page
   break before it is removed instead; a zone or a contents block before it is selected, then a second Backspace
   removes it; a table before it takes the caret to the end of its last cell, an empty block going). **Delete** at the end joins the next block in the same way.
+- **A block selected whole** (a drawing or object zone, a contents block, a divider or a page break): a printable key
+  does nothing, **Space** included, so typing never replaces or removes it. Backspace or Delete removes it, Enter
+  starts a paragraph beside it, and a paste still goes in its place (a drawing or object pasted on one goes after it,
+  so ⌘C then ⌘V makes a second). Selected text is typed over as in any editor, a
+  footnote's reference selected on its own included, being part of the text. A block just put in is never left
+  selected this way: the caret goes to the text after it, a new paragraph where none follows.
 - **Tab** / **Shift+Tab** in a list item move it a level in or out; Tab at the start of a
   paragraph makes it a bullet.
 - **Markdown as you type**, at the start of a block followed by Space: `#`, `##`, `###` headings;
@@ -205,7 +211,9 @@ or Code into text, keeps its line breaks.
   Word or Google Docs, or a Markdown pipe table) becomes a table block (see "Tables"). Pasted images go into object zones;
   a picture the clipboard carries beside writing (Excel and Word add one of what was copied) is left, and the writing is
   pasted. A paste of
-  canvas elements (copied from a canvas) lands as a drawing zone holding them. A whole Word
+  canvas elements (copied from a canvas) lands as a drawing zone holding them, where the caret is ("Drawings on the
+  clipboard"). A drawing or object zone copied with the
+  writing brings what is in it ("Drawings on the clipboard"). A whole Word
   document (from Word or Google Docs) comes in through the tab's Import as an article of its own
   ([Word import](../020-import-export/office-import.md)).
 - **Links**: ⌘K or the toolbar opens a small field under the selection (address, then Enter).
@@ -358,8 +366,10 @@ laid out with it, holding ordinary canvas elements that move with it.
   and the arrows between them, worked on with the canvas's own tools. It is a size of its own (by
   default the text width x 240 px) with grips on its bottom edge (taller or shorter), its right
   edge (wider or narrower, up to the text width, a wrapped zone two thirds of it) and its
-  bottom-right corner (both); it grows to keep its elements inside it with 24 px to spare, and never
-  shrinks past them. It is never taller than a page's text area, by its grips or by growing. On a touch screen each grip takes a finger within 44 px, as the bar's controls do. Each grip is a focus stop: the arrow keys grow or shrink the zone a step
+  bottom-right corner (both); it grows to keep its elements inside it with 24 px to spare when
+  something done to it needs the room (a shape added, moved or made bigger), and never
+  shrinks past them. Typing or pasting words beside it, or opening the page in a narrow window, never changes its
+  size: only the person who changes a drawing makes it bigger, and only for that change. It is never taller than a page's text area, by its grips or by growing. On a touch screen each grip takes a finger within 44 px, as the bar's controls do. Each grip is a focus stop: the arrow keys grow or shrink the zone a step
   (Shift: ten steps), one edit each; Escape during a grip drag puts the zone back as it was.
 - **An object in the writing connects to nothing**: no quick-connect pluses show on an element of
   an article page that is not a drawing element.
@@ -367,7 +377,8 @@ laid out with it, holding ordinary canvas elements that move with it.
   or right; every new object's zone, whether added from the / menu, the palette or pasted (a picture, chart, table,
   embed ...), is made aligned left, level with the text (owner 2026-11-21); zones stored before keep theirs), **Wrap Left** (at the left of the text, the text running down its right) or **Wrap
   Right**. A wrapped zone is at most two thirds of the text width; it keeps 14 px clear of the
-  text beside it.
+  text beside it. Two zones are never drawn over each other: one in line that is too wide for the room beside a wrapped
+  one starts under it, and one narrow enough to stand beside it, where its own alignment puts it, stays there.
 - **Elements belong to a zone** while their centre (an arrow: the midpoint of its ends) is inside
   it, and **move with it** whenever the writing moves it (typing above it, a page break, a new
   style, a page turned). **An object dragged** (an image, a chart, any object zone's element)
@@ -399,8 +410,9 @@ laid out with it, holding ordinary canvas elements that move with it.
   for someone who may edit.
 - **Selecting a zone**: a press on a drawing zone's empty area selects the zone (outlined); the
   arrow keys then move the caret off it, Backspace / Delete remove it (its elements with it), ⌘X
-  cuts it the same way. Copying a zone's elements is done on the canvas: select them and ⌘C, then
-  paste them into the writing (they come in as a zone of their own). A press on an element in a
+  cuts it and ⌘C copies it, with everything in it ("Drawings on the clipboard"). A zone's elements can be copied on
+  their own too: select them on the canvas and ⌘C, then paste them into the writing (they come in as a zone of their
+  own). A press on an element in a
   zone selects the element as on any canvas.
 - **Into the writing** (palette, slash menu, Insert, paste):
   - A palette tile **pressed** puts its element at the caret (or, with no caret in the article,
@@ -413,6 +425,42 @@ laid out with it, holding ordinary canvas elements that move with it.
   - The new zone, and its element, are selected; the zone bar shows.
 - **Loose elements** (on an article page but in no zone) stay fixed to their page in front of the
   text, as on an infographic page; they never move with the writing.
+
+### Drawings on the clipboard
+
+A drawing or an object (a picture, a chart, a sticky note) is part of the writing, so it is cut, copied and pasted with
+it, on its own or among the words around it.
+
+- **Cut and paste** brings it back where the caret is, with everything in it as it was arranged, its size, and its wrap
+  and place across the text. **Copy and paste** makes a second one: every paste makes new elements, and arrows, links
+  and attached badges inside it join the copies, so changing one never changes another. It can be pasted as many
+  times as wanted.
+- **Shapes copied from a canvas** paste the same way, as a drawing of their own (one picture, chart or sticky note as an
+  object). In a paragraph, a quote or a list the drawing goes where the caret is, the words after it carrying on below;
+  at either end it goes before or after, and an empty paragraph gives it its place. In a title, a heading or code it goes
+  just under, never through it. Shapes that stood too far apart for the page are scaled down together until all of them
+  fit, arrows and all, so none is cut off. What is already on the page stays where it is in the writing, with what is in it.
+- **With no caret in the writing** they paste as on a canvas, and the writing then takes them in: all of them together, as
+  one drawing of their own at the block boundary nearest where they came down, never above the title and subtitle the
+  article opens with (or the heading it opens with, when it has neither). Whatever drawings they come down over keep their
+  size and hold only what they held. Shapes copied from this same page come down beside what they were copied from, so
+  those that come down in a drawing join it, as on a canvas. It is the same in a window too narrow for the page, wherever
+  the shapes come down: they go in at their own size, and are there when the page is next opened in a wide one.
+- What the canvas's own copy leaves behind is left behind here too: comments and assigned actions stay with the
+  original. An arrow that ran from the drawing to something outside it keeps its place, its outer end free.
+- Pasted into another page or document of liveknowledge it works the same. The clipboard carries the drawing itself, never a
+  pointer to where it came from, so nothing is ever fetched for it. Pictures in it follow the canvas's paste.
+- One wider or taller than the text it is pasted into is scaled down to fit, never cut off.
+- The caret goes after it. The paste is one step to undo, and so is the cut.
+- **When it can't be pasted, a notice says why** and any words copied with it still go in: "You can’t paste a drawing
+  from another app here." (the apps' elements differ), "A table can’t hold a drawing. Paste it above or below the
+  table.", "There’s no room left here for a drawing. Delete something first, then paste again." (the tab's element
+  limit), "Every layer is hidden or locked, so a drawing can’t be pasted. Open one first.", "Only an editor can paste a
+  drawing here.", "We couldn’t read the drawing you pasted. Copy it again, then paste.". For an object it says object.
+- A copy past what the clipboard takes (2,000 elements, or 4 MB) says so and pastes in the same window only, as on the
+  canvas; elsewhere: "That copy was too big to leave its window. Paste it there, or copy less."
+- **Paste as plain text** pastes the words alone: a drawing has none.
+- In a window too narrow for the page, a drawing is copied at its real size, not the size it is drawn at there.
 
 ## Tables
 
@@ -804,7 +852,8 @@ types in it until they let go. Nothing about what is stored changes, and no lett
   selecting its text holds nothing. A hold is the room's to give: the first claim to reach the room
   wins, and the room tells the claimant it has it. Until it answers (one socket round trip), what
   was typed in the block stays on the writer's screen and is not committed; once it answers it is
-  committed as usual. When the room cannot answer (the socket down, or no answer within the
+  committed as usual. An edit that reached further than that block (words cut with the drawing between them) is one step
+  to undo all the same: what waited joins the rest of it, and an undo pressed before the answer takes back both. When the room cannot answer (the socket down, or no answer within the
   room's confirm timeout, 2 s), the writing goes ahead as it does today.
 - **Losing a race.** Two people who start in one paragraph before either sees the other's hold:
   the room gives it to the first claim it receives, and the second person's few letters in that

@@ -90,6 +90,7 @@ export const writeChangeset = createChangesetWrite<
     };
   },
   firstStatements: () => [],
+  besideTab: null,
   // A changeset that makes its tab says who made it, for a Tab Added rule.
   addTab: (env, w, write) =>
     asTabWriter(

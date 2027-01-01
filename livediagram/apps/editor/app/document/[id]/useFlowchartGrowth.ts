@@ -2,18 +2,21 @@ import {
   applyFlowchartLayout,
   applyFlowchartStep,
   flowchartConnectors,
+  flowchartDirectionOf,
   isFlowchartStep,
   layoutFlowchart,
   planFlowchartStep,
   type Element,
   type FlowchartGrowth,
   type FlowchartStepType,
+  type ShapeElement,
   type Tab,
 } from '@livediagram/document';
 import { dressFlowchartConnector, dressFlowchartStep } from '@/lib/flowchart-dress';
 import { lockedElementIds } from '@/lib/tab-cleanup';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import type { HandoffActions } from '@/lib/mind-handoff';
+import type { FlowchartGrowOptions } from '@/lib/ghost-actions';
 import {
   labelled,
   patchActiveElements,
@@ -23,6 +26,15 @@ import {
 } from './useGrowthLanding';
 import { track } from '@/lib/telemetry';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+
+// A step and the rank under it, a Decision tall, where its next ghosts show. A chart flowing right needs no more than
+// the reveal's own side margin.
+const NEXT_RANK = 230;
+function withNextRank(step: ShapeElement, elements: readonly Element[]) {
+  const { x, y, width, height } = step;
+  const down = flowchartDirectionOf(elements, step.flowchartId!) === 'down';
+  return { x, y, width, height: down ? height + NEXT_RANK : height };
+}
 
 // Flowchart growth in the editor (docs/specs/009-elements/flowchart.md). Tab adds the next step,
 // Enter a parallel one, from the keyboard (the label editor or a selected step), the toolbar or the
@@ -51,8 +63,9 @@ export function useFlowchartGrowth(opts: GrowthHookOpts) {
     kind: FlowchartGrowth,
     label?: string,
     type?: FlowchartStepType,
-  ) => {
-    if (editsBlocked) return;
+    ghost?: FlowchartGrowOptions,
+  ): string | undefined => {
+    if (editsBlocked) return undefined;
     const before = activeTab.elements;
     const plan = planFlowchartStep(
       before,
@@ -62,9 +75,11 @@ export function useFlowchartGrowth(opts: GrowthHookOpts) {
       type,
       { lockedIds: lockedElementIds(before, activeTab.layers) },
     );
-    if (!plan) return;
+    if (!plan) return undefined;
     const step = dressFlowchartStep(plan.step, plan.styleFrom, activeTab);
-    const connector = dressFlowchartConnector(plan.connector, plan.connectorStyleFrom);
+    // A Decision's ghost names the exit it takes, whichever is tapped first; Tab takes the next one unused.
+    const planned = ghost?.exit ? { ...plan.connector, label: ghost.exit } : plan.connector;
+    const connector = dressFlowchartConnector(planned, plan.connectorStyleFrom);
     // Applied against the elements as they stand IN the commit, as patches: the label typed before
     // this Tab committed a moment ago and is not in `before` yet.
     patchActive((els) =>
@@ -75,11 +90,13 @@ export function useFlowchartGrowth(opts: GrowthHookOpts) {
         connector,
       ),
     );
-    reveal(step, handoffActions);
+    // Tapped from a ghost: the next rank is brought into view too, so the next tap has its ghosts to press.
+    reveal(step, handoffActions, ghost ? withNextRank(step, before) : undefined);
     debugLog(
       `[flowchart-grow] ${kind} from=${id} step=${step.id} moves=${plan.layout.steps.size} label=${connector.label ?? '-'}`,
     );
     track('Element', 'Added', 'FlowchartStep');
+    return step.id;
   };
 
   // Escape on the empty step a Tab made one time too many: only a step something leads to and
@@ -116,14 +133,23 @@ export function useFlowchartGrowth(opts: GrowthHookOpts) {
   const handoffActions: HandoffActions = {
     settle: (id, text) => latest.current.settleLabel(id, text),
     grow: (id, kind, label) =>
-      latest.current.growFlowchartStep(id, kind === 'child' ? 'next' : 'parallel', label),
+      void latest.current.growFlowchartStep(id, kind === 'child' ? 'next' : 'parallel', label),
     abandon: (id) => void latest.current.abandonFlowchartStep(id),
   };
 
   return {
     canGrowFlowchartStep,
-    growFlowchartStep: (id: string, kind: FlowchartGrowth, type?: FlowchartStepType) =>
-      growFlowchartStep(id, kind, undefined, type),
+    // `edit`: a ghost tapped on a touch screen (next-item-ghosts.md "Adding"), which has no keys to type ahead
+    // with, so the new step's label editor opens and its keyboard rises.
+    growFlowchartStep: (
+      id: string,
+      kind: FlowchartGrowth,
+      type?: FlowchartStepType,
+      opts?: FlowchartGrowOptions,
+    ) => {
+      const grown = growFlowchartStep(id, kind, undefined, type, opts);
+      if (grown && opts?.edit) setEditingId(grown);
+    },
     abandonFlowchartStep,
     escapeGrownFlowchartStep,
   };

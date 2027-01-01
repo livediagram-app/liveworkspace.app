@@ -5,6 +5,7 @@ import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 import {
   createSubscriptionBrowserClient,
   isOwnerScope,
+  sameSpace,
   type LimitKey,
   type OwnerScope,
   type PayerScope,
@@ -123,7 +124,7 @@ export function SubscriptionDriver({
       if (me) {
         const before = person.current;
         person.current = me.personal.owner;
-        if (before && before !== me.personal.owner) changedPerson.current();
+        if (before && !sameSpace(before, me.personal.owner)) changedPerson.current();
       }
       setFetched(me ? { status: 'ready', me } : SUBSCRIPTION_SIGNED_OUT);
     } catch {
@@ -356,7 +357,7 @@ export function SubscriptionDriver({
   const patchOwner = useCallback(
     (owner: OwnerScope, change: <T extends SubscriptionSummary>(summary: T) => T) => {
       setEntered((current) => {
-        const team = Object.values(current).find((held) => held.owner === owner);
+        const team = Object.values(current).find((held) => sameSpace(held.owner, owner));
         return team ? { ...current, [team.teamId]: change(team) } : current;
       });
       setFetched((current) => {
@@ -366,8 +367,8 @@ export function SubscriptionDriver({
           status: 'ready',
           me: {
             ...me,
-            personal: me.personal.owner === owner ? change(me.personal) : me.personal,
-            teams: me.teams.map((team) => (team.owner === owner ? change(team) : team)),
+            personal: sameSpace(me.personal.owner, owner) ? change(me.personal) : me.personal,
+            teams: me.teams.map((team) => (sameSpace(team.owner, owner) ? change(team) : team)),
           },
         };
       });
@@ -478,8 +479,8 @@ export function subscribedSummary(
   leaving: Leaving | null,
 ): { tier: PaidTier; name: string | null } | null {
   if (leaving?.kind !== 'checkout') return null;
-  const team = me.teams.find((candidate) => candidate.owner === leaving.owner);
-  const summary = team ?? (leaving.owner === me.personal.owner ? me.personal : null);
+  const team = me.teams.find((candidate) => sameSpace(candidate.owner, leaving.owner));
+  const summary = team ?? (sameSpace(leaving.owner, me.personal.owner) ? me.personal : null);
   if (!summary || summary.tier === 'free') return null;
   return { tier: summary.tier, name: team?.name ?? null };
 }

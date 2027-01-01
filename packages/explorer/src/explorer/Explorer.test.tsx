@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentType } from 'react';
 import { IndexError, type Item } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
@@ -61,7 +61,11 @@ async function openCreate() {
   });
 }
 
+// The words of a countdown hang on the moment they are read.
+const pinned = () => void vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 31, 12) });
+
 describe('<Explorer>', () => {
+  afterEach(() => void vi.useRealTimers());
   // Most cases read rows; the card default has its own case.
   beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'list'));
 
@@ -576,6 +580,7 @@ describe('<Explorer>', () => {
   });
 
   it('lists My Work’s Trash alone, with Restore and Delete Forever', async () => {
+    pinned();
     const index = createFakeIndex({
       items: [
         makeItem(1, { trashedAt: Date.now(), trashReason: 'deleted' }),
@@ -584,12 +589,13 @@ describe('<Explorer>', () => {
     });
     renderExplorer(index, { kind: 'trash' }, { teams: [{ id: 'team_1', name: 'Design' }] });
     expect(await screen.findByRole('heading', { name: 'My Work' })).toBeTruthy();
+    // The space's name is there before its rows are read.
+    expect(await screen.findByText(/^Deleted (\d|[A-Z][a-z]{2} \d)/)).toBeTruthy();
     // One space's Trash: the team's item is in the team's, read with My Work's own scope.
     expect(document.querySelector('[data-trash-row="item-2"]')).toBeNull();
     expect(index.calls.find((c) => c.method === 'listTrash')?.args[0]).toMatchObject({
       team: 'personal',
     });
-    expect(screen.getByText(/^Deleted (\d|[A-Z][a-z]{2} \d)/)).toBeTruthy();
     // Its days left as a meter and words, slate while it has time; the band counts it.
     const meter = document.querySelector<HTMLElement>('[data-days-left]')!;
     expect(meter.textContent).toBe('Deletes in 30 days');
@@ -606,6 +612,7 @@ describe('<Explorer>', () => {
 
   // Work Tracker 1492: the Trash says what leaves soon, in amber, and counts it in its band.
   it('marks what is leaving soon, and counts it', async () => {
+    pinned();
     const day = 24 * 60 * 60 * 1000;
     const index = createFakeIndex({
       items: [
@@ -616,6 +623,7 @@ describe('<Explorer>', () => {
     });
     renderExplorer(index, { kind: 'trash' });
     await screen.findByRole('heading', { name: 'My Work' });
+    await waitFor(() => expect(document.querySelectorAll('[data-days-left]')).toHaveLength(3));
     const meters = [...document.querySelectorAll<HTMLElement>('[data-days-left]')];
     const of = (n: string) => meters.find((m) => m.closest(`[data-trash-row="item-${n}"]`))!;
     expect(of('1').textContent).toBe('Deletes in 5 days');
@@ -686,7 +694,7 @@ describe('<Explorer>', () => {
       { teams: [{ id: 'team_1', name: 'Design' }] },
     );
     await screen.findByRole('heading', { name: 'My Work' });
-    fireEvent.click(screen.getByRole('button', { name: 'Empty Trash: My Work' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Empty Trash: My Work' }));
     const confirm = screen.getByRole('dialog');
     expect(within(confirm).getByText(/Everything in your Trash is deleted for good/)).toBeTruthy();
     await act(async () => {
@@ -706,7 +714,9 @@ describe('<Explorer>', () => {
       />,
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Empty Trash: Design' }));
-    expect(screen.getByText(/Design’s Trash is deleted for good, for the whole team/)).toBeTruthy();
+    expect(
+      screen.getByText(/Design’s Trash is deleted for good, for everyone in the space/),
+    ).toBeTruthy();
     await act(async () => {
       fireEvent.click(
         within(screen.getByRole('dialog')).getByRole('button', { name: 'Empty Trash' }),

@@ -32,6 +32,10 @@ import { STATS_VARIANTS } from './variants/stats';
 import { shownAs, slotsForShow, takesShow } from '@liveworkspace/connected-content';
 import { CONNECTED_VARIANTS, connectedShowOf, connectedVariantOf } from './variants/connected';
 import { CONCEPT_VARIANTS } from './variants/concept';
+import { VIDEO_VARIANTS } from './variants/video';
+import { EMBED_VARIANTS } from './variants/embed';
+import { NEW_LOOK } from './section-look';
+import { isMediaKind, mediaFor } from './section-media';
 import { withMore } from './section-more';
 import { SECTION_SAMPLES } from './section-samples';
 import type { SectionVariant } from './section-variant';
@@ -82,6 +86,20 @@ export const LIBRARY_KINDS: readonly {
     short: 'Gallery',
     icon: 'image',
     blurb: 'Pictures first, with a caption each.',
+  },
+  {
+    kind: 'video',
+    label: 'Video',
+    short: 'Video',
+    icon: 'play',
+    blurb: 'A film from YouTube, Vimeo or a file, played on a press.',
+  },
+  {
+    kind: 'embed',
+    label: 'Embed',
+    short: 'Embed',
+    icon: 'embed',
+    blurb: 'Another website, or a live file from your own apps.',
   },
   {
     kind: 'testimonials',
@@ -208,6 +226,8 @@ export const SECTION_VARIANTS: readonly SectionVariant[] = [
   ...WORK_VARIANTS,
   ...TEXT_VARIANTS,
   ...GALLERY_VARIANTS,
+  ...VIDEO_VARIANTS,
+  ...EMBED_VARIANTS,
   ...TESTIMONIALS_VARIANTS,
   ...TEAM_VARIANTS,
   ...PRICING_VARIANTS,
@@ -298,15 +318,18 @@ function fillForSwap(kind: SectionKind, content: SectionContent): SectionContent
 export function buildSection(
   variantId: string,
   content?: SectionContent,
-  opts: { sample?: boolean } = {},
+  opts: SampleOption = {},
 ): Omit<SiteSection, 'pageId'> {
   const v = BY_ID.get(variantId);
   if (!v) throw new Error(`Unknown section variant ${variantId}`);
-  const c = !content
+  const given = !content
     ? sampleContent(v.kind)
     : opts.sample === false
       ? content
       : fillFromSample(v.kind, content);
+  const look = NEW_LOOK[v.kind];
+  const dressed = look ? { ...given, look: { ...look, ...given.look } } : given;
+  const c = isMediaKind(v.kind) ? mediaFor(v.id, dressed) : dressed;
   const built = { id: siteNodeId('s'), kind: v.kind, variant: v.id, root: v.build(c) };
   // A Concept Graphic starts from the rows it is given, else its graphic's own (section-library.md "Concept graphics").
   return v.kind === 'concept'
@@ -323,10 +346,18 @@ const sourceWithShow = (source: SectionSource, show: string): SectionSource =>
     ...(source.kind === 'cards' ? { slots: slotsForShow(source.slots, source.show, show) } : {}),
   }) as SectionSource;
 
+/** Whether a kind's sample may fill what a section lacks. An agent's change says `false`: a part nobody gave is left
+ *  out, never filled with another business's (docs/specs/024-agents/site-for-agents.md "Sample text"). */
+export type SampleOption = { sample?: boolean };
+
 /** The section laid out as another variant of its kind (the next, or `variantId`), keeping its words and pictures.
- *  The section keeps its id and page. Null for a section with no other variant, or a variant it can't take
+ *  The section keeps its id and page. With `sample: false` nothing it lacks is filled from the sample. Null for a section with no other variant, or a variant it can't take
  *  (layoutsOf). */
-export function swapLayout(section: SiteSection, variantId?: string): SiteSection | null {
+export function swapLayout(
+  section: SiteSection,
+  variantId?: string,
+  opts: SampleOption = {},
+): SiteSection | null {
   const options = layoutsOf(section);
   if (options.length < 2 && !variantId) return null;
   const shown = shownVariant(section);
@@ -338,8 +369,11 @@ export function swapLayout(section: SiteSection, variantId?: string): SiteSectio
   // A layout over a picture holds its picture as its background; the background goes with the section
   // (./section-backdrop.ts).
   const current = section.variant ? BY_ID.get(section.variant) : undefined;
-  const content = contentWithBackdrop(section.root, current, extractContent(section.root));
-  const built = carryBackdrop(section.root, current, next.build(fillForSwap(next.kind, content)));
+  const held = contentWithBackdrop(section.root, current, extractContent(section.root));
+  // A Media layout of several shows the one film as its first, and one of one the first of several.
+  const content = isMediaKind(next.kind) ? mediaFor(next.id, held) : held;
+  const filled = opts.sample === false ? content : fillForSwap(next.kind, content);
+  const built = carryBackdrop(section.root, current, next.build(filled));
   // A connected section's Look is its link's Show (connected-content.md "Layouts"): the two move together.
   const show = connectedShowOf(next.id);
   const source = section.source && show ? sourceWithShow(section.source, show) : section.source;

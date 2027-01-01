@@ -67,6 +67,15 @@ export const deleteTeamLogoStatement = (db: D1Database, teamId: string) =>
     )
     .bind(teamLogoOwner(teamId), TEAM_LOGO_SCOPE, teamId);
 
+/** The same for every team `closed` (SQL and its binds) answers. */
+export const closeTeamsLogosStatement = (db: D1Database, closed: string, args: unknown[]) =>
+  db
+    .prepare(
+      `DELETE FROM settings WHERE owner_id IN (SELECT '${teamLogoOwner('')}' || id FROM (${closed}))
+         AND scope = '${TEAM_LOGO_SCOPE}'`,
+    )
+    .bind(...args);
+
 /** An organisation's logo goes when it is deleted or merged into another. */
 export const deleteOrganisationLogoStatement = (db: D1Database, organisationId: string) =>
   remove(db, organisationLogoOwner(organisationId), ORGANISATION_LOGO_SCOPE);

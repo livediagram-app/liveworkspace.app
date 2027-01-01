@@ -22,7 +22,7 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
     'elopement',
   ],
   theme: templateTheme({
-    type: themeType('cormorant-garamond', 'manrope', 500, 1.41, {
+    type: themeType('cormorant-garamond', 'manrope', 500, 1.4, {
       headingTracking: -0.01,
       baseSize: 17,
     }),

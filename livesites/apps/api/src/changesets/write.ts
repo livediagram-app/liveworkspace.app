@@ -21,6 +21,7 @@ import {
 import { stampContactChoosers } from '@livesites/design/site';
 import { queueAgentChanged } from '@liveworkspace/automations/room';
 import type { StoredTab } from './stored-tab';
+import { sourcePeopleStatements } from '../connected/source-people';
 import { TabTooLargeError } from '../limits';
 import { relayChangeset } from '../room-client';
 import type { SiteEnv } from '../types';
@@ -66,6 +67,10 @@ const write = createChangesetWrite<
   recordFields: () => ({}),
   tabChange: () => null,
   firstStatements: () => [],
+  // Who put each connected source on the site (docs/specs/050-connected-content/connected-content.md "What a rule may
+  // publish"): it lands with the content it is about, or not at all.
+  besideTab: (env, w, next, now) =>
+    sourcePeopleStatements(env.SITE_DB, w.stored?.tab.site, next.site, w.author.id, now),
   addTab: (_env, _w, write) => write(),
   tokenWrote: (env, w, id) =>
     queueAgentChanged(env, {

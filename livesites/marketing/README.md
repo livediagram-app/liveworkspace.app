@@ -28,15 +28,16 @@ marketing/
 - **Voice**: plain, concrete, a little understated. Describe what the product
   does, not how amazing it is.
 - **No em dashes.** Use commas, colons, or parentheses.
-- **The hook is "no sign-in wall"**: open a link, design together, show it.
-  Lead with it.
-- **Say what it makes**: logos, wireframes, photos and 3D models. The site pitch,
-  `SITE_PITCH` in `packages/ui/src/site.ts`, reads "a real-time editor for logos
-  and wireframes". It is not a diagram, whiteboard or slide tool; never describe
-  it as one.
+- **The hook is "no sign-in wall"**: open a link, build together, publish.
+  Lead with it. Publishing itself asks for a free account, so never say a site
+  goes live without one.
+- **Say what it makes**: websites. The site pitch, `SITE_PITCH` in
+  `packages/ui/src/site.ts`, reads "a real-time website builder that publishes
+  from what your team already makes". Logos, wireframes, photos and 3D models
+  are livedesign's; never claim them here, except a design placed on a site.
 - **Don't overclaim.** Only what the fact sheet lists as shipped.
 - **Free means free.** MIT-licensed, almost every feature on the free plan, no
   trial. Say so where the format allows. Don't claim there is no paid tier
   (Pro exists: it adds a few features and raises limits), and don't lead with Pro.
-- **Brand color** is rose, `#f43f5e` ("livesites rose"); text and fills in it use `#be123c`. See
-  [Theme](../docs/specs/004-interface-design/color-scheme.md).
+- **Brand color** is cyan, `#06b6d4`; text and fills in it use `#155e75` (`brand-500` and `brand-700` in
+  `packages/tailwind-config/theme.css`).

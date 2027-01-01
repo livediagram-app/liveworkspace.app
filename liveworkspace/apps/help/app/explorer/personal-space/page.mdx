@@ -2,21 +2,30 @@ import { ArticleLayout } from '@/components/ArticleLayout';
 import { helpMetadata } from '@/lib/seo';
 
 export const metadata = helpMetadata({
-  title: 'My Work and Folders',
+  title: 'Your Own Space and Folders',
   description:
-    'Organise My Work, the space that comes with your account: folders you create, unfiled items at its root, and the people you choose to add.',
+    'The space made for you when you sign up: its name, the folders you create, the items you have not filed, and the people you choose to add.',
   path: '/help/explorer/personal-space/',
 });
 
-<ArticleLayout path="explorer/personal-space" title="My Work and Folders" description="The space that comes with your account: folders you can nest, the items you have not filed, and the people you choose to add." categoryTitle="Explorer" categorySlug="explorer">
+<ArticleLayout path="explorer/personal-space" title="Your Own Space and Folders" description="The space made for you when you sign up: folders you can nest, the items you have not filed, and the people you choose to add." categoryTitle="Explorer" categorySlug="explorer">
 
-**My Work** is the space that comes with your account, yours alone until you [add people to it](#sharing-my-work): the [<Noun plural />](/explorer/all) you have created, and everything you made in the other liveworkspace apps too. It is the first row under **Spaces** in the Explorer sidebar. Each team you belong to is a space of its own, under its organisation's name below ([Team Spaces](/help/explorer/team-spaces/)).
+Your **own space** is the one made for you when you sign up. It holds the [<Noun plural />](/explorer/all) you have created there, and everything you made in the other liveworkspace apps too. It is private while you are the only one in it, and you can [add people](#adding-people). It is the first row under **Spaces** in the Explorer sidebar. Each team you belong to is a space too, under its organisation's name below ([Team Spaces](/help/explorer/team-spaces/)).
 
-An item lives in exactly one place: My Work or a team. Moving it changes where it lives. Everything else in the sidebar (Home, Inbox, Shared With Me, and Recent) is a view that gathers items from wherever they live.<ForApps app="livehuddle"> livehuddle has no Inbox, so the views are Home, Shared With Me and Recent.</ForApps>
+## Its name
 
-## The root of My Work
+Your space is named after you, such as **Ada’s Space**, or **My Space** until you give your name. It is an ordinary name: one of the space's admins can change it, and it doesn't change when you change yours.
 
-Opening **My Work** lists its folders first, then every item of yours that is not in a folder. This is the one place those items are listed, so it is where to look for what still needs filing (a team's root does the same for the team). A freshly created <Noun /> lands there unless you made it inside a folder or set a default folder, so it always has an obvious home without you deciding anything first. Filing an item into a folder moves it out of the root; moving it back to **My Work** puts it there again.
+- **If yours says My Work,** your account is from before spaces had names. It changes over by itself in time, and the Explorer tells you when it has. Nothing in it moves, and nobody new can see it.
+- **If you aren't signed in,** yours is always called My Work. What is in it goes into your account's own space when you sign up or sign in, where anyone else in that space can see it too.
+
+It works like any other space, but for two things: it was made for you, and it isn't in an organisation. You can [delete it or leave it](#deleting-or-leaving-it) while you have another.
+
+An item lives in exactly one space: your own or a team's. Moving it changes where it lives. Everything else in the sidebar (Home, Inbox, Shared With Me, and Recent) is a view that gathers items from wherever they live.<ForApps app="livehuddle"> livehuddle has no Inbox, so the views are Home, Shared With Me and Recent.</ForApps>
+
+## The top of your space
+
+Opening your own space lists its folders first, then every item in it that is not in a folder. This is the one place those items are listed, so it is where to look for what still needs filing (the top of a team does the same for the team). A freshly created <Noun /> lands there unless you made it somewhere else, set a default folder, or chose another [default space](/help/explorer/folders/default-folders/#default-space), so it always has an obvious home without you deciding anything first. Filing an item into a folder moves it out of the top; moving it back to your space puts it there again.
 
 <Noun plural capital /> an AI tool made for you sit there too, like any other, and carry a **Made by
 AI** badge. To see only those, wherever they are filed, use the **Made by AI** filter ([Search and
@@ -24,26 +33,63 @@ Filter](/help/explorer/filters/)).
 
 ## Your usage
 
-While you are signed in, My Work's page has a **Usage** tab (with subscriptions on) after **Trash**. It shows My Work's usage against its limits, the same list as **Settings**, **Subscription**, **Your Usage**: what is in My Work counts, not what is in your teams (each team's page has its own **Usage** tab). On Free each row also says what Pro allows.
+While you are signed in, your own space's page has a **Usage** tab (with subscriptions on) after **Trash**. It shows the space's usage against its limits, the same list as **Settings**, **Subscription**, **Your Usage**: what is in this space counts, not what is in your teams (each team's page has its own **Usage** tab). On Free each row also says what Pro allows.
 
-## Sharing My Work
+## Adding people
 
-You can add people to My Work, just as you add them to a [team](/help/collaboration/teams/). Open its **People** tab: you are listed first, then anyone you have added.
+You can add people to your own space, just as you add them to a [team](/help/collaboration/teams/). Open its **People** tab: you are listed first, then anyone you have added. You need an account to add people, so a guest is asked to sign up first.
 
 1. Press **Invite People**, or **Turn On Link** for a join link.
-2. The first time, **Share My Work?** opens. Everyone you add can see and edit **everything** in My Work, including what you made while it was only yours, and it says how many items that is. If [Google Drive sync](/help/account-and-data/google-drive/) is on, it says whose Drive everything in it is copied to.
-   If My Work has an [AI key](/help/account-and-data/ai-keys/), everyone you add, and anyone who joins later, can use it in every app, and its owner is billed for what they use.
-3. Press **Share My Work** to agree and go on to the invitation. **Cancel** adds nobody. Until you agree, nobody can be added.
+2. The first time, a message asks you to agree. Everyone you add can see and edit **everything** in the space, including what you made while you were alone in it, and it says how many items that is. If [Google Drive sync](/help/account-and-data/google-drive/) is on, it says whose Drive everything in it is copied to.
+   If the space has an [AI key](/help/account-and-data/ai-keys/), everyone you add, and anyone who joins later, can use it in every app, and its owner is billed for what they use.
+3. Agree, and go on to the invitation. **Cancel** adds nobody. Until you agree, nobody can be added.
 
 Once someone joins:
 
-- **They see it as your My Work,** a space in their own sidebar with your name on it. They can open, change, move, archive and delete what is in it.
-- **They don't see the rest of your account:** your Inbox, your settings, your image gallery and your other spaces stay yours. So does anything in the **Archive** marked **Only you can see it** ([Archived](/help/explorer/explorer-page/#archived)).
-- **What they make there is yours.** It stays in My Work if they leave.
-- **Roles work as in a team.** An Admin can invite people, change roles and remove them. Nobody can remove you, and only you can pay for it or see its bills. See [Roles and Invites](/help/collaboration/teams/roles-and-invites/).
-- **Removing someone** ends their access within 15 minutes. Remove everyone and My Work is yours alone again.
+- **They have the same space** in their own sidebar. They can open, change, move, archive and delete what is in it.
+- **They don't see the rest of your account:** your Inbox, your settings and your other spaces stay yours. So does anything in the **Archive** marked **Only you can see it** ([Archived](/help/explorer/explorer-page/#archived)).
+- **What they make there stays in the space** if they leave.
+- **An Admin can invite people, change roles and remove them,** as in a team. See [Roles and Invites](/help/collaboration/teams/roles-and-invites/).
+- **Removing someone** ends their access within 15 minutes. Remove everyone else and the space is private again.
 
-On Free, My Work holds up to 5 people, you included, and its People tab says how many places are used. On [Pro](/help/account-and-data/pro/) there is no limit.
+On Free, a space holds up to 5 people, you included, and its People tab says how many places are used. On [Pro](/help/account-and-data/pro/) there is no limit.
+
+### Who runs it
+
+Once you add people, **nobody owns the space: everyone in it shares it equally**. Any admin can change what people can do in it, or remove them, and that includes you. A space always keeps at least one admin. If you are removed from yours, or another admin deletes it, and it was the only space you had, you get a new, empty one of your own at once. What was in it stays with the people in it, or goes back to whoever made it if the space was deleted.
+
+Any admin can put the space on Pro. After that, only the person whose card pays can open its billing.
+
+If you close your account, a space only you are in goes with it. One with other people in it stays theirs.
+
+Pictures that were already in your [Image Gallery](/help/explorer/image-gallery/) when your space changed over from My Work stay visible only to you there. Pictures added since are the space's, and everyone in it sees them.
+
+## Deleting or Leaving It
+
+You can delete or leave your own space as you can any other, as long as you have another space. The last space you have can't be deleted or left: make or join another first.
+
+**To delete it,** open its **⋯** menu and choose **Delete Space** (admins only). It goes for everyone in it. First you choose what happens to the files you made there:
+
+- **Move Them** (already chosen) moves them to another of your spaces, with their folders, Trash and Archive. Under the space you pick, it says who else sees what is in it. Anything in the Archive marked **Only you can see it** isn't moved there: it stays yours alone, in a space of your own.
+- **Delete Them for Good** deletes them straight away. It says how many go, and asks you to tick that you know. They don't go to the Trash, and this can't be undone. If the number changes before you press, nothing is deleted and you are told the new one.
+- **Files other people may have made** are said apart before you delete. They are older files, from when other people could add files to your space and we didn't yet keep who made each one. If you aren't sure, move them instead.
+- With one file, the two choices read **Move It** and **Delete It for Good**.
+
+Files other people made there always go back to them, in their own spaces, whichever you choose.
+
+**To leave it,** choose **Leave Space** on its **People** tab. The files you made stay there for the people in it. If you are its only admin, make somebody else one first. If nobody else is in it, delete it instead.
+
+If your new files go to the space, you pick where they go from now on. You don't need a space of your own: one is made for you if you are ever due files and have none.
+
+### While it still says My Work
+
+Five things are different until it changes over:
+
+- It stays yours. Nobody can remove you, and what other people make there is yours. Once it changes over, what they made in the last 30 days is theirs.
+- The people you add see it with your name on it. It can't be renamed.
+- It can't be deleted or left.
+- Only you can pay for it, and your picture gallery is yours alone.
+- If you close your account while other people are in it, it changes over first, and carries on for them.
 
 <Tip>
   Only want to show someone one <Noun />? Share that one instead. For work that should belong to a
@@ -54,24 +100,24 @@ On Free, My Work holds up to 5 people, you included, and its People tab says how
 
 <Noun plural capital /> saved only in this browser ([Offline
 Mode](/help/privacy-and-security/offline-mode/)) are yours too, but they live in this browser rather
-than in My Work: they collect under **Offline**, a space of its own in the sidebar's **Spaces**
+than in your own space: they collect under **Offline**, a space of its own in the sidebar's **Spaces**
 group, shown while it holds anything, each opening in <AppName />. You can make folders in it too, in the editor's
 Explorer panel. Wherever one is listed, an
 **Offline** pill marks it, because clearing this browser's site data deletes it. When you are signed
-in, **Sync <Noun capital />
-** moves one into your account, into the My Work folder named like its Offline folder when there is
+in,
+**Sync <Noun capital />** moves one into your own space, into the folder named like its Offline folder when there is
 one.
 
 ## Folders
 
-Folders give your library structure without forcing it. Create one with **Create**, then **New Folder**, at the top of My Work; move an item with **Change Folder** in its menu, or drag it onto a folder; and rename, move or delete a folder from its own menu. Deleting a folder never deletes what is inside: it moves up a level. See [Folders](/help/explorer/folders/) for the details.
+Folders give your library structure without forcing it. Create one with **Create**, then **New Folder**, at the top of your space; move an item with **Change Folder** in its menu, or drag it onto a folder; and rename, move or delete a folder from its own menu. Deleting a folder never deletes what is inside: it moves up a level. See [Folders](/help/explorer/folders/) for the details.
 
 ## Two places to browse
 
-You will meet My Work in two forms: the **[full-page Explorer](/help/explorer/explorer-page/)**, and the compact **[Explorer panel](/help/explorer/explorer-panel/)** behind the editor's menu button. Both work whether or not you are signed in: a guest has a library of their own, and signing in carries it into the account.
+You will meet your space in two forms: the **[full-page Explorer](/help/explorer/explorer-page/)**, and the compact **[Explorer panel](/help/explorer/explorer-panel/)** behind the editor's menu button. Both work whether or not you are signed in: a guest has a space of their own, and signing in carries what is in it into the account.
 
 <Tip>
-  Do not over-organise on day one. Start at the root, and pull items into folders once a real
+  Do not over-organise on day one. Start at the top, and pull items into folders once a real
   grouping emerges.
 </Tip>
 

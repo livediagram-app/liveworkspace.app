@@ -5,18 +5,20 @@ import { copyName } from '@liveworkspace/model-core/names';
 import { loadItem } from '../access';
 import { archiveItem, isArchived, archivedRefusal } from '../archive';
 import { callApp } from '../app-calls';
-import { personalScope, scopeOf, type Person } from '../auth';
+import { ownSpaceOf, scopeOf, type Person } from '../auth';
 import type { Env } from '../env';
 import { touchItem } from '../drive';
 import type { RouteContext } from '../context';
 import { FOLDER_THERE, getFolderRow, readTitle } from '../folders';
 import {
   afterMovedToTeam,
+  makerAfterMove,
   mayMoveBetween,
   movedItemStatements,
   placedAfterMove,
 } from '../item-moves';
 import { mintGrant } from '../grants';
+import { MADE_BY_BACK, MADE_BY_HELD, MADE_BY_LEFT } from '../makers';
 import {
   notFound,
   json,
@@ -28,8 +30,10 @@ import {
   conflict,
 } from '../http';
 import { purgeRows, drainTombstonesSoon } from '../purge';
+import { tellPictures } from '../picture-moves';
 import { clearGoneConnections, settleSoon } from '../connection-trash';
-import { myWorkId, spaceIdOf } from '../my-work';
+import { spaceSeenBy, spaceIdOf } from '../my-work';
+import { handToMakers, haveOwnSpace, placeOf, settleOwnSpace } from '../own-spaces';
 import { type ItemRow, type Access, getItemRow, memberAccess } from '../rows';
 import { restoredLinkStatements } from '../community-links';
 import { handleItemCommunity } from '../community-spaces';
@@ -44,6 +48,7 @@ import { tellStanding } from '../standing';
 import { tellTitle } from '../item-title';
 import { readAutomationTarget } from '../automation-steps';
 import { keepMadeSpace } from '../item-call-sweep';
+import { newFilePlace } from '../new-file-place';
 import { afterRestored, afterTrashed } from './trash';
 import { trashDaysFor } from '../trash-retention';
 import { TRASH_PURGE_AT_HEADER, trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
@@ -81,11 +86,12 @@ async function getItem(ctx: RouteContext, id: string): Promise<Response> {
   if (loaded instanceof Response) return loaded;
   const { row, access } = loaded;
   // Beside the item, how the caller reaches it, for the previews service (liveworkspace/docs/specs/006-media/previews.md): the
-  // one tab a link confines them to, and the public link's code when that is their only way in.
+  // one tab a link confines them to, the public link's code when that is their only way in, and whether it is a site's.
   return json({
     item: await itemFor(ctx.env, ctx.caller.person, row, access),
     tabId: access.tabId,
-    publicCode: access.public ? access.code : null,
+    publicCode: access.public && !access.site ? access.code : null,
+    ...(access.site ? { site: true as const } : {}),
   });
 }
 
@@ -121,11 +127,11 @@ async function unarchiveTo(
   person: Person,
   { teamId, folderId }: { teamId?: string | null; folderId?: string | null },
 ): Promise<string | null | undefined> {
-  const mine = myWorkId(person.id);
+  const mine = ownSpaceOf(person);
   if (teamId === 'personal') return mine;
   if (teamId !== null) return teamId;
   const folder = folderId ? await getFolderRow(env, folderId) : null;
-  return folder?.scope === personalScope(person.id) ? mine : undefined;
+  return folder && spaceIdOf(folder) === mine ? mine : undefined;
 }
 
 // One try at a PATCH: its answer, or null when the item left the scope a move was decided on.
@@ -170,16 +176,26 @@ async function tryUpdate(
 
   let teamId = row.team_id;
   // The space it is in as the caller names it, and the one asked for: someone else's My Work by its id, their own null.
-  const from = access.via === 'team' && row.team_id === null ? spaceIdOf(row) : row.team_id;
+  const from = spaceSeenBy(row, person);
   let ownerId = row.owner_id;
   let folderId = row.folder_id;
+  // Into another space: who made it, by the same rules (makers.ts).
+  let madeBy: { sql: string; args: (string | null)[] } | null = null;
   // An archived item is in no folder: naming one (null: the top) or a space brings it back (blueprints/archive.md
   // "Bringing one back"); a rename alone leaves it archived.
-  const target = toTeam === myWorkId(person?.id ?? '') ? null : (toTeam ?? null);
+  const target = person && toTeam === ownSpaceOf(person) ? null : (toTeam ?? null);
   if (person && toTeam !== undefined && target !== from) {
     const refused = await mayMoveBetween(env, person, from, target);
     if (refused) return refused;
-    ({ ownerId, teamId } = placedAfterMove(person.id, row, target));
+    if (target === null) await haveOwnSpace(env, person);
+    const place = await placeOf(env, person, target);
+    ({ ownerId, teamId } = placedAfterMove(person.id, row, place, target === null));
+    madeBy =
+      target === null
+        ? { sql: MADE_BY_BACK('?'), args: [person.id, person.id] }
+        : teamId !== null
+          ? { sql: MADE_BY_LEFT, args: [] }
+          : { sql: MADE_BY_HELD('?'), args: [makerAfterMove(person.id, row, place)] };
     // Its folder was in the old scope.
     folderId = null;
   }
@@ -230,6 +246,7 @@ async function tryUpdate(
           folderName,
           teamId,
           ...(teamChanged ? { fromTeamId: row.team_id } : {}),
+          ...(ownerId !== row.owner_id ? { fromOwnerId: row.owner_id } : {}),
           ...(archived ? { unarchived: '1' } : {}),
         },
         at: now,
@@ -245,6 +262,7 @@ async function tryUpdate(
     ...(moving
       ? ['owner_id = ?', 'team_id = ?', 'scope = ?', 'folder_id = ?', 'archived_at = ?']
       : []),
+    ...(madeBy ? [`made_by = ${madeBy.sql}`] : []),
   ];
   let stored: Placed = row;
   if (sets.length > 0) {
@@ -257,6 +275,7 @@ async function tryUpdate(
         .bind(
           ...(renamed ? [title, now] : []),
           ...(moving ? [ownerId, teamId, scope, folderId, archivedAt] : []),
+          ...(madeBy?.args ?? []),
           id,
           ...(moving ? [row.scope] : []),
           ...(filing ? [folderId, scope] : []),
@@ -273,12 +292,19 @@ async function tryUpdate(
         : []),
       // Renamed: a Space made by Call is its owner's own now, kept when its call ends (item-calls.md).
       ...(renamed && !moving ? [keepMadeSpace(db, id)] : []),
+      // Into a space converted since its place was read (own-spaces.ts).
+      ...(moving ? [settleOwnSpace(db, 'items', [id])] : []),
+      // Back in its owner's own space: whoever made it has it there.
+      ...(madeBy && target === null ? [handToMakers(db, [id])] : []),
     ]);
     const after = written?.results[0];
     // Deleted for good since (a rename), or moved or archived, or its new folder gone (a move: read again, which finds a deleted one gone).
     if (!after) return moving ? null : notFound();
     stored = after;
     if (teamId && teamId !== row.team_id) afterMovedToTeam(env, ctx.waitUntil, [id], teamId);
+    // Into another gallery: another team's, or another person's My Work.
+    if (moving && (teamId !== row.team_id || (!teamId && ownerId !== row.owner_id)))
+      ctx.waitUntil(tellPictures(env));
   }
   // Moved out of Archived: its app starts what it runs on its own clock for it again (one-explorer-contracts.md
   // "Where an item stands").
@@ -453,6 +479,8 @@ async function copyItem(ctx: RouteContext, id: string): Promise<Response> {
   const loaded = await loadItem(env, id, caller, 'view');
   if (loaded instanceof Response) return loaded;
   const { row: from, access } = loaded;
+  // A site's link shows the item and nothing more: never a way to take a copy.
+  if (access.site) return notFound();
   if (isArchived(from)) return archivedRefusal();
   const body = await readObject(request);
   if (!body) return badRequest();
@@ -462,18 +490,21 @@ async function copyItem(ctx: RouteContext, id: string): Promise<Response> {
     if (!read) return badRequest('invalid_title');
     title = read;
   }
-  // Their own or their team's stays where it is; anything reached through a link lands in their root.
+  // Their own or their team's stays where it is; anything reached through a link goes where their new files do.
   const own = access.via !== 'link';
   const now = Date.now();
-  const teamId = own ? from.team_id : null;
-  // A copy in someone's My Work is theirs, as what is made there is.
-  const ownerId = own && teamId === null ? from.owner_id : person.id;
+  // In the space it is copied in, by whoever copies it; one still in the old form is its owner's, as all there is.
+  const place = own
+    ? await placeOf(env, person, spaceIdOf(from))
+    : await newFilePlace(env, person, { unnamed: true, canAsk: body.ask === true });
+  if (place instanceof Response) return place;
+  const { ownerId, teamId, scope } = place;
   const row: ItemRow = {
     ...from,
     id: crypto.randomUUID(),
     owner_id: ownerId,
     team_id: teamId,
-    scope: scopeOf(ownerId, teamId),
+    scope,
     folder_id: own ? from.folder_id : null,
     title,
     created_at: now,
@@ -538,6 +569,7 @@ async function grantItem(ctx: RouteContext, id: string): Promise<Response> {
     teamId: row.team_id,
     trashed: row.trashed_at !== null,
     link: access.via === 'link' ? access.code : null,
+    site: access.site !== undefined,
   });
   if (!grant) return fail(503, 'grants_unavailable');
   // Through a link: Opened by a Visitor, in the owner's History.

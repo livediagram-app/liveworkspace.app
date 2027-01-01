@@ -47,6 +47,8 @@ export type DocumentListItem = Pick<
   DocumentSummary,
   'id' | 'name' | 'folderId' | 'savedAt' | 'shareCode' | 'ownerId'
 > & {
+  // The space it is in, where the row can say: a shared tab stays in one (lib/add-to-*-targets.ts).
+  teamId?: string | null;
   // Provenance (docs/specs/013-workspace/folders.md). Present on real list rows from the API; optional
   // so synthetic rows (shared / team placeholders) can omit it. Absent or
   // null means user-made (no Made by AI badge).

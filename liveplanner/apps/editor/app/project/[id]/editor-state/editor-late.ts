@@ -7,6 +7,8 @@ import type { usePlanSlice } from '@/hooks/plan/usePlanSlice';
 export type EditorLate = {
   // The commit choke point's active-layer stamp (useEditorEditing), read by commitTabs (useEditorProject).
   activeLayerStampRef: () => RefObject<{ tabId: string; layerId: string } | null>;
+  // The Participant whose adds commitTabs stamps, null for an Editor (useEditorEditing).
+  adderStampRef: () => RefObject<string | null>;
   // A changeset's Show (useEditorViewport), read by the changeset feed (useEditorPersistence).
   revealChangesetRef: () => RefObject<(tabId: string, ids: readonly string[]) => void>;
   // The Plan slice (useEditorPlan), read when an Inbox link opens a card (useEditorEditing).

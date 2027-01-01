@@ -51,6 +51,7 @@ export {
   viewFromLocation,
   DEFAULT_BASE_PATH,
   SIDEBAR_LABELS,
+  ownSpaceView,
   VIEW_TITLES,
   type ExplorerView,
   type ExplorerViewKind,

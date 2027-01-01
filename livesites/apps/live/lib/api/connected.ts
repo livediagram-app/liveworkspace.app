@@ -32,7 +32,7 @@ export type PlanCardsOutline = {
   sheets: { id: string; name: string; columns: SlotField[] }[];
 };
 
-const FAILED = "Couldn't reach livesites. Check your connection and try again.";
+const FAILED = 'Couldn’t reach livesites. Check your connection and try again.';
 
 export class ConnectedError extends Error {
   readonly code: string;

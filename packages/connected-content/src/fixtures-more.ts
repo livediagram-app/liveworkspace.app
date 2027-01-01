@@ -323,7 +323,7 @@ const SHEETS: readonly FixtureSheet[] = [
 /** One of the fixture's sheets read as liveplanner would answer it: only the columns asked for. */
 function fixtureRows(source: CardsRef, name: string): ConnectedCards {
   const sheet = SHEETS.find((s) => s.id === source.sheet);
-  if (!sheet) throw new ReadFailure('gone', "This sheet isn't there any more.");
+  if (!sheet) throw new ReadFailure('gone', 'This sheet isn’t there any more.');
   const q = rowsQuery(sheet, source);
   if (!q) return sheetRowsOf(sheet, { rows: [], total: 0 }, source, name);
   const where = q.get('where');

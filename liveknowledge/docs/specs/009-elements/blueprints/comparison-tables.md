@@ -14,7 +14,8 @@ Scope, by file:
 | `packages/document/src/validate.ts`                                                         | `highlightColumn` a whole number within the columns                                                                |
 | `../packages/document-model/src/svg-render-table.ts`                                        | Marks and the highlight in every export                                                                            |
 | `apps/editor/components/canvas/TableCellView.tsx`                                           | The mark face and the highlight washes                                                                             |
-| `apps/editor/components/canvas/TableView.tsx`                                               | The column frame                                                                                                   |
+| `apps/editor/components/canvas/TableView.tsx`                                               | `columnLook`: the column's colours and frame, handed to the shared table                                           |
+| `../packages/workbench/src/components/canvas/TableView.tsx`                                 | The column frame                                                                                                   |
 | `apps/editor/components/canvas/TableCellMenu.tsx`                                           | The Marks row                                                                                                      |
 | `../packages/workbench/src/components/canvas/TableAxisControls.tsx`, `useTableStructure.ts` | Highlight Column / Remove Highlight                                                                                |
 | `packages/workbench/src/components/canvas/table-menu-controls.tsx`                          | `TableHeaderMenu` takes an optional `highlight` row                                                                |

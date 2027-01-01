@@ -16,6 +16,8 @@ export function describeAutomationEvents(
     readsThreads: boolean;
     /** Whether a tab keeps versions. */
     versions: boolean;
+    /** Whether the product offers approvals (all but livehuddle). */
+    approvals?: boolean;
     /** Whether a token writes articles. */
     articles: boolean;
     /** Whether a rule hears a comment. */
@@ -31,6 +33,7 @@ export function describeAutomationEvents(
   const { item, tab } = kit;
   const { moments, readsThreads, versions, articles, comments, agentWrites, standingKey } = f;
   const { tabAddedByToken } = f;
+  const approvals = f.approvals ?? true;
   const { box, roomWorld, started: start, base } = engineStarter(kit, f.more);
 
   afterEach(() => {
@@ -219,8 +222,24 @@ export function describeAutomationEvents(
       ]);
     });
 
+    if (approvals)
+      it('queues Approval Given once a request, with whoever approved last', async () => {
+        const w = await started();
+        const given = { approvalId: 'ap-1', approverId: BEN, approverName: 'Ben Okafor' };
+        // No rule hears it: nothing is written.
+        await w.room.approvalGiven!(DOC, given);
+        expect(w.queued()).toEqual([]);
+        await hearing(w, 'approval_given');
+        await w.room.approvalGiven!(DOC, given);
+        expect(w.queued()).toMatchObject([
+          { id: 'approval:ap-1', kind: 'approval_given', by: { id: BEN, name: 'Ben Okafor' } },
+        ]);
+      });
+
     it('starts nothing in an item never started', async () => {
       const w = roomWorld();
+      if (approvals)
+        await w.room.approvalGiven!(DOC, { approvalId: 'a', approverId: BEN, approverName: null });
       await w.room.accessRequested(DOC, { id: BEN, name: 'Ben' });
       expect(w.rows("SELECT name FROM sqlite_master WHERE type = 'table'")).toEqual([]);
     });

@@ -29,7 +29,7 @@ import {
   whole,
 } from './validate-read';
 import { parseRepositoryName } from '../pull-request-fields';
-import { emailSenderFilter, readScheduled } from '@liveworkspace/automations';
+import { emailSenderFilter, readOnDate, readScheduled } from '@liveworkspace/automations';
 
 const FIELD_OPS: ReadonlySet<string> = new Set<AutomationFieldOp>([
   'is',
@@ -119,6 +119,9 @@ export function readTrigger(v: unknown): AutomationTrigger {
       return { kind: 'manual' };
     case 'scheduled':
       return readScheduled(t);
+    case 'on_date':
+      // No end: a plan has no step its opposite undoes.
+      return readOnDate(t, false);
     case 'due_in':
       return {
         kind: 'due_in',

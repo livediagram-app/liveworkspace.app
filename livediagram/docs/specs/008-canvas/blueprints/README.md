@@ -20,5 +20,6 @@ Follow the references below only as needed; never upfront.
 - ./finish.md - when implementing or changing finishes: resolution, Professional fallbacks, sketch strokes, hatching, sketched arrowheads, the Finish menu and dialog tab
 - ./accent-edge.md - when implementing or changing the accent edge: kinds, geometry, colour, the Border row or its export
 - ./trace.md - when implementing or changing Trace: the graph, the walk and route search, picking from the selection, the fade, the peek
+- ./next-item-ghosts.md - when implementing or changing a next-item ghost: a diagram type's slots, the shared placement, look, fade or tap
 - ./DEFAULTS.md - when a canvas blueprint applies a default the spec leaves open
 - ./COMPLETENESS.md - when checking which completeness categories a canvas blueprint covers

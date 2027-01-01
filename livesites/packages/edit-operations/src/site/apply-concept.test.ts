@@ -232,7 +232,7 @@ describe('Concept Graphics through change_site', () => {
       ]),
     ).toMatchObject({
       message:
-        'content takes eyebrow, heading, body, note, brand, image, buttons, items, fields and concept, not rowz.',
+        'content takes eyebrow, heading, body, note, brand, image, buttons, items, fields, concept, details and pictures, not rowz.',
     });
   });
 

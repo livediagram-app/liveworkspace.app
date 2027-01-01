@@ -6,11 +6,12 @@ import { inTeamNow, reachesFolder } from './fresh-teams';
 import { FOLDER_NAME_MAX, TITLE_MAX, type Folder } from '@liveworkspace/index-client';
 import { truncateName } from '@liveworkspace/model-core/names';
 import { cutText } from '@liveworkspace/model-core/text-cut';
-import { personalScope, scopesOf, teamScope, type Person } from './auth';
+import { ownLiveScopes, scopesOf, spaceScopes, type Person } from './auth';
 import { decodeCursor, encodeCursor, isId, parseLimit } from './codec';
 import type { PersonContext } from './context';
 import { touchItem } from './drive';
-import { placeOf, spaceSeenBy } from './my-work';
+import { spaceSeenBy } from './my-work';
+import { haveOwnSpace, placeOf, settleOwnSpace } from './own-spaces';
 import type { Env } from './env';
 import { handleFolderPreviews } from './folder-previews';
 import { changesSpace, moveFolder, planFolderMove, readFolderMove } from './folder-moves';
@@ -37,7 +38,7 @@ export const toFolder = (row: FolderRow, person: Person): Folder => ({
   id: row.id,
   name: row.name,
   parentId: row.parent_id,
-  teamId: spaceSeenBy(row, person.id),
+  teamId: spaceSeenBy(row, person),
   ownerId: row.owner_id,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
@@ -65,9 +66,9 @@ export async function teamFilter(
   team: string | null,
 ): Promise<string[] | Response | undefined> {
   if (team === null || team === '') return undefined;
-  if (team === 'personal') return [personalScope(person.id)];
+  if (team === 'personal') return ownLiveScopes(person);
   if (!(await inTeamNow(env, person, team))) return forbidden('not_team_member');
-  return [teamScope(team)];
+  return spaceScopes(team);
 }
 
 function readName(value: unknown, max: number): string | null {
@@ -96,7 +97,7 @@ export async function handleFolders(ctx: PersonContext): Promise<Response> {
     if (method === 'GET') {
       // A space's Drive sync reads that space's tree alone, whatever the query names.
       const scopes = person.driveSpace
-        ? [teamScope(person.driveSpace)]
+        ? spaceScopes(person.driveSpace)
         : await teamFilter(env, person, url.searchParams.get('team'));
       if (scopes instanceof Response) return scopes;
       const limit = parseLimit(url.searchParams.get('limit'), 200);
@@ -172,8 +173,8 @@ async function createFolder(ctx: PersonContext): Promise<Response> {
   if (body.teamId != null && !isId(body.teamId)) return badRequest('invalid_team');
   const teamId = (body.teamId as string | null | undefined) ?? null;
   if (teamId && !(await inTeamNow(env, person, teamId))) return forbidden('not_team_member');
-  // Made in someone's My Work, it is theirs (my-work.ts).
-  const place = placeOf(person.id, teamId);
+  if (teamId === null) await haveOwnSpace(env, person);
+  const place = await placeOf(env, person, teamId);
   let parentId: string | null = null;
   if (body.parentId != null) {
     if (!isId(body.parentId)) return badRequest('invalid_folder');
@@ -193,15 +194,19 @@ async function createFolder(ctx: PersonContext): Promise<Response> {
     updated_at: now,
   };
   try {
-    const made = await env.INDEX_DB.prepare(
-      `INSERT INTO folders (id, name, parent_id, owner_id, team_id, scope, created_at, updated_at)
+    const db = env.INDEX_DB;
+    const [made] = await db.batch([
+      db
+        .prepare(
+          `INSERT INTO folders (id, name, parent_id, owner_id, team_id, scope, created_at, updated_at)
        SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7
        WHERE ?3 IS NULL OR EXISTS (SELECT 1 FROM folders WHERE id = ?3 AND scope = ?6)`,
-    )
-      .bind(row.id, row.name, row.parent_id, row.owner_id, row.team_id, row.scope, now)
-      .run();
+        )
+        .bind(row.id, row.name, row.parent_id, row.owner_id, row.team_id, row.scope, now),
+      settleOwnSpace(db, 'folders', [row.id]),
+    ]);
     // The folder it was for left for another space, or went, since it was read.
-    if (made.meta.changes === 0) return notFound('folder_not_found');
+    if (made!.meta.changes === 0) return notFound('folder_not_found');
   } catch (err) {
     // An id already taken: a retried create, or a client reusing one.
     if (String(err).includes('UNIQUE')) return conflict('folder_exists');

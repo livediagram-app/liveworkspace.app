@@ -8,7 +8,7 @@ import { lucideCalendarClock } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@livehuddle/ui';
 import { AddTabToDocumentDialog } from '@/components/dialogs/TabOrganiseDialogs';
 import { SpaceSettingsGlyph } from '@/components/dialogs/space-settings/space-settings-glyphs';
-import { useSplitViewContext } from '@/components/split/SplitViewContext';
+import { useSplitViewContext } from '@liveworkspace/workbench/components/split/SplitViewContext';
 
 // Attendance: a calendar with a clock, who was in the tab and when.
 const AttendanceIcon = lucideGlyph(lucideCalendarClock, 16);

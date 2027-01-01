@@ -1,7 +1,8 @@
 'use client';
 // The Design panel's From (docs/specs/050-connected-content/connected-content.md "On the canvas"): a connected
 // section's source, its logo and name, Live in green (or Couldn't Read in amber, with Try Again), how it shows, and
-// Edit in its app, Refresh, Change Source and Disconnect.
+// Edit in its app, Refresh, Change Source and Disconnect. For someone who may keep the site's rules, Republish When This
+// Changes under them (docs/specs/013-workspace/automations.md "Shortcuts").
 import { useState } from 'react';
 import { BrandMark } from '@liveworkspace/brand';
 import {
@@ -17,6 +18,8 @@ import { connectSection, postsRouteProblem, postsUnderOf } from './connect-actio
 import { draftFrom, draftSource, linkShows, type ConnectDraft } from './connect-draft';
 import { useSourceState } from './connected-store';
 import { updatedWords } from './connected-words';
+import { useAutomationsAccess } from '@liveworkspace/automations-ui/AutomationsContext';
+import { RepublishRow } from '@/components/shortcuts/lazy';
 import { openPublish } from '@/components/publish/publish-store';
 import { useChangedSourcesToPublish } from '@/components/publish/usePublishStatus';
 import { ShowOptions } from './ShowOptions';
@@ -57,6 +60,7 @@ function Linked({
   actions: NonNullable<ReturnType<typeof useConnectedActions>>;
 }) {
   const { site, commit } = useSite();
+  const rules = useAutomationsAccess();
   const state = useSourceState(source);
   const failed = !!state && typeof state === 'object' && 'error' in state;
   const updated = useChangedSourcesToPublish().some((c) => c.sectionIds.includes(section.id));
@@ -94,14 +98,15 @@ function Linked({
   };
   return (
     <PanelSection title="From">
-      <div className="mb-3 flex items-center gap-2.5">
+      <div className="mb-3 flex items-start gap-2.5">
         <BrandMark app={app} className="size-5 shrink-0" />
-        <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+        {/* The whole name, on as many lines as it takes: nothing here shows it otherwise. */}
+        <span className="min-w-0 flex-1 break-words text-sm font-medium text-slate-900 dark:text-slate-100">
           {source.name || app}
         </span>
         {failed ? (
           <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-200">
-            <span className="text-optical-line">Couldn't Read</span>
+            <span className="text-optical-line">Couldn’t Read</span>
           </span>
         ) : (
           <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
@@ -163,6 +168,7 @@ function Linked({
           Disconnect
         </button>
       </div>
+      {rules ? <RepublishRow source={{ id: source.itemId, name: source.name || app }} /> : null}
     </PanelSection>
   );
 }

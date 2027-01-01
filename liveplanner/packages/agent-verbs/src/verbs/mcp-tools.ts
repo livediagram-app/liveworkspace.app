@@ -98,7 +98,7 @@ export const mcpFindProjects = mcpTool('find_projects', {
   behaviour: 'read',
   title: 'Find plans',
   description:
-    'Search the user’s plans by name — their personal library AND the shared ' +
+    'Search the user’s plans by name: their own space AND the shared ' +
     'libraries of every team they belong to. Returns a compact list (id, name, ' +
     'updated time, which library it lives in, and a link to open it). Lightweight ' +
     'and image-free so you can scan many results, then read_project the one you want.',
@@ -138,8 +138,8 @@ export const mcpCreateProject = mcpTool('create_project', {
     '(a kind from list_templates: a kanban board, a project planner, a budget sheet, ...), a "dashboard" over ' +
     'the call\u2019s other tabs, or raw "elements" (the format is on the "tabs" argument ' +
     'below). Pass one tab, or several to build a multi-tab plan in one call. The server validates each tab, ' +
-    "tags the plan as made by AI (the Explorer's Made by AI filter finds it), files it at the root of the " +
-    "user's My Work (or in their default folder for what it is made as, when they have set one), and " +
+    "tags the plan as made by AI (the Explorer's Made by AI filter finds it), files it in the folder or space named, else at the top of the " +
+    "user's own space (or in their default folder for what it is made as, when they have set one), and " +
     'returns the link, the folder, and an inline PNG of the first tab. Cards, boards, sheets and forms are then ' +
     'filled in with change_items, add_board, change_sheet and add_form.',
   inputSchema: createProjectShape,
@@ -299,7 +299,8 @@ export const mcpUploadImage = mcpTool('upload_image', {
   description:
     'Upload a picture for a plan’s cards, into the user’s image gallery: its bytes as base64 in data (a data: URL ' +
     'works too), or a public https URL in url for the server to fetch. PNG, JPEG, WebP or GIF, up to ' +
-    `${AGENT_IMAGE_UPLOAD_MB} MB; SVG is refused (render it to PNG first). Answers its id, name, width, height and size; ` +
+    `${AGENT_IMAGE_UPLOAD_MB} MB, or an SVG, which is stored as a sharp PNG with its see-through background (size picks ` +
+    'its pixels; not with putUrl). Answers its id, name, width, height and size; ' +
     'the same bytes again answer the picture the gallery already holds (deduped). Then place the id on a card with ' +
     'change_items: an Image field or attachments takes {"add": ["<id>"]}. For a file on disk, putUrl: true answers a ' +
     'short-lived URL to PUT its bytes to instead, so they never pass through the call. Only an Editor or a ' +

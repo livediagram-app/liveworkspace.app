@@ -49,6 +49,8 @@ export {
   type ImageStorage,
 } from './images/image-limits';
 export { RowAppLogo, rowAppName } from './RowAppLogo';
+export { ADD_CARD_LABEL, PayerNotice } from './payer/PayerNotice';
+export { askPayer, mayManageBilling, payerLine, payerNotice, type Paid } from './payer/payer-copy';
 export { PRIVACY_LABEL, TermsConsent } from './TermsConsent';
 export {
   ComparisonGrid,
@@ -58,15 +60,7 @@ export {
 } from './comparison/ComparisonGrid';
 export { InfoPopover } from './comparison/InfoPopover';
 export { billingErrorMessage } from './upgrade/billing-errors';
-export {
-  initialSpace,
-  membersWords,
-  MY_WORK,
-  myWorkSpace,
-  spaceLine,
-  spacesOf,
-  type Space,
-} from './spaces';
+export { initialSpace, membersWords, myWorkSpace, spaceLine, spacesOf, type Space } from './spaces';
 export { askedSpace, getProHref, readGetPro, withoutGetPro } from './upgrade/get-pro-link';
 export { upgradeAction, type UpgradeAction } from './upgrade/upgrade-model';
 export {

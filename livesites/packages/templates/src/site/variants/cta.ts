@@ -19,6 +19,7 @@ export const CTA_VARIANTS: readonly SectionVariant[] = [
     kind: 'cta',
     label: 'Accent Band',
     blurb: 'One line and a button on an accent band.',
+    goodFor: 'One short ask between two sections.',
     build: (c) =>
       section(
         {
@@ -56,6 +57,7 @@ export const CTA_VARIANTS: readonly SectionVariant[] = [
     kind: 'cta',
     label: 'Centred',
     blurb: 'A heading and buttons, centred and quiet.',
+    goodFor: 'A quiet closing ask with one or two buttons.',
     build: (c) =>
       section({ spacing: 'roomy', align: 'center', gap: 'xl' }, [
         text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', {
@@ -78,6 +80,7 @@ export const CTA_VARIANTS: readonly SectionVariant[] = [
     kind: 'cta',
     label: 'With Image',
     blurb: 'The ask beside a picture.',
+    goodFor: 'A closing ask that needs a picture.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide' }, [
         row({ gap: 'none', align: 'stretch', background: { token: 'surface' }, radius: 'theme' }, [
@@ -100,11 +103,12 @@ export const CTA_VARIANTS: readonly SectionVariant[] = [
     id: 'cta.type',
     kind: 'cta',
     label: 'Big Type',
-    blurb: 'The ask set very large, a rule, then the buttons.',
+    blurb: 'The ask alone over a rule, then a line and the buttons.',
+    goodFor: 'A very short ask that can carry the page on its own.',
     build: (c) =>
       section({ spacing: 'roomy', width: 'wide', gap: '2xl' }, [
         text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', { color: { token: 'accent' } }),
-        text(SLOTS.heading, c.heading, 'display', { measure: 18 }, { phone: { textStyle: 'h1' } }),
+        text(SLOTS.heading, c.heading, 'h2', { measure: 22 }),
         divider(),
         row(
           { gap: '3xl', align: 'center', justify: 'between' },
@@ -122,6 +126,7 @@ export const CTA_VARIANTS: readonly SectionVariant[] = [
     kind: 'cta',
     label: 'Inset Card',
     blurb: 'A dark card held in the page, centred.',
+    goodFor: 'A closing ask that stands out on a light page.',
     build: (c) =>
       section({ spacing: 'normal', width: 'normal' }, [
         stack(
@@ -154,6 +159,7 @@ export const CTA_VARIANTS: readonly SectionVariant[] = [
     kind: 'cta',
     label: 'Slim Bar',
     blurb: 'A short line and a button in one slim tinted strip.',
+    goodFor: 'A small reminder part way down a page.',
     build: (c) =>
       section({ spacing: 'compact', width: 'wide' }, [
         row(

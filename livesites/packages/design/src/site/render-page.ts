@@ -11,18 +11,27 @@ import {
 import { connectedCss, contactFormCss } from './connected-css';
 import { isContactForm } from './contact';
 import { postHtml } from './connected-html';
-import { googleFontsHref } from './fonts';
+import { siteFontsHref } from './site-fonts';
 import { darkScope } from './dark-scope';
 import { conceptCss } from './concept-graphic';
-import { contrastRatio, isDark } from './colour';
+import { isDark } from './colour';
 import { designCss, designFillsIn, type SiteDesignFill } from './site-designs';
 import { animationCss, treeAnimates } from './animation';
 import { LINKED_ITEM_MARK } from './item-link';
+import { PICTURE_MARK } from './pictures';
 import { treeHasLogos } from './render-logo';
+import { treeHasMedia } from './render-media';
 import { atMost, baseCss, BASE_LAYER, ROOT_CLASS, sectionCss, textStylesCss } from './render-css';
 import { escapeHtml, renderSectionHtml, type RenderOptions } from './render-html';
 import { HOME_ROUTE } from './routes';
-import { darkPalette, paletteVariables, themeFonts, themeVariables } from './theme';
+import {
+  bandDarkVariables,
+  darkPalette,
+  paletteVariables,
+  themeFonts,
+  themeVariables,
+} from './theme';
+import { stickyHeaderCss } from './sticky-header';
 import { sectionRoot } from './tree';
 import {
   SITE_FOOTER,
@@ -87,7 +96,7 @@ export function darkModeCss(theme: SiteTheme, options: { editor?: boolean } = {}
  *  again (the band's would be picked for a dark band). Always for a theme whose own palette is dark; under the dark
  *  palette's scope otherwise. */
 const HEADER_BAND_DARK =
-  'background:var(--ls-surface);color:var(--ls-text);--ls-accent:inherit;--ls-accent-ink:inherit';
+  'background:var(--ls-surface);color:var(--ls-text);--ls-accent:inherit;--ls-accent-ink:inherit;--ls-at:inherit;--ls-atl:inherit';
 export function headerBandCss(theme: SiteTheme, options: { editor?: boolean } = {}): string {
   if (isDark(theme.palette.background)) return `.${ROOT_CLASS} .ls-hd-band{${HEADER_BAND_DARK}}`;
   return darkScope(theme, options)?.(HEADER_BAND_DARK, '.ls-hd-band') ?? '';
@@ -102,12 +111,8 @@ export function bandDarkCss(theme: SiteTheme, options: { editor?: boolean } = {}
   if (isDark(theme.palette.background)) return '';
   const scope = darkScope(theme, options);
   if (!scope) return '';
-  const d = darkPalette(theme);
-  const shows = contrastRatio(d.accent, d.surface) >= 3;
-  return scope(
-    `--ls-text:${d.surface};--ls-background:${d.text};--ls-band-accent:${shows ? d.accent : d.text};--ls-band-accent-ink:${shows ? d['accent-ink'] : d.surface}`,
-    '.ls-band',
-  );
+  const decls = Object.entries(bandDarkVariables(darkPalette(theme)));
+  return scope(decls.map(([k, v]) => `${k}:${v}`).join(';'), '.ls-band');
 }
 
 /** A Concept Graphic section's rules (section-library.md "Concept graphics"): its picture's width, and its dark
@@ -125,6 +130,8 @@ export function siteSharedCss(
     animation?: boolean;
     logos?: boolean;
     itemLinks?: boolean;
+    pictures?: boolean;
+    media?: boolean;
   },
 ): string {
   const dark = [
@@ -260,6 +267,8 @@ export function renderSitePage(
     animation: sections.some((s) => treeAnimates(sectionRoot(site, s))),
     logos: sections.some((s) => treeHasLogos(sectionRoot(site, s))),
     itemLinks: body.includes(LINKED_ITEM_MARK),
+    pictures: PICTURE_MARK.test(body),
+    media: sections.some((s) => treeHasMedia(sectionRoot(site, s))),
   });
   const own: string[] = [];
   const kinds = new Set<ConnectedSectionKind>(post ? ['articles'] : []);
@@ -270,7 +279,7 @@ export function renderSitePage(
     // A component's tree is shared by every section that shows it: its rules once.
     if (seen.has(root.id)) continue;
     seen.add(root.id);
-    own.push(sectionCss(root));
+    own.push(sectionCss(root, s.variant));
     designFillsIn(root, designs);
   }
   // The Design backgrounds' pictures, in the theme's colours (site-designs.ts).
@@ -285,9 +294,17 @@ export function renderSitePage(
   // A published Contact form's messages (contact.ts).
   const contact =
     !options.editor && sections.some((s) => isContactForm(site, s)) ? contactFormCss() : '';
+  const header = sections.find((s) => s.pageId === SITE_HEADER);
   const css = [
     shared,
     connectedCss(kinds),
+    // A header that stays in view, only on a site that has one (sticky-header.ts).
+    header
+      ? stickyHeaderCss(sectionRoot(site, header), {
+          editor: options.editor,
+          columns: kinds.has('docs') || kinds.has('form'),
+        })
+      : '',
     concepts,
     contact,
     designRules,
@@ -305,7 +322,7 @@ export function renderSitePage(
     html: `${rootOpenTag(site.theme, '', site.settings.language)}${body}</div>`,
     css: css.join('\n'),
     fonts,
-    fontsHref: googleFontsHref(fonts),
+    fontsHref: siteFontsHref(site),
     title: title || 'Untitled Site',
     description:
       post?.article.excerpt ??

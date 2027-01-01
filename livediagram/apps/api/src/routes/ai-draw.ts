@@ -343,6 +343,7 @@ async function handleApply(
     dryRun: false,
     author,
     // The person's AI, as an agent: attributed, held checks on, the history's agent row, revertable.
+    teams: ctx.teams ?? null,
     tokenId: aiDrawTokenId(accountId),
     tokenName: AI_DRAW_AGENT_NAME,
     agentName: AI_DRAW_AGENT_NAME,

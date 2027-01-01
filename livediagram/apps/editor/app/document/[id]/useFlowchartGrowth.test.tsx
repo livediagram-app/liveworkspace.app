@@ -64,6 +64,31 @@ describe('useFlowchartGrowth', () => {
     expect(setEditingId).not.toHaveBeenCalledWith(id);
   });
 
+  // A tapped ghost (docs/specs/008-canvas/next-item-ghosts.md "Adding"): the same growth, in one commit.
+  it("takes the exit a Decision's ghost names, and opens the label for a touch", () => {
+    const { hook, setEditingId, setSelectedId, commits } = setup();
+    act(() => hook.result.current.api.growFlowchartStep('start', 'next', 'decision'));
+    const decision = grownId(setSelectedId);
+    commits.mockClear();
+    act(() =>
+      hook.result.current.api.growFlowchartStep(decision, 'next', 'process', {
+        exit: 'No',
+        edit: true,
+      }),
+    );
+    expect(commits).toHaveBeenCalledTimes(1);
+    const id = grownId(setSelectedId);
+    const labelOf = (to: string) =>
+      flowchartConnectors(els(hook), 'start').find(
+        (c) => c.to.kind === 'pinned' && c.to.elementId === to,
+      )!.label;
+    expect(labelOf(id)).toBe('No');
+    expect(setEditingId).toHaveBeenLastCalledWith(id);
+    // The branch left is Yes, for Tab as for a ghost.
+    act(() => hook.result.current.api.growFlowchartStep(decision, 'next'));
+    expect(labelOf(grownId(setSelectedId))).toBe('Yes');
+  });
+
   it('grows a chosen type, and labels a Decision exit Yes', () => {
     const { hook, setSelectedId } = setup();
     act(() => hook.result.current.api.growFlowchartStep('start', 'next', 'decision'));

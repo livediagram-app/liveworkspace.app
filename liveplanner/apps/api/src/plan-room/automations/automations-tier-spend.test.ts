@@ -58,7 +58,7 @@ const ai: AutomationsAi = {
   },
 };
 
-const ME = `p:${OWNER}`;
+const ME = `t:my_${OWNER}`;
 let w: AutomationWorld;
 let fake: FakeSubscription;
 beforeEach(() => {
@@ -367,10 +367,10 @@ describe('Describe a Rule', () => {
   });
 
   it('spends one of the plan’s owner’s credits a draft, whoever asks', async () => {
-    await world({ 'p:user_ada': 'pro' });
+    await world({ 't:my_user_ada': 'pro' });
     setPlanOwner(w.plans.get('A')!.db, 'A', 'user_ada');
     await draft('editor_link');
-    expect(fake.to('spend')).toEqual([{ owner: 'p:user_ada', meter: 'aiCredits', amount: 1 }]);
+    expect(fake.to('spend')).toEqual([{ owner: 't:my_user_ada', meter: 'aiCredits', amount: 1 }]);
   });
 
   it('is refused 429 with the limit once the month’s credits are used, asking no model', async () => {

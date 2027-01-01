@@ -1,4 +1,5 @@
-// A team or organisation change's refusals, in words. Read through ./teams.ts, which sends the changes.
+// A team or organisation change's refusals, in words. Read through ./teams.ts, which sends the changes but uses none of
+// them, so they load with the dialogs and pages that say one, never with the Explorer's first load.
 
 import { ownErrorWords } from '@liveworkspace/ui/error-words';
 
@@ -12,6 +13,18 @@ const MESSAGES: Record<string, string> = {
   my_work_not_shared: 'My Work isn’t shared yet. Accept what sharing it means first.',
   warning_not_accepted: 'My Work isn’t shared yet. Accept what sharing it means first.',
   owner_of_my_work: 'This is their My Work, so they’re always in it, as its admin.',
+  last_space: 'It’s the only space you have. Make or join another first.',
+  delete_instead:
+    'You’re the only one in it. Delete it instead, and say what happens to its files.',
+  own_space_not_ready: 'This space is still being set up. Try again later.',
+  files_choice_required: 'Choose what happens to the files you made. Reload the page if you can’t.',
+  files_changed: 'The number of files changed, so nothing was deleted. Check it and try again.',
+  files_unavailable:
+    'Couldn’t check the files just now, so nothing was deleted. Try again in a moment.',
+  files_moving: 'Files you moved are still on their way. Try again in a few minutes.',
+  space_invalid: 'You’re not in that space any more. Choose another.',
+  no_own_space: 'You have no space of your own now. Choose another.',
+  made_for_person: 'This space was made for somebody, so it can’t be put in an organisation.',
   my_work_fixed: 'That can’t be changed for someone’s My Work.',
   team_limit_reached: 'You can be in up to 50 teams.',
   last_admin: 'A team needs an admin. Make someone else an admin first.',
@@ -28,6 +41,8 @@ const MESSAGES: Record<string, string> = {
   too_many_domains: 'An organisation keeps 20 domains at most.',
   drive_unavailable:
     'Couldn’t stop Google Drive sync just now, so nobody was removed. Try again in a moment.',
+  own_space_unavailable:
+    'Couldn’t get their space ready just now, so nobody was removed. Try again in a moment.',
   role_invalid: 'Choose Member or Admin.',
   email_unverified: 'Sign in with the invited address to answer this.',
   not_found: 'That’s no longer there. It may have changed elsewhere.',
@@ -56,9 +71,6 @@ const MESSAGES: Record<string, string> = {
   too_many_rows: 'Import up to 1,000 people at a time. Split the file and import each part.',
   rows_invalid: 'That file couldn’t be read. Start from the template and try again.',
 };
-
-/** The error New Team answers when the outcome is unknown, the one that offers Refresh. */
-export const TEAM_CREATE_UNCONFIRMED = 'team_create_unconfirmed';
 
 /** A change's refusal, in words. */
 export function teamErrorMessage(error: string): string {

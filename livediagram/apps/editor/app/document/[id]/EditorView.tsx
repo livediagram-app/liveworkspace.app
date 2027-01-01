@@ -108,6 +108,7 @@ import { useOfflineConversions } from '@/hooks/persistence/useOfflineConversion'
 import { useVisibilityActions } from '@liveworkspace/workbench/components/chrome/useVisibilityActions';
 import { DocumentAutomationsHost } from '@/components/automations/DocumentAutomationsHost';
 import { useDocumentAutomations } from '@/components/automations/use-document-automations';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 // Loaded when first drawn (docs/specs/016-platform/web-performance.md): search while it is open. Its code is
 // fetched once the editor is idle (EDITOR_SURFACE_CODE), so opening it does not wait.
@@ -170,6 +171,8 @@ export function EditorView() {
     apiFetch: itemApiFetch,
     apiHeaders: itemApiHeaders,
   });
+  // The space of the open item, while anyone else is in it.
+  const sharedSpace = useSharedSpace(ctx.documentTeamId);
   // Approvals (docs/specs/013-workspace/approvals.md): the header's badge, the approver's banner and the Share dialog's
   // Approval tab, for a signed-in account; asking and cancelling for an Editor of the whole canvas.
   const approvalDoor = useEditorApprovalDoor({
@@ -179,7 +182,7 @@ export function EditorView() {
     workbench: ctx.workbench,
     accountId: ctx.accountUserId ?? null,
     itemId: ctx.documentId,
-    teamId: ctx.documentTeamId ?? null,
+    teamId: sharedSpace,
     level: ctx.sessionLevel,
     isStructureReadOnly: ctx.isSessionReadOnly,
     shareCode: ctx.sessionShareCode,
@@ -370,7 +373,7 @@ export function EditorView() {
       documentId,
     ),
     offline: isOffline,
-    team: !!ctx.documentTeamId,
+    team: sharedSpace !== null,
     community: !!headerCommunity,
     sync: documentId ? () => void syncToCloud({ id: documentId, name: canvasName }) : undefined,
     openShare: () => ctx.setShareDialogOpen(true),
@@ -378,6 +381,7 @@ export function EditorView() {
     openCommunity: () => ctx.openShareOn('app'),
   });
   const header = editorViewHeader(ctx, {
+    shared: sharedSpace !== null,
     isOffline,
     onTakeOffline,
     visibilityActions,
@@ -511,7 +515,10 @@ export function EditorView() {
                               // The Community bar leads the header, so the whole header layer starts below it and it spans both panes
                               // side by side (liveworkspace/docs/specs/022-interface-design/blueprints/action-parity.md "Where it sits").
                               header={
-                                sessionCommunity && appChrome && hydrated ? (
+                                sessionCommunity &&
+                                !sessionCommunity.site &&
+                                appChrome &&
+                                hydrated ? (
                                   <>
                                     <CommunityBar
                                       community={sessionCommunity}

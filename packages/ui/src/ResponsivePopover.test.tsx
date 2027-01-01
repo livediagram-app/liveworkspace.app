@@ -13,16 +13,25 @@ function matchMediaAs(wide: boolean) {
     (query: string) =>
       ({
         media: query,
-        matches: wide,
+        // A wide screen with a mouse, or a narrow one with a finger.
+        matches: query.includes('coarse') ? !wide : wide,
         addEventListener: () => {},
         removeEventListener: () => {},
       }) as unknown as MediaQueryList,
   );
 }
 
-function Host({ onClose = () => {} }: { onClose?: () => void }) {
+function Host({
+  onClose = () => {},
+  start = true,
+  auto = false,
+}: {
+  onClose?: () => void;
+  start?: boolean;
+  auto?: boolean;
+}) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(start);
   return (
     <>
       <button ref={setAnchor} type="button" onClick={() => setOpen(true)}>
@@ -39,7 +48,7 @@ function Host({ onClose = () => {} }: { onClose?: () => void }) {
         titleId="t"
       >
         <h2 id="t">New Post</h2>
-        <input aria-label="Title" />
+        <input aria-label="Title" autoFocus={auto} />
       </ResponsivePopover>
     </>
   );
@@ -134,6 +143,53 @@ describe('ResponsivePopover', () => {
     });
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('takes the focus in, where the browser will give it, and hands it back on Escape', () => {
+    matchMediaAs(true);
+    // A browser gives a hidden control no focus; jsdom would, so each call says whether it could have worked.
+    const hidden: boolean[] = [];
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const panel = this.closest('[data-responsive-popover]');
+      if (panel) hidden.push(getComputedStyle(panel).visibility === 'hidden');
+    });
+    render(<Host />);
+    expect(hidden.length).toBeGreaterThan(0);
+    expect(hidden).not.toContain(true);
+    focus.mockRestore();
+    cleanup();
+    render(<Host start={false} />);
+    const opener = screen.getByRole('button', { name: 'New Post' });
+    opener.focus();
+    fireEvent.click(opener);
+    const panel = screen.getByRole('dialog', { name: 'New Post' });
+    expect(panel.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('hands the focus back to its opener when a field in it asked for it', () => {
+    matchMediaAs(true);
+    render(<Host start={false} auto />);
+    const opener = screen.getByRole('button', { name: 'New Post' });
+    opener.focus();
+    fireEvent.click(opener);
+    expect(document.activeElement).toBe(screen.getByLabelText('Title'));
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('takes the focus as it opens', () => {
+    matchMediaAs(true);
+    // jsdom lays nothing out, so nothing has an offsetParent: every control counts as drawn here.
+    const drawn = vi
+      .spyOn(HTMLElement.prototype, 'offsetParent', 'get')
+      .mockReturnValue(document.body);
+    render(<Host />);
+    expect(document.activeElement).toBe(screen.getByLabelText('Title'));
+    drawn.mockRestore();
   });
 
   it('closes on a press outside it, but not on its anchor', () => {

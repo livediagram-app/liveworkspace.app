@@ -35,14 +35,18 @@ import { handleInbox } from './inbox';
 import { handleCalendarFeed } from './calendar-feeds';
 import { createItem, handleItem, handleItemList, handleTrash } from './items';
 import { handleItemLookup } from './lookup';
+import { handleOwnSpace } from './own-spaces';
 import { handleMerge } from './merge';
 import { drainPersonMerges } from './person-merges';
 import { handlePlacementDefaults, handleRecentHidden } from './personal';
 import { handleHomeLayout, handlePins } from './pins';
 import { handleSpaceDash } from './space-dash';
 import { handleSpaceCourses } from './space-courses';
+import { backfillMakers } from './makers';
+import { budgetOf } from './budget';
 import { sweep } from './purge';
 import { handleItemTeams } from './item-teams';
+import { handleItemMoves, tellPictures } from './picture-moves';
 import { handleEmbedItems } from './embed-scopes';
 import { handleWorkbenchClose } from './workbench-close';
 import { handleAccountEvents } from './event-push';
@@ -56,6 +60,7 @@ import { handleKits } from './kits';
 import { handleOfflinePointers } from './offline-pointers';
 import { handleTeamAudit } from './team-audit-read';
 import { handleItemShare, handleShareCode, handleShared } from './sharing';
+import { handleSpaceEnd, readEnding } from './space-end';
 import { handleSpacePreviews } from './space-previews';
 import { handleSheetList, handleSheetRange } from './sheet-sources';
 import { handlePlanData } from './live-data';
@@ -83,7 +88,11 @@ const PERSON_ROUTES: Record<string, (ctx: PersonContext) => Promise<Response>> =
   folders: handleFolders,
   // Home's old Spaces panel: no page asks any more, but a page loaded before the dashboard shipped still does, until
   // it reloads. Goes in a later release.
-  spaces: handleSpacePreviews,
+  spaces: (ctx) =>
+    // How many files a space's end would touch (space-end.ts).
+    ctx.segments.length === 3 && ctx.segments[2] === 'ending' && ctx.request.method === 'GET'
+      ? readEnding(ctx, ctx.segments[1]!)
+      : handleSpacePreviews(ctx),
   'recent-hidden': handleRecentHidden,
   // Home's pins and layout (pins.ts).
   pins: handlePins,
@@ -214,7 +223,10 @@ const routeLabel = createApiRouteLabel(
     'internal',
     'merge',
     'purge-person',
+    'own-space',
     'teams-deleted',
+    'space-end',
+    'ending',
     'assistant-revoked',
     'workbench-close',
     'jwks',
@@ -315,6 +327,9 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (segments[0] === 'internal' && segments[1] === 'events' && segments.length === 2) {
     return handleAccountEvents(request, env, waitUntil);
   }
+  if (segments[0] === 'internal' && segments[1] === 'own-space' && segments.length === 2) {
+    return handleOwnSpace(request, env);
+  }
   if (segments[0] === 'internal' && segments[1] === 'purge-person' && segments.length === 2) {
     return handlePersonPurge(request, env, waitUntil);
   }
@@ -322,11 +337,18 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (segments[0] === 'internal' && segments[1] === 'teams-deleted' && segments.length === 2) {
     return handleTeamsDeleted(request, env);
   }
+  // Accounts about to delete a person's own space with the files they made in it (space-end.ts).
+  if (segments[0] === 'internal' && segments[1] === 'space-end' && segments.length === 2) {
+    return handleSpaceEnd(request, env);
+  }
   // Accounts telling the apps an AI tool's last token was revoked (assistant-notices.ts).
   if (segments[0] === 'internal' && segments[1] === 'assistant-revoked' && segments.length === 2) {
     return handleAssistantRevoked(request, env, waitUntil);
   }
-  // The media service's one-off move of pictures from before team galleries (item-teams.ts).
+  // The media service, so pictures follow their file: which moved (picture-moves.ts), and where each is (item-teams.ts).
+  if (segments[0] === 'internal' && segments[1] === 'item-moves' && segments.length === 2) {
+    return handleItemMoves(request, env);
+  }
   if (segments[0] === 'internal' && segments[1] === 'item-teams' && segments.length === 2) {
     return handleItemTeams(request, env);
   }
@@ -405,10 +427,17 @@ const worker = {
       await step('purges', async () => {
         console.info('[index] purges', JSON.stringify(await continuePurges(env)));
       });
+      // Who made the files from before that was kept, once a space (makers.ts): before the event log forgets.
+      await step('makers', async () => {
+        const { spaces, left } = await backfillMakers(env, budgetOf({ ms: 10_000, calls: 100 }));
+        if (spaces > 0 || left) console.info('[index] makers settled', { spaces, left });
+      });
       // Deleted teams' work, to whoever made it (deleted-teams.ts): after the purges, which take a closed account's own.
       await step('deleted teams', async () => {
         console.info('[index] deleted teams', JSON.stringify(await sweepDeletedTeams(env)));
       });
+      // Moves the media service was not told of, those just above among them (picture-moves.ts).
+      await step('pictures', () => tellPictures(env));
       // Connected tabs whose tab never reached their host (connection-doors.ts).
       await step('connections', async () => {
         console.info(

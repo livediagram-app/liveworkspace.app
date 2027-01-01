@@ -51,6 +51,9 @@ export type RoomClientHandlers<Op, Participant> = {
     cards?: string[];
     calls?: true;
   }) => void;
+  // What the item's page shows of its publishing changed (livesites docs/specs/040-publishing/publishing.md "An open
+  // editor keeps up"): no more than that, so the editor reads it again. `rules`: its list of rules did too.
+  onPublishChanged?: (msg: { rules: boolean }) => void;
   // The collab key the room pinned on this session (docs/specs/013-workspace/share-roles.md "The collab key"),
   // sent to this socket alone after each hello: our answers and reactions are recorded under it.
   onCollabKey?: (key: string) => void;
@@ -158,6 +161,7 @@ type RoomClientIncoming<Op, Participant> =
       cards?: string[];
       calls?: true;
     }
+  | { kind: 'publish-changed'; rules?: true }
   | { kind: 'cursor'; epoch: string; seq: number; ref?: number }
   | { kind: 'format'; format: number; build?: string }
   | { kind: 'grant-renew'; expiresAt: number }
@@ -419,7 +423,8 @@ export function connectRoomClient<
             ...(Array.isArray(msg.cards) ? { cards: msg.cards } : {}),
             ...(msg.calls === true ? { calls: true as const } : {}),
           });
-        }
+        } else if (msg.kind === 'publish-changed')
+          handlers.onPublishChanged?.({ rules: msg.rules === true });
         // The server release signal (docs/specs/016-platform/new-version-prompt.md, stale-builds.md).
         else if (msg.kind === 'format') {
           wire.noteServerFormat(msg.format);

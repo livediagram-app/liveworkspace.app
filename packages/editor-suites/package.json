@@ -5,7 +5,12 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./canvas-paste-suite": "./src/canvas-paste-suite.tsx",
+    "./colour-picker-suite": "./src/colour-picker-suite.tsx",
     "./image-element-view-suite": "./src/image-element-view-suite.tsx",
+    "./menu-tile-names-suite": "./src/menu-tile-names-suite.tsx",
+    "./offline-action-suite": "./src/offline-action-suite.tsx",
+    "./search-panel-suite": "./src/search-panel-suite.tsx",
     "./*": "./src/*.ts"
   },
   "scripts": {
@@ -15,7 +20,11 @@
   },
   "dependencies": {
     "@liveworkspace/element-model": "workspace:*",
+    "@liveworkspace/explorer": "workspace:^",
+    "@liveworkspace/icons": "workspace:*",
+    "@liveworkspace/index-client": "workspace:*",
     "@liveworkspace/model-core": "workspace:*",
+    "@liveworkspace/vitest-config": "workspace:*",
     "@liveworkspace/workbench": "workspace:*",
     "@testing-library/react": "^16.3.3",
     "vitest": "^5.1.2"

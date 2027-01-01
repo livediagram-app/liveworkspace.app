@@ -23,7 +23,8 @@ issues a certificate and sends the domain's traffic to the host ([Hosting](hosti
 ## The panel
 
 The Publish panel's **Custom Domain** section ([Publishing](publishing.md) "The Publish panel" 4), for the owner;
-an Editor who is not the owner sees a connected domain's state and nothing else.
+an Editor who is not the owner sees a connected domain's state and nothing else (no records, no **Check Again**), and a
+Participant only a domain that is Live ([Publishing](publishing.md) "What a Participant reads").
 
 | Situation                              | The section shows                                                                                                                                                                                                                                                                                                                   |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

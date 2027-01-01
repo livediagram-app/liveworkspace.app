@@ -3,6 +3,9 @@ import {
   agentCommentMarks,
   COMMENT_AGENT_MAX,
   commentAgentName,
+  commentAgentOf,
+  commentSigner,
+  sameCommentWriter,
   threadAiState,
 } from './comment-ai';
 
@@ -76,4 +79,35 @@ describe('agentCommentMarks', () => {
 it('cuts a long agent name before an emoji it cannot hold whole', () => {
   const name = 'x'.repeat(COMMENT_AGENT_MAX - 1);
   expect(commentAgentName(`${name}🚀`)).toBe(name);
+});
+
+// Work Tracker 2144 (one-explorer.md "Who and what a row says").
+describe('who signs a comment', () => {
+  it('is the assistant, never the person whose token it used, not even the reader', () => {
+    expect(commentSigner({ agent: 'Claude Code', name: 'Priya' })).toBe('Claude Code');
+    expect(commentSigner({ agent: 'Claude Code', mine: true, name: 'Priya' })).toBe('Claude Code');
+  });
+
+  it('is You, else the person, else the fallback', () => {
+    expect(commentSigner({ agent: null, mine: true, name: 'Priya' })).toBe('You');
+    expect(commentSigner({ agent: ' ', name: ' Priya ' })).toBe('Priya');
+    expect(commentSigner({ name: '  ' })).toBe('Someone');
+    expect(commentSigner({}, 'A teammate')).toBe('A teammate');
+  });
+
+  it('reads the assistant off an AI’s comment alone', () => {
+    expect(commentAgentOf({ ai: true, agent: ' Claude ' })).toBe('Claude');
+    expect(commentAgentOf({ ai: true })).toBeNull();
+    expect(commentAgentOf({ agent: 'Claude' })).toBeNull();
+  });
+
+  it('keeps an assistant’s comment out of its person’s run', () => {
+    const by = (authorId: string | null, over = {}) => ({ authorId, authorName: 'Tom', ...over });
+    const claude = { ai: true, agent: 'Claude' };
+    expect(sameCommentWriter(by('t'), by('t'))).toBe(true);
+    expect(sameCommentWriter(by('t'), by('s'))).toBe(false);
+    expect(sameCommentWriter(by(null), by('t'))).toBe(true);
+    expect(sameCommentWriter(by('t'), by('t', claude))).toBe(false);
+    expect(sameCommentWriter(by('t', claude), by('t', claude))).toBe(true);
+  });
 });

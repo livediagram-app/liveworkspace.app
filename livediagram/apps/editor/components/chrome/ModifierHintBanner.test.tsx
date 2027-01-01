@@ -86,6 +86,14 @@ describe('ModifierHint', () => {
       expect(screen.queryByText(/insert it between/i)).toBeNull();
     });
 
+    it('is not offered to anyone read-only, who may not insert between', () => {
+      show({ esBoard: true, readOnly: true });
+      act(() => setPaletteDragPreview({ kind: 'square', width: 200, height: 200, note: true }));
+      expect(screen.queryByText(/insert it between/i)).toBeNull();
+      act(() => setInsertionDragInHand(true));
+      expect(screen.queryByText(/insert it between/i)).toBeNull();
+    });
+
     it('yields to the drag-duplicate Shift already owns', () => {
       show({ drag: MOVE_DRAG });
       act(() => setInsertionDragInHand(true));

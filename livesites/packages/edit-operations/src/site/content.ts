@@ -17,12 +17,15 @@ import {
 } from '@livesites/design/site';
 import type {
   ButtonContent,
+  GivenContent,
+  GivenItem,
   ImageContent,
   ItemContent,
   SectionContent,
 } from '@livesites/templates/site';
 import type { SiteButtonInput } from '@livesites/api-schema';
 import { pageOf, sectionOf, type Added } from './refs';
+import { frameGiven, lookOf } from './look';
 import { SiteRefused } from './refused';
 
 const ITEMS_MAX = 24;
@@ -47,7 +50,11 @@ function words(
 
 function picture(v: unknown, field: string): ImageContent | undefined {
   if (v === undefined || v === null) return undefined;
-  if (!isRecord(v)) throw new SiteRefused('invalid_change', `${field} is { src, alt, art, mark }.`);
+  if (!isRecord(v))
+    throw new SiteRefused(
+      'invalid_change',
+      `${field} is { src, alt, art, mark, show, keep, shape }.`,
+    );
   const src = words(v.src, `${field}.src`, 2000);
   if (src !== undefined && src !== '' && !safeSrc(src))
     throw new SiteRefused('invalid_change', `${field}.src is an https address of a picture.`);
@@ -77,6 +84,7 @@ function picture(v: unknown, field: string): ImageContent | undefined {
     ...(alt ? { alt } : {}),
     ...(art ? { art } : {}),
     ...(mark ? { mark } : {}),
+    ...frameGiven(v, field),
   };
 }
 
@@ -140,10 +148,11 @@ export function itemOf(site: Site, v: unknown, field: string, added: Added): Ite
   if (!isRecord(v))
     throw new SiteRefused(
       'invalid_change',
-      `${field} is { title, text, meta, image, icon, points, button, link }.`,
+      `${field} is { title, subtitle, text, meta, image, icon, points, button, link }.`,
     );
   const out: ItemContent = {};
   const title = words(v.title, `${field}.title`, 300);
+  const subtitle = words(v.subtitle, `${field}.subtitle`, 300);
   const text = words(v.text, `${field}.text`);
   const meta = words(v.meta, `${field}.meta`, 300);
   const image = picture(v.image, `${field}.image`);
@@ -155,6 +164,7 @@ export function itemOf(site: Site, v: unknown, field: string, added: Added): Ite
   const points = read?.map((p) => p.text);
   const pointLinks = read?.some((p) => p.link) ? read.map((p) => p.link ?? null) : undefined;
   if (title !== undefined) out.title = title;
+  if (subtitle !== undefined) out.subtitle = subtitle;
   if (text !== undefined) out.text = text;
   if (meta !== undefined) out.meta = meta;
   if (image) out.image = image as ItemContent['image'];
@@ -204,23 +214,66 @@ const CONTENT_KEYS = new Set([
   'fields',
   // A Concept Graphic's rows, read apart (./concept.ts): they are not the section's words.
   'concept',
+  // A section's own look (./look.ts).
+  'details',
+  'pictures',
 ]);
 
-/** An agent's content as the Section Library's. */
-export function contentOf(site: Site, v: unknown, added: Added): SectionContent {
+// The parts null (or empty words) takes away, of a section and of an item: as a null prop is cleared by set_node.
+const SECTION_WORDS = ['eyebrow', 'heading', 'body', 'note', 'brand'] as const;
+const SECTION_PARTS = [...SECTION_WORDS, 'image', 'buttons', 'items', 'fields'] as const;
+const ITEM_WORDS = ['title', 'subtitle', 'text', 'meta', 'icon'] as const;
+const ITEM_PARTS = [...ITEM_WORDS, 'image', 'points', 'button', 'link'] as const;
+
+/** Which of `parts` are given as null, or as empty words. */
+function takenAway<K extends string>(
+  v: Record<string, unknown>,
+  parts: readonly K[],
+  words: readonly K[],
+): K[] {
+  return parts.filter(
+    (k) => v[k] === null || (words.includes(k) && typeof v[k] === 'string' && !v[k].trim()),
+  );
+}
+
+const without = <T extends object>(content: T, parts: readonly (keyof T)[]): T => {
+  const out = { ...content };
+  for (const k of parts) delete out[k];
+  return out;
+};
+
+/** An item of a section's list as it is given: its content, the item its `id` names and what it takes away. */
+function givenItemOf(site: Site, v: unknown, field: string, added: Added): GivenItem {
+  const content = itemOf(site, v, field, added);
+  const raw = v as Record<string, unknown>;
+  const gone = takenAway(raw, ITEM_PARTS, ITEM_WORDS);
+  if (raw.id !== undefined && raw.id !== null && typeof raw.id !== 'string')
+    throw new SiteRefused(
+      'invalid_change',
+      `${field}.id is an item's node id, as the site view's ref prints it.`,
+    );
+  return {
+    content: without(content, gone),
+    without: gone,
+    ...(raw.id ? { id: raw.id.trim() } : {}),
+  };
+}
+
+/** An agent's content as the Section Library's, with the parts it takes away and the items it names. */
+export function givenOf(site: Site, v: unknown, added: Added): GivenContent {
   if (!isRecord(v))
     throw new SiteRefused(
       'invalid_change',
-      'content is { eyebrow, heading, body, note, brand, image, buttons, items, fields, concept }.',
+      'content is { eyebrow, heading, body, note, brand, image, buttons, items, fields, concept, details, pictures }.',
     );
   const unknown = Object.keys(v).filter((k) => !CONTENT_KEYS.has(k));
   if (unknown.length)
     throw new SiteRefused(
       'invalid_change',
-      `content takes eyebrow, heading, body, note, brand, image, buttons, items, fields and concept, not ${unknown.join(', ')}.`,
+      `content takes eyebrow, heading, body, note, brand, image, buttons, items, fields, concept, details and pictures, not ${unknown.join(', ')}.`,
     );
   const out: SectionContent = {};
-  for (const k of ['eyebrow', 'heading', 'body', 'note', 'brand'] as const) {
+  for (const k of SECTION_WORDS) {
     const w = words(
       v[k],
       `content.${k}`,
@@ -234,8 +287,9 @@ export function contentOf(site: Site, v: unknown, added: Added): SectionContent 
     buttonOf(site, x, at, added),
   );
   if (buttons) out.buttons = buttons;
-  const items = list(v.items, 'content.items', ITEMS_MAX, (x, at) => itemOf(site, x, at, added));
-  if (items) out.items = items;
+  const items =
+    list(v.items, 'content.items', ITEMS_MAX, (x, at) => givenItemOf(site, x, at, added)) ?? [];
+  if (v.items !== undefined && v.items !== null) out.items = items.map((i) => i.content);
   const fields = list(v.fields, 'content.fields', ITEMS_MAX, (x, at) => {
     if (!isRecord(x)) throw new SiteRefused('invalid_change', `${at} is { title, meta }.`);
     const title = words(x.title, `${at}.title`, 120);
@@ -243,8 +297,15 @@ export function contentOf(site: Site, v: unknown, added: Added): SectionContent 
     return { ...(title ? { title } : {}), ...(meta ? { meta } : {}) };
   });
   if (fields) out.fields = fields;
-  return out;
+  const look = lookOf(v);
+  if (look) out.look = look;
+  const gone = takenAway(v, SECTION_PARTS, SECTION_WORDS);
+  return { content: without(out, gone), without: gone, items };
 }
+
+/** An agent's content as the Section Library's. */
+export const contentOf = (site: Site, v: unknown, added: Added): SectionContent =>
+  givenOf(site, v, added).content;
 
 // What each prop takes, for a refusal (the model's NodeProps, docs/specs/030-site/site-model.md "Sections and nodes").
 const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
@@ -259,6 +320,12 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   grow: 'a number 0 to 6',
   reverse: 'true or false',
   equalHeight: 'true or false',
+  over: 'true or false: a group whose children lie over each other, centred (words over a film)',
+  media: 'use the set_media change: a video or an embed takes the picture’s place',
+  video: 'use the set_media change',
+  embed: 'use the set_media change',
+  mediaHeight: 'px, 160 to 1600: how tall an embed is (its shape sets it by default)',
+  mediaLook: 'window, cover, wash, row, card or column: how a layout dresses a video or an embed',
   ruled: 'true or false: a grid with hairlines between and round its children, no gap',
   marquee: 'true or false: a row that scrolls sideways without end, pausing under the pointer',
   bleed:
@@ -266,6 +333,9 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   spacing: 'none, tight, compact, normal or roomy',
   width: 'narrow, normal, wide, wider or full',
   tall: 'true or false',
+  pictures: 'use fill_section with content.pictures { show, shape, size }',
+  details: 'use fill_section with content.details: a Features section lays its items out for it',
+  sticky: 'true or false: a header that stays in view (set_header does this)',
   background: `a colour { "token": <palette role> } or { "hex": "#rrggbb" }; or { "kind": "gradient", "from": <colour>, "to": <colour>, "angle"?: degrees, "moving"?: true }, { "kind": "design", "design": ${SITE_DESIGNS.map((d) => `"${d}"`).join(' | ')}, "variant"?: <one of the design's styles>, "intensity"?: 0.1 to 1, "moving"?: true (a design that moves) }, { "kind": "pattern", "pattern": "dots" | "grid" | "lines", "ground"?: <colour>, "ink"?: <colour> }`,
   color: '{ "token": <palette role> } or { "hex": "#rrggbb" }',
   border: '{ "token": <palette role> } or { "hex": "#rrggbb" }',
@@ -287,6 +357,11 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   art: `a built-in picture: ${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}`,
   aspect: '"16/9", "4/3", "1/1", "3/4", "21/9" (any w/h) or "auto"',
   fit: 'cover or contain',
+  show: "whole, own or fill: this picture's own choice in a section with one for all of them (null follows the section's)",
+  shape:
+    '"16/9", "4/3", "1/1", "4/5" (any w/h): this frame whatever its layout (null follows the section)',
+  focus:
+    'the part kept when the picture is cut to its frame: top-left, top, top-right, left, center, right, bottom-left, bottom or bottom-right',
   imageWidth: 'px, 24 to 1280',
   logo: "true: the picture is drawn as a logo (a Logos section's), as tall as its section's logoHeight",
   mark: `a built-in logo mark a logo draws while it has no picture: ${LOGO_MARKS.map((m) => m.id).join(', ')}`,
@@ -323,6 +398,13 @@ export function propsOf(site: Site, v: unknown, added: Added): NodeProps {
     );
   const patch: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(v)) {
+    if (key === 'media' || key === 'video' || key === 'embed')
+      throw new SiteRefused(
+        'prop_invalid',
+        'A video or an embed is set with { "op": "set_media", "section", "url" }, which reads the link first.',
+      );
+    if (key === 'details' || key === 'pictures')
+      throw new SiteRefused('prop_invalid', `${key}: ${PROP_TAKES[key]}.`);
     if (!Object.hasOwn(PROP_TAKES, key))
       throw new SiteRefused(
         'prop_invalid',

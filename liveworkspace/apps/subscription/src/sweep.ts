@@ -27,10 +27,13 @@ import {
 } from './config';
 import type { Env } from './env';
 import { sweepGoneOwners } from './gone-owners';
+import { nameDueAtStripe } from './own-spaces/stripe-name';
+import { sweepPayers, type PayersSwept } from './payers/leaving';
 import { canCountMembers, teamsMembers } from './seats';
 import { syncOrganisations } from './organisations';
 import { spaceOfOwner } from './spaces';
 import { renewedTo, type SubscriptionRow } from './subscriptions/state';
+import { ORGANISATION_PROVIDER } from './subscriptions/store';
 
 /** The key of the oldest month whose spend counters are kept: this month and the twelve before it. */
 export function oldestMonthKept(now: number): string {
@@ -52,6 +55,10 @@ type SweepResult = {
   organisations: number;
   /** Subscriptions ended because their owner is gone. */
   gone: number;
+  /** Spaces converted or put back that Stripe took the new name of (src/own-spaces/stripe-name.ts). */
+  named: number;
+  /** What was done about whose card pays (src/payers/leaving.ts). */
+  payers: PayersSwept;
 };
 
 /** A Stripe space's new seats, set at Stripe (which writes the row): false when Stripe could not take them. */
@@ -80,7 +87,7 @@ async function stripeSeats(
 
 /** The subscriptions whose seats are due a check, the ones checked longest ago first. An organisation's own follow its
  *  sync instead (src/organisations.ts). */
-export const SEATS_DUE = `SELECT owner, seats, provider, provider_ref FROM subscriptions
+export const SEATS_DUE = `SELECT owner, seats, provider, provider_ref, cancel_at_period_end FROM subscriptions
   WHERE state != 'ended' AND seats_checked_at <= ? AND owner NOT LIKE 'o:%'
   ORDER BY seats_checked_at LIMIT ?`;
 
@@ -95,7 +102,13 @@ async function checkSeats(env: Env, stripe: Stripe, now: number): Promise<number
   const due = await db
     .prepare(SEATS_DUE)
     .bind(now - SEATS_CHECK_EVERY_MS, SEATS_CHECKS_PER_SWEEP)
-    .all<{ owner: OwnerScope; seats: number; provider: string; provider_ref: string | null }>();
+    .all<{
+      owner: OwnerScope;
+      seats: number;
+      provider: string;
+      provider_ref: string | null;
+      cancel_at_period_end: number;
+    }>();
   if (due.results.length === 0) return 0;
   const counts = await teamsMembers(
     env,
@@ -112,7 +125,10 @@ async function checkSeats(env: Env, stripe: Stripe, now: number): Promise<number
   const writes = await Promise.all(
     due.results.map(async (row) => {
       const count = counts.get(spaceOfOwner(row.owner));
-      let seats = count === undefined ? row.seats : seatsFor(count);
+      // One set to end keeps the seats it was paid for: nothing more is billed for it. A space its organisation pays for
+      // has seats of its own to pool, and no bill.
+      const fixed = row.cancel_at_period_end === 1 && row.provider !== ORGANISATION_PROVIDER;
+      let seats = count === undefined || fixed ? row.seats : seatsFor(count);
       if (seats !== row.seats && row.provider === STRIPE) {
         if (!(await stripeSeats(env, stripe, row, seats, now))) seats = row.seats;
       }
@@ -213,6 +229,10 @@ export async function sweepSubscriptions(
   const stripe = stripeOf(env, fetcher);
   // First of all, so nothing below spends its run on an owner that is gone.
   const gone = await sweepGoneOwners(env, now, fetcher);
+  // Then whoever left what their card pays for, before anything below could change what it is charged.
+  const payers = await sweepPayers(env, now, fetcher);
+  // The names Stripe did not take as they changed.
+  const named = await nameDueAtStripe(env, now, fetcher);
   // Before the endings below, so a renewal Stripe took but whose webhook never came is not ended.
   const synced = await syncStripe(env, stripe, now);
   // First, so a mock subscription due a renewal is never ended by the statements below.
@@ -241,5 +261,7 @@ export async function sweepSubscriptions(
     synced,
     organisations,
     gone,
+    named,
+    payers,
   };
 }

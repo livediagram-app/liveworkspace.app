@@ -35,6 +35,7 @@ import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { TimerSetupBody } from '@/components/panels/session-studio/TimerSetupBody';
 import { VoteSetupBody } from '@/components/panels/session-studio/VotePane';
 import { PollComposerBody } from '@/components/panels/session-studio/PollPane';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 // The Session Studio's pane body measures 286px wide including its own p-3.
 // Matched here rather than approximated, so the identical component is not
@@ -118,10 +119,11 @@ function SessionPollSettings({
   onClose?: () => void;
 }) {
   const { livePoll, pollCollaborators, documentShareable, documentTeamId } = useEditorContext();
+  const sharedSpace = useSharedSpace(documentTeamId);
   return (
     <div className={BODY_CLASS}>
       <PollComposerBody
-        hasAudience={documentShareable || !!documentTeamId}
+        hasAudience={documentShareable || sharedSpace !== null}
         collaborators={pollCollaborators}
         // Read as the press reads it (sessionButtonPlan): only text is a question or an answer.
         question={typeof config.question === 'string' ? config.question : ''}

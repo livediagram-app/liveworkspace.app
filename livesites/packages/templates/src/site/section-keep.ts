@@ -6,7 +6,14 @@
 // them again. The section-level leftovers sit in one hidden group at the section's end; an item's own leftovers (a
 // portrait the layout leaves out) sit hidden inside that item.
 import type { SectionKind, SiteNode } from '@livesites/design/site';
-import { SLOTS, node, type ButtonContent, type ImageContent } from './section-kit';
+import {
+  SLOTS,
+  frameOf,
+  mediaOf,
+  node,
+  type ButtonContent,
+  type ImageContent,
+} from './section-kit';
 import type { ItemContent, SectionContent } from './section-content';
 
 /** The hidden group a section keeps the rest of its content in. */
@@ -23,6 +30,8 @@ const imageNode = (slot: string, img: ImageContent | undefined): SiteNode | null
         ...(img.alt ? { alt: img.alt } : {}),
         ...(img.art ? { art: img.art } : {}),
         ...(img.mark ? { mark: img.mark } : {}),
+        ...mediaOf(img),
+        ...frameOf(img),
         ...hide,
       })
     : null;
@@ -35,6 +44,7 @@ const buttonNode = (slot: string, b: ButtonContent | undefined): SiteNode | null
 function itemFieldNodes(item: ItemContent): SiteNode[] {
   return [
     textNode(SLOTS.itemTitle, item.title),
+    textNode(SLOTS.itemSubtitle, item.subtitle),
     textNode(SLOTS.itemText, item.text),
     textNode(SLOTS.itemMeta, item.meta),
     imageNode(SLOTS.itemImage, item.image),
@@ -49,6 +59,8 @@ const sameImage = (a: ImageContent | undefined, b: ImageContent | undefined) =>
   (!!b &&
     (a.src ?? '') === (b.src ?? '') &&
     (a.alt ?? '') === (b.alt ?? '') &&
+    JSON.stringify(mediaOf(a)) === JSON.stringify(mediaOf(b)) &&
+    JSON.stringify(frameOf(a)) === JSON.stringify(frameOf(b)) &&
     (!a.art || a.src || a.art === b.art) &&
     (!a.mark || a.src || a.mark === b.mark));
 
@@ -56,6 +68,7 @@ const sameImage = (a: ImageContent | undefined, b: ImageContent | undefined) =>
 function itemLeftover(item: ItemContent, shown: ItemContent | undefined): ItemContent {
   const out: ItemContent = {};
   if (item.title && item.title !== shown?.title) out.title = item.title;
+  if (item.subtitle && item.subtitle !== shown?.subtitle) out.subtitle = item.subtitle;
   if (item.text && item.text !== shown?.text) out.text = item.text;
   if (item.meta && item.meta !== shown?.meta) out.meta = item.meta;
   if (item.image && !sameImage(item.image, shown?.image)) out.image = item.image;
@@ -103,6 +116,8 @@ const ITEM_NOUNS: Partial<Record<SectionKind, [string, string]>> = {
   gallery: ['picture', 'pictures'],
   stats: ['figure', 'figures'],
   logos: ['logo', 'logos'],
+  video: ['video', 'videos'],
+  embed: ['embed', 'embeds'],
   footer: ['column', 'columns'],
   header: ['link', 'links'],
 };

@@ -2,8 +2,12 @@
 // index under every statement on a hot path or in the sweep, so none of them walks a whole table.
 import { describe, expect, it } from 'vitest';
 import { COUNT_HELD, PAGE_HELD } from './gone-owners';
+import { PAYERS_DUE, PAYERS_NAMED, PAYERS_OF_OWNERS, STOPS_DUE } from './payers/leaving';
+import { NOTICES_DUE } from './payers/notices';
+import { UNKNOWN_DUE } from './payers/work-out';
+import { heldSql, namedSql } from './spaces';
 import { ENDS_RUN_OUT, ENDS_UNRENEWED, SEATS_DUE } from './sweep';
-import { ownRequests, requestsOfTeams } from './team-requests';
+import { OWN_REQUESTS, REQUESTS_OF_TEAMS } from './team-requests';
 import { testDb } from './test-sqlite-d1';
 
 const { sql } = testDb();
@@ -21,6 +25,8 @@ const fullScans = (steps: string[]) =>
       // A subquery's own rows, already narrowed by the search inside it.
       !/^SCAN \(subquery-\d+\)/.test(step) &&
       !/USING (COVERING )?INDEX/.test(step) &&
+      // A short list handed in with the query, not a table.
+      !/json_each VIRTUAL TABLE/.test(step) &&
       !/CONSTANT ROW/.test(step),
   );
 
@@ -39,8 +45,12 @@ describe('the schema', () => {
       'mock_portal_sessions',
       'organisation_billing',
       'organisation_teams',
+      'own_space_stripe',
+      'own_space_undo',
+      'own_spaces',
       'spend_counters',
       'stripe_customers',
+      'subscription_payers',
       'subscriptions',
       'team_requests',
     ]);
@@ -70,13 +80,23 @@ describe('the schema', () => {
 
   const INDEXED: [string, string, (string | number)[]][] = [
     ['an entitlement', 'SELECT * FROM subscriptions WHERE owner = ?', ['p:a']],
+    [
+      'the owner a space’s rows are under, and its row',
+      `SELECT * FROM subscriptions WHERE owner = ${namedSql('?1')}`,
+      ['p:a'],
+    ],
+    [
+      'the same for a row written earlier',
+      `SELECT * FROM subscriptions WHERE owner = ${heldSql('?1')}`,
+      ['t:my_a'],
+    ],
     ['the sweep of renewals that never came', ENDS_UNRENEWED, [1, 1, 1]],
     ['the sweep of cancelled and past due ones run out', ENDS_RUN_OUT, [1, 1, 1]],
     ['the count of owners to ask about', COUNT_HELD, []],
     ['a page of owners to ask about', PAGE_HELD, [500, 0]],
     ['old requests for Pro', 'DELETE FROM team_requests WHERE created_at <= ?', [1]],
-    ["several teams' requests", requestsOfTeams('?, ?'), ['t:a', 't:b', 1, 5]],
-    ["a member's own requests today", ownRequests('?, ?'), ['t:a', 't:b', 'acc', '2026-11-21']],
+    ["several teams' requests", REQUESTS_OF_TEAMS, ['["t:a","p:b"]', 1, 5]],
+    ["a member's own requests today", OWN_REQUESTS, ['["t:a","p:b"]', 'acc', '2026-11-21']],
     [
       "a member's request today",
       'SELECT created_at FROM team_requests WHERE team = ? AND account = ? AND day = ?',
@@ -89,6 +109,12 @@ describe('the schema', () => {
       [1, 'mock', 200],
     ],
     ['the seat check', SEATS_DUE, [1, 200]],
+    ['the payers to ask accounts about', PAYERS_DUE, [1, 500]],
+    ['what the people named in a nudge pay for', PAYERS_NAMED, ['["a"]', 500]],
+    ['who pays for the spaces named in one', PAYERS_OF_OWNERS, ['["t:a"]', 100]],
+    ['the payers who left, to stop or look at again', STOPS_DUE, [1, 20]],
+    ['the payers to work out', UNKNOWN_DUE, [1, 20]],
+    ['the emails due', NOTICES_DUE, [1, 50]],
     ['expired checkouts', 'DELETE FROM mock_checkout_sessions WHERE expires_at <= ?', [1]],
     ['expired portal sessions', 'DELETE FROM mock_portal_sessions WHERE expires_at <= ?', [1]],
     ['old spend counters', 'DELETE FROM spend_counters WHERE month < ?', ['2025-11']],

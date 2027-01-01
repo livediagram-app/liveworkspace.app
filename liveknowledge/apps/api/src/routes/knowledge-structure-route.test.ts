@@ -339,7 +339,7 @@ describe('POST pages/<tab>/describe-structure on built-in AI', () => {
       credits: { used: 1, limit: 50 },
     });
     expect(fake.to('spend')).toEqual([
-      expect.objectContaining({ owner: 'p:user_o', meter: 'aiCredits', amount: 1 }),
+      expect.objectContaining({ owner: 't:my_user_o', meter: 'aiCredits', amount: 1 }),
     ]);
   });
 
@@ -369,7 +369,7 @@ describe('POST pages/<tab>/describe-structure on built-in AI', () => {
     const ai = fakeAi({ response: JSON.parse(STRUCTURE) });
     const kit = await builtInKit(ai);
     proEnv(kit.db.env, fake);
-    fake.spent.set('p:user_o:aiCredits', 50);
+    fake.spent.set('t:my_user_o:aiCredits', 50);
     expect(await failure(await draft(kit, 'editor'))).toEqual([429, 'ai_credits_used']);
     expect(ai.sent).toEqual([]);
     // The team's key: no credit, no built-in count.
@@ -384,8 +384,8 @@ describe('POST pages/<tab>/describe-structure on built-in AI', () => {
   it.each(['free', 'pro'] as const)(
     'on the space’s own key spends no credit on %s, its month used up',
     async (tier) => {
-      const fake = fakeSubscription({ 'p:user_o': tier });
-      fake.spent.set('p:user_o:aiCredits', 100_000);
+      const fake = fakeSubscription({ 't:my_user_o': tier });
+      fake.spent.set('t:my_user_o:aiCredits', 100_000);
       const kit = await builtInKit(fakeAi());
       proEnv(kit.db.env, fake);
       vi.stubGlobal('fetch', fakeClaude(STRUCTURE).fetch);

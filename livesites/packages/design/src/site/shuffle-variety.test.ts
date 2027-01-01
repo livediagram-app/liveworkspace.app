@@ -16,8 +16,8 @@ describe('Shuffle', () => {
     for (const t of looks) {
       expect(JSON.stringify(t)).not.toBe(JSON.stringify(start));
       expect(palettePasses(t.palette)).toBe(true);
-      expect(t.type.scale).toBeGreaterThanOrEqual(1.25);
-      expect(t.type.scale).toBeLessThanOrEqual(1.7);
+      expect(t.type.scale).toBeGreaterThanOrEqual(1.2);
+      expect(t.type.scale).toBeLessThanOrEqual(1.4);
     }
     const presetBackgrounds = new Set(THEME_PRESETS.map((p) => p.theme.palette.background));
     const onPreset = looks.filter((t) => presetBackgrounds.has(t.palette.background)).length;

@@ -5,7 +5,6 @@
 // the hooks that parse it once per change (ThisBrowser.tsx); nothing asks the network.
 
 import { useCallback } from 'react';
-import type { Folder } from '@liveworkspace/index-client';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   createThisBrowserFolder,
@@ -64,34 +63,10 @@ export function useThisBrowserSpace(): {
   };
 }
 
-/** The account folder of the same name in My Work, ignoring case: the shallowest, then the first by name. */
-export function sameNameFolder(
-  folders: readonly Folder[],
-  name: string | null | undefined,
-): Folder | null {
-  const wanted = name?.trim().toLocaleLowerCase();
-  if (!wanted) return null;
-  const mine = folders.filter((f) => f.teamId === null);
-  const byId = new Map(mine.map((f) => [f.id, f]));
-  const depth = (f: Folder) => {
-    let d = 0;
-    const seen = new Set<string>();
-    for (let at = f.parentId; at && !seen.has(at); at = byId.get(at)?.parentId ?? null) {
-      seen.add(at);
-      d += 1;
-    }
-    return d;
-  };
-  const found = mine
-    .filter((f) => f.name.trim().toLocaleLowerCase() === wanted)
-    .sort((a, b) => depth(a) - depth(b) || a.name.localeCompare(b.name));
-  return found[0] ?? null;
-}
-
-/** Sync for one live item, keeping its place: one in a local folder goes through the Sync dialog, which names the
- *  account folder of the same name (or My Work's root) and moves it there; one at the root syncs as it always did. */
+/** Sync for one live item, keeping its place: one in a local folder goes through the Sync dialog, which finds the
+ *  account folder of the same name (or the top of the person's own space), names it and moves it there; one at the root syncs as it always did. */
 export function useSyncLocal(): ((item: ThisBrowserItem) => void) | null {
-  const { app, folders, openDialog, reloadLists } = useExplorer();
+  const { app, openDialog, reloadLists } = useExplorer();
   const { host } = useThisBrowserItems();
   const localFolders = useThisBrowserFolders(host ? app : null);
   const sync = host?.sync;
@@ -100,14 +75,13 @@ export function useSyncLocal(): ((item: ThisBrowserItem) => void) | null {
     (item: ThisBrowserItem) => {
       const local = item.folderId ? localFolders.find((f) => f.id === item.folderId) : undefined;
       if (local) {
-        const match = sameNameFolder(folders.folders, local.name);
-        openDialog({ kind: 'sync-local', item, to: { teamId: null, folderId: match?.id ?? null } });
+        openDialog({ kind: 'sync-local', item, to: { named: local.name } });
         return;
       }
       if (sync) thenReload(sync(item), reloadLists);
       else if (syncHref) window.location.assign(syncHref(item));
     },
-    [localFolders, folders.folders, openDialog, sync, syncHref, reloadLists],
+    [localFolders, openDialog, sync, syncHref, reloadLists],
   );
   return sync || syncHref ? run : null;
 }

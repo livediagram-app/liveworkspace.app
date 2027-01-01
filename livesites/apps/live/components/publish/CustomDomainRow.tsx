@@ -5,6 +5,7 @@
 // and Connect Domain greyed with why, "Part of Pro." and Upgrade (the account's Subscription settings); with Pro, Connect Domain opening its field in place; once
 // added, its card: a status chip (Pending, Verifying, Active, Problem), the records to add as a table with Copy on
 // each value, Copy Record and Check Again, read again every 30 seconds while the sheet is open and it is not Active.
+import { lookUrl } from '@livesites/api-schema/site-visits';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Button, lucideGlyph, useCopiedFlash } from '@livesites/ui';
 import { lucideCheck, lucideCopy, lucideGlobe } from '@liveworkspace/icons/lucide';
@@ -63,7 +64,8 @@ export function CustomDomainSection({
 }) {
   const { available, included } = status.customDomains;
   const proNote = useId();
-  // An Editor who is not the owner sees a connected domain's state and nothing else.
+  // An Editor who is not the owner sees a connected domain's state and nothing else; a Participant's status names one
+  // only once it is Live.
   if (!status.domain && !status.can.manage) return null;
   const free = included === false;
   return (
@@ -234,8 +236,12 @@ function DomainCard({ domain, canManage }: { domain: DomainStatus; canManage: bo
   }, [live, run]);
 
   const checked = checkedWords(domain.checkedAt, now);
-  const release = live ? '' : releaseWords(domain.releasesAt, now);
-  const label = live ? DOMAIN_LABEL.live : domain.detail || DOMAIN_LABEL[domain.state];
+  const release = live || !canManage ? '' : releaseWords(domain.releasesAt, now);
+  const label = !live
+    ? domain.detail || DOMAIN_LABEL[domain.state]
+    : canManage
+      ? DOMAIN_LABEL.live
+      : 'Live · custom domain';
   const copyRecords = () => {
     const text = domain.records.map(recordLine).join('\n');
     void navigator.clipboard?.writeText(text).then(
@@ -273,16 +279,16 @@ function DomainCard({ domain, canManage }: { domain: DomainStatus; canManage: bo
         </div>
         {live ? (
           <a
-            href={`https://${domain.hostname}`}
+            href={lookUrl(`https://${domain.hostname}`)}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener"
             className="text-sm font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300"
           >
             Open
           </a>
         ) : null}
       </div>
-      {!live && domain.records.length > 0 ? (
+      {canManage && !live && domain.records.length > 0 ? (
         <div className="pt-3">
           <table className="w-full table-fixed overflow-hidden rounded-lg bg-slate-50 text-left font-mono text-[12.5px] leading-relaxed text-slate-800 ring-1 ring-slate-200 ring-inset dark:bg-slate-800/60 dark:text-slate-100 dark:ring-slate-700">
             <caption className="sr-only">The DNS record to add</caption>
@@ -307,7 +313,7 @@ function DomainCard({ domain, canManage }: { domain: DomainStatus; canManage: bo
           </table>
         </div>
       ) : null}
-      {!live ? (
+      {canManage && !live ? (
         <p className="pt-3 text-[13px] leading-snug text-slate-600 dark:text-slate-400">
           {DOMAIN_HINT[domain.state]}
         </p>
@@ -341,7 +347,7 @@ function DomainCard({ domain, canManage }: { domain: DomainStatus; canManage: bo
           </div>
         </div>
       </Reveal>
-      {(!live || canManage) && !removing ? (
+      {canManage && !removing ? (
         <div className="flex flex-wrap items-center gap-2 pt-3">
           {!live && domain.records.length > 0 ? (
             <Button size="sm" variant="secondary" onClick={copyRecords}>
@@ -359,11 +365,9 @@ function DomainCard({ domain, canManage }: { domain: DomainStatus; canManage: bo
               {action.busy === 'check' ? 'Checking' : 'Check Again'}
             </Button>
           ) : null}
-          {canManage ? (
-            <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setRemoving(true)}>
-              Remove
-            </Button>
-          ) : null}
+          <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setRemoving(true)}>
+            Remove
+          </Button>
         </div>
       ) : null}
     </div>

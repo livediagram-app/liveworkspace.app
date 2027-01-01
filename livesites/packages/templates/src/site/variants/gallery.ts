@@ -79,6 +79,7 @@ export const GALLERY_VARIANTS: readonly SectionVariant[] = [
     kind: 'gallery',
     label: 'Grid',
     blurb: 'Pictures in an even grid.',
+    goodFor: 'Many pictures of equal weight.',
     build: (c) =>
       section({ gap: '2xl', width: 'wide' }, [
         intro(c, { measure: 20 }),
@@ -95,6 +96,7 @@ export const GALLERY_VARIANTS: readonly SectionVariant[] = [
     kind: 'gallery',
     label: 'Mosaic',
     blurb: 'Pictures in rows of mixed sizes.',
+    goodFor: 'Pictures of mixed shapes, shown for their look.',
     build: (c) =>
       section({ gap: '2xl', width: 'wide' }, [
         intro(c, { align: 'center', measure: 20 }),
@@ -106,6 +108,7 @@ export const GALLERY_VARIANTS: readonly SectionVariant[] = [
     kind: 'gallery',
     label: 'Filmstrip',
     blurb: 'Tall pictures edge to edge on an accent strip.',
+    goodFor: 'A run of tall pictures that sets a mood.',
     // The intro keeps the wide column its neighbours have, so its heading lines up with theirs; the strip bleeds past
     // it from edge to edge on a band in the accent, like a run of film, its captions in the accent's ink. Three across
     // from Tablet; a row to swipe on a phone.
@@ -146,6 +149,7 @@ export const GALLERY_VARIANTS: readonly SectionVariant[] = [
     kind: 'gallery',
     label: 'Lead Picture',
     blurb: 'One picture large beside four small, the rest below.',
+    goodFor: 'One best picture, with more around it.',
     build: (c) => {
       const items = c.items ?? [];
       const [lead, ...rest] = items;
@@ -204,6 +208,7 @@ export const GALLERY_VARIANTS: readonly SectionVariant[] = [
     kind: 'gallery',
     label: 'Story',
     blurb: 'Numbered pictures in order, each caption at its side.',
+    goodFor: 'Pictures that tell something in order, with captions.',
     // A run read top to bottom: each picture wide at the right, its large number and caption in a narrow column at
     // its left, a rule between. The same side every time, so the numbers make one column down the page.
     build: (c) =>
@@ -218,15 +223,9 @@ export const GALLERY_VARIANTS: readonly SectionVariant[] = [
                 { gap: '3xl', align: 'start' },
                 [
                   stack({ gap: 'sm', grow: 2 }, [
-                    text(
-                      'Number',
-                      String(i + 1).padStart(2, '0'),
-                      'display',
-                      {
-                        color: { token: 'accent' },
-                      },
-                      { phone: { textStyle: 'h1' } },
-                    ),
+                    text('Number', String(i + 1).padStart(2, '0'), 'h1', {
+                      color: { token: 'accent' },
+                    }),
                     text(SLOTS.itemTitle, item.title, 'h3', { measure: 24 }),
                     text(SLOTS.itemText, item.text, 'body', {
                       color: { token: 'muted' },
@@ -252,6 +251,7 @@ export const GALLERY_VARIANTS: readonly SectionVariant[] = [
     kind: 'gallery',
     label: 'Framed',
     blurb: 'Each picture in a mount, like prints on a wall.',
+    goodFor: 'Art, prints or photographs to look at one by one.',
     build: (c) =>
       section({ gap: '2xl', width: 'wide' }, [
         intro(c, { align: 'center', measure: 20 }),

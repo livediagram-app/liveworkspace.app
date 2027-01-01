@@ -50,7 +50,13 @@ export function QuickPick({
       >
         {picks.map((def, slot) => (
           // Keyed by its place, its tile by its id: a new tile in a slot fades in where the old one was.
-          <span key={slot} data-quick-pick-slot="" className="flex shrink-0">
+          <span
+            key={slot}
+            data-quick-pick-slot=""
+            // Measured with the bar, so the picks can fold into More (useBarFolds).
+            data-category-bar-quick=""
+            className="flex shrink-0"
+          >
             <PickHold
               key={def.id}
               def={def}

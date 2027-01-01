@@ -202,7 +202,9 @@ element is still.
   variant tiles (Pyramid, Inverted, Funnel). **Animation** is the Animation row's Concept section
   (`ElementAnimationTiles.tsx` `ConceptAnimTiles`: None, Build, Pulse, Flow on a Cycle; Speed; Repeat); a concept
   graphic takes no Shape set (`animation-membership.ts` `hasOwnBodySet`).
-- Ring: Add Layer / Add Tier / Add Step / Add Satellite / Add Ring / Add Stage / Add Milestone.
+- Ghost: the next row (`lib/concept-ghosts.ts`, [Next-item ghosts](../../008-canvas/blueprints/next-item-ghosts.md)).
+- Ring, only while no ghost shows: Add Layer / Add Tier / Add Step / Add Satellite / Add Ring / Add Stage / Add
+  Milestone.
 - Palette **Diagrams** category (was Concepts) (Structure band, rows with blurbs): Layer Stack, Pyramid, Funnel, Cycle, Hub, Onion,
   Chevrons, Timeline (the Timeline's tile keeps its old id, `tools:timeline`, so a pinned layout keeps it).
 

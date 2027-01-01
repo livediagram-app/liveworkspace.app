@@ -1,9 +1,16 @@
 // A section's items made new (docs/specs/030-site/section-library.md "Items"): the words a new item, paragraph or
 // button starts with, and an item's slots filled from content. Split from section-items.ts, which re-exports what
 // others read.
-import { cloneTree, type SectionKind, type SiteLink, type SiteNode } from '@livesites/design/site';
+import {
+  cloneTree,
+  hiddenEverywhere,
+  type NodeProps,
+  type SectionKind,
+  type SiteLink,
+  type SiteNode,
+} from '@livesites/design/site';
 import { columnLines } from './footer-links';
-import { SLOTS } from './section-kit';
+import { SLOTS, frameOf, mediaOf, type ImageContent } from './section-kit';
 import type { ItemContent } from './section-content';
 import { pointRows, setPointWords } from './section-points';
 import type { ItemGroup } from './section-items';
@@ -11,6 +18,7 @@ import type { ItemGroup } from './section-items';
 // --- Placeholders --------------------------------------------------------------------------------------------------
 
 const PLACEHOLDER: Partial<Record<SectionKind, ItemContent>> = {
+  // Its subtitle and detail only where the item it is built like shows one (fillItem writes into what is there).
   features: { title: 'New Feature', text: 'A line on what it does, and why it matters.' },
   work: { title: 'New Project', meta: 'Year · Kind', text: 'A line on the project.' },
   gallery: { title: 'New Picture', text: 'A line about the picture.' },
@@ -30,6 +38,13 @@ const PLACEHOLDER: Partial<Record<SectionKind, ItemContent>> = {
   faq: { title: 'New Question', text: 'The answer, in a sentence or two.' },
   contact: { title: 'New Detail', text: 'How to reach you' },
   logos: { title: 'New Logo' },
+  video: {
+    title: 'New Video',
+    text: 'A line about it.',
+    meta: '0:00',
+    image: { art: 'stack', media: 'video' },
+  },
+  embed: { title: 'New Embed', text: 'A line about it.', image: { art: 'grid', media: 'embed' } },
   stats: { title: '00', text: 'What the figure counts' },
   footer: { title: 'New Column', points: ['A link', 'Another link'] },
 };
@@ -37,6 +52,29 @@ const PLACEHOLDER: Partial<Record<SectionKind, ItemContent>> = {
 /** The words a new item of a kind starts with. */
 export function placeholderItem(kind: SectionKind): ItemContent {
   return PLACEHOLDER[kind] ?? { title: 'New Item', text: 'A line about it.' };
+}
+
+/** A picture node's props showing `image`: its address, description, art, mark and film or embed. */
+export function withPicture(props: NodeProps, image: ImageContent): NodeProps {
+  const {
+    src: _src,
+    alt: _alt,
+    video: _video,
+    embed: _embed,
+    show: _show,
+    shape: _shape,
+    focus: _focus,
+    ...rest
+  } = props;
+  return {
+    ...rest,
+    ...(image.src ? { src: image.src } : {}),
+    ...(image.alt ? { alt: image.alt } : {}),
+    ...(image.art ? { art: image.art } : {}),
+    ...(image.mark && props.logo ? { mark: image.mark } : {}),
+    ...mediaOf(image),
+    ...frameOf(image),
+  };
 }
 
 /** An item's slot nodes set to `content`: words, picture, icon, points and button. A picture or button the content
@@ -61,20 +99,24 @@ export function fillItem(item: SiteNode, content: ItemContent, fresh: boolean): 
       case SLOTS.itemText:
         if (content.text !== undefined) props.text = content.text;
         break;
+      case SLOTS.itemSubtitle:
+        if (content.subtitle !== undefined) props.text = content.subtitle;
+        break;
       case SLOTS.itemMeta:
         if (content.meta !== undefined) props.text = content.meta;
         break;
       case SLOTS.itemImage:
-        if (content.image) {
+        if (content.image) return { ...n, props: withPicture(props, content.image) };
+        if (fresh) {
           delete props.src;
           delete props.alt;
-          if (content.image.src) props.src = content.image.src;
-          if (content.image.alt) props.alt = content.image.alt;
-          if (content.image.art) props.art = content.image.art;
-          if (content.image.mark && props.logo) props.mark = content.image.mark;
-        } else if (fresh) {
-          delete props.src;
-          delete props.alt;
+          // Still a film or an embed, with none chosen yet.
+          delete props.video;
+          delete props.embed;
+          // How its sibling's picture sits is that picture's: a new one follows the section.
+          delete props.show;
+          delete props.shape;
+          delete props.focus;
         }
         break;
       case SLOTS.itemIcon:
@@ -90,7 +132,9 @@ export function fillItem(item: SiteNode, content: ItemContent, fresh: boolean): 
         break;
     }
     if (fresh && n.type === 'link' && n.name === SLOTS.item && !content.link) delete props.link;
-    const children = n.children?.map(set);
+    // A detail its sibling keeps hidden is the sibling's own: a new item starts without one.
+    const kids = fresh ? n.children?.filter((k) => !isHiddenMeta(k)) : n.children;
+    const children = kids?.map(set);
     return { ...n, props, ...(children ? { children } : {}) };
   };
   let out = set(item);
@@ -102,7 +146,9 @@ export function fillItem(item: SiteNode, content: ItemContent, fresh: boolean): 
   return points ? withPoints(out, points, pointLinks) : out;
 }
 
-const hasSlot = (n: SiteNode, slot: string): boolean =>
+const isHiddenMeta = (n: SiteNode) => n.name === SLOTS.itemMeta && hiddenEverywhere(n);
+
+export const hasSlot = (n: SiteNode, slot: string): boolean =>
   n.name === slot || (n.children ?? []).some((c) => hasSlot(c, slot));
 const hasLinkPoints = (n: SiteNode): boolean =>
   (n.type === 'link' && n.name === SLOTS.itemPoint) || (n.children ?? []).some(hasLinkPoints);
@@ -138,6 +184,9 @@ export function withPoints(
   return swap(item);
 }
 
+/** What a new field is labelled. */
+export const NEW_FIELD = 'New Field';
+
 /** A field made new: its label, a line of text, no placeholder of its own. */
 export function freshField(field: SiteNode, content: ItemContent): SiteNode {
   const kinds = ['text', 'email', 'textarea', 'select'] as const;
@@ -147,7 +196,7 @@ export function freshField(field: SiteNode, content: ItemContent): SiteNode {
     ...field,
     props: {
       ...rest,
-      text: content.title ?? 'New Field',
+      text: content.title ?? NEW_FIELD,
       fieldKind: kind,
       ...(content.text ? { placeholder: content.text } : {}),
     },

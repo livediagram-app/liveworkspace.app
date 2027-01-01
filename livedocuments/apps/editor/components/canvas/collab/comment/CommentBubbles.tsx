@@ -3,6 +3,11 @@
 // else's on the left. Consecutive comments by one author group under one
 // name, the way a chat does, so a three-part remark reads as one voice.
 
+import {
+  commentAgentOf,
+  commentSigner,
+  sameCommentWriter,
+} from '@liveworkspace/model-core/comment-ai';
 import type { Comment } from '@livedocuments/document';
 import { Glyph, GlyphDisc, IDENTITY_FILL, PictureDisc, identityVars } from '@livedocuments/ui';
 import { useOwnPicture } from '@liveworkspace/workbench/lib/own-picture';
@@ -27,12 +32,7 @@ export function groupByAuthor(comments: readonly Comment[]): Comment[][] {
   for (const c of comments) {
     const last = groups[groups.length - 1];
     const prev = last?.[last.length - 1];
-    const same =
-      prev !== undefined &&
-      (prev.authorId && c.authorId
-        ? prev.authorId === c.authorId
-        : prev.authorName === c.authorName);
-    if (same) last!.push(c);
+    if (prev && sameCommentWriter(prev, c)) last.push(c);
     else groups.push([c]);
   }
   return groups;
@@ -63,7 +63,11 @@ export function CommentBubbles({
     <ul className="flex flex-col gap-2.5">
       {groupByAuthor(comments).map((group) => {
         const first = group[0]!;
-        const mine = !!selfId && first.authorId === selfId;
+        const own = !!selfId && first.authorId === selfId;
+        // An AI's comment is its assistant's, never yours, whoever's token it used.
+        const agent = commentAgentOf(first);
+        const mine = own && !agent;
+        const name = commentSigner({ agent, mine, name: first.authorName });
         return (
           <li
             key={first.id}
@@ -72,13 +76,13 @@ export function CommentBubbles({
             <span className="mt-0.5 inline-flex shrink-0">
               <PictureDisc
                 pictureUrl={mine ? ownPicture : null}
-                name={first.authorName}
+                name={agent ?? first.authorName}
                 size={20}
                 aria-hidden
                 className={`font-bold text-white ${IDENTITY_FILL}`}
                 style={{ ...identityVars(first.authorColor), fontSize: 10 }}
               >
-                {firstCharacter(first.authorName).toUpperCase() || '?'}
+                {firstCharacter(agent ?? first.authorName).toUpperCase() || '?'}
               </PictureDisc>
             </span>
             <div className={`flex min-w-0 flex-col gap-1 ${mine ? 'items-end' : 'items-start'}`}>
@@ -86,7 +90,7 @@ export function CommentBubbles({
                 className="flex items-baseline gap-1.5 px-1 text-[10px]"
                 style={{ color: textColor }}
               >
-                <span className="font-semibold">{mine ? 'You' : first.authorName}</span>
+                <span className="font-semibold">{name}</span>
                 <span className="opacity-45">
                   {relativeSince(group[group.length - 1]!.createdAt, now)}
                 </span>
@@ -118,7 +122,7 @@ export function CommentBubbles({
                     />
                     {/* Your own comments only: the rule the popover applies,
                         so a panel cannot become a way around it. */}
-                    {mine && onDelete ? (
+                    {own && onDelete ? (
                       <GlyphDisc
                         size={16}
                         as="button"

@@ -92,16 +92,27 @@ export function useEditorDocument(opts: { surface?: EditorSurface } = {}) {
     throughPageLens(pageEditRef, pageViewRef, mapTabs);
   // A tick (a drag landing, a nudge, a resize, a slider) passes the same lock guard as a commit.
   // Stable, as the history's own tick is: effects and loaders depend on its identity.
-  const tickTabs = useCallback(
-    (mapTabs: (ts: Tab[]) => Tab[]) =>
+  const tickMapped = useCallback(
+    (mapped: (ts: Tab[]) => Tab[]) =>
       rawTickTabs((ts) =>
-        guardPagesIn(
-          ts,
-          settleChipsInTabs(ts, throughPageLens(pageEditRef, pageViewRef, mapTabs)(ts)),
-          pageLockGuardRef.current,
-        ),
+        guardPagesIn(ts, settleChipsInTabs(ts, mapped(ts)), pageLockGuardRef.current),
       ),
     [rawTickTabs],
+  );
+  const tickTabs = useCallback(
+    (mapTabs: (ts: Tab[]) => Tab[]) =>
+      tickMapped(throughPageLens(pageEditRef, pageViewRef, mapTabs)),
+    [tickMapped],
+  );
+  // What a layout of the writing settles (useArticles): only a page being edited is settled, so a layout measured just
+  // before Cancel or Save, arriving just after, never writes the draft's height onto the saved page
+  // (docs/specs/030-knowledgebase/blueprints/continuous-page.md "Who settles it, and when").
+  const settleTabs = useCallback(
+    (mapTabs: (ts: Tab[]) => Tab[], typed: boolean) => {
+      if (pageEditRef.current)
+        tickMapped(throughPageLens(pageEditRef, pageViewRef, mapTabs, undefined, typed));
+    },
+    [tickMapped],
   );
   // A write to the stored tabs as they are, never through the lens: Save and Discard (usePageEditing).
   const commitRealTabs = (mapTabs: (ts: Tab[]) => Tab[]) => {
@@ -225,6 +236,7 @@ export function useEditorDocument(opts: { surface?: EditorSurface } = {}) {
     pageLockGuardRef,
     activeLayerStampRef,
     tickTabs,
+    settleTabs,
     commitTabs,
     commitRealTabs,
     commitPastView,

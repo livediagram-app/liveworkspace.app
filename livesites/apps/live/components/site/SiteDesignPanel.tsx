@@ -19,10 +19,13 @@ import {
 import {
   contactFields,
   findNode,
+  framedPictures,
+  framedTree,
   isContactForm,
   replaceSection,
   sectionRoot,
   SITE_FOOTER,
+  SITE_HEADER,
 } from '@livesites/design/site';
 import { kindLabel } from '@livesites/templates/site';
 import { setSiteEditor, useSiteEditor } from './site-editor-store';
@@ -37,11 +40,15 @@ import { MotionControls } from './design/MotionControls';
 import { SectionLooks } from './design/SectionLooks';
 import { ContactSendTo } from './design/ContactSendTo';
 import { ConceptControls } from './design/ConceptControls';
+import { DetailsSit, FeatureParts } from './design/FeatureParts';
 import { FooterBuiltWith } from './design/FooterBuiltWith';
 import { AddEyebrow } from './design/AddEyebrow';
 import { headerBrand } from './design/LogoControls';
 import { LogoItemControls, logoItemOf } from './design/LogoItemControls';
 import { LogosLook } from './design/LogosLook';
+import { SectionDates } from '@/components/shortcuts/lazy';
+import { useAutomationsAccess } from '@liveworkspace/automations-ui/AutomationsContext';
+import { PicturesControls } from './design/PicturesControls';
 import { ConnectedFrom } from './connected/ConnectedFrom';
 import { SectionItemsGroups } from './items/ItemsGroup';
 import { selectedItem, type SelectedItem } from './items/selected-item';
@@ -59,6 +66,10 @@ const NODE_LABEL: Record<SiteNode['type'], string> = {
   nav: 'Navigation',
   field: 'Form Field',
 };
+
+/** A picture showing something else is named for that. */
+const mediaLabel = (n: SiteNode) =>
+  n.type === 'image' && n.props.media ? (n.props.media === 'video' ? 'Video' : 'Embed') : null;
 
 export type PropEditor = {
   node: SiteNode;
@@ -84,6 +95,8 @@ export function SiteDesignPanel() {
   const live = useLiveSiteEdit();
   const selection = useSiteEditor((s) => s.selection);
   const bp = useSiteEditor((s) => s.breakpoint);
+  // Only for someone who may keep this site's rules (docs/specs/013-workspace/automations.md "Shortcuts").
+  const rules = useAutomationsAccess();
   if (!site || !selection) return null;
   const section = site.sections.find((s) => s.id === selection.sectionId);
   if (!section) return null;
@@ -134,6 +147,13 @@ export function SiteDesignPanel() {
   const logoItem = node === root ? null : logoItemOf(root, node.id);
   // A whole section that draws logos offers its Colours and Logo Height.
   const logosLook = node === root && section.kind === 'logos';
+  // A picture whose section has one choice for all of them.
+  const within = framedPictures(section, root).includes(node)
+    ? {
+        look: root.props.pictures,
+        drawn: findNode(framedTree(root, section.variant), node.id) ?? node,
+      }
+    : null;
   // The item the selection is, or is inside: its list shows with it marked (site-editor.md "Items in a section").
   const item = selectedItem(site, selection);
   // A Work project's link, from the project or any part of it (section-library.md "A project's link").
@@ -143,13 +163,14 @@ export function SiteDesignPanel() {
   const title =
     node === root
       ? `${kindLabel(section.kind)} Section`
-      : `${selectionName(node.name ?? NODE_LABEL[node.type], item)} in ${kindLabel(section.kind)}`;
+      : `${selectionName(mediaLabel(node) ?? node.name ?? NODE_LABEL[node.type], item)} in ${kindLabel(section.kind)}`;
   return (
     <SitePanel
       name="Design"
       title={title}
       help="editingASelection"
       onClose={() => setSiteEditor({ selection: null, panel: null })}
+      opensDialogs
     >
       <EditingLine
         bp={bp}
@@ -191,6 +212,19 @@ export function SiteDesignPanel() {
       {node === root && (section.pageId === SITE_FOOTER || section.kind === 'footer') ? (
         <FooterBuiltWith />
       ) : null}
+      {item?.group === 'items' ? (
+        <FeatureParts
+          site={site}
+          section={section}
+          itemId={item.id}
+          whole={item.whole}
+          editorFor={editorFor}
+          commit={commit}
+        />
+      ) : null}
+      {node === root || item?.group === 'items' ? (
+        <DetailsSit site={site} section={section} commit={commit} />
+      ) : null}
       {node === root || item || node.type === 'nav' ? (
         <SectionItemsGroups
           site={site}
@@ -198,6 +232,9 @@ export function SiteDesignPanel() {
           selectedId={item?.id ?? null}
           scope={item?.scope ?? null}
         />
+      ) : null}
+      {node === root ? (
+        <PicturesControls section={section} editor={editorFor(root, 'desktop')} />
       ) : null}
       {logosLook ? <LogosLook editor={editorFor(root, 'desktop')} /> : null}
       {logoItem ? (
@@ -215,7 +252,14 @@ export function SiteDesignPanel() {
         editor={editor}
         main={main ? editorFor(main) : null}
         logo={logo}
+        header={node === root && section.pageId === SITE_HEADER ? editorFor(root, 'desktop') : null}
         base={bp === 'desktop' ? editor : editorFor(node, 'desktop')}
+        dates={
+          node === root && rules ? (
+            <SectionDates key={section.id} site={site} section={section} commit={commit} />
+          ) : null
+        }
+        within={within}
       />
       {/* Motion is the same at every size: it is set on the node's Desktop base (animation.md). */}
       <MotionControls editor={bp === 'desktop' ? editor : editorFor(node, 'desktop')} />
@@ -263,9 +307,12 @@ const WORDS: Partial<Record<keyof NodeProps, string>> = {
   anim: 'animation',
   fit: 'picture size',
   imageWidth: 'width',
+  mediaHeight: 'height',
   aspect: 'shape',
   reverse: 'order',
   equalHeight: 'heights',
+  sticky: 'when scrolling',
+  focus: 'part kept in view',
   bgMedia: 'background',
   bgFit: 'background fit',
   bgFocus: 'background position',

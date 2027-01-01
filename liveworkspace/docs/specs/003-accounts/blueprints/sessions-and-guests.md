@@ -17,7 +17,7 @@ Scope, by file:
 | `liveworkspace/apps/accounts/src/workspace-token.ts`                                                                     | `GET /api/auth/workspace-token`: liveworkspace.app's own token                                |
 | `liveworkspace/apps/accounts/src/end-session.ts`                                                                         | `POST` and `GET /api/auth/end-session`; every app's tokens on a session, at any sign-out      |
 | `liveworkspace/apps/accounts/src/bearer.ts`                                                                              | `bearerPerson`: an app API's access or guest token, checked against this Worker's keys        |
-| `liveworkspace/apps/accounts/src/own-sessions.ts`                                                                        | The bearer's Where You're Signed In: list, end one, end the others                            |
+| `liveworkspace/apps/accounts/src/own-sessions.ts`                                                                        | Where You're Signed In, on both doors: list, end one, end the others                          |
 | `liveworkspace/apps/accounts/src/link-social.ts`                                                                         | The bearer's Sign-in Methods, and the hops to Google and GitHub (`/api/auth/link-<provider>`) |
 | `liveworkspace/apps/accounts/src/legacy-guests.ts`                                                                       | `POST /api/account/internal/legacy-guests/claim`                                              |
 | `liveworkspace/apps/accounts/src/legacy-guest-rekey.ts`                                                                  | `POST /api/auth/internal/legacy-guests/rekey`                                                 |
@@ -172,7 +172,7 @@ sign-in methods. Anything else `401 signed_out` or `404 not_found`. `bearerSessi
 `sid` claim (the provider's own: the session the token was minted under), with `jose`'s `decodeJwt`, only after
 `bearerPerson` has checked the signature.
 
-### Sessions over the bearer (`own-sessions.ts`)
+### Sessions, on both doors (`own-sessions.ts`, `account-api/session-routes.ts`)
 
 - `GET /api/account/sessions`: `SELECT id, userAgent, createdAt, updatedAt, expiresAt FROM session WHERE userId = ?`
   (`session_userId_idx`), expired rows left out, sorted by `updatedAt` newest first; dates answered as ISO strings;
@@ -182,6 +182,10 @@ sign-in methods. Anything else `401 signed_out` or `404 not_found`. `bearerSessi
   then `endSessionTokens(db, id)` (`end-session.ts`: the access and refresh tokens on it, then the row) and `{ id }`.
 - `POST /api/account/sessions/revoke-others`: no `sid` is `409 no_current_session`; otherwise every session id of the
   account but `sid`, through `endSessionTokens` (40 a statement, one batch); `{ ended: <count> }`.
+- Over the session cookie the same routes run with `readSession`'s session in place of `sid` (`401 signed_out` with none;
+  a read that failed is thrown to the request guard, `503`), after the door's same-origin check
+  (`403 cross_origin`). Better Auth's `GET /list-sessions` is not used: it runs `freshSessionMiddleware`.
+- A refusal logs `[own-sessions] refused { door, route: 'list' | 'end' | 'end-others' | 'unknown', status, error }`.
 
 ### Sign-in methods over the bearer (`link-social.ts`)
 
@@ -224,7 +228,8 @@ hand-off.
 2. `INDEX_URL` and `INDEX_MERGE_KEY` set (else logged once, `false`): `POST ${INDEX_URL}/internal/merge { guestId,
 userId[, legacy: true] }` with the merge key, 5 s, through the `INDEX` binding.
 3. `true` only when the index answered `2xx`: then the guest cookie is cleared (`Max-Age=0`) beside the session's.
-   Otherwise the cookie stays and the next sign-in tries again.
+   Otherwise the cookie stays and the next sign-in tries again. The guest's own space, if it has a row, ends then
+   (`endGuestSpaces`): its work is in the account's own space ([own-space.md](../own-space.md#guests)).
 
 ### A returning guest of the old livediagram.app (`POST /api/account/internal/legacy-guests/claim`)
 

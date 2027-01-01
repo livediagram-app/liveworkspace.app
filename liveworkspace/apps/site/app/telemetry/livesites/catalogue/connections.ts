@@ -81,6 +81,11 @@ export const MCP_TOOL_METRICS: readonly Metric[] = [
     'Change Site',
     'Starting a site, or changing its pages, sections, words, pictures, theme or settings.',
   ),
+  mcpTool(
+    'ListSiteLayouts',
+    'List Site Layouts',
+    'Reading what a section kind’s layouts hold, before adding one.',
+  ),
   mcpTool('PublishSite', 'Publish Site', 'Publishing a site to its address, or taking it down.'),
   mcpTool('ViewTab', 'View Tab', 'The interactive view in a chat host drawing a page.'),
   mcpTool(

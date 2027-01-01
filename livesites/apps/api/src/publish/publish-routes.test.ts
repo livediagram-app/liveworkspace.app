@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { bakerySite } from '@livesites/site-build/testing';
+import { buildSection } from '@livesites/templates/site';
 import type { Site, SiteNode } from '@livesites/design/site';
 import type { PublishEvent, PublishStatus } from '@livesites/api-schema/publish';
 import { makeTestRouteContext } from '../routes/test-route-context';
 import { handleSites } from '../routes/sites';
 import { sqliteD1 } from '../test-sqlite-d1';
 import type { SiteGrant } from '../index-service';
-import type { Env } from '../types';
+import type { Env, SiteEnv } from '../types';
+import { testVisits } from '../visits/testing';
 import { forgetPublishedSite } from './forget-site';
 import { handleModeration } from './moderation';
 import { handleSiteReports } from './site-reports';
@@ -24,7 +26,14 @@ function plainSite(): Site {
   return site;
 }
 
-type Who = 'owner' | 'editor-link' | 'participant' | 'viewer' | 'guest-editor';
+type Who =
+  | 'owner'
+  | 'editor-link'
+  | 'participant'
+  | 'viewer'
+  | 'guest-editor'
+  | 'guest-participant'
+  | 'one-tab-participant';
 
 function grantFor(who: Who): SiteGrant {
   const base = { item: 'D', tab: null, team: null, exp: 9e9, token: 't' };
@@ -39,6 +48,10 @@ function grantFor(who: Who): SiteGrant {
       return { ...base, level: 'view', sub: 'user_v', shareCode: 'code-v' };
     case 'guest-editor':
       return { ...base, level: 'edit', sub: 'guest_g', shareCode: 'code-e' };
+    case 'guest-participant':
+      return { ...base, level: 'participate', sub: 'guest_g', shareCode: 'code-p' };
+    case 'one-tab-participant':
+      return { ...base, level: 'participate', sub: 'user_p', shareCode: 'code-t', tab: 't1' };
   }
 }
 
@@ -48,6 +61,8 @@ const ids: Record<Who, string | null> = {
   participant: 'user_p',
   viewer: 'user_v',
   'guest-editor': null,
+  'guest-participant': null,
+  'one-tab-participant': 'user_p',
 };
 
 async function setUp(extra: Partial<Env> = {}) {
@@ -97,12 +112,79 @@ async function setUp(extra: Partial<Env> = {}) {
         ...(headers ? { headers } : {}),
       }),
     );
-  return { db, registry, call, objects };
+  const visits = testVisits(() => Date.UTC(2026, 11, 31, 12));
+  (db.env as Partial<SiteEnv>).VISITS = visits.store;
+  return { db, registry, call, objects, visits };
 }
 
 const fonts = fontsFetch();
 
 afterEach(() => vi.unstubAllGlobals());
+
+// docs/specs/040-publishing/site-dashboard.md "Who sees it": who may publish may see the numbers, decided on the server.
+describe("the dashboard's doors", () => {
+  const DOORS = [
+    ['GET', '/visits'],
+    ['GET', '/answers'],
+    ['GET', '/dead-links'],
+    ['POST', '/answers/seen'],
+  ] as const;
+
+  it('answer the owner and a signed-in Editor', async () => {
+    const { call, visits } = await setUp();
+    visits.store.record([{ day: '2026-12-31', page: '/', views: 4, visits: 2, from: {} }]);
+    visits.store.noteAnswer('contact1');
+    for (const who of ['owner', 'editor-link'] as const) {
+      const res = await call(who, 'GET', '/visits');
+      expect(res.status).toBe(200);
+      expect(res.headers.get('cache-control')).toBe('no-store');
+      expect(await res.json()).toMatchObject({ pages: [{ page: '/', views30: 4, visits30: 2 }] });
+      expect((await call(who, 'GET', '/answers')).status).toBe(200);
+      expect(await (await call(who, 'GET', '/dead-links')).json()).toEqual({
+        links: [],
+        checkedAt: null,
+      });
+    }
+    expect((await call('owner', 'POST', '/answers/seen', { sectionId: 'contact1' })).status).toBe(
+      204,
+    );
+    expect(visits.store.answers('user_o').get('contact1')).toEqual({ total: 1, seen: 1 });
+    expect(visits.store.answers('user_e').get('contact1')).toEqual({ total: 1, seen: 0 });
+  });
+
+  it.each([
+    ['participant', 403, 'forbidden'],
+    ['guest-participant', 403, 'forbidden'],
+    ['guest-editor', 403, 'sign_in_required'],
+    ['viewer', 404, 'not_found'],
+    ['one-tab-participant', 404, 'not_found'],
+  ] as const)('refuse a %s', async (who, status, error) => {
+    const { call, visits } = await setUp();
+    visits.store.noteAnswer('contact1');
+    for (const [method, door] of DOORS) {
+      const res = await call(
+        who,
+        method,
+        door,
+        method === 'POST' ? { sectionId: 'contact1' } : undefined,
+      );
+      expect([door, res.status]).toEqual([door, status]);
+      const body = await res.json();
+      expect(body).toMatchObject({ error });
+      expect(body).not.toHaveProperty('pages');
+    }
+    expect(visits.rows('SELECT * FROM answers_seen')).toEqual([]);
+  });
+
+  it('refuse the wrong method, a section that is no id, and a deployment that counts nothing', async () => {
+    const { call, db } = await setUp();
+    expect((await call('owner', 'POST', '/visits')).status).toBe(405);
+    expect((await call('owner', 'GET', '/answers/seen')).status).toBe(405);
+    expect((await call('owner', 'POST', '/answers/seen', { sectionId: '../x' })).status).toBe(400);
+    delete (db.env as Partial<SiteEnv>).VISITS;
+    expect((await call('owner', 'GET', '/visits')).status).toBe(503);
+  });
+});
 
 describe('the Contact forms reach check', () => {
   it("names the forms whose plan its chooser can't edit, to Editors only", async () => {
@@ -176,6 +258,51 @@ describe('the publish doors', () => {
     expect(await res.json()).toMatchObject({ error: 'sign_in_required' });
   });
 
+  // Every door that changes something, as each role that may not (publishing.md "Who may publish").
+  const CHANGES: [string, string, unknown?][] = [
+    ['POST', '', { name: 'not-mine' }],
+    ['POST', '/rollback', { buildId: 'b_1' }],
+    ['POST', '/unpublish', {}],
+    ['PUT', '/address', { name: 'not-mine' }],
+    ['PUT', '/badge', { show: false }],
+  ];
+
+  it('shows a Participant, signed in or a guest, the address and history, and refuses every change', async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const { call } = await setUp();
+    await call('owner', 'POST', '', { name: 'read-only-bakery' });
+    for (const who of ['participant', 'guest-participant'] as const) {
+      const status = await (await call(who, 'GET', '')).json<PublishStatus>();
+      expect(status).toMatchObject({
+        state: 'live',
+        address: { name: 'read-only-bakery' },
+        can: { publish: false, manage: false, signedIn: who === 'participant' },
+        customDomains: { included: null },
+        badge: { canHide: false },
+      });
+      expect(status.history).toHaveLength(1);
+      for (const [method, path, body] of CHANGES) {
+        const res = await call(who, method, path, body);
+        expect(res.status, `${who} ${method} ${path}`).toBe(403);
+        // Never "Sign in to publish": a Participant could not publish after it.
+        expect(await res.json()).toMatchObject({ error: 'forbidden' });
+      }
+      expect((await call(who, 'GET', '/address?name=free-name')).status).toBe(403);
+    }
+    const after = await (await call('owner', 'GET', '')).json<PublishStatus>();
+    expect(after).toMatchObject({ state: 'live', address: { name: 'read-only-bakery' } });
+    expect(after.history).toHaveLength(1);
+  });
+
+  it('answers a Viewer and a link to one tab as if the site were not there, at every door', async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const { call } = await setUp();
+    await call('owner', 'POST', '', { name: 'unseen-bakery' });
+    for (const who of ['viewer', 'one-tab-participant'] as const)
+      for (const [method, path, body] of [['GET', ''], ...CHANGES] as typeof CHANGES)
+        expect((await call(who, method, path, body)).status, `${who} ${method} ${path}`).toBe(404);
+  });
+
   it('streams the steps as NDJSON, ending in done', async () => {
     vi.stubGlobal('fetch', fonts.fetch);
     const { call } = await setUp();
@@ -201,6 +328,33 @@ describe('the publish doors', () => {
       'live',
     ]);
     expect(events.at(-1)).toMatchObject({ type: 'done', status: { state: 'live' } });
+  });
+
+  it('warns an agent of sample text and buttons with no link, never the panel, and publishes all the same', async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const { call, db } = await setUp();
+    const site = plainSite();
+    site.sections.push({ ...buildSection('cta.band'), pageId: site.pages[0]!.id });
+    db.sql
+      .prepare("UPDATE tabs SET data = ?, rev = rev + 1 WHERE id = 't1'")
+      .run(JSON.stringify({ id: 't1', name: 'Site', elements: [], site }));
+    const codes = (warnings: { code: string }[]) =>
+      warnings.map((w) => w.code).filter((c) => c === 'sample_text' || c === 'button_no_link');
+    const answer = await call('owner', 'POST', '', { name: 'sampled' });
+    expect(answer.status).toBe(200);
+    const body = await answer.json<{
+      status: PublishStatus;
+      warnings: { code: string; message: string }[];
+    }>();
+    expect(body.status.state).toBe('live');
+    expect(codes(body.warnings)).toEqual(['sample_text', 'button_no_link']);
+    expect(body.warnings.find((w) => w.code === 'sample_text')!.message).toContain(
+      '"Have a building in mind?"',
+    );
+    const streamed = await call('owner', 'POST', '', {}, { Accept: 'application/x-ndjson' });
+    const done = JSON.parse((await streamed.text()).trim().split('\n').at(-1)!) as PublishEvent;
+    expect(done.type).toBe('done');
+    expect(codes((done as { warnings: { code: string }[] }).warnings)).toEqual([]);
   });
 
   it('streams a refusal as failed, with its problems', async () => {
@@ -319,11 +473,11 @@ describe('custom domains', () => {
       records: [{ type: 'CNAME', name: 'www', value: 'sites.livesites.app' }],
     });
     // Check Again waits 10 s between asks.
-    const soon = await call('participant', 'POST', '/domain/check');
+    const soon = await call('editor-link', 'POST', '/domain/check');
     expect(soon.headers.get('retry-after')).not.toBeNull();
     vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000);
     const checked = await (
-      await call('participant', 'POST', '/domain/check')
+      await call('editor-link', 'POST', '/domain/check')
     ).json<PublishStatus>();
     expect(checked.domain?.state).toBe('live');
     expect(checked.address?.url).toBe('https://www.bakery.co.uk');
@@ -332,6 +486,37 @@ describe('custom domains', () => {
     const removed = await (await call('owner', 'DELETE', '/domain')).json<PublishStatus>();
     expect(removed.domain).toBeNull();
     expect(cf.calls.at(-1)?.method).toBe('DELETE');
+  });
+
+  it("keeps a domain's set-up the owner's, and names it to a Participant once it is Live", async () => {
+    const cf = cloudflare([
+      { status: 'pending', ssl: 'initializing' },
+      { status: 'active', ssl: 'active' },
+    ]);
+    vi.stubGlobal('fetch', cf.fetch);
+    const { call } = await setUp(SAAS);
+    await call('owner', 'POST', '', { name: 'bakery-set-up' });
+    await call('owner', 'POST', '/domain', { hostname: 'www.bakery.co.uk' });
+    const read = async (who: Who) => (await call(who, 'GET', '')).json<PublishStatus>();
+    expect((await read('owner')).domain?.records).toHaveLength(1);
+    expect((await read('editor-link')).domain).toMatchObject({
+      hostname: 'www.bakery.co.uk',
+      state: 'waiting_dns',
+      records: [],
+      detail: null,
+      releasesAt: null,
+    });
+    expect((await read('participant')).domain).toBeNull();
+    const asked = cf.calls.length;
+    expect((await call('participant', 'POST', '/domain/check')).status).toBe(403);
+    expect(cf.calls).toHaveLength(asked);
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000);
+    await call('owner', 'POST', '/domain/check');
+    expect((await read('participant')).domain).toMatchObject({
+      hostname: 'www.bakery.co.uk',
+      state: 'live',
+      records: [],
+    });
   });
 
   it('leaves nothing published when the site is deleted for good', async () => {
@@ -358,7 +543,7 @@ describe('custom domains', () => {
       fetch: async () =>
         new Response(
           JSON.stringify({
-            owner: 'p:user_o',
+            owner: 't:my_user_o',
             tier: 'free',
             seats: 1,
             limits: { customDomains: false },
@@ -407,6 +592,45 @@ describe('reports and moderation', () => {
       reason: 'phishing',
       note: 'Bank login',
       host: 'reported.livesites.app',
+    });
+  });
+
+  it('mails the websites a reported site embeds, and shows a moderator them', async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const { call, registry, db } = await setUp({ MODERATION_TOKEN: 'secret-token' });
+    await call('owner', 'POST', '', { name: 'framed' });
+    await registry.core.goLive({
+      siteId: 'D',
+      owner: 'user_o',
+      buildId: 'b_2',
+      frameOrigins: ['https://sign-in.example', 'https://player.vimeo.com'],
+    });
+    const mail: { html?: string }[] = [];
+    const sent: Promise<unknown>[] = [];
+    await handleSiteReports(
+      new Request('https://api.test/api/site-reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.9' },
+        body: JSON.stringify({ host: 'framed.livesites.app', reason: 'phishing' }),
+      }),
+      {
+        ...db.env,
+        ABUSE_EMAIL: 'abuse@example.com',
+        EMAIL: { send: async (m: { html?: string }) => void mail.push(m) },
+      } as never,
+      (p) => sent.push(p),
+    );
+    await Promise.all(sent);
+    expect(mail).toHaveLength(1);
+    expect(mail[0]!.html).toContain('It embeds: https://sign-in.example, https://player.vimeo.com');
+    const seen = await handleModeration(
+      new Request('https://api.test/api/moderation/sites?host=framed.livesites.app', {
+        headers: { Authorization: 'Bearer secret-token' },
+      }),
+      db.env,
+    );
+    expect(await seen.json()).toMatchObject({
+      site: { frameOrigins: ['https://sign-in.example', 'https://player.vimeo.com'] },
     });
   });
 

@@ -59,9 +59,9 @@ function designListText({
 
 export const designLs = defineVerb({
   id: 'design.ls',
-  summary: 'Designs in the personal library and joined teams, newest first',
+  summary: 'Designs in your own space and joined teams, newest first',
   description:
-    "Lists the designs the token can reach: the personal library and every joined team, newest saved first. A query keeps the designs whose name, or whose folder's name, holds each of its words.",
+    "Lists the designs the token can reach: your own space and every joined team, newest saved first. A query keeps the designs whose name, or whose folder's name, holds each of its words.",
   behaviour: 'read',
   input: z.object({
     query: z

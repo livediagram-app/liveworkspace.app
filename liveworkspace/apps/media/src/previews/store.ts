@@ -1,7 +1,7 @@
 // Where previews are kept and when they are fresh (liveworkspace/docs/specs/006-media/previews.md "Storage", "Staleness"). One
 // bucket, the service's own, under `previews/`: image ids never hold a slash, so the two never meet.
 //
-//   previews/<app>/<itemId>/<view>-<tab>[-<appearance>].svg   view: full | public; tab: first | <tabId>;
+//   previews/<app>/<itemId>/<view>-<tab>[-<appearance>].svg   view: full | public | site; tab: first | <tabId>;
 //                                                    appearance: the reader's, when they asked for one
 //   previews/<app>/<itemId>/<view>-<tab>.png   the share card drawn from the SVG beside it
 //
@@ -24,6 +24,8 @@ export type Subject = {
   tabId: string | null;
   // A public link's code: its app is asked every time whether it may still show anything.
   code: string | null;
+  // A website's visitor: drawn redacted and kept apart. The index has said its link opens, so it is stored as any is.
+  site: boolean;
   // The reader's appearance, drawn and stored on its own; null draws as the app does with no reader.
   appearance: PreviewAppearance | null;
 };
@@ -39,7 +41,7 @@ const itemPrefix = (app: App, itemId: string): string =>
   `${PREVIEWS_PREFIX}${app}/${encodeURIComponent(itemId)}/`;
 
 const baseKey = (s: Subject): string =>
-  `${itemPrefix(s.app, s.itemId)}${s.code ? 'public' : 'full'}-${s.tabId ? encodeURIComponent(s.tabId) : 'first'}${s.appearance ? `-${s.appearance}` : ''}`;
+  `${itemPrefix(s.app, s.itemId)}${s.code ? 'public' : s.site ? 'site' : 'full'}-${s.tabId ? encodeURIComponent(s.tabId) : 'first'}${s.appearance ? `-${s.appearance}` : ''}`;
 
 const svgKey = (s: Subject): string => `${baseKey(s)}.svg`;
 export const cardKey = (s: Subject): string => `${baseKey(s)}.png`;
@@ -88,6 +90,7 @@ export async function drawing(
     itemId: subject.itemId,
     tabId: subject.tabId,
     code: subject.code,
+    site: subject.site,
     appearance: subject.appearance,
     ifVersion: subject.code && object && Number.isFinite(heldVersion) ? heldVersion : null,
   });

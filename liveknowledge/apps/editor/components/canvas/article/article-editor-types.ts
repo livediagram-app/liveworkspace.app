@@ -6,6 +6,7 @@ import type {
   LaidOutPage,
 } from '@liveknowledge/document';
 import type { ArticleInk } from '@/lib/article/article-style-vars';
+import type { ZonePasteView } from '@liveworkspace/document-editor/hooks/article/useZonePaste';
 import type { ArticleInsert } from '@/hooks/editor/useArticles';
 import type { FocusAt } from '@/lib/article/article-focus-selection';
 
@@ -54,7 +55,7 @@ export type ArticleEditorProps = {
   styleOverride?: ArticleFlow['style'];
   // The writing's blocks, written to the tab (one undo step, one sync).
   // False when the host refuses the writing (the tab locked, no rights).
-  onCommit: (flow: string, blocks: ArticleBlock[]) => boolean;
+  onCommit: (flow: string, blocks: ArticleBlock[], joins?: boolean) => boolean;
   onLayout: (layout: FlowLayout) => void;
   onUndo: () => void;
   onRedo: () => void;
@@ -63,6 +64,8 @@ export type ArticleEditorProps = {
   onNoteOpen?: (id: string, kind: 'comment' | 'action') => void;
   // An object put in at the caret (the slash menu): a table, a chart, a drawing...
   onInsert: (flow: string, what: ArticleInsert) => void;
+  // Drawings and objects copied, cut and pasted with the writing.
+  zonePaste: ZonePasteView;
   // A press on the writing: the canvas's selection goes.
   onWritingPress: () => void;
   // A finger on the writing: pans the view when it travels, else calls back on its tap (the

@@ -11,9 +11,9 @@ export const APP_SECTIONS: LegalSection[] = [
         <p>
           When you import a photo of sticky notes, signed in or not, the notes are found in your
           browser, and crops of them are sent through our API to built-in AI (
-          <strong>Cloudflare</strong> Workers AI) to read the handwriting, or, if your own or your
-          team&rsquo;s AI key applies, to that key&rsquo;s provider. We do not store the crops. If
-          they are read on your device instead (your choice, AI turned off, or the day&rsquo;s limit
+          <strong>Cloudflare</strong> Workers AI) to read the handwriting, or, if an AI key of the
+          space it is in applies, to that key&rsquo;s provider. We do not store the crops. If they
+          are read on your device instead (your choice, AI turned off, or the day&rsquo;s limit
           used), nothing is sent: your browser downloads the reading model once from{' '}
           <strong>Hugging Face</strong>, which sees your IP address.
         </p>
@@ -90,7 +90,7 @@ export const APP_SECTIONS: LegalSection[] = [
           third-party service, and it does not follow you to any other site. Your own visits to a
           document you own or edit are never counted. The owner can turn it off for a document at
           any time, which stops it at once. How long an open is kept follows the plan of the
-          document&rsquo;s owner when you opened it: 7 days on Free and 180 days on Pro, then it is
+          document&rsquo;s space when you opened it: 7 days on Free and 180 days on Pro, then it is
           deleted. Opens are also deleted with their document when it is deleted.
         </p>
       </>
@@ -139,14 +139,56 @@ export const APP_SECTIONS: LegalSection[] = [
         <ul>
           <li>
             <strong>Visitors to a published site.</strong> A published site sets no cookies, runs no
-            analytics or tracking of ours, and loads its fonts from its own address, not a third
-            party. Our servers log an error with the site it happened on, never the visitor&rsquo;s
-            address.
+            tracking, and loads its fonts from its own address, not a third party. Our servers log
+            an error with the site it happened on, never the visitor&rsquo;s address. What a
+            site&rsquo;s owner puts on it from elsewhere is covered next.
+          </li>
+          <li>
+            <strong>Counting visits.</strong> As our server sends a page of a published site, it
+            adds one to that page&rsquo;s total for the day, and to the total of visits when the
+            visitor arrived from outside the site. When their browser says which website they came
+            from, we add one to that website&rsquo;s total too, by its name only
+            (&ldquo;example.com&rdquo;), never the full link. Those daily totals are all we keep: no
+            IP address, cookie, device, location or identifier, and nothing that joins one page
+            opened to another, so nobody is followed from page to page. To leave out known bots we
+            read the browser&rsquo;s name as the page is asked for, and don&rsquo;t keep it. The
+            people who can edit the site see the totals. We keep them for 400 days, and delete them
+            when the site is deleted.
+          </li>
+          <li>
+            <strong>YouTube and Vimeo videos on a site.</strong> Nothing is asked of YouTube or
+            Vimeo until a visitor presses play; the still picture comes from the site itself. When
+            they do, the player loads from YouTube (its youtube-nocookie.com address) or Vimeo,
+            which then sees their IP address and may set cookies or use the browser&rsquo;s storage,
+            under its own privacy policy. On a free address, play opens the video on YouTube or
+            Vimeo in a new tab. A video from a file link is copied to the site and asks nothing of
+            anyone else.
+          </li>
+          <li>
+            <strong>Other websites on a site.</strong> A site can show another website inside a
+            page, such as a booking page. It loads when a visitor presses its button, unless the
+            site&rsquo;s owner set it to load as they get near. That website then sees their IP
+            address and may set its own cookies, under its own privacy policy, and what they type
+            into it goes to it, not to us. It can&rsquo;t read the page it is on.
+          </li>
+          <li>
+            <strong>Live files on a site.</strong> A site can show a file from another of our apps.
+            The person adding it must be allowed to share the file, and we make a view-only link on
+            it for that site, which every visitor then uses. Visitors never see its comments or the
+            people on it, nor any tab left out. The link stops when the file is deleted or archived,
+            or someone presses <strong>Stop Sharing</strong>.
+          </li>
+          <li>
+            <strong>Checking a link.</strong> When someone adds a video or a website, and again each
+            time the site is published, our server asks that address for its title, its picture and
+            whether it lets other sites show it.
           </li>
           <li>
             <strong>Forms on a site.</strong> A form placed on a site is a liveplanner form: what a
             visitor sends goes into that form&rsquo;s sheet in liveplanner, handled as liveplanner
-            handles any form, and is seen by the people who can open the sheet.
+            handles any form, and is seen by the people who can open the sheet. A Contact
+            form&rsquo;s answers go to a plan or to the owner&rsquo;s email, and the site keeps only
+            how many it has sent.
           </li>
           <li>
             <strong>Reports.</strong> Reporting a site sends the reason, an optional note and, only

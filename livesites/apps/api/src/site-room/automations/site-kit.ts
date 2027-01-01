@@ -13,11 +13,13 @@ import { kitMail } from './kit-mail';
 import { siteItemOutline, designTabUrl } from './kit-outline';
 import { kitSnapshots } from './kit-snapshots';
 import { siteText } from './kit-text';
+import { sitePublishKit } from './site-publish-kit';
 
 export function siteKit(room: SiteRoom): ItemRoomKit | null {
   const env = room.roomEnv;
   const siteId = room.siteId;
   if (!env || !siteId) return null;
+  const mail = kitMail(env, siteId);
   return {
     kinds: KINDS,
     itemId: siteId,
@@ -27,9 +29,10 @@ export function siteKit(room: SiteRoom): ItemRoomKit | null {
     tabUrl: (tabId) => designTabUrl(env, siteId, tabId),
     snapshots: kitSnapshots(env, siteId, () => room.tier.scope()),
     text: (tabId) => siteText(env, siteId, tabId),
-    mail: kitMail(env, siteId),
-    // livesites has no step of its own, and offers no Add a Tab from a Template (its kinds' unavailableSteps).
-    run: {},
+    mail,
+    // Its own steps, values and conditions (site-publish-kit.ts); no Add a Tab from a Template (its kinds'
+    // unavailableSteps).
+    ...sitePublishKit(room, env, siteId, mail),
     ...roomKitShared(room, {
       itemId: siteId,
       app: 'livesites',

@@ -9,11 +9,15 @@ import type { Sql } from '../sql';
 import type { ItemHook, ItemSettler } from './engine';
 
 // What a settle keeps of the event that started it, for the run it queues once quiet.
-const carried = (event: ItemEvent): Pick<ItemEvent, 'tab' | 'by' | 'role' | 'data'> => ({
+export const carriedBy = (
+  event: ItemEvent,
+): Pick<ItemEvent, 'tab' | 'by' | 'role' | 'data' | 'cross'> => ({
   ...(event.tab !== undefined ? { tab: event.tab } : {}),
   ...(event.by ? { by: event.by } : {}),
   ...(event.role ? { role: event.role } : {}),
   ...(event.data ? { data: event.data } : {}),
+  // The chain across apps the change came in, so the run it ends in is never a rule already in it.
+  ...(event.cross ? { cross: event.cross } : {}),
 });
 
 /** The settles `event` starts (or pushes back) and calls off. Answers whether any row changed. A rule's own change
@@ -36,11 +40,14 @@ export function touchSettles(
     } else if (settle.after.includes(event.kind) && def.matches(rule.trigger, event)) {
       sql.exec(
         `INSERT INTO automation_settles (rule_id, key, due_at, data) VALUES (?, ?, ?, ?)
-         ON CONFLICT (rule_id, key) DO UPDATE SET due_at = excluded.due_at, data = excluded.data`,
+         ON CONFLICT (rule_id, key) DO UPDATE SET due_at = excluded.due_at,
+           -- One change in no chain among them, a person's, and the whole stretch is in none.
+           data = CASE WHEN data ->> '$.cross.id' IS NULL THEN json_remove(excluded.data, '$.cross')
+                       ELSE excluded.data END`,
         rule.id,
         settle.key(event, rule.trigger),
         event.at + settle.quietMs(rule.trigger),
-        JSON.stringify(carried(event)),
+        JSON.stringify(carriedBy(event)),
       );
       touched = true;
     }

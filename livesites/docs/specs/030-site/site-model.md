@@ -53,6 +53,9 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
 - A **Concept Graphic** section (`kind: 'concept'`) also carries its graphic's rows, `concept: { rows: { label,
 note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 40, as on the canvas), which the
   renderer draws after its tree as a picture ([The Section Library](section-library.md) "Concept graphics").
+- An `image` may be a **video** or an **embed** instead of a picture (`media`, with `video` or `embed`), in the same
+  place and shape: [Video and embeds](video-and-embeds.md). It is a mode, not a node type, so an older editor reads it
+  as the picture it stands in.
 - **Layout and look controls** a node may carry beside its type's own (`NodeProps`):
   - its **Opacity** (`opacity`, 0 to 100 per cent, absent 100), any node's, a section's included (the whole of it,
     its background with it): how much of it shows over what is behind it (Thomas, 2026-12-29: "On images and other
@@ -66,7 +69,8 @@ note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 4
   - a picture's **Size**: **Fill** (`fit: 'cover'`, the default: it fills its frame, cropped) or **Fit**
     (`fit: 'contain'`: all of it shows); a **Fixed Width** in px (`imageWidth`, never wider than the space it sits
     in; absent, it fills the width it is given); and its **Shape** (`aspect`: Original keeps the picture's own, else
-    1:1, 4:3, 4:5, 16:9 or 21:9).
+    1:1, 4:3, 4:5, 16:9 or 21:9). In a section with a choice for all its pictures (`pictures` on its root) a picture's
+    own `show`, `shape` and `focus` take their place ([Section library](section-library.md#pictures-whole-or-filling));
   - a grid's **Ruled** (`ruled`): no gap, hairlines in the rule colour between and round its children (a wall of
     logo tiles);
   - a row's **Marquee** (`marquee`): one line that scrolls sideways without end, its children repeated (the repeat
@@ -151,10 +155,18 @@ note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 4
     the accent the band accent (`bandAccent`), as a band in the text colour does. Accent words (an eyebrow, a link)
     are small and the picture's light shows through a tint under full strength, so they take the words' own ink,
     reading wherever the words do (a green eyebrow on a 65% Text overlay over a light photo melted into the mauve, and
-    any share of the accent falls under 4.5:1 in some preset); on an Accent overlay the words take
-    the accent's ink and the buttons turn over; on a Background or Surface overlay the words stay as they are; on a
-    custom colour, white words on a dark one and the text colour on a light one. Being palette roles, they swap with
-    Dark Mode for Visitors and keep reading. A box with its own background colour inside reads the theme's palette
+    any share of the accent falls under 4.5:1 in some preset); on an Accent overlay the words, and the
+    accent words with them, take the accent's ink and the main buttons turn over: filled with the accent's ink, their
+    label in the accent, so a button never loses its fill or melts into the tint. On every overlay a main button's label
+    keeps the ink made for its fill, in a section and straight inside a group alike; on a Background, Surface or Accent Ink
+    overlay the words stay as they are; on a dark custom colour, white words. A **light custom colour** is light in every scheme, so its words do not swap with
+    Dark Mode for Visitors: a light palette gives its own colours, and a dark palette (the dark pair, or a theme that is
+    dark itself) the darker of its text and background (near black where neither is dark enough), with accent words and
+    main buttons in that ink too and the button's label in the lighter one. A **mid tone** takes black words and buttons
+    once a palette's dark text would fall under 4.5:1 on it, whichever scheme. Quieter words stay the palette's muted
+    (white at 82% on a dark colour) only where that reads 4.5:1 on the colour; else they are the words' own ink, as they
+    are on an Accent overlay. Being palette roles or the colour's own, the words of every overlay read 4.5:1 on it in
+    every preset, light and dark. A box with its own background colour inside reads the theme's palette
     again (a card of the page's colour over a dark tint keeps its own words), however many overlaid boxes it sits in:
     a picture put behind a group inside an overlaid section never turns that card's words the colour of the card.
   - The picture and the video are the same at every breakpoint (Desktop's base); Fit, Position and the overlay may
@@ -214,8 +226,9 @@ note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 4
 
 ## The Theme
 
-- **Type**: a heading face and a body face (`SITE_FONTS`, open fonts under the OFL), the heading's weight, case and
-  tracking, the **contrast scale** (1.125 to 1.75: the ratio each style steps up from the body) and the body size.
+- **Type**: a heading face and a body face (`SITE_FONTS`, open fonts under the OFL, four of them no longer offered), the heading's
+  weight, case and tracking, the **contrast scale** (1.125 to 1.4: the ratio each style steps up from the body; an older
+  site's higher one is kept and drawn as 1.4), Poster Headings and the body size.
   The text styles (`display`, `h1`, `h2`, `h3`, `lead`, `body`, `small`, `eyebrow`) are derived from these.
 - **Palette**: one `#rrggbb` for each role, `background`, `surface`, `text`, `muted`, `accent` and `accent-ink`
   (the text on the accent). A role may be **locked**, so Shuffle and Remix keep it.
@@ -233,11 +246,42 @@ note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 4
   CSS alone; under `prefers-reduced-motion` pages change at once ([Theme Studio](theme-studio.md) "Page Transitions").
 - **Tokens**: nodes name palette roles (`{ token: 'accent' }`) and text styles rather than raw values wherever they
   can, so applying a theme restyles every page by itself; a raw `{ hex }` stays as it is.
-- **Contrast check** (`site/contrast.ts`): the pairs a site draws (text, muted on background and surface; accent-ink
-  on accent; accent on background) are checked against WCAG 2.2 AA, 4.5:1 for body text and 3:1 for the accent on
-  the background. A failing pair offers the nearest passing colour (`fixContrast`), which moves the colour that is
-  not locked in lightness only.
+- **Contrast check**: see "Contrast check" below.
 - Theme presets, Shuffle and Remix are [Theme Studio](theme-studio.md)'s.
+
+## Contrast check
+
+One check, `siteContrast` (`site/site-contrast.ts`), says which words and icons of a site are hard to read. `read_site`'s
+contrast line, `change_site`'s checks and Style's Colours all read it, so they never disagree.
+
+- **It reads the site as it is drawn** (`site/drawn-text.ts`): each section's tree is walked at Desktop, Tablet and
+  Phone with the declarations the page itself is drawn from, so a colour, a background or a hidden part changed for one
+  device is judged there. Each text, button, link, icon, page link and form field is judged in its colour against the
+  nearest painted background behind it, its own or one it sits in. See-through words and boxes are judged at the colour
+  they come to. A component is read once, however many pages show it.
+- **How much is enough** (WCAG 2.2 AA): 4.5 to 1 for words; 3 to 1 for large words (24px, or 18.66px and bold, at the
+  width the device is drawn at) and for an icon.
+- **The palettes visitors see**: the light one, and with Dark Mode for Visitors on Follow System the dark one too; with
+  Always, the dark one alone. A band in the text colour is judged in the colours it swaps to in the dark.
+- **Left out, never guessed**: what sits straight on a picture, a video, a gradient or a design has no one colour behind
+  it. A card with a colour of its own on one of them is judged, except accent words inside a design, whose accent is
+  picked for that design. A pattern is thin over one colour, and that colour is its ground. A logo, a rule, a border,
+  the shape of a button, a form box's example words, a Concept Graphic's picture and what a connected section reads
+  from its source are not judged; the words round them are.
+- **The palette's own pairs** (`CONTRAST_PAIRS`: text and muted on the background and surfaces, button text on the
+  accent, the accent on the background) are judged too, since a new section would draw them.
+- **What it says**: failures that share two colours are one finding, worst first: the section, the words, the ratio and
+  what it needs, and how many more are like it. A finding of the palette leads with the pair's name. An answer names
+  the worst three, then counts the rest.
+- **Fixing** (`fixSiteContrast`): a palette colour that is not locked moves in lightness to the nearest that passes, but
+  only where every pair that passed still passes, in every palette visitors see. Otherwise the failing words take a
+  colour of their own in that section, the ink made for their background first, on the devices that need it. A colour is
+  never changed until someone asks. What nothing fixes (both colours locked, say) is named, never passed over.
+- **It warns and never blocks**: a site that fails still publishes, and no saved site is rewritten.
+- **Accent words on a band**: on a background in the text colour, small words in the accent (an eyebrow, a link) are
+  drawn in the accent only where it reads there at 4.5 to 1, else in the band's own words' colour. Buttons, icons and
+  headings keep the accent from 3 to 1. This is decided as the page is drawn (`accentOnBand`), so a saved site whose
+  eyebrow was too faint reads without being changed.
 
 ## Settings
 
@@ -320,7 +364,13 @@ editor shows is what publishes (`site/render-page.ts`):
   host's `--ls-bgo`, read by the picture and the video (not the overlay), written only when it is under 100. The words-follow-the-
   overlay colours are custom properties on the box's other children, so every token inside reads on the overlay;
   they set the accent words' colour (`--ls-at`) with the accent, since a custom property is computed where it is set
-  and the root's copy of the theme accent would otherwise reach an eyebrow unchanged.
+  and the root's copy of the theme accent would otherwise reach an eyebrow unchanged. **No two of these properties on
+  one element ever refer to each other**: a browser drops every property in such a circle, so an Accent overlay's
+  buttons lost their fill and its words fell back to the page's text colour. The accent and its ink swap there, so the
+  tint and both sides of the swap are read from the root's own copies (`--ls-tint-accent`, `--ls-tint-ink`), which
+  nothing below the root sets, however overlaid boxes are nested (`palette-circles.test.ts` walks every element). A light custom tint's words are read from the root too (`--ls-tint-light-*`, written in the light
+  palette's rule and the dark one's), since only the root knows which palette is drawn; a mid tone's black needs none.
+  A link or an icon straight inside such a group keeps its accent (`--ls-own-ink`).
 - **Opacity** is the node rule's `opacity` (a class rule, never a `style` attribute), written only under 100, so it
   multiplies with every box around it. It composes with motion: an entrance fades from nothing to the node's own
   opacity, never to full ([Animation](animation.md) "Rendering"). A logo's is `--ls-op`, which its Colours' soft

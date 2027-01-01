@@ -32,7 +32,7 @@ import { elementsForReader, rewriteCommentAuthors } from '../comments';
 import { changesetMergePages, getTab, isTabRevStale, upsertTabAtRev } from '../db';
 import { getParticipant } from '../liveworkspace/profiles';
 import { MAX_TAB_BYTES, bodyExceedsCap, storeTab } from '../limits';
-import { capStoredName } from '@liveworkspace/api-kit/stored-name';
+import { capStoredName, keepStoredTargetName } from '@liveworkspace/api-kit/stored-name';
 import { badRequest, conflict, json, notFound, payloadTooLarge } from '../responses';
 import { applyRoomLedger, fetchRoomLedger } from '../room-client';
 import type { TabSaveDocument } from '../db/tab-save-document';
@@ -149,6 +149,8 @@ export async function writeTabSave(
     if (scoped) {
       if (!existingTab) return notFound();
       body.name = existingTab.name;
+      // Nor a connected tab's file name kept beside its own (connected-tabs.md "A tab's own name").
+      keepStoredTargetName(body, existingTab);
     }
     // A tab-scoped editor places only images its tab already places or that it uploaded
     // (docs/specs/009-elements/images.md "A tab-scoped writer places only its own pictures"): another tab's image id
@@ -159,6 +161,7 @@ export async function writeTabSave(
         stored: existingTab,
         ownersOf: (ids) => imageOwners(env, ids),
         writer: () => mediaOwner(owner),
+        teams: ctx.teams ?? null,
       });
       if (drop.size > 0) Object.assign(body, withoutImageIds(body, drop));
     }

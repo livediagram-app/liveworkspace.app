@@ -547,7 +547,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'Can I keep a copy in my own Google Drive?',
-        a: 'Yes, with Pro. Connect Google Drive on the People tab of My Work or a team you run, and its canvases, with its work from every other liveworkspace app, are copied into matching files and folders in your own Drive, so you always hold a copy.',
+        a: 'Yes, with Pro. Connect Google Drive on the People tab of your own space or a team you run, and its canvases, with its work from every other liveworkspace app, are copied into matching files and folders in your own Drive, so you always hold a copy.',
       },
     ],
   },

@@ -1349,6 +1349,18 @@ changes: it stores nothing about rounds, its sheet has no Round column and its S
   A round can't be taken back once it starts.", a **Round Name** box holding the name it would take ("Round 2"), **Start
   Round** and **Cancel**. When the current round has no responses it says so ("Round 2 has no responses yet."), and still
   lets the Editor go on.
+- **Someone else starts one while the box is open.** The box stays open and says so in a callout, read out as it
+  appears: "Someone just started Round 2. If you start another now, new responses join yours instead of Round 2." A
+  suggested name nobody has changed moves on to the next free one ("Round 3"), ready to type over; a name the Editor
+  has typed, or a box they have emptied, is left alone. Start Round then starts the round after it, as the callout says.
+  A press within a second of the round arriving starts nothing unless a name was typed after it arrived: it was meant
+  for the box as it stood before. The box says nothing of the Editor's own round as it starts. Rename Round does none
+  of this.
+- **Where the keyboard goes.** The first round moves Start New Round beside the picker, so it is never left on a button
+  that has gone. When the dialog closes with the first round there, the Editor's own or someone else's started while it
+  was open, focus is on the round picker, on Start Round, Cancel and Escape alike; so it is when that round arrives with
+  the dialog closed and focus on Start New Round. With nothing changed, Cancel goes back to Start New Round. A
+  round arriving takes the focus from nothing else: someone typing elsewhere keeps their place.
 - The first start makes **two** rounds: everything so far is **Round 1**, and the new one is **Round 2**.
 - **A name** is 1 to 60 characters, "Round <number>" until changed, and no two rounds of a form share one (case aside:
   "This form already has a round called March."). **Rename Round**, a pencil beside the picker for an Editor, changes

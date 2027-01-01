@@ -110,7 +110,7 @@ export function ArrowLineControls({
       {thickness !== null ? (
         <>
           <p className={subLabel}>Thickness</p>
-          <div className="mt-1 grid grid-cols-4 gap-1">
+          <div role="group" aria-label="Thickness" className="mt-1 grid grid-cols-4 gap-1">
             {(
               [
                 ['thin', 'Thin'],
@@ -124,7 +124,11 @@ export function ArrowLineControls({
                 title={label}
                 description={`Sets the arrow stroke width to ${ARROW_THICKNESS_PX[id]}px.`}
               >
-                <SizeButton active={thickness === id} onClick={() => onSetThickness(id)}>
+                <SizeButton
+                  name={label}
+                  active={thickness === id}
+                  onClick={() => onSetThickness(id)}
+                >
                   <ThicknessIcon px={ARROW_THICKNESS_PX[id]} />
                 </SizeButton>
               </HoverCard>
@@ -136,7 +140,7 @@ export function ArrowLineControls({
         <>
           {thickness !== null ? <div className={divider} /> : null}
           <p className={subLabel}>Line Style</p>
-          <div className="mt-1 grid grid-cols-3 gap-1">
+          <div role="group" aria-label="Line Style" className="mt-1 grid grid-cols-3 gap-1">
             {(
               [
                 ['straight', 'Straight', 'Plain straight line, the default.'],
@@ -145,7 +149,7 @@ export function ArrowLineControls({
               ] as [ArrowStyle, string, string][]
             ).map(([id, label, desc]) => (
               <HoverCard key={id} title={label} description={desc}>
-                <SizeButton active={style === id} onClick={() => onSetStyle(id)}>
+                <SizeButton name={label} active={style === id} onClick={() => onSetStyle(id)}>
                   <ArrowStyleIcon style={id} />
                 </SizeButton>
               </HoverCard>
@@ -157,7 +161,7 @@ export function ArrowLineControls({
         <>
           {thickness !== null || style !== null ? <div className={divider} /> : null}
           <p className={subLabel}>Line Pattern</p>
-          <div className="mt-1 grid grid-cols-3 gap-1">
+          <div role="group" aria-label="Line Pattern" className="mt-1 grid grid-cols-3 gap-1">
             {LINE_PATTERN_ORDER.map((value) => (
               <HoverCard
                 key={value}
@@ -165,7 +169,11 @@ export function ArrowLineControls({
                 title={LINE_PATTERN_LABEL[value]}
                 description={`Line pattern: ${LINE_PATTERN_LABEL[value].toLowerCase()}.`}
               >
-                <SizeButton active={strokeStyle === value} onClick={() => onSetStrokeStyle(value)}>
+                <SizeButton
+                  name={LINE_PATTERN_LABEL[value]}
+                  active={strokeStyle === value}
+                  onClick={() => onSetStrokeStyle(value)}
+                >
                   <BorderStyleIcon value={value} />
                 </SizeButton>
               </HoverCard>
@@ -233,7 +241,7 @@ export function ArrowPointerControls({
   return (
     <>
       <p className={subLabel}>Pick which end(s) of the arrow have a pointer.</p>
-      <div className="mt-1 grid grid-cols-4 gap-1">
+      <div role="group" aria-label="Pointer Ends" className="mt-1 grid grid-cols-4 gap-1">
         {(
           [
             ['from', 'Start only', 'Arrowhead on the left / starting end only.'],
@@ -243,7 +251,7 @@ export function ArrowPointerControls({
           ] as [ArrowEnds, string, string][]
         ).map(([id, label, desc]) => (
           <HoverCard key={id} title={label} description={desc}>
-            <SizeButton active={ends === id} onClick={() => onSetEnds(id)}>
+            <SizeButton name={label} active={ends === id} onClick={() => onSetEnds(id)}>
               <ArrowEndsIcon ends={id} />
             </SizeButton>
           </HoverCard>
@@ -253,7 +261,7 @@ export function ArrowPointerControls({
         <>
           <div className={divider} />
           <p className={subLabel}>Arrowhead Size</p>
-          <div className="mt-1 grid grid-cols-4 gap-1">
+          <div role="group" aria-label="Arrowhead Size" className="mt-1 grid grid-cols-4 gap-1">
             {(
               [
                 ['small', 'Small'],
@@ -267,7 +275,7 @@ export function ArrowPointerControls({
                 title={label}
                 description={`Marker size ${ARROWHEAD_SIZE_PX[id]}, independent of line thickness.`}
               >
-                <SizeButton active={headSize === id} onClick={() => onSetHeadSize(id)}>
+                <SizeButton name={label} active={headSize === id} onClick={() => onSetHeadSize(id)}>
                   <ArrowheadSizeIcon px={ARROWHEAD_SIZE_PX[id]} />
                 </SizeButton>
               </HoverCard>
@@ -279,14 +287,18 @@ export function ArrowPointerControls({
         <>
           <div className={divider} />
           <p className={subLabel}>Arrowhead Shape</p>
-          <div className="mt-1 grid grid-cols-4 gap-1">
+          <div role="group" aria-label="Arrowhead Shape" className="mt-1 grid grid-cols-4 gap-1">
             {ARROWHEAD_SHAPES.map((shape) => (
               <HoverCard
                 key={shape}
                 title={ARROWHEAD_SHAPE_LABEL[shape]}
                 description={ARROWHEAD_SHAPE_DESC[shape]}
               >
-                <SizeButton active={headShape === shape} onClick={() => onSetHeadShape(shape)}>
+                <SizeButton
+                  name={ARROWHEAD_SHAPE_LABEL[shape]}
+                  active={headShape === shape}
+                  onClick={() => onSetHeadShape(shape)}
+                >
                   <ArrowheadShapeIcon shape={shape} />
                 </SizeButton>
               </HoverCard>

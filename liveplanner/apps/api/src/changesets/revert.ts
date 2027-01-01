@@ -5,7 +5,7 @@ import {
 import type { Element, Tab } from '@liveplanner/project';
 import { formatResultLines } from '@liveplanner/edit-operations';
 import { getChangesetPart, lastChangesetRev, type ChangesetRecord } from '../db';
-import { foreignImageRefusal, foreignTabImages } from '../routes/scoped-images';
+import { foreignImageRefusal, foreignTabImages, type ImageWriter } from '../routes/scoped-images';
 import { structureChange, structureRefusal } from '../tab-structure';
 import type { ProjectDTO, PlanEnv } from '../types';
 import { afterChangeset } from './after';
@@ -22,6 +22,8 @@ import { writeChangeset } from './write';
 type RevertArgs = SharedArgs<PlanEnv, 'project', ProjectDTO, ChangesetRecord, FrontDoor> & {
   // The one tab a tab-scoped grant reaches: its structure stays as stored (tab-structure.ts).
   scope?: string | null;
+  // The author's teams, as their token names them: a tab-scoped grant places its author's own pictures.
+  teams: ImageWriter['teams'];
 };
 
 export const revertChangeset = createChangesetRevert<
@@ -54,7 +56,7 @@ export const revertChangeset = createChangesetRevert<
       args.env,
       args.project.id,
       args.scope,
-      args.author.id ?? '',
+      { id: args.author.id ?? '', teams: args.teams },
       stored.tab,
       next,
     );

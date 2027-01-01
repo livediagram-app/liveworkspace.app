@@ -3,7 +3,16 @@
 // from the site's own address, the hero eager and first, the rest lazy. Pure.
 
 import type { PictureShape } from '@livesites/api-schema/publish';
-import { hasBackdrop, type Site, type SiteNode, type SiteSection } from '@livesites/design/site';
+import {
+  FILE_PATH,
+  framedTree,
+  hasBackdrop,
+  isMedia,
+  type FramedNode,
+  type Site,
+  type SiteNode,
+  type SiteSection,
+} from '@livesites/design/site';
 import { esc, writeTag, type Tag } from './html';
 import type { Range } from './tree';
 import type { BuildAssets, ImageAsset } from './types';
@@ -35,7 +44,13 @@ export function pictureAddresses(site: Site): string[] {
   };
   const walk = (node: SiteNode) => {
     // A link's `src` is its logo (a header's, left of the site name).
-    if (node.type === 'image' || node.type === 'link') {
+    // A video's or an embed's still is its source's, unless it is the person's own (media/media.ts stillAddresses).
+    const still = isMedia(node.props)
+      ? node.props.media === 'video'
+        ? node.props.video
+        : node.props.embed
+      : null;
+    if ((node.type === 'image' && (!still || still.own)) || node.type === 'link') {
       add(node.props.src);
       add(node.overrides?.tablet?.src);
       add(node.overrides?.phone?.src);
@@ -99,13 +114,13 @@ function childShare(node: SiteNode, child: SiteNode, bp: 'desktop' | 'tablet' | 
 /** Each image node's `sizes`, from where it sits in its section's layout. */
 export function sizesFor(site: Site): Map<string, string> {
   const out = new Map<string, string>();
-  const walk = (node: SiteNode, share: Share, contentPx: number | null) => {
+  const walk = (node: FramedNode, share: Share, contentPx: number | null) => {
     if (node.type === 'image') {
       const pct = (n: number) => `${Math.max(10, Math.min(100, Math.round(n * 100)))}vw`;
       const desktop =
         contentPx === null
           ? pct(share.desktop)
-          : `min(${pct(share.desktop)}, ${Math.round(contentPx * share.desktop)}px)`;
+          : `min(${pct(share.desktop)}, ${Math.round(Math.min(contentPx * share.desktop, node.most ?? Infinity))}px)`;
       out.set(
         node.id,
         `(max-width: 639px) ${pct(share.phone)}, (max-width: 1023px) ${pct(share.tablet)}, ${desktop}`,
@@ -123,7 +138,7 @@ export function sizesFor(site: Site): Map<string, string> {
       );
   };
   for (const section of site.sections) {
-    const root = rootOf(site, section);
+    const root = framedTree(rootOf(site, section), section.variant);
     const width = root.props.width ?? 'normal';
     walk(root, { desktop: 1, tablet: 1, phone: 1 }, CONTENT_PX[width] ?? 1120);
   }
@@ -151,6 +166,8 @@ export type RewrittenPictures = {
   /** `<img>`s without words (`alt` absent or empty). */
   unlabelled: (string | null)[];
 };
+
+const within = (tag: Tag, range: Range) => tag.start >= range.tag.start && tag.start < range.close;
 
 /** Estimated bytes of a picture at `width` in a modern format: 0.12 bytes a pixel (blueprint "Speed"). */
 export function estimatedBytes(asset: ImageAsset, width: number): number {
@@ -184,25 +201,49 @@ export function rewritePictures(
     const nodeId = tag.attrs.get('data-node') ?? null;
     const alt = tag.attrs.get('alt');
     // A decorative picture (a header's logo, beside the name that says where its link goes) needs no words.
-    const decorative = tag.attrs.get('aria-hidden') === 'true';
+    const still = tag.attrs.has('data-still');
+    const decorative = still || tag.attrs.get('aria-hidden') === 'true';
     if (!decorative && (alt === undefined || alt.trim() === '')) unlabelled.push(nodeId);
+    if (still && src.startsWith(FILE_PATH)) {
+      // One of our own files' picture (render-media.ts): asked for at its own address, and no file of the build's.
+      const first = !!heroRange && !heroTaken && within(tag, heroRange);
+      if (first) heroTaken = true;
+      const { 'data-still': _still, 'data-of': _of, ...kept } = Object.fromEntries(tag.attrs);
+      out +=
+        html.slice(at, tag.start) +
+        writeTag(
+          'img',
+          Object.entries({
+            ...kept,
+            ...(first ? { loading: 'eager', fetchpriority: 'high' } : {}),
+          }),
+        );
+      at = tag.end;
+      continue;
+    }
     const asset = assets.images[src];
+    if (!asset && still && !src.startsWith('data:')) {
+      // A video's or an embed's still that couldn't be copied: left out, never asked of its own site.
+      out += html.slice(at, tag.start);
+      at = tag.end;
+      continue;
+    }
     if (!asset) {
       // The build's own files (a design page's picture) are served as they are.
       if (src && !src.startsWith('data:') && !src.startsWith('/_assets/'))
         missing.push({ src, nodeId });
       continue;
     }
-    const inHero = !!heroRange && tag.start >= heroRange.tag.start && tag.start < heroRange.close;
-    const inHeader =
-      !!headerRange && tag.start >= headerRange.tag.start && tag.start < headerRange.close;
+    const inHero = !!heroRange && within(tag, heroRange);
+    const inHeader = !!headerRange && within(tag, headerRange);
     const hero = inHero && !heroTaken;
     if (hero) heroTaken = true;
     const widths = widthsFor(asset);
     const srcWidth = widths.includes(SRC_WIDTH) ? SRC_WIDTH : widths[widths.length - 1]!;
     const srcset = widths.map((w) => `${mediaPath(asset.sha, w)} ${w}w`).join(', ');
     // A node's place in its section's layout, else the renderer's own `sizes` (a picture in an article's writing).
-    const size = (nodeId && sizes.get(nodeId)) || tag.attrs.get('sizes') || '100vw';
+    const placed = nodeId ?? tag.attrs.get('data-of');
+    const size = (placed && sizes.get(placed)) || tag.attrs.get('sizes') || '100vw';
     const href = mediaPath(asset.sha, srcWidth);
     if (hero) preload = { srcset, sizes: size, href };
     // Keep the renderer's own attributes (class, data-node, alt) and replace the ones a picture's loading sets.
@@ -216,6 +257,7 @@ export function rewritePictures(
       'decoding',
       'fetchpriority',
       'style',
+      'data-still',
     ]);
     const kept: [string, string][] = [...tag.attrs].filter(([k]) => !replaced.has(k));
     if (!tag.attrs.has('alt')) kept.push(['alt', '']);

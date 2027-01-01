@@ -67,13 +67,13 @@ describe('canvas snapshots with Pro', () => {
     const owner = account();
     const editor = account();
     // The Editor asking is on Pro; the canvas is not theirs.
-    const { list, asked } = await arrange(true, { [`p:${editor}`]: 'pro' });
+    const { list, asked } = await arrange(true, { [`t:my_${editor}`]: 'pro' });
     expect(await list({ owner }, editor)).toEqual({
       snapshots: [],
       kept: 5,
-      retention: { days: 7, owner: `p:${owner}` },
+      retention: { days: 7, owner: `t:my_${owner}` },
     });
-    expect(asked).toEqual([`p:${owner}`]);
+    expect(asked).toEqual([`t:my_${owner}`]);
   });
 
   it('keeps fifty with no age limit on a Pro space’s canvas', async () => {

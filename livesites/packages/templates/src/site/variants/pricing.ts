@@ -57,6 +57,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
     kind: 'pricing',
     label: 'Cards',
     blurb: 'Each plan in a card, side by side.',
+    goodFor: 'Two to four plans to compare.',
     build: (c) => {
       const items = c.items ?? [];
       const featured = featuredOf(items.length);
@@ -107,6 +108,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
     kind: 'pricing',
     label: 'Rows',
     blurb: 'Plans as rows, price at the right.',
+    goodFor: 'A list of services, each with one price.',
     build: (c) =>
       section({ gap: '3xl' }, [
         intro(c, { measure: 22 }),
@@ -149,6 +151,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
     kind: 'pricing',
     label: 'Split',
     blurb: 'An intro beside the plans, listed with prices.',
+    goodFor: 'A few prices with a line of introduction.',
     build: (c) =>
       section({ width: 'wide' }, [
         row(
@@ -193,6 +196,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
     kind: 'pricing',
     label: 'Highlighted',
     blurb: 'Plans in a list, the one most choose opened up large.',
+    goodFor: 'Plans where one is the clear choice.',
     build: (c) => {
       const items = c.items ?? [];
       const featured = featuredOf(items.length);
@@ -218,15 +222,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
                         text(SLOTS.itemTitle, item.title, 'h3'),
                         text(SLOTS.itemText, item.text, 'body'),
                       ]),
-                      text(
-                        SLOTS.itemMeta,
-                        item.meta,
-                        'display',
-                        { nowrap: true },
-                        {
-                          phone: { textStyle: 'h1' },
-                        },
-                      ),
+                      text(SLOTS.itemMeta, item.meta, 'h1', { nowrap: true }),
                       buttons([
                         button(
                           item.button,
@@ -280,6 +276,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
     kind: 'pricing',
     label: 'Ruled Columns',
     blurb: 'Plans in open columns under bars, prices set large.',
+    goodFor: 'Two to four plans in a plain, open look.',
     build: (c) => {
       const items = c.items ?? [];
       const featured = featuredOf(items.length);
@@ -334,6 +331,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
     kind: 'pricing',
     label: 'Price List',
     blurb: 'A menu of prices, each on a rule with its points.',
+    goodFor: 'A menu or a price list with details.',
     // One column, as a menu reads, until there are four or more: then two.
     build: (c) => {
       const two = (c.items?.length ?? 0) >= 4;

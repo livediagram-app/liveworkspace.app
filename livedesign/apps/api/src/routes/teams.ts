@@ -4,6 +4,7 @@
 // person signed in (team-create.ts). Renaming and deleting a team, invitations, roles and leaving are
 // liveworkspace.app's.
 
+import { otherSpaces, ownSpaceOf } from '@liveworkspace/api-schema/own-space';
 import type { TeamListItem, TeamMember } from '@livedesign/api-schema';
 import { accountsTeamReader, createTeamAccess } from '@liveworkspace/index-app';
 import { accountCredentials } from '../auth/accounts';
@@ -26,7 +27,8 @@ export async function handleTeams(ctx: RouteContext): Promise<Response> {
   if (request.method !== 'GET') return notFound();
   const owner = requireOwner(ctx);
   if (owner instanceof Response) return owner;
-  const teams = ctx.teams ?? [];
+  // Beside their own space, whose files are their own to every list (liveworkspace own-space.md).
+  const teams = otherSpaces(ctx.teams);
   if (segments.length === 2) {
     const list: TeamListItem[] = teams.map((t) => ({
       id: t.id,
@@ -37,7 +39,7 @@ export async function handleTeams(ctx: RouteContext): Promise<Response> {
       myRole: t.role,
       memberCount: 0,
     }));
-    return json({ teams: list });
+    return json({ teams: list, own: ownSpaceOf(ctx.teams) });
   }
   // /api/teams/invites: the invitations waiting for the caller, answered on liveworkspace.app.
   if (segments.length === 3 && segments[2] === 'invites') return listTeamInvites(ctx, owner);

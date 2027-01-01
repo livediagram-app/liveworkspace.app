@@ -9,8 +9,11 @@ import {
   isPayerScope,
   organisationIdOf,
   organisationScope,
+  sameSpace,
+  teamScope,
   type PayerScope,
 } from '@liveworkspace/subscription';
+import { myWorkId } from '@liveworkspace/api-schema/my-work';
 import { MOCK } from './billing/mock';
 import { StripeError, type StripeSubscription } from './billing/stripe/api';
 import { STRIPE } from './billing/stripe/config';
@@ -21,13 +24,20 @@ import {
   GONE_CANCELS_PER_RUN,
   GONE_CHECK_EVERY_MS,
   GONE_CHECKS_PER_SWEEP,
+  PEOPLE_PER_POKE,
 } from './config';
 import { accountsUrl, type Env } from './env';
 import { json, methodNotAllowed, notFound, badRequest, readObject } from './http';
+import { convertOwnSpace } from './own-spaces/convert';
+import { payersMayHaveLeft, peopleMayHaveLeft } from './payers/leaving';
+import { heldSql } from './spaces';
 import { endMirrorsStatement, ORGANISATION_PROVIDER } from './subscriptions/store';
 
 /** Where accounts pokes (`${API_PATH}/owners-gone`; liveworkspace/apps/accounts/src/billing-poke.ts). */
 export const OWNERS_GONE_PATH = '/owners-gone';
+
+const isAccountId = (value: unknown): value is string =>
+  typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
 
 /** A row not ended, as far as this file reads it. */
 type Held = { owner: PayerScope; provider: string; provider_ref: string | null };
@@ -88,6 +98,43 @@ function believable(gone: readonly Held[], accountsAnswered: number): readonly H
   return gone.filter((row) => !row.owner.startsWith('p:'));
 }
 
+/**
+ * A My Work not converted yet whose person is gone, but whose space accounts has as an ordinary one by now, with other
+ * people in it: it outlives them. It is converted here, so its Pro stays and their card is stopped as any payer's who
+ * left. Answers the ones that do go: their space went with them, or there never was one but My Work.
+ */
+async function goneWithTheirSpace(
+  env: Env,
+  gone: readonly Held[],
+  now: number,
+  fetcher: typeof fetch,
+): Promise<Held[]> {
+  const people = gone.filter((row) => row.owner.startsWith('p:'));
+  const credentials = accountCredentials({ ...env, ACCOUNTS_URL: accountsUrl(env) });
+  if (people.length === 0 || !credentials) return [...gone];
+  const spaceOf = (row: Held) => teamScope(myWorkId(row.owner.slice(2)));
+  const going = new Set<Held>(gone);
+  for (let at = 0; at < people.length; at += MAX_OWNER_STANDINGS) {
+    const asked = people.slice(at, at + MAX_OWNER_STANDINGS);
+    const standings = await readOwnerStandings(credentials, asked.map(spaceOf), fetcher).catch(
+      (error: unknown) => {
+        console.warn('[subscription] spaces could not be checked', { error: String(error) });
+        return null;
+      },
+    );
+    for (const row of asked) {
+      const standing = standings?.get(spaceOf(row));
+      if (standing === 'gone' || standing === 'unknown') continue;
+      // Here, or accounts could not say, which the next run asks again.
+      going.delete(row);
+      const person = row.owner.slice(2);
+      if (standing === 'here')
+        await convertOwnSpace(env.SUBSCRIPTION_DB, person, myWorkId(person), now);
+    }
+  }
+  return [...going];
+}
+
 /** Marks a row ended now, if it still holds the subscription it was read with. */
 async function endRow(db: D1Database, row: Held, now: number): Promise<void> {
   await db
@@ -125,7 +172,8 @@ async function cancelAtStripe(
   const sub = await unlessMissing(stripe.call<StripeSubscription>('GET', path));
   if (!sub) return endRow(db, row, now);
   const owner = sub.metadata?.owner;
-  if (owner !== row.owner) {
+  // Either name of a person's own space is that space.
+  if (!isPayerScope(owner) || !sameSpace(owner, row.owner)) {
     // Another owner's by now (an organisation's billing moved in a merge): only this row is over.
     if (isPayerScope(owner)) return endRow(db, row, now);
     throw new Error('the subscription names no owner');
@@ -173,7 +221,7 @@ async function endGone(
 ): Promise<number> {
   if (held.length === 0) return 0;
   const { gone, accountsAnswered } = await goneAmong(env, held, fetcher);
-  const believed = believable(gone, accountsAnswered);
+  const believed = await goneWithTheirSpace(env, believable(gone, accountsAnswered), now, fetcher);
   if (believed.length === 0) return 0;
   const from = (turn * GONE_CANCELS_PER_RUN) % believed.length;
   const batch = [...believed.slice(from), ...believed.slice(0, from)].slice(
@@ -195,7 +243,7 @@ export async function endGoneOwners(
   fetcher: typeof fetch = fetch,
 ): Promise<number> {
   const { results } = await env.SUBSCRIPTION_DB.prepare(
-    `${HELD} AND owner IN (SELECT value FROM json_each(?))`,
+    `${HELD} AND owner IN (SELECT ${heldSql('value')} FROM json_each(?))`,
   )
     .bind(JSON.stringify(owners))
     .all<Held>();
@@ -228,7 +276,8 @@ export async function sweepGoneOwners(
 }
 
 /**
- * `POST /owners-gone` `{ owners }`: accounts' word that these may be gone, taken only as a reason to ask it. It carries
+ * `POST /owners-gone` `{ owners?, people? }`: accounts' word that these owners may be gone, or that these people may have
+ * left something their card pays for (./payers/leaving.ts), taken only as a reason to ask it. It carries
  * no key, so it says nothing back about any owner, and it is no route for the internet: Cloudflare puts
  * CF-Connecting-IP on every request from outside, and a service binding's has none.
  */
@@ -241,9 +290,20 @@ export async function handleOwnersGone(
   if (request.headers.has('CF-Connecting-IP')) return notFound();
   if (request.method !== 'POST') return methodNotAllowed('POST');
   const body = await readObject(request);
-  if (!Array.isArray(body?.owners)) return badRequest();
-  const owners = [...new Set(body.owners.filter(isPayerScope))].slice(0, MAX_OWNER_STANDINGS);
-  const work = endGoneOwners(env, owners, Date.now(), fetcher).catch((error: unknown) =>
+  const named = Array.isArray(body?.owners) ? body.owners : null;
+  const people = Array.isArray(body?.people) ? [...new Set(body.people.filter(isAccountId))] : null;
+  if (!named && !people) return badRequest();
+  const owners = [...new Set((named ?? []).filter(isPayerScope))].slice(0, MAX_OWNER_STANDINGS);
+  const now = Date.now();
+  // One after the other: what an owner that is gone paid for ends at once, whoever else has left.
+  const work = (async () => {
+    if (owners.length > 0) {
+      await endGoneOwners(env, owners, now, fetcher);
+      // One still here moved between organisations: whoever pays may have no part in it now.
+      await payersMayHaveLeft(env, owners, now, fetcher);
+    }
+    await peopleMayHaveLeft(env, (people ?? []).slice(0, PEOPLE_PER_POKE), now, fetcher);
+  })().catch((error: unknown) =>
     console.error('[subscription] a gone owner’s check failed', { error: String(error) }),
   );
   if (waitUntil) waitUntil(work);

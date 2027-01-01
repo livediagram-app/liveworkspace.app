@@ -33,6 +33,27 @@ export function commentAgentName(value: unknown): string | null {
   return name || null;
 }
 
+/** The assistant that wrote a comment; null for a person's, and for an agent's from before the name was kept. */
+export const commentAgentOf = (c: { ai?: boolean; agent?: string }): string | null =>
+  c.ai ? commentAgentName(c.agent) : null;
+
+/** Who signs a comment, wherever comments are listed (liveworkspace/docs/specs/004-index/one-explorer.md "Who and what
+ *  a row says"): the assistant that wrote it, never the person whose token it used; You for the reader; the person's
+ *  name; else `fallback`. */
+export function commentSigner(
+  by: { agent?: string | null; mine?: boolean; name?: string | null },
+  fallback = 'Someone',
+): string {
+  return by.agent?.trim() || (by.mine ? 'You' : by.name?.trim() || fallback);
+}
+
+/** Two comments in a row by one writer, so they read as one voice: an assistant's never joins its person's own. */
+export function sameCommentWriter(a: SignedComment, b: SignedComment): boolean {
+  if (commentAgentOf(a) !== commentAgentOf(b)) return false;
+  return a.authorId && b.authorId ? a.authorId === b.authorId : a.authorName === b.authorName;
+}
+type SignedComment = { ai?: boolean; agent?: string; authorId?: string | null; authorName: string };
+
 /** The marks an agent's new comment carries (the app stamps them, never taken from a person's request): its
  *  assistant's name and, when the body asked with `needsResponse: true`, the ask. A person's comment carries none. */
 export function agentCommentMarks(

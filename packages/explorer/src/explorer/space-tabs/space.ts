@@ -119,7 +119,7 @@ export function spaceTabOfView(view: ExplorerView): { space: TrashSpace; tab: Sp
     case 'team':
       if (view.folderId) return null;
       return {
-        space: { team: view.id },
+        space: { team: view.own ? null : view.id },
         tab: view.tab === 'brand' ? 'assets' : (view.tab ?? DEFAULT_TEAM_TAB),
       };
 

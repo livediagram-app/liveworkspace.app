@@ -227,8 +227,9 @@ describe('site templates', () => {
         const kb =
           (new TextEncoder().encode(out.html).length + new TextEncoder().encode(out.css).length) /
           1024;
-        // 54 here leaves room under the 60 KB budget for the self-hosted font CSS the static build adds.
-        expect(kb, `${t.id} ${page.route}`).toBeLessThan(54);
+        // 56 here leaves room under the 60 KB budget for the self-hosted font CSS the static build adds, which lists only
+        // the weights a site uses (siteFontWeights): under 3 KB for two faces.
+        expect(kb, `${t.id} ${page.route}`).toBeLessThan(56);
       }
     });
 

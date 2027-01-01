@@ -3,7 +3,16 @@
 // queries on the page root, so an editor frame and a published page follow the same rules at the same widths.
 import { resolveProps } from './breakpoints';
 import { ANIM_IN_CLASS, ANIM_READY_CLASS, ANIM_SEEN_CLASS, animNodeRules } from './animation';
-import { colourCss, fluidSize, TEXT_STYLE_LABELS, textStyleSpec } from './theme';
+import {
+  colourCss,
+  fluidSize,
+  isBigHeading,
+  LONG_HEADING,
+  longHeading,
+  posterSizes,
+  TEXT_STYLE_LABELS,
+  textStyleSpec,
+} from './theme';
 import { fillBaseRules, fillDecls, groundOf, patternBaseRules } from './fills';
 import {
   backdropBaseRules,
@@ -12,9 +21,12 @@ import {
   backdropRestoreDecls,
   backdropSavedDecls,
   boxesWithGround,
+  FOCUS_POSITION,
   hasBackdrop,
 } from './render-backdrop';
+import { framedTree, pictureRules, type FramedNode } from './pictures';
 import { itemLinkRules } from './item-link';
+import { mediaRules } from './media-css';
 import { logoBaseRules, logoLookDecls, marqueeDecls } from './render-logo';
 import {
   BREAKPOINT_MAX_WIDTH,
@@ -115,6 +127,7 @@ const ALIGN: Readonly<Record<string, string>> = {
   center: 'center',
   end: 'flex-end',
   stretch: 'stretch',
+  baseline: 'baseline',
 };
 const JUSTIFY: Readonly<Record<string, string>> = {
   start: 'flex-start',
@@ -179,19 +192,15 @@ function layoutDecls(node: SiteNode, p: NodeProps, bp: Breakpoint, out: Decls): 
 /** The colour words in the accent take: the accent (`--ls-at`, "accent text", short for the page budget: the root's default, reset by a band), unless a design background
  *  under them sets one that shows. */
 const ACCENT_TEXT = 'var(--ls-at)';
+/** A heading's: on a band, the accent wherever it stands out at all (`--ls-atl`, large text needs 3:1), where small
+ *  accent words need it to read (4.5:1). Anywhere else it is unset, and a heading takes `--ls-at`. */
+const ACCENT_HEADING = 'var(--ls-atl,var(--ls-at))';
+const HEADING_STYLES: ReadonlySet<string> = new Set(['display', 'h1', 'h2', 'h3']);
 
-/** Whether a node holds the navigation, whose dropdowns hang below it and must not be clipped. */
-function holdsNav(node: SiteNode): boolean {
-  return node.type === 'nav' || (node.children ?? []).some(holdsNav);
-}
-
-function boxDecls(
-  p: NodeProps,
-  bp: Breakpoint,
-  out: Decls,
-  kind: 'box' | 'leaf',
-  canClip = true,
-): void {
+/** The colours a node paints: its background, the accent a band under its words draws in, and its words' colour. What
+ *  the contrast check reads too (drawn-text.ts), so it judges the colours the page draws. A `mark` (an icon) takes the
+ *  accent a heading does. */
+export function paintDecls(p: NodeProps, out: Decls, mark = false): void {
   // One colour, or a gradient, design or pattern (fills.ts).
   fillDecls(p.background, out);
   // A band in the text colour: its accent is one that shows on it (bandAccent).
@@ -199,12 +208,35 @@ function boxDecls(
   if (ground && 'token' in ground && ground.token === 'text') {
     out['--ls-accent'] = 'var(--ls-band-accent)';
     out['--ls-accent-ink'] = 'var(--ls-band-accent-ink)';
-    out['--ls-at'] = 'var(--ls-band-accent)';
+    out['--ls-at'] = 'var(--ls-band-at)';
+    out['--ls-atl'] = 'var(--ls-band-accent)';
   }
   // Words in the accent take the accent words' colour, which a design background sets (designAccent).
   const fg =
-    p.color && 'token' in p.color && p.color.token === 'accent' ? ACCENT_TEXT : colourCss(p.color);
+    p.color && 'token' in p.color && p.color.token === 'accent'
+      ? mark || HEADING_STYLES.has(p.textStyle ?? '')
+        ? ACCENT_HEADING
+        : ACCENT_TEXT
+      : colourCss(p.color);
   if (fg) out.color = fg;
+}
+
+/** Whether a node holds the navigation, whose dropdowns hang below it and must not be clipped. */
+function holdsNav(node: SiteNode): boolean {
+  return node.type === 'nav' || (node.children ?? []).some(holdsNav);
+}
+
+const shapeOf = (aspect = '16/10') => (aspect === 'auto' ? 'auto' : aspect.replace('/', ' / '));
+
+function boxDecls(
+  p: NodeProps,
+  bp: Breakpoint,
+  out: Decls,
+  kind: 'box' | 'leaf',
+  canClip = true,
+  mark = false,
+): void {
+  paintDecls(p, out, mark);
   const border = colourCss(p.border);
   if (border) out.border = `1px solid ${border}`;
   if (p.radius === 'theme') out['border-radius'] = 'var(--ls-r)';
@@ -233,6 +265,40 @@ function boxDecls(
 /** An opacity in per cent as CSS, or null at full (or absent). */
 export const opacityCss = (pct: number | undefined): string | null =>
   pct === undefined || pct >= 100 ? null : String(Math.max(0, Math.round(pct)) / 100);
+
+/** The step a section's heading takes for the length of its words (theme-studio.md "Long headings"), or null. An
+ *  item's title keeps its row's size, so a row of cards stays even. */
+export const longStep = (node: Pick<SiteNode, 'type' | 'name' | 'props'>) =>
+  node.type === 'text' &&
+  isBigHeading(node.props.textStyle) &&
+  !/^(Item|Number)/.test(node.name ?? '')
+    ? longHeading(node.props.text)
+    : null;
+
+/** The classes that draw a heading at its step's size (textStylesCss), longest first as LONG_HEADING is. */
+export const LONG_CLASSES = ['ls-longer', 'ls-long'] as const;
+/** The class that draws a short hero heading as a poster. */
+export const POSTER_CLASS = 'ls-poster';
+
+/** A picture's own frame, and the part of one cut to its frame that is kept (pictures.ts). */
+function pictureDecls(
+  node: FramedNode,
+  p: NodeProps,
+  parentDirection: string | undefined,
+  out: Decls,
+): void {
+  if (p.show === 'own') {
+    out['aspect-ratio'] = 'auto';
+    out['--ls-fit'] = 'contain';
+    // Beside words that are taller, it keeps its shape rather than stretching to them.
+    if (parentDirection === 'row') out['align-self'] = 'center';
+  }
+  if (p.show === 'whole') {
+    if (node.most) out['--ls-pm'] = `${node.most}px`;
+    // Flush in a card or a panel, the card's own colour is its ground.
+    if (p.radius === 'none') out.background = 'none';
+  } else if (p.focus && p.focus !== 'center') out['--ls-pk'] = FOCUS_POSITION[p.focus];
+}
 
 /** A node's declarations at one breakpoint. */
 export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: string): Decls {
@@ -278,7 +344,10 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
       // Never past the column, however wide the measure (site-model.md "Words never break mid-letter").
       // A heading in Capitals reads its style's wider measure (`--ls-mk`, theme-studio.md "Headings in Capitals keep
       // their lines"): `ch` is a lower-case figure's width, and capitals run wider.
-      if (p.measure) out['max-width'] = `min(${p.measure}ch*var(--ls-mk,1),100%)`;
+      // A very long heading's runs wider still (`longStep`).
+      if (p.measure)
+        out['max-width'] =
+          `min(${Math.round(p.measure * (longStep(node)?.measure ?? 1))}ch*var(--ls-mk,1),100%)`;
       if (p.nowrap) {
         out['white-space'] = 'nowrap';
         out['flex-shrink'] = '0';
@@ -289,10 +358,15 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
       break;
     }
     case 'image': {
-      if (p.aspect)
-        out['aspect-ratio'] = p.aspect === 'auto' ? 'auto' : p.aspect.replace('/', ' / ');
+      // An embed's shape is its box's, over the bar under it (media-css.ts); a height of its own takes its place.
+      if (p.media === 'embed') {
+        out['--ls-ar'] = p.mediaHeight ? 'auto' : shapeOf(p.aspect === 'auto' ? '16/10' : p.aspect);
+        if (p.mediaHeight) out['--ls-mh'] = `${p.mediaHeight}px`;
+      } else if (p.aspect)
+        out['aspect-ratio'] = p.media && p.aspect === 'auto' ? '16 / 9' : shapeOf(p.aspect);
       // Fit shows the whole picture inside the frame; Fill (the default) crops it to fill the frame.
       if (p.fit === 'contain') out['--ls-fit'] = 'contain';
+      pictureDecls(node, p, parentDirection, out);
       if (p.imageWidth) {
         // A fixed width, never wider than the space it sits in; it no longer grows or stretches to fill.
         out.width = `min(100%, ${p.imageWidth}px)`;
@@ -315,12 +389,14 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
       }
       boxDecls(p, bp, out, 'leaf');
       break;
+    case 'icon':
+      boxDecls(p, bp, out, 'box', true, true);
+      break;
     case 'button':
     case 'link':
-    case 'icon':
     case 'divider':
     case 'field':
-      boxDecls(p, bp, out, node.type === 'icon' ? 'box' : 'leaf');
+      boxDecls(p, bp, out, 'leaf');
       break;
   }
   // Grow shares a row's width; in a column or a grid it would squash a picture's height to nothing.
@@ -368,8 +444,10 @@ export function hiddenEverywhere(node: Pick<SiteNode, 'props' | 'overrides'>): b
   );
 }
 
-/** Every rule of a section's tree: Desktop rules, then Tablet's and Phone's changes as container queries. */
-export function sectionCss(root: SiteNode): string {
+/** Every rule of a section's tree, drawn in the layout `variant`: Desktop rules, then Tablet's and Phone's changes as container queries. */
+export function sectionCss(section: SiteNode, variant?: string): string {
+  // Each picture's Show, Shape and Size settled on it, as the HTML draws it (pictures.ts).
+  const root = framedTree(section, variant);
   const base: string[] = [];
   const tablet: string[] = [];
   const phone: string[] = [];
@@ -437,7 +515,11 @@ export const UPPER_MEASURE = 1.3;
 /** A text style's declarations, from the variables textStylesCss sets. */
 function textStyleDecls(id: string): string {
   const v = `--ls-t-${id}`;
-  return `font-family:var(${v}-ff);font-size:var(${v}-fs);line-height:var(${v}-lh);font-weight:var(${v}-fw);letter-spacing:var(${v}-ls);text-transform:var(${v}-tt);--ls-mk:var(${v}-mk,1)`;
+  // A long heading is drawn at a share of its size, never under its least (`--ls-hs`, LONG_CLASSES).
+  const size = isBigHeading(id)
+    ? `max(var(${v}-fl),calc(var(${v}-fs)*var(--ls-hs,1)))`
+    : `var(${v}-fs)`;
+  return `font-family:var(${v}-ff);font-size:${size};line-height:var(${v}-lh);font-weight:var(${v}-fw);letter-spacing:var(${v}-ls);text-transform:var(${v}-tt);--ls-mk:var(${v}-mk,1)`;
 }
 
 /** The theme's text styles as classes (`.ls-t-h1`), fluid through their Phone, Tablet and Desktop sizes. */
@@ -447,8 +529,17 @@ export function textStylesCss(theme: SiteTheme): string {
     // As variables too, so a node whose style changes at Tablet or Phone takes that style there (textStyleDecls).
     const v = `--ls-t-${id}`;
     const mk = s.heading && s.upper ? `;${v}-mk:${UPPER_MEASURE}` : '';
-    return `.${ROOT_CLASS}{${v}-ff:var(${s.heading ? '--ls-heading-font' : '--ls-body-font'});${v}-fs:${fluidSize(s.phone, s.desktop, s.tablet)};${v}-lh:${s.lineHeight};${v}-fw:${s.weight};${v}-ls:${s.tracking}em;${v}-tt:${s.upper ? 'uppercase' : 'none'}${mk}}\n.${ROOT_CLASS} .ls-t-${id}{${textStyleDecls(id)}}`;
+    return `.${ROOT_CLASS}{${v}-ff:var(${s.heading ? '--ls-heading-font' : '--ls-body-font'});${v}-fs:${fluidSize(s.phone, s.desktop, s.tablet)};${isBigHeading(id) ? `${v}-fl:${s.floor}px;` : ''}${v}-lh:${s.lineHeight};${v}-fw:${s.weight};${v}-ls:${s.tracking}em;${v}-tt:${s.upper ? 'uppercase' : 'none'}${mk}}\n.${ROOT_CLASS} .ls-t-${id}{${textStyleDecls(id)}}`;
   });
+  rules.push(
+    LONG_HEADING.map((l, i) => `.${ROOT_CLASS} .${LONG_CLASSES[i]}{--ls-hs:${l.size}}`).join(''),
+  );
+  if (theme.type.posterHeadings) {
+    const p = posterSizes(theme);
+    rules.push(
+      `.${ROOT_CLASS} .ls-t-display.${POSTER_CLASS}{font-size:${fluidSize(p.phone, p.desktop, p.tablet)}}`,
+    );
+  }
   return `@layer ${BASE_LAYER}{${rules.join('\n')}}`;
 }
 
@@ -457,8 +548,10 @@ export function textStylesCss(theme: SiteTheme): string {
  *  canvas, zoomed and panned rather than scrolled, its observer plays it as an entrance (animation.md). */
 export function baseCss(options: {
   motion: boolean;
+  media?: boolean;
   logos?: boolean;
   itemLinks?: boolean;
+  pictures?: boolean;
   editor?: boolean;
 }): string {
   const R = `.${ROOT_CLASS}`;
@@ -547,6 +640,10 @@ export function baseCss(options: {
     ...(options.logos
       ? logoBaseRules(R, CONTAINER_NAME, BREAKPOINT_MAX_WIDTH.phone, options.motion)
       : []),
+    // Videos and embeds, only on a page that draws one (media-css.ts).
+    ...(options.media ? mediaRules(R, CONTAINER_NAME, options) : []),
+    // A picture shown whole, or kept to a part, only on a page that draws one (pictures.ts).
+    ...(options.pictures ? pictureRules(R) : []),
     // A Work project's link, only on a page that draws one (item-link.ts).
     ...(options.itemLinks ? itemLinkRules(R, options.motion) : []),
   ];

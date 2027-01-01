@@ -19,6 +19,7 @@ export type {
   ClientMessage,
 } from '@livesites/api-schema';
 
+import type { VisitStore } from './visits/visit-store';
 import type { AutomationsAi, ItemHost } from '@liveworkspace/automations/room';
 import type { SiteRoom } from './site-room/site-room';
 import type { SiteRegistry } from './publish/site-registry';
@@ -225,6 +226,10 @@ export type Env = {
 // someone already looking at it (docs/specs/014-identity/phone-notifications.md).
 // `SNAPSHOT_REVERTED`: a snapshot's revert landed (docs/specs/013-workspace/snapshots.md), so the room forgets its
 // ledger and closes every socket with SNAPSHOT_REVERTED_CLOSE.
+// `PUBLISH_CHANGED`: the site's publish status changed (docs/specs/040-publishing/publishing.md "An open editor keeps
+// up"), so the room tells every session to read it again.
+// `VISITS`: the published site's counts (docs/specs/040-publishing/site-dashboard.md), beside its content and never an
+// edit of it.
 // `AUTOMATIONS` (ItemHost): the site's rules engine (site-room/automations/), so a write a rule hears queues
 // its trigger beside itself; `COLLAB`: the comment triggers' watch the outbox's drain hands each changed tab to. Both
 // absent outside a room (a test's env, the route probe), where nothing is heard.
@@ -233,4 +238,6 @@ export type SiteEnv = Env &
     SITE_DB: D1Database;
     ROOM_PEOPLE?: () => ReadonlySet<string>;
     SNAPSHOT_REVERTED?: (generation: number) => void;
+    PUBLISH_CHANGED?: () => void;
+    VISITS?: VisitStore;
   };

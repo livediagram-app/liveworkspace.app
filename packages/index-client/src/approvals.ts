@@ -141,3 +141,25 @@ export function parseApprovalNotice(value: unknown): ApprovalNotice | null {
     due: (v.due as string | null | undefined) ?? null,
   };
 }
+
+// The request closed as approved, for the item's rules at Approval Given (approvals.md "Rules that wait for it"), sent
+// once: by whoever approved last.
+export type ApprovalGivenNotice = {
+  type: 'approval_given';
+  approvalId: string;
+  approverId: string;
+  approverName: string | null;
+};
+
+export function parseApprovalGiven(value: unknown): ApprovalGivenNotice | null {
+  const v = value as Record<string, unknown> | null;
+  if (!v || typeof v !== 'object' || v.type !== 'approval_given') return null;
+  const approverName = textOrNull(v.approverName, ID_MAX);
+  if (!isId(v.approvalId) || !isId(v.approverId) || approverName === undefined) return null;
+  return {
+    type: 'approval_given',
+    approvalId: v.approvalId,
+    approverId: v.approverId,
+    approverName,
+  };
+}

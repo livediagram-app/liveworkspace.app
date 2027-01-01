@@ -3,8 +3,8 @@
 // `ownerId` comparison alone: a team item's maker is one of its team's people like anyone else, so once they leave or
 // are removed the item stops answering to them.
 //
-//   - A personal item: its owner.
-//   - A team item: a joined member of its team, as accounts answers now (the team's people, never a token's `teams`
+//   - An item that names no space: its owner, whose own space it is in.
+//   - An item in a space, the one made for its owner included: a joined member of it, as accounts answers now (the team's people, never a token's `teams`
 //     claim, which a send on someone else's request does not carry).
 //   - Otherwise: whoever the index grants the item through a delegated ask (a share link they opened before), where
 //     the app can ask.
@@ -12,6 +12,7 @@
 // The team read is held a few seconds per team, per app's read function and per env, so a burst of sends (form
 // responses, comments) makes one accounts call. A read that fails or finds no team is not held, and fails closed.
 
+import { myWorkId } from '@liveworkspace/api-schema/my-work';
 import type { TeamPerson } from '@liveworkspace/auth-client';
 
 /** An item as the check reads it. */
@@ -98,6 +99,29 @@ export function joinedAccounts(people: readonly TeamPerson[] | null): Set<string
   return out;
 }
 
+/** The space whose people decide whether an item's owner still reads it, where the item itself names none: the one made
+ *  for them. An item's own copy of its space is as old as its last grant (item-head.ts), so a file nobody opened since
+ *  that space became one others run may still name none, and its owner may be out of it. */
+export const ownersSpace = (item: Pick<ReadableItem, 'ownerId' | 'teamId'>): string | null =>
+  item.teamId || !item.ownerId.startsWith('user_') ? null : myWorkId(item.ownerId);
+
+/** Whether whoever a space was made for is out of it, by its people. Null is no answer, which takes nobody out: what
+ *  sends to them asks accounts again for where. */
+export const isOut = (people: readonly TeamPerson[] | null, ownerId: string): boolean =>
+  people !== null && !joinedAccounts(people).has(ownerId);
+
+/** A read of a space's people that takes nobody out when it fails. */
+export async function peopleOrNone(
+  read: () => Promise<readonly TeamPerson[] | null>,
+): Promise<readonly TeamPerson[] | null> {
+  try {
+    return await read();
+  } catch (error) {
+    console.warn('[readers] team_failed', { error: String(error) });
+    return null;
+  }
+}
+
 /** The rule without the index: the owner of a personal item, or a joined member (`joined`) of a team item's team.
  *  Anyone else may read it only if the index grants it. */
 export function readsWithoutIndex(
@@ -136,11 +160,13 @@ export function createItemReaders<E>(deps: ItemReaderDeps<E>): ItemReaders<E> {
     const teamId = item.teamId ?? null;
     const inTeam = teamId ? await joinedOf(env, teamId) : new Set<string>();
     const joined = inTeam ?? new Set<string>();
+    const own = ids.includes(item.ownerId) ? ownersSpace(item) : null;
+    const ownerOut = own !== null && isOut(await peopleOrNone(() => team(env, own)), item.ownerId);
     const asks = new Map<string, Promise<boolean | null>>();
     const checks = await Promise.all(
       ids.map((id) => {
         if (!id) return false;
-        if (readsWithoutIndex(item, joined, id)) return true;
+        if (readsWithoutIndex(item, joined, id) && !ownerOut) return true;
         let ask = asks.get(id);
         if (!ask) asks.set(id, (ask = granted(env, item.id, id)));
         return ask;

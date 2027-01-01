@@ -27,7 +27,6 @@ describeTabSave(kit, {
     'Agents and scripts change a site by its pages and sections, never a whole tab: change_site, livesites site change, or POST /api/sites/D/tabs/t1/site',
   visitor: { owner: 'user_v', accountUserId: 'user_v', verifiedUserId: 'user_v' },
   workbenches: true,
-  targetNames: true,
   images: true,
   components: true,
   elementComments: true,

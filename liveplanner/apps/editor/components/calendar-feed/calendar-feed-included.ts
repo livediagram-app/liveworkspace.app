@@ -19,7 +19,11 @@ export function planFeedOwner(teamId: string | null, accountUserId: string | nul
 export function feedsIncludedIn(load: SubscriptionLoad, owner: string | null): boolean | null {
   if (load.status !== 'ready' || !owner) return null;
   const { personal, teams } = load.me;
-  const summary = personal.owner === owner ? personal : teams.find((t) => t.owner === owner);
+  // The person named is the reader: their own space, whatever it is called by now.
+  const summary =
+    owner.startsWith('p:') || personal.owner === owner
+      ? personal
+      : teams.find((t) => t.owner === owner);
   const included: unknown = summary?.limits.calendarFeeds;
   return typeof included === 'boolean' ? included : null;
 }

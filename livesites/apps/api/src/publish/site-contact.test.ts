@@ -24,6 +24,7 @@ const FIELDS = [
 ];
 let contactFile: object;
 let planner: ReturnType<typeof vi.fn<(req: Request) => Promise<Response>>>;
+const noteAnswer = vi.fn(async (..._a: unknown[]) => {});
 let limited: boolean;
 let secret: string | undefined;
 let siteverify: ReturnType<typeof vi.fn<(url: string, init: RequestInit) => Promise<Response>>>;
@@ -40,6 +41,7 @@ const env = () =>
     LIVEPLANNER_KEY: 'k-live',
     CONTACT_RATE_LIMITER: { limit: async () => ({ success: !limited }) },
     TURNSTILE_SECRET_KEY: secret,
+    SITE_ROOM: { idFromName: (n: string) => n, get: () => ({ noteAnswer }) },
   }) as unknown as Env;
 
 const post = (body: object) =>
@@ -50,7 +52,6 @@ const post = (body: object) =>
       body: JSON.stringify({ challenge: 'tok', ...body }),
     }),
     env(),
-    (p) => void p,
   );
 
 const answers = {
@@ -70,6 +71,7 @@ beforeEach(() => {
   });
   emailOf.mockReset().mockResolvedValue('owner@example.com');
   sendEmail.mockClear();
+  noteAnswer.mockReset().mockResolvedValue(undefined);
   planner = vi.fn(async () => new Response(JSON.stringify({ made: true }), { status: 201 }));
   limited = false;
   secret = 'turnstile-secret';
@@ -98,6 +100,18 @@ describe('POST /api/site-contact', () => {
     expect(msg.html).toContain('Two loaves');
     expect(msg.html).not.toContain('extra');
     expect(planner).not.toHaveBeenCalled();
+  });
+
+  it('counts an answer once it is sent on, by its form alone, and is never failed by the count', async () => {
+    await post({ siteId: 's1', sectionId: 'sec_1', answers });
+    expect(noteAnswer.mock.calls).toEqual([['s1', 'sec_1']]);
+    sendEmail.mockResolvedValueOnce({ sent: false });
+    expect((await post({ siteId: 's1', sectionId: 'sec_1', answers })).status).toBe(503);
+    expect(noteAnswer).toHaveBeenCalledTimes(1);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    noteAnswer.mockRejectedValueOnce(new Error('busy'));
+    expect((await post({ siteId: 's1', sectionId: 'sec_1', answers })).status).toBe(201);
+    warn.mockRestore();
   });
 
   it('refuses a post without a person check, a token for elsewhere, and every post with no secret', async () => {
@@ -187,6 +201,64 @@ describe('POST /api/site-contact', () => {
     expect(msg.html).toMatch(/The plan this form sends to can.{1,6}t be reached/);
   });
 
+  const planForm = () => ({
+    siteName: 'Bakery',
+    contacts: {
+      sec_1: {
+        fields: FIELDS,
+        sendTo: { kind: 'plan', planId: 'p1', cardTypeId: 'lead', status: 'new' },
+      },
+    },
+  });
+
+  it('emails once when liveplanner made no card because it couldn’t tell, and on no other failure', async () => {
+    contactFile = planForm();
+    const logs = [vi.spyOn(console, 'info'), vi.spyOn(console, 'warn')];
+    logs.forEach((log) => log.mockImplementation(() => {}));
+    planner.mockResolvedValueOnce(Response.json({ error: 'not_checked' }, { status: 503 }));
+    expect((await post({ siteId: 's1', sectionId: 'sec_1', answers })).status).toBe(201);
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(planner).toHaveBeenCalledTimes(1);
+    const msg = (sendEmail.mock.calls[0] as unknown[])[1] as Record<string, string>;
+    expect(msg.html).toContain('Two loaves');
+    expect(msg.html).toMatch(/card couldn.{1,6}t be added to the form.{1,6}s plan just now/);
+    expect(msg.html).not.toMatch(/can.{1,6}t be reached|Choose the plan again/);
+    expect(JSON.stringify(logs.map((log) => log.mock.calls))).not.toMatch(/Two loaves|Lovelace|@/);
+    // The card may have been written: a failure, and no email beside it.
+    for (const unclear of [
+      async () => Response.json({ error: 'unavailable' }, { status: 503 }),
+      async () => new Response(null, { status: 503 }),
+      async () => new Response(null, { status: 500 }),
+      async () => {
+        throw new Error('timed out');
+      },
+    ]) {
+      planner.mockImplementationOnce(unclear);
+      expect((await post({ siteId: 's1', sectionId: 'sec_1', answers })).status).toBeGreaterThan(
+        499,
+      );
+    }
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    logs.forEach((log) => log.mockRestore());
+  });
+
+  it('says it couldn’t be sent when the email fails, whatever sent it to email', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    sendEmail.mockResolvedValue({ sent: false });
+    expect((await post({ siteId: 's1', sectionId: 'sec_1', answers })).status).toBe(503);
+    contactFile = planForm();
+    for (const refusal of [
+      new Response(null, { status: 403 }),
+      Response.json({ error: 'not_checked' }, { status: 503 }),
+    ]) {
+      planner.mockResolvedValueOnce(refusal);
+      expect((await post({ siteId: 's1', sectionId: 'sec_1', answers })).status).toBe(503);
+    }
+    expect(JSON.stringify(warn.mock.calls)).not.toMatch(/Two loaves|Lovelace|@/);
+    sendEmail.mockResolvedValue({ sent: true });
+    warn.mockRestore();
+  });
+
   it("says a plan whose type or column is gone couldn't take it", async () => {
     contactFile = {
       contacts: {
@@ -257,7 +329,6 @@ describe('the limits', () => {
           body: JSON.stringify({ siteId: 's1', sectionId: 'sec_1', answers }),
         }),
         { ...env(), CONTACT_RATE_LIMITER: limiter },
-        (p) => void p,
       );
     const networks = keys.filter((k) => !k.startsWith('site:'));
     expect(new Set(networks)).toEqual(new Set(['203.0.113.0/24', '2001:0db8:0001:0000::/56']));

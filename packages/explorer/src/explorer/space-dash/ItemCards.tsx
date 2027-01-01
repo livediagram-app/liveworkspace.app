@@ -3,7 +3,7 @@
 // The editors' panel's cards about the item open there (liveworkspace/docs/specs/004-index/one-explorer.md "The
 // editors' panel: Home's dashboard"): each a space Dashboard's card, with the rows Recently Changed and Waiting on Me
 // draw. They stand above Home's dashboard, never in its layout. Comments Here narrows the Explorer's one Inbox read to
-// the open item, each row opening its place by the Inbox's own rule (inbox-entry-place.ts) and naming its card; Here
+// the open item, each row opening its place by the Inbox's own rule (inbox-entry-place.ts), naming its card and its writer (comment-rules.ts); Here
 // Now asks the index for the item's call and reads the every-space Dashboard's past hour of edits. With nothing to show
 // each is one quiet line, so the dashboard under them stays in sight. A chunk of its own.
 
@@ -16,11 +16,12 @@ import { useExplorer } from '../context';
 import { editorWords } from '../home/live-info';
 import { callWords, Faces } from '../home/HomeItem';
 import { JoinIcon } from '../home/home-icons';
-import { actionKind, cardName, entryPlace, threadKind } from '../inbox/inbox-entry-place';
+import { cardOn, threadSigner } from '../inbox/comment-rules';
+import { actionKind, entryPlace, threadKind } from '../inbox/inbox-entry-place';
 import { DashCard } from './DashCard';
 import { CardLink } from './DashLink';
 import { agoWords } from './dash-model';
-import { Body, PlaceRow, SHOWN } from './MoreCards';
+import { Body, metaLine, PlaceRow, SHOWN } from './MoreCards';
 import { useSpaceDash } from './useSpaceDash';
 
 const Quiet = ({ children }: { children: ReactNode }) => (
@@ -46,11 +47,6 @@ export function commentsHere(
       rows.push({ kind: 'action', at: a.updatedAt, row: a });
   return rows.sort((x, y) => y.at - x.at);
 }
-
-/** A row's line, its parts joined by a dot: a part that is empty (a push without the tab's name, which is optional
- *  in the collab contract, or the time before the clock is read) is left out rather than leaving "Priya · · now". */
-export const metaLine = (...parts: readonly (string | null | undefined)[]): string =>
-  parts.filter(Boolean).join(' · ');
 
 /** Comments Here: the open comment threads and actions on the item open in the editor. */
 export function CommentsHereCard({ itemId }: { itemId: string | null }) {
@@ -84,8 +80,9 @@ export function CommentsHereCard({ itemId }: { itemId: string | null }) {
                     place={entryPlace({ kind: threadKind(r.row), row: r.row })}
                     icon={<CommentIcon />}
                     title={r.row.latestText || 'A comment'}
-                    {...(r.row.card ? { about: cardName(r.row.card) } : {})}
-                    line={metaLine(r.row.latestAuthorName || 'Someone', r.row.tabName, when)}
+                    about={cardOn(r.row)}
+                    line={metaLine(threadSigner(r.row, viewerId), r.row.tabName)}
+                    when={when}
                   />
                 );
               const mine = r.row.assigneeId !== null && r.row.assigneeId === viewerId;
@@ -101,8 +98,9 @@ export function CommentsHereCard({ itemId }: { itemId: string | null }) {
                   itemId={r.row.itemId}
                   place={entryPlace({ kind: actionKind(r.row), row: r.row })}
                   icon={<ActionIcon />}
-                  title={(r.row.card && cardName(r.row.card)) || r.row.name || 'An action'}
-                  line={metaLine(forWhom, r.row.tabName, when)}
+                  title={cardOn(r.row) ?? (r.row.name || 'An action')}
+                  line={metaLine(forWhom, r.row.tabName)}
+                  when={when}
                 />
               );
             })}

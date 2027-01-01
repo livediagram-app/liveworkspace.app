@@ -8,6 +8,7 @@ import {
   redactItemForCommunity,
   redactItemForReader,
   redactItemForScope,
+  withSpaceTold,
 } from './redact-item';
 
 // A guest-owned document: the owner id is the UUID that identifies that
@@ -17,6 +18,7 @@ type Tab = { id: string; documentId: string; name: string; orderIndex: number; u
 type Doc = {
   id: string;
   ownerId: string;
+  teamId: string | null;
   name: string;
   shareCode: string | null;
   communityState?: string | null;
@@ -26,6 +28,7 @@ type Doc = {
 const liveDoc: Doc = {
   id: 'd1',
   ownerId: GUEST_OWNER,
+  teamId: null,
   name: 'Plan',
   shareCode: 'EDITCODE',
   presentation: null,
@@ -36,11 +39,11 @@ describe('redactItemForReader', () => {
   it('hands the owner their own id back untouched', () => {
     // Same object, not a copy: the owner path is the hot one (every editor
     // load) and there is nothing to rewrite.
-    expect(redactItemForReader(liveDoc, GUEST_OWNER)).toBe(liveDoc);
+    expect(redactItemForReader(liveDoc, GUEST_OWNER, null)).toBe(liveDoc);
   });
 
   it('blanks it for a share-link visitor', () => {
-    const out = redactItemForReader(liveDoc, 'some-other-guest');
+    const out = redactItemForReader(liveDoc, 'some-other-guest', null);
     expect(out.ownerId).toBe('');
     // Everything else survives — the visitor still needs the document.
     expect(out.id).toBe('d1');
@@ -50,20 +53,20 @@ describe('redactItemForReader', () => {
   // The primary share code is the document's OLDEST link, of any role. Handing
   // it to a view-link visitor handed them an edit link.
   it('withholds the primary share code from a share-link visitor', () => {
-    expect(redactItemForReader(liveDoc, 'some-other-guest').shareCode).toBeNull();
-    expect(redactItemForReader(liveDoc, null).shareCode).toBeNull();
+    expect(redactItemForReader(liveDoc, 'some-other-guest', null).shareCode).toBeNull();
+    expect(redactItemForReader(liveDoc, null, null).shareCode).toBeNull();
   });
 
   it('hands the owner their primary share code', () => {
-    expect(redactItemForReader(liveDoc, GUEST_OWNER).shareCode).toBe('EDITCODE');
+    expect(redactItemForReader(liveDoc, GUEST_OWNER, null).shareCode).toBe('EDITCODE');
   });
 
   it('blanks it for an unidentified caller', () => {
-    expect(redactItemForReader(liveDoc, null).ownerId).toBe('');
+    expect(redactItemForReader(liveDoc, null, null).ownerId).toBe('');
   });
 
   it('never mutates the row it was handed', () => {
-    redactItemForReader(liveDoc, null);
+    redactItemForReader(liveDoc, null, null);
     expect(liveDoc.ownerId).toBe(GUEST_OWNER);
   });
 
@@ -72,13 +75,13 @@ describe('redactItemForReader', () => {
     // read as "this caller is the owner" for a caller with no identity, which
     // a bare `caller === ownerId` would.
     const blanked: Doc = { ...liveDoc, ownerId: '' };
-    expect(redactItemForReader(blanked, '').ownerId).toBe('');
-    expect(redactItemForReader(blanked, null).ownerId).toBe('');
+    expect(redactItemForReader(blanked, '', null).ownerId).toBe('');
+    expect(redactItemForReader(blanked, null, null).ownerId).toBe('');
   });
 
   it('blanks a string that is merely similar', () => {
-    expect(redactItemForReader(liveDoc, `${GUEST_OWNER} `).ownerId).toBe('');
-    expect(redactItemForReader(liveDoc, GUEST_OWNER.toUpperCase()).ownerId).toBe('');
+    expect(redactItemForReader(liveDoc, `${GUEST_OWNER} `, null).ownerId).toBe('');
+    expect(redactItemForReader(liveDoc, GUEST_OWNER.toUpperCase(), null).ownerId).toBe('');
   });
 });
 
@@ -176,5 +179,58 @@ describe('redactItemForCommunity', () => {
     expect(presentationForCommunity('{"decks":[null,{"x":1},{"slides":[null]}]}')).toBe(
       '{"decks":[null,{"x":1},{"slides":[null]}]}',
     );
+  });
+});
+
+// own-space.md "Which space is someone's own": on the wire it stays no space to them, its id to everyone else in it, and
+// nobody outside is told of it, since the id names a person.
+describe('an item’s space, as each reader is told of it', () => {
+  const ADA = 'user_ada';
+  const SPACE = 'my_user_ada';
+  const own = { id: SPACE, own: true as const };
+  const GARDEN = { id: 'team_garden' };
+  const at = (teamId: string | null, ownerId = ADA): Doc => ({ ...liveDoc, ownerId, teamId });
+
+  it.each([
+    ['its owner', ADA, [own, GARDEN], null],
+    ['its owner before any claim names it', ADA, [GARDEN], null],
+    [
+      'a member or an admin of it',
+      'user_bea',
+      [{ id: 'my_user_bea', own: true as const }, { id: SPACE }],
+      SPACE,
+    ],
+    [
+      'whoever it was made for, once they are out of it',
+      ADA,
+      [{ id: 'space_new', own: true as const }],
+      null,
+    ],
+    ['a stranger', 'user_cy', [{ id: 'my_user_cy', own: true as const }], null],
+    ['a guest', 'guest_g', null, null],
+    ['a link visitor', null, null, null],
+  ])('says to %s', (_who, caller, teams, told) => {
+    expect(redactItemForReader(at(SPACE), caller, teams).teamId).toBe(told);
+    expect(withSpaceTold(at(SPACE), caller, teams).teamId).toBe(told);
+    // The form before it had an id says none to anyone, and a team's is its id to anyone, as ever.
+    expect(redactItemForReader(at(null), caller, teams).teamId).toBeNull();
+    expect(redactItemForReader(at('team_garden'), caller, teams).teamId).toBe('team_garden');
+  });
+
+  it('is none for what somebody else made in the reader’s own space, and for a new own space by its id', () => {
+    expect(redactItemForReader(at(SPACE, 'user_bea'), ADA, [own]).teamId).toBeNull();
+    const moved = [{ id: 'space_new', own: true as const }];
+    expect(redactItemForReader(at('space_new'), ADA, moved).teamId).toBeNull();
+    expect(redactItemForReader(at('space_new'), 'user_bea', [{ id: 'space_new' }]).teamId).toBe(
+      'space_new',
+    );
+  });
+
+  it('never names a guest’s to anyone but by leaving it out', () => {
+    const item = at('my_guest_g', 'guest_g');
+    for (const reader of ['guest_g', 'user_bea', null])
+      expect(
+        JSON.stringify(redactItemForReader({ ...item, shareCode: null }, reader, null).teamId),
+      ).toBe('null');
   });
 });

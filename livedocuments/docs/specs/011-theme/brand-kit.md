@@ -10,7 +10,8 @@ Style.
 
 - **A team's document** offers the team's kit first, then the person's own. An unnamed team kit is called after its
   team (the name the person's token carries for it), as the kit editor calls it.
-- **Anyone else's** (My Work, shared with me) offers the person's own kit.
+- **Any other** (in the person's [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md), or shared
+  with them) offers the person's own kit.
 - A guest, an Offline document opened without an account, and someone with no kit at all see no Brand card and no
   Brand group anywhere.
 

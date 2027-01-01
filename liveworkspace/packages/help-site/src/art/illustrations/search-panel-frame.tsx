@@ -171,7 +171,7 @@ export function SearchOverlay({
 }
 
 // --- Reusable result icons ---------------------------------------------------
-// One glyph per result kind, after the editor's own (search-panel-icons.tsx):
+// One glyph per result kind, after the editor's own (search-result-icon.tsx):
 // an item, a folder, people for a team, a panel for a tab, a circle for an
 // element, a plus-in-a-box for Add to canvas, a bolt for an action, sliders for
 // a setting, and a question mark for help.

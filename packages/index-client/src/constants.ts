@@ -120,7 +120,7 @@ export const INDEX_APP_HEADER = 'X-Index-App';
 // and the teams it has joined, comma-separated. Only with the app's key, only for that app's items.
 export const INDEX_PERSON_HEADER = 'X-Index-Person';
 export const INDEX_TEAMS_HEADER = 'X-Index-Teams';
-export const DELEGATED_TEAMS_MAX = 50;
+export const DELEGATED_TEAMS_MAX = 51;
 // The Drive mirror acting for a team (005-drive/drive.md "A team's mirror"): the team whose items, folders and Trash
 // it reads, as the admin X-Index-Person names. Only with the Drive service's key; X-Index-Teams stays ignored for it.
 export const INDEX_DRIVE_TEAM_HEADER = 'X-Index-Drive-Team';
@@ -539,9 +539,14 @@ export const INDEX_ERRORS = [
   'not_an_approver',
   'approval_not_found',
   'approval_conflict',
+  'pick_default_space',
   'approvals_unavailable',
   // Request Access (request-access.md): a caller that is no account in person, no open request with that id.
   'access_requests_need_a_person',
+  // A read as a rule's author (site-sources.md): they can't edit the site now; a body that is no set or no read.
+  'author_no_access',
+  'invalid_sources',
+  'invalid_read',
   'access_request_not_found',
   // Granting one to an account the item's email domains keep out: its pass would open nothing.
   'requester_outside_domains',

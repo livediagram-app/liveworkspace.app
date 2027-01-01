@@ -85,10 +85,21 @@ describe('create_site intent', () => {
 });
 
 describe('create_site folder', () => {
-  it('reports My Work when the site landed at the root', async () => {
-    const { run, requested } = harness({ folderId: null, teamId: null });
+  it('says the name of their own space when the site landed at the root', async () => {
+    const own = { id: 'my_user_ada', name: 'Ada’s Space' };
+    const { run, requested } = harness(
+      { folderId: null, teamId: null },
+      { '/teams': { teams: [], own } },
+    );
+    expect((await run([blank])).structuredContent.folder).toBe('Ada’s Space');
+    expect(requested.filter((r) => r.startsWith('GET') && !r.includes('/tabs/'))).toEqual([
+      'GET /teams',
+    ]);
+  });
+
+  it('reports My Work, the site made, when that name can’t be read', async () => {
+    const { run } = harness({ folderId: null, teamId: null });
     expect((await run([blank])).structuredContent.folder).toBe('My Work');
-    expect(requested.filter((r) => r.startsWith('GET') && !r.includes('/tabs/'))).toEqual([]);
   });
 
   it('names the personal default folder it landed in', async () => {

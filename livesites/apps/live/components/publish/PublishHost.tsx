@@ -2,12 +2,19 @@
 
 // Where the Publish panel lives in the editor (docs/specs/040-publishing/blueprints/publish-panel.md "Wiring"): it
 // binds the store to the open site, reads the status once the site is open (for the strip's line and the pill's
-// dot), again 3 seconds after each save lands, and mounts the sheet only once the pill is pressed, so nothing of the
-// sheet loads before (docs/specs/016-platform/web-performance.md).
+// dot), again 3 seconds after each save lands and whenever the room says a publish changed it (useKeepUp), and mounts
+// the sheet only once the pill is pressed, so nothing of the sheet loads before
+// (docs/specs/016-platform/web-performance.md).
 import dynamic from 'next/dynamic';
 import { useEffect, useRef } from 'react';
 import type { PublishWho } from './publish-client';
-import { bindPublishSite, refreshPublishStatus, usePublishState } from './publish-store';
+import {
+  bindPublishSite,
+  closePublish,
+  refreshPublishStatus,
+  usePublishState,
+} from './publish-store';
+import { useKeepUp } from './useKeepUp';
 
 const PublishSheet = dynamic(() => import('./PublishSheet').then((m) => m.PublishSheet), {
   ssr: false,
@@ -20,6 +27,7 @@ export function PublishHost({
   siteId,
   ownerId,
   shareCode,
+  editor,
   siteName,
   editsVersion,
   hasUnsavedChanges,
@@ -28,6 +36,8 @@ export function PublishHost({
   siteId: string;
   ownerId: string;
   shareCode: string | null;
+  /** Holds an Editor's place (lib/publish-access.ts `publish`); without it the panel is one to read. */
+  editor: boolean;
   siteName: string;
   /** Changes whenever the site's content does (its tabs), to count changes again after the save. */
   editsVersion: unknown;
@@ -39,11 +49,17 @@ export function PublishHost({
   const loaded = usePublishState((s) => s.status !== null);
   const never = usePublishState((s) => s.status?.state === 'never');
 
+  useKeepUp();
+
   useEffect(() => {
     const who: PublishWho = { ownerId, shareCode };
-    bindPublishSite(siteId, who);
+    bindPublishSite(siteId, who, editor);
+    // Again when the role changes: what the server allows has changed with it.
     void refreshPublishStatus();
-  }, [siteId, ownerId, shareCode]);
+  }, [siteId, ownerId, shareCode, editor]);
+
+  // Gone when the session may no longer open the panel: it closes with it, rather than waiting to spring back open.
+  useEffect(() => closePublish, []);
 
   // After an edit: wait for the save to land, then count again. Nothing to count before the first publish.
   const unsaved = useRef(hasUnsavedChanges);

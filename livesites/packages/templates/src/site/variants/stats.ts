@@ -22,6 +22,7 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
     kind: 'stats',
     label: 'Big Numbers',
     blurb: 'Big numbers in a row, each with a label.',
+    goodFor: 'Three or four figures under a heading.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', gap: '3xl' }, [
         intro(c, { measure: 20 }),
@@ -49,6 +50,7 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
     kind: 'stats',
     label: 'Cards',
     blurb: 'Each number in its own card.',
+    goodFor: 'Three or four figures that each need a box.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', gap: '2xl', align: 'center' }, [
         intro(c, { align: 'center', measure: 20 }),
@@ -84,6 +86,7 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
     kind: 'stats',
     label: 'With Intro',
     blurb: 'An intro beside the numbers.',
+    goodFor: 'Figures that back up a paragraph.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide' }, [
         row(
@@ -127,6 +130,7 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
     kind: 'stats',
     label: 'Accent Band',
     blurb: 'The numbers large on an accent band.',
+    goodFor: 'Three or four big figures as a burst of colour.',
     build: (c) =>
       section(
         {
@@ -154,9 +158,7 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
               stack(
                 { gap: 'xs' },
                 [
-                  // The display style for up to three; Heading 1 for four or more, so each figure stays whole in its
-                  // quarter of the band in the biggest type scales.
-                  text(SLOTS.itemTitle, item.title, items(c).length >= 4 ? 'h1' : 'display'),
+                  text(SLOTS.itemTitle, item.title, 'h1'),
                   text(SLOTS.itemText, item.text, 'body', { measure: 22 }),
                 ],
                 SLOTS.item,
@@ -173,6 +175,7 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
     kind: 'stats',
     label: 'Ledger',
     blurb: 'Each number on its own ruled line, label beside.',
+    goodFor: 'Figures that need a longer label.',
     build: (c) =>
       section({ spacing: 'normal', width: 'normal', gap: '2xl' }, [
         intro(c, { measure: 20 }),
@@ -209,6 +212,7 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
     kind: 'stats',
     label: 'Spotlight',
     blurb: 'One number large on a card, the rest ruled beside it.',
+    goodFor: 'One figure that matters more than the rest.',
     // The first number leads on a tall card of its own in the display style, its words at the foot; the rest run down
     // beside it, each on its rule, the number at the left and its words at the right.
     build: (c) => {
@@ -229,7 +233,7 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
                     justify: 'end',
                   },
                   [
-                    text(SLOTS.itemTitle, lead.title, 'display', { color: { token: 'accent' } }),
+                    text(SLOTS.itemTitle, lead.title, 'h1', { color: { token: 'accent' } }),
                     text(SLOTS.itemText, lead.text, 'lead', { measure: 26 }),
                   ],
                   SLOTS.item,

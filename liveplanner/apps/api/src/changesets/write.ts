@@ -77,6 +77,7 @@ export const writeChangeset = createChangesetWrite<
     };
   },
   firstStatements: () => [],
+  besideTab: null,
   addTab: (_env, _w, write) => write(),
   tokenWrote: () => {},
   roomFields: () => ({}),

@@ -1,13 +1,17 @@
 // The files connected content adds to a build (blueprint reads-and-publish.md "The build"): the feeds, the docs search
 // indexes and the forms the host takes, as the plan placed them, and the scripts, written only when a page uses
 // them and linked only from those pages.
-import { ANIM_JS } from '@livesites/design/site';
+import { ANIM_JS, HEADER_JS, STICKY_CLASS } from '@livesites/design/site';
 import type { DrawnPage } from '../draw';
 import { file, TYPES } from '../files';
 import { shortHash } from '../hash';
 import type { BuildFile } from '../types';
 import { DECK_KIND, ZOOM_KIND, type ConnectedPlan } from './plan';
+import { MEDIA_JS } from '../media/script';
 import { DECK_JS, DIAGRAM_ZOOM_JS, DOCS_SEARCH_JS, formScript } from './scripts';
+
+/** A page whose header stays in view, by the header's own class. */
+const STICKY_HEADER = new RegExp(`<header [^>]*\\b${STICKY_CLASS}\\b`);
 
 export type ConnectedFiles = {
   files: BuildFile[];
@@ -40,7 +44,14 @@ export async function connectedFiles(
   const zoomFile = await script('diagram-zoom', DIAGRAM_ZOOM_JS, draws(ZOOM_KIND));
   const deckFile = await script('deck', DECK_JS, draws(DECK_KIND));
   const motionFile = await script('motion', ANIM_JS, animates);
-  for (const f of [searchFile, formFile, zoomFile, deckFile, motionFile]) if (f) files.push(f);
+  // A page with a video or an embed to open (docs/specs/030-site/video-and-embeds.md "What loads, and when").
+  const plays = (d: DrawnPage) => d.body.includes(' data-v="');
+  const mediaFile = await script('media', MEDIA_JS, plays);
+  // A header that stays in view (docs/specs/030-site/section-library.md "A header that stays in view").
+  const sticks = (d: DrawnPage) => STICKY_HEADER.test(d.body);
+  const headerFile = await script('header', HEADER_JS, sticks);
+  for (const f of [searchFile, formFile, zoomFile, deckFile, motionFile, mediaFile, headerFile])
+    if (f) files.push(f);
   for (const f of plan.files)
     files.push(
       await file(
@@ -57,6 +68,8 @@ export async function connectedFiles(
       d.kinds.has(ZOOM_KIND) ? zoomFile : null,
       d.kinds.has(DECK_KIND) ? deckFile : null,
       animates(d) ? motionFile : null,
+      plays(d) ? mediaFile : null,
+      sticks(d) ? headerFile : null,
     ].filter((f): f is BuildFile => !!f);
   return { files, scriptsOf, sends };
 }

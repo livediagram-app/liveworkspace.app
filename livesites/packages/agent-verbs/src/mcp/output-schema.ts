@@ -106,10 +106,7 @@ export const createSiteOutput = {
   tabIds: z.array(z.string()).describe('The new tab ids, in order.'),
   folder: z
     .string()
-    .describe(
-      'The Explorer folder it appears in: "My Work" for the root, or the name of the user\'s ' +
-        'default folder it was filed in.',
-    ),
+    .describe("The folder it was filed in; the user's own space by name for its top."),
   rev: z.number().optional().describe('The first tab’s revision now.'),
   url,
   site: z

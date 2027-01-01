@@ -14,6 +14,7 @@ import {
   text,
 } from '../section-kit';
 import type { ItemContent } from '../section-content';
+import { featureWords } from './features-words';
 import type { SectionVariant } from '../section-variant';
 
 // Pictures for items that have none, so a picture-led layout never shows a gap.
@@ -51,6 +52,7 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     kind: 'features',
     label: 'Icon Grid',
     blurb: 'Three to six points in a grid, each with an icon.',
+    goodFor: 'Three to six short points that need no picture.',
     // The wide width, as its neighbours are, so the section's edges line up down the page.
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
@@ -63,10 +65,12 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
               { gap: 'md' },
               [
                 tile(item.icon),
-                stack({ gap: 'xs' }, [
-                  text(SLOTS.itemTitle, item.title, 'h3'),
-                  text(SLOTS.itemText, item.text, 'body', { color: { token: 'muted' } }),
-                ]),
+                featureWords(c, item, {
+                  group: { gap: 'xs' },
+                  title: { style: 'h3' },
+                  text: { style: 'body', props: { color: { token: 'muted' } } },
+                  narrow: columnsFor(c.items?.length ?? 0) === 4 ? 'always' : 'tablet',
+                }),
               ],
               SLOTS.item,
             ),
@@ -80,6 +84,7 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     kind: 'features',
     label: 'Side List',
     blurb: 'An intro on the left, the points listed beside it.',
+    goodFor: 'Points that need a sentence or two each.',
     build: (c) =>
       section({ width: 'wide' }, [
         row(
@@ -94,13 +99,12 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
                   { gap: 'lg', align: 'start' },
                   [
                     tile(item.icon),
-                    stack({ gap: 'xs', grow: 1 }, [
-                      text(SLOTS.itemTitle, item.title, 'h3'),
-                      text(SLOTS.itemText, item.text, 'body', {
-                        color: { token: 'muted' },
-                        measure: 52,
-                      }),
-                    ]),
+                    featureWords(c, item, {
+                      group: { gap: 'xs', grow: 1 },
+                      title: { style: 'h3' },
+                      text: { style: 'body', props: { color: { token: 'muted' }, measure: 52 } },
+                      column: true,
+                    }),
                   ],
                   SLOTS.item,
                   { phone: { direction: 'row' } },
@@ -119,17 +123,19 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     kind: 'features',
     label: 'Alternating',
     blurb: 'Picture and words, swapping sides row by row.',
+    goodFor: 'Two to four points, each with a screenshot or a photo.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         intro(c, { align: 'center', measure: 20 }),
         stack(
           { gap: '4xl' },
           (c.items ?? []).map((item, i) => {
-            const words = stack({ gap: 'md', grow: 1 }, [
-              tile(item.icon),
-              text(SLOTS.itemTitle, item.title, 'h2', { measure: 18 }),
-              text(SLOTS.itemText, item.text, 'lead', { color: { token: 'muted' }, measure: 40 }),
-            ]);
+            const said = featureWords(c, item, {
+              group: { gap: 'md' },
+              title: { style: 'h2', props: { measure: 18 } },
+              text: { style: 'lead', props: { color: { token: 'muted' }, measure: 40 } },
+            });
+            const words = stack({ gap: 'md', grow: 1 }, [tile(item.icon), ...said.children!]);
             const picture = image(pictureOf(item, i), { grow: 1, aspect: '4/3' }, SLOTS.itemImage);
             // Every other row reversed, never reordered: on a phone each one stacks picture first, the same way.
             return row(
@@ -148,6 +154,7 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     kind: 'features',
     label: 'Cards',
     blurb: 'Each point in its own card, three across.',
+    goodFor: 'Three or six points of equal weight, pictured or not.',
     // Pictured cards when any point has a picture, each one that has none drawing art no other card does; with no
     // picture at all, each card leads with its icon on an accent tile instead of repeating built-in art.
     build: (c) => {
@@ -179,13 +186,12 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
                           padding: 'md',
                           radius: 'theme',
                         }),
-                    stack({ gap: 'sm' }, [
-                      text(SLOTS.itemTitle, item.title, 'h3'),
-                      text(SLOTS.itemText, item.text, 'body', {
-                        color: { token: 'muted' },
-                        measure: 48,
-                      }),
-                    ]),
+                    featureWords(c, item, {
+                      group: { gap: 'sm' },
+                      title: { style: 'h3' },
+                      text: { style: 'body', props: { color: { token: 'muted' }, measure: 48 } },
+                      narrow: 'tablet',
+                    }),
                   ],
                   undefined,
                   { tablet: { padding: 'xl' }, phone: { padding: 'lg' } },
@@ -204,6 +210,7 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     kind: 'features',
     label: 'Bento',
     blurb: 'Tiles of mixed widths, pictures and accent colour.',
+    goodFor: 'Four to six points where the first matters most.',
     build: (c) => {
       const items = c.items ?? [];
       // A tile: the icon at its head, the words, then its picture at its foot. The lead (wide) tile sets its picture
@@ -235,15 +242,16 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
                 padding: 'sm',
                 radius: 'theme',
               }),
-              stack({ gap: 'xs' }, [
-                text(SLOTS.itemTitle, item.title, kind === 'lead' ? 'h2' : 'h3', { measure: 22 }),
-                text(
-                  SLOTS.itemText,
-                  item.text,
-                  'body',
-                  accent ? { measure: 46 } : { color: { token: 'muted' }, measure: 46 },
-                ),
-              ]),
+              featureWords(c, item, {
+                group: { gap: 'xs' },
+                title: { style: kind === 'lead' ? 'h2' : 'h3', props: { measure: 22 } },
+                text: {
+                  style: 'body',
+                  props: accent ? { measure: 46 } : { color: { token: 'muted' }, measure: 46 },
+                },
+                onAccent: accent,
+                ...(kind === 'plain' ? {} : { narrow: 'tablet' as const }),
+              }),
             ]),
             kind === 'plain'
               ? null
@@ -285,6 +293,7 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     kind: 'features',
     label: 'Steps',
     blurb: 'Numbered steps joined by a line, left to right.',
+    goodFor: 'How something works, in order.',
     build: (c) => {
       const items = c.items ?? [];
       const columns = stepColumns(items.length);
@@ -328,13 +337,12 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
                   undefined,
                   { phone: { direction: 'row' } },
                 ),
-                stack({ gap: 'xs' }, [
-                  text(SLOTS.itemTitle, item.title, 'h3'),
-                  text(SLOTS.itemText, item.text, 'body', {
-                    color: { token: 'muted' },
-                    measure: 40,
-                  }),
-                ]),
+                featureWords(c, item, {
+                  group: { gap: 'xs' },
+                  title: { style: 'h3' },
+                  text: { style: 'body', props: { color: { token: 'muted' }, measure: 40 } },
+                  narrow: columns === 4 ? 'always' : 'tablet',
+                }),
               ],
               SLOTS.item,
             ),

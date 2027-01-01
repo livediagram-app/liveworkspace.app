@@ -11,6 +11,7 @@ import { afterChangeset } from './after';
 import type { FrontDoor } from './front-door';
 import { lintResult } from './lint';
 import { planRevert } from './plans';
+import type { GalleryTeamClaim } from '@liveworkspace/media';
 import { scopedPictureRefusal } from './scoped-pictures';
 import { readSelections } from './selections';
 import { readStoredTab } from './stored-tab';
@@ -23,6 +24,8 @@ import { writeChangeset } from './write';
 type RevertArgs = SharedArgs<DesignEnv, 'design', DesignDTO, ChangesetRecord, FrontDoor> & {
   // A tab-scoped grant's: it places only its own tab's pictures (scoped-pictures.ts).
   tabScoped?: boolean;
+  // The author's teams, as their token names them: a tab-scoped grant places its author's own pictures.
+  teams: readonly GalleryTeamClaim[] | null;
 };
 
 export const revertChangeset = createChangesetRevert<
@@ -47,7 +50,7 @@ export const revertChangeset = createChangesetRevert<
   textFor: (written, designId, lint) =>
     [...formatResultLines([]), writtenFooter(written, designId, lint)].join('\n'),
   confinedRefusal: async (args, stored, next) =>
-    args.tabScoped ? scopedPictureRefusal(args.env, args.author.id, stored.tab, next) : null,
+    args.tabScoped ? scopedPictureRefusal(args.env, args.author.id, args.teams, stored.tab, next) : null,
   lint: (tab, _stored, where) => ({ lint: lintResult(tab, where) }),
   noLint: { lint: null },
   writeFields: () => ({}),

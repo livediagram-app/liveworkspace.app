@@ -23,8 +23,8 @@ export const AGENCY_SITE: SiteTemplate = {
       surface: '#ffffff',
       text: '#141414',
       muted: '#55534d',
-      accent: '#f24e1a',
-      'accent-ink': '#111111',
+      accent: '#d53000',
+      'accent-ink': '#ffffff',
     },
     dark: {
       background: '#131313',

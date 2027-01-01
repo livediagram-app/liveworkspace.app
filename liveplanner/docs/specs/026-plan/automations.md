@@ -198,12 +198,15 @@ work. A rule does it every time, at once, and says that it did.
 
 ### Time triggers
 
-- **Scheduled, Due In, Overdue and Card Stuck** are **time triggers**: at their moment, the rule looks over the plan's cards and
+- **Scheduled, On a Date, Due In, Overdue and Card Stuck** are **time triggers**: at their moment, the rule looks over the plan's cards and
   runs once **for each card** its conditions match, as a card trigger runs for one card. Its conditions are the
   card filter ("Every Weekday at 9:00 for cards Overdue, not Done"); a time trigger with no conditions matches
   every card, which the builder warns about ("Runs on every card in the plan"). A Scheduled rule with no conditions
   whose steps need no card and that holds a snapshot step runs once a moment for the plan instead
-  ([Snapshot steps](#snapshot-steps)).
+  ([Snapshot steps](#snapshot-steps)), and so does an On a Date one.
+- **On a Date** is the platform's: one day and a time, once, on each card its conditions match then. It has no end here:
+  a plan has no step its opposite undoes. The platform's **Approval Given** is not offered, as an approval is of the
+  whole plan and a rule here runs on a card.
 - **At most 100 cards** a moment: past that, the 100 whose due dates come first (then the oldest) run. Each card's
   run counts toward the plan's 1,000 a day. A card an Overdue or Card Stuck rule has already run on (for this due
   date, or this stretch unchanged) is not one of them again, so the next moments reach the rest, never the same

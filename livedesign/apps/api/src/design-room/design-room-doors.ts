@@ -37,7 +37,13 @@ import type { DesignRoom } from './design-room';
 import { ensureSchema, noteWrite } from './design-room-content';
 import type { AccessLevel } from '@livedesign/api-schema';
 import { getParticipant } from '../accounts/profiles';
-import { SOMEONE, hearsEvent, queueEvent, roleOfLevel } from '@liveworkspace/automations/room';
+import {
+  SOMEONE,
+  hearsEvent,
+  queueApprovalGiven,
+  queueEvent,
+  roleOfLevel,
+} from '@liveworkspace/automations/room';
 import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
 import { closeSessionsOfChangedLink } from '@liveworkspace/index-app/room/sessions/sockets';
 import { clearAgentsFor } from '@liveworkspace/index-app/room/sessions/presence';
@@ -165,7 +171,8 @@ export async function exportImage(
   if (!meta) return { status: 'not_found' };
   // Through the design's Community post's link it is the redacted drawing, and nothing while the post does not
   // open the design (docs/specs/025-community/community.md "Viewing a post's design").
-  let community = false;
+  // A website's visitor sees the same redacted drawing (previews.md "A site's link").
+  let community = query.site === true;
   if (query.code !== null) {
     const post = await readCommunityPost(env);
     if (post?.shareCode === query.code) {
@@ -364,6 +371,19 @@ export function accessRequested(
     at: Date.now(),
     by: { id: requester.id, name: requester.name?.trim() || SOMEONE.name, color: SOMEONE.color },
   });
+}
+
+// Its approval request closed as approved (the index's `approval_given` notice): Approval Given, for the rules that
+// hear it. One never started has none, and is not started to say so.
+export function approvalGiven(
+  room: DesignRoom,
+  designId: string,
+  given: { approvalId: string; approverId: string; approverName: string | null },
+): void {
+  room.bindDesign(designId);
+  if (!room.storedSchema()) return;
+  ensureSchema(room);
+  queueApprovalGiven(room.requireEnv(), given);
 }
 
 // A closed account's name off this design (design-anonymise.ts): the index's person purge, through the api.

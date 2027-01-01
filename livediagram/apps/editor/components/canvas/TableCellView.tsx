@@ -1,12 +1,11 @@
+import type { TableCellCtx as SharedCellCtx } from '@liveworkspace/workbench/components/canvas/TableView';
 import { cellKey } from '@liveworkspace/workbench/components/canvas/table-cells';
-import type { CSSProperties, PointerEvent as ReactPointerEvent, RefObject } from 'react';
+import type { CSSProperties } from 'react';
 import { renderUnits } from '@liveworkspace/workbench/components/canvas/animated-words';
-import type { TextAnimView } from '@liveworkspace/workbench/components/canvas/useTextAnimation';
 import {
   tableCellFontPx,
   zebraBandFill,
   type ElementLink,
-  type TableCellStyle,
   type TableElement,
 } from '@livediagram/document';
 import { CellLinkIcon } from '@liveworkspace/workbench/components/canvas/table-icons';
@@ -14,67 +13,7 @@ import { TableCellEditor } from '@liveworkspace/workbench/components/canvas/Tabl
 import { describeLink } from '@/lib/link-label';
 import { HoverCard } from '@livediagram/ui';
 
-// Everything one cell needs from TableView's scope, bundled once per
-// table render so the per-cell call site stays `<TableCellView r c text
-// ctx />`. Style tokens are the table-wide resolutions; handlers are
-// the parent's selection / menu / edit machinery.
-export type TableCellCtx = {
-  element: TableElement;
-  // The Table set's cascade reads each cell's row and column (docs/specs/028-animation/element-animations.md).
-  animated: boolean;
-  // The cells' Text animation, and where each cell's units start in the table-wide count.
-  textAnim?: TextAnimView;
-  textStarts?: number[][];
-  rows: number;
-  cols: number;
-  // Words only, never rows or columns (a Participant).
-  cellsOnly: boolean;
-  showControls: boolean;
-  selectedCell: { r: number; c: number } | null;
-  // Live hover-preview from the cell menu's colour rows, applied over the
-  // selected cells' own styles and never committed.
-  previewStyle?: Partial<TableCellStyle> | null;
-  extraCells: Set<string>;
-  editing: { r: number; c: number } | null;
-  editorRef: RefObject<HTMLDivElement | null>;
-  cellPad: number;
-  gridBorder: string | undefined;
-  headerFill: string;
-  headerTextColor: string | undefined;
-  alignItems: string;
-  alignX: 'left' | 'center' | 'right';
-  fontPx: number;
-  rowH: number;
-  stroke: string;
-  tabSummaries: { id: string; name: string }[];
-  onFollowLink?: (link: ElementLink) => void;
-  beginEdit: (r: number, c: number) => void;
-  setSelectedCell: (v: { r: number; c: number } | null) => void;
-  setExtraCells: (v: Set<string> | ((prev: Set<string>) => Set<string>)) => void;
-  setCellMenuPos: (v: { x: number; y: number } | null) => void;
-  menuPositionFor: (cells: { r: number; c: number }[]) => { x: number; y: number };
-  selectionCells: () => { r: number; c: number }[];
-  pressedCellRef: { current: { r: number; c: number } | null };
-  cellLongPress: { onPointerDown: (e: ReactPointerEvent) => void };
-  cancelHoverClear: () => void;
-  setHoveredCol: (c: number | null) => void;
-  setHoveredRow: (r: number | null) => void;
-  commitCell: (r: number, c: number, text: string) => void;
-  commitAndAppendRow: (r: number, c: number, text: string) => void;
-  moveTo: (fromR: number, fromC: number, toR: number, toC: number) => void;
-  caretInfo: () => {
-    collapsed: boolean;
-    atStart: boolean;
-    atEnd: boolean;
-    firstLine: boolean;
-    lastLine: boolean;
-  };
-  setEditing: (v: { r: number; c: number } | null) => void;
-  onCommitTable: (
-    id: string,
-    patch: Partial<Pick<TableElement, 'cells' | 'colWidths' | 'rowHeights' | 'cellStyles'>>,
-  ) => void;
-};
+type TableCellCtx = SharedCellCtx<TableElement, ElementLink>;
 
 // One table cell (docs/specs/008-canvas/canvas-and-palette.md Table), lifted out of TableView's render
 // loop: the header / zebra / per-cell style resolution, the selection +

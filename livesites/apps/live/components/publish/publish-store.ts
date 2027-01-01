@@ -34,21 +34,29 @@ export type PublishRun = {
 export type PublishState = {
   siteId: string | null;
   who: PublishWho | null;
+  /** The session holds an Editor's place (lib/publish-access.ts `publish`); without it the panel is one to read. */
+  editor: boolean;
   status: PublishStatus | null;
   /** Why the status could not be read, or null. */
   loadError: PublishError | null;
   loading: boolean;
   open: boolean;
+  /** The form a rule is set from, open over the panel's foot (Publish Later, Publish on a Schedule). */
+  form: PublishForm | null;
   run: PublishRun | null;
 };
+
+export type PublishForm = 'later' | 'schedule';
 
 const EMPTY: PublishState = {
   siteId: null,
   who: null,
+  editor: true,
   status: null,
   loadError: null,
   loading: false,
   open: false,
+  form: null,
   run: null,
 };
 
@@ -77,15 +85,24 @@ export function usePublishState<T>(pick: (s: PublishState) => T): T {
   );
 }
 
-/** The site the panel speaks for: a new one starts from nothing. */
-export function bindPublishSite(siteId: string | null, who: PublishWho | null) {
+/** The site the panel speaks for, and whether this session may publish it: a new site starts from nothing. */
+export function bindPublishSite(siteId: string | null, who: PublishWho | null, editor = true) {
   if (siteId !== state.siteId) {
-    state = { ...EMPTY, siteId, who };
+    state = { ...EMPTY, siteId, who, editor };
     for (const l of listeners) l();
     return;
   }
-  if (who?.ownerId !== state.who?.ownerId || who?.shareCode !== state.who?.shareCode) set({ who });
+  if (
+    editor !== state.editor ||
+    who?.ownerId !== state.who?.ownerId ||
+    who?.shareCode !== state.who?.shareCode
+  )
+    set({ who, editor });
 }
+
+/** Refusals that say the session's place on the site has changed: what it was shown no longer holds. */
+export const isRoleRefusal = (error: PublishError | null | undefined): boolean =>
+  error === 'forbidden' || error === 'not_found';
 
 /** A status the server answered (a door's reply, a refresh). Ignored once another site is open. */
 export function acceptStatus(siteId: string, status: PublishStatus) {
@@ -95,7 +112,8 @@ export function acceptStatus(siteId: string, status: PublishStatus) {
 
 let loadSeq = 0;
 
-/** Reads the status again. A failure keeps the last status it had and says why. */
+/** Reads the status again. A failure keeps the last status it had and says why, unless the site is no longer this
+ *  session's to read. */
 export async function refreshPublishStatus(): Promise<void> {
   const { siteId, who } = state;
   if (!siteId || !who) return;
@@ -107,11 +125,16 @@ export async function refreshPublishStatus(): Promise<void> {
     set({ status, loadError: null, loading: false });
   } catch (err) {
     if (seq !== loadSeq || siteId !== state.siteId) return;
-    set({
-      loadError: err instanceof PublishRequestError ? err.refusal.error : 'publish_failed',
-      loading: false,
-    });
+    const error = err instanceof PublishRequestError ? err.refusal.error : 'publish_failed';
+    set({ loadError: error, loading: false, ...(isRoleRefusal(error) ? { status: null } : {}) });
   }
+}
+
+/** The room says the status changed (publishing.md "An open editor keeps up"): read again, unless this session's own
+ *  publish is running, which ends with a status of its own. A read begun before it never lands over this one. */
+export function publishChanged(): void {
+  if (state.run && state.run.outcome === null) return;
+  void refreshPublishStatus();
 }
 
 export function openPublish() {
@@ -124,7 +147,19 @@ export function openPublish() {
 export function closePublish() {
   if (!state.open) return;
   // A finished run's report goes with the sheet; one still running keeps going and shows on reopening.
-  set({ open: false, run: state.run && state.run.outcome !== null ? null : state.run });
+  set({ open: false, form: null, run: state.run && state.run.outcome !== null ? null : state.run });
+}
+
+export function openPublishForm(form: PublishForm | null) {
+  if (form) track('UI', 'Opened', form === 'later' ? 'PublishLater' : 'PublishSchedule');
+  set({ form });
+}
+
+/** Escape in the panel: the form over its foot folds away first. True when it did. */
+export function closePublishForm(): boolean {
+  if (!state.form) return false;
+  set({ form: null });
+  return true;
 }
 
 export function clearPublishRun() {
@@ -184,7 +219,9 @@ export async function startPublish(name?: string): Promise<void> {
   if (last.type === 'done') {
     // A publish that went live, as the closed vocabulary words an item sent out (Document·Exported); never a name.
     track('Document', 'Exported', 'Publish');
-    set({ status: last.status, loadError: null });
+    // A read begun before it went live is older than this.
+    loadSeq += 1;
+    set({ status: last.status, loadError: null, loading: false });
   } else void refreshPublishStatus();
 }
 

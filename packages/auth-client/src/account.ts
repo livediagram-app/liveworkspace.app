@@ -40,6 +40,9 @@ export interface TeamClaim {
   // A team reached only as its organisation's admin, never joined (liveworkspace/docs/specs/003-accounts/
   // organisations.md "Entering a team you are not in"): in accounts' "now" answers, never in a minted token.
   via?: 'organisation';
+  // The account's own space (liveworkspace/docs/specs/003-accounts/own-space.md): the one a request naming none means.
+  // On one team at most, and absent until the account is converted.
+  own?: true;
 }
 
 export interface TokenAccount {
@@ -552,6 +555,80 @@ export async function readOwnerStandings(
     if (STANDINGS.includes(standing)) standings.set(owner, standing as OwnerStanding);
   }
   return standings;
+}
+
+/** How someone whose card pays stands to what it pays for: they run it, they are only in it, they are out of it (or
+ *  closed their account), or accounts can't tell. */
+export type PayerStanding = 'admin' | 'member' | 'gone' | 'unknown';
+
+/** Someone whose card pays for the space or organisation `owner`, and when their payment began, in ms: null when that
+ *  isn't known, which accounts must be told, as it then never takes an organisation's admin to have left. */
+export type PayerAsked = { owner: string; account: string; since: number | null };
+
+/** `recorded`: of one who is gone, whether accounts holds a record of the leaving, rather than finding nothing of them. */
+export type PayerStands = { standing: PayerStanding; recorded: boolean };
+
+const PAYER_STANDINGS: readonly unknown[] = [
+  'admin',
+  'member',
+  'gone',
+  'unknown',
+] satisfies PayerStanding[];
+
+// How each payer (at most MAX_OWNER_STANDINGS) stands now, in the order asked. Anything the answer leaves out or garbles is `unknown`. Throws on any answer but a well-formed one.
+export async function readPayerStandings(
+  credentials: ClientCredentials,
+  payers: readonly PayerAsked[],
+  fetcher: typeof fetch = fetch,
+): Promise<PayerStands[]> {
+  const response = await call(
+    credentials,
+    '/payers/standing',
+    {
+      method: 'POST',
+      body: { payers: payers.map(({ owner, account, since }) => ({ owner, account, since })) },
+    },
+    fetcher,
+  );
+  if (!response.ok) throw new Error(`payer standings failed: ${response.status}`);
+  const read = (await response.json()) as { payers?: unknown; recorded?: unknown } | null;
+  const answer = read?.payers;
+  if (!Array.isArray(answer) || answer.length !== payers.length)
+    throw new Error('payer standings failed: malformed answer');
+  const recorded: unknown[] = Array.isArray(read?.recorded) ? read.recorded : [];
+  return answer.map((standing: unknown, at) => ({
+    standing: PAYER_STANDINGS.includes(standing) ? (standing as PayerStanding) : 'unknown',
+    recorded: standing === 'gone' && recorded[at] === true,
+  }));
+}
+
+export type BillingNotice = {
+  kind: 'stopped' | 'card_needed' | 'reminder';
+  owner: string;
+  /** The account whose card it was. */
+  payer: string;
+  /** The day Pro ends, in ms. */
+  endsAt: number;
+  /** Whether a card added now is charged only from that day: not in grace, when no paid month is left. */
+  paidUntilThen: boolean;
+};
+
+// Asks accounts to email people about a payer who left: `sent` once it has; `not_sent` when it says nobody was sent one, so
+// it may be asked again; `refused` when it takes no such request from this client, so nobody was either. Throws when it did not answer: then nobody knows, and asking again could send it twice.
+export async function sendBillingNotice(
+  credentials: ClientCredentials,
+  notice: BillingNotice,
+  fetcher: typeof fetch = fetch,
+): Promise<'sent' | 'not_sent' | 'refused'> {
+  const response = await call(
+    credentials,
+    '/billing/notice',
+    { method: 'POST', body: notice },
+    fetcher,
+  );
+  await response.body?.cancel();
+  if (response.ok) return 'sent';
+  return response.status === 401 || response.status === 403 ? 'refused' : 'not_sent';
 }
 
 // A billing change for the organisation's audit log (`organisation_changed`, `billing_changed`). Throws when accounts

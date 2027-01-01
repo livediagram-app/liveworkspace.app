@@ -196,6 +196,7 @@ export async function writeTabSave(
         stored: existingTab,
         ownersOf: (ids) => imageOwners(env, ids),
         writer: () => mediaOwner(owner),
+        teams: ctx.teams ?? null,
       });
       if (drop.size > 0) Object.assign(body, withoutImageIds(body, drop));
     }
@@ -246,6 +247,7 @@ export async function writeTabSave(
             sanitised,
             orderIndex,
             existingTab?.rev ?? 0,
+            { by: owner, stored: existingTab },
             connection,
           );
         });

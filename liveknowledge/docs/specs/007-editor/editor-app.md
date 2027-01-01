@@ -163,7 +163,7 @@ share links, their levels and the password are the index's
 It draws every link as a **pass**, a ticket that admits whoever holds it. Top to bottom:
 
 1. **Header**: the title and a status line saying who can open the document right now: "Private: only you can
-   open this document.", "Team: every member of the team can open this document." or "Shared: anyone holding the
+   open this document.", "Team: everyone in its space can open this document." or "Shared: anyone holding the
    pass can get in" (", with the password" while one is set), with **Show Me** for a guided tour.
    It is the [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md), the title
    in the Typesetter's serif, sharing drawn as a connection (a pass rising from the bottom right, the one sharing in

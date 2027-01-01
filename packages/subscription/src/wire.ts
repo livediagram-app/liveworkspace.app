@@ -150,6 +150,29 @@ export const SPEND_AMOUNT_MAX = 1000;
 
 // --- A person's browser ---
 
+/**
+ * Whose card pays for a subscription, as its admins and the payer themself see it (subscription.md "Whose card pays").
+ * A name and nothing more: never the card, its digits or an address.
+ */
+export type SpacePayer = {
+  /** `you`: the reader, even once they have left and come back (`left`). `unknown`: from before it was kept, and not
+   *  worked out. Any admin manages the billing of such a one, as before. */
+  who: 'you' | 'other' | 'unknown';
+  /** The other person's name, or null when accounts has none (a closed account). Always null for `you` and `unknown`. */
+  name: string | null;
+  /** They left, or closed their account: their card is not charged again, and Pro ends with the paid period. */
+  left: boolean;
+  /** Whether the reader may open the billing page. */
+  manage: boolean;
+  /** Whether the reader may add a card of their own. */
+  addCard: boolean;
+  /** When a card added now is first charged, in ms: the day the paid period ends. Null for at once, when no paid period
+   *  is left, and where none may be added. */
+  chargedFrom: number | null;
+  /** An organisation takes the space on when this ends, so nobody needs to add one. */
+  takenOn: boolean;
+};
+
 /** One owner's subscription as its owner, or a member of its team, sees it. */
 export type SubscriptionSummary = {
   owner: OwnerScope;
@@ -172,6 +195,9 @@ export type SubscriptionSummary = {
   /** Only on Free, for an owner whose Pro ended within `ENDED_SHOWN_MS` and who has not dismissed the word
    *  of it: when it ended, in ms. Never for a team's member who is not one of its admins. */
   endedAt?: number;
+  /** Whose card pays. Absent on Free, for a space its organisation pays for, and for a member who neither pays nor is
+   *  an admin. */
+  payer?: SpacePayer;
 };
 
 /** How long after a paid tier ended its owner is still told so ("You're Back on Free"). */
@@ -196,8 +222,8 @@ export const TEAM_REQUESTS_KEPT_MS = TEAM_REQUESTS_KEPT_DAYS * 24 * 60 * 60 * 10
 /** No more requests than this are named to an admin; `count` covers the rest. */
 export const TEAM_REQUESTS_SHOWN = 5;
 
-/** A space the person is in, other than their own My Work. Someone else's My Work is one (`teamId` `my_<accountId>`, its
- *  owner scope `p:<accountId>`), always as a `member`: only its owner pays for it. */
+/** A space the person is in, other than their own. Someone else's (`my_<accountId>`) is one like any other once that
+ *  account is converted; until then they are always a `member` of it, as only its owner pays for it. */
 export type TeamSubscription = SubscriptionSummary & {
   teamId: string;
   name: string;
@@ -248,14 +274,23 @@ export type OrganisationBilling = {
   seats: number;
   amount: number;
   periodEnd: number | null;
+  /** Whose card pays. Absent while it is not subscribed. */
+  payer?: SpacePayer;
   teams: OrganisationTeamBilling[];
 };
 
-/** The person's own My Work as `/me` tells it: its joined members (1 until they share it), and who among them asked for
- *  Pro lately. */
+/** The person's own space as `/me` tells it, converted or not: its joined members (1 until they share it), and for
+ *  whoever runs it, who among them asked for Pro lately. `owner` names it as an item in it does, `t:my_<accountId>` or the
+ *  space that is theirs now. */
 export type PersonalSubscription = SubscriptionSummary & {
   members: number;
   requests?: TeamRequests;
+  /** What everyone in it calls it. Absent, with the two below, while it is still a My Work: its owner's alone to run. */
+  name?: string;
+  /** Another admin can have made them a member of it, as of any space. */
+  role?: 'admin' | 'member';
+  /** When they last asked its admins for Pro themself, as a member. */
+  askedAt?: number;
 };
 
 export type MeResponse = {
@@ -275,6 +310,8 @@ export type OwnerView = {
   limits: Limits | null;
   /** `upgrade` for the owner or a team admin, `ask_admin` for a team's other members, `none` for anyone else. */
   action: 'upgrade' | 'manage' | 'ask_admin' | 'none';
+  /** It is the reader's own space. Absent for any other. */
+  own?: true;
 };
 
 /** Whether `value` names one of the contract's limits. */
@@ -315,6 +352,8 @@ export const SUBSCRIPTION_ERRORS = [
   'not_organisation_admin',
   /** Two organisations that both pay can't be merged: one would pay twice. */
   'both_subscribed',
+  /** The billing page is only for whoever's card pays (subscription.md "Whose card pays"). */
+  'not_payer',
 ] as const;
 export type SubscriptionError = (typeof SUBSCRIPTION_ERRORS)[number];
 
@@ -333,6 +372,8 @@ export type MockCheckout = {
   /** One seat, and the whole month. */
   unitAmount: number;
   amount: number;
+  /** When the first payment is taken: the end of a month someone else already paid for. Null when it is now. */
+  startsAt: number | null;
   returnTo: string;
 };
 

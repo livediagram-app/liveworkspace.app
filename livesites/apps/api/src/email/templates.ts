@@ -94,8 +94,9 @@ export function contactEmail(
     siteName: string;
     host: string | null;
     rows: readonly { label: string; value: string }[];
-    /** The form sends to a plan its chooser can no longer edit, so this came by email instead. */
-    planUnreached?: boolean;
+    /** Why a form that sends to a plan came by email: `unreached`, its chooser can no longer edit the plan;
+     *  `not_added`, the card couldn't be added just now. */
+    planMissed?: 'unreached' | 'not_added' | null;
   },
 ): RenderedEmail {
   const name = input.siteName.trim() || 'your site';
@@ -110,9 +111,11 @@ export function contactEmail(
       intro: `Someone wrote to you through the contact form on ${xmlEscape(name)}${
         input.host ? ` (${xmlEscape(input.host)})` : ''
       }. Reply to this email to answer them.${
-        input.planUnreached
+        input.planMissed === 'unreached'
           ? " The plan this form sends to can't be reached, so it came by email. Choose the plan again in the form's Send Answers To."
-          : ''
+          : input.planMissed === 'not_added'
+            ? " The card couldn't be added to the form's plan just now, so the answers are here."
+            : ''
       }`,
       points,
       outro: 'livesites keeps no copy of it: this email is the only one.',

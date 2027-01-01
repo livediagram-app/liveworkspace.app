@@ -4,6 +4,7 @@
 // person's teams) and an optional folder, then Save. It wears the dialog hero header, like every modal. A refusal stays in the
 // dialog, in words, with what was typed kept.
 
+import { isSharedSpace, spacesHere } from '@liveworkspace/ui/own-space';
 import { intoView } from '../../lib/into-view';
 import { Callout } from '@liveworkspace/ui/callout';
 import { useId, useState } from 'react';
@@ -17,7 +18,7 @@ import {
   type LibraryTeam,
 } from '@liveworkspace/media';
 import { Dialog } from '../dialogs/Dialog';
-import { folderNames, PERSONAL_LABEL } from '../../lib/library/library-groups';
+import { folderNames, personalLabel } from '../../lib/library/library-groups';
 import { libraryErrorMessage } from '../../lib/library/library-api';
 import { PersonalScopeIcon, TeamScopeIcon } from './library-icons';
 
@@ -48,8 +49,8 @@ function destinationsOf(
       key: 'personal',
       scope: 'personal',
       teamId: null,
-      label: copy?.personalLabel ?? PERSONAL_LABEL,
-      line: 'Only you',
+      label: copy?.personalLabel ?? personalLabel(),
+      line: isSharedSpace(spacesHere(), null) ? `Everyone in it can ${verb}.` : 'Only you',
     },
     ...teams.map((t) => ({
       key: t.id,

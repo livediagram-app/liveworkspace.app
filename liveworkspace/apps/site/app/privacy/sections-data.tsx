@@ -43,31 +43,48 @@ export const DATA_SECTIONS: LegalSection[] = [
           <li>
             <strong>Signing in to an app.</strong> When an app sends you to liveworkspace.app to
             sign in, we give that app short-lived tokens naming your account, your email, your name
-            and picture, and the teams you are in, and keep a record of which apps you have signed
+            and picture, and the spaces you are in, and keep a record of which apps you have signed
             in to, and when you first did, so you aren&rsquo;t asked again.
           </li>
           <li>
-            <strong>Your teams.</strong> Each team&rsquo;s name, and for each member their account,
-            email address and role. If you invite someone, we store the address you typed and email
-            them the invitation, with up to three reminders (after a day, a week and three weeks)
-            while nobody has answered it, each with a link to decline it. It waits on
+            <strong>Your spaces.</strong> A team is a space, and so is the one made for you when you
+            sign up, which is named after you. We keep each space&rsquo;s name, and for each member
+            their account, email address and role. If you invite someone, we store the address you
+            typed and email them the invitation, with up to three reminders (after a day, a week and
+            three weeks) while nobody has answered it, each with a link to decline it. It waits on
             liveworkspace.app until they accept or decline it, or until 28 days pass unanswered,
             when it expires and they are not emailed again. The token an app gets when you sign in
-            also lists the teams you are in, which is how we decide who may open a team&rsquo;s
-            work. The apps keep no copy of your teams. If a team belongs to an organisation, the
+            also lists the spaces you are in, which is how we decide who may open the work in them.
+            The apps keep no copy of that list. If a team belongs to an organisation, the
             organisation&rsquo;s admins, its email domains and requests to join it are kept too.
           </li>
           <li>
-            <strong>People you add to My Work.</strong> My Work is yours alone until you add
-            someone. The first time you invite a person or turn on its join link, we ask you first,
-            and nobody is added until you agree. From then on, everyone in it can see and edit
-            everything in My Work, including what you made while it was only yours, and can see your
-            name, your email address and who else is in it. They never see your Inbox, your
-            settings, your AI key, your image gallery, anything in another space, or anything you
-            archived before My Work had an Archive of its own, unless you bring it back. What they
-            make there belongs to your My Work. You can remove someone at any time, and they lose
-            access within 15 minutes. We keep the same details about them as about a team&rsquo;s
-            members.
+            <strong>People you add to your own space.</strong> The space made for you is private
+            while you are the only one in it. The first time you invite a person or turn on its join
+            link, we ask you first, and nobody is added until you agree. From then on, everyone in
+            it can see and edit everything in it, including what you made while you were alone in
+            it, and can see your name, your email address and who else is in it. They never see your
+            Inbox, your settings, your AI key, anything in another space, or anything you archived
+            before spaces had an Archive of their own, unless you bring it back. Pictures already in
+            your gallery when your space changed over from My Work (see below) stay visible only to
+            you there. Pictures added since show to everyone in the space, and a picture placed in a
+            document shows to everyone who can open it. What people make in the space stays in it.
+            Nobody owns it: any admin can change what people can do in it or remove them, you
+            included, and someone removed loses access within 15 minutes. If you are removed from
+            the only space you have, you get a new, empty one. We keep the same details about the
+            people in it as about a team&rsquo;s members.
+          </li>
+          <li>
+            <strong>Your default space.</strong> If you choose a space for your new files other than
+            your own, we keep which one, so every app puts them there. In a shared space, everyone
+            in it can see them.
+          </li>
+          <li>
+            <strong>If your own space is still called My Work.</strong> Accounts made before spaces
+            had names see My Work until theirs changes over, which happens by itself and gives
+            nobody new access. Until then it is yours, not shared equally: nobody can remove you
+            from it, what the people you add make there is yours, and they never see your image
+            gallery.
           </li>
           <li>
             <strong>API tokens, if you create them.</strong> We store a one-way hash of each token
@@ -117,18 +134,18 @@ export const DATA_SECTIONS: LegalSection[] = [
         </li>
         <li>
           <strong>Your Explorer.</strong> liveworkspace.app keeps one list of what you make in every
-          app, so the Explorer in each app can show all of it: each document&rsquo;s title, app,
-          owner, team, folder, favourite and Trash state, its share links, when you last opened it,
-          and a small summary for its card (such as how many elements it has). For the Timeline it
-          keeps what happened to each document (created, renamed, shared, commented on) and who did
-          it, for 30 days, and for the Inbox it keeps, for each comment thread and action, who is in
-          it, whether it is resolved or done, and the name of its latest author with the start of
-          the latest comment (up to 500 characters); other Inbox updates are kept 14 days. A
-          team&rsquo;s admins see a log of what was done to the team&rsquo;s items and settings, and
-          by whom, kept for 365 days. For a call started from a document, the document keeps a
-          record of it for its Meetings: when it started and ended, the names of the people who were
-          in it (up to 50), and the page its summary was written to and the plan its actions were
-          sent to. An invitation to a call waits in the Inbox for a day.
+          app, so the Explorer in each app can show all of it: each document&rsquo;s title, app, who
+          made it, its space, folder, favourite and Trash state, its share links, when you last
+          opened it, and a small summary for its card (such as how many elements it has). For the
+          Timeline it keeps what happened to each document (created, renamed, shared, commented on)
+          and who did it, for 30 days, and for the Inbox it keeps, for each comment thread and
+          action, who is in it, whether it is resolved or done, and the name of its latest author
+          with the start of the latest comment (up to 500 characters); other Inbox updates are kept
+          14 days. A space&rsquo;s admins see a log of what was done to the space&rsquo;s items and
+          settings, and by whom, kept for 365 days. For a call started from a document, the document
+          keeps a record of it for its Meetings: when it started and ended, the names of the people
+          who were in it (up to 50), and the page its summary was written to and the plan its
+          actions were sent to. An invitation to a call waits in the Inbox for a day.
         </li>
         <li>
           <strong>Images and files you upload</strong> are kept in Cloudflare object storage, with
@@ -151,8 +168,8 @@ export const DATA_SECTIONS: LegalSection[] = [
           <strong>A guest id.</strong> If you use an app without an account, liveworkspace.app gives
           your browser a random guest id, the same in every app, to link your documents to your
           browser. It is not tied to your name or email. We note the day it was last handed to an
-          app. If you later sign in or create an account, what you made as a guest becomes your
-          account&rsquo;s.
+          app. If you later sign in or create an account, what you made as a guest moves into your
+          account&rsquo;s own space, where anyone else in that space can see it too.
         </li>
         <li>
           <strong>Your display name and colour</strong>, the ones collaborators see, against your
@@ -262,16 +279,16 @@ export const DATA_SECTIONS: LegalSection[] = [
             which is Cloudflare too.
           </li>
           <li>
-            <strong>A space&rsquo;s AI key.</strong> A space&rsquo;s admins, and you for your My
-            Work, can save an Anthropic (Claude) or OpenAI key for it. Everyone in the space, and
-            anyone who joins later, can then use the key in every app, for the work in that space
-            alone. When it is saved we check it once with that provider, then keep it encrypted: it
-            is never shown to a browser again (only its last four characters, to the space&rsquo;s
-            admins), never included in a download of your data, and deleted when whoever added it
-            leaves the space or closes their account, or with the space. We email the space&rsquo;s
-            admins whenever a key is added, replaced or removed. A call on a key goes to that
-            provider, billed to the key&rsquo;s owner, and is governed by the provider&rsquo;s own
-            terms and privacy policy; a key that fails is never quietly swapped for built-in AI.
+            <strong>A space&rsquo;s AI key.</strong> A space&rsquo;s admins can save an Anthropic
+            (Claude) or OpenAI key for it. Everyone in the space, and anyone who joins later, can
+            then use the key in every app, for the work in that space alone. When it is saved we
+            check it once with that provider, then keep it encrypted: it is never shown to a browser
+            again (only its last four characters, to the space&rsquo;s admins), never included in a
+            download of your data, and deleted when whoever added it leaves the space or closes
+            their account, or with the space. We email the space&rsquo;s admins whenever a key is
+            added, replaced or removed. A call on a key goes to that provider, billed to the
+            key&rsquo;s owner, and is governed by the provider&rsquo;s own terms and privacy policy;
+            a key that fails is never quietly swapped for built-in AI.
           </li>
           <li>
             <strong>What the features send.</strong> Only what that feature needs, to the AI chosen

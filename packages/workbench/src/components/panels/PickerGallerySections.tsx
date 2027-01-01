@@ -2,6 +2,7 @@
 // editors"): on a team's item the team's pictures come first under the team's name, then the person's own under My
 // Work; on their own item, their own alone, with no heading. Each picker draws its own tiles (`renderTiles`), told
 // whose they are, so a team's picture carries no Delete there (its admins delete it in the Explorer).
+import { ownSpaceName } from '@liveworkspace/ui/own-space';
 import type { ReactNode } from 'react';
 import type { ImageSummary } from '@liveworkspace/api-schema/image-summary';
 import { lucideGlyph } from '@liveworkspace/ui';
@@ -22,7 +23,7 @@ export type PickerGallerySection = {
 export function pickerGallerySections(gallery: readonly ImageSummary[]): PickerGallerySection[] {
   const team = gallery.find((image) => image.team)?.team;
   const own = gallery.filter((image) => !image.team);
-  if (!team) return [{ key: 'own', label: 'My Work', team: false, images: own }];
+  if (!team) return [{ key: 'own', label: ownSpaceName(), team: false, images: own }];
   return [
     {
       key: `team:${team.id}`,
@@ -30,7 +31,7 @@ export function pickerGallerySections(gallery: readonly ImageSummary[]): PickerG
       team: true,
       images: gallery.filter((image) => image.team),
     },
-    { key: 'own', label: 'My Work', team: false, images: own },
+    { key: 'own', label: ownSpaceName(), team: false, images: own },
   ];
 }
 

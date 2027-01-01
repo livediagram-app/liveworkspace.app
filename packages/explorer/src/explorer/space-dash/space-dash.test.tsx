@@ -199,9 +199,8 @@ describe('My Work’s Dashboard', () => {
     expect(index.calls.findIndex((c) => c.method === 'spaceDash')).toBeLessThan(
       index.calls.findIndex((c) => c.method === 'listItems'),
     );
-    expect(await screen.findByRole('tab', { name: /^Files/ })).toHaveProperty(
-      'textContent',
-      'Files2',
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: /^Files/ })).toHaveProperty('textContent', 'Files2'),
     );
   });
 
@@ -213,7 +212,7 @@ describe('My Work’s Dashboard', () => {
     fireEvent.click(within(recent).getByRole('link', { name: /Files/ }));
     expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'all' }, '/explorer/all');
     expect(onHome).toHaveBeenLastCalledWith('Selected', 'Dashboard.Heading');
-    fireEvent.click(screen.getByRole('link', { name: /^Files: 1/ }));
+    fireEvent.click(await screen.findByRole('link', { name: /^Files: 1/ }));
     expect(onHome).toHaveBeenLastCalledWith('Selected', 'Dashboard.Stat');
     fireEvent.click(await within(recent).findByRole('link', { name: 'Plan' }));
     expect(onHome).toHaveBeenLastCalledWith('Selected', 'Dashboard.Recent');
@@ -431,12 +430,16 @@ describe('a team’s Dashboard', () => {
     const host = teamsHost(details());
     const { onNavigate } = renderDash({ kind: 'team', id: 't1' }, index, { teamsHost: host });
     const people = await region('People');
-    const rows = await within(people).findAllByRole('link', { name: /,/ });
-    expect(rows.map((r) => r.getAttribute('aria-label'))).toEqual([
-      'Ada Kowal, Editing Q3 Roadmap',
-      'Ben Ortiz, Active 1 hr ago',
-      'Mia Lane (you), Admin',
-    ]);
+    const listed = () => within(people).getAllByRole('link', { name: /,/ });
+    // Who is in it is there first; what each is doing comes with the Dashboard's own read.
+    await waitFor(() =>
+      expect(listed().map((r) => r.getAttribute('aria-label'))).toEqual([
+        'Ada Kowal, Editing Q3 Roadmap',
+        'Ben Ortiz, Active 1 hr ago',
+        'Mia Lane (you), Admin',
+      ]),
+    );
+    const rows = listed();
     expect(rows[0]!.querySelector('[data-presence="editing"]')).toBeTruthy();
     fireEvent.click(rows[0]!);
     expect(onNavigate).toHaveBeenLastCalledWith(

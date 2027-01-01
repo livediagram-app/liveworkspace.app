@@ -212,6 +212,7 @@ const CALLS: { tool: string; output: keyof typeof outputs; args: Record<string, 
     args: { siteId: 'd1', format: 'json' },
   },
   { tool: 'list_templates', output: 'listTemplatesOutput', args: {} },
+  { tool: 'list_site_layouts', output: 'listSiteLayoutsOutput', args: { layout: 'features' } },
   { tool: 'search_icons', output: 'searchIconsOutput', args: { query: 'database' } },
   {
     tool: 'create_site',

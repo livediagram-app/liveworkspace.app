@@ -347,9 +347,9 @@ describe('a Forum topic', () => {
     expect(h.push).toHaveBeenCalledWith('/community/forum');
     // Popular Posts, read anonymously and leaving this topic out.
     const popular = await screen.findByRole('region', { name: 'Popular Posts' });
-    expect(calls.find((c) => c.url.includes('sort=popular'))).toMatchObject({ auth: null });
     // The card shows skeleton rows while its list loads, so wait for the row itself.
     await within(popular).findByRole('link', { name: /Snap to the grid/ });
+    expect(calls.find((c) => c.url.includes('sort=popular'))).toMatchObject({ auth: null });
     expect(
       within(popular)
         .getAllByRole('link')
@@ -532,8 +532,9 @@ describe('a Forum topic', () => {
       });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect((field as HTMLTextAreaElement).readOnly).toBe(true);
-    await screen.findByText('Better words.');
-    expect(screen.getByText('edited')).toBeTruthy();
+    // The field holds the same words until the save lands, so wait for the mark only the saved reply has.
+    expect(await screen.findByText('edited')).toBeTruthy();
+    expect(screen.getByText('Better words.')).toBeTruthy();
     expect(lastWrite()).toMatchObject({
       url: `${API}/forum/posts/r1`,
       method: 'PATCH',

@@ -7,9 +7,10 @@
 
 import { createTeamAccess, type TeamReader } from '@liveworkspace/index-app';
 import { accountsFetch, deadlineSignal, readTeamsClaim } from '@liveworkspace/auth-client';
-import { scopesOf, teamScope, type Person } from './auth';
+import { ownSpaceOf, scopesOf, spaceScopes, type Person } from './auth';
 import { accountsUrl, type Env } from './env';
-import { myWorkId } from './my-work';
+import { myWorkId, spaceIdOf } from './my-work';
+import { ownSpaceRow } from './own-spaces';
 
 const access = createTeamAccess();
 
@@ -40,14 +41,19 @@ function readerFor(env: Env): TeamReader | null {
 // they are now. Accounts only: a guest has no teams, an app's delegated person carries the teams the app
 // checked (the app asks the same way, @liveworkspace/index-app teams.ts), and the Drive mirror reaches no team.
 export async function inTeamNow(env: Env, person: Person, teamId: string): Promise<boolean> {
-  // Their own My Work, by the name others know it by.
-  if (teamId === myWorkId(person.id)) return true;
-  if (person.teams.includes(teamId)) return true;
+  if (teamId === person.own || person.teams.includes(teamId)) return true;
+  // The space made for them, while what they have in it is in the old form: theirs, by the name others know it by.
+  // Converted, they are in it only as anybody is.
+  if (teamId === myWorkId(person.id) && !(await ownSpaceRow(env, person.id))) return true;
   if (person.kind !== 'account' || person.app || person.drive || person.export) return false;
   const claimed = person.teams.map((id) => ({ id, name: '', role: 'member' as const }));
   const teams = await access.teamsOf(readerFor(env), person.id, claimed, teamId);
-  for (const t of teams) if (!person.teams.includes(t.id)) person.teams.push(t.id);
-  return person.teams.includes(teamId);
+  for (const t of teams) {
+    if (t.own) person.own = t.id;
+    else if (!person.teams.includes(t.id)) person.teams.push(t.id);
+  }
+  person.teams = person.teams.filter((id) => id !== person.own);
+  return teamId === person.own || person.teams.includes(teamId);
 }
 
 // The same for several teams at once (one call at most).
@@ -69,7 +75,8 @@ export async function reachesFolder(
   row: { scope: string; owner_id: string; team_id: string | null },
 ): Promise<boolean> {
   if (scopesOf(person).includes(row.scope)) return true;
-  // A folder is never archived, so one of no team's is in its owner's My Work.
-  const space = row.team_id ?? myWorkId(row.owner_id);
-  return row.scope === teamScope(space) ? inTeamNow(env, person, space) : false;
+  const space = spaceIdOf(row);
+  return space !== null && space !== ownSpaceOf(person) && spaceScopes(space).includes(row.scope)
+    ? inTeamNow(env, person, space)
+    : false;
 }

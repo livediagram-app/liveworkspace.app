@@ -8,6 +8,10 @@ Follow the references below only as needed; never upfront.
 - ./sessions-and-guests.md - when working on sessions, guests, the workspace token, bearers, the guest merge or
   returning guests of the old livediagram.app
 - ./teams.md - when working on teams, invitations, the join link, reminders or the change feed
+- ./own-space.md - when working on a person's own space: the mark, the pointer, the call every service takes, reading
+  both forms, the conversion job
+- ./ending-a-space.md - when working on deleting or leaving a space, or the default space: the pointer, the batch each rule
+  is in, what the index and media do after, where a new file goes
 - ./organisations.md - when working on organisations: the tables, the migration, the authority check, the routes
   and their tests
 - ./tokens.md - when working on API tokens or their expiry warnings

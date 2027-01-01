@@ -3,8 +3,8 @@
 // network). The live build's `_host/contact.json` names the form's fields and where its answers go, so nothing the
 // post says chooses a destination: the site owner's verified account email, or one card in a liveplanner plan
 // through its internal door (LIVEPLANNER_KEY), made for the person who chose the plan while they can still edit it,
-// else emailed to the owner (section-library.md "Who chose the plan"). Limited per network and per site. Nothing is
-// kept here.
+// else emailed to the owner (section-library.md "Who chose the plan"). Said to be sent only once the card is made or
+// the email accepted. Limited per network and per site. Nothing is kept here.
 import { clientIp, clientNetwork } from '@liveworkspace/api-kit/client-ip';
 import {
   isContactForm,
@@ -21,6 +21,7 @@ import type { Env } from '../types';
 import { checkHostnames, verifyChallenge } from './challenge';
 import { addressUrlOf } from './publish-env';
 import { siteRegistry } from './site-registry';
+import { siteRoom } from '../site-client';
 
 const MAX_BODY = 64 * 1024;
 const ID = /^[A-Za-z0-9_-]{1,100}$/;
@@ -85,12 +86,17 @@ type PlanSend = Extract<ContactSendTo, { kind: 'plan' }>;
  *  before the stamp or a copy, the site's owner. */
 export const chooserOf = (send: PlanSend, siteOwner: string): string => send.chosenBy ?? siteOwner;
 
-/** liveplanner's internal door, with livesites's key: its answer, or a status of our own when it isn't reached. */
-async function askPlanner(env: Env, body: Record<string, unknown>): Promise<number> {
+/** liveplanner's internal door, with livesites's key: its answer, or a status of our own when it isn't reached.
+ *  `notChecked`: it answered that it couldn't tell whether the person may add the card, and so made none. Only its
+ *  own words say that: a request that fails or times out may have been answered after the card was written. */
+async function askPlanner(
+  env: Env,
+  body: Record<string, unknown>,
+): Promise<{ status: number; notChecked?: true }> {
   const key = env.LIVEPLANNER_KEY;
   if (!key || !env.LIVEPLANNER_API) {
     console.warn('[site-contact] plan not reached', { reason: 'no_key_or_binding' });
-    return 503;
+    return { status: 503 };
   }
   try {
     const res = await env.LIVEPLANNER_API.fetch(
@@ -100,10 +106,12 @@ async function askPlanner(env: Env, body: Record<string, unknown>): Promise<numb
         body: JSON.stringify(body),
       }),
     );
-    return res.status;
+    if (res.status !== 503) return { status: res.status };
+    const said = (await res.json().catch(() => null)) as { error?: unknown } | null;
+    return said?.error === 'not_checked' ? { status: 503, notChecked: true } : { status: 503 };
   } catch (err) {
     console.warn('[site-contact] plan not reached', { reason: String(err) });
-    return 502;
+    return { status: 502 };
   }
 }
 
@@ -115,7 +123,7 @@ export async function planReachable(
   siteOwner: string,
   siteId: string,
 ): Promise<boolean | null> {
-  const status = await askPlanner(env, {
+  const { status } = await askPlanner(env, {
     check: true,
     owner: chooserOf(send, siteOwner),
     planId: send.planId,
@@ -143,7 +151,8 @@ export async function unreachablePlans(
   return plans.filter((_, i) => reach[i] === false).map((p) => p.id);
 }
 
-/** 201 made; 403 the chooser can't edit the plan (the caller emails instead); else the refusal to pass on. */
+/** 201 made; 403 the chooser can't edit the plan and `not_checked` nobody could say, so no card was made (the caller
+ *  emails instead, either way); else the refusal to pass on. */
 async function toPlan(
   env: Env,
   person: string,
@@ -152,7 +161,7 @@ async function toPlan(
   siteName: string,
   rows: { label: string; value: string }[],
   replyTo: string | null,
-): Promise<number> {
+): Promise<number | 'not_checked'> {
   const body = {
     owner: person,
     planId: send.planId,
@@ -166,7 +175,8 @@ async function toPlan(
     siteId,
     siteName,
   };
-  const status = await askPlanner(env, body);
+  const { status, notChecked } = await askPlanner(env, body);
+  if (notChecked) return 'not_checked';
   if (status >= 500) return status;
   if (status !== 201) console.warn('[site-contact] plan refused', { status });
   return status === 201 || status === 200
@@ -176,11 +186,17 @@ async function toPlan(
       : 409;
 }
 
-export async function handleSiteContact(
-  request: Request,
-  env: Env,
-  waitUntil: (p: Promise<unknown>) => void,
-): Promise<Response> {
+/** One more answer for the dashboard's count (site-dashboard.md "Needs You"): a number, never what was sent. The answer is
+ *  already on its way, so a count that fails is left out. */
+async function countAnswer(env: Env, siteId: string, sectionId: string): Promise<void> {
+  try {
+    await siteRoom(env, siteId).noteAnswer(sectionId);
+  } catch (err) {
+    console.warn('[site-contact] answer not counted', { siteId, reason: String(err) });
+  }
+}
+
+export async function handleSiteContact(request: Request, env: Env): Promise<Response> {
   if (request.method !== 'POST')
     return new Response(null, { status: 405, headers: { ...CORS_HEADERS, Allow: 'POST' } });
   // The caller's network (a /24 or /56), as every anonymous form limiter keys (api-kit client-ip.ts), so rotating
@@ -230,32 +246,41 @@ export async function handleSiteContact(
   if (!rows.length) return reply(400, 'empty');
   const replyTo = replyToOf(rows);
   const send = found.contact.sendTo;
-  let planUnreached = false;
+  // Why a plan form's message is going by email, or null for an Email form's.
+  let planMissed: 'unreached' | 'not_added' | null = null;
   if (send?.kind === 'plan') {
     const person = chooserOf(send, site.owner);
     const status = await toPlan(env, person, send, siteId, found.siteName, rows, replyTo);
-    if (status === 201) return reply(201);
-    // The person who chose the plan can't edit it any more: no card, and the message goes to the owner's email.
-    if (status !== 403) return reply(status, 'not_sent');
-    console.info('[site-contact] plan unreached, emailed', { siteId });
-    planUnreached = true;
+    if (status === 201) {
+      await countAnswer(env, siteId, sectionId);
+      return reply(201);
+    }
+    // The person who chose the plan can't edit it any more, or nobody could say whether they can: no card was made
+    // either way, and the message goes to the owner's email.
+    if (status !== 403 && status !== 'not_checked') return reply(status, 'not_sent');
+    planMissed = status === 403 ? 'unreached' : 'not_added';
+    console.info('[site-contact] no card, emailing', { siteId, planMissed });
   }
   const to = await emailOf(env, site.owner);
   if (!to) {
     console.warn('[site-contact] no owner address', { siteId });
     return reply(503, 'not_sent');
   }
-  waitUntil(
-    sendEmail(env, {
-      to,
-      ...contactEmail(env, {
-        siteName: found.siteName,
-        host: site.primary ? addressUrlOf(env, site.primary) : null,
-        rows,
-        planUnreached,
-      }),
-      ...(replyTo ? { replyTo } : {}),
+  // Sent before the visitor is answered: the email is the only copy, so one that fails must say so.
+  const { sent } = await sendEmail(env, {
+    to,
+    ...contactEmail(env, {
+      siteName: found.siteName,
+      host: site.primary ? addressUrlOf(env, site.primary) : null,
+      rows,
+      planMissed,
     }),
-  );
+    ...(replyTo ? { replyTo } : {}),
+  });
+  if (!sent) {
+    console.warn('[site-contact] email not sent', { siteId });
+    return reply(503, 'not_sent');
+  }
+  await countAnswer(env, siteId, sectionId);
   return reply(201);
 }

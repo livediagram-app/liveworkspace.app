@@ -25,7 +25,6 @@ describeTabSave(kit, {
     'Agents and scripts write tabs with changesets: POST /api/documents/D/tabs/t1/changesets',
   visitor: { owner: 'user_v', accountUserId: 'user_v', verifiedUserId: 'user_v' },
   workbenches: true,
-  targetNames: false,
   images: true,
   components: false,
   elementComments: true,

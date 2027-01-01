@@ -19,12 +19,14 @@ import {
   isAcceptedImageType,
   isMediaApp,
   MAX_IMAGE_BYTES,
+  MEDIA_ADMIN_PARAM,
   MEDIA_APP_HEADER,
   MEDIA_ID_MAX,
   MEDIA_OWNER_HEADER,
   MEDIA_REFS_MORE_MAX,
   MEDIA_REFS_PER_DOCUMENT_MAX,
   MEDIA_REFS_SYNC_MAX,
+  MEDIA_VIEWER_PARAM,
   notPictureHeaders,
   ORIGINAL_NAME_MAX,
   parseUnusedImageIds,
@@ -41,14 +43,15 @@ import { badRequest, forbidden, json, notFound, ok, unauthorized, unavailable } 
 import { releaseImage } from './release';
 import {
   deleteImageRow,
-  deleteOwnerRows,
   findBySha,
   getImage,
+  imageRow,
   insertImage,
   listImages,
   mergeOwner,
   ownerTotals,
   rowToImage,
+  shareImage,
   unusedOf,
   usageOf,
   type Caps,
@@ -56,6 +59,8 @@ import {
 import { MalformedJpegError, stripJpegMetadata } from './jpeg-strip';
 import { stripImageMetadata } from './image-strip';
 import { deleteItemPreviews } from './previews/store';
+import { heldImages } from './picture-moves/held';
+import { handleMoves, isMovesCaller } from './picture-moves/run';
 import { claimRef, syncRefs } from './refs';
 import { handleLibrary } from './library/routes';
 import {
@@ -63,11 +68,16 @@ import {
   handleWalkthroughs,
   mergeOwnerWalkthroughs,
 } from './walkthroughs';
-import { deleteOwnerItems, mergeOwnerItems } from './library/store';
+import { mergeOwnerItems } from './library/store';
+import { forgetPictures } from './own-space/forget';
+import { answeredOwner, galleryNamed, seesIn, type Gallery } from './own-space/gallery';
 import { ownLimits, proOn, uploadLimits } from './tier';
 import { handleOwnersUsage, isSubscriptionCaller } from './owners-usage';
 import { handleEmbedPreview } from './previews/embeds';
 import type { Defer } from './previews/store';
+
+// As many pictures as one document's report may name.
+const HELD_MAX = MEDIA_REFS_PER_DOCUMENT_MAX + MEDIA_REFS_MORE_MAX;
 
 const isId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= MEDIA_ID_MAX;
@@ -105,7 +115,7 @@ async function isFeedbackUpload(request: Request, env: Env, path: string): Promi
 
 // Read through a byte counter (api-kit's readCappedBody): a chunked body declares no length, so the Content-Length
 // gate alone let one of any size be held whole before it was measured.
-async function readJson(request: Request): Promise<unknown> {
+export async function readJson(request: Request): Promise<unknown> {
   const length = Number(request.headers.get('Content-Length') ?? '0');
   if (length > MAX_JSON_BYTES || request.body === null) return undefined;
   try {
@@ -118,9 +128,19 @@ async function readJson(request: Request): Promise<unknown> {
 }
 
 // An image's bytes, with whose it is: for an app to serve to someone it has let in, or for the data export.
-async function imageBytes(env: Env, bucket: R2Bucket, id: string): Promise<Response> {
+async function imageBytes(
+  env: Env,
+  bucket: R2Bucket,
+  id: string,
+  document: string | null = null,
+): Promise<Response> {
   // The row and the bytes are asked for together: one wait, not two, on every image an app serves.
-  const [row, object] = await Promise.all([getImage(env, id), bucket.get(id)]);
+  let [row, object] = await Promise.all([getImage(env, id, document), bucket.get(id)]);
+  // The document holds another picture there (media.md "Pictures follow their file"): that one's bytes.
+  if (row && row.id !== id) {
+    await object?.body.cancel().catch(() => {});
+    object = await bucket.get(row.id);
+  }
   if (!row || !object) {
     // Bytes without a row (or the reverse) are never served, and an unread body is let go.
     await object?.body.cancel().catch(() => {});
@@ -155,7 +175,7 @@ async function handleExportReads(
   if (segments.length === 1) {
     const owner = url.searchParams.get('owner');
     if (!isId(owner)) return badRequest('invalid_owner');
-    return json({ images: await listImages(env, owner) });
+    return json({ images: await listImages(env, await galleryNamed(env, owner)) });
   }
   let id: string;
   try {
@@ -179,6 +199,8 @@ export async function handleApp(
   if (await isSubscriptionCaller(request, env)) {
     return handleOwnersUsage(request, env, path, await readJson(request));
   }
+  // The index's one call: files moved, so their pictures follow (media.md "Pictures follow their file").
+  if (await isMovesCaller(request, env, path)) return handleMoves(env, defer);
   const app =
     (await callerApp(request, env)) ??
     ((await isFeedbackUpload(request, env, path)) ? FEEDBACK_APP : null);
@@ -195,17 +217,24 @@ export async function handleApp(
   }
   const method = request.method;
   const owner = url.searchParams.get('owner');
+  // Who is asking, beside whose gallery it is: a picture only one person sees is shown to nobody else.
+  const asker = url.searchParams.get(MEDIA_VIEWER_PARAM);
+  const viewer = isId(asker) ? asker : null;
   if (segments[0] === 'images') {
     // GET /app/images?owner=: the owner's gallery, from every app.
     if (segments.length === 1 && method === 'GET') {
       if (!isId(owner)) return badRequest('invalid_owner');
       // With Pro on the gallery also says what it uses of its owner's Image Storage (media.md "With Pro on").
       // With it off the list is the only read: no limits are asked for and nothing is totalled.
+      const gallery = await galleryNamed(env, owner, viewer);
       const [limits, images, totals] = await Promise.all([
         ownLimits(env, owner),
-        listImages(env, owner, 'pictures'),
-        proOn(env) ? ownerTotals(env, owner) : null,
+        listImages(env, gallery, 'pictures'),
+        proOn(env) ? ownerTotals(env, gallery) : null,
       ]);
+      // Someone's My Work, not converted yet: its gallery is that person's alone, as missing to anyone else in it.
+      if (!gallery.converted && gallery.viewer !== gallery.old && images.length === 0)
+        return notFound();
       if (!limits || !totals) return json({ images });
       return json({
         images,
@@ -220,25 +249,41 @@ export async function handleApp(
     // POST /app/images?owner=: store a file, or answer the owner's copy of the same bytes.
     if (segments.length === 1 && method === 'POST') {
       if (!isId(owner)) return badRequest('invalid_owner');
-      return upload(request, env, bucket, app, owner);
+      return upload(request, env, bucket, app, owner, await galleryNamed(env, owner, viewer));
     }
     const id = segments[1];
     if (!isId(id)) return notFound();
-    // GET /app/images/<id>: the image and whose it is.
+    // The document a read is for: it may hold its space's own copy.
+    const named = url.searchParams.get('document');
+    const document = isId(named) ? named : null;
+    // GET /app/images/<id>[?document=]: the image and whose it is.
     if (segments.length === 2 && method === 'GET') {
-      const row = await getImage(env, id);
+      const row = await getImage(env, id, document);
       return row ? json({ image: rowToImage(row), owner: row.owner }) : notFound();
     }
-    // GET /app/images/<id>/bytes: the bytes, for the app to serve to someone it has let in.
+    // GET /app/images/<id>/bytes[?document=]: the bytes, for the app to serve to someone it has let in.
     if (segments.length === 3 && segments[2] === 'bytes' && method === 'GET') {
-      return imageBytes(env, bucket, id);
+      return imageBytes(env, bucket, id, document);
     }
-    // DELETE /app/images/<id>?owner=: its owner removes it from their gallery.
+    // DELETE /app/images/<id>?owner=: its owner removes it from their gallery. One their asker doesn't see there is no
+    // picture of that gallery to them. From a person's own gallery, one everybody in their space sees is its admins' to
+    // remove, which the app says they are with `admin=1`.
     if (segments.length === 2 && method === 'DELETE') {
       if (!isId(owner)) return badRequest('invalid_owner');
-      const row = await getImage(env, id);
+      const [row, gallery] = await Promise.all([
+        imageRow(env, id),
+        galleryNamed(env, owner, viewer),
+      ]);
       if (!row) return ok();
-      if (row.owner !== owner) return forbidden();
+      if (!seesIn(gallery, row)) return forbidden();
+      const shared = answeredOwner(row) !== gallery.viewer;
+      if (
+        gallery.own &&
+        gallery.converted &&
+        shared &&
+        url.searchParams.get(MEDIA_ADMIN_PARAM) !== '1'
+      )
+        return json({ error: 'admin_only' }, { status: 403 });
       // The row first: dedupe and the bytes route trust a row, so it must never outlive its bytes.
       await deleteImageRow(env, id);
       try {
@@ -251,8 +296,7 @@ export async function handleApp(
     }
     // POST /app/images/<id>/release?document=: the document that claimed it no longer places it (media.md "Releases").
     if (segments.length === 3 && segments[2] === 'release' && method === 'POST') {
-      const document = url.searchParams.get('document');
-      if (!isId(document)) return badRequest('invalid_document');
+      if (!document) return badRequest('invalid_document');
       return json(await releaseImage(env, bucket, app, id, document));
     }
     return notFound();
@@ -286,7 +330,7 @@ export async function handleApp(
   // GET /app/usage?owner=: which documents, in any app, place each of the owner's images.
   if (segments[0] === 'usage' && segments.length === 1 && method === 'GET') {
     if (!isId(owner)) return badRequest('invalid_owner');
-    return json(await usageOf(env, owner));
+    return json(await usageOf(env, await galleryNamed(env, owner, viewer)));
   }
 
   // GET /app/unused?owner=&document=&ids=: which of those images nothing but that document uses (media.md "Unused
@@ -297,7 +341,8 @@ export async function handleApp(
     if (!isId(document)) return badRequest('invalid_document');
     const ids = parseUnusedImageIds(url.searchParams.get('ids'));
     if (!ids) return badRequest('invalid_ids');
-    return json({ unused: await unusedOf(env, app, owner, document, ids) });
+    const gallery = await galleryNamed(env, owner, viewer);
+    return json({ unused: await unusedOf(env, app, gallery, document, ids) });
   }
 
   // POST /app/refs: the images each listed document places now.
@@ -308,6 +353,17 @@ export async function handleApp(
     return ok();
   }
 
+  // POST /app/held: which of these pictures a document now holds as another, for a copy of it to name.
+  if (segments[0] === 'held' && segments.length === 1 && method === 'POST') {
+    const body = (await readJson(request)) as { document?: unknown; images?: unknown } | undefined;
+    const images = body?.images;
+    if (!isId(body?.document)) return badRequest('invalid_document');
+    if (!Array.isArray(images) || images.length > HELD_MAX || !images.every(isId)) {
+      return badRequest('invalid_body');
+    }
+    return json({ held: await heldImages(env, body.document, images) });
+  }
+
   if (segments[0] === 'owners') {
     // POST /app/owners/merge: a guest signed up.
     if (segments[1] === 'merge' && segments.length === 2 && method === 'POST') {
@@ -315,9 +371,11 @@ export async function handleApp(
       if (!isId(body?.from) || !isId(body?.to) || body.from === body.to) {
         return badRequest('invalid_body');
       }
-      const merged = await mergeOwner(env, body.from, body.to);
+      // Into the account's own space's gallery, theirs alone to see (media.md "A person's own space").
+      const own = await galleryNamed(env, body.to);
+      const merged = await mergeOwner(env, body.from, own);
       // Their Personal library goes with their pictures (libraries.md "Account and guest lifecycle").
-      const items = await mergeOwnerItems(env, body.from, body.to);
+      const items = await mergeOwnerItems(env, body.from, body.to, own);
       // And their walkthroughs (walkthroughs.md "Deleting").
       const walkthroughs = await mergeOwnerWalkthroughs(env, body.from, body.to);
       console.info('[media] merged a guest', {
@@ -329,10 +387,9 @@ export async function handleApp(
       });
       return json(merged);
     }
-    // DELETE /app/owners/<owner>: an account deleted, so every image it uploaded goes.
+    // DELETE /app/owners/<owner>: an account deleted, so what is kept as theirs alone goes (own-space/forget.ts).
     if (segments.length === 2 && method === 'DELETE' && isId(segments[1])) {
-      const ids = await deleteOwnerRows(env, segments[1]);
-      await deleteOwnerItems(env, segments[1]);
+      const ids = await forgetPictures(env, segments[1]);
       // Every walkthrough they recorded, in every app, goes with their pictures.
       const walkthroughs = await deleteOwnerWalkthroughs(env, bucket, segments[1]);
       for (let i = 0; i < ids.length; i += 1000) {
@@ -426,6 +483,7 @@ async function upload(
   bucket: R2Bucket,
   app: MediaApp,
   owner: string,
+  gallery: Gallery,
 ): Promise<Response> {
   const declaredType = (request.headers.get('Content-Type') ?? '').toLowerCase();
   const isFile = isAcceptedFileType(declaredType);
@@ -452,11 +510,24 @@ async function upload(
     if (document) await claimRef(env, app, document, image.id);
     return json({ image, deduped });
   };
+  const originalName = originalNameOf(request.headers.get(IMAGE_NAME_HEADER));
+  // The gallery's picture with the bytes just sent, or null. One its uploader doesn't see is answered as if it were new,
+  // under the name they gave it. In a space's gallery it is everyone's from now on, as anything added there is; only when
+  // the app says who uploads, so a call that doesn't never opens a picture to anyone.
+  const already = async (sha256: string): Promise<Response | null> => {
+    const held = await findBySha(env, gallery, sha256, 'any');
+    if (!held) return null;
+    if (seesIn(gallery, held)) return answer(rowToImage(held), true);
+    if (gallery.converted && gallery.viewer !== null)
+      await shareImage(env, held.id, gallery, originalName);
+    return answer(rowToImage({ ...held, original_name: originalName }), false);
+  };
 
   const headerSha = (request.headers.get(IMAGE_SHA256_HEADER) ?? '').toLowerCase();
   if (/^[0-9a-f]{64}$/.test(headerSha)) {
-    const known = await findBySha(env, owner, headerSha);
-    if (known) return answer(known, true);
+    // A bare hash finds only what its sender sees.
+    const known = await findBySha(env, gallery, headerSha, 'seen');
+    if (known) return answer(rowToImage(known), true);
   }
 
   const caps: Caps = {
@@ -467,7 +538,7 @@ async function upload(
   const full =
     caps.maxBytes === null
       ? null
-      : galleryFull(caps, await ownerTotals(env, owner), declaredLength, limits);
+      : galleryFull(caps, await ownerTotals(env, gallery), declaredLength, limits);
 
   // A PDF has no size to draw at: stored 0 by 0, whatever was sent (media.md "PDFs").
   const width = isFile ? 0 : Number(request.headers.get(IMAGE_WIDTH_HEADER) ?? '0');
@@ -478,7 +549,6 @@ async function upload(
   ) {
     return badRequest('invalid_dimensions');
   }
-  const originalName = originalNameOf(request.headers.get(IMAGE_NAME_HEADER));
   const source = imageSourceOf(request.headers.get(IMAGE_SOURCE_HEADER));
 
   const bytes = await request.arrayBuffer();
@@ -489,8 +559,8 @@ async function upload(
 
   // The hash of the file as picked, so the same file dedupes however its metadata is stripped below.
   const sha256 = await sha256Hex(bytes);
-  const existing = await findBySha(env, owner, sha256);
-  if (existing) return answer(existing, true);
+  const existing = await already(sha256);
+  if (existing) return existing;
   if (full) return full;
 
   // Every picture loses its metadata (GPS, camera serial, comments, XMP) before it is stored; the pixels are
@@ -511,7 +581,7 @@ async function upload(
   const id = crypto.randomUUID();
   await bucket.put(id, stored, {
     httpMetadata: { contentType: sniffed },
-    customMetadata: { owner, app },
+    customMetadata: { owner: gallery.into, app },
   });
   let image;
   try {
@@ -519,7 +589,6 @@ async function upload(
       env,
       {
         id,
-        owner,
         app,
         content_type: sniffed,
         byte_size: stored.byteLength,
@@ -530,6 +599,7 @@ async function upload(
         document,
         source,
       },
+      gallery,
       caps,
     );
   } catch (err) {
@@ -540,11 +610,11 @@ async function upload(
   if (!image) {
     await bucket.delete(id);
     // The same bytes landed at the same moment from another upload: theirs is the answer.
-    const raced = await findBySha(env, owner, sha256);
-    if (raced) return answer(raced, true);
+    const raced = await already(sha256);
+    if (raced) return raced;
     // A racing upload filled the gallery after the check above.
     return (
-      galleryFull(caps, await ownerTotals(env, owner), stored.byteLength, limits) ??
+      galleryFull(caps, await ownerTotals(env, gallery), stored.byteLength, limits) ??
       json({ error: 'upload_conflict' }, { status: 409 })
     );
   }

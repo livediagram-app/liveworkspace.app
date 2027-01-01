@@ -78,6 +78,47 @@ export function pillDescription(status: PublishStatus | null): string {
   }
 }
 
+/** What someone who only reads the status is told on the corner card (publishing.md "What a Participant reads"): the
+ *  state itself, never the word Publish. `label` is drawn in the pill; the dot takes `tone`. */
+export function readerPillWords(status: PublishStatus | null): {
+  label: string;
+  tone: Tone;
+  description: string;
+} {
+  if (!status)
+    return {
+      label: 'Status',
+      tone: 'idle',
+      description: 'Whether this site is on the web, its address and its history.',
+    };
+  switch (status.state) {
+    case 'never':
+      return { label: 'Not Published', tone: 'idle', description: 'Not on the web yet.' };
+    case 'live':
+      return {
+        label: 'Live',
+        tone: 'live',
+        description: status.changes
+          ? `Live, with ${changesWords(status.changes)} not published yet. See its address and history.`
+          : 'Live, up to date. See its address and history.',
+      };
+    case 'unpublished':
+      return { label: 'Unpublished', tone: 'idle', description: 'Off the web for now.' };
+    case 'suspended':
+      return {
+        label: 'On Hold',
+        tone: 'warning',
+        description: 'On hold while reports about it are reviewed.',
+      };
+    case 'taken-down':
+      return {
+        label: 'Taken Down',
+        tone: 'error',
+        description: 'Taken down for breaking the Acceptable Use rules.',
+      };
+  }
+}
+
 /** Each publish step, while it runs. */
 export const STEP_RUNNING: Record<PublishStep, string> = {
   snapshot: 'Reading the saved site',
@@ -170,7 +211,7 @@ export function releaseWords(releasesAt: number | null, now: number): string {
   const left = releasesAt - now;
   if (left <= 0) return 'Released at the next check.';
   const days = Math.ceil(left / DAY_MS);
-  return `${days} ${days === 1 ? 'day' : 'days'} left to connect it, then it's released.`;
+  return `${days} ${days === 1 ? 'day' : 'days'} left to connect it, then it’s released.`;
 }
 
 /** A record as one line to copy into a DNS provider's form. */
@@ -257,7 +298,13 @@ export type OverviewWords = {
   line: string;
 };
 
-export function overviewWords(status: PublishStatus, now: number, running: boolean): OverviewWords {
+export function overviewWords(
+  status: PublishStatus,
+  now: number,
+  running: boolean,
+  /** For someone who only reads it: who could publish it, where nobody has. */
+  reader = false,
+): OverviewWords {
   const at = status.liveBuild?.at ?? status.history[0]?.at ?? null;
   const ago = at === null ? null : formatRelativeTime(Math.max(0, now - at));
   const by = status.liveBuild?.by ? ` by ${status.liveBuild.by}` : '';
@@ -268,7 +315,9 @@ export function overviewWords(status: PublishStatus, now: number, running: boole
       return {
         chip: 'Not Published',
         tone,
-        line: 'Not on the web yet.',
+        line: reader
+          ? 'Not on the web yet. The site’s owner and Editors can publish it.'
+          : 'Not on the web yet.',
       };
     case 'unpublished':
       return {

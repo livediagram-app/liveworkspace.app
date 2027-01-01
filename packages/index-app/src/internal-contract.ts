@@ -13,6 +13,7 @@ import type { DiagramFromGraphInput, KitLinkKind } from '@liveworkspace/index-cl
 import type {
   AccessGrantedNotice,
   AccessRequestedNotice,
+  ApprovalGivenNotice,
   ApprovalNotice,
   CommunityStateAnswer,
   CommunityStateAsk,
@@ -20,6 +21,7 @@ import type {
   ItemNotice,
   ItemStanding,
   Level,
+  ShownChange,
 } from '@liveworkspace/index-client';
 import type { ConnectedTabOutcome, DisconnectedTabOutcome } from './connected-tabs';
 import type {
@@ -79,6 +81,9 @@ export type ExportQuery = {
   // The public link (a Community post's) the reader came in by: the app draws what that link may show, or refuses
   // (`not_found`) when it shows nothing now. Null for everyone else.
   code: string | null;
+  // A website's visitor (one-explorer-contracts.md "A site's link"): draw what a public link's visitor sees, with no
+  // comments and nobody named. The caller has checked the link itself.
+  site?: boolean;
   // The reader's appearance (`svg` only): null draws as the app does with no reader.
   appearance: ExportAppearance | null;
   // The version the caller already holds (`If-None-Match`): `unchanged` when it is still the content's, undrawn.
@@ -86,6 +91,10 @@ export type ExportQuery = {
 };
 
 // `version`: the content's last save (epoch ms), sent back as the ETag.
+/** Said beside a drawing made for a website's visitor, so no caller shows one from an app that doesn't know them. */
+export const EXPORT_VIEW_HEADER = 'X-Preview-View';
+export const EXPORT_SITE_VIEW = 'site';
+
 export type ExportResult =
   | { status: 'ok'; body: string | Uint8Array; contentType: string; version: number }
   | { status: 'empty'; version: number }
@@ -124,6 +133,10 @@ export type InternalItemHandlers = {
   notice?: (itemId: string, notice: ItemNotice) => Promise<unknown>;
   // An approval request (approvals.md "The email"): the app emails the approvers, off the index's path.
   approvalRequested?: (itemId: string, notice: ApprovalNotice) => Promise<unknown>;
+  // The request closed as approved (approvals.md "Rules that wait for it"): the item's rules hear it.
+  approvalGiven?: (itemId: string, notice: ApprovalGivenNotice) => Promise<unknown>;
+  // livesites: something the site shows changed (site-sources.md "Word of a change").
+  shownChanged?: (itemId: string, change: ShownChange) => Promise<unknown>;
   // Request Access (request-access.md "The emails"): someone asked for access, the app emails the recipients; a
   // manager granted it, the app emails the requester. Off the index's path.
   accessRequested?: (itemId: string, notice: AccessRequestedNotice) => Promise<unknown>;

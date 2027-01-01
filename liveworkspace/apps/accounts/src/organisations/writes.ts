@@ -123,12 +123,14 @@ export type MovingTeam = {
 };
 
 export async function teamToMove(db: D1Database, teamId: string): Promise<MovingTeam | null> {
-  // A My Work is its owner's alone: no organisation takes it in, by any door.
+  // A My Work not converted yet is its owner's alone, and a space made for a person is in no organisation: none takes one
+  // in, by any door.
   if (myWorkOwner(teamId)) return null;
   return db
     .prepare(
       `SELECT t.id, t.name, t.organisationId, o.name AS fromName FROM team t
-       LEFT JOIN organisation o ON o.id = t.organisationId WHERE t.id = ? AND t.deletedAt IS NULL`,
+       LEFT JOIN organisation o ON o.id = t.organisationId WHERE t.id = ? AND t.deletedAt IS NULL
+         AND t.madeForPerson = 0`,
     )
     .bind(teamId)
     .first<MovingTeam>();
@@ -152,7 +154,7 @@ export function moveTeamStatements(
     db
       .prepare(
         `UPDATE team SET organisationId = ?, updatedAt = ?, rev = ${REV}
-         WHERE id = ? AND deletedAt IS NULL AND ${ORGANISATION_TEAMS} < ?`,
+         WHERE id = ? AND deletedAt IS NULL AND madeForPerson = 0 AND ${ORGANISATION_TEAMS} < ?`,
       )
       .bind(into.id, now, team.id, into.id, MAX_TEAMS_PER_ORGANISATION),
     // Requests about the team in the organisation it left are answered by its leaving: only once it has left, so a move
@@ -544,7 +546,8 @@ async function addJoinedMember(
         .prepare(
           `INSERT INTO team_member (id, teamId, userId, email, role, status, invitedBy, createdAt, updatedAt, rev)
            SELECT ?, ?, ?, ?, 'member', 'joined', ?, ?, ?, ${REV}
-           WHERE ${JOINED_TEAMS} < ? AND ${OPEN_MEMBERS} < ?`,
+           WHERE ${JOINED_TEAMS} < ? AND ${OPEN_MEMBERS} < ?
+             AND EXISTS (SELECT 1 FROM team WHERE id = ? AND deletedAt IS NULL)`,
         )
         .bind(
           memberId,
@@ -558,6 +561,7 @@ async function addJoinedMember(
           MAX_TEAMS_PER_ACCOUNT,
           team.id,
           limit,
+          team.id,
         );
   let written: D1Result[];
   try {

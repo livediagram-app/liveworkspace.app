@@ -21,6 +21,7 @@ export const RULE_TRIGGER_FORMAT =
   '{"kind":"manual"} (Run from a Card: run it with change_rules run); ' +
   '{"kind":"scheduled","every":"day"|"weekday"|"week"|"month","days"?:[0 Sunday to 6 Saturday, for week],' +
   '"dayOfMonth"?:1 to 31 (for month; past the month’s end is its last day),"at":"HH:MM" on the quarter hour}; ' +
+  '{"kind":"on_date","on":"YYYY-MM-DD","at":"HH:MM"} (once, on that day); ' +
   '{"kind":"due_in","days":1 to 30,"at":"HH:MM"} (that many days before a card is due); ' +
   '{"kind":"overdue","at":"HH:MM"} (the day after a card’s due date passed, not in a done column); ' +
   '{"kind":"stuck","days":1 to 90,"at":"HH:MM","statuses"?:[columns]} (daily: cards unchanged that long, outside ' +
@@ -44,7 +45,7 @@ export const RULE_TRIGGER_FORMAT =
   'in the app; repositories, up to 20, keeps it to those, absent every one the plan hears; its text may ' +
   'hold {{pull_request.title}}, {{pull_request.number}} and {{pull_request.url}}, a private repository’s title ' +
   'reading its short name outside a notify message). ' +
-  'A time trigger (scheduled, due_in, overdue, stuck) runs once for each card its conditions match (every card with none), ' +
+  'A time trigger (scheduled, on_date, due_in, overdue, stuck) runs once for each card its conditions match (every card with none), ' +
   'up to 100 a moment, at the time in the rule’s timeZone, and has nobody behind it: no who condition, no ' +
   '"trigger" assignee or recipient (nor does an incoming_webhook, an email_received or a GitHub trigger).';
 
@@ -116,7 +117,7 @@ export const RULE_STEPS_FORMAT =
     .map((a) => a.format)
     .join(
       '; ',
-    )} (the snapshot steps: top level only, of the whole plan; on a time trigger only a scheduled rule ` +
+    )} (the snapshot steps: top level only, of the whole plan; on a time trigger only a scheduled or on_date rule ` +
   'with no conditions and no card steps, which then runs once for the plan); ' +
   '{"kind":"if","conditions":[conditions],"then":[actions],"else":[actions]} (actions only inside: no if, for, ' +
   'notify, ai or wait); ' +

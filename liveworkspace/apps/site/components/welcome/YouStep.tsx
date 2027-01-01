@@ -22,6 +22,8 @@ import { CheckIcon, ChevronDownIcon, ClockIcon } from './icons';
 import { FAINT, FieldLabel, GlassField, INK, MUTED, TILE, Toggle } from './ui';
 
 export type YouProps = {
+  /** Their name was saved. */
+  onNamed?: () => void;
   host: ProfileHost;
   profile: Profile | null;
   accountName: string;
@@ -89,7 +91,7 @@ function Swatch({
   );
 }
 
-export function YouStep({ host, profile, accountName, picture }: YouProps) {
+export function YouStep({ host, profile, accountName, picture, onNamed }: YouProps) {
   const { setArt, announce } = useStep();
   const nameId = useId();
   const [name, setName] = useState(profile?.name ?? accountName);
@@ -178,7 +180,10 @@ export function YouStep({ host, profile, accountName, picture }: YouProps) {
     const cleaned = cleanProfileName(name);
     if (name.trim() === savedName.trim()) return true;
     const ok = await save({ name: cleaned }, 'Name saved.');
-    if (ok) setSavedName(name);
+    if (ok) {
+      setSavedName(name);
+      onNamed?.();
+    }
     return ok;
   });
 

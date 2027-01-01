@@ -21,7 +21,7 @@ import { isSearchChord, knowledgeSearch } from '@/lib/knowledge/search-open';
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
 import { SearchPanel } from '@/components/panels/SearchPanel';
-import type { SearchLeadGroup } from '@/components/panels/search-lead-group';
+import type { SearchLeadGroup } from '@liveworkspace/workbench/components/panels/search-lead-group';
 import { noteRecentPage, readRecentPages, RECENT_PAGES_MAX } from '@/lib/knowledge/recent-pages';
 import { KnowledgeResultRow } from './KnowledgeResultRow';
 import {

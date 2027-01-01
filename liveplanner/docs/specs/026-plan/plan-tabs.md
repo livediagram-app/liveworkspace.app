@@ -99,9 +99,10 @@ as every dialog's does, so no row lights up unasked.
   **Import a Plan**, "See what it will make, then import it.": the plan's name, then how many tabs, cards, card
   types, comment threads and rules it holds (each count that is above zero), a quiet line "Rules come in off: turn
   them on in Automations." when it holds any, the pictures line (below), and **Import Plan**. Pressing it
-  makes a new plan of the importer's own, in My Work, named as the file names it, with every tab (fresh
-  tab ids, links between them re-pointed), card (same ids and keys), card type, Sheet, comment thread and rule (off);
-  then it opens. While it imports the button reads **Importing…** and the back bar is held.
+  makes a new plan in the importer's [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md), named
+  as the file names it, with every tab (fresh tab ids, links between them re-pointed), card (same ids and keys), card
+  type, Sheet, comment thread and rule (off); then it opens. While it imports the button reads **Importing…** and the
+  back bar is held.
   - **Pictures** stay links: a card's pictures and Image fields keep their ids and the file carries no bytes, so in
     the new plan a picture shows only to whoever uploaded it ("Pictures stay with the plan they came from: they show
     here only to whoever uploaded them."), the line shown only when a card holds one.

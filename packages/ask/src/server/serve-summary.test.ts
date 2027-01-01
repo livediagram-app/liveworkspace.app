@@ -134,7 +134,7 @@ describe('the summary on built-in AI', () => {
     const res = await serveSelectionSummary(doorOf({ credits, builtIn }));
     expect(res.status).toBe(200);
     expect(order).toEqual(['model', 'credit']);
-    expect(spend).toHaveBeenCalledWith('p:user_owner', 'aiCredits', 1);
+    expect(spend).toHaveBeenCalledWith('t:my_user_owner', 'aiCredits', 1);
   });
 
   it('with Pro on, charges nothing when the model fails or writes nothing', async () => {
@@ -170,7 +170,7 @@ describe('the summary on built-in AI', () => {
         error: 'ai_credits_used',
         message: SUMMARY_WORDS.used,
         limit: 'aiCreditsPerMonth',
-        owner: 'p:user_owner',
+        owner: 't:my_user_owner',
         used: 50,
         max: 50,
       },

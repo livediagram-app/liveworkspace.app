@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { IMAGE_REMOVE_MAX } from '../images/remove';
-import { mcpDeleteImage, mcpUploadImage } from './image-tools';
+import { createGalleryTools } from './image-tools';
+
+const { mcpDeleteImage, mcpUploadImage } = createGalleryTools({ arg: 'designId', noun: 'design' });
 
 describe('the gallery writers', () => {
   it('upload_image adds, never removes', () => {
@@ -10,8 +12,10 @@ describe('the gallery writers', () => {
       behaviour: 'write',
       openWorld: true,
     });
+    expect(mcpUploadImage.description).toContain('the space the design is in (designId)');
+    expect(Object.keys(mcpUploadImage.mcpShapes.input)).toContain('designId');
     expect(mcpUploadImage.idempotent).toBeUndefined();
-    expect(mcpUploadImage.description).toContain('SVG is refused');
+    expect(mcpUploadImage.description).toContain('an SVG, which is stored as a sharp PNG');
     expect(mcpUploadImage.description).toContain('Made by AI');
     expect(mcpUploadImage.input.parse({ url: 'https://a.example.com/a.png' })).toEqual({
       url: 'https://a.example.com/a.png',
@@ -27,6 +31,7 @@ describe('the gallery writers', () => {
       idempotent: true,
     });
     expect(mcpDeleteImage.description).toContain('broken picture');
+    expect(mcpDeleteImage.description).toContain('only its admins');
     const input = mcpDeleteImage.input;
     expect(input.safeParse({ imageIds: [] }).success).toBe(false);
     expect(

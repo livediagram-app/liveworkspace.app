@@ -29,16 +29,19 @@ const PLUS_SIDES = ['below', 'right', 'above', 'left'] as const;
 const ringOpen = () =>
   document.querySelector<HTMLElement>('[data-quick-plus][aria-expanded="true"]');
 
-// The step on the "+" ring: opens the first "+" on screen, rings its add option, and closes the ring on leaving.
+const ghostOf = (action: string) => `[data-next-ghost][aria-label="${action}"]`;
+
+// The step on the graphic's own add: its ghost (docs/specs/008-canvas/next-item-ghosts.md) where it shows one; else it
+// opens the first "+" on screen, rings its add option, and closes the ring on leaving.
 export function addRowStep(id: string, title: string, body: string, action: string): Step {
   return {
     id,
     title,
     body,
-    selector: () => `[data-quick-ring] button[aria-label="${action}"]`,
+    selector: () => `${ghostOf(action)}, [data-quick-ring] button[aria-label="${action}"]`,
     prepare: async (api) => {
       api.clearPreview();
-      if (ringOpen()) return;
+      if (ringOpen() || document.querySelector(ghostOf(action))) return;
       for (const side of PLUS_SIDES) {
         const plus = document.querySelector<HTMLElement>(`[data-quick-plus="${side}"]`);
         if (plus && plus.getClientRects().length > 0) {

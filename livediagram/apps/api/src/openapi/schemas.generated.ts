@@ -2856,6 +2856,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "postId": {
         "type": "string"
+      },
+      "site": {
+        "const": true,
+        "type": "boolean"
       }
     },
     "required": [
@@ -4477,6 +4481,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "string",
           "null"
         ]
+      },
+      "needsPro": {
+        "type": "string"
       }
     },
     "required": [

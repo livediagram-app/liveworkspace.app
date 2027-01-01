@@ -216,7 +216,7 @@ livediagram tab add "Auth flow" Details -f detail.mmd       # a new tab, empty, 
 livediagram tab rename "Auth flow" Details "Detail view"
 livediagram tab folder "Auth flow" --tab Details --folder Plans  # into a tab folder; --loose, --rename, --ungroup
 livediagram tab rm "Auth flow" Scratch                      # delete one tab; the others stay
-livediagram folder create Architecture                      # a folder in My Work; --in for inside another
+livediagram folder create Architecture                      # a folder in your own space; --in for inside another
 ```
 
 </AppNote>
@@ -232,7 +232,7 @@ liveplanner tab add "Sprint 14" Roadmap --template project-planner   # a new tab
 liveplanner tab rename "Sprint 14" Roadmap "Roadmap 2027"
 liveplanner tab folder "Sprint 14" --tab Roadmap --folder Plans      # into a tab folder; --loose takes it out
 liveplanner tab rm "Sprint 14" Scratch                               # delete one tab; the others stay
-liveplanner folder create Sprints                                    # a folder in My Work; --in for inside another
+liveplanner folder create Sprints                                    # a folder in your own space; --in for inside another
 ```
 
 </AppNote>
@@ -248,7 +248,7 @@ livedocuments tab add "Launch deck" Details -f detail.json   # a new tab, empty,
 livedocuments tab rename "Launch deck" Details "Appendix"
 livedocuments tab folder "Launch deck" --tab Details --folder Plans  # into a tab folder; --loose, --rename, --ungroup
 livedocuments tab rm "Launch deck" Scratch                   # delete one tab; the others stay
-livedocuments folder create Launches                         # a folder in My Work; --in for inside another
+livedocuments folder create Launches                         # a folder in your own space; --in for inside another
 ```
 
 </AppNote>
@@ -264,7 +264,7 @@ livedesign tab add "Auth flow" Details -f detail.json        # a new tab, empty,
 livedesign tab rename "Auth flow" Details "Detail view"
 livedesign tab folder "Auth flow" --tab Details --folder Plans   # into a tab folder; --loose, --rename, --ungroup
 livedesign tab rm "Auth flow" Scratch                        # delete one tab; the others stay
-livedesign folder create Brands                              # a folder in My Work; --in for inside another
+livedesign folder create Brands                              # a folder in your own space; --in for inside another
 ```
 
 </AppNote>
@@ -276,7 +276,7 @@ livesites site create "Shop"                                       # blank
 livesites site create "Bakery site" --template bakery             # a whole site from a site template
 livesites site rename "Bakery site" "Crumb & Co"
 livesites site share "Crumb & Co" --role edit --expiry week
-livesites folder create Clients                                   # a folder in My Work; --in for inside another
+livesites folder create Clients                                   # a folder in your own space; --in for inside another
 ```
 
 </AppNote>
@@ -391,6 +391,7 @@ The CLI has no permanent delete for a whole <Noun />, <NotFor app="livesites">an
 livediagram image ls                 # your pictures: id, pixels, size, name
 livediagram image add chart.png      # a PNG, JPEG, WebP or GIF up to 10 MB, or a public https URL
 livediagram image rm 3f9c2a1e        # kept, and named where it is used, unless --force
+livediagram image add chart.png --for Roadmap  # into the space Roadmap is in; image ls --for lists it
 ```
 
 </AppNote>
@@ -401,6 +402,7 @@ livediagram image rm 3f9c2a1e        # kept, and named where it is used, unless 
 livedocuments image ls                 # your pictures: id, pixels, size, name
 livedocuments image add chart.png      # a PNG, JPEG, WebP or GIF up to 10 MB, or a public https URL
 livedocuments image rm 3f9c2a1e        # kept, and named where it is used, unless --force
+livedocuments image add chart.png --for Roadmap  # into the space Roadmap is in; image ls --for lists it
 ```
 
 </AppNote>
@@ -411,6 +413,7 @@ livedocuments image rm 3f9c2a1e        # kept, and named where it is used, unles
 livedesign image ls                 # your pictures: id, pixels, size, name
 livedesign image add chart.png      # a PNG, JPEG, WebP or GIF up to 10 MB, or a public https URL
 livedesign image rm 3f9c2a1e        # kept, and named where it is used, unless --force
+livedesign image add chart.png --for Roadmap  # into the space Roadmap is in; image ls --for lists it
 ```
 
 </AppNote>
@@ -421,6 +424,7 @@ livedesign image rm 3f9c2a1e        # kept, and named where it is used, unless -
 livesites image ls                 # your pictures: id, pixels, size, name
 livesites image add chart.png      # a PNG, JPEG, WebP or GIF up to 10 MB, or a public https URL
 livesites image rm 3f9c2a1e        # kept, and named where it is used, unless --force
+livesites image add chart.png --for Roadmap  # into the space Roadmap is in; image ls --for lists it
 ```
 
 </AppNote>
@@ -435,7 +439,7 @@ livesites image rm 3f9c2a1e        # kept, and named where it is used, unless --
 
 <NotFor app="liveplanner">
 
-`image add` prints the id <Per livesites="a section's picture takes" all={<>an image element's <code>imageId</code> takes</>} />; uploading the same picture again gives back the one you already have. There is no Trash for pictures.
+`image add` prints the id <Per livesites="a section's picture takes" all={<>an image element's <code>imageId</code> takes</>} />; uploading the same picture again gives back the one you already have. A picture goes to the gallery of your own space unless `--for` names the file it is for, and each command prints which. `image ls --space <id>` lists one space's pictures, and `image rm --space <id>` removes them if you are its admin. There is no Trash for pictures.
 
 </NotFor>
 

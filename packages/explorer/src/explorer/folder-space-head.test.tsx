@@ -179,7 +179,7 @@ describe('a team’s folder', () => {
   it('reached by a link, reads the team once, as its Files tab would, and draws its header', async () => {
     const { host } = page({ kind: 'team', id: 'team1', folderId: 't2' });
     expect(await screen.findByRole('button', { name: 'Open Design' })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 1, name: 'Team Drafts' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Team Drafts' })).toBeTruthy();
     expect(host.team).toHaveBeenCalledTimes(1);
   });
 

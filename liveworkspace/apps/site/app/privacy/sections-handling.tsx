@@ -88,14 +88,14 @@ export const HANDLING_SECTIONS: LegalSection[] = [
           <li>
             <strong>Account and service emails</strong>: team invitations from liveworkspace.app
             (with up to three reminders while unanswered), a confirmation when you delete your
-            account, a one-time reminder a week before an API token expires, a note whenever your
-            own or your team&rsquo;s AI key is added, replaced or removed, a link when a download of
-            your data, or of a team&rsquo;s you are an admin of, is ready (or a note if it failed),
-            and a note if one of your forms is suspended after reports.
+            account, a one-time reminder a week before an API token expires, a note to a
+            space&rsquo;s admins whenever its AI key is added, replaced or removed, a link when a
+            download of your data, or of a team&rsquo;s you are an admin of, is ready (or a note if
+            it failed), and a note if one of your forms is suspended after reports.
           </li>
           <li>
             <strong>Notifications about your work</strong>: when someone first opens a document you
-            shared, comments on one you own, fills in one of your forms, answers a team invitation
+            shared, comments on one of yours, fills in one of your forms, answers a team invitation
             you sent, asks you to approve something, assigns you an action or mentions you. A
             mention quotes the comment (up to about 280 characters); an assigned action includes its
             name and the start of its description. In liveknowledge, also when a page you look after
@@ -165,19 +165,20 @@ export const HANDLING_SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          If you add a connection to an item (for your own items, or as a team&rsquo;s admin for the
-          team&rsquo;s), the item&rsquo;s automation rules can post messages through it to the
-          address you choose: any HTTPS address, a Slack channel or a Microsoft Teams channel. Each
-          message holds the item&rsquo;s name and link, the rule&rsquo;s name, and the words the
-          rule wrote, which can include a short detail such as the opening words of a comment. What
-          happens to it there is governed by that service&rsquo;s own terms and privacy policy.
+          If you add a connection to an item, as an admin of the space it is in, the item&rsquo;s
+          automation rules can post messages through it to the address you choose: any HTTPS
+          address, a Slack channel or a Microsoft Teams channel. Each message holds the item&rsquo;s
+          name and link, the rule&rsquo;s name, and the words the rule wrote, which can include a
+          short detail such as the opening words of a comment. What happens to it there is governed
+          by that service&rsquo;s own terms and privacy policy.
         </p>
         <p>
           We keep each connection&rsquo;s name, and its address and signing secret (both encrypted,
           apart from the address&rsquo;s host name), with its last 20 deliveries (the kind of
           message, when, the item&rsquo;s name, who acted, the detail it carried, and the answer
-          that came back). Your own connections are deleted with your account; a team&rsquo;s are
-          paused when the person who added it stops being one of its admins.
+          that came back). Connections in a space only you are in are deleted with your account. In
+          a space with other people in it, a connection is paused when the person who added it stops
+          being one of its admins.
         </p>
       </>
     ),
@@ -187,12 +188,13 @@ export const HANDLING_SECTIONS: LegalSection[] = [
     title: 'Downloading your data',
     body: (
       <p>
-        If you have an account, you can download everything you own, in every app, as one file: your
-        documents, a picture of each tab, the comments you wrote in them, your profile and the
-        images you uploaded. A team&rsquo;s admins can do the same for the team&rsquo;s documents.
-        The file is built on our servers and kept in Cloudflare object storage until its link
-        lapses, 3 days after it is ready, when it is deleted. The link only works while you are
-        signed in as the account it was made for.
+        If you have an account, you can download everything in your own space, from every app, as
+        one file: its documents, a picture of each tab, the comments you wrote in them, your profile
+        and the images you uploaded. The admins of a space other people are in can do the same for
+        what is in that space (for one still called My Work, only you can). The file is built on our
+        servers and kept in Cloudflare object storage until its link lapses, 3 days after it is
+        ready, when it is deleted. The link only works while you are signed in as the account it was
+        made for.
       </p>
     ),
   },
@@ -210,8 +212,12 @@ export const HANDLING_SECTIONS: LegalSection[] = [
               name of the space or organisation it is for, how many members it pays for, and the
               currency, chosen from the country your connection comes from. From Stripe we keep its
               customer and subscription ids, the plan, its state, the number of members, the
-              currency, the amount and the billing dates. When a member of a space asks its admins
-              for Pro, we keep who asked, their name and their note.
+              currency, the amount and the billing dates. We keep which account&rsquo;s card pays,
+              and since when: a space&rsquo;s other admins see that person&rsquo;s name, never their
+              card, address or invoices. If they leave, we keep their Stripe customer id with the
+              subscription they paid for, for refunds and our legal records, and show it to nobody.
+              When a member of a space asks its admins for Pro, we keep who asked, their name and
+              their note.
             </p>
           ),
         },
@@ -235,8 +241,8 @@ export const HANDLING_SECTIONS: LegalSection[] = [
             space you are in.
           </li>
           <li>
-            <strong>Anthropic or OpenAI</strong>: only if you, your team or a knowledgebase saved a
-            key with that provider, and only for the model calls that run on it (see{' '}
+            <strong>Anthropic or OpenAI</strong>: only if a space you are in, or a knowledgebase,
+            has a key with that provider, and only for the model calls that run on it (see{' '}
             <a href="#ai-features">AI features</a>).
           </li>
           {proOn() && (
@@ -297,37 +303,49 @@ export const HANDLING_SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          You can delete any document you own at any time. It waits in the Trash for 7 days on Free
-          or 30 on Pro so you can restore it, and is then removed for good, with its content,
-          comments, earlier versions, share links, walkthroughs and form responses. A document left
-          empty and untouched for 30 days moves to the Trash on its own.
+          You can delete any document in your own space, or in a team you are in, at any time. It
+          waits in the Trash for 7 days on Free or 30 on Pro so you can restore it, and is then
+          removed for good, with its content, comments, earlier versions, share links, walkthroughs
+          and form responses. A document left empty and untouched for 30 days moves to the Trash on
+          its own.
+        </p>
+        <p>
+          When a space is deleted, each file in it goes back to whoever made it, in their own space,
+          and the people who were in the deleted space can no longer open it, unless it is shared
+          with them by a link. If you delete your own space, you choose: the files you made there
+          move to another of your spaces, or are deleted for good straight away, without waiting in
+          the Trash. Files other people made are never deleted by that. To count them exactly, we
+          keep a list of which files you were told of until the deletion is done, or for 7 days if
+          you don&rsquo;t go ahead.
         </p>
         <p>
           You can delete your account yourself from <strong>Settings</strong>, then{' '}
           <strong>Account</strong>, then <strong>Delete Account</strong>, in any app, with a code we
-          email you to confirm it. Your liveworkspace account closes, for every app at once: the
-          documents you own in every app (the Trash included), your folders, images and preferences,
-          your account details and Google picture address, sessions, the Google and GitHub accounts
-          you sign in with, API tokens, sign-in records, phone notification devices, your My
-          Work&rsquo;s AI key and any AI key you added to another space, your Forum posts and your
-          own connections are deleted, starting straight away (a document&rsquo;s app confirms it
-          has gone, and is asked again until it does). Before any of that, every Google Drive sync
-          you connected stops; if we can&rsquo;t confirm that, nothing is deleted and we ask you to
-          try again. We also remove our access at Google and delete any download of your data at the
-          same time; if either fails, the access ends when you remove it in your Google account, and
-          a download is deleted by itself after 3 days. You leave every team (a team you ran alone
-          goes; one you were the only admin of passes to its longest-standing member). Documents
-          that belong to a team stay with the team. If you had added people to your My Work, it
-          closes for them too, with everything in it.
+          email you to confirm it. Your liveworkspace account closes, for every app at once: every
+          document in a space only you are in, in every app (the Trash included), its folders and
+          images, your preferences, your account details and Google picture address, sessions, the
+          Google and GitHub accounts you sign in with, API tokens, sign-in records, phone
+          notification devices, any AI key you added to a space, your Forum posts and the
+          connections in a space only you are in are deleted, starting straight away (a
+          document&rsquo;s app confirms it has gone, and is asked again until it does). Before any
+          of that, every Google Drive sync you connected stops; if we can&rsquo;t confirm that,
+          nothing is deleted and we ask you to try again. We also remove our access at Google and
+          delete any download of your data at the same time; if either fails, the access ends when
+          you remove it in your Google account, and a download is deleted by itself after 3 days. A
+          space only you are in goes. You leave every other space, and one you were the only admin
+          of passes to its longest-standing member. What is in a space with other people in it stays
+          with them, what you made there included. What only you could see there goes: a file in its
+          Archive with your account, and a picture in its gallery once no document shows it. That
+          goes for the space made for you too, whether or not it is still called My Work.
         </p>
         <p>
           Other things are kept only as long as they are useful: anonymous product events for 60
           days, changes made by connected AI tools for 30 days, so they can be undone, Timeline
-          entries for 30 days, Inbox updates for 14, Forum reports for 90 and a team&rsquo;s log for
-          365. A guest&rsquo;s documents have no account to delete: remove them in the Explorer, or
-          ask us. A guest id that no app has been handed for 400 days can&rsquo;t be used again, so
-          its preferences, display name and colour are then deleted, and so is every document it
-          owns, the Trash included, as a closed account&rsquo;s are.
+          entries for 30 days, Inbox updates for 14, Forum reports for 90 and a space&rsquo;s log
+          for 365. A guest&rsquo;s documents have no account to delete: remove them in the Explorer,
+          or ask us. A guest id that no app has been handed for 400 days can&rsquo;t be used again,
+          so its preferences, display name and colour are then deleted, and so is every document in
+          its space, the Trash included, as a closed account&rsquo;s are.
         </p>
         <p>
           Our databases are run by Cloudflare, which keeps rolling backups of them so they can be

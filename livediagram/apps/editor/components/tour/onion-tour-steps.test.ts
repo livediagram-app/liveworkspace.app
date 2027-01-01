@@ -41,7 +41,9 @@ describe('onionTourSteps', () => {
     const sel = (id: string) => steps.find((s) => s.id === id)!.selector!(api());
     expect(sel('core')).toBe('[data-element-id="on"] [data-concept-row="0"]');
     expect(sel('outer')).toBe('[data-element-id="on"] [data-concept-row="3"]');
-    expect(sel('add')).toBe('[data-quick-ring] button[aria-label="Add Ring"]');
+    expect(sel('add')).toBe(
+      '[data-next-ghost][aria-label="Add Ring"], [data-quick-ring] button[aria-label="Add Ring"]',
+    );
     expect(steps[0]!.body).toContain('Its 4 rings');
   });
 

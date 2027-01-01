@@ -1,5 +1,6 @@
 // The tools' zod input shapes (docs/specs/015-api/mcp-server.md §4). They state facts about the tools, never rules for
 // the caller (§4.15).
+import { placeShape } from '@liveworkspace/agent-verbs/mcp/place-schema';
 import { z } from 'zod';
 import { BREAKPOINTS } from '@livesites/design/site';
 import { SITE_DESCRIBE_MAX } from '@livesites/templates/site/describe';
@@ -23,9 +24,8 @@ const templateField = z
   .string()
   .optional()
   .describe(
-    'What the site starts from: a site template\u2019s id from list_templates ("bakery", "saas", "architect", "event", ' +
-      '"journal", "personal", or "blank" for the Blank Site), or an older wireframe template kind as an alias for the ' +
-      'site template closest to it ("wireframe-blog" makes "journal"). Without one the tab has no site yet, and ' +
+    'What the site starts from: a site template\u2019s id from list_templates ("bakery", "journal", or "blank" for the ' +
+      'Blank Site); an older wireframe template kind is taken as the closest. Without one the tab has no site yet, and ' +
       'change_site start begins it.',
   );
 
@@ -34,17 +34,16 @@ const themeId = themeIdSchema(THEMES);
 const themeField = themeId
   .optional()
   .describe(
-    `The tab's preset theme id. One of: ${themeIds}. Defaults to "brand". The site's own colours are its Theme ` +
-      'Studio theme, which change_site sets.',
+    `The tab's preset theme id. One of: ${themeIds}. Defaults to "brand". The site's own colours are ` +
+      'change_site\u2019s theme.',
   );
 
 const finishField = z
   .enum(FINISHES as unknown as [Finish, ...Finish[]])
   .optional()
   .describe(
-    'How the tab is drawn (docs/specs/008-canvas/finish.md): "flexible" (the default), "professional" ' +
-      '(crisp corners, thin lines, no shadows), "sketch" (hand-drawn pencil lines, hatched fills, a ' +
-      'handwriting font) or "marker" (bold felt-tip lines, coloured-in fills, marker lettering).',
+    'How the tab is drawn: flexible (the default), professional (crisp, thin lines), sketch (hand-drawn pencil) or ' +
+      'marker (bold felt-tip).',
   );
 
 // Icon search (docs/specs/015-api/mcp-server.md §4.5a): the ids a site item's "icon" takes, found by what they show.
@@ -85,8 +84,8 @@ export const readSiteShape = {
     .enum(['site', ...TAB_VIEW_NAMES])
     .optional()
     .describe(
-      'What to read. site (the default): its pages, routes, sections, header, footer, theme and publish state; with ' +
-        'ref one page or section and its node ids. comments: its open comment threads in full.',
+      'site (the default): the site view; with ref one page or section and its node ids. comments: its open comment ' +
+        'threads in full.',
     ),
   budget: z
     .number()
@@ -95,27 +94,29 @@ export const readSiteShape = {
     .max(VIEW_BUDGET_MAX)
     .optional()
     .describe(
-      `Fit the view to about this many tokens (default ${READ_SITE_DEFAULT_BUDGET}); the last line says what was left out and how to see it.`,
+      `Fit the view to about this many tokens (default ${READ_SITE_DEFAULT_BUDGET}); the last line says what was shortened or left out and how to read it.`,
     ),
   ref: z
     .string()
     .min(1)
     .max(REF_MAX_LENGTH)
     .optional()
-    .describe('site: a page (id, route, place, title), a section id, header or footer.'),
+    .describe(
+      'site: a page (id, route, place, title), a section id, header or footer. One section is read in full.',
+    ),
   all: z.boolean().optional().describe('comments: include resolved threads.'),
   format: z
     .enum(['view', 'json'])
     .optional()
     .describe(
-      "view (default) returns the text view; json returns the tab's stored elements: the hosts of its section comment " +
-        'threads, and any drawn before a site was made of sections.',
+      "view (default): the text view; json: the tab's stored elements (comment hosts, and any drawn before a site was " +
+        'made of sections).',
     ),
   image: z
     .boolean()
     .optional()
     .describe(
-      'Also attach a PNG of the page as visitors see it (about a thousand tokens): the home page, or the page or section ref or page names.',
+      'Also attach a PNG of the home page, or of the page or section ref or page names (about a thousand tokens).',
     ),
   page: z
     .union([z.string(), z.number().int().min(1)])
@@ -132,10 +133,7 @@ export const readSiteShape = {
 // is the one stored; the cap is stated for the model in the description.
 const nameField = (what: string, schema: z.ZodString = z.string()) =>
   schema
-    .describe(
-      `${what} Keep it short: at most ${NAME_MAX_LENGTH} characters. A longer name is ` +
-        'shortened at a word boundary with an ellipsis.',
-    )
+    .describe(`${what} Use at most ${NAME_MAX_LENGTH} characters: a longer one is shortened.`)
     .transform(truncateName);
 
 export const createSiteTab = z.object({
@@ -158,21 +156,13 @@ export const createSiteShape = {
     .min(1)
     .max(1)
     .optional()
-    .describe(
-      'The site\u2019s one tab, which holds its pages (a site has one tab; change_site adds pages to it).',
-    ),
+    .describe('The site\u2019s one tab, which holds its pages.'),
   // The alias is checked against the tab shape by the tool, not listed here a second time: a definition twice its size
   // is one a client's tool search ranks out of sight.
-  tab: z
-    .unknown()
-    .optional()
-    .describe('A single tab, shaped as one item of "tabs"; accepted as an alias for tabs: [tab].'),
+  tab: z.unknown().optional().describe('An alias for tabs: [tab].'),
   site: z
     .object({
-      template: z
-        .string()
-        .optional()
-        .describe('A site template id (change_site start lists them).'),
+      template: z.string().optional().describe('A site template id (from list_templates).'),
       blank: z.literal(true).optional().describe('An empty site.'),
       describe: z
         .string()
@@ -181,19 +171,17 @@ export const createSiteShape = {
         .describe('What the site is for; AI drafts it.'),
     })
     .optional()
-    .describe(
-      'Make a website (Start a Site) instead of tabs: one tab holding the site, read with read_site and changed with change_site.',
-    ),
+    .describe('Start the site in this call, instead of tabs.'),
   theme: themeField,
   finish: finishField,
+  ...placeShape,
   // Making a site is a use (docs/specs/015-api/mcp-server.md §4.3).
   markUsed: z
     .boolean()
     .optional()
     .describe(
-      "Whether this site joins the user's Most Used and Recent on Home (their most used and recent sites) " +
-        'at once. Default true. Pass false when making many sites in one go, so a batch ' +
-        "never pushes the user's own work out of reach.",
+      "Whether this site joins the user's Most Used and Recent on Home at once. Default true. Pass false when making " +
+        "many sites in one go, so they never push the user's own work out of reach.",
     ),
 };
 
@@ -203,9 +191,7 @@ export const shareSiteShape = {
     .enum(['view', 'participate', 'edit'])
     .optional()
     .describe(
-      'What the link grants. "participate" (default): recipients comment and react, ' +
-        'but cannot change it; right for feedback on a site. "view": they only look, ' +
-        'with no comments. "edit": they can change anything. No sign-in is needed to open any unless requireSignIn or domains says so.',
+      'What the link grants: "participate" (the default: comment and react), view (only look) or edit (change anything).',
     ),
   expiry: z
     .enum(['never', 'week', 'month', 'sixMonths'])

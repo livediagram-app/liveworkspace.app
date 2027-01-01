@@ -50,6 +50,8 @@ const thomas = (over = {}) => [
 
 describe('the Trash’s order', () => {
   it('lists what goes soonest first, a 7 day item before an older 30 day one, in List and Card view', async () => {
+    // item-4 goes in exactly a day, which a clock that moves on turns into "Deletes today".
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     const index = createFakeIndex({
       items: [
         binned(1, 10, 30),
@@ -61,7 +63,8 @@ describe('the Trash’s order', () => {
     render(explorer(index, { kind: 'trash' }));
     await screen.findByRole('heading', { name: 'My Work' });
     const order = ['item-4', 'item-3', 'item-2', 'item-1'];
-    expect(rowIds()).toEqual(order);
+    // The space's name is there before its rows are read.
+    await waitFor(() => expect(rowIds()).toEqual(order));
     expect([...document.querySelectorAll('[data-days-left]')].map((m) => m.textContent)).toEqual([
       'Deletes in 1 day',
       'Deletes in 6 days',

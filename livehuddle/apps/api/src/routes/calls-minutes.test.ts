@@ -159,10 +159,10 @@ describe('who pays for a session', () => {
       expect(res.status).toBe(200);
       // The owner is named to a signed-in caller alone (they ask which action they may take), never to a guest.
       expect((await res.json<{ minutes: unknown }>()).minutes).toEqual(
-        sub === GUEST ? { low: false } : { owner: 'p:user_owner', low: false },
+        sub === GUEST ? { low: false } : { owner: 't:my_user_owner', low: false },
       );
     }
-    expect(room.admits).toEqual(['p:user_owner', 'p:user_owner', 'p:user_owner']);
+    expect(room.admits).toEqual(['t:my_user_owner', 't:my_user_owner', 't:my_user_owner']);
   });
 
   it("is the Space itself for a guest's Space: no scope is ever made from a guest's id", async () => {
@@ -197,10 +197,15 @@ describe('who pays for a session', () => {
 
   it('is never what the request claims', async () => {
     const res = await call('POST', 'session', {
-      body: { tier: 'pro', owner: 'p:user_rich', limit: 5_000, minutes: { owner: 'p:user_rich' } },
+      body: {
+        tier: 'pro',
+        owner: 't:my_user_rich',
+        limit: 5_000,
+        minutes: { owner: 't:my_user_rich' },
+      },
     });
     expect(res.status).toBe(200);
-    expect(room.admits).toEqual(['p:user_owner']);
+    expect(room.admits).toEqual(['t:my_user_owner']);
     expect((await res.json<{ minutes: unknown }>()).minutes).toEqual({ low: false });
   });
 
@@ -217,7 +222,7 @@ describe('who pays for a session', () => {
     grant = grantFor('user_collaborator');
     const res = await call('POST', 'session');
     expect((await res.json<{ minutes: unknown }>()).minutes).toEqual({
-      owner: 'p:user_owner',
+      owner: 't:my_user_owner',
       low: true,
     });
   });
@@ -234,7 +239,7 @@ describe('a join when the minutes are used', () => {
     grant = grantFor('user_collaborator');
     expect(await (await call('POST', 'session')).json()).toEqual({
       error: 'calls_minutes_used',
-      owner: 'p:user_owner',
+      owner: 't:my_user_owner',
     });
     // The owner: their own numbers.
     grant = grantFor(OWNER);
@@ -242,7 +247,7 @@ describe('a join when the minutes are used', () => {
       error: 'calls_minutes_used',
       used: 1000,
       limit: 1000,
-      owner: 'p:user_owner',
+      owner: 't:my_user_owner',
     });
     expect(minted).toBe(0);
   });
@@ -334,7 +339,7 @@ describe('the minutes read', () => {
     grant = grantFor(OWNER);
     expect(await (await call('GET', 'minutes')).json()).toEqual({
       metered: true,
-      owner: 'p:user_owner',
+      owner: 't:my_user_owner',
       used: 240,
       limit: 1000,
       low: false,
@@ -347,7 +352,7 @@ describe('the minutes read', () => {
       used: 240,
       limit: 1000,
     });
-    expect(room.reads).toEqual(['p:user_owner', 't:team_garden']);
+    expect(room.reads).toEqual(['t:my_user_owner', 't:team_garden']);
   });
 
   it('gives anyone else no numbers, also once the limit is met, and a signed-out visitor no owner', async () => {

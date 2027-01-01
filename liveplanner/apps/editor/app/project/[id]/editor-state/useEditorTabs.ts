@@ -1,3 +1,4 @@
+import { useUndoLeftNotice } from '@liveworkspace/workbench/hooks/editor/useUndoLeftNotice';
 import { contentAddBlocked } from '@/lib/editor-capabilities';
 import { useImportUndoView } from '@liveworkspace/workbench/hooks/canvas/useImportUndoView';
 import { usePlanTabImport } from '@/hooks/plan/usePlanTabImport';
@@ -28,6 +29,7 @@ import type { EditorPlanDataSlice } from './useEditorPlanData';
 import type { EditorViewportSlice } from './useEditorViewport';
 import type { EditorEditingSlice } from './useEditorEditing';
 import type { EditorPlanSlice } from './useEditorPlan';
+import { usePeopleSpace } from '@/hooks/plan/useTeamPeople';
 
 // A slice of the editor's state, composed by useEditorState in a fixed order (docs/development/architecture.md
 // "The editor's shape"). It takes the slices composed before it and returns what the slices after it, and the
@@ -93,6 +95,8 @@ export function useEditorTabs(
   // An import's undo puts the view back where it was before the import, and its redo frames it again
   // (docs/specs/008-canvas/canvas-and-palette.md "Undoing an import brings its view back").
   const importUndoView = useImportUndoView({ tabs, activeId, viewport, land: requestFit });
+  // An undo or redo that left something as a collaborator has it says why.
+  useUndoLeftNotice(toast.info);
   // Undo / redo handlers. See useEditorHistory.
   const editorHistory = useEditorHistory({
     activeId,
@@ -231,13 +235,14 @@ export function useEditorTabs(
     sessionShareCode,
   });
 
+  const peopleSpace = usePeopleSpace(teams, projectTeamId);
   // A board from another tool (docs/specs/026-plan/tracker-import.md): an Editor's, into a new Board tab or plan.
   const trackerImport = useTrackerImport({
     canImport: !isStructureReadOnly,
     projectId,
     ownerId: selfParticipant.id,
     signedIn: !!accountUserId,
-    teamId: projectTeamId && teams.some((t) => t.id === projectTeamId) ? projectTeamId : null,
+    teamId: peopleSpace,
     self: planItems.self,
     selfParticipant,
     teamPeople,

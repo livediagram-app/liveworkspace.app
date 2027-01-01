@@ -57,7 +57,7 @@ export function privacyPromises(options: PrivacyPromiseOptions): PrivacyPromise[
     },
     {
       title: title('Your data is yours', `Your ${capital(noun)}s Are Yours`),
-      description: `Export ${exports} whenever you like. Delete your account from Settings and everything you own goes with it (work that belongs to a team stays with the team). We don't make money by holding it hostage.`,
+      description: `Export ${exports} whenever you like. Delete your account from Settings and everything that is only yours goes with it (work in a space other people are in stays with them). We don't make money by holding it hostage.`,
       art: <DataIsYoursArt noun={noun} />,
     },
     {
@@ -73,7 +73,7 @@ export function privacyPromises(options: PrivacyPromiseOptions): PrivacyPromise[
     },
     {
       title: title('Private by default', 'Private by Default'),
-      description: `A new ${privateNoun} is visible only to you until you share it. Share links are unguessable codes you choose to hand out: protect them with a password, set them to expire automatically after a week, a month, or six months, or revoke them at any time, instantly disconnecting anyone currently using one.${priv}`,
+      description: `A new ${privateNoun} is private: only the people in its space can see it, and a new account's space has only you in it. You choose when to share. Share links are unguessable codes you choose to hand out: protect them with a password, set them to expire automatically after a week, a month, or six months, or revoke them at any time, instantly disconnecting anyone currently using one.${priv}`,
       art: <PrivateByDefaultArt />,
     },
     options.last ?? openSource,

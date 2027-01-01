@@ -2530,6 +2530,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "kb_page",
           "space_post",
           "doc_tab",
+          "site_publish",
           "inbox_notice",
           "take_snapshot",
           "revert_snapshot"
@@ -2608,6 +2609,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "kb_page",
           "space_post",
           "doc_tab",
+          "site_publish",
           "inbox_notice",
           "take_snapshot",
           "revert_snapshot"
@@ -2826,6 +2828,27 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "required": [
           "kind",
           "every",
+          "at"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "$ref": "#/components/schemas/AutomationClock"
+          },
+          "kind": {
+            "const": "on_date",
+            "type": "string"
+          },
+          "on": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "on",
           "at"
         ],
         "type": "object"
@@ -5865,6 +5888,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "postId": {
         "type": "string"
+      },
+      "site": {
+        "const": true,
+        "type": "boolean"
       }
     },
     "required": [
@@ -5928,6 +5955,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       {
         "$ref": "#/components/schemas/DocTabStep"
+      },
+      {
+        "$ref": "#/components/schemas/SitePublishStep"
       },
       {
         "$ref": "#/components/schemas/InboxNoticeStep"
@@ -15327,6 +15357,23 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "incoming",
       "outgoing",
       "omitted"
+    ],
+    "type": "object"
+  },
+  "SitePublishStep": {
+    "additionalProperties": false,
+    "properties": {
+      "kind": {
+        "const": "site_publish",
+        "type": "string"
+      },
+      "target": {
+        "$ref": "#/components/schemas/CrossAppTarget"
+      }
+    },
+    "required": [
+      "kind",
+      "target"
     ],
     "type": "object"
   },

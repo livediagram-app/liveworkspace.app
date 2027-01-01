@@ -44,7 +44,9 @@ Add the scripts:
 ```
 
 `vitest-budgets` reruns, without coverage, the test files that import
-`@liveworkspace/vitest-config/cpu-time`: under coverage `cpuBudgetMs` (and a growth check's `cpuRatioCeiling` or `cpuGrowthLimitMs`) is
+`@liveworkspace/vitest-config/cpu-time`, themselves or through a shared suite
+they call (`budget-imports.js` follows their imports): under coverage `cpuBudgetMs`
+(and a growth check's `cpuRatioCeiling` or `cpuGrowthLimitMs`) is
 unbounded, so a speed budget is only judged there ([docs/ci.md](../../docs/ci.md),
 "Speed budgets"). Extra arguments pass through to `vitest run` (a CI editor
 shard adds `--shard=n/3`).

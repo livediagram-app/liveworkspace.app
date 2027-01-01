@@ -15,13 +15,14 @@ import { handleSharedWalkthrough, sweepPendingWalkthroughs } from './walkthrough
 import { handleTour } from './tours';
 import { handleModel } from './models';
 import { sweepDeletedTeams } from './library/deleted-teams';
-import { moveTeamPictures } from './team-move';
+import { followFilesDaily } from './picture-moves/run';
 
 const SHARED_WALKTHROUGHS_PATH = '/walkthroughs/shared';
 const TOURS_PATH = '/tours';
 const MODELS_PATH = '/models';
 import { handlePreviews } from './previews/routes';
-import { handleApp } from './routes';
+import { handleApp, readJson } from './routes';
+import { handleOwnSpace, OWN_SPACE_PATH } from './own-space/route';
 import { under } from '@liveworkspace/platform-kit/worker-http';
 import { guardRequest } from '@liveworkspace/api-kit/request-failure';
 import { createApiRouteLabel } from '@liveworkspace/telemetry/error-tokens';
@@ -54,6 +55,10 @@ const routeLabel = createApiRouteLabel(
     'tours',
     'models',
     'embeds',
+    'moves',
+    'held',
+    'internal',
+    'own-space',
   ]),
 );
 
@@ -90,6 +95,8 @@ async function serve(request: Request, env: Env, ctx?: ExecutionContext): Promis
     if (!env.MEDIA) return unavailable();
     return handleModel(request, env.MEDIA, path.slice(MODELS_PATH.length + 1));
   }
+  // The index passing on accounts' word about a person's own space.
+  if (mediaEnabled(env) && path === OWN_SPACE_PATH) return handleOwnSpace(request, env, readJson);
   if (!mediaEnabled(env) || !under(path, '/app')) return notFound();
   const defer = (work: Promise<unknown>) => (ctx ? ctx.waitUntil(work) : void work);
   return handleApp(request, env, url, path.slice('/app'.length), defer);
@@ -113,13 +120,13 @@ const worker = {
     );
   },
 
-  // Once a day: walkthroughs whose media never arrived, deleted teams' Libraries, the one-off team gallery move, then
+  // Once a day: walkthroughs whose media never arrived, deleted teams' Libraries, pictures that follow their files, then
   // the unused-image sweep.
   async scheduled(_event: ScheduledController, env: Env): Promise<void> {
     if (!mediaEnabled(env)) return;
     await sweepPendingWalkthroughs(env);
     await sweepDeletedTeams(env);
-    await moveTeamPictures(env);
+    await followFilesDaily(env);
     const cutoff = Date.now() - UNUSED_IMAGE_AGE_MS;
     const deleted = await sweepUnusedImages(env, cutoff);
     console.info(

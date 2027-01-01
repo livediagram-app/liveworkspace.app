@@ -80,8 +80,12 @@ A Participant changes the board's **content**, never its **shape**.
 - **Data links are an Editor's.** A shape's `dataLink` ([Data-linked shapes](../009-elements/data-links.md#who-may)),
   like a Live Status address, is kept as stored on a Participant's update and dropped from its add. A Participant or
   Viewer sees a linked shape's colours, and its values only when they can open the plan themselves.
-- **Undo** takes back the Participant's own steps; an undo that would make a forbidden change is refused like any
-  other.
+- **Undo** takes back the Participant's own steps, whichever way it made them (a tile pressed or dragged, a
+  double-click, a mind node or a flowchart step grown with a key or from a ghost), each in one go with its connector,
+  and redo brings it back. The nodes, steps and lanes a growth moved go back too, except one someone else has changed
+  since, which stays as they left it. While an arrow that stays is attached to what the undo would take away
+  (someone grew the chart on from the step), the undo is held back with a notice, as deleting it is, and works again
+  once that arrow is gone. Any other part it may not make, the room puts back.
 - **A chord the role may not run stays the canvas's.** A Viewer's or Participant's Cmd/Ctrl+A, +D, +Shift+L and the
   z-order chords do nothing rather than reaching the browser, which selected the page's text or opened the bookmark
   dialog; copy stays the browser's, so text on the page can still be copied.

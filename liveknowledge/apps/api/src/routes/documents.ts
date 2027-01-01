@@ -3,6 +3,7 @@
 // Trash are the index's (liveworkspace/docs/specs/004-index/one-explorer.md); the doors an API client still calls for those are
 // answered from it (document-index-routes.ts).
 
+import { withSpaceTold } from '@liveworkspace/api-kit/redact-item';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import { pageCount } from '@liveknowledge/document';
 import {
@@ -263,7 +264,8 @@ function createRequestOf(body: Record<string, unknown>): ItemCreateRequest | Res
     ...(typeof body.folderId === 'string' || body.folderId === null
       ? { folderId: body.folderId }
       : {}),
-    ...(typeof body.teamId === 'string' ? { teamId: body.teamId } : {}),
+    // Null is the caller's own space, on purpose; left out, it is their default space.
+    ...(typeof body.teamId === 'string' || body.teamId === null ? { teamId: body.teamId } : {}),
     intent: indexIntentOf(intent),
     source: itemSourceOf(body.source),
   };
@@ -495,7 +497,10 @@ async function documentRequest(ctx: DocumentRouteContext): Promise<Response> {
       // Making a document is activity for liveworkspace's onboarding series (it has made something), even before
       // any content reaches its summary push. A guest's is not sent.
       if (!clash) ctx.waitUntil?.(reportOwnerActivity(env, owner, Date.now()));
-      return json({ document: liveDoc }, { status: 201 });
+      return json(
+        { document: liveDoc && withSpaceTold(liveDoc, owner, ctx.teams) },
+        { status: 201 },
+      );
     }
   }
 
@@ -519,7 +524,7 @@ async function documentRequest(ctx: DocumentRouteContext): Promise<Response> {
       // (docs/specs/025-community/community.md); a tab-scoped visitor
       // (docs/specs/013-workspace/tab-scoped-share-links.md) sees the other tabs locked.
       const caller = ctx.resolveOwner();
-      const redacted = redactDocumentForReader(d, caller);
+      const redacted = redactDocumentForReader(d, caller, ctx.teams);
       // A Viewer reads each page's people (its owner, verifier and approval) as stand-ins, never their ids
       // (share-roles.md "Ids a Viewer sees"). A Community visitor's pages carry no people at all.
       const see =
@@ -661,7 +666,9 @@ async function documentRequest(ctx: DocumentRouteContext): Promise<Response> {
       // renames"); an editor sends its own rename to the room itself.
       if (ctx.token && liveDoc && name !== existing.name)
         ctx.waitUntil?.(relayDocumentRename(env, id, liveDoc.name, liveDoc.tabs));
-      return json({ document: liveDoc ? redactDocumentForReader(liveDoc, owner) : liveDoc });
+      return json({
+        document: liveDoc ? redactDocumentForReader(liveDoc, owner, ctx.teams) : liveDoc,
+      });
     }
   }
 

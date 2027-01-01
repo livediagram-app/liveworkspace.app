@@ -12,6 +12,7 @@ packages/media/src/library-legacy-door.ts     handleLegacyShapeLibrariesDoor: li
 liveworkspace/apps/media/migrations/0004_library.sql    library_items, library_legacy_copies
 liveworkspace/apps/media/src/library/routes.ts          handleLibrary: list, save, place, rename, rename-folder, delete
 liveworkspace/apps/media/src/library/store.ts           D1 reads and writes, the per-scope cap, owner merge and delete
+liveworkspace/apps/media/src/library/reader.ts          who is asking: their own space, the others, what they see and tidy
 liveworkspace/apps/media/src/library/pictures.ts        copying pictures between galleries (team grant)
 liveworkspace/apps/media/src/library/legacy.ts          reading the old shape libraries in place, the lazy copy
 liveworkspace/apps/media/src/library/deleted-teams.ts   the daily run's deleted teams: asked of accounts, their Library and gallery deleted
@@ -29,7 +30,12 @@ packages/workbench/src/hooks/canvas/useLibraryItemInsert.ts   placing an item, s
 `library_items`: `id` (PK, a random UUID), `scope` (`personal` | `team`), `scope_id` (the media owner, or the team
 id), `folder`, `title`, `width`, `height`, `kinds` (JSON array), `elements` (JSON), `images` (JSON array of gallery
 ids), `preview` (SVG text or null), `app`, `created_by`, `legacy_ref` (`<app>~<library>~<item>` for a copied old item,
-else null), `created_at`, `updated_at`. Index `(scope, scope_id, created_at DESC)`.
+else null), `private_to` (0011: the one account that sees it, else null), `created_at`, `updated_at`. Index `(scope,
+scope_id, created_at DESC)`.
+
+A person's own Library is `personal`/`x` until converted and `team`/`my_x` since, read as one for good (`LIST_SQL`), and
+the cap counts both. `readerOf` resolves it by their pointer (`own_spaces`), and asks which `my_` spaces of the actor's
+are converted. `rowToSummary` answers what is in it as `personal` to its own person.
 
 `library_legacy_copies`: `(owner, legacy)` primary key, `copied_at`; `legacy` is `<app>~<library>`. WITHOUT ROWID.
 

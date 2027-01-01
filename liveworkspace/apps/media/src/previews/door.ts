@@ -2,7 +2,12 @@
 // service calls it with the app's media key, on a miss or a stale preview, and for a public link every time
 // (conditionally, so an unchanged drawing is not drawn again).
 
-import { etagVersion, exportEtag } from '@liveworkspace/index-app';
+import {
+  etagVersion,
+  EXPORT_SITE_VIEW,
+  EXPORT_VIEW_HEADER,
+  exportEtag,
+} from '@liveworkspace/index-app';
 import type { App } from '@liveworkspace/index-client';
 import type { PreviewAppearance } from '@liveworkspace/media';
 import { appDoor, type Env } from '../env';
@@ -12,6 +17,8 @@ type DoorQuery = {
   tabId: string | null;
   // The public link the reader came by, so the app draws what it may show.
   code: string | null;
+  // A website's visitor: the redacted drawing, or none.
+  site: boolean;
   // The reader's appearance, for an app whose drawing depends on it.
   appearance: PreviewAppearance | null;
   // The app's version the caller holds (`If-None-Match`).
@@ -35,6 +42,7 @@ export async function callDoor(env: Env, app: App, query: DoorQuery): Promise<Do
   const params = new URLSearchParams({ format: 'svg' });
   if (query.tabId) params.set('tab', query.tabId);
   if (query.code) params.set('code', query.code);
+  if (query.site) params.set('site', '1');
   if (query.appearance) params.set('appearance', query.appearance);
   const headers = new Headers({ Authorization: `Bearer ${door.key}` });
   if (query.ifVersion !== null) headers.set('If-None-Match', exportEtag(query.ifVersion));
@@ -55,6 +63,11 @@ export async function callDoor(env: Env, app: App, query: DoorQuery): Promise<Do
   if (version === null) {
     await res.body?.cancel();
     return { status: 'error', reason: `status_${res.status}_no_version` };
+  }
+  // An app that doesn't know a website's visitor drew comments and people: never shown to one.
+  if (query.site && res.headers.get(EXPORT_VIEW_HEADER) !== EXPORT_SITE_VIEW) {
+    await res.body?.cancel();
+    return { status: 'error', reason: 'no_site_view' };
   }
   if (res.status === 304) return { status: 'unchanged', version };
   if (res.status === 204) return { status: 'empty', version };

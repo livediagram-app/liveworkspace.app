@@ -32,12 +32,17 @@ Under the presets, **Fine Tune** lists each part of the look with a small pictur
 
 ## Type
 
-- **Heading** and **Body**: each shows its font's name in that font. Press one to choose a face: headings from Serif, Sans, Display and Mono faces, body text from the Serif and Sans faces made for reading paragraphs.
+- **Heading** and **Body**: each shows its font's name in that font. Press one to open the list, where every font shows in its own letters and the one in use has a tick: headings from 30 fonts (Serif, Sans, Condensed, Rounded and Display, Mono), body text from the 16 made for reading paragraphs.
 - **Weight** and **Capitals** for headings.
-- **Contrast Between Sizes**: how far each text style steps up from the body, from 1.125 (Gentle) to 1.75 (Dramatic).
+- **Heading Sizes**: how large headings are beside the body, from Gentle to Bold. The line under the slider says what your biggest heading comes to on a desktop and on a phone. Every setting has a sensible limit, so no heading fills a phone's screen.
+- **Poster Headings**: lets a short hero heading, 24 letters or fewer, go much larger, up to 96 px. Off to begin with; it suits a band, a festival or a launch.
 - **Body Size**: 16 to 20 px.
 
 Beneath them, the text styles (Display, Heading 1 to 3, Lead, Body, Small and Eyebrow) show at their Desktop sizes, each with how many places use it.
+
+A long heading comes down a size by itself: a little past 30 letters, and more past 60, where its lines also run wider. The biggest text style, Display, is for one heading on a page, your hero's, so a new section on a page that has one starts at Heading 1.
+
+If your site uses a font we no longer offer (Syne, Unbounded, Bebas Neue or Space Mono), it keeps it. The list shows it first, with a note, until you pick another.
 
 Every look stays easy to read, whichever preset, pairing or shuffle you land on: body text is at least 16 px with room between lines, small text such as card text and captions is at least 15 px, and big headings are kept to a size that fits a phone without breaking every word onto its own line. A site made before this with a display face for its body shows its body in a reading face of the same kind.
 
@@ -47,7 +52,10 @@ Six colours, each with a role: **Background**, **Surface**, **Text**, **Muted**,
 
 - **Lock** a colour to keep it while you try others. Presets, Shuffle and From a Photo leave locked colours alone.
 - **From a Photo** proposes a palette from a picture, from your device or the site, keeping your locks and passing the contrast check. Applying it is one undo step.
-- The **contrast check** sits under the swatches. When every pair of text and background passes WCAG AA it says **All Text Passes Contrast**. Otherwise it lists each pair that fails with its ratio and a **Fix**, which moves the unlocked colour to the nearest one that passes. **Fix All** fixes them in one step.
+- The **contrast check** sits under the swatches. It reads every section of your site and says **All Text Passes Contrast** when all of it is easy to read. Otherwise it names the worst three: which section, which words, and how far off they are. If there are more, it says how many.
+- **Fix** puts one right, and **Fix All** puts them all right in one step. A fix makes one of your colours a little lighter or darker. If that would make something else hard to read, it changes the colour of those words instead. Locked colours never change, so if nothing works the check says so: unlock a colour, or change the background behind the words.
+
+The check can't judge words that sit straight on a picture, video, gradient or design, so look at those yourself. It never stops you publishing.
 
 ## Dark Mode for Visitors
 
@@ -57,7 +65,7 @@ Under the palette, **Dark Mode for Visitors** says whether the published site ha
 - **Follow System**: the site turns dark when the visitor's device is set to dark, with no script and no flash.
 - **Always**: the site is dark for everyone.
 
-The dark palette is the theme's own dark pair where it has one (Warm Craft, Clean SaaS, Botanical and Coastal do), otherwise one derived from your light colours. Either way every pair passes the contrast check, and the panel shows the dark palette with its own **All Text Passes Contrast** line. A theme that is already dark needs no dark pair, and the panel says so. Presets and Shuffle keep your choice; changing a palette colour by hand makes the dark palette follow it.
+The dark palette is the theme's own dark pair where it has one (most presets do), otherwise one derived from your light colours. The panel shows the dark palette and says **All Text Passes Contrast in the Dark**, or names what is hard to read in it. **Fix in Colours** takes you to the contrast check to put it right. A theme that is already dark needs no dark pair, and the panel says so. Presets and Shuffle keep your choice; changing a palette colour by hand makes the dark palette follow it.
 
 With **Follow System**, **Preview Dark** in the toolbar draws the page in the dark palette, as a visitor whose device is set to dark sees it. It changes nothing on the site. With **Always** the frames are dark already, and with **Off** there is nothing to preview.
 

@@ -13,6 +13,7 @@
     "./app-view-step": "./src/app-view-step.ts",
     "./created-folder": "./src/created-folder.ts",
     "./directory": "./src/directory.ts",
+    "./gallery-tools": "./src/gallery-tools.ts",
     "./env": "./src/env.ts",
     "./listing": "./src/listing.ts",
     "./oauth": "./src/oauth.ts",
@@ -34,6 +35,12 @@
     "./eval/summary": "./eval/summary.mjs",
     "./eval/mcp-client": "./eval/mcp-client.mjs",
     "./eval/diagram-tasks": "./eval/diagram-tasks.mjs",
+    "./testing/archive-tools-suite": "./src/testing/archive-tools-suite.ts",
+    "./testing/create-place-suite": "./src/testing/create-place-suite.ts",
+    "./testing/image-spaces-suite": "./src/testing/image-spaces-suite.ts",
+    "./testing/image-tools-suite": "./src/testing/image-tools-suite.ts",
+    "./testing/tab-folder-tools-suite": "./src/testing/tab-folder-tools-suite.ts",
+    "./testing/tools-suite": "./src/testing/tools-suite.ts",
     "./testing/test-client": "./src/testing/test-client.ts",
     "./eval/score": "./eval/score.mjs",
     "./eval/task-bank": "./eval/task-bank.mjs",
@@ -53,6 +60,7 @@
     "clean": "rm -rf node_modules .turbo coverage"
   },
   "dependencies": {
+    "@liveworkspace/agent-pictures": "workspace:*",
     "@liveworkspace/agent-verbs": "workspace:*",
     "@liveworkspace/api-client": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",

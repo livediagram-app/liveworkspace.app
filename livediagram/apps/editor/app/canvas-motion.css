@@ -18,6 +18,19 @@
   --animate-element-pop-in: pop-in 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* A next-item ghost and its connector (docs/specs/008-canvas/next-item-ghosts.md "Fade"): from invisible to their own
+   faint look, opacity alone. Every diagram type's ghosts use this one animation. No `to`, so it ends at each part's own
+   look and never passes it. Slower than the chrome on purpose, so a ghost is never taken for a real item arriving. */
+@theme {
+  --animate-ghost-in: ghost-in 500ms ease-in-out;
+}
+
+@keyframes ghost-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @theme {
   /* Touch long-press "hold" ring: grows + fades over the remaining hold
      window (reveal at 180ms, fires at 500ms) so the press reads as deliberate.

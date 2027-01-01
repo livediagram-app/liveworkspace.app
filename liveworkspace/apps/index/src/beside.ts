@@ -29,6 +29,8 @@ import { eventStatements } from './events';
 import { FOLDER_IN, getFolderRow } from './folders';
 import { badRequest, forbidden, json, notFound, readObject, unauthorized } from './http';
 import { overRunLimit } from './kits';
+import { isInOwnSpace } from './my-work';
+import { tellPictures } from './picture-moves';
 import { drainTombstonesSoon, purgeRows } from './purge';
 import { getItemRow, type ItemRow } from './rows';
 
@@ -57,7 +59,9 @@ export async function besidePlace(
 ): Promise<{ teamId: string | null; folderId: string | null }> {
   const own = await accessTo(env, host, { person, share: null });
   if (own instanceof Response || own.via === 'link') return { teamId: null, folderId: null };
-  if (host.team_id === null && host.owner_id !== person.id) return { teamId: null, folderId: null };
+  if (isInOwnSpace(host, person)) return { teamId: null, folderId: host.folder_id };
+  // Somebody else's still in the old form takes only what is its owner's.
+  if (host.team_id === null) return { teamId: null, folderId: null };
   return { teamId: host.team_id, folderId: host.folder_id };
 }
 
@@ -87,9 +91,9 @@ async function placeInTeam(
       itemId: made.id,
       type: 'moved',
       actorId: made.owner_id,
-      detail: { folderName, teamId, fromTeamId: null },
+      detail: { folderName, teamId, fromTeamId: made.team_id },
       at: now,
-      auditTeams: [teamId],
+      auditTeams: [made.team_id, teamId],
     }),
     // What its app pushed while it was the person's own asked no team: its courses are asked of this one.
     ...movedCourseStatements(db, [made.id], teamId),
@@ -99,6 +103,8 @@ async function placeInTeam(
       console.warn('[index] moved courses not asked', { error: String(err) }),
     ),
   );
+  // A template's own pictures come with it.
+  ctx.waitUntil(tellPictures(env));
   touchItem(ctx.drive, made, made.id);
 }
 
@@ -153,8 +159,6 @@ export async function makeBeside(ctx: RouteContext, hostId: string): Promise<Res
   if (
     !made ||
     made.owner_id !== person.id ||
-    // An earlier try may have placed it already.
-    (made.team_id !== null && !resumed) ||
     made.app !== ask.app ||
     made.trashed_at !== null ||
     made.archived_at !== null
@@ -167,7 +171,9 @@ export async function makeBeside(ctx: RouteContext, hostId: string): Promise<Res
   }
 
   let target = made;
-  if (place.teamId !== null && made.team_id === null) {
+  // Somebody with no space of their own has it in their default one (new-file-place.ts). An earlier try may have placed it.
+  const elsewhere = isInOwnSpace(made, person) || (!resumed && made.team_id !== place.teamId);
+  if (place.teamId !== null && elsewhere) {
     try {
       await placeInTeam(ctx, made, place.teamId, place.folderId);
     } catch (error) {

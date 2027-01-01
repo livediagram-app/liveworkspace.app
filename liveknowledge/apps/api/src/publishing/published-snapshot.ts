@@ -671,8 +671,12 @@ async function nameWriters(env: DocumentEnv, pages: Drawn[]): Promise<void> {
   if (pages.length === 0) return;
   const { results } = await knowledgeDb(env)
     .prepare(
-      `SELECT tab, by FROM page_editors WHERE kind = 'human' AND tab IN (SELECT value FROM json_each(?))
-        ORDER BY first_at, who`,
+      // A guest who made the page is read by their id, as they always were: their row holds a name once they save. One
+      // who only saved it is not named to the public.
+      `SELECT e.tab, CASE WHEN e.who = a.created_by THEN e.who ELSE e.by END AS by
+         FROM page_editors e LEFT JOIN page_authors a ON a.tab = e.tab
+        WHERE e.kind = 'human' AND e.tab IN (SELECT value FROM json_each(?))
+        ORDER BY e.first_at, e.who`,
     )
     .bind(JSON.stringify(pages.map((p) => p.tab)))
     .all<{ tab: string; by: string }>();

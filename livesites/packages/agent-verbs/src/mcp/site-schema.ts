@@ -1,5 +1,5 @@
 // The site tools' input and output shapes (docs/specs/024-agents/site-for-agents.md, docs/specs/015-api/mcp-server.md
-// §4.9h): change_site and publish_site. One flat change object keeps the tool list small; the api reads each change
+// §4.9h): change_site, list_site_layouts and publish_site. One flat change object keeps the tool list small; the api reads each change
 // strictly and refuses one naming the change and what it takes, so the schema here only names the fields.
 import { z } from 'zod';
 import { SITE_CHANGE_OPS, SITE_CHANGES_MAX } from '@livesites/api-schema';
@@ -9,6 +9,8 @@ import {
   BASE_SIZE_MIN,
   BODY_FONTS,
   DARK_MODES,
+  HEADING_FONTS,
+  POSTER,
   PAGE_TRANSITIONS,
   TRANSITION_SPEEDS,
   PALETTE_ROLES,
@@ -40,9 +42,9 @@ const section = z
 const content = z
   .record(z.string(), z.unknown())
   .describe(
-    `Words and pictures by role: eyebrow, heading, body, note, brand, image {src, alt, art: a built-in picture (${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}) shown while there is no src}, buttons [{text, page|url|email}], ` +
-      "items [{title, text, meta, image, icon, points, button, link}] (link {page|url|email}: a Work project's; a Logos item's image may name a built-in logo mark: image {mark}; a point is words, or {text, page | url | email} for a footer column's line that links), fields [{title, meta}], " +
-      "concept {rows: [{label, note?}], label?} (a concept.* graphic's rows in order, within its fewest and most, a note where it draws one; label is a cycle's or hub's centre, alone it changes only that). Left out keeps what is there.",
+    `Words and pictures by role: eyebrow, heading, body, note, brand, image {src, alt, art: a built-in picture (${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}) shown while there is no src; show, keep (top-left, left, center...): this picture's own choice}, buttons [{text, page|url|email}], ` +
+      "items [{title, subtitle, text, meta, image, icon, points, button, link}] (subtitle: a features item's line under its title, such as a company; meta there: its dates or price; link {page|url|email}: a Work project's; a Logos item's image may name a built-in logo mark: image {mark}; a point is words, or {text, page | url | email} for a footer column's line that links), fields [{title, meta}], details (features, where each meta sits: above|beside|column, the last in features.list), pictures {show: whole (never cut: logos, words, screenshots) | own (its own shape) | fill (cut to its frame: photos), shape: auto|1/1|4/3|4/5|16/9|21/9, size: small|medium|large|full (work.showcase)} for work, gallery, features and hero, " +
+      "concept {rows: [{label, note?}], label?} (a concept.* graphic's rows in order, within its fewest and most, a note where it draws one; label is a cycle's or hub's centre, alone it changes only that). fill_section keeps what is left out (items matched by place, or by an id); add_section fills it with sample words; null leaves a part out on both. Keep a hero heading under 60 letters, the rest in its body; Display, the biggest size, goes once on a page, in its hero.",
   );
 
 // Each op's fields, in one line an agent reads beside the op: cheaper in the tool list than a field each.
@@ -54,11 +56,13 @@ const OPS_GUIDE =
   'duplicate_page {page}; remove_page {page}; add_section {variant, page? (needed on a site of several pages; not for header or footer), content?, at?}; ' +
   'move_section {section, to, page?}; duplicate_section {section}; remove_section {section}; ' +
   'swap_section {section, variant?} (another layout of its kind; none: the next); fill_section {section, content}; ' +
+  'set_header {sticky: true (it stays in view as visitors scroll) | false}; ' +
   'add_item {section, item? (after it), content?, group? (items|fields|paragraphs|buttons)}; duplicate_item, remove_item ' +
   '{section, item}; move_item {section, item, to} (item: an Item node’s id or its place); ' +
   'set_node {section, node, props, at?: desktop|tablet|phone}; reset_node {section, node, at: tablet|phone, keys}; ' +
-  `theme {preset? (${THEME_PRESETS.map((p) => p.id).join(', ')}), heading? (font id), body? (${BODY_FONTS.map((f) => f.id).join(', ')}), headingWeight?, capitals?, ` +
-  `scale? (${SCALE_MIN}-${SCALE_MAX}), baseSize? (${BASE_SIZE_MIN}-${BASE_SIZE_MAX}), palette? {${PALETTE_ROLES.join(', ')}: hex}, locks?, ` +
+  'set_media {section, node? | item?, url (YouTube, Vimeo, MP4 or WebM; a website; or one of our files, with make_public: true once the person agrees), title?, start?, load?: press|near, height?, remove?: true}; ' +
+  `theme {preset? (${THEME_PRESETS.map((p) => p.id).join(', ')}), heading? (${HEADING_FONTS.map((f) => f.id).join(', ')}), body? (${BODY_FONTS.map((f) => f.id).join(', ')}), headingWeight?, capitals?, ` +
+  `scale? (heading sizes, ${SCALE_MIN}-${SCALE_MAX}: about 1.25 for a calm site, 1.33 for a bold one), posterHeadings? (true only for a band, festival, club or launch: a hero heading of ${POSTER.letters} letters or fewer drawn larger), baseSize? (${BASE_SIZE_MIN}-${BASE_SIZE_MAX}), palette? {${PALETTE_ROLES.join(', ')}: hex}, locks?, ` +
   `shape? (${THEME_SHAPES.join('|')}), motion? (${THEME_MOTIONS.join('|')}), darkMode? (${DARK_MODES.join('|')}), ` +
   `transition? (${PAGE_TRANSITIONS.join('|')}), transitionSpeed? (${TRANSITION_SPEEDS.join('|')}), fixContrast?: true}; ` +
   'settings {name?, description?, language?, favicon?, socialImage?} (picture addresses, as a src; null clears); connect {section, source, postsUnder?}; disconnect {section}.';
@@ -71,7 +75,9 @@ const siteChange = z
     variant: z
       .string()
       .optional()
-      .describe('A Section Library layout, "<kind>.<name>" (the site view lists them).'),
+      .describe(
+        'A Section Library layout, "<kind>.<name>": list_site_layouts says what each holds.',
+      ),
     content: content.optional(),
     props: z
       .record(z.string(), z.unknown())
@@ -107,8 +113,42 @@ export const changeSiteOutput = {
   pages: z
     .array(z.object({}).passthrough())
     .describe('Every page: place, id, route, title, sections.'),
-  checks: z.array(z.string()).describe('Route and contrast problems; empty when none.'),
+  checks: z
+    .array(z.string())
+    .describe('Route and contrast problems, and sample text left in what it changed.'),
   url: z.string().describe('Opens it in the editor.'),
+};
+
+export const listSiteLayoutsShape = {
+  layout: z
+    .string()
+    .min(1)
+    .max(60)
+    .describe('A section kind (features), or one layout (features.list).'),
+};
+
+const fact = z.string().optional();
+export const listSiteLayoutsOutput = {
+  kind: z.string().describe('The section kind.'),
+  about: z.string().describe('What it is for.'),
+  layouts: z
+    .array(
+      z.object({
+        layout: z.string().describe('Its id: add_section’s variant.'),
+        goodFor: z.string().describe('When to choose it.'),
+        look: z.string().describe('Its look.'),
+        draws: z.string().describe('The parts of its own it draws.'),
+        items: fact.describe('How many items it holds and what it draws of each.'),
+        itemsLeaveOut: fact.describe('Item parts it does not draw.'),
+        largest: z.string().describe('Its largest text.'),
+        picture: fact.describe('Its pictures’ shape.'),
+        background: fact.describe('Its background, when not the page’s.'),
+        comesWith: fact.describe(
+          'Sample parts it adds where you leave one out: null leaves it out.',
+        ),
+      }),
+    )
+    .describe('Its layouts.'),
 };
 
 export const publishSiteShape = {
@@ -125,5 +165,5 @@ export const publishSiteOutput = {
   state: z.string().describe('never, live, unpublished, suspended or taken-down.'),
   url: z.string().nullable().describe('Its address.'),
   changes: z.number().nullable().describe('Changes not yet live.'),
-  warnings: z.array(z.string()).describe('What to look at.'),
+  warnings: z.array(z.string()).describe('What to look at: sample text, buttons with no link.'),
 };

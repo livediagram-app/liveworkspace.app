@@ -14,6 +14,7 @@
 import { anonymiseRules } from '@liveworkspace/automations/room';
 import { clearSnapshotAuthors } from '@liveworkspace/snapshots/server';
 import { anonymiseRoom } from '@liveworkspace/index-app/room/storage/anonymise';
+import { forgetSourcePeople } from '../connected/source-people';
 import type { SiteEnv } from '../types';
 
 export function anonymiseSite(
@@ -29,6 +30,9 @@ export function anonymiseSite(
     itemId: siteId,
     personId,
     guestIds,
-    ...anonymiseRules(env, env.SITE_DB),
+    // And whom its connected sources are held to (connected/source-people.ts): nobody, once their account is closed.
+    ...anonymiseRules(env, env.SITE_DB, (ctx) =>
+      forgetSourcePeople(env.SITE_DB, ctx.idList, JSON.stringify(ctx.persons)),
+    ),
   });
 }

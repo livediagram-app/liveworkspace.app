@@ -21,6 +21,7 @@ import { migrateRoomOp } from './room-op-migrate';
 import { roomOpIsWellFormed } from './room-op-shape';
 import { presenceRows, syncRoomPresence } from '@liveworkspace/workbench/lib/room-presence';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { emitPublishChanged } from '@/components/publish/publish-signal';
 import { joinRefusedBecauseTrashed } from './room-refusal';
 import { receiveRoomOp } from './room-op-receive';
 import type { RoomConnectionOptions } from './useRoomConnection.types';
@@ -211,6 +212,8 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       return;
     }
     joinedRef.current = false;
+    // The socket dropped: what the room said of a publish meanwhile was missed, so it is asked once joined again.
+    let dropped = false;
     // Batched cursor presence, committed one Map update
     // per animation frame instead of one per packet: see the coalescer.
     // Created per effect run, so a reconnect starts with empty buffers.
@@ -221,7 +224,18 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
 
     const handlers: RoomHandlers = {
       onCollabKey: (key) => roomCollabKey(key),
-      onPresence: (participants, agents) => roomPresence(participants, agents),
+      onPresence: (participants, agents) => {
+        if (dropped) {
+          dropped = false;
+          emitPublishChanged({ rules: true });
+        }
+        roomPresence(participants, agents);
+      },
+      onClose: () => {
+        dropped = true;
+      },
+      // A publish by anyone (docs/specs/040-publishing/publishing.md "An open editor keeps up").
+      onPublishChanged: (msg) => emitPublishChanged(msg),
       // Elements in a former stored shape from a peer loaded before a deploy are migrated
       // before anything applies them (docs/specs/006-site/stroke-points.md); an op that is not the
       // shape its kind promises is dropped first (room-op-shape.ts).

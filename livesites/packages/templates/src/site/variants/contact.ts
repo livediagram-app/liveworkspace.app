@@ -94,6 +94,7 @@ export const CONTACT_VARIANTS: readonly SectionVariant[] = [
     kind: 'contact',
     label: 'Details and Form',
     blurb: 'Address and hours beside a message form.',
+    goodFor: 'Most contact pages: details and a form together.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide' }, [
         row(
@@ -125,6 +126,7 @@ export const CONTACT_VARIANTS: readonly SectionVariant[] = [
     kind: 'contact',
     label: 'Form',
     blurb: 'A message form, centred on its own.',
+    goodFor: 'One form with nothing beside it.',
     build: (c) =>
       section({ spacing: 'normal', width: 'narrow', align: 'center', gap: '2xl' }, [
         intro(c, { align: 'center', measure: 18 }),
@@ -154,6 +156,7 @@ export const CONTACT_VARIANTS: readonly SectionVariant[] = [
     kind: 'contact',
     label: 'Details',
     blurb: 'Ways to get in touch as cards, under a picture.',
+    goodFor: 'Several ways to get in touch and no form.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', gap: '2xl' }, [
         row(
@@ -199,6 +202,7 @@ export const CONTACT_VARIANTS: readonly SectionVariant[] = [
     kind: 'contact',
     label: 'Accent Panel',
     blurb: 'Details on an accent panel joined to the form.',
+    goodFor: 'A form that should stand out, with the details beside it.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide' }, [
         row(
@@ -258,6 +262,7 @@ export const CONTACT_VARIANTS: readonly SectionVariant[] = [
     kind: 'contact',
     label: 'With Picture',
     blurb: 'A tall picture beside the form and the details.',
+    goodFor: 'A place people visit, shown beside the form.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide' }, [
         row(
@@ -301,6 +306,7 @@ export const CONTACT_VARIANTS: readonly SectionVariant[] = [
     kind: 'contact',
     label: 'Directory',
     blurb: 'Each way to reach you on its own line, set large.',
+    goodFor: 'A few addresses, numbers or teams, and no form.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', gap: '3xl' }, [
         intro(c, { measure: 18 }),

@@ -95,6 +95,7 @@ const PLATFORM_ENOUGH = new Set(
     'raw-html-guard',
     'worker-redirect-guard',
     'old-mcp-host-guard',
+    'shared-budget-guard',
     'main-base',
     'drift-report',
   ]

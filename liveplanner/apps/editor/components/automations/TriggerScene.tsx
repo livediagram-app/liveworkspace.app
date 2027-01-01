@@ -425,6 +425,30 @@ const SCENES: Readonly<Record<AutomationTriggerKind, (p: { tone: ToneClasses }) 
       <Fire tone={tone} d={60} className="left-[34%] top-2" />
     </>
   ),
+  // One day ringed on a month's leaf, and the cards it runs on.
+  on_date: ({ tone }) => (
+    <>
+      <div className={`relative w-[46px] shrink-0 overflow-hidden ${PANEL}`}>
+        <span className={`block h-[8px] w-full ${tone.solid}`} />
+        <span className="grid grid-cols-4 gap-[3px] p-[5px]">
+          {Array.from({ length: 12 }, (_, i) => (
+            <span
+              key={i}
+              className={`size-[6px] rounded-[2px] ${i === 6 ? tone.solid : 'bg-slate-200 dark:bg-slate-700'}`}
+            />
+          ))}
+        </span>
+      </div>
+      <div className="flex w-[34%] shrink-0 flex-col gap-1">
+        {[120, 260].map((d) => (
+          <div key={d} className="ats-t ats-in relative" style={at('none', 'translateX(-10px)', d)}>
+            <Card />
+          </div>
+        ))}
+      </div>
+      <Fire tone={tone} d={60} className="left-[34%] top-2" />
+    </>
+  ),
   due_in: ({ tone }) => (
     <Subject>
       <Pill

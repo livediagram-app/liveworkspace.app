@@ -138,7 +138,10 @@ export class RoomParticipantWrites {
     }
     if (!outcome.changed) return this.answer(sender, ref);
     const wire = { kind: 'el', tabId, op: outcome.op };
-    if (outcome.op.kind === 'add' && !sameOp(outcome.op, op)) {
+    // Only the element is compared: a place the rule clamped (someone deleted meanwhile) is no news to the sender,
+    // and its own add sent back would read as someone else's, which its undo keeps.
+    const added = op.kind === 'add' ? op.element : null;
+    if (outcome.op.kind === 'add' && !sameOp(outcome.op.element, added)) {
       // An add whose adder the rule stamped (an editor bundle that did not): everyone, the sender included,
       // takes the stamped element.
       this.hooks.sequence('system', wire);

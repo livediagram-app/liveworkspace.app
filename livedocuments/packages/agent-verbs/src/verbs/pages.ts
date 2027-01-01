@@ -18,7 +18,7 @@ import {
 import { resolveTab } from '../addressing';
 import { HELD_RETRY_INTERVAL_MS, writeFlags } from '../write';
 import { columns, documentOf, tabPath } from './shared';
-import { savedDesigns } from '../pages/saved-designs';
+import { savedDesigns, whoseDesign } from '../pages/saved-designs';
 import { styleTabs } from '../pages/style-tabs';
 import { changePagesShape, listLayoutsShape } from '../mcp/pages-schema';
 import { layoutsInCategory } from '@livedocuments/templates';
@@ -160,7 +160,7 @@ export const pageDesigns = defineVerb({
   id: 'page.designs',
   summary: 'The Page Designs saved to your Library',
   description:
-    'Lists the designs saved to My Work and your teams’ Library: id, whose, name. Pass an id to page set --design or --tab-design.',
+    'Lists the designs saved to your own space and your teams’ Library: id, whose, name. Pass an id to page set --design or --tab-design.',
   behaviour: 'read',
   input: z.object({}),
   output: z.object({
@@ -171,7 +171,7 @@ export const pageDesigns = defineVerb({
     designs: (await savedDesigns(ctx.api)).map((d) => ({
       id: d.id,
       title: d.title,
-      whose: d.scope === 'personal' ? 'My Work' : (d.team ?? 'a team'),
+      whose: whoseDesign(d),
     })),
   }),
   text: ({ designs }) => columns(designs.map((d) => [d.id, d.whose, JSON.stringify(d.title)])),
@@ -520,7 +520,12 @@ export const articleSet = defineVerb({
     const at = await where(ctx, input.doc, input.tab);
     // Its pictures' https URLs go into the gallery once, before the first try (pages-for-agents.md "Pictures in an
     // article's Markdown").
-    const pictured = await withArticlePictures(ctx.api, await ctx.readInput(input.file), 'cli');
+    const pictured = await withArticlePictures(
+      ctx.api,
+      at.documentId,
+      await ctx.readInput(input.file),
+      'cli',
+    );
     if (!pictured.ok) throw refusal(pictured);
     const { markdown } = pictured;
     const write = () =>

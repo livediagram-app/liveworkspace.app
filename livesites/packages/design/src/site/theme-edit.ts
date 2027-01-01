@@ -2,6 +2,7 @@
 // stale dark pair, Dark Mode for Visitors, a lock, and a preset laid over the locked roles. Pure, one commit each; the
 // editor's Theme Studio and agents' change_site share them (docs/specs/024-agents/site-for-agents.md).
 import { fixPalette } from './contrast';
+import { withReadableDark } from './theme';
 import { bodyFontId } from './fonts';
 import type {
   DarkMode,
@@ -24,7 +25,7 @@ export function editTheme(theme: SiteTheme, patch: Partial<Omit<SiteTheme, 'pres
  *  no edit sets paragraphs in a display face (theme-studio.md "Readable type"). */
 export function editType(
   theme: SiteTheme,
-  patch: Partial<Omit<ThemeType, 'headingUpper'>>,
+  patch: Partial<Omit<ThemeType, 'headingUpper' | 'posterHeadings'>>,
 ): SiteTheme {
   const type = { ...theme.type, ...patch };
   return editTheme(theme, { type: { ...type, body: bodyFontId(type.body) } });
@@ -34,6 +35,12 @@ export function editType(
 export function setCapitals(theme: SiteTheme, on: boolean): SiteTheme {
   const { headingUpper: _upper, ...type } = theme.type;
   return editTheme(theme, { type: on ? { ...type, headingUpper: true } : type });
+}
+
+/** Poster Headings, on or off. */
+export function setPosterHeadings(theme: SiteTheme, on: boolean): SiteTheme {
+  const { posterHeadings: _poster, ...type } = theme.type;
+  return editTheme(theme, { type: on ? { ...type, posterHeadings: true } : type });
 }
 
 /** The theme with one palette role's colour changed. */
@@ -92,5 +99,5 @@ export function applyPreset(current: SiteTheme, preset: ThemePreset): SiteTheme 
   // Dark Mode for Visitors is the site's choice, kept whatever look it wears.
   if (current.darkMode) out.darkMode = current.darkMode;
   else delete out.darkMode;
-  return out;
+  return withReadableDark(out);
 }

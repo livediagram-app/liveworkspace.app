@@ -140,6 +140,23 @@ describe('on a list page', () => {
     act(() => void window.dispatchEvent(new Event('online')));
     expect(await results()).toBeTruthy();
   });
+
+  it('tries again when the connection came back before the index failed', async () => {
+    let fail!: (why: Error) => void;
+    const fetch = vi
+      .fn()
+      .mockReturnValueOnce(new Promise((_, reject) => (fail = reject)))
+      .mockResolvedValue({ ok: true, json: async () => index });
+    vi.stubGlobal('fetch', fetch);
+    render(page());
+    type('retro');
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+    act(() => void window.dispatchEvent(new Event('online')));
+    // The request it was already waiting on is the one that fails: once more, and no further.
+    fail(new Error('the network changed'));
+    expect(await results()).toBeTruthy();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('on a guide', () => {

@@ -2,7 +2,7 @@
 // every parent_id points at a row already there; a parent in another scope (the old site allowed a team folder
 // under a person's) is dropped, as the index refuses one.
 import type { PlanContext } from './context.ts';
-import { scopeOf } from './context.ts';
+import { placeColumns, scopeOf } from './context.ts';
 
 type Row = Record<string, string | number | null>;
 
@@ -37,6 +37,7 @@ export function writeFolders(ctx: PlanContext): Map<string, FolderInfo> {
     done.add(id);
     const owner = ctx.owners.ownerOf(String(r.owner_id));
     const teamId = r.team_id === null ? null : String(r.team_id);
+    const place = placeColumns(owner, teamId);
     const updatedAt = Number(r.updated_at);
     ctx.sql.index.row({
       table: 'folders',
@@ -56,8 +57,8 @@ export function writeFolders(ctx: PlanContext): Map<string, FolderInfo> {
         String(r.name),
         keptParent,
         owner,
-        teamId,
-        info.get(id)!.scope,
+        place.teamId,
+        place.scope,
         Number(r.created_at),
         updatedAt,
       ],

@@ -150,7 +150,7 @@ Owner, 2026-11-21: AI keys kept once in liveworkspace and used in every app; sin
 The knowledgebase's own key stays, and comes first.
 
 - **The order**, for Ask, Draft a Page and Describe to Set Up: the knowledgebase's own key (AI
-  Settings), else the key of the space the knowledgebase is in (its team, or its owner's My Work), when the asker is in that space, else built-in AI. Asking for built-in AI (`ai: 'built-in'`) skips the keys, as before.
+  Settings), else the key of the space the knowledgebase is in (a team, or somebody's [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md)), when the asker is in that space, else built-in AI. Asking for built-in AI (`ai: 'built-in'`) skips the keys, as before.
 - **The conflict check** runs in the background, with no asker whose request could prove who they are, so it uses
   the knowledgebase's own key or built-in AI only, never a team's or a person's.
 - **Only a signed-in person's own request** reaches a shared key: the api forwards the person's access token to
@@ -175,7 +175,7 @@ The knowledgebase's own key stays, and comes first.
 - **The source line** ([ai-keys.md "The source line"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#the-source-line-aisource)):
   Describe to Set Up and Describe the Structure show the shared `AiSource` line in place of their own "Uses …"
   words (Ask says it with the AI pill in its question box, worked out from the same line): the mark, which key ("This Knowledgebase's Key", "This Space's Key", "Your Key", "Built-in AI") with the
-  model, and its action. On the knowledgebase's own key, **Change** is an Editor's and opens AI Settings; on built-in AI, or the key of the person's own My Work, it opens Settings › AI over the view, and closing it reads `GET ai` again, with
+  model, and its action. On the knowledgebase's own key, **Change** is an Editor's and opens AI Settings; on built-in AI, or the key of the person's own space while they are an admin of it, it opens Settings › AI over the view, and closing it reads `GET ai` again, with
   no reload. A key that fails says so on the line, with **Fix Key**.
 
 ## Built-in AI
@@ -450,7 +450,7 @@ share link's visitor, a page's link and a Community post's reader get pages alon
     opens **Answer With**: Built-In AI ("Included, 30 questions a person a day") and, where one
     applies, the key ("Anthropic · Claude Fable 5.2 · No daily limits"), the one in use ticked. Its foot offers
     **Setup Key** with no key, **Manage Keys** with one and **Fix Key** after a failure, to whoever may change
-    the key that applies: the knowledgebase's key opens AI Settings for an Editor; built-in AI, or the key of the person's own My Work, opens Settings › AI over the view. Any other space's key, or the knowledgebase's for a Participant or a Viewer,
+    the key that applies: the knowledgebase's key opens AI Settings for an Editor; built-in AI, or the key of the person's own space while they are an admin of it, opens Settings › AI over the view. Any other space's key, or the knowledgebase's for a Participant or a Viewer,
     has no such action.
   - **With Pro on and built-in AI answering**, the AI pill says the cost after its name ("Built-In AI · 1 credit",
     Work Tracker 1863), and once an answer has told the month, Answer With's Built-In AI row adds what is left

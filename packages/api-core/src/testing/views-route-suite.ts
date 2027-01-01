@@ -393,7 +393,7 @@ export function describeViewsRoute(
           const lines = async (scope: string | null) =>
             (await (await answerOverview(ctx, parsed, theItem, scope)).text()).split('\n');
           expect(await lines(null)).toHaveLength(3);
-          expect(await lines(theItem.tabs[0]!.id)).toHaveLength(2);
+          expect(await lines((theItem.tabs[0] as { id: string }).id)).toHaveLength(2);
         });
       });
     }

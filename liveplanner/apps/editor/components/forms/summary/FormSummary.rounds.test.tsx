@@ -140,7 +140,204 @@ describe('a form never run in rounds', () => {
     fireEvent.click(button);
     fireEvent.click(await screen.findByRole('button', { name: 'Start Round' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(document.activeElement).toBe(picker());
+    // An effect moves it, which can run after the dialog has left the page.
+    const select = picker();
+    await waitFor(() => expect(document.activeElement).toBe(select));
+  });
+
+  // Work Tracker 2147: another Editor's first round takes the button this one's dialog would hand focus back to.
+  describe('when someone else starts the first round', () => {
+    const setUp = () => {
+      respond(undefined, 9);
+      const before = form();
+      const rounds = actions();
+      const view = (f: FormDefinition) => (
+        <>
+          <input aria-label="Elsewhere" />
+          <FormSummary
+            form={f}
+            tabId="form"
+            destinationName="Answers"
+            onOpenResponses={vi.fn()}
+            rounds={rounds}
+          />
+        </>
+      );
+      const { rerender } = render(view(before));
+      const button = screen.getByRole('button', { name: 'Start New Round' });
+      button.focus();
+      return { rounds, button, arrive: () => rerender(view(start(before, 'Round 2'))) };
+    };
+
+    it.each([
+      ['Cancel', () => fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))],
+      ['Escape', () => fireEvent.keyDown(document.activeElement!, { key: 'Escape' })],
+    ])('leaves focus on the picker after %s', async (_, close) => {
+      const { button, arrive } = setUp();
+      fireEvent.click(button);
+      await screen.findByRole('dialog', { name: 'Start a New Round?' });
+      arrive();
+      expect(button.isConnected).toBe(false);
+      expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true);
+      close();
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      const select = picker();
+      await waitFor(() => expect(document.activeElement).toBe(select));
+    });
+
+    it('leaves focus on the picker after starting the next one from the dialog still open', async () => {
+      const { rounds, button, arrive } = setUp();
+      fireEvent.click(button);
+      await screen.findByRole('dialog', { name: 'Start a New Round?' });
+      arrive();
+      fireEvent.change(await screen.findByRole('textbox', { name: 'Round Name' }), {
+        target: { value: 'March' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Start Round' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(rounds.start).toHaveBeenCalledWith(2, 'March');
+      const select = picker();
+      await waitFor(() => expect(document.activeElement).toBe(select));
+    });
+
+    it('goes back to Start New Round on Cancel with nothing changed, and to the picker if that then goes', async () => {
+      const { button, arrive } = setUp();
+      fireEvent.click(button);
+      fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+      await waitFor(() => expect(document.activeElement).toBe(button));
+      arrive();
+      const select = picker();
+      await waitFor(() => expect(document.activeElement).toBe(select));
+    });
+
+    it('takes no focus from someone typing elsewhere, the dialog closed', async () => {
+      const { button, arrive } = setUp();
+      fireEvent.click(button);
+      fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+      const elsewhere = screen.getByRole('textbox', { name: 'Elsewhere' });
+      elsewhere.focus();
+      arrive();
+      expect(picker()).toBeTruthy();
+      expect(document.activeElement).toBe(elsewhere);
+    });
+
+    it('takes no focus from someone who typed on while their own first round was arriving', async () => {
+      const { button, arrive } = setUp();
+      fireEvent.click(button);
+      fireEvent.click(await screen.findByRole('button', { name: 'Start Round' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      const elsewhere = screen.getByRole('textbox', { name: 'Elsewhere' });
+      elsewhere.focus();
+      arrive();
+      expect(picker()).toBeTruthy();
+      expect(document.activeElement).toBe(elsewhere);
+    });
+  });
+
+  // Work Tracker 2170: the suggested name was worked out once, as the box opened.
+  describe('when someone else starts a round with the box open', () => {
+    const NOTICE =
+      'Someone just started Round 2. If you start another now, new responses join yours instead of Round 2.';
+    const setUp = async (begin = form()) => {
+      respond(undefined, 9);
+      const rounds = actions();
+      const view = (f: FormDefinition) => (
+        <FormSummary
+          form={f}
+          tabId="form"
+          destinationName="Answers"
+          onOpenResponses={vi.fn()}
+          rounds={rounds}
+        />
+      );
+      const { rerender } = render(view(begin));
+      fireEvent.click(screen.getByRole('button', { name: 'Start New Round' }));
+      const name = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Round Name' });
+      const said = () => within(screen.getByRole('dialog')).getByRole('status').textContent;
+      const go = () => fireEvent.click(screen.getByRole('button', { name: 'Start Round' }));
+      return { rounds, name, said, go, arrive: (f: FormDefinition) => rerender(view(f)) };
+    };
+    afterEach(() => vi.restoreAllMocks());
+
+    it('moves an untouched name on to the next free one, says so, and starts the round after', async () => {
+      const { rounds, name, said, go, arrive } = await setUp();
+      name.focus();
+      expect(name.value).toBe('Round 2');
+      expect(said()).toBe('');
+      arrive(start(form(), 'Round 2'));
+      expect(name.value).toBe('Round 3');
+      expect(said()).toBe(NOTICE);
+      // Still picked whole, so typing replaces it.
+      expect([name.selectionStart, name.selectionEnd]).toEqual([0, 'Round 3'.length]);
+      // A press already on its way as the round arrived starts nothing.
+      go();
+      expect(rounds.start).not.toHaveBeenCalled();
+      const now = Date.now();
+      vi.spyOn(Date, 'now').mockReturnValue(now + 1_000);
+      go();
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(rounds.start).toHaveBeenCalledExactlyOnceWith(2, 'Round 3');
+    });
+
+    it.each(['March', ''])('leaves a name typed as "%s" alone', async (typed) => {
+      const { name, said, arrive } = await setUp();
+      fireEvent.change(name, { target: { value: typed } });
+      arrive(start(form(), 'Round 2'));
+      expect(name.value).toBe(typed);
+      expect(said()).toBe(NOTICE);
+    });
+
+    it('moves on past a rename too, with no round to speak of', async () => {
+      const begin = start(form(), 'Round 2');
+      const { name, said, arrive } = await setUp(begin);
+      expect(name.value).toBe('Round 3');
+      arrive(renameRound(begin, 1, 'Round 3'));
+      expect(name.value).toBe('Round 4');
+      expect(said()).toBe('');
+    });
+
+    it('drops a refusal the arriving round explains', async () => {
+      const { rounds, name, said, go, arrive } = await setUp();
+      rounds.start.mockResolvedValueOnce('Someone else has just started a round.');
+      go();
+      expect(await screen.findByText('Someone else has just started a round.')).toBeTruthy();
+      arrive(start(form(), 'Round 2'));
+      expect(screen.queryByText('Someone else has just started a round.')).toBeNull();
+      expect(said()).toBe(NOTICE);
+      expect(name.value).toBe('Round 3');
+    });
+
+    it('says nothing of this person’s own round, nor moves its name, as it starts', async () => {
+      const { rounds, name, said, go, arrive } = await setUp();
+      let done = (_: string | null) => {};
+      rounds.start.mockReturnValueOnce(new Promise<string | null>((r) => (done = r)));
+      go();
+      arrive(start(form(), 'Round 2'));
+      expect(name.value).toBe('Round 2');
+      expect(said()).toBe('');
+      done(null);
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    });
+  });
+
+  it('leaves Rename Round’s name as it opened, whatever others do', async () => {
+    const f = start(form(), 'February');
+    respond(2, 9);
+    const rounds = actions();
+    const { rerender } = show(f, rounds);
+    fireEvent.click(screen.getByRole('button', { name: 'Rename Round: February' }));
+    const name = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Round Name' });
+    rerender(
+      <FormSummary
+        form={renameRound(f, 2, 'Winter')}
+        tabId="form"
+        destinationName="Answers"
+        onOpenResponses={vi.fn()}
+        rounds={rounds}
+      />,
+    );
+    expect(name.value).toBe('February');
+    expect(within(screen.getByRole('dialog')).queryByRole('status')).toBeNull();
   });
 
   it('starts nothing on Cancel, with a bad name, or when it is refused, saying why', async () => {

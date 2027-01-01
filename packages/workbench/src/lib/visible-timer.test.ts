@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RESUME_GRACE_MS, startVisibleTimer, SUSPENDED_AFTER_MS } from './visible-timer';
+import {
+  holdVisibleTimers,
+  RESUME_GRACE_MS,
+  startVisibleTimer,
+  SUSPENDED_AFTER_MS,
+} from './visible-timer';
 
 // Each product's docs/specs/007-editor/load-recovery.md "Time the page was away".
 
@@ -164,5 +169,17 @@ describe('startVisibleTimer', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('stands still while the page waits on the person, and runs on once they have answered', () => {
+    const fire = vi.fn();
+    const release = holdVisibleTimers();
+    startVisibleTimer(5_000, fire, { now: clock, doc: null });
+    run(60_000);
+    expect(fire).not.toHaveBeenCalled();
+    release();
+    release();
+    run(5_000);
+    expect(fire).toHaveBeenCalledTimes(1);
   });
 });

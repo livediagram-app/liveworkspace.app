@@ -31,19 +31,22 @@ function throughViewLens(
  * Every map over the tabs, while a page is being edited, runs over that page as its draft: lifted into the lens,
  * mapped, lowered back. A map with no page being edited runs as it is. The narrow view sits on top of either, as it
  * does where the page is drawn (useEditorCollaboration): lift edit, lift view, map, lower view, lower edit.
+ * The page being edited is the one as the map is asked for, not as it runs: React may run it after Cancel has let the
+ * page go, and it then wrote what belonged to the draft onto the saved page. `typed`: lowerPage.
  */
 export function throughPageLens(
   ref: PageEditRef,
   viewRef: PageViewRef,
   mapTabsOuter: MapTabs,
   view: () => PageViewState = pageViewState,
+  typed = false,
 ): MapTabs {
   const mapTabs = throughViewLens(viewRef, mapTabsOuter, view);
+  const editing = ref.current;
+  if (!editing) return mapTabs;
   return (ts) => {
-    const editing = ref.current;
-    if (!editing) return mapTabs(ts);
     // Lowered even when the lens is the tab itself (a page with no draft yet): its first change makes the draft.
     const lifted = liftTabs(ts, editing.tabId);
-    return lowerTabs(ts, lifted, mapTabs(lifted), editing.tabId, editing.writer);
+    return lowerTabs(ts, lifted, mapTabs(lifted), editing.tabId, editing.writer, typed);
   };
 }

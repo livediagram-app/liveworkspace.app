@@ -14,6 +14,7 @@ Scope, by file:
 | `packages/site-views/src/model.ts`, `header.ts`          | `buildViewModel`, `headerFactsOf`: a tab's threads, its site's counts, its older elements |
 | `packages/site-views/src/comments.ts`, `overview.ts`     | The two api-served views                                                                  |
 | `packages/site-views/src/site-view.ts`                   | `siteView` ([Sites for agents](../site-for-agents.md#the-site-view))                      |
+| `packages/site-views/src/view-text.ts`                   | A line's texts apart: printing them whole, shortening the longest to a budget             |
 | `packages/site-views/src/budget.ts`, `elision.ts`        | Fitting whole lines to a budget, the closing line                                         |
 | `apps/api/src/routes/site-views-route.ts`                | `parseViewQuery`, `answerTabView`, `answerOverview`                                       |
 | `packages/agent-verbs/src/verbs/tab.ts`, `site-model.ts` | The CLI's `tab view`, `site view` and `site outline`, and the MCP's `read_site`           |
@@ -32,7 +33,8 @@ elements`, `· threads <open> open/<total>` and `· rev <n>`, each only when the
 - **Overview** (`VW37`): `doc <id> "<name>" · <n> tabs · edited <age>`, then the header's segments a tab. A tab
   outside a tab-scoped visitor's scope prints `(out of scope)` and its body is never read.
 - **Budgets** (`VW38`, `VW40`): `ceil(UTF-16 length / 3)`; whole lines in order, then the elision line, which counts
-  against the budget too. The header and the elision line always print.
+  against the budget too. The header and the elision line always print. The site view (`detail`, `shorten`) finds by
+  halving the greatest length, 60 or more, at which every text of a page or section fits with its closing lines.
 
 ## Interfaces and contracts
 
@@ -67,6 +69,7 @@ Both api doors are `guest-or-account`, token-usable and gated exactly like the p
 | Overview: lines, ages, out of scope                        | `packages/site-views/src/overview.test.ts`                                        |
 | Elision line for each door                                 | `packages/site-views/src/elision.test.ts`                                         |
 | The site view                                              | `packages/site-views/src/site-view.test.ts`                                       |
+| Every word of a section; the budget; what was shortened    | `packages/site-views/src/site-view-words.test.ts`                                 |
 | Query, gates, retired views, telemetry                     | `apps/api/src/routes/site-views-route.test.ts`                                    |
 | `read_site`, `site view`, `tab view`                       | `apps/mcp/src/tools.test.ts`, `packages/agent-verbs/src/verbs/site-model.test.ts` |
 

@@ -16,6 +16,7 @@ import { file, TYPES } from './files';
 import { byteLength, shortHash } from './hash';
 import { headHtml } from './head';
 import { manifestOf } from './manifest';
+import { checkMedia, mediaStateOf } from './media/media';
 import { NOT_FOUND_CSS, NOT_FOUND_HTML } from './not-found';
 import { pageHtml, withLandmarks } from './page-shell';
 import { sizesFor } from './pictures';
@@ -64,8 +65,10 @@ function weightOf(
   return weight;
 }
 
-export async function buildSite(input: BuildInput): Promise<BuildResult> {
-  const { site } = input;
+export async function buildSite(given: BuildInput): Promise<BuildResult> {
+  const { site } = given;
+  // A video file with no copy is among the gone, so its message is drawn in its place (media/media.ts).
+  const input = { ...given, media: mediaStateOf(site, given.media, given.assets) };
   const problems: BuildProblem[] = [];
   const { pages, skipped } = publishablePages(site);
   if (pages.length === 0)
@@ -84,6 +87,7 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
     });
   const routeOfPage = new Map(pages.map((p) => [p.id, p.route] as const));
   if (input.free) problems.push(...checkFields(site, routeOfPage));
+  problems.push(...checkMedia(site, routeOfPage, input.media, input.origin));
   // Connected content: the posts and docs pages it adds, its files, and what stops or warns.
   const plan = await connectedPlan(
     site,
@@ -134,7 +138,8 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
       head(d, [looks.fontPreloadTag, d.preload]),
       withoutEditorIds(body, d.css),
     );
-    files.push(await file(filePathOf(d.page.route), TYPES.html, doc, 'revalidate'));
+    const page = await file(filePathOf(d.page.route), TYPES.html, doc, 'revalidate');
+    files.push(d.frames.length ? { ...page, frames: d.frames } : page);
     const htmlBytes = byteLength(doc);
     if (htmlBytes > MAX_PAGE_HTML_BYTES)
       problems.push({
@@ -145,8 +150,7 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
       });
     const own = sheets.pages.get(d.page.id);
     const cssBytes = byteLength(sheets.site.body) + (own ? byteLength(own.body) : 0);
-    // A page carries a script only for a Docs section's search or a Form section's sending; the phone menu is a
-    // `<details>` element.
+    // A page carries a script only for what needs one (connected/files.ts); the phone menu is a `<details>` element.
     const jsBytes = extras.scriptsOf(d).reduce((sum, f) => sum + byteLength(f.body), 0);
     weights.push(weightOf(d, htmlBytes, cssBytes, jsBytes, looks.fontBytes));
   }

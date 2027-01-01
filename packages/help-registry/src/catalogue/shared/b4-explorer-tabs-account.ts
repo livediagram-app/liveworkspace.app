@@ -131,7 +131,8 @@ export const articles: Article[] = [
   {
     slug: 'download-all-my-data',
     title: 'Download All My Data',
-    description: 'One zip of everything you own, from every liveworkspace app, from Settings.',
+    description:
+      'One zip of everything in your own space, from every liveworkspace app, from Settings.',
     keywords:
       'download all my data zip export backup everything portability gdpr settings your data comments pictures png livehuddle liveknowledge space knowledgebase file email link',
     category: 'Account and Data',
@@ -432,11 +433,11 @@ export const articles: Article[] = [
   },
   {
     slug: 'personal-space',
-    title: 'My Work and Folders',
+    title: 'Your Own Space and Folders',
     description:
-      'The space that comes with your account: your folders, your unfiled canvases, and the people you add.',
+      'The space made for you when you sign up: its name, your folders, your unfiled canvases, and the people you add.',
     keywords:
-      'my documents personal space library work your diagrams own files root folder organise organize unsorted unfiled made by ai generated bookmark pin quick access canvas projects plans designs spaces share my work invite people add people members people tab',
+      'my documents personal space library my space own space named after me rename work your diagrams own files root folder organise organize unsorted unfiled made by ai generated bookmark pin quick access canvas projects plans designs spaces share my work invite people add people members people tab',
     category: 'Explorer',
     categorySlug: 'explorer',
     group: 'Your Library',
@@ -528,7 +529,7 @@ export const articles: Article[] = [
     slug: 'team-spaces',
     title: 'Team Spaces',
     description:
-      'Each team you belong to is a space in the Explorer sidebar beside My Work, with its folders beneath it.',
+      'Each team you belong to is a space in the Explorer sidebar beside your own, with its folders beneath it.',
     keywords:
       'teams team spaces shared workspace invites membership group new library manage liveworkspace card invite by link accept decline members roles',
     category: 'Explorer',

@@ -595,7 +595,7 @@ describe('a team’s view', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Withdraw invite to kai.moss@x.test' }));
     const ask = await screen.findByRole('dialog', { name: 'Withdraw Invite?' });
     fireEvent.click(within(ask).getByRole('button', { name: 'Withdraw Invite' }));
-    await waitFor(() => expect(host.removeMember).toHaveBeenCalledWith('t1', 'm3'));
+    await waitFor(() => expect(host.removeMember).toHaveBeenCalledWith('t1', 'm3', undefined));
   });
 
   it('keeps focus on the card after a removal, not on the row that goes', async () => {
@@ -802,7 +802,7 @@ describe('a team’s view', () => {
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete Team' }));
     const ask = await screen.findByRole('dialog', { name: 'Delete Team?' });
     fireEvent.click(within(ask).getByRole('button', { name: 'Delete Team' }));
-    await waitFor(() => expect(host.remove).toHaveBeenCalledWith('t1'));
+    await waitFor(() => expect(host.remove).toHaveBeenCalledWith('t1', undefined));
     await waitFor(() => expect(onNavigate).toHaveBeenCalledWith({ kind: 'all' }, '/explorer/all'));
     expect(await screen.findByText('Design was deleted.')).toBeTruthy();
     // The card and its ⋯ are going: the keyboard lands on My Work's row, where the person now is, not the body.
@@ -1086,12 +1086,12 @@ describe('the team rules', () => {
 
   it('never calls someone’s My Work a team, leaving it or removed from it', () => {
     const name = 'Ada’s My Work';
-    expect(removalCopy('self', 'You', name, false, true)).toEqual({
+    expect(removalCopy('self', 'You', name, false, 'My Work')).toEqual({
       title: 'Leave My Work?',
       message: 'You’ll lose access to Ada’s My Work in every app. You can be invited back.',
       confirm: 'Leave My Work',
     });
-    expect(removalCopy('member', 'Bea', 'My Work', false, true).message).toBe(
+    expect(removalCopy('member', 'Bea', 'My Work', false, 'My Work').message).toBe(
       'Bea loses access to My Work in every app. You can invite them back.',
     );
   });

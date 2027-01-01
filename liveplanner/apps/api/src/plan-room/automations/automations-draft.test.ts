@@ -327,8 +327,8 @@ describe('on a key', () => {
   it.each(['free', 'pro'] as const)(
     'spends none of the owner’s credits on %s, the month used up',
     async (tier) => {
-      const fake = fakeSubscription({ 'p:user_owner': tier });
-      fake.spent.set('p:user_owner:aiCredits', 100_000);
+      const fake = fakeSubscription({ 't:my_user_owner': tier });
+      fake.spent.set('t:my_user_owner:aiCredits', 100_000);
       w = await automationWorld('A', { pro: fake });
       bind('AI', ai);
       expect((await draft()).status).toBe(429);

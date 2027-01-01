@@ -8,6 +8,7 @@ const grants = vi.hoisted(() => ({
   planGrant: vi.fn(async () => null),
   planGrantRefusal: vi.fn(),
   planGrantRefusalDomains: vi.fn(() => null),
+  withPlanGrant: vi.fn((_base: string, input: string) => fetch(input)),
 }));
 const index = vi.hoisted(() => ({ resolveShare: vi.fn() }));
 
@@ -19,6 +20,23 @@ const { apiLoadShared } = await import('./share');
 beforeEach(() => vi.clearAllMocks());
 
 describe('apiLoadShared', () => {
+  it('knows a website’s link held to one tab, which offers no copy and opens no room', async () => {
+    grants.planGrant.mockResolvedValueOnce({ level: 'view', tabId: 't1' } as never);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        Response.json(
+          String(url).includes('/share/')
+            ? { community: { site: true } }
+            : { project: { id: 'D1' } },
+        ),
+      ),
+    );
+    const shared = await apiLoadShared('CODE3', 'u1', 'D1');
+    expect(shared).toMatchObject({ tabId: 't1', community: { site: true } });
+    vi.unstubAllGlobals();
+  });
+
   it('opens nothing for a link the index does not know or turned off', async () => {
     grants.planGrantRefusal.mockReturnValue('not_found');
     expect(await apiLoadShared('CODE1', 'u1', 'D1')).toBeNull();

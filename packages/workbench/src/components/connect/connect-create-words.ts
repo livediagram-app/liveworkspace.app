@@ -1,5 +1,6 @@
 // The Connect File wizard's words (liveworkspace/docs/specs/004-index/connected-tabs.md "The Connect File wizard", Work
 // Tracker 1814), kept apart from the components so each line is pinned by a test and every app says the same thing.
+import { ownSpaceName } from '@liveworkspace/ui/own-space';
 import {
   BESIDE_KINDS,
   BESIDE_SUGGESTED,
@@ -60,7 +61,7 @@ export const connectingPoints = (hostKind: string): readonly ConnectingPoint[] =
 export const galleryLine = (hostManaged: boolean): string =>
   hostManaged
     ? 'Made where this file is, and connected as a tab here.'
-    : 'Made in your My Work and connected as a tab here.';
+    : `Made in ${ownSpaceName()} and connected as a tab here.`;
 
 /** The kind suggested first: a template's offer's own, else the one most likely wanted beside the host's app. */
 export function suggestedKind(
@@ -95,7 +96,7 @@ export const nameStepLine = (kind: BesideKind): string =>
 
 /** Where the new file lands, said on the name step before Create is pressed. */
 export function placeLine(hostManaged: boolean, hostTitle: string | undefined): string {
-  if (!hostManaged) return 'Made in your My Work';
+  if (!hostManaged) return `Made in ${ownSpaceName()}`;
   return hostTitle
     ? `Made in the same place as ${hostTitle}`
     : 'Made in the same place as this file';
@@ -112,7 +113,7 @@ export function linkNote(
   const host = hostTitle || 'this file';
   return {
     title: `You reach ${host} through a link`,
-    line: `So this ${kind.noun.toLowerCase()} is made in your My Work. ${host} still gets its tab.`,
+    line: `So this ${kind.noun.toLowerCase()} is made in ${ownSpaceName()}. ${host} still gets its tab.`,
   };
 }
 

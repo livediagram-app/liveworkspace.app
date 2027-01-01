@@ -27,7 +27,9 @@ scrolled away, can tell which one it was: "“Roadmap” deleted", "“Roadmap�
 - **Every toast says what it was about**, because the notification list shows it later with no screen round it:
   "Couldn’t save “Roadmap”. Check your connection.", never "Couldn’t save."; with no name in reach it names the kind
   of thing ("this document", "the tab").
-- **Where it went is named too**: the folder, or My Work. A team is named when the surface knows it, else "the
+- **Where it went is named too**: the folder, or the person's
+  [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) by its name ("Ada’s Space", or My Work for
+  a guest). A team is named when the surface knows it, else "the
   team library".
 - The wording lives in one place per family, so every surface says the same: `apps/editor/lib/write-failure-copy.ts`
   (a failed document write). The Explorer's toasts (delete, restore, move, duplicate, a failed folder write) are the

@@ -253,7 +253,7 @@
   {
     "name": "upload_image",
     "title": "Upload a picture for a plan’s cards",
-    "description": "Upload a picture for a plan’s cards, into the user’s image gallery: its bytes as base64 in data (a data: URL works too), or a public https URL in url for the server to fetch. PNG, JPEG, WebP or GIF, up to 10 MB; SVG is refused (render it to PNG first). Answers its id, name, width, height and size; the same bytes again answer the picture the gallery already holds (deduped). Then place the id on a card with change_items: an Image field or attachments takes {\"add\": [\"<id>\"]}. For a file on disk, putUrl: true answers a short-lived URL to PUT its bytes to instead, so they never pass through the call. Only an Editor or a Participant of the plan adds its pictures. The gallery shows it as Made by AI.",
+    "description": "Upload a picture for a plan’s cards, into the user’s image gallery: its bytes as base64 in data (a data: URL works too), or a public https URL in url for the server to fetch. PNG, JPEG, WebP or GIF, up to 10 MB, or an SVG, which is stored as a sharp PNG with its see-through background (size picks its pixels; not with putUrl). Answers its id, name, width, height and size; the same bytes again answer the picture the gallery already holds (deduped). Then place the id on a card with change_items: an Image field or attachments takes {\"add\": [\"<id>\"]}. For a file on disk, putUrl: true answers a short-lived URL to PUT its bytes to instead, so they never pass through the call. Only an Editor or a Participant of the plan adds its pictures. The gallery shows it as Made by AI.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -262,16 +262,22 @@
           "description": "The plan whose cards the picture is for (from find_projects)."
         },
         "data": {
-          "description": "The picture’s bytes as base64, or as a data: URL (data:image/png;base64,...). Give data or url, not both.",
+          "description": "The picture’s bytes as base64, or as a data: URL (data:image/png;base64,...); an SVG may be its own text (<svg ...). Give data or url, not both.",
           "type": "string"
         },
         "url": {
-          "description": "A public https URL of the picture itself, which the server fetches (at most 3 redirects, 10 seconds). Give data or url, not both.",
+          "description": "A public https URL of the picture itself, which the server fetches.",
           "type": "string"
         },
         "name": {
           "description": "The name the gallery lists it by, such as \"Q3 revenue chart.png\". Default: the URL’s file name.",
           "type": "string"
+        },
+        "size": {
+          "description": "For an SVG: its PNG’s longest side in pixels. Default 1024.",
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 2048
         },
         "putUrl": {
           "description": "true, with no data or url: for a file on disk. Answers a short-lived, single-use putUrl to send the file’s raw bytes to (curl -T file.png \"<putUrl>\"); that PUT answers the picture, its image.id what change_items places. No bytes pass through this call.",
@@ -4246,7 +4252,7 @@
   {
     "name": "find_projects",
     "title": "Find plans",
-    "description": "Search the user’s plans by name — their personal library AND the shared libraries of every team they belong to. Returns a compact list (id, name, updated time, which library it lives in, and a link to open it). Lightweight and image-free so you can scan many results, then read_project the one you want.",
+    "description": "Search the user’s plans by name: their own space AND the shared libraries of every team they belong to. Returns a compact list (id, name, updated time, which library it lives in, and a link to open it). Lightweight and image-free so you can scan many results, then read_project the one you want.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -4345,7 +4351,7 @@
   {
     "name": "create_project",
     "title": "Create a plan",
-    "description": "Create a new plan: Board tabs of cards, Sheets, Dashboards and Forms. Each tab takes a \"template\" (a kind from list_templates: a kanban board, a project planner, a budget sheet, ...), a \"dashboard\" over the call’s other tabs, or raw \"elements\" (the format is on the \"tabs\" argument below). Pass one tab, or several to build a multi-tab plan in one call. The server validates each tab, tags the plan as made by AI (the Explorer's Made by AI filter finds it), files it at the root of the user's My Work (or in their default folder for what it is made as, when they have set one), and returns the link, the folder, and an inline PNG of the first tab. Cards, boards, sheets and forms are then filled in with change_items, add_board, change_sheet and add_form.",
+    "description": "Create a new plan: Board tabs of cards, Sheets, Dashboards and Forms. Each tab takes a \"template\" (a kind from list_templates: a kanban board, a project planner, a budget sheet, ...), a \"dashboard\" over the call’s other tabs, or raw \"elements\" (the format is on the \"tabs\" argument below). Pass one tab, or several to build a multi-tab plan in one call. The server validates each tab, tags the plan as made by AI (the Explorer's Made by AI filter finds it), files it in the folder or space named, else at the top of the user's own space (or in their default folder for what it is made as, when they have set one), and returns the link, the folder, and an inline PNG of the first tab. Cards, boards, sheets and forms are then filled in with change_items, add_board, change_sheet and add_form.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -4500,6 +4506,14 @@
           "description": "How the tab is drawn (docs/specs/008-canvas/finish.md): \"flexible\" (the default), \"professional\" (crisp corners, thin lines, no shadows), \"sketch\" (hand-drawn pencil lines, hatched fills, a handwriting font) or \"marker\" (bold felt-tip lines, coloured-in fills, marker lettering). An element can carry its own \"finish\" too.",
           "type": "string",
           "enum": ["flexible", "professional", "sketch", "marker"]
+        },
+        "folder": {
+          "description": "A folder to file it in: its name, path (\"Clients/Acme\") or id.",
+          "type": "string"
+        },
+        "space": {
+          "description": "The space: a team’s name or id, or \"personal\" for the user’s own. Alone: its top.",
+          "type": "string"
         },
         "markUsed": {
           "description": "Whether this plan joins the user's Most Used and Recent on Home (their most used and recent plans) at once. Default true. Pass false when making many plans in one go, so a batch never pushes the user's own work out of reach.",

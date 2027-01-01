@@ -3,6 +3,7 @@
 // A publish as it runs (docs/specs/040-publishing/publishing.md "The Publish panel" 1): a bar and the steps, each
 // ticked as it finishes, every finished step said to a screen reader; then what came of it: "Your Site Is Live" with
 // its link, Copy Link and Open Site, or a failed check listing what to change.
+import { lookUrl } from '@livesites/api-schema/site-visits';
 import { Fragment } from 'react';
 import { Button, lucideGlyph, Spinner, useCopiedFlash } from '@livesites/ui';
 import {
@@ -147,9 +148,9 @@ function Published({
           <p className="font-semibold text-slate-900 dark:text-slate-50">Your Site Is Live</p>
           {liveUrl && label ? (
             <a
-              href={liveUrl}
+              href={lookUrl(liveUrl)}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener"
               className="block truncate pt-0.5 text-sm font-medium text-emerald-800 underline-offset-2 hover:underline dark:text-emerald-300"
             >
               {label}
@@ -161,7 +162,7 @@ function Published({
             <RowButton label={copied ? 'Copied' : 'Copy Link'} onClick={copy}>
               {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
             </RowButton>
-            <RowButton label="Open Site" href={liveUrl}>
+            <RowButton label="Open Site" href={lookUrl(liveUrl)}>
               <OpenIcon aria-hidden />
             </RowButton>
           </div>

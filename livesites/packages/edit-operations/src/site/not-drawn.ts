@@ -4,20 +4,34 @@ import { drawsItemLinks, isLinkableItem, nodePath } from '@livesites/design/site
 import type { SectionKind, SiteNode } from '@livesites/design/site';
 import {
   extractContent,
-  fillFromSample,
   leftoverContent,
   type SectionContent,
+  type SectionLook,
   type SectionVariant,
 } from '@livesites/templates/site';
 
-const ITEM_PARTS = ['title', 'text', 'meta', 'image', 'icon', 'points', 'button', 'link'] as const;
+const ITEM_PARTS = [
+  'title',
+  'subtitle',
+  'text',
+  'meta',
+  'image',
+  'icon',
+  'points',
+  'button',
+  'link',
+] as const;
 
 /** What `variant` leaves out of `given`, as the end of a change's line; empty when it draws all of it. */
 export function notDrawn(variant: SectionVariant | undefined, given: SectionContent): string {
   if (!variant) return '';
-  const shown = extractContent(variant.build(fillFromSample(variant.kind, given)));
+  const shown = extractContent(variant.build(given));
   const { items: more, ...left } = leftoverContent(given, shown);
-  const parts: string[] = Object.keys(left);
+  // Its own look, where its kind has none such (a Text section's details).
+  const looks = Object.keys(given.look ?? {}).filter(
+    (k) => shown.look?.[k as keyof SectionLook] === undefined,
+  );
+  const parts: string[] = [...Object.keys(left), ...looks];
   const drawn = shown.items ?? [];
   const missing = ITEM_PARTS.filter((part) =>
     given.items?.some((item, i) => {
