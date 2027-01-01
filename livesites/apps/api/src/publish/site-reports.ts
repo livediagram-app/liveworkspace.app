@@ -2,7 +2,8 @@
 // moderation"): POST /api/site-reports, public, from the host's form (forwarded with the visitor's network) or
 // straight from a browser. Always 204, so a report reveals nothing about the site or whether it was kept. The
 // registry keeps it (one per network per site, five an hour per network) and holds a free site three networks report
-// in a day, one of them for phishing or malware. Mailed to ABUSE_EMAIL when set.
+// in a day, one of them for phishing or malware, whose owner is then emailed (moderation-mail.ts). Mailed to
+// ABUSE_EMAIL when set.
 
 import { sendEmail as sendThroughBinding } from '@liveworkspace/email';
 import { xmlEscape } from '@liveworkspace/icons';
@@ -12,6 +13,7 @@ import { sha256Hex } from '@livesites/site-build';
 import { CORS_HEADERS } from '../responses';
 import type { Env } from '../types';
 import { addressUrlOf } from './publish-env';
+import { sendOwedMail } from './moderation-mail';
 import { siteRegistry } from './site-registry';
 
 const MAX_BODY = 4096;
@@ -62,6 +64,7 @@ export async function handleSiteReports(
     email,
     network: networkHash,
   });
+  if (outcome.held && outcome.siteId) waitUntil(sendOwedMail(env, registry, outcome.siteId));
   if (outcome.kept && env.ABUSE_EMAIL && env.EMAIL) {
     const label = REPORT_REASONS.find((r) => r.id === body.reason)?.label ?? String(body.reason);
     // The address as a person opens it (a free address's URL), never its internal key.

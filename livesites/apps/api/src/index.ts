@@ -20,6 +20,7 @@ import type { RegistryApi } from './publish/publish-service';
 import { handleInternalItems } from './routes/internal-items';
 import { handleAutomationHook } from './routes/automation-hook-route';
 import { handleEmailOptOut } from './routes/email-optout-route';
+import { publishUpkeep } from './publish/daily-run';
 import { handleModeration } from './publish/moderation';
 import { handleSiteReports } from './publish/site-reports';
 import { SiteCounts } from './visits/entrypoint';
@@ -129,7 +130,8 @@ async function routeApiRequest(
   // and the owner's moderation door, its own bearer token. Neither is a person's identity, so both come first.
   if (segments[1] === 'site-reports')
     return handleSiteReports(request, env, (p) => executionCtx?.waitUntil(p));
-  if (segments[1] === 'moderation') return handleModeration(request, env);
+  if (segments[1] === 'moderation')
+    return handleModeration(request, env, (p) => executionCtx?.waitUntil(p));
   // A published Contact form's answers, from the host (publish/site-contact.ts): limited per network and per site.
   if (segments[1] === 'site-contact')
     return handleSiteContact(request, env, (p) => executionCtx?.waitUntil(p));
@@ -456,7 +458,8 @@ const worker = {
   // service from its outbox (site-outbox.ts); a person's workbench is liveworkspace's. What is
   // left is the daily announce that this app's set of image references is complete, so a quiet day never holds the
   // media service's unused-image sweep up, and the release of custom domains never Live within 7 days of being added
-  // (publish/domain-sweep.ts; docs/specs/040-publishing/custom-domains.md).
+  // (publish/domain-sweep.ts; docs/specs/040-publishing/custom-domains.md), and the rest of publishing's own: old
+  // reports, hostnames and emails left over, and the files of sites long unpublished (publish/daily-run.ts).
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(
       announceMediaRefs(env).catch((err) => console.error('media announce failed', err)),
@@ -468,6 +471,7 @@ const worker = {
           console.error('domain sweep failed', err),
         ),
       );
+    ctx.waitUntil(publishUpkeep(env));
   },
 } satisfies ExportedHandler<Env>;
 
