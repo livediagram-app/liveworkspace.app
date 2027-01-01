@@ -133,7 +133,7 @@ const depthOf = (fit: DockFit, pins: number) => pins - fit.pins + fit.folded.siz
 /**
  * Where a top dock sits and what it shows (docs/specs/023-draw-mode/draw-mode.md "Where the dock
  * sits"): from `wide` (lg, 1024 px) it is centred, with the menu card's clearance on both sides, only
- * when that folds no more than beside the menu card would; otherwise it stays beside the card, whose
+ * when that folds no more than beside the menu card would and the folded bar fits there; otherwise it stays beside the card, whose
  * room is larger by the clearance less the 12 px right margin. `leftRoom` is the room beside the card
  * and `clear` the clearance, both in dock px; with no room measured it centres from `wide`, folding
  * nothing, as before measuring.
@@ -161,7 +161,15 @@ export function placeTopDock({
   if (!wide || leftRoom === null) return { centred: wide, fit: beside };
   const centredRoom = leftRoom + clear + clearRight - 2 * Math.max(clear, clearRight);
   const centred = fitDock({ room: centredRoom, pens, pins, canDrag });
-  return depthOf(centred, pins) <= depthOf(beside, pins)
+  // Folded as far as it goes, the bar may still be wider than the centred room (a narrow split view pane): centring
+  // would then cut it, however little more it folds.
+  const barWidth = dockBarWidth(
+    pens,
+    centred.pins,
+    centred.folded,
+    canDrag && centred.pins === pins,
+  );
+  return depthOf(centred, pins) <= depthOf(beside, pins) && barWidth <= centredRoom + FIT_SLACK_PX
     ? { centred: true, fit: centred }
     : { centred: false, fit: beside };
 }

@@ -172,4 +172,15 @@ describe('placeTopDock', () => {
     expect(placed.centred).toBe(false);
     expect(placed.fit).toEqual({ pins: 1, folded: new Set() });
   });
+
+  it('stays beside the card where even the fully folded bar is too wide centred', () => {
+    // The narrowest pane of a split view: beside takes the folded bar, centred (200 - 2 * 20) does not, though both
+    // fold everything.
+    const everything = new Set(DOCK_FOLD_ORDER);
+    const width = dockBarWidth(PENS, 0, everything);
+    const narrow = { ...args, clear: 244, clearRight: 110, leftRoom: width + 20, wide: true };
+    const placed = placeTopDock(narrow);
+    expect(placed.centred).toBe(false);
+    expect(placed.fit.folded).toEqual(everything);
+  });
 });

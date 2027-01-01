@@ -224,7 +224,8 @@ pointing at the button that opened it, on the edge facing the dock, over its but
     dock starts 12 px in, the margin its right edge keeps, rather than clearing a card that is not there), and when it scrolls sideways its tools
     stay clear of the menu card rather than sliding under it; from 1024 px wide it is centred with
     the same clearance on both sides, but only where centred it folds no more of the bar (see
-    [When the bar is too wide](#when-the-bar-is-too-wide)) than beside the card: centring costs the
+    [When the bar is too wide](#when-the-bar-is-too-wide)) than beside the card, and only where the folded bar
+    fits centred (the narrowest pane of a split view leaves it too little): centring costs the
     card's clearance on the right, so at a large toolbar UI scale the dock stays beside the card
     rather than fold tools to sit in the middle;
   - with no header bar (experiment), it keeps clear of the corner card at the top right (Share and the account,
