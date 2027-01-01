@@ -31,9 +31,10 @@ import { marketingSilentSignInScript } from '@liveworkspace/marketing-site/lib/s
 import { firstTouchBootScript } from '@liveworkspace/attribution';
 import { USER_PREFERENCES_STORAGE_KEY } from '@livesites/telemetry-client';
 
-// Skips a view transition into this product's other apps (viewTransitionGuardScript).
+// Skips a view transition into this product's other apps, a published site at /live/<name> among them
+// (viewTransitionGuardScript).
 const VIEW_TRANSITION_GUARD_SCRIPT = trustedConstant(
-  viewTransitionGuardScript(NON_MARKETING_SEGMENTS),
+  viewTransitionGuardScript([...NON_MARKETING_SEGMENTS, 'live']),
 );
 
 // What the site says of itself (docs/specs/019-marketing/marketing-site.md "SEO and metadata"), in the shared words for
