@@ -228,6 +228,16 @@ describe('something put in their own space on purpose', () => {
     expect(row(id)).toMatchObject({ team_id: 'fresh' });
   });
 
+  it('is written by the person’s own row, never by reading everybody’s', async () => {
+    converted();
+    h.spaces = () => ({ people: [{ personId: ADA, spaceId: 'fresh' }] });
+    const prepare = vi.spyOn(h.db.env.INDEX_DB, 'prepare');
+    await folderIn();
+    const sql = prepare.mock.calls.map(([q]) => q).find((q) => q.startsWith('UPDATE own_spaces'))!;
+    const plan = h.db.sql.prepare(`EXPLAIN QUERY PLAN ${sql}`).all() as { detail: string }[];
+    expect(plan.map((step) => step.detail).join()).toMatch(/SEARCH own_spaces USING .*person_id=/);
+  });
+
   it('keeps the space a newer token names while accounts has no such door', async () => {
     converted();
     const newer = await person(ADA, { teams: [{ id: 'fresh', role: 'admin', own: true }] });

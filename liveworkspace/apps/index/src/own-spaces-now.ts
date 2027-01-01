@@ -44,7 +44,8 @@ export async function readyOwnSpaces(env: Env, ids: readonly string[]): Promise<
     const theirs = `(SELECT json_extract(j.value, '$.spaceId') FROM json_each(?1) j
       WHERE json_extract(j.value, '$.personId') = own_spaces.person_id)`;
     await env.INDEX_DB.prepare(
-      `UPDATE own_spaces SET space_id = ${theirs} WHERE ${theirs} IS NOT NULL AND space_id <> ${theirs}`,
+      `UPDATE own_spaces SET space_id = ${theirs}
+        WHERE person_id IN (SELECT json_extract(value, '$.personId') FROM json_each(?1)) AND space_id <> ${theirs}`,
     )
       .bind(JSON.stringify(people))
       .run();
