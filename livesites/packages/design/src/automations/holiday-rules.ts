@@ -45,7 +45,7 @@ export const timedRule = (
     ...form.from,
     until: form.until,
     ...(form.yearly ? { yearly: true as const } : {}),
-  } satisfies AutomationOnDate as unknown as ItemPart,
+  } satisfies AutomationOnDate,
   conditions: [],
   steps: [
     ...(form.notice ? [{ kind: SHOW_NOTICE, ...form.notice } satisfies ShowNotice] : []),

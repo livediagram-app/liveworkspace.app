@@ -79,6 +79,12 @@ export function readPart(site: Site, target: PartTarget): PartValue | undefined 
   return { src: p.src ?? '', alt: p.alt ?? '' };
 }
 
+/** The words of a part as they are on `site`; none for one with no words, or gone. */
+export function readWords(site: Site, at: Pick<PartTarget, 'sectionId' | 'nodeId'>): string {
+  const held = readPart(site, { sectionId: at.sectionId, nodeId: at.nodeId, field: 'text' });
+  return typeof held === 'string' ? held : '';
+}
+
 export const sameValue = (a: PartValue | undefined, b: PartValue | undefined): boolean =>
   JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
@@ -242,7 +248,7 @@ export function hoursPart(site: Site): (PickedPart & { text: string }) | null {
       if (!part.fields.includes('text') || part.fields.includes('link') || seen.has(part.nodeId))
         continue;
       seen.add(part.nodeId);
-      const text = String(readPart(site, { ...part, field: 'text' }) ?? '');
+      const text = readWords(site, part);
       if (text.length > 160) continue;
       const signs = [DAY_WORD, CLOCK_WORD, HOURS_WORD].filter((r) => r.test(text)).length;
       if (signs >= 2 || (DAY_WORD.test(text) && /\b(to|until|and)\b|[-–]/i.test(text)))

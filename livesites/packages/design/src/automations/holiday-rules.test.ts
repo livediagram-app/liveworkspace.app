@@ -141,7 +141,7 @@ describe('what a step may hold', () => {
 it('every ready-made timed rule is one the api takes', () => {
   for (const id of ['holidays', 'sale', 'event-finished', 'update-from-plan', 'offer-dates']) {
     const template = SITE_TEMPLATES.find((t) => t.id === id)!;
-    const { body } = template.build({ timeZone: 'UTC' } as never)!;
+    const { body } = template.build({ timeZone: 'UTC' } as never);
     expect(isTimedRule(body), id).toBe(true);
     const read = readItemRule(body, KINDS);
     // A section still to pick is the one thing left to the person.

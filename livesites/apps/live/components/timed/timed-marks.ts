@@ -4,7 +4,7 @@
 // load, so it reads the status the Publish panel keeps and brings in nothing of the rules engine.
 import { useMemo } from 'react';
 import { builtMarkup, setHtml } from '@livesites/ui';
-import { NOTICE_CSS, noticeBarHtml, type Site, type SiteNotice } from '@livesites/design/site';
+import { NOTICE_CSS, noticeBarHtml, type Site } from '@livesites/design/site';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 import type { TimedChange } from '@livesites/api-schema/publish';
 import { usePublishState } from '../publish/publish-store';
@@ -36,7 +36,7 @@ export function timedMarks(
     for (const p of c.parts) {
       if (p.gone || p.mine) continue;
       if (p.kind === 'notice' && p.notice)
-        notice = { rule: c.rule, html: noticeBarHtml(site, p.notice as SiteNotice) };
+        notice = { rule: c.rule, html: noticeBarHtml(site, p.notice) };
       else if (p.nodeId && p.kind !== 'shown') {
         const what =
           typeof p.now === 'string'

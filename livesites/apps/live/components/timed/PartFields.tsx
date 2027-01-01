@@ -8,6 +8,7 @@ import { Button, TextArea, TextInput } from '@liveworkspace/ui';
 import type { ChangePart } from '@livesites/design/automations';
 import {
   readPart,
+  readWords,
   SITE_LIMITS,
   type PartPicture,
   type PickedPart,
@@ -58,10 +59,10 @@ export function PartFields({
             id={wordsId}
             rows={2}
             maxLength={SITE_LIMITS.textLength}
-            value={part.text ?? String(now('text') ?? '')}
+            value={part.text ?? readWords(site, at)}
             onChange={(e) => onChange({ ...part, text: e.target.value })}
           />
-          <p className={HINT}>Now: {String(now('text') || 'Nothing')}</p>
+          <p className={HINT}>Now: {readWords(site, at) || 'Nothing'}</p>
         </div>
       ) : null}
       {fields.includes('link') ? (

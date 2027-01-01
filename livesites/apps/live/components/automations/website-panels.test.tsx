@@ -10,6 +10,12 @@ import { AutomationsKitProvider } from '@liveworkspace/automations-ui/kit-contex
 let site: Site | null = null;
 vi.mock('@/components/site/useSite', () => ({ useSite: () => ({ site }) }));
 
+const reads: Record<string, unknown> = {};
+vi.mock('@/components/site/connected/connected-store', async (original) => ({
+  ...(await original<typeof import('@/components/site/connected/connected-store')>()),
+  useConnected: () => reads,
+}));
+
 const { siteRefs } = await import('./site-refs');
 const { ChangesWaitingPanel, ConnectedChangedPanel, ShowSectionPanel, siteConditionPanel } =
   await import('./website-panels');
@@ -47,6 +53,57 @@ const SITE = {
 const outline = {} as ItemUiOutline;
 const rule = { outline, timeZone: 'Europe/London', conditions: 0 };
 const action = { outline, invalidPath: null, branch: false, personless: true };
+
+describe('a card that moves', () => {
+  const PLAN = {
+    pages: [{ id: 'p1', route: '/', title: 'Home' }],
+    sections: [
+      section('Classes', 'p1', { kind: 'cards', source: { kind: 'cards', itemId: 'plan1' } }),
+    ],
+  } as unknown as Site;
+  const draw = (trigger: Parameters<typeof ConnectedChangedPanel>[0]['trigger']) => {
+    site = PLAN;
+    reads['Classes'] = {
+      kind: 'cards',
+      columns: [
+        { status: 'open', name: 'Open' },
+        { status: 'out', name: 'Sold Out' },
+      ],
+      slots: { title: 'title' },
+      cards: [{ id: 'c1', status: 'open', values: { title: 'Wreath Class' } }],
+    };
+    const onChange = vi.fn();
+    render(<ConnectedChangedPanel {...rule} trigger={trigger} onChange={onChange} />);
+    return onChange;
+  };
+  const options = (name: string) =>
+    [...screen.getByRole<HTMLSelectElement>('combobox', { name }).options].map(
+      (o) => o.textContent,
+    );
+
+  it('picks from the columns and cards the site shows', () => {
+    const onChange = draw({ kind: 'connected_changed', moves: { to: 'Sold Out' } });
+    expect(options('A Card Moves To')).toEqual(['Any Change', 'Open', 'Sold Out']);
+    expect(options('Which Card')).toEqual(['Any Card', 'Wreath Class']);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Which Card' }), {
+      target: { value: 'c1' },
+    });
+    expect(onChange).toHaveBeenLastCalledWith({
+      kind: 'connected_changed',
+      moves: { to: 'Sold Out', card: 'c1', title: 'Wreath Class' },
+    });
+    fireEvent.change(screen.getByRole('combobox', { name: 'A Card Moves To' }), {
+      target: { value: '' },
+    });
+    expect(onChange).toHaveBeenLastCalledWith({ kind: 'connected_changed' });
+  });
+
+  it('keeps a column and a card the plan no longer has', () => {
+    draw({ kind: 'connected_changed', moves: { to: 'Full', card: 'old', title: 'Old Class' } });
+    expect(options('A Card Moves To')).toEqual(['Any Change', 'Full', 'Open', 'Sold Out']);
+    expect(options('Which Card')[1]).toMatch(/Old Class/);
+  });
+});
 
 describe('what the open site has', () => {
   it('lists its sections by page and what its written pages show, each once', () => {

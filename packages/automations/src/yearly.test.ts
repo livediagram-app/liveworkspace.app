@@ -50,16 +50,30 @@ describe('every year', () => {
     );
     expect(days).toEqual(['2028-02-29', '2029-02-28', '2030-02-28', '2031-02-28', '2032-02-29']);
     // Both ends on the 28th: the end keeps its day after the start.
-    const pair: AutomationOnDate = { ...leap, on: '2028-02-28', until: { on: '2028-02-29', at: '09:00' } };
-    for (const s of dateSpans(pair, 'UTC', Date.UTC(2029, 5, 1))) expect(s.end!).toBeGreaterThan(s.start);
+    const pair: AutomationOnDate = {
+      ...leap,
+      on: '2028-02-28',
+      until: { on: '2028-02-29', at: '09:00' },
+    };
+    for (const s of dateSpans(pair, 'UTC', Date.UTC(2029, 5, 1)))
+      expect(s.end!).toBeGreaterThan(s.start);
   });
 
   it('keeps its own clock as the clocks change, and a skipped time runs at the next that is', () => {
-    const night: AutomationOnDate = { kind: 'on_date', on: '2026-03-29', at: '01:30', yearly: true };
+    const night: AutomationOnDate = {
+      kind: 'on_date',
+      on: '2026-03-29',
+      at: '01:30',
+      yearly: true,
+    };
     // 29 March 2026: 01:30 does not exist in London.
-    expect(nextMoment(night, LONDON, utc('2026-01-01T00:00:00Z'))).toBe(utc('2026-03-29T01:00:00Z'));
+    expect(nextMoment(night, LONDON, utc('2026-01-01T00:00:00Z'))).toBe(
+      utc('2026-03-29T01:00:00Z'),
+    );
     // 2027's is an ordinary summer night (the clocks change on the 28th).
-    expect(nextMoment(night, LONDON, utc('2027-01-01T00:00:00Z'))).toBe(utc('2027-03-29T00:30:00Z'));
+    expect(nextMoment(night, LONDON, utc('2027-01-01T00:00:00Z'))).toBe(
+      utc('2027-03-29T00:30:00Z'),
+    );
   });
 
   it('runs a missed one within a day, and only the latest', () => {

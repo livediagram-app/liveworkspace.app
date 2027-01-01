@@ -168,6 +168,19 @@ describe('before a run spends anything', () => {
   });
 });
 
+describe('a run the app paid for itself', () => {
+  it('goes on with none taken by the engine', async () => {
+    const spend = vi.fn(() => Promise.resolve({ ok: true as const }));
+    const tier = { on: true, fresh: () => true, refresh: () => Promise.resolve(), spend };
+    const w = own({ before: () => Promise.resolve({ paid: true }) }, tier as unknown as ItemTier);
+    w.rule({ trigger: { kind: 'plain' }, steps: [clear] });
+    queueEvent({ AUTOMATIONS: w.engine }, event());
+    await wake(w);
+    expect(w.cleared.count).toBe(1);
+    expect(spend).not.toHaveBeenCalled();
+  });
+});
+
 describe('an event rules always hear', () => {
   const made = (over: Partial<ItemEvent>) =>
     event({ kind: 'went_live', role: 'automation', chain: 1, ...over });

@@ -33,7 +33,7 @@ beforeEach(() => {
     'fetch',
     vi.fn(async (url: string, init: RequestInit = {}) => {
       if (init.method && init.method !== 'GET')
-        sent.push({ url, method: init.method, body: JSON.parse(String(init.body)) as unknown });
+        sent.push({ url, method: init.method, body: JSON.parse(init.body as string) as unknown });
       return Response.json(getPublishState().status);
     }),
   );
@@ -205,8 +205,7 @@ describe('These Words Are Covered', () => {
     );
     expect(screen.getByText('Wednesday to Sunday')).toBeTruthy();
     expect(
-      (screen.getByRole('radio', { name: /Show Mine When It Comes Down/ }) as HTMLInputElement)
-        .checked,
+      screen.getByRole<HTMLInputElement>('radio', { name: /Show Mine When It Comes Down/ }).checked,
     ).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     fireEvent.click(screen.getByRole('radio', { name: /Show Mine Now/ }));
