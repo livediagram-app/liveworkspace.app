@@ -76,7 +76,7 @@ function ToastList({
           type="button"
           onClick={onClear}
           disabled={records.length === 0}
-          className="touch-target relative inline-flex h-8 items-center rounded-lg px-2.5 text-sm font-semibold text-slate-600 transition enabled:hover:bg-slate-100 enabled:hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-300 dark:enabled:hover:bg-slate-800 dark:enabled:hover:text-white"
+          className="touch-target relative inline-flex h-8 items-center rounded-lg px-2.5 text-sm font-semibold text-slate-600 transition enabled:hover:bg-slate-100 enabled:hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:focus-visible:outline-brand-400 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-300 dark:enabled:hover:bg-slate-800 dark:enabled:hover:text-white"
         >
           Clear
         </button>

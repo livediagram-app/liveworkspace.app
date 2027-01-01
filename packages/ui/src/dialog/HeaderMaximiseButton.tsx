@@ -16,7 +16,7 @@ const MinimiseGlyph = /* @__PURE__ */ lucideGlyph(lucideMinimize2, 16);
 
 const TONES: Record<HeaderWellTone, string> = {
   light:
-    'text-slate-700 hover:bg-slate-900/[0.07] active:bg-slate-900/[0.12] focus-visible:outline-brand-600 dark:text-slate-200 dark:hover:bg-white/[0.1] dark:active:bg-white/[0.16]',
+    'text-slate-700 hover:bg-slate-900/[0.07] active:bg-slate-900/[0.12] focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 dark:text-slate-200 dark:hover:bg-white/[0.1] dark:active:bg-white/[0.16]',
   dark: 'text-white hover:bg-white/20 active:bg-white/25 focus-visible:outline-white/70',
 };
 

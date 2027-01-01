@@ -71,7 +71,7 @@ export function CategoryRail({
             aria-current={on ? 'true' : undefined}
             disabled={disabled}
             onClick={() => onChoose(c.id)}
-            className={`flex shrink-0 cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] font-medium transition focus-visible:outline-2 focus-visible:outline-brand-600 disabled:cursor-default disabled:opacity-50 ${on ? ON : OFF}`}
+            className={`flex shrink-0 cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] font-medium transition focus-visible:outline-2 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 disabled:cursor-default disabled:opacity-50 ${on ? ON : OFF}`}
           >
             <span className="min-w-0 line-clamp-2 break-words">{c.label}</span>
             {c.count === undefined ? null : (

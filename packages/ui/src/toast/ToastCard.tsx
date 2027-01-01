@@ -58,7 +58,7 @@ const HIGHLIGHT_SURFACE =
 const HIGHLIGHT_ICON = lucideGlyph(lucideSparkles, 16);
 
 const ACTION_BASE =
-  'touch-target relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:cursor-not-allowed disabled:opacity-50';
+  'touch-target relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:focus-visible:outline-brand-400 disabled:cursor-not-allowed disabled:opacity-50';
 // A button's size: a compact text button, 32px tall (44px to tap); a quiet answer is small text.
 const ACTION_SIZE = 'h-8 rounded-lg text-sm font-semibold';
 // On a stacked card's foot row the same text buttons stand 24px tall (44px to tap on a touch screen), so the row costs
@@ -72,7 +72,7 @@ const ACTION_PRIMARY =
 const ACTION_DESTRUCTIVE =
   'text-rose-700 enabled:hover:bg-rose-50 focus-visible:outline-rose-700 dark:text-rose-300 dark:enabled:hover:bg-rose-500/15 dark:focus-visible:outline-rose-300';
 const ACTION_HIGHLIGHT_PRIMARY =
-  'bg-white text-emerald-800 shadow-sm enabled:hover:bg-emerald-50 focus-visible:outline-white';
+  'bg-white text-emerald-800 shadow-sm enabled:hover:bg-emerald-50 focus-visible:outline-white dark:focus-visible:outline-white';
 const ACTION_HIGHLIGHT_SECONDARY =
   'text-white/90 enabled:hover:bg-white/15 enabled:hover:text-white';
 const ACTION_SECONDARY =
@@ -203,8 +203,9 @@ function ToastSwitch({ toggle, highlight }: { toggle: ToastToggle; highlight: bo
 
 const CLOSE_LOOK = {
   plain:
-    'text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-brand-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200',
-  highlight: 'text-white/80 hover:bg-white/15 hover:text-white focus-visible:outline-white',
+    'text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-brand-700 dark:focus-visible:outline-brand-400 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200',
+  highlight:
+    'text-white/80 hover:bg-white/15 hover:text-white focus-visible:outline-white dark:focus-visible:outline-white',
 };
 
 export function ToastCard({
