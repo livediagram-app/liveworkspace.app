@@ -69,27 +69,31 @@ Under `/api/sites/<id>/publish`, after the Publish panel's own checks. Each need
 
 ## Constants
 
-| Name                | Value | Safe range | Why                                                |
-| ------------------- | ----- | ---------- | -------------------------------------------------- |
-| `FLUSH_MS`          | 10 s  | 1 to 25 s  | Under the 30 s a Worker may run on after answering |
-| `BUFFER_MAX`        | 2,000 | 500 to 10k | An isolate's memory under a scan of addresses      |
-| `KEEP_DAYS`         | 400   | 60 to 400  | The spec's                                         |
-| `REFERRERS_A_DAY`   | 100   | 20 to 500  | The spec's                                         |
-| `REFERRER_NAME_MAX` | 253   |            | A host's own longest                               |
-| `PAGE_MAX`          | 200   |            | A route's longest, with room                       |
-| `PAGES_A_DAY`       | 1,000 |            | A build's pages and posts, with room               |
-| `LINKS_MAX`         | 40    | 10 to 45   | Under a Worker request's subrequests               |
-| `LINKS_EVERY_MS`    | 1 day |            | The spec's                                         |
+| Name                | Value | Safe range | Why                                                      |
+| ------------------- | ----- | ---------- | -------------------------------------------------------- |
+| `FLUSH_MS`          | 10 s  | 1 to 25 s  | Under the 30 s a Worker may run on after answering       |
+| `BUFFER_MAX`        | 2,000 | 500 to 10k | An isolate's memory under a scan of addresses            |
+| `KEEP_DAYS`         | 400   | 60 to 400  | The spec's                                               |
+| `REFERRERS_A_DAY`   | 100   | 20 to 500  | The spec's                                               |
+| `REFERRER_NAME_MAX` | 253   |            | A host's own longest                                     |
+| `PAGE_MAX`          | 200   |            | A route's longest, with room                             |
+| `PAGES_A_DAY`       | 1,000 |            | A build's pages and posts, with room                     |
+| `LINKS_MAX`         | 40    | 10 to 45   | Each is a lookup or two and a fetch or more, six at once |
+| `LINKS_EVERY_MS`    | 1 day |            | The spec's                                               |
 
 ## Presentation
 
-- Title "Dashboard" (`h2`; the site's name is the page's `h1`), cards `h3`. Cards: white (slate-900 in dark), a hairline
-  border, 16 px corners, one soft tint in a top corner. Two columns from 1024 px of room, one below.
+- Title "Dashboard" (`h2`; the site's name is the page's `h1`), cards `h3`. With the rail, the title starts under the
+  menu box. Cards: white (slate-900 in dark), a hairline
+  border, 16 px corners, one soft tint in a top corner. Visits and Came From stand side by side from 672 px of room (a tablet beside its rail), one under the other
+  below; the live card takes its third column from 896 px.
 - The dashboard's code is one dynamic import, asked for when the switch is pressed. The switch and the store are all the
   editor's first load gains.
 - The canvas stays mounted, `inert` and hidden, so Pages comes back as it was.
-- The chart is one line, its last 7 days shaded, drawn in `currentColor`; a visually hidden table holds its numbers, and
-  left and right arrows step through its days.
+- The chart is one line, its last 7 days shaded, drawn in `currentColor`. The pointer, or Left, Right, Home and End once
+  it is focused, reads a day out, in a tooltip and to a screen reader.
+- Opening it sends `UI / Opened / SiteDashboard` ([Telemetry](../../017-telemetry/telemetry.md)); what it shows is never
+  sent.
 
 ## Tests
 
@@ -97,4 +101,5 @@ Under `/api/sites/<id>/publish`, after the Publish panel's own checks. Each need
 referrers, grouping, a failing and a hanging count), `visit-store.test.ts` (totals, caps, days under a pinned clock, a purged
 room), `dashboard-routes.test.ts` (each role on each door), `dead-links.test.ts`, `form-answers.test.ts`,
 `fingerprint.test.ts` (`changeList`), and the editor's `dashboard-model.test.ts`, `dashboard-problems.test.ts`,
-`SiteDashboard.test.tsx` and `dashboard-switch.test.tsx`.
+`SiteDashboard.test.tsx` and `dashboard-switch.test.tsx`. `e2e/signed-in/dashboard.spec.ts` publishes from the dashboard,
+visits the site through the host Worker and reads the one visit back.

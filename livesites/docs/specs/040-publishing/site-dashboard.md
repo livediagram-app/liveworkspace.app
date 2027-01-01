@@ -12,7 +12,7 @@ The left sidebar has a two-part switch at its top, **Pages** and **Dashboard**, 
 and Recent use (`@liveworkspace/workbench` `SidebarViewSwitch`).
 
 - **Dashboard replaces the page canvas**, and the category bar, Style and the zoom controls with it. Nothing is
-  selected while it shows, and no canvas key acts.
+  selected while it shows, and the page's own keys do nothing.
 - **Pages comes back to the same page and place**: the canvas stays as it was under the dashboard, at its page, scroll
   and zoom.
 - The sidebar's list becomes jump links: **Publishing** (amber "3 Changes", green "Live", or "Not Live"),
@@ -63,7 +63,7 @@ yet, numbers that could not be read (with Try Again), and a guest asked to sign 
 | A link to another website that can't be found any more     | Show Me        | The link                                                    |
 | A social site's placeholder link                           | Show Me        | The link                                                    |
 | A page with no title                                       | Name Page      | That page's settings                                        |
-| No social picture for the site, or one that can't be read  | Choose Picture | The Social Picture window                                   |
+| No social picture for the site                             | Choose Picture | The Social Picture window                                   |
 | A picture with no description                              | Show Me        | The picture                                                 |
 | A connected section with nothing connected, or a plan lost | Show Me        | The section                                                 |
 | A scheduled or automatic publish that was stopped          | See Why        | The Publish panel                                           |
