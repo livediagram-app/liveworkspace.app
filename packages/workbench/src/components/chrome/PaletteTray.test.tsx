@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { UNSCALED } from '../../lib/ui-scale';
+import { UiScaleProvider } from '../providers/ui-scale';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import {
@@ -382,6 +384,16 @@ describe('the template example tray', () => {
     expect(screen.getByRole('button', { name: 'Clear Example Content' })).toBeTruthy();
   });
 
+  it('starts under the top row of chrome at the largest toolbar size', () => {
+    const { container } = render(
+      <UiScaleProvider value={{ ...UNSCALED, toolbar: 1.61 }}>
+        <TemplateExampleTray onClear={() => {}} onKeep={() => {}} />
+      </UiScaleProvider>,
+    );
+    const pill = container.querySelector<HTMLElement>('[data-template-example-pill]')!;
+    expect(parseFloat(pill.style.top)).toBeGreaterThan(12 + 46 * 1.61);
+  });
+
   it("stands clear of Draw's dock rather than over its tools", () => {
     const dock = document.createElement('div');
     dock.setAttribute('data-whiteboard-dock', '');
@@ -395,8 +407,10 @@ describe('the template example tray', () => {
 
 describe('pillPlace', () => {
   it('goes under a top dock, over a bottom one, and below the top chrome without one', () => {
-    expect(pillPlace({ top: 12, bottom: 60 }, 900)).toEqual({ top: 70 });
-    expect(pillPlace({ top: 830, bottom: 880 }, 900)).toEqual({ bottom: 80 });
-    expect(pillPlace(null, 900)).toEqual({ top: 80 });
+    expect(pillPlace({ top: 12, bottom: 60 }, 900, 1.15)).toEqual({ top: 70 });
+    expect(pillPlace({ top: 830, bottom: 880 }, 900, 1.61)).toEqual({ bottom: 80 });
+    expect(pillPlace(null, 900, 1.15)).toEqual({ top: 80 });
+    // A larger toolbar row pushes it down by what it grew.
+    expect(pillPlace(null, 900, 1.61)).toEqual({ top: 101.16 });
   });
 });

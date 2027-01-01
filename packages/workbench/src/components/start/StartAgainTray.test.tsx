@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dismissEmptyCard, emptyCardDismissed } from '../canvas/empty-card-dismissed';
+import { UNSCALED } from '../../lib/ui-scale';
+import { UiScaleProvider } from '../providers/ui-scale';
 import { StartAgainTray } from './StartAgainTray';
 
 // Bringing a start back (each editor's docs/specs/007-editor/start-diagramming.md "Bringing it back").
@@ -70,6 +72,19 @@ describe('StartAgainTray', () => {
     );
     expect(pill().style.top).toBe('80px');
   });
+
+  it.each([undefined, '[data-whiteboard-dock]'])(
+    'starts under the top row of chrome at the largest toolbar size (dock: %s)',
+    (dockSelector) => {
+      dismissEmptyCard('t:draw');
+      render(
+        <UiScaleProvider value={{ ...UNSCALED, toolbar: 1.61 }}>
+          <StartAgainTray closedKey="t:draw" tabName="Tab 1" dockSelector={dockSelector} />
+        </UiScaleProvider>,
+      );
+      expect(parseFloat(pill().style.top)).toBeGreaterThan(12 + 46 * 1.61);
+    },
+  );
 
   it('with the strip on screen, hangs from it as its tray, Show Templates its action', () => {
     dismissEmptyCard('t:diagram');
