@@ -56,7 +56,7 @@ Scope, by file:
 | `apps/editor/components/palette/context-menu-data-editors.tsx` | `MindFlowTiles`, with Tidy Map                                                                                                     |
 | `apps/editor/hooks/canvas/useBoxedDragHandlers.ts`             | A drag carries the subtree (`withMindSubtrees`)                                                                                    |
 | `apps/editor/components/canvas/element-variant.ts`             | The canvas corner radius                                                                                                           |
-| `apps/editor/hooks/canvas/useEditorViewport.ts`                | `scrollIntoView` with a side margin                                                                                                |
+| `../packages/workbench/src/hooks/canvas/useCanvasView.ts`      | `useScrollIntoView`: `scrollIntoView` with a side margin                                                                           |
 | `packages/templates/src/template-builders-mindmaps.ts`         | The three live mind-map templates                                                                                                  |
 
 ## Domain and naming

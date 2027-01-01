@@ -73,7 +73,7 @@ tool, the zoom chords, Fit).
 
 ## The store (built)
 
-`apps/editor/lib/page-surface/page-viewport-store.ts`, made by `hooks/canvas/useEditorViewport.ts` in place of the
+`apps/editor/lib/page-surface/page-viewport-store.ts`, handed to the workbench's viewport hook by `hooks/canvas/useEditorViewport.ts` in place of the
 shared `createViewportStore`.
 
 | Call                     | What it does                                                                                            |
