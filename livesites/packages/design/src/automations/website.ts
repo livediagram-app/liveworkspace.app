@@ -18,7 +18,8 @@ import {
   type TriggerKind,
   type ValueKind,
 } from '@liveworkspace/automations/item';
-import { clock, id, not, refuse, whole } from '@liveworkspace/automations';
+import { clock, id, not, obj, refuse, text, whole } from '@liveworkspace/automations';
+import { changePart, putBack, showNotice, TIMED_REFS } from './timed';
 
 export const WEBSITE_GROUP = 'Website';
 
@@ -54,7 +55,14 @@ const failedTrigger = defineEventTrigger({
 });
 
 // `source`: the one item or folder it is about, absent for anything the site shows; `name` its name as picked.
-export type ConnectedChanged = { kind: 'connected_changed'; source?: string; name?: string };
+// `moves`: only when a card the site shows moves to this column, any card or the one named.
+export type CardMoves = { to: string; card?: string; title?: string };
+export type ConnectedChanged = {
+  kind: 'connected_changed';
+  source?: string;
+  name?: string;
+  moves?: CardMoves;
+};
 
 const words = (value: unknown): string => (typeof value === 'string' ? value : '');
 const NAME_MAX = 200;
@@ -68,29 +76,48 @@ const dataText = (event: ItemEvent, key: string): string => {
   return value === undefined ? '' : String(value);
 };
 
+function movesOf(value: unknown, path: string): { moves?: CardMoves } {
+  if (value === undefined || value === null) return {};
+  const o = obj(value, path);
+  const title = words(o['title']).trim().slice(0, NAME_MAX);
+  return {
+    moves: {
+      to: text(o['to'], `${path}.to`, 80).trim(),
+      ...(o['card'] === undefined ? {} : { card: id(o['card'], `${path}.card`) }),
+      ...(o['card'] !== undefined && title ? { title } : {}),
+    },
+  };
+}
+const movesWords = (m: CardMoves): string =>
+  `${m.card ? `“${m.title ?? 'A Card'}”` : 'A Card'} Moves to “${m.to}”`;
+
 const connectedTrigger = defineTrigger<ConnectedChanged & ItemPart>({
   kind: CONNECTED_CHANGED,
   name: 'Connected Content Changed',
   group: WEBSITE_GROUP,
   line: 'something the site shows from another app was edited, then left for five minutes',
   format:
-    '{"kind":"connected_changed","source"?:id of an item it shows,"name"?} (5 minutes after its last edit; no source: ' +
-    'anything it shows)',
+    '{"kind":"connected_changed","source"?:id of an item it shows,"name"?,"moves"?:{"to":column name,"card"?:card id,' +
+    '"title"?}} (5 minutes after its last edit; no source: anything it shows; moves: only when a card it shows moves ' +
+    'to that column)',
   hears: [],
   personless: true,
   read: (value, path) => ({
     kind: CONNECTED_CHANGED,
     ...(value['source'] === undefined ? {} : { source: id(value['source'], `${path}.source`) }),
     ...(value['source'] === undefined ? {} : named(value['name'])),
+    ...movesOf(value['moves'], `${path}.moves`),
   }),
   defaults: () => ({ kind: CONNECTED_CHANGED }),
   matches: (trigger, event) =>
     trigger.source === undefined || trigger.source === event.data?.['source.id'],
   words: (trigger) => [
     {
-      chip: trigger.source
-        ? `“${trigger.name ?? 'Connected Content'}” Changed`
-        : 'Connected Content Changed',
+      chip: trigger.moves
+        ? movesWords(trigger.moves)
+        : trigger.source
+          ? `“${trigger.name ?? 'Connected Content'}” Changed`
+          : 'Connected Content Changed',
       trigger: true,
     },
   ],
@@ -141,13 +168,15 @@ export const WEBSITE_TRIGGERS: readonly TriggerKind[] = [
 export const PUBLISH_SITE = 'publish_site';
 export const SHOW_SECTION = 'show_section';
 export type SectionDevice = 'tablet' | 'phone';
-// `except`: the devices the section's own Visibility switches leave off while it is shown.
+// `except`: the devices the section's own Visibility switches leave off while it is shown. `live`: laid over the
+// published copy by itself (timed-changes.md); a rule made before has none, and changes the draft as it always did.
 export type ShowSection = {
   kind: 'show_section';
   section: string;
   show: boolean;
   name?: string;
   except?: SectionDevice[];
+  live?: true;
 };
 
 // Where the dry run says it would go: the room's own value, empty before a first publish.
@@ -197,10 +226,11 @@ const showSection = defineAction<ShowSection & ItemPart>({
   kind: SHOW_SECTION,
   name: 'Show or Hide a Section',
   group: WEBSITE_GROUP,
-  line: 'shows a section, or hides it, on every device; it goes live with the next publish',
+  line: 'shows a section of the live site, or hides it, on every device, by itself',
   format:
-    '{"kind":"show_section","section":section id,"show":true|false,"name"?,"except"?:["tablet","phone"]} (add ' +
-    'publish_site for visitors to see it; undone at an on_date’s until)',
+    '{"kind":"show_section","section":section id,"show":true|false,"name"?,"except"?:["tablet","phone"],"live":true} ' +
+    '(live: goes live by itself, with nobody’s unfinished edits; without it the draft changes and publish_site sends ' +
+    'it; undone at an on_date’s until)',
   read: (value, path) => ({
     kind: SHOW_SECTION,
     section: id(value['section'], `${path}.section`),
@@ -210,14 +240,21 @@ const showSection = defineAction<ShowSection & ItemPart>({
         : refuse(`${path}.show`, `${path}.show must be true or false`),
     ...named(value['name']),
     ...devicesOf(value['except'], `${path}.except`),
+    ...(value['live'] === true ? { live: true as const } : {}),
   }),
-  defaults: () => ({ kind: SHOW_SECTION, section: '', show: true }),
+  defaults: () => ({ kind: SHOW_SECTION, section: '', show: true, live: true }),
   words: (a) => [{ chip: `${a.show ? 'Show' : 'Hide'} ${sectionStepWords(a)}` }],
   would: (a) => `Would ${a.show ? 'show' : 'hide'} ${sectionStepWords(a)}`,
   summary: (a) => (a.show ? 'Show a Section' : 'Hide a Section'),
 });
 
-export const WEBSITE_ACTIONS: readonly ActionKind[] = [publishSite, showSection];
+export const WEBSITE_ACTIONS: readonly ActionKind[] = [
+  publishSite,
+  showNotice,
+  changePart,
+  showSection,
+  putBack,
+];
 
 // ---- Conditions ------------------------------------------------------------------------------------------------------
 
@@ -283,17 +320,23 @@ export const WEBSITE_CONDITIONS: readonly ConditionKind[] = [
 export const SITE_ADDRESS = 'site.address';
 export const SITE_CHANGES = 'site.changes';
 export const PROBLEMS_FOUND = 'site.problems';
+// The card that moved, where the trigger asks for one that did.
+export const CARD_TITLE = 'card.title';
+export const CARD_COLUMN = 'card.column';
 
 // Each from its event where that says it (a publish's own), else the room's answer for now, which comes first.
-const value = (name: string, label: string): ValueKind => ({
+const value = (name: string, label: string, under?: string): ValueKind => ({
   name,
   label,
+  ...(under ? { under: [under] } : {}),
   fill: (ctx) => dataText(ctx.event, name),
 });
 export const WEBSITE_VALUES: readonly ValueKind[] = [
   value(SITE_ADDRESS, 'Site Address'),
   value(SITE_CHANGES, 'What Changed'),
   value(PROBLEMS_FOUND, 'Problems Found'),
+  value(CARD_TITLE, 'Card Title', CONNECTED_CHANGED),
+  value(CARD_COLUMN, 'Card Column', CONNECTED_CHANGED),
 ];
 
 // ---- References ------------------------------------------------------------------------------------------------------
@@ -304,7 +347,7 @@ export const WEBSITE_REFS: readonly ItemOwnRef[] = [
     field: 'section',
     noun: 'a section',
     title: 'The section',
-    gone: 'The section it shows or hides is gone',
+    gone: 'The section it changes is gone',
   },
   {
     field: 'source',
@@ -312,4 +355,5 @@ export const WEBSITE_REFS: readonly ItemOwnRef[] = [
     title: 'The content',
     gone: 'The site doesn’t show that content any more',
   },
+  ...TIMED_REFS,
 ];

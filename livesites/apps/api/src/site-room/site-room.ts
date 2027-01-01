@@ -121,7 +121,9 @@ import {
   newSiteAutomations,
   newSiteSources,
   newStanding,
+  newTimedChanges,
 } from './automations/site-automations';
+import type { TimedChanges } from '../publish/timed/timed-changes';
 import { itemAutomationStep } from './automations/cross-app-door';
 import {
   noteWaiting,
@@ -271,6 +273,8 @@ export class SiteRoom extends DurableObject<Env> {
   readonly collab: CollabWatch;
   // What the site asks the index to tell it of, for the rules that hear connected content change.
   readonly sources: SiteSources;
+  // What the site's rules have up on the published site, and when each comes down.
+  readonly timed: TimedChanges;
   // Who a connected source came from, noted from the live ops before anyone has saved it (connected/source-people.ts).
   readonly noted = newNotedSources();
   // The published site's counts (docs/specs/040-publishing/site-dashboard.md "What is kept").
@@ -323,6 +327,7 @@ export class SiteRoom extends DurableObject<Env> {
     this.automations = newSiteAutomations(this);
     this.collab = newCollabWatch(this);
     this.sources = newSiteSources(this);
+    this.timed = newTimedChanges(this);
     this.roomEnv = env
       ? {
           ...env,
@@ -334,6 +339,7 @@ export class SiteRoom extends DurableObject<Env> {
           SNAPSHOT_REVERTED: () => closeAllReverted(this, this.ledger),
           PUBLISH_CHANGED: () => this.broadcast({ kind: 'publish-changed' }),
           VISITS: this.visits,
+          TIMED: this.timed,
         }
       : undefined;
     this.tier = roomTier({
@@ -368,6 +374,7 @@ export class SiteRoom extends DurableObject<Env> {
       this.standing.restore(await state.storage.get(this.standing.key));
       restoreContentState(this, await state.storage.get<number>(MAINTENANCE_KEY));
       this.sources.restore(await state.storage.get(SITE_SOURCES_KEY));
+      this.timed.restore();
       this.armAlarm();
     });
   }
@@ -553,6 +560,12 @@ export class SiteRoom extends DurableObject<Env> {
     return this.standing.take(standing);
   }
 
+  // Live again from the Trash: what should have come down meanwhile comes down now.
+  async timedOwed(siteId: string): Promise<void> {
+    this.bindSite(siteId);
+    this.timed.owe();
+  }
+
   takeGrantStanding(grant: StandingGrant): Promise<PutAwayRefusal | null> {
     return this.standing.takeGrant(grant);
   }
@@ -672,6 +685,7 @@ export class SiteRoom extends DurableObject<Env> {
       this.automations.schedule.wakeAt,
       this.collab.at,
       this.sources.at,
+      this.timed.at,
     ];
     // Never sooner than a second from now, and no write when it already stands there (api-kit room-alarm.ts).
     armRoomAlarm(this.state.storage, due, Date.now());
@@ -706,6 +720,8 @@ export class SiteRoom extends DurableObject<Env> {
     if (this.maintenanceAt !== null && this.maintenanceAt <= now) await maintain(this, now);
     // The site's rules, after the drain that may have queued their comment triggers. Never throws.
     await runRoomAutomations(this, Date.now());
+    // After the rules, whose runs put changes up and take them down: what is left is what no run did.
+    await this.timed.sweep(Date.now());
     if (this.rulesPublished) {
       this.rulesPublished = false;
       this.broadcast({ kind: 'publish-changed', rules: true });
