@@ -23,6 +23,8 @@ export function describeInternalComments(
       /** Starts an item in the store, with its owner and name. */
       startItem: Bound<[db: SqliteD1, id: string, owner: string, name: string], unknown>;
       handleInternalItems: Bound<[request: Request, env: TestEnv], Promise<Response>>;
+      /** Set for a product whose csv format answers this item with tables, none for one just made. */
+      hasTables?: boolean;
     },
 ): void {
   const { item, upsertTab, startItem, sqliteD1, handleInternalItems } = f;
@@ -142,11 +144,32 @@ export function describeInternalComments(
       expect(purge.status).toBe(401);
     });
 
-    it(`is a 404 for no ${item}, and for the csv format a ${item} has no tables for`, async () => {
+    it(`is a 404 for no ${item}`, async () => {
       const { send } = await arrange();
       expect((await send('Z/export?format=comments')).status).toBe(404);
-      expect((await send('A/export?format=csv')).status).toBe(404);
+      expect((await send('Z/export?format=csv')).status).toBe(404);
     });
+
+    if (f.hasTables) {
+      it(`answers no tables, so no empty files, for a ${item} with nothing to tabulate`, async () => {
+        const { send } = await arrange();
+        const res = await send('A/export?format=csv');
+        expect(res.status).toBe(200);
+        expect(await res.json()).toEqual({ tables: [] });
+      });
+
+      it("opens the csv format on the data export's key and the index's, and on no other", async () => {
+        const { send } = await arrange();
+        expect((await send('A/export?format=csv', 'index-key')).status).toBe(200);
+        for (const key of ['drive-key', 'media-key', 'a-persons-token'])
+          expect((await send('A/export?format=csv', key)).status).toBe(401);
+      });
+    } else {
+      it(`is a 404 for the csv format, which a ${item} has no tables for`, async () => {
+        const { send } = await arrange();
+        expect((await send('A/export?format=csv')).status).toBe(404);
+      });
+    }
 
     it('leaves out a tab whose body does not parse, or holds no elements', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
