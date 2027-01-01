@@ -73,18 +73,20 @@ yet, numbers that could not be read (with Try Again), and a guest asked to sign 
 The all clear speaks only for what was looked at. For a guest Editor, or when the links or answers could not be asked
 for, it says nothing of links or answers, and why. A page removed since publishing keeps its name in What Has Changed.
 
-| Problem                                                    | Its button     | Opens                                       |
-| ---------------------------------------------------------- | -------------- | ------------------------------------------- |
-| A link to a page the site doesn't have                     | Show Me        | The link, selected on its page              |
-| A link to another website that can't be found any more     | Show Me        | The link                                    |
-| A social site's placeholder link                           | Show Me        | The link                                    |
-| A page with no title                                       | Name Page      | That page's settings                        |
-| No social picture for the site                             | Choose Picture | The Social Picture window                   |
-| A picture with no description                              | Show Me        | The picture                                 |
-| A connected section with nothing connected, or a plan lost | Show Me        | The section                                 |
-| A scheduled or automatic publish that was stopped          | See Why        | The Publish panel                           |
-| A form's new answers                                       | Open Plan      | The plan they are kept in                   |
-| A Contact form's new answers                               | See Enquiries  | The Enquiries window, which marks them seen |
+| Problem                                                | Its button     | Opens                                       |
+| ------------------------------------------------------ | -------------- | ------------------------------------------- |
+| A link to a page the site doesn't have                 | Show Me        | The link, selected on its page              |
+| A link to another website that can't be found any more | Show Me        | The link                                    |
+| A social site's placeholder link                       | Show Me        | The link                                    |
+| A page with no title                                   | Name Page      | That page's settings                        |
+| No social picture for the site                         | Choose Picture | The Social Picture window                   |
+| A picture with no description                          | Show Me        | The picture                                 |
+| A connected section with nothing connected             | Show Me        | The section                                 |
+| A Contact form sent to nobody                          | Show Me        | The form                                    |
+| Answers kept in Enquiries and not sent                 | See Enquiries  | The Enquiries window, at Not Sent           |
+| A scheduled or automatic publish that was stopped      | See Why        | The Publish panel                           |
+| A form's new answers                                   | Open Plan      | The plan they are kept in                   |
+| A Contact form's new answers                           | See Enquiries  | The Enquiries window, which marks them seen |
 
 - **Links to other websites** (`https` ones) are asked for once a day at most, when the dashboard is opened: at most 40 of a site's
   links, through the SSRF-safe fetch every outside address goes through. Only a website that isn't there (its name

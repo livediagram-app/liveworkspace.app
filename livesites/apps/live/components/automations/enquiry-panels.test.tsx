@@ -138,7 +138,7 @@ describe('the values of an answer', () => {
         },
         branch: false,
       },
-      { owned: siteRefs(two) } as unknown,
+      { owned: siteRefs(two) },
     ).flatMap((g) => g.options.map((o) => [(o as { name?: string }).name, o.label]));
 
   it('are every answer, the visitor’s address and each field, by its label', () => {

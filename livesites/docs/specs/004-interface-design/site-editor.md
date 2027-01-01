@@ -723,7 +723,7 @@ things like that which involve a size"): **Columns** (1 to 6), **Gap** and **Pad
 the MCP changes), and reads out the step's name and its size at the breakpoint shown in its label row ("Roomy
 144px", "XL 32px", "Wide 1280px"); arrows, Home and End step it, and each step is one change (`StepSlider`).
 Choices that are not sizes are the panel's one choice control (`PictureChoice`: a tray of tiles, the chosen one raised
-in white, a lighter slate in dark, arrow keys moving it), so Goes To, Send Answers To, On Phone, Hover and Look read
+in white, a lighter slate in dark, arrow keys moving it), so Goes To, On Phone, Hover and Look read
 alike, never a filled segment beside a raised one (Thomas, 2026-12-29: "review all UI"); a segment
 shows a glyph with its name, or its name alone, never a one to three letter label (the optical audit reads such a
 label by its ink, and a label's ink is never as centred as its advance). Each setting overridden at the shown
@@ -913,7 +913,7 @@ story from top to bottom with its button pinned at the foot:
   Verifying, Active or Problem) with Check Again and Remove; on Free, the Pro badge and
   **Connect Domain** greyed with why ("Part of Pro." and **Upgrade**).
 - **What Gets Published**: the pages that go out, and what would stop the publish or make the site worse (a
-  Contact form whose plan isn't chosen, pictures linked from other websites, pictures with no description), each
+  Contact form sent to nobody, answers waiting in Enquiries, pictures linked from other websites, pictures with no description), each
   with Show Me.
 - **Built with livesites**: the footer group's own setting, drawn the same (Pro may hide it; on Free, a locked switch
   and Upgrade).

@@ -319,10 +319,10 @@ export class Enquiries {
     const seeds: Seed[] = [];
     // Only a body that holds a Contact section is read.
     for (const row of sql
-      .exec(`SELECT data FROM tabs WHERE instr(data, '"contact"') > 0`)
+      .exec<{ data: string }>(`SELECT data FROM tabs WHERE instr(data, '"contact"') > 0`)
       .toArray()) {
       try {
-        const raw = (JSON.parse(String(row['data'])) as { site?: unknown }).site;
+        const raw = (JSON.parse(row.data) as { site?: unknown }).site;
         const site = raw ? parseSite(raw, defaultSiteTheme()) : undefined;
         if (site) seeds.push(...seedsOf(site, raw));
       } catch {
@@ -656,7 +656,7 @@ export class Enquiries {
           cards.map((p) =>
             rule
               ? planReachable(env, p.step as unknown as AnswerCard, rule.edited.by.id, siteId)
-              : null,
+              : Promise.resolve(null),
           ),
         );
         const unreached = cards

@@ -310,13 +310,12 @@ words (`Fri, 5 Mar 2027, 14:30`). The site's own page is never refilled: it is o
 
 **What each failure offers.**
 
-| Failure                                                                                     | Offers                                         |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| A service down or silent, the check refused, unfinished or unavailable, too many, too quick | Try Again                                      |
-| An answer refused or too long                                                               | That answer to change there, then Try Again    |
-| The same, when one is a choice, a date or a mark                                            | Back to the page, and the answers to copy      |
-| The form closed, full or gone, its plan gone, the site offline, nothing written             | The answers to copy                            |
-| It may have arrived and nobody can say (an email the service never answered for)            | The answers to copy, and that it may have gone |
+| Failure                                                                                     | Offers                                      |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| A service down or silent, the check refused, unfinished or unavailable, too many, too quick | Try Again                                   |
+| An answer refused or too long                                                               | That answer to change there, then Try Again |
+| The same, when one is a choice, a date or a mark                                            | Back to the page, and the answers to copy   |
+| The form closed, full or gone, its plan gone, the site offline, nothing written             | The answers to copy                         |
 
 A message is never cut short unsaid: a Contact answer over 10,000 characters, or a whole over 64 KB, is refused with
 the long answer named. Up to 512 KB is read so that it can be given back.

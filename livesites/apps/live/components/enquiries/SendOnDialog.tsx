@@ -152,11 +152,18 @@ export function SendOnDialog({
         </p>
       </div>
       <DialogFooter>
-        <Button variant="secondary" size="sm" disabled={busy} onClick={onClose}>
+        <Button
+          variant="secondary"
+          size="sm"
+          className="max-sm:min-h-11"
+          disabled={busy}
+          onClick={onClose}
+        >
           Cancel
         </Button>
         <Button
           size="sm"
+          className="max-sm:min-h-11"
           busy={busy}
           disabled={nowhere}
           onClick={() => {

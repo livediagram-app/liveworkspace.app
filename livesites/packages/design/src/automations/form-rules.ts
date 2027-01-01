@@ -64,7 +64,7 @@ export const formRule = (
     kind: CONTACT_ANSWERED,
     form: form.section,
     name: form.page,
-  } satisfies ContactAnswered as ItemPart,
+  } satisfies ContactAnswered,
   conditions: [],
   steps,
   chain: false,
@@ -123,7 +123,7 @@ export function placeLabel(step: ItemPart): string {
     const { via, name } = step as unknown as AutomationOutgoing;
     return name || VIA[via];
   }
-  if (step.kind === ANSWER_CARD) return String(step['planName'] ?? 'A Plan');
+  if (step.kind === ANSWER_CARD) return (step as unknown as AnswerCard).planName ?? 'A Plan';
   const target = step['target'] as { title?: unknown } | undefined;
   return typeof target?.title === 'string' && target.title ? target.title : 'Another App';
 }
@@ -152,7 +152,7 @@ export function placesOf(rule: Pick<Rule, 'steps'>): Place[] {
     const branch = step as unknown as ItemIf;
     for (const list of ['then', 'else'] as const)
       branch[list].forEach((s, j) =>
-        add(s as ItemPart, `${i}.${list}.${j}`, whenWords(branch, list === 'then')),
+        add(s, `${i}.${list}.${j}`, whenWords(branch, list === 'then')),
       );
   });
   return out;

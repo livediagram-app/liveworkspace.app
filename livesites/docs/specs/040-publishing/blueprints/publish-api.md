@@ -259,7 +259,7 @@ of `APP_BASE_URL`; Cloudflare's test keys need no hostname.
 ## A message sent twice
 
 `POST /api/site-contact` takes an optional `sendId` (`[A-Za-z0-9_-]{16,64}`), the enquiry's id
-([enquiries.md](enquiries.md) "Taking an answer"). The note the site registry kept before (`contact_sends`) is dropped.
+([enquiries.md](enquiries.md) "Taking an answer"). The note the site registry kept before (`contact_sends`, keys and times only) is no longer written or read.
 
 ## Tests
 

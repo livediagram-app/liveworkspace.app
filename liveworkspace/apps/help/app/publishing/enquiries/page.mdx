@@ -1,0 +1,68 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Contact Forms and Enquiries',
+  description:
+    'Choose where the answers to a livesites Contact form go, read every one in Enquiries, reply to visitors, and send on any that were not sent.',
+  path: '/help/publishing/enquiries/',
+});
+
+<ArticleLayout path="publishing/enquiries" title="Contact Forms and Enquiries" description="Where a Contact form's answers go, and where every one of them is kept." categoryTitle="Publishing" categorySlug="publishing">
+
+Add a **Contact** section and its form works as soon as you publish: every answer is emailed to the site's owner, with nothing to set up. Press Reply in that email and your visitor gets your answer.
+
+**No answer is lost.** Each one is kept in **Enquiries** before it is sent anywhere, so if a plan is deleted or your automation runs are used up, it is still there for you.
+
+## Choose Where Answers Go
+
+Select the Contact section and find **Where Answers Go** in **Design**.
+
+- **Email** sends each answer to the site's owner.
+- **Plan** makes each answer a card in a liveplanner plan, with every answer in its own field. Choose the plan, its card type and the column. With no plans yet, **Create a Plan for Answers** makes one for the form.
+- **Add Another Place** adds Slack, Microsoft Teams, another person or another tool.
+
+Use as many as you like together. To send different answers to different people, such as wedding enquiries to one person and everything else to you, pick **Build a Rule** there. Behind these settings is one ordinary [automation](/help/tools/automations/), and **Open Rule** shows it. Once you have changed it into something the switches can't show, the settings list where it sends and leave it alone.
+
+## Read Your Enquiries
+
+Open **Tools**, then **Enquiries**. It is also in the form's settings, the Publish panel and the [Dashboard](/help/publishing/site-dashboard/).
+
+- Each enquiry says **Not Sent**, **Sent** or **Replied**. Filter by those, by form, or search everything people wrote.
+- **Reply** opens your own mail app with the visitor's address in it. **Mark as Replied** keeps track of what you have answered.
+- **Download as CSV** saves them all for a spreadsheet.
+
+Only people who can edit the whole site see them. Viewers, people with a link to one tab and AI tools never do.
+
+## Send On What Wasn't Sent
+
+An answer stays **Not Sent** when the form's rule is off or paused, the month's runs are used, or a place couldn't be reached. Open it to see why and until when it is kept.
+
+Press **Send On**, or **Send All On** for everything that is waiting, and tick where it should go. Sending on by hand never uses an automation run.
+
+While any are waiting, the site's owner gets an email at once for the first, then once a day.
+
+If a day's limit was reached, such as emails to other people's addresses, those answers go by themselves the next day.
+
+## What It Costs
+
+| What | Automation runs |
+| --- | --- |
+| An answer, to any number of emails and plans | 1 |
+| Each Slack, Teams or other tool it also goes to | 1 more |
+| Sending on by hand | 0 |
+| Spam the form stopped | 0 |
+
+The form's settings say how many runs each answer uses and how many you have used this month. See [Pro](/help/account-and-data/pro/) for how many you have. If a month runs out, new answers are kept, and sending starts again on the 1st. What gathered in the meantime waits for you to send it on.
+
+## How Long They Are Kept
+
+Sent answers are deleted after **30 days**, and unsent ones after **90 days**. Delete one sooner from its **⋯** menu. Enquiries are not part of a snapshot, a copy or an exported file of your site.
+
+A site holds up to 5,000. When it is full, the oldest one that was sent makes room. If none were sent, new visitors are told their message couldn't be sent, so send on or delete some.
+
+## Forms You Made Before
+
+A form that sent to your email or to a plan still does. Its setting became a rule by itself, with no need to publish again, so you can now add more places.
+
+</ArticleLayout>

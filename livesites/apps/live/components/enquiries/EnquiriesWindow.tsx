@@ -152,14 +152,18 @@ export function EnquiriesWindow({
     ? forms.filter((f) => f.section === asked.form)
     : forms.filter((f) => f.unsent > 0);
 
+  // With nothing kept at all there is nothing to open beside the list.
+  const bare = list.status === 'ready' && counts.all === 0 && !q.trim();
   const all = (
     <div
       ref={listRef}
-      className={`flex min-h-0 flex-col border-slate-200 md:w-[23rem] md:shrink-0 md:border-r dark:border-slate-800 ${
-        phone && open ? 'hidden' : 'max-md:flex-1'
-      }`}
+      className={`flex min-h-0 flex-col border-slate-200 dark:border-slate-800 ${
+        bare ? 'flex-1' : 'md:w-[23rem] md:shrink-0 md:border-r'
+      } ${phone && open ? 'hidden' : 'max-md:flex-1'}`}
     >
-      <div className="flex flex-col gap-2 border-b border-slate-100 p-3 dark:border-slate-800">
+      <div
+        className={`flex flex-col gap-2 border-b border-slate-100 p-3 dark:border-slate-800 ${bare ? 'hidden' : ''}`}
+      >
         <SegmentedRadio
           label="Show"
           options={FILTERS}
@@ -176,14 +180,14 @@ export function EnquiriesWindow({
             <SearchInput
               value={q}
               onChange={setQ}
-              placeholder="Search everything they wrote"
+              placeholder="Search enquiries"
               ariaLabel="Search enquiries"
               clearAriaLabel="Clear Search"
               clearDescription="Show every enquiry again."
               size={phone ? 'lg' : 'row'}
             />
           </div>
-          {list.forms.length > 1 || form ? (
+          {list.forms.length > 1 || (form && forms.length > 1) ? (
             <Select
               aria-label="Form"
               value={form}
@@ -287,6 +291,8 @@ export function EnquiriesWindow({
         modal
         size="3xl"
         phoneSheet={false}
+        // Not on a filter: with nothing kept the filters are put away, and would take the focus with them.
+        initialFocus="container"
         titleId={titleId}
         // Escape on a phone goes back to the list first.
         beforeClose={() => {
@@ -335,7 +341,7 @@ export function EnquiriesWindow({
               onSendOn={sendFrom}
               onDelete={() => setDeleting(open)}
             />
-          ) : phone ? null : (
+          ) : phone || bare ? null : (
             <div className="flex-1 bg-slate-50/60 dark:bg-slate-950/20" />
           )}
         </div>

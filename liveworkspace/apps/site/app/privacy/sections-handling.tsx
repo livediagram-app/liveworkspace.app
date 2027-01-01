@@ -105,7 +105,8 @@ export const HANDLING_SECTIONS: LegalSection[] = [
             admins when its Google Drive sync stops because someone left, a link when a download of
             your data, or of a team&rsquo;s you are an admin of, is ready (or a note if it failed),
             a note if one of your forms is suspended after reports, and what visitors send through a
-            contact form on your site, if you chose email.
+            contact form on your site, if you chose email, and a note while any of it is waiting to
+            be sent.
           </li>
           <li>
             <strong>Notifications about your work</strong>: when someone first opens a document you

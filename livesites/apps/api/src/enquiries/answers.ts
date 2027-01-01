@@ -37,7 +37,7 @@ const oneLine = (text: string, max: number): string => {
   return line.length > max ? `${line.slice(0, max - 1).trimEnd()}…` : line;
 };
 
-const nameOf = (rows: Rows) => rows.find((r) => /\bname\b/i.test(r.label));
+const nameOf = (rows: Rows) => rows.find((r) => /\bnames?\b/i.test(r.label));
 
 /** A card's title: the answer to a field named like a name, else the first one, on one line and capped. */
 export const cardTitle = (rows: Rows, siteName: string): string =>

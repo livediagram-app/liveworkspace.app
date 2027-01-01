@@ -22,8 +22,17 @@ apps/api/src/enquiries/
   answer-card.ts     one card through liveplanner's internal door, and its reach check
   enquiry-routes.ts  the doors
   enquiry-csv.ts     the download (pure)
+  enquiry-schema.ts  the tables
+  answers.ts         an answer's rows, who wrote and how it starts (pure)
+  old-saves.ts       the old setting in a save an older editor sends, heard before it is dropped
+  tell-owner.ts      the owner's daily email
 apps/api/src/publish/site-contact.ts  the public door: checks, then keep
-apps/live/components/enquiries/       the form's settings, the window, its store and client
+apps/live/components/enquiries/
+  WhereAnswersGo.tsx   the form's settings; AddPlace.tsx, AnswerPlanPicker.tsx (the rule builder's too)
+  EnquiriesWindow.tsx  the window; EnquiryDetail.tsx, SendOnDialog.tsx, use-enquiries.ts
+  EnquiriesHost.tsx    draws it, and opens it from `?enquiries=all|unsent|unreplied`
+  enquiries-store.ts   what is open, and each form's state, read once for the settings, Publish and the dashboard
+apps/live/components/automations/enquiry-panels.tsx   the rule builder's own panels
 ```
 
 ## Tables
@@ -81,16 +90,16 @@ after the rules in the alarm, and arms again what it raises. Put away, only the 
 `/api/sites/<id>/enquiries[/…]`, in `handleSiteSubresources`. All: signed in, an Editor of the whole site, never an API
 token, else 403 `enquiries_need_editor`; `no-store`.
 
-| Door                          | Does                                                                                      |
-| ----------------------------- | ----------------------------------------------------------------------------------------- |
-| `GET …/enquiries`             | `filter`, `form`, `q`, `before`: 50 rows, the counts and the next cursor                  |
-| `GET …/enquiries/forms`       | meets every saved form (and `?form=`), and says each one's rule, places and waiting count |
-| `POST …/enquiries/forms/seen` | `{ form }`: the moved notice closed                                                       |
-| `GET …/enquiries/csv`         | every enquiry, as CSV                                                                     |
-| `POST …/enquiries/send`       | `{ ids? , form?, places? }`: up to 25 sent on, and how many are left                      |
-| `GET …/enquiries/<id>`        | one, whole                                                                                |
-| `PUT …/enquiries/<id>`        | `{ replied }`                                                                             |
-| `DELETE …/enquiries/<id>`     | 204                                                                                       |
+| Door                          | Does                                                                                                        |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `GET …/enquiries`             | `filter`, `form`, `q`, `before`: 50 rows, the counts and the next cursor                                    |
+| `GET …/enquiries/forms`       | meets every saved form (and `?form=`), and says each one's rule, places, whether it sends and how many wait |
+| `POST …/enquiries/forms/seen` | `{ form }`: the moved notice closed                                                                         |
+| `GET …/enquiries/csv`         | every enquiry, as CSV                                                                                       |
+| `POST …/enquiries/send`       | `{ ids? , form?, places? }`: up to 25 sent on, and how many are left                                        |
+| `GET …/enquiries/<id>`        | one, whole                                                                                                  |
+| `PUT …/enquiries/<id>`        | `{ replied }`                                                                                               |
+| `DELETE …/enquiries/<id>`     | 204                                                                                                         |
 
 ## Send On
 

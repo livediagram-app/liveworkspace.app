@@ -114,7 +114,7 @@ describe('its own step and conditions', () => {
     const said: Record<string, string> = { 'answer.f1': 'Two CAKES please', 'answer.all': 'x' };
     const ctx = { value: (n: string) => said[n] ?? '' } as unknown as ItemHoldContext;
     const holds = (c: object) =>
-      KINDS.condition(ANSWER)!.holds({ kind: ANSWER, field: 'f1', ...c } as ItemPart, ctx);
+      KINDS.condition(ANSWER)!.holds({ kind: ANSWER, field: 'f1', ...c }, ctx);
     expect(holds({ op: 'contains', text: 'cake' }).ok).toBe(true);
     expect(holds({ op: 'contains', text: 'cake', not: true }).ok).toBe(false);
     expect(holds({ op: 'is', text: 'two cakes please' }).ok).toBe(true);

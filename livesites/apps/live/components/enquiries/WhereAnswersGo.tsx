@@ -248,7 +248,7 @@ function FormSettings({
       ) : null}
       {found.kind === 'none' && !draft ? (
         <ShortcutCard
-          state="paused"
+          state="spent"
           title="Answers aren’t sent to anyone"
           line={`They are kept in Enquiries for ${ENQUIRY_UNSENT_KEPT_DAYS} days, and we email you once a day while any are waiting.`}
           actions={[

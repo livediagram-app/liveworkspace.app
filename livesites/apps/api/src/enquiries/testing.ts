@@ -2,7 +2,7 @@
 // for, and a visitor who sends. Not a `.test.ts` file, so vitest doesn't collect it. A test mocks `../accounts/people`
 // and `../publish/site-registry` with `addresses` and `live`.
 import { defaultSiteTheme, parseSite, type Site } from '@livesites/design/site';
-import type { Tab } from '@livesites/design';
+
 import { ownerEmail, answerCardStep } from '@livesites/design/automations';
 import type { ItemRule } from '@liveworkspace/automations/item';
 import { vi } from 'vitest';
@@ -68,7 +68,7 @@ export function contactSite(sections: Record<string, { page?: string; sendTo?: u
       const sendTo = sections[s.id]?.sendTo;
       return sendTo === undefined ? s : { ...s, sendTo };
     }),
-  } as Site;
+  };
 }
 
 export const answers = (
@@ -171,9 +171,7 @@ export async function enquiryWorld(
       },
     },
   });
-  await w.create([
-    { id: 't1', name: 'Site', elements: [], site: contactSite(sections) } as unknown as Tab,
-  ]);
+  await w.create([{ id: 't1', name: 'Site', elements: [], site: contactSite(sections) }]);
   // An old site's stored JSON still holds the setting, which no save writes now.
   if (Object.values(sections).some((x) => x.sendTo !== undefined))
     w.db
@@ -208,8 +206,8 @@ export async function enquiryWorld(
       if (!r) throw new Error(`no enquiry ${id}`);
       return {
         ...r,
-        places: JSON.parse(String(r['places'])),
-        rules: JSON.parse(String(r['rules'])),
+        places: JSON.parse(String(r['places'])) as Row['places'],
+        rules: JSON.parse(String(r['rules'])) as Row['rules'],
       } as Row;
     },
     enquiryRules: () =>

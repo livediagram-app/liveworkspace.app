@@ -108,7 +108,7 @@ export class EnquiryStore {
   private rows(query: string, ...bindings: unknown[]): Raw[] {
     return this.sql()
       .exec(query, ...bindings)
-      .toArray() as Raw[];
+      .toArray();
   }
   private one(query: string, ...bindings: unknown[]): number {
     return Number(this.rows(query, ...bindings)[0]?.['n'] ?? 0);

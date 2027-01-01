@@ -297,6 +297,17 @@ export const articles: Article[] = [
     apps: ['livesites'],
   },
   {
+    slug: 'enquiries',
+    title: 'Contact Forms and Enquiries',
+    description:
+      'Choose where a Contact form’s answers go, read every one in Enquiries, and send on any that were not sent.',
+    keywords:
+      'contact form forms answers enquiry enquiries inquiry inquiries message messages lead leads email plan card slack teams reply replied not sent waiting lost spam csv download export delete kept days automation runs cost where answers go send on',
+    category: 'Publishing',
+    categorySlug: 'publishing',
+    apps: ['livesites'],
+  },
+  {
     slug: 'timed-changes',
     title: 'Timed Changes',
     description:

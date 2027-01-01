@@ -160,6 +160,7 @@ export function EnquiryDetail({
               <Button
                 variant="secondary"
                 size="xs"
+                className="max-sm:min-h-11"
                 disabled={!enquiry}
                 onClick={() => enquiry && onSendOn(enquiry)}
               >

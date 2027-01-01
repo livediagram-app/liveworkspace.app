@@ -1,6 +1,7 @@
 // Every form made before places were rules goes where it did before (docs/specs/040-publishing/enquiries.md "Forms made
 // before this"), counted over sites that are old, new, published only and already moved; and a form that has had its
 // rule is never given another.
+import type { ItemRuleBody } from '@liveworkspace/automations/item';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { placesOf } from '@livesites/design/automations';
 import { ANA, BEN, DOC } from '../site-room/automations/test-automation-world';
@@ -46,11 +47,14 @@ const BASE = `/api/sites/${DOC}`;
 const open = (w: EnquiryWorld) => w.send('GET', BASE);
 
 /** Each form's rule, as where it sends and who it acts as. */
-const places = (w: EnquiryWorld) =>
+const places = (w: EnquiryWorld): Record<string, string> =>
   Object.fromEntries(
-    w
-      .enquiryRules()
-      .map((r) => [r.trigger['form'], `${placesOf(r).map((p) => p.key)} as ${r.edited.by.id}`]),
+    w.enquiryRules().map((r) => [
+      String(r.trigger['form'] as string),
+      `${placesOf(r)
+        .map((p) => p.key)
+        .join()} as ${r.edited.by.id}`,
+    ]),
   );
 const moved = (w: EnquiryWorld) =>
   w
@@ -207,7 +211,9 @@ describe('a copy and a file', () => {
     await open(copy);
     const rules = copy.rows('SELECT body, enabled FROM automation_rules ORDER BY enabled');
     expect(rules.map((r) => r['enabled'])).toEqual([0, 1]);
-    expect(placesOf(JSON.parse(String(rules[1]!['body'])))[0]!.key).toBe('email:owner');
+    expect(
+      placesOf(JSON.parse(String(rules[1]!['body'])) as Pick<ItemRuleBody, 'steps'>)[0]!.key,
+    ).toBe('email:owner');
     expect(JSON.stringify(rules)).not.toContain('plan_1');
   });
 

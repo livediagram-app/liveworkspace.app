@@ -356,7 +356,7 @@ scanner that follows links unsubscribes nobody.
 Category `Document` (the category every product's dashboard shares for its item), the platform's event names
 ([Telemetry](../017-telemetry/telemetry.md)). The editor sends `UI·Opened` `Automations` (and `AutomationsOffline`,
 `AutomationsSignIn` for the gates, `AutomationDescribe`, `AutomationTemplate.<id>`, and `PublishLater`,
-`PublishSchedule`, `SectionDates`, `ClosedForHolidays` and `ChangePart` as a shortcut's form opens), and under `Document`: Created
+`PublishSchedule`, `SectionDates`, `ClosedForHolidays`, `ChangePart` and `Enquiries` as a shortcut's form opens), and under `Document`: Created
 `AutomationRule` / `AutomationDraft` / `AutomationSecret`, Changed and Copied `AutomationSecret`, Toggled
 `AutomationOn` / `AutomationOff`, Deleted `AutomationRule`, Tested `AutomationRule` and Ran `AutomationManual` (Run
 Rule). The room's counts go out as `Document·Ran`, one batch a wake.
