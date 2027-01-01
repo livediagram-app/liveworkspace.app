@@ -79,8 +79,9 @@ here {d MMM} because it was empty". Each row offers **Restore** and **Delete
 permanently**; each group offers **Empty Trash**. Delete permanently and Empty
 Trash are always confirmed. Restore is not: it destroys nothing.
 
-"Days left" counts whole days until the purge is due, rounded up, so a design
-deleted a moment ago shows 7 on Free or 30 on Pro, and one due within the day shows 1. A design
+"Days left" counts whole days until the purge is due, rounded down, so it never says more time than is left
+([Days left in the Trash](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#days-left-in-the-trash)). A design
+deleted a moment ago shows under 7 on Free or under 30 on Pro, and one due within the day says so. A design
 past its 30 days but not yet swept reads "Removed at the next clean-up".
 
 The Trash is reached from the **Trash** row last in the Explorer sidebar's **More** group, after **Library** (the Image gallery,
@@ -192,10 +193,11 @@ missed one, so a purge that fails once still lands
 A purge is therefore due 7 or 30 days after deletion (below) and happens at the index's next
 daily run after that; a design can sit in the Trash for up to a day beyond its date.
 
-**How long (Work Tracker 1582).** The Trash keeps a deleted design for as long as its space's owner's tier does: **7
+**How long (Work Tracker 1582).** The Trash keeps a deleted design for as long as its space's tier does: **7
 days on Free, 30 days on Pro**, and 30 days for everyone while Pro is off
-([one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md) "How long the Trash keeps an item"). My Work's Trash follows the account's own tier,
-a team's Trash the team's, whoever deleted the design. The purge date is set when the design goes in and is only ever
+([one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md) "How long the Trash keeps an item"). Each space's Trash follows that space's own tier,
+a person's [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) as much as a team, whoever
+deleted the design. The purge date is set when the design goes in and is only ever
 moved later: upgrading moves what is already in the Trash out to 30 days, downgrading shortens nothing already there,
 and designs that were in the Trash before this kept their 30 days. A tier that cannot be learnt counts as 30 days.
 The Offline Mode Trash in this browser keeps its 30 days on every tier.

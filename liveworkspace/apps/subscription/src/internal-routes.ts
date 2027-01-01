@@ -21,11 +21,12 @@ import { badRequest, json, methodNotAllowed, notFound, readObject, refusal } fro
 import { addToGauge, removeFromGauge } from './meters/gauges';
 import { spend } from './meters/spend';
 import { readCoverage, syncOrganisation } from './organisations';
+import { handleOwnSpace } from './own-spaces/route';
 import { paidBy } from './payers/leaving';
 import { ownerNamed, payerNamed } from './spaces';
 import { entitlementAt } from './subscriptions/entitlement';
 import { isLive, liveUntil } from './subscriptions/state';
-import { readSubscription } from './subscriptions/store';
+import { readNamed, readSubscription } from './subscriptions/store';
 
 /** The app this request speaks for, or null when it doesn't carry that app's key. */
 async function callerApp(request: Request, env: Env): Promise<SubscriptionApp | null> {
@@ -43,8 +44,9 @@ const isText = (value: unknown, max: number): value is string =>
 type Body = Record<string, unknown> & { owner: OwnerScope };
 
 async function entitlement(env: Env, body: Body, now: number): Promise<Response> {
+  // Named as it was asked: the caller matches on it.
   return json(
-    entitlementAt(body.owner, await readSubscription(env.SUBSCRIPTION_DB, body.owner), now),
+    entitlementAt(body.owner, (await readNamed(env.SUBSCRIPTION_DB, body.owner)).row, now),
   );
 }
 
@@ -122,6 +124,11 @@ export async function handleInternal(request: Request, env: Env, path: string): 
   if (path === '/pays' && app === 'liveworkspace.app') {
     if (request.method !== 'POST') return methodNotAllowed('POST');
     return paysFor(env, (await readObject(request))?.account);
+  }
+  // Accounts' word on whose own space is which (003-accounts/own-space.md): only its key says so.
+  if (path === '/own-space' && app === 'liveworkspace.app') {
+    if (request.method !== 'POST') return methodNotAllowed('POST');
+    return handleOwnSpace(env, await readObject(request), Date.now());
   }
   const route = Object.hasOwn(ROUTES, path) ? ROUTES[path] : undefined;
   if (!route) return notFound();

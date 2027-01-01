@@ -19,7 +19,6 @@ import { createRoute } from '@liveworkspace/cli-kit/app/route';
 import { createRun } from '@liveworkspace/cli-kit/app/run';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { suiteProduct } from '@liveworkspace/cli-kit/product';
-import { appGuidePage } from '@liveworkspace/cli-kit/suite';
 import { exportFiles, type ExportInput } from './export';
 import { inCliWords } from './words';
 
@@ -33,34 +32,27 @@ export const route = createRoute<Verb>(PRODUCT, {
   verbById,
   verbsOf,
 });
-const { resourceRows, resourceHelp, verbHelp } = createHelp({
+export const { topHelp, resourceHelp, verbHelp } = createHelp<Verb>({
   cli: PRODUCT.name,
   resources: RESOURCES,
   verbsOf,
+  aliases: {},
+  top: {
+    intro: [
+      'livepeople: private notes on the people you work with.',
+      'Usage: livepeople <resource> <verb> [args] [flags]',
+    ],
+    grouped: [],
+    namedOnly: TOP_LEVEL,
+    alsoNamed: [],
+    reference: '<person>: a name, the start of an id, or a link.',
+    start: [
+      'livepeople person view "Priya Nair" --limit 3   their file',
+      'livepeople action ls --overdue                 what is late, across everyone',
+      'livepeople guide catchup                       get ready, write it down, follow up',
+    ],
+  },
 });
-
-export const topHelp = (): string =>
-  [
-    'livepeople: private notes on the people you work with.',
-    'Usage: livepeople <resource> <verb> [args] [flags]',
-    '',
-    ...resourceRows(),
-    `  ${TOP_LEVEL.join(', ')}`,
-    '',
-    '<person>: a name, the start of an id, or a link.',
-    'stdout is data, hints stderr; --json (=a,b picks fields), -q ids only.',
-    'Exit 0 done, 1 refused, 2 usage, 3 not found, 4 auth, 5 conflict, 6 rate limit, 7 network.',
-    '',
-    'Start',
-    '  livepeople person view "Priya Nair" --limit 3   their file',
-    '  livepeople action ls --overdue                 what is late, across everyone',
-    '  livepeople guide catchup                       get ready, write it down, follow up',
-    '',
-    'Sign in: auth login, or LIVEWORKSPACE_TOKEN. Never prompts.',
-    'More: livepeople <resource> --help, livepeople guide <topic>',
-    `Guide: ${appGuidePage('livepeople')}`,
-    '',
-  ].join('\n');
 
 export const run = createRun<CliIo, never>({
   product: PRODUCT,

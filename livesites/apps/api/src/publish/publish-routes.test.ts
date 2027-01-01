@@ -7,7 +7,8 @@ import { makeTestRouteContext } from '../routes/test-route-context';
 import { handleSites } from '../routes/sites';
 import { sqliteD1 } from '../test-sqlite-d1';
 import type { SiteGrant } from '../index-service';
-import type { Env } from '../types';
+import type { Env, SiteEnv } from '../types';
+import { testVisits } from '../visits/testing';
 import { forgetPublishedSite } from './forget-site';
 import { handleModeration } from './moderation';
 import { handleSiteReports } from './site-reports';
@@ -111,12 +112,79 @@ async function setUp(extra: Partial<Env> = {}) {
         ...(headers ? { headers } : {}),
       }),
     );
-  return { db, registry, call, objects };
+  const visits = testVisits(() => Date.UTC(2026, 11, 31, 12));
+  (db.env as Partial<SiteEnv>).VISITS = visits.store;
+  return { db, registry, call, objects, visits };
 }
 
 const fonts = fontsFetch();
 
 afterEach(() => vi.unstubAllGlobals());
+
+// docs/specs/040-publishing/site-dashboard.md "Who sees it": who may publish may see the numbers, decided on the server.
+describe("the dashboard's doors", () => {
+  const DOORS = [
+    ['GET', '/visits'],
+    ['GET', '/answers'],
+    ['GET', '/dead-links'],
+    ['POST', '/answers/seen'],
+  ] as const;
+
+  it('answer the owner and a signed-in Editor', async () => {
+    const { call, visits } = await setUp();
+    visits.store.record([{ day: '2026-12-31', page: '/', views: 4, visits: 2, from: {} }]);
+    visits.store.noteAnswer('contact1');
+    for (const who of ['owner', 'editor-link'] as const) {
+      const res = await call(who, 'GET', '/visits');
+      expect(res.status).toBe(200);
+      expect(res.headers.get('cache-control')).toBe('no-store');
+      expect(await res.json()).toMatchObject({ pages: [{ page: '/', views30: 4, visits30: 2 }] });
+      expect((await call(who, 'GET', '/answers')).status).toBe(200);
+      expect(await (await call(who, 'GET', '/dead-links')).json()).toEqual({
+        links: [],
+        checkedAt: null,
+      });
+    }
+    expect((await call('owner', 'POST', '/answers/seen', { sectionId: 'contact1' })).status).toBe(
+      204,
+    );
+    expect(visits.store.answers('user_o').get('contact1')).toEqual({ total: 1, seen: 1 });
+    expect(visits.store.answers('user_e').get('contact1')).toEqual({ total: 1, seen: 0 });
+  });
+
+  it.each([
+    ['participant', 403, 'forbidden'],
+    ['guest-participant', 403, 'forbidden'],
+    ['guest-editor', 403, 'sign_in_required'],
+    ['viewer', 404, 'not_found'],
+    ['one-tab-participant', 404, 'not_found'],
+  ] as const)('refuse a %s', async (who, status, error) => {
+    const { call, visits } = await setUp();
+    visits.store.noteAnswer('contact1');
+    for (const [method, door] of DOORS) {
+      const res = await call(
+        who,
+        method,
+        door,
+        method === 'POST' ? { sectionId: 'contact1' } : undefined,
+      );
+      expect([door, res.status]).toEqual([door, status]);
+      const body = await res.json();
+      expect(body).toMatchObject({ error });
+      expect(body).not.toHaveProperty('pages');
+    }
+    expect(visits.rows('SELECT * FROM answers_seen')).toEqual([]);
+  });
+
+  it('refuse the wrong method, a section that is no id, and a deployment that counts nothing', async () => {
+    const { call, db } = await setUp();
+    expect((await call('owner', 'POST', '/visits')).status).toBe(405);
+    expect((await call('owner', 'GET', '/answers/seen')).status).toBe(405);
+    expect((await call('owner', 'POST', '/answers/seen', { sectionId: '../x' })).status).toBe(400);
+    delete (db.env as Partial<SiteEnv>).VISITS;
+    expect((await call('owner', 'GET', '/visits')).status).toBe(503);
+  });
+});
 
 describe('the Contact forms reach check', () => {
   it("names the forms whose plan its chooser can't edit, to Editors only", async () => {
@@ -475,7 +543,7 @@ describe('custom domains', () => {
       fetch: async () =>
         new Response(
           JSON.stringify({
-            owner: 'p:user_o',
+            owner: 't:my_user_o',
             tier: 'free',
             seats: 1,
             limits: { customDomains: false },

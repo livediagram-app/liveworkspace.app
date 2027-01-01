@@ -62,6 +62,7 @@ describe('the registry', () => {
   it('holds the shared kinds and the app’s own, by kind', () => {
     expect(TEST_KINDS.triggers.map((t) => t.kind)).toEqual([
       'scheduled',
+      'on_date',
       'manual',
       'incoming_webhook',
       'tab_added',
@@ -71,6 +72,7 @@ describe('the registry', () => {
       'snapshot_taken',
       'joined',
       'access_requested',
+      'approval_given',
       'comment_added',
       'thread_resolved',
       'threads_resolved',
@@ -94,6 +96,7 @@ describe('the registry', () => {
       'kb_page',
       'space_post',
       'doc_tab',
+      'site_publish',
       'inbox_notice',
       'clear_box',
       'unwired',
@@ -388,7 +391,7 @@ describe('the shared triggers', () => {
     expect(trigger('edited').words({ kind: 'edited', minutes: 90, tab: 'zz' }, names)).toEqual([
       { chip: 'Edited, Then Quiet for 1 Hour 30 Minutes', trigger: true },
       { word: 'on' },
-      { chip: "a tab that's gone" },
+      { chip: 'a tab that’s gone' },
     ]);
     expect(
       trigger('not_edited').words({ kind: 'not_edited', days: 90, at: '09:00' }, names),
@@ -551,7 +554,7 @@ describe('the shared conditions', () => {
     ]);
     expect(words({ kind: 'who', who: [{ person: 'zz' }] })).toEqual([
       { word: 'it is by' },
-      { chip: "someone who's gone" },
+      { chip: 'someone who’s gone' },
     ]);
     expect(words({ kind: 'weekday', days: [6, 0] })).toEqual([
       { word: 'today is' },

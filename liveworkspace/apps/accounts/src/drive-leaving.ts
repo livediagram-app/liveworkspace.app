@@ -5,7 +5,7 @@
 // for again by the same `leaving` id, and is named again, so the emails still go out.
 import { sendDriveStoppedEmails } from './email.ts';
 import type { Env } from './env.ts';
-import type { Leaving, LeavingStep } from './teams/leaving.ts';
+import { TURN, type Leaving, type LeavingStep } from './teams/leaving.ts';
 
 // The service's people route, reached through the binding (the host is never looked up).
 const PEOPLE_URL = 'https://drive/app/people/';
@@ -21,6 +21,7 @@ type Stopped = { space: string };
 /** The step for `teams/leaving.ts`. Without the binding or the key there is no Drive here, so nothing to stop. */
 export const driveLeavingStep = (env: Env): LeavingStep => ({
   refusal: 'drive_unavailable',
+  turn: () => TURN.refusing,
   async stop(leaving) {
     const key = env.DRIVE_KEY_ACCOUNTS?.trim();
     if (!env.DRIVE || !key) return null;
@@ -102,13 +103,13 @@ async function tellAdmins(
   for (const { space } of stopped) {
     try {
       const { results } = await env.AUTH_DB.prepare(
-        `SELECT u.id, u.email, t.name AS space FROM team t
+        `SELECT u.id, u.email, t.name AS space, t.madeForPerson FROM team t
          JOIN team_member m ON m.teamId = t.id AND m.status = 'joined' AND m.role = 'admin'
          JOIN "user" u ON u.id = m.userId
          WHERE t.id = ?1 AND t.deletedAt IS NULL AND u.id <> ?2 LIMIT 50`,
       )
         .bind(space, leaving.userId)
-        .all<{ id: string; email: string; space: string }>();
+        .all<{ id: string; email: string; space: string; madeForPerson: number }>();
       await sendDriveStoppedEmails(env, results, {
         spaceId: space,
         name,

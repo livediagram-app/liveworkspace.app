@@ -134,6 +134,8 @@ describe('WhiteboardDock scrolling', () => {
     const spy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
       this: Element,
     ) {
+      // The room, wide enough for the whole bar.
+      if (this.hasAttribute('data-dock-room')) return new DOMRect(0, 0, 1000, 0);
       const left = (this as HTMLElement).dataset.dockItem === 'settings' ? cogLeft : 0;
       return {
         left,
@@ -578,6 +580,16 @@ describe('WhiteboardDock position', () => {
       expect(screen.queryByRole('button', { name: 'More Tools' })).toBeNull();
       card.remove();
     });
+  });
+
+  // Work Tracker 2181: in a narrow pane the menu card gives way to the least the bar needs.
+  it('asks the menu card for the room its folded bar needs, at the top alone', () => {
+    const { view } = renderDock();
+    const reserve = () => document.querySelector<HTMLElement>('[data-strip-reserve]');
+    expect(parseFloat(reserve()!.style.width)).toBeGreaterThan(4 * 36);
+    expect(parseFloat(reserve()!.style.width)).toBeLessThan(6 * 36);
+    view.rerender(<WhiteboardDock model={model('pen', { position: 'bottom' })} ink="#1c1917" />);
+    expect(reserve()).toBeNull();
   });
 
   it('moves between top and bottom in place, keeping its groups', () => {

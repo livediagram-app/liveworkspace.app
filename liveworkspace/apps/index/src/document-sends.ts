@@ -20,6 +20,7 @@ import { isDelegate } from './connections';
 import type { PersonContext } from './context';
 import { badRequest, fail, forbidden, json, notFound, readObject } from './http';
 import { overRunLimit } from './kits';
+import { isInOwnSpace } from './my-work';
 import { getItemRow, toItem } from './rows';
 
 const DOCUMENT_APP = 'livedocuments' as const;
@@ -44,8 +45,7 @@ export async function handleDocumentSends(ctx: PersonContext): Promise<Response>
   if (source.row.trashed_at !== null || source.row.archived_at !== null) return notFound();
 
   // Beside the source in the person's own My Work; at its top when the source is someone else's or a team's.
-  const folderId =
-    source.row.owner_id === person.id && source.row.team_id === null ? source.row.folder_id : null;
+  const folderId = isInOwnSpace(source.row, person) ? source.row.folder_id : null;
   const template = DOCUMENT_SEND_TEMPLATES[ask.kind];
   const { answer: res } = await makeOnce(
     env,
@@ -73,6 +73,7 @@ export async function handleDocumentSends(ctx: PersonContext): Promise<Response>
     row,
     { level: 'edit', tabId: null, via: 'owner', code: null },
     { lastOpenedAt: null, hiddenFromRecent: false },
+    person,
   );
   return json(
     { item, link: `${appSiteOrigin(env, DOCUMENT_APP)}/document/${encodeURIComponent(row.id)}` },

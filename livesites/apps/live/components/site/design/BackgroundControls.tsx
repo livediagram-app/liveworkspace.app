@@ -11,6 +11,7 @@ import { FillControls, startFill, type FillKind } from './FillControls';
 import type { PropEditor } from '../SiteDesignPanel';
 import { PanelSection } from '../site-ui';
 import { ColourField, Field, PictureChoice } from './fields';
+import { FOCUS_LABEL } from './focus-label';
 import { FitGlyph } from './glyphs';
 import { ImageField } from './ImageField';
 import { LiveText } from './LiveText';
@@ -90,18 +91,6 @@ const FITS = [
   { value: 'cover', label: 'Fill' },
   { value: 'contain', label: 'Fit' },
 ] as const;
-
-const FOCUS_LABEL: Record<BgFocus, string> = {
-  'top-left': 'Top Left',
-  top: 'Top',
-  'top-right': 'Top Right',
-  left: 'Left',
-  center: 'Centre',
-  right: 'Right',
-  'bottom-left': 'Bottom Left',
-  bottom: 'Bottom',
-  'bottom-right': 'Bottom Right',
-};
 
 /** The overlay's strengths, None first; a stored strength between them reads as the nearest. */
 export const STRENGTHS = [0, 20, 35, 50, 65, 80] as const;

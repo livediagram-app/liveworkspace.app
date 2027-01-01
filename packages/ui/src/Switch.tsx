@@ -301,7 +301,7 @@ export function SwitchRow({
         onClick?.(e);
         if (!e.defaultPrevented) onChange(!checked);
       }}
-      className={`${layout} cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={`${layout} cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
     >
       {track === 'start' ? picture : null}
       {track === 'none' ? children : <span className="min-w-0">{children}</span>}

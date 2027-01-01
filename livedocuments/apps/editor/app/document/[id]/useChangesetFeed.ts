@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 
 import type { ChangesetRoomOp } from '@livedocuments/api-schema';
 import type { Tab } from '@livedocuments/document';
 import { apiListChangesets, apiRevertChangeset } from '@/lib/api-client';
+import { sideOf } from '@liveworkspace/workbench/lib/away-edits';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { track } from '@/lib/telemetry';
 import type { useToast } from '@/hooks/ui/useToast';
@@ -115,7 +116,7 @@ export function useChangesetFeed(opts: {
         { ...op, author: { ...op.author, name: authorNameOf(op) } },
         readBox,
       );
-      applyRemoteOp(remoteRoomOp(op));
+      applyRemoteOp(remoteRoomOp(op, saveBaseline.tabs.current, sideOf()));
       foldRemoteOpIntoBaseline(saveBaseline, op);
       countAppliedOp();
       if (op.tab && !loadedTabIdsRef.current.has(op.tabId)) markTabLoaded(op.tabId);

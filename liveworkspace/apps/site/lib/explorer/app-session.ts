@@ -3,6 +3,7 @@
 
 import { appSignOut as signOutOfApp } from '@liveworkspace/account-menu';
 import { accountColourOf, accountPictureOf } from '@liveworkspace/auth-client/account-name';
+import { guestTokenStorageKey } from '@liveworkspace/auth-client/guest-renewal';
 import { retrySilentSignIn } from '@liveworkspace/auth-client/silent';
 import { createGuestTokens, type GuestTokens } from '@liveworkspace/index-client/browser';
 import { SIGNED_IN_HINT_COOKIE as DIAGRAM_HINT } from '@livediagram/api-schema';
@@ -272,7 +273,7 @@ export function appGuestTokens(app: AppName): GuestTokens {
   let tokens = guestTokens.get(app);
   if (!tokens) {
     tokens = createGuestTokens({
-      storageKey: `${app}:v2:guest-token`,
+      storageKey: guestTokenStorageKey(app),
       sessionPrefix: app,
       apiBase: '/api',
       fallbackPath: '/explorer',

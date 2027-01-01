@@ -2,7 +2,12 @@
 // server with the app's key: the summary derived from its content, each tab's comment threads and
 // actions for the Inbox, and its events (event-push.ts). Only the item's own app may push for it.
 
-import { isKnowledgeSourceApp, SUMMARY_MAX_BYTES, type App } from '@liveworkspace/index-client';
+import {
+  isKnowledgeSourceApp,
+  isSiteShownApp,
+  SUMMARY_MAX_BYTES,
+  type App,
+} from '@liveworkspace/index-client';
 import { callerApp } from './auth';
 import { handleCommunityRemoved } from './community-links';
 import { handleCommunityStates } from './community-states';
@@ -31,6 +36,7 @@ import { pushAppEvents } from './event-push';
 import { FUTURE_SLACK_MS } from './events';
 import { pushAutomationSends } from './webhooks/automation-sends';
 import { pushAutomationStep } from './automation-steps';
+import { answerAuthorRead, putSiteSources, signalSiteSources } from './site-sources';
 import { handleAgentPlanSends, handlePlanCards } from './plan-sends';
 import { handleAgentKnowledgeSends } from './knowledge-sends';
 import { handlePlanDiagrams } from './plan-diagrams';
@@ -99,6 +105,9 @@ export async function handleApp(
   // /app/items/:id/automation-steps: one step of a rule acting on another app's item as its author (a POST).
   const automationSteps =
     request.method === 'POST' && segments.length === 4 && segments[3] === 'automation-steps';
+  // /app/items/:site/author-reads: what a site shows, read as a rule's author (site-sources.ts, a POST).
+  const authorRead =
+    request.method === 'POST' && segments.length === 4 && segments[3] === 'author-reads';
   // /app/items/:id/summary, /app/items/:id/collab/:tabId, /app/items/:id/events, /app/items/:id/card-moves,
   // /app/items/:id/forms/:tabId
   if (segments[1] !== 'items' || !isId(segments[2])) return notFound();
@@ -138,7 +147,7 @@ export async function handleApp(
   if (segments.length === 4 && segments[3] === 'plan-diagrams') {
     return handlePlanDiagrams(request, env, app, segments[2]);
   }
-  if (request.method !== 'PUT' && !seenRead && !automationSends && !automationSteps)
+  if (request.method !== 'PUT' && !seenRead && !automationSends && !automationSteps && !authorRead)
     return notFound();
   const itemId = segments[2];
   const item = await env.INDEX_DB.prepare(
@@ -157,6 +166,10 @@ export async function handleApp(
   if (seenRead) return formSeen(env, itemId, segments[4]!, segments[6]!);
   if (automationSends) return pushAutomationSends(env, itemId, app, request);
   if (automationSteps) return pushAutomationStep(env, itemId, app, request);
+  if (authorRead) return answerAuthorRead(env, itemId, app, request);
+  // The sources a site wants word of, its whole set (site-sources.ts).
+  if (segments.length === 4 && segments[3] === 'site-sources')
+    return putSiteSources(env, itemId, app, request);
 
   if (segments.length === 4 && segments[3] === 'summary') {
     const body = await readObject(request);
@@ -193,6 +206,10 @@ export async function handleApp(
     // A content save of a source app's item: the knowledgebases reading it read it again (knowledge-sources.ts).
     if (updatedAt > item.updated_at && isKnowledgeSourceApp(item.app)) {
       waitUntil(signalKnowledgeSources(env, itemId));
+    }
+    // And the sites that show it (site-sources.ts).
+    if (updatedAt > item.updated_at && isSiteShownApp(item.app)) {
+      waitUntil(signalSiteSources(env, itemId));
     }
     return noContent();
   }

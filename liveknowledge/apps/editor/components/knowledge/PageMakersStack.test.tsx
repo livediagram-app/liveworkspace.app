@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { automaticPresenceColour, PRESENCE_COLOUR_VALUES } from '@liveworkspace/settings/presence';
 import { contrastRatio } from '@liveknowledge/document';
 import { PageMakersStackView, STACK_MAX, makersOf } from './PageMakersStack';
@@ -29,6 +29,25 @@ describe('who made the page, in the top row', () => {
     render(<PageMakersStackView makers={makers} />);
     expect(screen.getByRole('img', { name: 'Priya Shah, Created' }).textContent).toBe('PS');
     expect(screen.getByRole('img', { name: 'Claude for Priya Shah, Edited' })).toBeTruthy();
+  });
+
+  it('gives two guests of one name, and their agents, a row each', () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const guest = (at: number, agent?: string) => ({
+      by: 'guest:Bright Marlin (Guest)',
+      at,
+      ...(agent ? { kind: 'ai' as const, agent } : { kind: 'human' as const }),
+    });
+    const two = [guest(1), guest(2), guest(3, 'Claude'), guest(4, 'Claude')];
+    const keys = makersOf(two, nameOf).map((m) => m.key);
+    expect(new Set(keys).size).toBe(4);
+    // A writer who joins later moves nobody's row.
+    const more = makersOf([...two, guest(5)], nameOf).map((m) => m.key);
+    expect(more.slice(0, 4)).toEqual(keys);
+    render(<PageMakersStackView makers={makersOf(two, nameOf)} />);
+    expect(screen.getAllByRole('listitem')).toHaveLength(4);
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
   });
 
   it('counts the rest past the row in a last disc', () => {

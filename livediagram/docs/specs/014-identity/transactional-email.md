@@ -42,8 +42,8 @@ once a minute a document, `reportOwnerActivity` from `@liveworkspace/index-app`)
    the owner, the canvas is a team's and the owner's `notifyMentions` is on,
    the mention email (5, which quotes it) is the owner's one email and this
    one is not sent. With `notifyMentions` off this one still goes. And when the
-   mention email to the owner is then refused (a duplicate claim, or the
-   author over the hourly cap), the mention route sends this one in its place,
+   mention email to the owner then does not go (a duplicate claim, the
+   author over the hourly cap, or a failed send), the mention route sends this one in its place,
    so the owner is never left with neither
    ([Comment mentions](../012-collaboration/comment-mentions.md) "The email").
 4. **Action assigned** (opt-out `notifyActionAssigned`): a teammate assigned
@@ -111,7 +111,8 @@ every address in one call. Guests have no address and never receive email.
   to `@liveworkspace/email`'s `sendEmail(env.EMAIL, …)` (the one place that calls the binding; it sends
   `List-Unsubscribe` and gives up after 10 seconds). Never throws: returns `{ sent }` and logs on failure,
   with the address redacted, so email is always best-effort and never blocks or fails the caller.
-- `apps/api/src/email/templates.ts`: the `{ kind, subject, html }` builders
+- `apps/api/src/email/templates.ts`: the `{ kind, subject, html }` builders; the ones every app sends are
+  `createItemEmails` (`@liveworkspace/email/item-emails`), bound here
   (on-brand, inline-styled HTML; links use `APP_BASE_URL`). `kind` is the
   template's telemetry token (see below): it rides on the builder's return so
   it reaches `sendEmail` through the spread every caller already writes,

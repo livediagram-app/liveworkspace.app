@@ -244,8 +244,9 @@ Derived from [Verification](../verification.md) "The Review Period". Modules: `a
 - **An agent for its person.** Every named surface words an `ai` stamp with `agentForPerson(stamp.agent, nameOf(stamp.by),
 fallback)` (`@liveworkspace/ui/agent-for-person`, shared with the approval line and
   Version History): the pills' hover cards ("Created by Claude for Priya Shah through MCP on 12 Nov", fallback "an
-  agent"), the header's discs (`makersOf`, "Claude for Priya Shah, Created", fallback "An Agent") and Page Health's
-  foot. The foot's `StampRow` (`PageHealthCard.tsx`) takes a `PageStamp` `{ at, by?, agent? }` (`agent` the name
+  agent"), the header's discs (`makersOf`, "Claude for Priya Shah, Created", fallback "An Agent"; a disc's
+  key is its writer's `by`, and agent, with the count of it from the second on, since two guests of one name share a
+  `by`) and Page Health's foot. The foot's `StampRow` (`PageHealthCard.tsx`) takes a `PageStamp` `{ at, by?, agent? }` (`agent` the name
   `stampOf` in `PageRail.tsx` carries for an `ai` stamp, the suggestion's excepted): the person's disc, the name line
   "Claude for Priya Shah", then the shared `AiWriterMark` ("Created by AI", "Edited by AI"), and under it "Created 3
   hours ago". An accepted suggestion's stamp reads "Claude, accepted by Priya Shah" with the same mark. Tests:
@@ -275,7 +276,7 @@ same decoration set across a transaction that changed no document (`page-slots-p
   page's own paper colour: on a page given a dark background in a light theme its grey text is low contrast.
 - **PDF export** draws the page as laid out, so the meta row's room shows as a gap under the title.
 - Someone who can't open the knowledgebase is refused as an owner (`owner_no_access`); the toast says the owner must be
-  able to open it. A team's people can, through the team.
+  able to open it. Everyone in its space can.
 
 ## Page links (built)
 

@@ -11,6 +11,7 @@ import {
   newRoomStanding,
   roomDoors,
   tabElements,
+  watchRules,
   type CollabWatch,
   type ItemDoorRoom,
   type ItemEngine,
@@ -20,6 +21,7 @@ import { indexAppClient } from '../../index-service';
 import type { SiteRoom } from '../site-room';
 import { ensureSchema } from '../site-room-content';
 import { siteKit } from './site-kit';
+import { SiteSources } from './site-sources';
 
 /** The room's engine. */
 export const newSiteAutomations = (room: SiteRoom): ItemEngine =>
@@ -43,3 +45,10 @@ export const newStanding = (room: SiteRoom): ItemStandingKeeper =>
 /** The room as the public doors need it (an Incoming Webhook call, a rule email's unsubscribe). */
 export const automationDoors = (room: SiteRoom): ItemDoorRoom =>
   roomDoors(room, { started: () => room.storedSchema(), ensure: () => ensureSchema(room) });
+
+/** What the site asks the index to tell it of, compared again after every rule write. Made after the engine. */
+export function newSiteSources(room: SiteRoom): SiteSources {
+  const sources = new SiteSources(room);
+  watchRules(room.automations, { rulesChanged: () => sources.owe() });
+  return sources;
+}

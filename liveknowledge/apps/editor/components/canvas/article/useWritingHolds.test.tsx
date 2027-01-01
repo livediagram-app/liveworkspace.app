@@ -42,9 +42,12 @@ function setup() {
   });
   const viewRef = { current: view };
   const committed = { current: { blocks } as ArticleFlow };
-  const scheduleCommit = vi.fn();
-  const hook = renderHook(() => useWritingHolds({ flow: 'f', viewRef, committed, scheduleCommit }));
-  return { view, committed, scheduleCommit, hook };
+  const onGranted = vi.fn();
+  const onRefused = vi.fn();
+  const hook = renderHook(() =>
+    useWritingHolds({ flow: 'f', viewRef, committed, onGranted, onRefused }),
+  );
+  return { view, committed, onGranted, onRefused, hook };
 }
 
 afterEach(() => {
@@ -64,14 +67,14 @@ describe('useWritingHolds', () => {
   });
 
   it('commits once our claim is given, and leaves other articles’ answers alone', () => {
-    const { scheduleCommit } = setup();
+    const { onGranted } = setup();
     setArticleHoldsLive(true);
     act(() => noteArticleTyping('g', { blockId: 'b' }));
     act(() => answerArticleClaim(getLocalArticleHold()!.seq, true));
-    expect(scheduleCommit).not.toHaveBeenCalled();
+    expect(onGranted).not.toHaveBeenCalled();
     act(() => noteArticleTyping('f', { blockId: 'b' }));
     act(() => answerArticleClaim(getLocalArticleHold()!.seq, true));
-    expect(scheduleCommit).toHaveBeenCalledTimes(1);
+    expect(onGranted).toHaveBeenCalledTimes(1);
   });
 
   it('puts a block given to someone else back as it was, naming them', () => {
@@ -79,7 +82,7 @@ describe('useWritingHolds', () => {
     syncArticleHolders([{ id: 'ann', name: 'Ann', color: '#f00' }]);
     const toast = vi.fn();
     setArticleHeldToast(toast);
-    const { view, committed } = setup();
+    const { view, committed, onGranted, onRefused } = setup();
     setArticleHoldsLive(true);
     act(() => view.dispatch(view.state.tr.insertText(' by Bob', 14)));
     act(() => noteArticleTyping('f', { blockId: 'b' }));
@@ -87,6 +90,7 @@ describe('useWritingHolds', () => {
     act(() => answerArticleClaim(getLocalArticleHold()!.seq, true));
     expect(docToBlocks(view.state.doc, committed.current.blocks)).toBe(committed.current.blocks);
     expect(toast).toHaveBeenCalledWith('Ann is writing in this paragraph.');
+    expect([onRefused.mock.calls.length, onGranted.mock.calls.length]).toEqual([1, 0]);
     // A refusal with nothing of ours in the block changes nothing in it.
     act(() => noteArticleTyping('f', { blockId: 'b' }));
     act(() => answerArticleClaim(getLocalArticleHold()!.seq, true));
@@ -98,18 +102,20 @@ describe('useWritingHolds', () => {
     syncArticleHolders([{ id: 'ann', name: 'Ann', color: '#f00' }]);
     const viewRef = { current: null };
     const committed = { current: { blocks } as ArticleFlow };
-    renderHook(() => useWritingHolds({ flow: 'f', viewRef, committed, scheduleCommit: vi.fn() }));
+    renderHook(() =>
+      useWritingHolds({ flow: 'f', viewRef, committed, onGranted: vi.fn(), onRefused: vi.fn() }),
+    );
     expect(() =>
       act(() => receiveArticleHold('ann', { tabId: 't', flow: 'f', blockId: 'b' })),
     ).not.toThrow();
   });
 
   it('does nothing once the writing is gone', () => {
-    const { scheduleCommit, hook } = setup();
+    const { onGranted, hook } = setup();
     hook.unmount();
     setArticleHoldsLive(true);
     noteArticleTyping('f', { blockId: 'b' });
     answerArticleClaim(getLocalArticleHold()!.seq, true);
-    expect(scheduleCommit).not.toHaveBeenCalled();
+    expect(onGranted).not.toHaveBeenCalled();
   });
 });

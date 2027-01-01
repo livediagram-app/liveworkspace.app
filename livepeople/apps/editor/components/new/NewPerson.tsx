@@ -1,6 +1,12 @@
 'use client';
 
 // Adding someone (livepeople/docs/specs/007-editor/screens.md "New Person").
+import {
+  isOwnSpace,
+  isSharedSpace,
+  useOwnSpaceName,
+  useSpacesHere,
+} from '@liveworkspace/ui/own-space';
 import { DEFAULT_STYLE, type PersonDetails, type Rhythm } from '@livepeople/people';
 import { BLANK_STARTER, startedFrom, STARTERS, starterOf } from '@livepeople/templates';
 import { Spinner } from '@liveworkspace/ui';
@@ -81,6 +87,10 @@ export default function NewPerson() {
   // Someone made in a team's space starts in that team.
   const asGiven = { ...given, team: given.team ?? team?.name ?? '' };
   const here = !accountUserId || asked.get('offline') !== null;
+  const spaces = useSpacesHere();
+  const own = isOwnSpace(spaces, teamId);
+  const ownSpace = useOwnSpaceName();
+  const shared = !here && isSharedSpace(spaces, teamId);
   const rhythm: Rhythm = given.rhythm ?? starter.rhythm;
   const style = given.style ?? DEFAULT_STYLE;
   const go = (next: keyof typeof STEPS) => {
@@ -166,9 +176,9 @@ export default function NewPerson() {
             </div>
           </header>
           <div className="flex min-h-0 flex-1 flex-col gap-[18px] overflow-y-auto px-[30px] py-6 max-sm:px-5">
-            {teamId && !here ? (
+            {shared ? (
               <p className="rounded-xl bg-okay px-4 py-3 text-sm leading-snug text-okay-ink">
-                {`Everyone in ${team?.name ?? 'the team'} will see everything about them: every catchup and how it felt, performance, reviews and comments.`}
+                {`Everyone in ${team?.name ?? (own ? ownSpace : 'the team')} will see everything about them: every catchup and how it felt, performance, reviews and comments.`}
               </p>
             ) : null}
             {step === 'person' ? (
@@ -306,10 +316,10 @@ export default function NewPerson() {
                     )}
                     {accountUserId ? null : ' to keep them in your account.'}
                   </>
-                ) : teamId ? (
+                ) : shared ? (
                   'Adding someone never tells them.'
                 ) : (
-                  'Private to you. Adding someone never tells them.'
+                  'Kept in your own space. Adding someone never tells them.'
                 )}
               </span>
             </p>

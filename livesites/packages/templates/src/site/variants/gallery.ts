@@ -223,15 +223,9 @@ export const GALLERY_VARIANTS: readonly SectionVariant[] = [
                 { gap: '3xl', align: 'start' },
                 [
                   stack({ gap: 'sm', grow: 2 }, [
-                    text(
-                      'Number',
-                      String(i + 1).padStart(2, '0'),
-                      'display',
-                      {
-                        color: { token: 'accent' },
-                      },
-                      { phone: { textStyle: 'h1' } },
-                    ),
+                    text('Number', String(i + 1).padStart(2, '0'), 'h1', {
+                      color: { token: 'accent' },
+                    }),
                     text(SLOTS.itemTitle, item.title, 'h3', { measure: 24 }),
                     text(SLOTS.itemText, item.text, 'body', {
                       color: { token: 'muted' },

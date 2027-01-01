@@ -17,11 +17,11 @@ describe('the tool-pick eval', () => {
   it('shows the one MCP far fewer tools than the five servers', () => {
     const apps = setupOf(world, 'apps');
     const one = setupOf(world, 'one');
-    expect(one.tools).toHaveLength(12);
+    expect(one.tools).toHaveLength(14);
     expect(apps.tools.length).toBeGreaterThan(140);
     expect(JSON.stringify(one.tools).length * 10).toBeLessThan(JSON.stringify(apps.tools).length);
     expect(apps.tools.every((t) => /^[a-zA-Z0-9_-]{1,64}$/.test(t.name))).toBe(true);
-    expect(setupOf(world, 'one-all').tools.length).toBe(apps.tools.length + 12);
+    expect(setupOf(world, 'one-all').tools.length).toBe(apps.tools.length + 14);
   });
 
   it('lists no draft-07 tuple, which the Claude API refuses (mcp-kit untuple says them as plain arrays)', () => {
@@ -41,6 +41,23 @@ describe('the tool-pick eval', () => {
         args: { name: 'Q', tabs: [{ template: 'blank-slide-deck' }] },
       },
     ]);
+    const filed = await readCall(world, 'one', 'create_item', {
+      kind: 'plan',
+      name: 'Invoices',
+      folder: 'Finance',
+    });
+    expect(
+      judge(
+        REQUESTS.find((r) => r.id === 'plan-in-folder')!,
+        [filed.calls],
+      ),
+    ).toMatchObject({
+      rightArgs: true,
+    });
+    expect(await readCall(world, 'one', 'list_folders', {})).toMatchObject({
+      calls: [],
+      discovery: true,
+    });
     const used = await readCall(world, 'one', 'change_with_app_tool', {
       tool: 'change_cards',
       arguments: { projectId: 'P-launch' },

@@ -14,10 +14,14 @@ import type { RouteContext } from './context';
 // The person's own plans, gone for good through the index (which has each plan's Durable Object drop its
 // content), ROOM_PURGE_CONCURRENCY at a time and at most 1,000 a run (@liveworkspace/index-app `purgeOwnItems`).
 // Team plans stay with the team. Answers how many went and whether some are left.
-async function purgeOwnPlans(ctx: RouteContext): Promise<{ plans: number; more: boolean }> {
+async function purgeOwnPlans(
+  ctx: RouteContext,
+  ownSpace: boolean,
+): Promise<{ plans: number; more: boolean }> {
   const client = indexFor(ctx.env, { kind: 'bearer', token: ctx.bearer ?? null });
-  if (!client) return { plans: 0, more: false };
-  const { count, more } = await purgeOwnItems(client, INDEX_APP, ctx.accountUserId);
+  // Theirs is a space others may be in: the index deletes what goes, as accounts tells it.
+  if (!client || ownSpace) return { plans: 0, more: false };
+  const { count, more } = await purgeOwnItems(client, INDEX_APP, ctx.accountUserId, ctx.teams);
   return { plans: count, more };
 }
 
@@ -53,7 +57,7 @@ export async function handleAccount(ctx: RouteContext): Promise<Response> {
         headers: { 'Cache-Control': 'no-store' },
       });
     }
-    const purged = await purgeOwnPlans(ctx);
+    const purged = await purgeOwnPlans(ctx, confirmed.ownSpace);
     if (purged.more) return json({ error: 'plans_remaining', deleted: purged }, { status: 409 });
     await deleteAccount(env, accountUserId);
     const deleted = { plans: purged.plans };

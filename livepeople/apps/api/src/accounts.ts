@@ -1,4 +1,5 @@
 // What the API asks accounts: who is signed in, what they are called, their settings and whom to notify.
+import { readSpacePeople } from '@liveworkspace/index-app';
 import { hasApiTokenPrefix, isApiTokenFormat } from '@livepeople/api-schema';
 import { createPersonIdentity } from '@liveworkspace/api-core/person-identity';
 import {
@@ -6,7 +7,6 @@ import {
   notificationRecipients,
   readProfiles,
   readSettings,
-  readTeamPeople,
   sendPush,
   writeSettings,
   type SettingsApp,
@@ -58,11 +58,7 @@ export async function profileOf(env: Env, id: string): Promise<PublicProfile> {
 }
 
 export const teamPeople = (env: Env, teamId: string): Promise<TeamPerson[] | null> =>
-  ask(
-    env,
-    'team',
-    async (credentials) => (await readTeamPeople(credentials, teamId))?.members ?? null,
-  );
+  ask(env, 'team', (credentials) => readSpacePeople(credentials, teamId));
 
 export type NotifySetting = 'notifyActionAssigned' | 'notifyCatchupDue' | 'notifyPersonJoin';
 

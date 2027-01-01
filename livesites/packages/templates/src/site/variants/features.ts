@@ -14,6 +14,7 @@ import {
   text,
 } from '../section-kit';
 import type { ItemContent } from '../section-content';
+import { featureWords } from './features-words';
 import type { SectionVariant } from '../section-variant';
 
 // Pictures for items that have none, so a picture-led layout never shows a gap.
@@ -64,10 +65,12 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
               { gap: 'md' },
               [
                 tile(item.icon),
-                stack({ gap: 'xs' }, [
-                  text(SLOTS.itemTitle, item.title, 'h3'),
-                  text(SLOTS.itemText, item.text, 'body', { color: { token: 'muted' } }),
-                ]),
+                featureWords(c, item, {
+                  group: { gap: 'xs' },
+                  title: { style: 'h3' },
+                  text: { style: 'body', props: { color: { token: 'muted' } } },
+                  narrow: columnsFor(c.items?.length ?? 0) === 4 ? 'always' : 'tablet',
+                }),
               ],
               SLOTS.item,
             ),
@@ -96,13 +99,12 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
                   { gap: 'lg', align: 'start' },
                   [
                     tile(item.icon),
-                    stack({ gap: 'xs', grow: 1 }, [
-                      text(SLOTS.itemTitle, item.title, 'h3'),
-                      text(SLOTS.itemText, item.text, 'body', {
-                        color: { token: 'muted' },
-                        measure: 52,
-                      }),
-                    ]),
+                    featureWords(c, item, {
+                      group: { gap: 'xs', grow: 1 },
+                      title: { style: 'h3' },
+                      text: { style: 'body', props: { color: { token: 'muted' }, measure: 52 } },
+                      column: true,
+                    }),
                   ],
                   SLOTS.item,
                   { phone: { direction: 'row' } },
@@ -128,11 +130,12 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
         stack(
           { gap: '4xl' },
           (c.items ?? []).map((item, i) => {
-            const words = stack({ gap: 'md', grow: 1 }, [
-              tile(item.icon),
-              text(SLOTS.itemTitle, item.title, 'h2', { measure: 18 }),
-              text(SLOTS.itemText, item.text, 'lead', { color: { token: 'muted' }, measure: 40 }),
-            ]);
+            const said = featureWords(c, item, {
+              group: { gap: 'md' },
+              title: { style: 'h2', props: { measure: 18 } },
+              text: { style: 'lead', props: { color: { token: 'muted' }, measure: 40 } },
+            });
+            const words = stack({ gap: 'md', grow: 1 }, [tile(item.icon), ...said.children!]);
             const picture = image(pictureOf(item, i), { grow: 1, aspect: '4/3' }, SLOTS.itemImage);
             // Every other row reversed, never reordered: on a phone each one stacks picture first, the same way.
             return row(
@@ -183,13 +186,12 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
                           padding: 'md',
                           radius: 'theme',
                         }),
-                    stack({ gap: 'sm' }, [
-                      text(SLOTS.itemTitle, item.title, 'h3'),
-                      text(SLOTS.itemText, item.text, 'body', {
-                        color: { token: 'muted' },
-                        measure: 48,
-                      }),
-                    ]),
+                    featureWords(c, item, {
+                      group: { gap: 'sm' },
+                      title: { style: 'h3' },
+                      text: { style: 'body', props: { color: { token: 'muted' }, measure: 48 } },
+                      narrow: 'tablet',
+                    }),
                   ],
                   undefined,
                   { tablet: { padding: 'xl' }, phone: { padding: 'lg' } },
@@ -240,15 +242,16 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
                 padding: 'sm',
                 radius: 'theme',
               }),
-              stack({ gap: 'xs' }, [
-                text(SLOTS.itemTitle, item.title, kind === 'lead' ? 'h2' : 'h3', { measure: 22 }),
-                text(
-                  SLOTS.itemText,
-                  item.text,
-                  'body',
-                  accent ? { measure: 46 } : { color: { token: 'muted' }, measure: 46 },
-                ),
-              ]),
+              featureWords(c, item, {
+                group: { gap: 'xs' },
+                title: { style: kind === 'lead' ? 'h2' : 'h3', props: { measure: 22 } },
+                text: {
+                  style: 'body',
+                  props: accent ? { measure: 46 } : { color: { token: 'muted' }, measure: 46 },
+                },
+                onAccent: accent,
+                ...(kind === 'plain' ? {} : { narrow: 'tablet' as const }),
+              }),
             ]),
             kind === 'plain'
               ? null
@@ -334,13 +337,12 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
                   undefined,
                   { phone: { direction: 'row' } },
                 ),
-                stack({ gap: 'xs' }, [
-                  text(SLOTS.itemTitle, item.title, 'h3'),
-                  text(SLOTS.itemText, item.text, 'body', {
-                    color: { token: 'muted' },
-                    measure: 40,
-                  }),
-                ]),
+                featureWords(c, item, {
+                  group: { gap: 'xs' },
+                  title: { style: 'h3' },
+                  text: { style: 'body', props: { color: { token: 'muted' }, measure: 40 } },
+                  narrow: columns === 4 ? 'always' : 'tablet',
+                }),
               ],
               SLOTS.item,
             ),

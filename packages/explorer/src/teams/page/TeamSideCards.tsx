@@ -21,21 +21,14 @@ const TEXT_ACTION =
 export function InviteLinkCard({
   link,
   actions,
-  beforeAdding,
 }: {
   link: InviteLink | null;
   actions: TeamActions;
-  /** Asked before the link is turned on; false leaves it off. */
-  beforeAdding?: () => Promise<boolean>;
 }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const change = async (on: boolean) => {
     setBusy(true);
-    if (on && beforeAdding && !(await beforeAdding())) {
-      setBusy(false);
-      return;
-    }
     const result = await actions.setLink(on);
     setBusy(false);
     if (!result.ok) toast.error(teamErrorMessage(result.error));
@@ -147,17 +140,23 @@ export function RolesCard({ helpHref }: { helpHref?: string }) {
 }
 
 export function LeaveTeam({ actions }: { actions: TeamActions }) {
-  // An organisation's admin who entered the team is not in it, and nobody leaves their own My Work: nothing to leave.
+  // An organisation's admin who entered the team is not in it, and nobody leaves a My Work of their own: nothing to leave.
   if (!actions.me || actions.myWork === 'own') return null;
-  const blocked = !actions.rule.canLeave;
+  const { canLeave, alone } = actions.rule;
   return (
     <div className="flex flex-col gap-1 max-sm:items-center">
-      <QuietAction onClick={actions.askLeave} disabled={blocked} icon={<LogOutIcon />}>
-        {actions.myWork ? 'Leave My Work' : 'Leave Team'}
+      <QuietAction onClick={actions.askLeave} disabled={!canLeave} icon={<LogOutIcon />}>
+        {`Leave ${actions.word}`}
       </QuietAction>
-      {actions.admin && !actions.rule.canLeave ? (
+      {actions.lastSpace ? (
+        <p className="m-0 text-xs text-slate-500 dark:text-slate-400" data-last-space="">
+          {actions.lastSpace}
+        </p>
+      ) : actions.admin && !canLeave ? (
         <p className="m-0 text-xs text-slate-500 dark:text-slate-400">
-          You’re its only admin. Make someone else an admin first, or delete the team.
+          {alone
+            ? 'You’re the only one in it. Delete it instead, from its menu.'
+            : `You’re its only admin. Make someone else an admin first${actions.canDelete ? ', or delete it' : ''}.`}
         </p>
       ) : null}
     </div>

@@ -47,6 +47,10 @@ guide or a tool's description sends you there, not upfront.
 
 ## Judgement every app shares
 
+- **Where it goes.** When the person names a folder or a space, give `create_item` its `folder` and `space` in their
+  words; `list_folders` lists them, and `move_item` files an item elsewhere. Several folders of one name come back to
+  choose from: ask, never guess. A move to another space first answers how many people gain and lose access: tell the person
+  and call again with its `confirm` only once they agree.
 - **Names.** `rename_item` renames an item; `style_item` changes its look (theme, font, finish) without touching its
   content.
 - **Prefer one rich call to many small ones.** Most change tools take a list of changes in order; send them together.

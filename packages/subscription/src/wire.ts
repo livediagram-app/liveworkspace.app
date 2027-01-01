@@ -223,8 +223,8 @@ export const TEAM_REQUESTS_KEPT_MS = TEAM_REQUESTS_KEPT_DAYS * 24 * 60 * 60 * 10
 /** No more requests than this are named to an admin; `count` covers the rest. */
 export const TEAM_REQUESTS_SHOWN = 5;
 
-/** A space the person is in, other than their own My Work. Someone else's My Work is one (`teamId` `my_<accountId>`, its
- *  owner scope `p:<accountId>`), always as a `member`: only its owner pays for it. */
+/** A space the person is in, other than their own. Someone else's (`my_<accountId>`) is one like any other once that
+ *  account is converted; until then they are always a `member` of it, as only its owner pays for it. */
 export type TeamSubscription = SubscriptionSummary & {
   teamId: string;
   name: string;
@@ -280,11 +280,18 @@ export type OrganisationBilling = {
   teams: OrganisationTeamBilling[];
 };
 
-/** The person's own My Work as `/me` tells it: its joined members (1 until they share it), and who among them asked for
- *  Pro lately. */
+/** The person's own space as `/me` tells it, converted or not: its joined members (1 until they share it), and for
+ *  whoever runs it, who among them asked for Pro lately. `owner` names it as an item in it does, `t:my_<accountId>` or the
+ *  space that is theirs now. */
 export type PersonalSubscription = SubscriptionSummary & {
   members: number;
   requests?: TeamRequests;
+  /** What everyone in it calls it. Absent, with the two below, while it is still a My Work: its owner's alone to run. */
+  name?: string;
+  /** Another admin can have made them a member of it, as of any space. */
+  role?: 'admin' | 'member';
+  /** When they last asked its admins for Pro themself, as a member. */
+  askedAt?: number;
 };
 
 export type MeResponse = {
@@ -304,6 +311,8 @@ export type OwnerView = {
   limits: Limits | null;
   /** `upgrade` for the owner or a team admin, `ask_admin` for a team's other members, `none` for anyone else. */
   action: 'upgrade' | 'manage' | 'ask_admin' | 'none';
+  /** It is the reader's own space. Absent for any other. */
+  own?: true;
 };
 
 /** Whether `value` names one of the contract's limits. */

@@ -84,6 +84,15 @@ Explorer's lazy load shares its loader (`components/panels/explorer-loader`) whi
 `next/dynamic` call. Telemetry stays in the editors: a component whose events the editor's telemetry scan counts (the
 Show Me tours, the strip's rail items, AreaErrorBoundary) is not moved.
 
+The canvas pieces that read an editor's elements are made the same way: the split's frame
+(`components/split/SplitViewFrame`, around the editor's pane, tabs and what suspends a split), the table
+(`components/canvas/TableView`, around its cell, cell menu, colours and highlighted column), the arrow gestures
+(`hooks/canvas/useArrowDragHandlers`, and `arrow-drag-apply` around what an end snaps to), the viewport
+(`hooks/canvas/useEditorViewport`, or its parts in `useCanvasView`, `useRefittedTab`, `useRevealNewElement` and
+`useFocusGlide` where an editor's fits are its own), and the element menu's colour, border and content sections
+(`components/palette/ElementColourBorderSections`, `MultiStyleSections`, `MultiContentSections`, around the rows and
+rules in `style-section-parts`).
+
 The Table dialog's controls (`components/dialogs/TableSettings`) take the product's part as props: the table's look,
 what each switch and style toggle does, and the editor's own text colour picker and Text Size control as two slots
 (both read the editor's model, so they stay in the editor). The rows dialogs around them
@@ -118,7 +127,7 @@ The open editor has no header bar: its actions are the corner card's (`component
 not found, a failed create): the app's logo to the Explorer and the account control. Each editor's
 `components/chrome/EditorHeader.tsx` is a thin door that hands in its logo (`app`), the logo's way to the Explorer and
 its account control (`account`), and re-exports `SaveStatus`. The account control is one copy too
-(`components/chrome/AuthControls`, with the `SignInIcon` every sign-in affordance wears): an editor passes only where
+(`components/chrome/AuthControls`, with the `SignInIcon` every sign-in affordance wears; signed out, Sign In and the guest's account menu beside it): an editor passes only where
 Account goes (`onOpenAccount`) and, for livedocuments and livedesign, the picture from their own-picture store
 (`picture`); Sign Out is tracked through the `track` binding. The Settings panel's host
 (`components/dialogs/settings/settings-panel-host`'s `createSettingsPanelHost`: the app's id and logos, the bearer

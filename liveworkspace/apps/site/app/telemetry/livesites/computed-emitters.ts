@@ -205,6 +205,13 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   // SITE_TEMPLATES in @livesites/design/automations, written out as this app takes no dependency on it.
   'apps/live/components/automations/site-plumbing.ts UI·Opened': {
     values: [
+      'publish-friday',
+      'republish-content',
+      'publish-approved',
+      'tell-me-live',
+      'publish-failed',
+      'changes-waiting',
+      'offer-dates',
       'feedback-slack',
       'feedback-done',
       'ready-for-build',

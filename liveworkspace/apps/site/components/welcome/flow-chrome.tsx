@@ -9,15 +9,15 @@ import { ArrowIcon } from './icons';
 import { appGlow, Prism, tint } from './stage-parts';
 import { MUTED } from './ui';
 
-/** The welcome's ledes, under each heading. */
+/** The welcome's ledes, under each heading; `{space}` is the name of the person's own space. */
 export const LEDES: Record<Exclude<Screen, 'welcome' | 'invited' | 'finish'>, string> = {
   you: 'Your name and colour travel with your cursor, comments and avatar into every app.',
   team: 'A team shares everything it makes. Name it, invite who you work with, or skip and work solo.',
   connect: 'Each one is optional. Connect them now, or any time from Settings.',
-  ai: 'Ask, summarise and draft in every app. Use ours, add a key of your own to My Work, or turn AI off.',
+  ai: 'Ask, summarise and draft in every app. Use ours, add a key of your own to {space}, or turn AI off.',
   tools:
     'Connect your own AI Agents like Claude to create and edit documents for you, or connect the CLI to work from your terminal.',
-  pro: 'Higher limits for everything you make in your personal space (My Work). Get it now, or at any time from the Pricing page.',
+  pro: 'Higher limits for everything in {space}, your own space. Get it now, or at any time from the Pricing page.',
   start: 'Pick a starting point, it opens the moment you finish.',
 };
 

@@ -8,6 +8,7 @@ type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 type Operation = readonly [method: Method, path: string, summary: string, body?: JsonSchema];
 
 const text = { type: 'string' };
+const maybe = (schema: JsonSchema) => ({ anyOf: [schema, { type: 'null' }] });
 const day = { type: 'string', format: 'date' };
 const version = { type: 'integer', description: 'The version the change was made from.' };
 const object = (properties: Record<string, JsonSchema>, required: string[] = []): JsonSchema => ({
@@ -38,6 +39,13 @@ export const OPERATIONS: readonly Operation[] = [
   ['get', '/images/{imageId}', 'Read a person’s photo, naming the person as `d`'],
   ['delete', '/images/{imageId}', 'Delete a picture from the gallery'],
   ['post', '/persons/{id}/copy', 'Copy a person', object({ name: text })],
+  ['get', '/persons/{id}/move', 'What moving a person would do, before they move'],
+  [
+    'post',
+    '/persons/{id}/move',
+    'Move a person to another folder of their space. Only the person themselves moves one to another space',
+    object({ folderId: maybe(text), teamId: maybe(text) }),
+  ],
   ['post', '/persons/{id}/archive', 'Put a person in the Archive'],
   [
     'post',
@@ -118,7 +126,6 @@ export const OPERATIONS: readonly Operation[] = [
   ['get', '/tokens/current', 'Read whose token this is'],
 ];
 
-const maybe = (schema: JsonSchema) => ({ anyOf: [schema, { type: 'null' }] });
 const list = (items: JsonSchema) => ({ type: 'array', items });
 const yes = { type: 'boolean' };
 const whole = { type: 'integer' };

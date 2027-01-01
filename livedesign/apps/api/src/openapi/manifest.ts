@@ -22,6 +22,7 @@ import {
   NAME_MAX_LENGTH,
 } from '@livedesign/design';
 import { FIND_QUERY_MAX_LENGTH, VIEW_BUDGET_MAX } from '@livedesign/design-views';
+import { FOLDERS_TEAM_QUERY, moveRoutes } from '@liveworkspace/api-kit/move-openapi';
 import type { BodySchema } from '@liveworkspace/api-kit/openapi-types';
 import { itemAutomationOperations } from '@liveworkspace/automations/room';
 import { TAB_DELTA_OPENAPI } from '@liveworkspace/api-kit/tab-delta-door';
@@ -342,7 +343,8 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
         teamId: {
           type: ['string', 'null'],
           description:
-            "The team library to file into; absent or null = the caller's My Work. " +
+            "The space to file into: a team's id, or null (or `personal`) for the caller's own. Absent, with no folderId: " +
+            'their default space, their own until they choose another in Settings. ' +
             'Requires a signed-in caller (or API token) who has joined the team.',
         },
         folderId: {
@@ -357,7 +359,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
           description:
             'What the new design is made as, recorded on it (opensIn, tabKind). ' +
             "With no choice of place, the design lands in the caller's default folder for its " +
-            'mode, else the root of My Work. Malformed: intent_invalid (400).',
+            'mode, else the top of their own space. Malformed: intent_invalid (400).',
           properties: {
             mode: ref('EditorMode'),
             tabKind: { anyOf: [ref('CreationTabKind'), { type: 'null' }] },
@@ -490,7 +492,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Designs',
     summary:
-      'Bring an archived design back: to the top of the space it is archived in, or the folder (folderId) or space (teamId: a team, or personal for My Work) named.',
+      'Bring an archived design back: to the top of the space it is archived in, or the folder (folderId) or space (teamId: a team, or personal for the caller’s own space) named.',
     auth: 'guest-or-account',
     tokenUsable: true,
     requestSchema: {
@@ -500,6 +502,13 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     responseSchema: wrap('design', 'DesignSummary'),
     statuses: [200, 400, 401, 403, 404, 409],
   },
+  ...moveRoutes({
+    collection: 'designs',
+    tag: 'Designs',
+    word: 'design',
+    auth: 'guest-or-account' as const,
+    moved: wrap('design', 'DesignSummary') as Record<string, unknown>,
+  }),
   {
     method: 'GET',
     path: '/designs/{id}/tabs/{tabId}',
@@ -1042,9 +1051,10 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/folders',
     segment: 'folders',
     tag: 'Folders',
-    summary: "List the caller's personal folder tree.",
+    summary: "List the folder tree of the caller's own space, or of another they are in.",
     auth: 'guest-or-account',
     tokenUsable: true,
+    query: [FOLDERS_TEAM_QUERY],
     responseSchema: listOf('folders', 'Folder'),
     statuses: [200, 401],
   },
@@ -1054,7 +1064,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'folders',
     tag: 'Folders',
     summary:
-      'Make a folder at the top of My Work, or inside another (`parentId`); inside a team’s folder it is the ' +
+      'Make a folder at the top of the caller’s own space, or inside another (`parentId`); inside a team’s folder it is the ' +
       'team’s (`teamId`). Made at the liveworkspace index as the caller.',
     auth: 'guest-or-account',
     tokenUsable: true,
@@ -1547,7 +1557,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'trash',
     tag: 'Trash',
     summary:
-      'The designs the caller may restore: their personal Trash and every joined team Trash, the soonest to be removed for good first.',
+      'The designs the caller may restore: their own space’s Trash and every joined team Trash, the soonest to be removed for good first.',
     auth: 'guest-or-account',
     tokenUsable: true,
     responseSchema: listOf('trash', 'TrashedDesign'),
@@ -1611,10 +1621,22 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/teams',
     segment: 'teams',
     tag: 'Teams',
-    summary: "List the caller's teams.",
+    summary: "List the caller's teams, with their own space by its name beside them.",
     auth: 'account',
     tokenUsable: true,
-    responseSchema: listOf('teams', 'TeamListItem'),
+    responseSchema: {
+      type: 'object',
+      properties: {
+        teams: { type: 'array', items: ref('TeamListItem') },
+        // The caller's own space, which `teams` leaves out; null until it has a name of its own.
+        own: {
+          type: ['object', 'null'],
+          properties: { id: { type: 'string' }, name: { type: 'string' } },
+          required: ['id', 'name'],
+        },
+      },
+      required: ['teams', 'own'],
+    },
     statuses: [200, 401],
   },
   {

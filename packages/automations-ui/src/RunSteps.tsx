@@ -11,6 +11,7 @@ import { CheckIcon, CloseIcon, SparkleIcon, lucideGlyph } from '@liveworkspace/u
 import { lucideListTree, lucideMinus } from '@liveworkspace/icons/lucide';
 import { BoltIcon } from './glyphs';
 import { useAutomationsKit } from './kit-context';
+import { readerTimes } from './run-words';
 import type { RunLine } from './types';
 
 const AlreadyIcon = lucideGlyph(lucideMinus, 11);
@@ -89,7 +90,9 @@ export function RunSteps({
   const lineText = (line: RunLine) =>
     line.kind === 'action' || line.kind === 'condition'
       ? sentence.gone(line.text, line.gone)
-      : line.text;
+      : line.kind === 'trigger'
+        ? readerTimes(line.text)
+        : line.text;
   return (
     <ol data-run-steps="" className="flex flex-col gap-2.5">
       {steps.map((line, i) => {

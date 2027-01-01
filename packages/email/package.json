@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./layout": "./src/layout.ts",
-    "./access-request": "./src/access-request.ts"
+    "./access-request": "./src/access-request.ts",
+    "./item-emails": "./src/item-emails.ts"
   },
   "scripts": {
     "lint": "oxlint",

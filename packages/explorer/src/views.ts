@@ -41,7 +41,15 @@ export type ExplorerView =
   // or one of its folders. Its Assets and Trash tabs are the team's Assets kinds and Trash below, but for its Brand,
   // an Assets kind drawn by the team's page (`tab: 'brand'`, Work Tracker 1720). `at` names the member People opens at
   // (a press on the Dashboard's People).
-  | ({ kind: 'team'; id: string; folderId?: string; tab?: TeamTab; at?: string } & Lensed)
+  // `own`: the space is the reader's own (ownSpaceView), on a tab only a team's address names.
+  | ({
+      kind: 'team';
+      id: string;
+      folderId?: string;
+      tab?: TeamTab;
+      at?: string;
+      own?: true;
+    } & Lensed)
   // The team invitations waiting for the person, each answered where teams are run.
   | { kind: 'invites' }
   // An organisation's page (one-explorer.md "An organisation's page"): its Teams, the default, People, Billing, Join
@@ -314,6 +322,69 @@ export function viewFromLocation(
     }
     default:
       return { kind: 'home' };
+  }
+}
+
+/** A view of the reader's own space, for somebody with none (liveworkspace/docs/specs/003-accounts/ending-a-space.md): its
+ *  addresses open the space their new files go to instead, so a bookmark or a link home still opens somewhere of theirs. */
+export function withoutOwnSpace(view: ExplorerView, spaceId: string | null): ExplorerView {
+  if (spaceId === null) return view;
+  switch (view.kind) {
+    case 'all':
+    case 'dashboard':
+    case 'people':
+    case 'usage':
+    case 'brand':
+      return teamFilesView(spaceId);
+    case 'gallery':
+    case 'shape-libraries':
+    case 'walkthroughs':
+      return view.team ? view : { ...view, team: spaceId };
+    case 'trash':
+      return view.team || view.offline ? view : { ...view, team: spaceId };
+    case 'archived':
+      return view.team || view.offline ? view : { ...view, team: spaceId };
+    default:
+      return view;
+  }
+}
+
+/** A view of a space by its id, as the reader's own space where it is that (liveworkspace/docs/specs/003-accounts/
+ *  own-space.md): their own space keeps the addresses it always had (`/explorer/all`, `/explorer/people`), and a link
+ *  somebody else in it sends opens the same page. Its Courses and Audit Log have none of those, so they keep the id. */
+export function ownSpaceView(view: ExplorerView, ownId: string | null): ExplorerView {
+  if (ownId === null) return view;
+  switch (view.kind) {
+    case 'gallery':
+    case 'shape-libraries':
+    case 'walkthroughs':
+    case 'trash': {
+      if (view.team !== ownId) return view;
+      const { team: _team, ...mine } = view;
+      return mine;
+    }
+    case 'archived':
+      return view.team === ownId ? { ...view, team: null } : view;
+    case 'team': {
+      if (view.id !== ownId) return view;
+      if (view.folderId) return withLens({ kind: 'folder', id: view.folderId }, viewLens(view));
+      switch (view.tab ?? DEFAULT_TEAM_TAB) {
+        case 'files':
+          return withLens({ kind: 'all' }, viewLens(view));
+        case 'dashboard':
+          return { kind: 'dashboard' };
+        case 'people':
+          return view.at ? { kind: 'people', at: view.at } : { kind: 'people' };
+        case 'usage':
+          return { kind: 'usage' };
+        case 'brand':
+          return { kind: 'brand' };
+        default:
+          return view.own ? view : { ...view, own: true };
+      }
+    }
+    default:
+      return view;
   }
 }
 

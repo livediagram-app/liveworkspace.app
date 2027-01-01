@@ -16,7 +16,8 @@ import type {
 import { placeHash } from '@liveworkspace/explorer';
 import { helpArticleHref, type HelpArticleKey } from './help-articles';
 import { APP_ITEMS, siteOfApp, siteUrlHere } from '@liveworkspace/sites';
-import { teamsOfToken } from '@liveworkspace/index-client/browser';
+import { ownSpaceOfToken, teamsOfToken } from '@liveworkspace/index-client/browser';
+import { sayTokenOwnSpace } from '@liveworkspace/ui/own-space';
 import { currentBearer } from './api/core';
 
 // livedocuments' own documents open here; another app's item opens on its own site (`@liveworkspace/sites` APP_ITEMS).
@@ -52,7 +53,10 @@ export function useTokenTeams(signedIn: boolean | undefined): TeamRef[] {
     if (!signedIn) return;
     let live = true;
     void currentBearer().then((token) => {
-      if (live) setTeams(teamsOfToken(token));
+      if (!live) return;
+      setTeams(teamsOfToken(token));
+      // Their own space's name, everywhere the page says it.
+      sayTokenOwnSpace(ownSpaceOfToken(token));
     });
     return () => {
       live = false;

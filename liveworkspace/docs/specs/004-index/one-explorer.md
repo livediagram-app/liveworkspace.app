@@ -197,7 +197,7 @@ The lines say what the option makes, or, where it matters more, where it lands:
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | An app's New                  | The app's (`APP_LINES`): livediagram "Diagrams, flows and whiteboards", liveplanner "Boards, sheets and forms", livedocuments "Decks, articles and infographics", livedesign "Graphics, photos and 3D", livehuddle "Rooms for calls and huddles", liveknowledge "Pages your team can search", livesites "Websites from your work", livepeople "Catchups, notes and reviews" |
 | An app's New, in a team       | "Shared with everyone in the team"                                                                                                                                                                                                                                                                                                                                          |
-| An app's New, without folders | "Saved to My Work" (Recent, Search, Home: what is made there lands in My Work)                                                                                                                                                                                                                                                                                              |
+| An app's New, without folders | "Saved to My Work", by the space's name (Recent, Search, Home: what is made there lands in My Work)                                                                                                                                                                                                                                                                         |
 | New Subfolder                 | "Inside this folder" (a folder, or a team's folder)                                                                                                                                                                                                                                                                                                                         |
 | New Folder at My Work         | "Keep files together"                                                                                                                                                                                                                                                                                                                                                       |
 | New Folder in a team          | "A folder the whole team sees"                                                                                                                                                                                                                                                                                                                                              |
@@ -847,6 +847,20 @@ every item in the answer. The Inbox widget reads the Explorer's Inbox, which
 the sidebar's count already reads. Pins are read on their own (`GET /pins`) only where an item's menu needs them away
 from Home.
 
+##### Coming back to the page
+
+Files are made, synced and renamed in the apps, each in its own tab, while the Explorer stays open. So when the person
+comes back to it, what is on screen is read again, in every view: Home (its first run too), a space's Files and
+Dashboard, a folder, the Trash, Recent, Search and the rest, Home's Folder widgets, and the Files tab's count beside a
+space's other tabs. It is quiet: the count, the rows and the
+pages already scrolled to stay until the answer lands, and stay if the read fails. One return is one read of each list,
+and Home's is still one request; two returns within a second count as one (`useReturnCount`).
+
+Offline's list is read on the same return ([Offline on liveworkspace.app](#offline-on-liveworkspaceapp)), so a file
+synced since leaves Offline and shows in its space, never in neither. A new guest who left Home on its welcome, made
+something and synced it finds it there on coming back. The welcome never comes from an answer older than what this
+browser kept: once nothing is kept Offline any more, the question is asked again first.
+
 #### Offline on Home
 
 Where the Explorer knows this browser's Offline items (the editor's panel reads the app's store; liveworkspace.app the
@@ -1075,8 +1089,8 @@ what differs), and the frost's budget.
   right-click), it wears the brand ring, a brand tick before the name and the brand wash on the pocket, as a folder
   does. Dragged onto a folder, its place in the grid holds as an empty dashed slot saying "<title> was here" while
   the folder answers ("Move into <name>"). Under reduced motion nothing moves.
-- **In the Trash.** The sheet and its preview are greyed, the line says "Deletes in 12 days" ("Deletes today" on its
-  last day, "Removed at the next clean-up" once its date has come), and Restore sits at the end of the coin row; its menu holds Delete Forever. A space's Trash keeps its own
+- **In the Trash.** The sheet and its preview are greyed, the line says "Deletes in 12 days" ("Deletes today" in its
+  last 24 hours, "Removed at the next clean-up" once its date has come; [how days are counted](#days-left-in-the-trash)), and Restore sits at the end of the coin row; its menu holds Delete Forever. A space's Trash keeps its own
   page (the band, the space's header, Empty Trash) and offers Card and List (Details reads as List there): in Card
   view its items are these cards; in List view each row has the greyed dog-ear thumbnail, the same "Deletes in 12
   days" with its meter (amber near the end), when it was deleted, Restore and Delete Forever.
@@ -1095,6 +1109,22 @@ what differs), and the frost's budget.
   folder's budget; the faces and the capsule are near-opaque fills.
 - **Not yet.** Selecting several cards at once, and a bar of what they can all do, is a separate feature: the
   Explorer has no selection model.
+
+#### Days left in the Trash
+
+The words count **whole days, rounded down**, to the item's own purge date, so they never say more time than is left
+(Work Tracker 2166). They change nothing else: the order, the meter's length and the purge keep to the date itself.
+
+| Time left                                   | A card, and a row in List view | The Dashboard's card, Offline's Trash, a deleted file's own page |
+| ------------------------------------------- | ------------------------------ | ---------------------------------------------------------------- |
+| The whole stay, to the first 12 hours of it | Deletes in under 7 days        | Under 7 days left                                                |
+| 48 hours or more                            | Deletes in 2 days (or more)    | 2 days left (or more)                                            |
+| 24 hours to under 48                        | Deletes in 1 day               | 1 day left                                                       |
+| Under 24 hours                              | Deletes today                  | Less than a day left                                             |
+| Its date has come                           | Removed at the next clean-up   | Removed at the next clean-up                                     |
+
+A stay is 7 days on Free and 30 on Pro. In its first 12 hours an item names the whole stay ("under 7 days"), since "6 days"
+a moment after a delete reads as a day lost; from then on it is 6, 5, 4 and so on, with no number skipped.
 
 #### Cards on a phone
 
@@ -1207,7 +1237,26 @@ between them, the same on every space and in every app's Explorer:
 | **Courses**                          | none                                                     | `/explorer/team?id=<id>&tab=courses`, while it has any open course ([A space's Courses tab](#a-spaces-courses-tab)) | none                                                        |
 | **People**, **Usage**, **Audit Log** | People `/explorer/people`, Usage `/explorer/usage`       | as before ([A team's page](#a-teams-page))                                                                          | none                                                        |
 
-- **My Work's People** (Thomas, Work Tracker 2069), at `/explorer/people`: the owner first ("You, owner", with no
+- **The person's own space** ([own-space.md](../003-accounts/own-space.md)). Once it is an ordinary space it has a name
+  of its own ("Ada’s Space"), said wherever this spec says My Work names that space, and its page is any space's: a
+  team's header, People, Audit Log and ⋯ menu (Edit Space, Space Logo, Invite Link), with nothing to delete it, leave it
+  or put it in an organisation. It stands where My Work does, first in Spaces, at My Work's addresses, which a link
+  naming it by its id opens too; its Audit Log is at `/explorer/team?id=<id>&tab=audit`. Until it has a logo it wears
+  My Work's disc. Its files name no space to the person whose own it is. While they are alone in it its Dashboard is My
+  Work's; with others it is a team's, People included. Someone else's own space is a team in every way but those three.
+  The first time it has taken a name, a notice over whatever page is open says "My Work is now called Ada’s Space.
+  Nothing in it has changed, and nobody new can see it.", with **Rename Space** for its admins, until it is closed.
+- **Private or shared, by who is in the space.** A file's badge, marks and Share words, Empty Trash's warning, the
+  Archive's line and New's line go by whether anyone else is in its space, never by which space it is: with one person
+  in it a file is Private, with more it is Team. A space in an organisation is never private, since its admins can open
+  it. In an editor so do live cursors, presence, mentions and the start screen's Sync switch, from the same list.
+- **Adding the first other person** to a space made for someone, by an invitation or the join link, first opens
+  **Share Ada’s Space?**: everyone added sees and edits everything in it, how many items that is, and that nobody owns
+  it, so any admin can change roles or remove people. **Share This Space** goes on; Cancel adds nobody.
+- **A guest's People** is My Work's with only them in it. Sending an invitation or turning the link on opens **Sign In to
+  Add People**, whose Sign In and Create Account both come back to People. Nobody owns it: their row reads **Only
+  admin**, with no Owner.
+- **My Work's People**, before that (Thomas, Work Tracker 2069), at `/explorer/people`: the owner first ("You, owner", with no
   controls), then everyone they have added, with the same list, roles, Invite People, join link and invitations as a
   team's People. The first press of Invite People or Turn On Link opens **Share My Work?**, which says what anyone added
   will see and edit, everything already in it included, and how many items that is; **Share My Work** goes on to the
@@ -1474,7 +1523,7 @@ the rows on the page, the counts staying every app's.
 - **Where each is offered.** Recently Changed, Shared by Link, Trash and Activity are offered everywhere; on Home they
   read every space at once (`GET /space-dash?all=1`, one bounded read, contracts "[A space's
   dashboard](one-explorer-contracts.md#a-spaces-dashboard)"), their headings leading to Recent and the Trash. Folder
-  and Ask Knowledge are offered everywhere too. **People** is a team's only; the **Inbox**, **Live Now** and **My
+  and Ask Knowledge are offered everywhere too. **People** is for a space others can be in (the person's own once somebody is); the **Inbox**, **Live Now** and **My
   Cards** are Home's only, as they belong to a person, not a space. Most Used Images and Image Storage stay a
   space's, as no read spans every space's gallery.
 - **Edit Layout on a space's Dashboard**, as Home's ([Edit layout](#edit-layout)), from two columns (a pane 42rem and
@@ -1580,7 +1629,8 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
     Roadmap**", and when (the clock time today, "Yesterday", the weekday this week, else the date, in the reader's
     locale). The item's name opens it. **Audit Log ›** for a team's admins; nothing for anyone else, whose way to more
     is each item's History.
-- **No stats on a team's Dashboard** (owner, 2026-12-12: its cards say the same, better); My Work keeps its row.
+- **No stats on a Dashboard with People** (owner, 2026-12-12: its cards say the same, better); the person's own space
+  keeps its row while they are alone in it.
 - **Lit cards** (owner, 2026-12-12: illustrated, modern, on brand, never tacky): no pictures of things. Each card is
   lit in one app's colour as the Living Prism is: a hairline of it along the top edge, a soft glow from the top right
   corner, and the prism's isometric lattice faintly over the glow, only where the light reaches
@@ -1647,7 +1697,7 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   the people store; and the gallery's list and usage, the same two reads the Assets tab makes, through one cache kept
   for a minute (`library/gallery-cache.ts`), so Assets opened from the dashboard reads nothing again. The dashboard's
   answer is kept per space for the page's life (at most twelve), drawn at once when the space opens again, and read
-  again then, and when the page comes back to the front after 30 seconds away. Each picture's bytes load only as its
+  again then, and on [coming back to the page](#coming-back-to-the-page). Each picture's bytes load only as its
   tile nears the screen, four at a time across the page, as the Gallery's do.
 - **Keys and screen readers.** Each widget is a `section` named by its heading; every row and tile is one link or
   button named by what it opens ("Q3 Roadmap", "Logo.png, used in 9 files", "Ada Kowal, editing Q3 Roadmap");
@@ -1729,12 +1779,22 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   an app's other ways to make its kind rides along as `?as=` (`create(folderId, variant)`: livehuddle's Start a
   Meeting). A host without `create` offers New Subfolder alone.
 - **Sync keeps its place.** Syncing an item that sits in a local folder offers the account folder of the same name
-  in My Work (matched ignoring case, the shallowest first), or My Work's root when there is none: the Sync dialog
-  names where it will go. In the editor's panel it syncs and then moves there in place (the `sync-local` path, as a
+  in the person's own space (matched ignoring case, the shallowest first, then by name; a team's folder is never
+  offered), or the top of that space when there is none: the Sync dialog names where it will go. The own space is
+  called by its name ([own-space.md](../003-accounts/own-space.md)), My Work until it has one, and its folders count
+  as its own whether the index answers them with no space or with that space's id. Both ways of syncing, this dialog and the app's action page
+  ([below](#offline-on-liveworkspaceapp)), find the place and put the item there by one shared piece of code
+  (`@liveworkspace/explorer/sync-into-place`): sync, read the item back from the index, and move it only when it isn't
+  already there. **Pressed before the account's folders are in**, the dialog opens at once and says it is finding
+  that folder; Sync waits for them, 8 seconds at most, and Cancel works meanwhile. When they can't be read (or
+  take longer), it says so and that the item goes to the top of their own space, with **Choose Folder** to pick another place. Once a
+  place has been offered it never changes by itself, whatever loads later. In the editor's panel it syncs and then moves there in place (the `sync-local` path, as a
   drop does). On the page, where Sync hands over to the editor, the Explorer notes the place in this browser
   (`liveworkspace:this-browser-sync-place:<app>`, the item's id and the folder's, for a day) and moves the item there
   the next time an Explorer on this address loads and finds it in the account; a note it can't use (the folder gone,
-  the item not synced within the day) is dropped and the item stays in My Work's root. **A folder whose last item
+  the item not synced within the day) is dropped and the item stays in My Work's root. liveworkspace.app's own Offline
+  list shows no folders, but the app's action page it sends Sync to reads the item's folder from this browser, and
+  offers the same place there. **A folder whose last item
   syncs is kept**, empty: folders are the person's own structure, and one that vanished on its own would surprise
   them. They delete it when they are done with it (the folder's ⋯, and a quiet Delete Folder link on its empty view).
 - **The store.** The folders live in the same localStorage list as the items (`liveworkspace:this-browser:<app>`),
@@ -2023,24 +2083,43 @@ the address's fragment (Work Tracker 2018) was fragile and is gone.
   (`platformOrigins`: production's two hosts, staging's, the local site's) under `/explorer`, else the page goes back
   to liveworkspace.app's Offline instead, so it is no open redirect; `do` must be one of the five, and `id` one this
   browser keeps, else it does nothing and says so with the way back. Delete keeps the Explorer's own confirmation
-  (`thisBrowserDeleteCopy`) before it leaves, and Sync (signed in only) its own ("Sync X to Your Account?"). The
+  (`thisBrowserDeleteCopy`) before it leaves. Sync (signed in only) has none there: the Explorer can't know the item's
+  local folder, so whatever needs asking is asked once, by the action page, with the place named (below). The
   action page runs without asking again only when the Explorer on liveworkspace.app sent the person there (the
   referrer's origin is one of those origins; liveworkspace.app sends it, `strict-origin-when-cross-origin`); reached
   any other way it asks first, so a link alone never deletes, syncs, moves or brings back anything. **Move to Folder** picks among
   the app's own Offline folders there (liveworkspace.app doesn't know them), then goes back. **Archive** marks it in
   this browser (`setThisBrowserArchived`), and it moves to Offline's Archive on liveworkspace.app. **Bring Back** (`unarchive`) clears the mark and puts it at Offline's root (`bringBackThisBrowserItem`); one no longer archived is left as it is. A failure says what failed, with
-  Back to the Explorer. Signed in, Sync's place is My Work's root.
+  Back to the Explorer.
+- **Where Sync puts it** (Work Tracker 2176). The action page follows "Sync keeps its place" above, as the editor's
+  panel does:
+  - **An item in a local folder** is asked about first, even when liveworkspace.app sent the person: the place is an
+    offer the Explorer could not make. Under "Sync “X” to Your Account?" it says "Into Trips, in <own space>"; "Into <own space>" and that there is no Trips folder there; or "Into <own space>" and
+    that their folders couldn't be loaded. While the folders load it says it is finding Trips, **Sync <Noun>** waits
+    for them, 8 seconds at most (`FOLDERS_WAIT_MS`), and **Cancel** goes back. Once offered, a place never changes by
+    itself. A screen reader hears the offer once, as it settles.
+  - **An item at the top of Offline** sent from liveworkspace.app syncs at once, with no question and no folders read;
+    its working line says "Into <own space>."
+  - **Reached any other way** it asks first, the place named, whether the item is in a folder or not.
+  - **Once it has moved** into the folder the page sends the app's entry and goes back, so the Explorer shows the item
+    where it is. Pressing twice syncs once.
+  - **Synced but not moved** (the folder gone since, the connection lost): the item is safe in the own space. The page
+    says so, "Synced, but not moved into Trips" and "It's safe in your account, in <own space>.", with **Try Again**, which
+    only moves it and never syncs again, and Back to the Explorer. An item whose place was the top of the own space has
+    nothing to say: it is there.
+  - A sync that fails leaves the item in this browser, in its folder, and says so. An archived item syncs the same way,
+    and is in no Archive once in the account.
 - **How the action page looks** (owner, 2026-12-29, Work Tracker 2054): one designed card on the app's page colour,
   the same in every app (`OfflineActionPage`), headed by the app's logo and an Offline pill. Under it sits a small
   inline drawing in the app's own colours of what the verb does to the item, drawn as a sheet carrying the app's
   mini-diagram motif (the empty states' style): **Delete** drops it into a bin whose lid tips open, **Sync** carries
   it along a dotted arc from a browser window up into a cloud, **Move to Folder** lifts it into an open folder, **Move to Archived** lowers it into an archive box whose lid lifts, and **Bring Back** lifts it out of the open box, whose lid closes after it. Every state is drawn and names the item (the
   file's name in a chip with the app's mark): **One moment** (the app's prism, floating) while the page reads the
-  address; **the question** (Delete, Sync or Bring Back reached from elsewhere) shows the drawing at rest, before the act;
+  address; **the question** (Delete, Sync or Bring Back reached from elsewhere, and Sync of an item in a local folder) shows the drawing at rest, before the act, and for Sync where the item will go, in a framed line with a folder glyph that keeps its height as it goes from finding to found;
   **the folder pick** the folder drawing over a list of Offline and its folders, each with a folder glyph, the chosen
   row in the app's colour; **working** the drawing in motion with a thin running bar ("Deleting…"); **done** the end
   of the drawing with a green tick ("Deleted"), shown only for the moment the page takes to go back (no wait is
-  added); **stopped** the item where it was with an amber mark and what went wrong, and Back to the Explorer. The
+  added); **stopped** the item where it was with an amber mark and what went wrong, and Back to the Explorer (with Try Again above it when only the move into the folder failed). The
   drawings are inline SVG (no images); under reduced motion (the system's, or the app's Reduce Motion) they hold
   still on their key frame. On a phone the card fills the width and its buttons stack, the main one on top.
 - **Consistency.** Workers KV is eventually consistent: a write is read at once where it was made (the person's own
@@ -2572,8 +2651,10 @@ The journeys, one way each:
    - **The ⋯ menu** in the header: Edit Team (name and organisation; admins), Invite Link (admins), Leave Team
      (anyone but the only admin while others remain; leaving alone deletes the team, and says so), Delete Team
      (admins). Both ways to delete it say where its work goes: "Work kept in the team goes to whoever made it, or to you
-     if their account is closed." **Leave Team** also stands under the side cards, off with why for the only admin. Each asks once.
-     Leaving or deleting goes to My Work, with a toast, and the keyboard lands on My Work's row in the sidebar.
+     if their account is closed." **Leave Team** also stands under the side cards, off with why for the only admin and for
+     someone's only space. Each asks once; the person's own space, and the one their new files go to, ask more
+     ([ending-a-space.md](../003-accounts/ending-a-space.md)).
+     Leaving or deleting goes to the person's own space, with a toast, and the keyboard lands on its row in the sidebar.
    - **Removed elsewhere.** A team the person is removed from (by an admin, or from another device) leaves the
      sidebar without a reload: the page reads the person's teams again when they come back to the tab (at most
      once in 30 seconds, as the Inbox does), and a team's page that finds they are no longer in it drops the team
@@ -2943,6 +3024,12 @@ walks the index, asks each item's app for an export of its content, and keeps Dr
   the list's skeleton rows stand in if it is still on its way. On Home it comes with the sections once the page is
   idle, so moving to a list draws it in the move's own commit. A list whose code cannot load throws to the page's
   error card. `panes-lazy-load.test.ts` and the site's `first-load-lazy.test.ts` keep them out of the first load.
+- **A space's page loads apart from Home too (Work Tracker 2078).** The page around a space's tabs
+  (`space-tabs/SpacePage.tsx`, with the team page's states in `TeamPane.tsx`) is a chunk of its own (`lazy-panes.ts`
+  `SpacePage`), fetched as a list's code is: as the page starts where a visit lands anywhere but Home
+  (`preloadExplorerView`), else once the page is idle. If it is still on its way, a block of its head's height over
+  skeleton rows stands in; if it cannot load, the page's error card says so. The words for a refused team change
+  (`data/team-errors.ts`) load with the dialogs and pages that say them.
 - **Opening an item, ahead.** A pointer resting on an item's link for 80 ms (`INTENT_DELAY_MS`), or focus reaching
   one (a tile, a card, a row, a search result: any item link in the page), counts as intent, and the Explorer asks its
   host to fetch what that open will need (`prefetchItem`, `packages/explorer/src/explorer/intent-prefetch.ts`). It is

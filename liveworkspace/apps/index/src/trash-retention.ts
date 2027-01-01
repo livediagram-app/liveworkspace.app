@@ -6,8 +6,8 @@
 // A date is only ever moved later. Tiers are read once a space (`trashDaysForHeads`, on the subscription client's
 // minute cache), never once an item, and a tier that cannot be learnt never deletes sooner.
 
+import type { Person } from './auth';
 import type { Env } from './env';
-import { myWorkOwner } from './my-work';
 import { TRASH_DAYS_MAX, TRASH_RETENTION_MS } from '@liveworkspace/api-schema/trash';
 import { DAY_MS } from '@liveworkspace/api-schema/within-reach';
 import type { Item } from '@liveworkspace/index-client';
@@ -120,7 +120,11 @@ type Listed = Pick<Item, 'id' | 'ownerId' | 'teamId' | 'trashedAt' | 'purgeAt'>;
  * turned off): the dates people see are the ones the sweep keeps to, and a later downgrade shortens none of them.
  * Nothing is asked of the subscription service when every listed date is already 30 days.
  */
-export async function extendListedDates(env: Env, items: Listed[]): Promise<void> {
+export async function extendListedDates(
+  env: Env,
+  items: Listed[],
+  person: Pick<Person, 'own'>,
+): Promise<void> {
   const short = items.filter(
     (item) =>
       item.trashedAt !== null &&
@@ -128,10 +132,10 @@ export async function extendListedDates(env: Env, items: Listed[]): Promise<void
       item.purgeAt < item.trashedAt + TRASH_RETENTION_MS,
   );
   if (short.length === 0) return;
-  // Someone's My Work is its owner's to pay for, whoever lists it (my-work.ts).
   const heads = short.map(({ ownerId, teamId }) => ({
     owner_id: ownerId,
-    team_id: teamId !== null && myWorkOwner(teamId) ? null : teamId,
+    // The reader's own space is named to them as none (my-work.ts spaceSeenBy).
+    team_id: teamId ?? person.own ?? null,
   }));
   const days = await trashDaysOfHeads(env, heads);
   const byDays = new Map<number, string[]>();

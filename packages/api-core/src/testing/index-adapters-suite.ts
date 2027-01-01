@@ -19,6 +19,12 @@ export function describeIndexAdapters(
     keepsImages?: boolean;
     /** Whether a role, expiry or tab it cannot read is refused by name. */
     refusesShareBody?: boolean;
+    /** The least a new link gives, where that is not a Viewer's (livehuddle offers no Viewer link). */
+    linkRole?: 'participate';
+    /** What a link's answer says beyond every product's. */
+    linkFields?: Record<string, unknown>;
+    /** Whether a share code is answered through the item's room, so the product tests that door itself. */
+    roomAnswersShare?: boolean;
     /** The product, as its packages and origin name it. */
     app: string;
   },
@@ -34,6 +40,9 @@ export function describeIndexAdapters(
     room,
     keepsImages,
     refusesShareBody,
+    linkRole = 'view',
+    linkFields = {},
+    roomAnswersShare,
     app,
   } = f;
   const Item = `${item[0]!.toUpperCase()}${item.slice(1)}`;
@@ -105,7 +114,11 @@ export function describeIndexAdapters(
         resolveOwner: () => 'user_a',
         token: { id: 'tok1' },
         workbench: null,
-        teams: [{ id: 'team1', name: Item, role: 'member' }],
+        // Their own space among them, as a converted account's token has it: no list of teams shows it.
+        teams: [
+          { id: 'my_user_a', name: 'My Space', role: 'admin', own: true },
+          { id: 'team1', name: Item, role: 'member' },
+        ],
         bearer: null,
       } as unknown as ReachedContext;
     }
@@ -178,7 +191,7 @@ export function describeIndexAdapters(
               link: {
                 code: 'CODE2345',
                 itemId: 'P',
-                level: 'view',
+                level: linkRole,
                 tabId: 't1',
                 expiry: 'week',
                 expiresAt: 9,
@@ -189,7 +202,7 @@ export function describeIndexAdapters(
           );
         const res = await handleItemIndexRoutes(
           ctx('POST', `/api/${item}s/P/share`, {
-            body: { role: 'view', expiry: 'week', tabId: 't1' },
+            body: { role: linkRole, expiry: 'week', tabId: 't1' },
           }),
         );
         expect(res!.status).toBe(201);
@@ -197,14 +210,30 @@ export function describeIndexAdapters(
           link: {
             code: 'CODE2345',
             [`${item}Id`]: 'P',
-            role: 'view',
+            role: linkRole,
             createdAt: 1,
             expiry: 'week',
             expiresAt: 9,
             tabId: 't1',
+            ...linkFields,
           },
         });
-        expect(JSON.parse(calls[0]!.body)).toEqual({ level: 'view', expiry: 'week', tabId: 't1' });
+        expect(JSON.parse(calls[0]!.body)).toEqual({
+          level: linkRole,
+          expiry: 'week',
+          tabId: 't1',
+        });
+      });
+
+      it('reads a link whose level it does not know as the least one', async () => {
+        for (const level of ['owner', 'admin', '']) {
+          routes['POST /items/P/share'] = () =>
+            Response.json({ link: { code: 'CODE2345', itemId: 'P', level, tabId: null } });
+          const res = await handleItemIndexRoutes(
+            ctx('POST', `/api/${item}s/P/share`, { body: { role: linkRole } }),
+          );
+          expect(await res!.json()).toMatchObject({ link: { role: 'view' } });
+        }
       });
 
       // A role, expiry or tab it can't read is refused, never dropped to the index's default (an Editor link that never
@@ -338,9 +367,12 @@ export function describeIndexAdapters(
           parentId: 'f1',
         });
         const teams = await handleTeams(ctx('GET', '/api/teams'));
-        expect((await teams.json<{ teams: unknown[] }>()).teams).toMatchObject([
-          { id: 'team1', name: Item, myRole: 'member' },
+        expect((await teams.json<{ teams: unknown[] }>()).teams).toEqual([
+          expect.objectContaining({ id: 'team1', name: Item, myRole: 'member' }),
         ]);
+        // Named by its id, it is theirs to list like any other.
+        routes['GET /items'] = () => Response.json({ items: [entry('A')], nextCursor: null });
+        expect((await handleTeams(ctx('GET', '/api/teams/my_user_a/library'))).status).toBe(200);
         expect((await handleTeams(ctx('GET', '/api/teams/other/library'))).status).toBe(404);
       });
 
@@ -354,24 +386,29 @@ export function describeIndexAdapters(
         expect(await res.json()).toEqual({ error: 'index_unavailable' });
       });
 
-      it('resolves a share code to what it opens', async () => {
-        routes['GET /share/CODE2345'] = () =>
-          Response.json({ item: entry('P'), level: 'view', tabId: null });
-        const res = await handleShare(ctx('GET', '/api/share/CODE2345'));
-        expect(await res.json()).toEqual({
-          [item]: { id: 'P', name: `${Item} P` },
-          role: 'view',
-          tabId: null,
+      if (!roomAnswersShare) {
+        it('resolves a share code to what it opens', async () => {
+          routes['GET /share/CODE2345'] = () =>
+            Response.json({ item: entry('P'), level: 'view', tabId: null });
+          const res = await handleShare(ctx('GET', '/api/share/CODE2345'));
+          expect(await res.json()).toEqual({
+            [item]: { id: 'P', name: `${Item} P` },
+            role: 'view',
+            tabId: null,
+          });
         });
-      });
+      }
 
       // livesites embeds other apps' files and takes no site link of its own.
-      it.runIf(app !== 'livesites')('opens a website’s link as a visit', async () => {
-        routes['GET /share/CODE2345'] = () =>
-          Response.json({ item: entry('P'), level: 'view', tabId: null, siteId: 's1' });
-        const res = await handleShare(ctx('GET', '/api/share/CODE2345'));
-        expect(await res.json()).toMatchObject({ role: 'view', community: SITE_VISIT });
-      });
+      it.runIf(app !== 'livesites' && !roomAnswersShare)(
+        'opens a website’s link as a visit',
+        async () => {
+          routes['GET /share/CODE2345'] = () =>
+            Response.json({ item: entry('P'), level: 'view', tabId: null, siteId: 's1' });
+          const res = await handleShare(ctx('GET', '/api/share/CODE2345'));
+          expect(await res.json()).toMatchObject({ role: 'view', community: SITE_VISIT });
+        },
+      );
     });
   });
 }

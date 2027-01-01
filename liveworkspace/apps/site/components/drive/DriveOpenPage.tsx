@@ -24,6 +24,7 @@ import {
   useSignedIn,
 } from './DrivePage';
 import { DriveWait, useSlow } from './DriveProgress';
+import { useOwnSpaceName } from '@liveworkspace/ui/own-space';
 
 type Copy = { app: AppName; name: string };
 type Step =
@@ -34,6 +35,7 @@ type Step =
   | OpenView;
 
 export function DriveOpenPage() {
+  const ownName = useOwnSpaceName();
   const here = useHere();
   const signedIn = useSignedIn();
   const [step, setStep] = useState<Step>({ kind: 'opening' });
@@ -166,7 +168,7 @@ export function DriveOpenPage() {
           <DriveMessage
             state="no-sync"
             title="No sync of yours reaches this file"
-            body="Files open from Drive when they’re in a space whose Google Drive sync you connected. Connect My Work’s, or open the file from Explorer."
+            body={`Files open from Drive when they’re in a space whose Google Drive sync you connected. Connect ${ownName}’s, or open the file from Explorer.`}
           >
             <PrimaryLink href={defaultReturn(workspaceOrigin())}>
               Open Google Drive Sync

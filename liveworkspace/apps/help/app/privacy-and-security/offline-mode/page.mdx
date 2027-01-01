@@ -78,14 +78,14 @@ A <Noun /> kept Offline is a normal <Noun />: every editor feature works, includ
 
 </NotFor>
 
-- It is listed under **Offline** in the Explorer sidebar's Spaces, on Home, and on the **Offline** page ([/offline](/offline), also reached from the Explorer panel), not in My Work or search, because those list what is in your account.
+- It is listed under **Offline** in the Explorer sidebar's Spaces, on Home, and on the **Offline** page ([/offline](/offline), also reached from the Explorer panel), not in your own space or search, because those list what is in your account.
 
 ## In the Explorer
 
 The Explorer lives on liveworkspace.app, a different site from <AppName />, and a browser keeps each site's storage apart. So that the Explorer can still list your <Noun plural /> kept Offline, <AppName /> sends it a short list of them: for each <Noun />, only its name, when it last changed, whether it is archived, and which app and kind it is. **What is in a <Noun /> is never sent.** A new <Noun /> joins the list once you make your first change to it, or archive it.
 
 - **Opening one** from the Explorer opens it in <AppName />, in this browser.
-- **Sync, Delete, Move to Folder, Move to Archived and Bring Back** in the Explorer open <AppName /> for a moment, which does it in this browser and brings you straight back.
+- **Sync, Delete, Move to Folder, Move to Archived and Bring Back** in the Explorer open <AppName /> for a moment, which does it in this browser and brings you straight back. **Sync** asks first when the <Noun /> is in an Offline folder, and says which folder of your space it will go into.
 - **The list is kept for 45 days** after your last visit to <AppName />, and each visit starts the 45 days again. Deleting or syncing a <Noun /> takes it off the list; archiving one moves it to the list's **Archive**.
 - **Another browser.** Signed in, <Noun plural /> you keep Offline in another browser show as **Offline on another browser**. They can't be opened from here, because they are only in that browser.
 
@@ -93,7 +93,7 @@ The [privacy policy](https://www.liveworkspace.app/privacy) says more about what
 
 ## Offline Folders
 
-**New Folder** in the editor's [Explorer panel](/help/explorer/explorer-panel/), under **Offline**, makes a folder that lives in this browser too, and folders can hold folders, as in My Work. **Move to Folder** on a <Noun />'s menu, or a drag onto a folder, files it. A folder's menu has **Rename**, **New Subfolder**, **Move Folder** and **Delete Folder**; deleting a folder never deletes what is in it, which moves up a level. The folders are kept in this browser alone, like the <Noun plural /> in them. An empty folder says so in the middle of the page, with **New** (a <Noun /> kept Offline, made right in that folder, or a subfolder) and a **Delete Folder** link under it.
+**New Folder** in the editor's [Explorer panel](/help/explorer/explorer-panel/), under **Offline**, makes a folder that lives in this browser too, and folders can hold folders, as in your own space. **Move to Folder** on a <Noun />'s menu, or a drag onto a folder, files it. A folder's menu has **Rename**, **New Subfolder**, **Move Folder** and **Delete Folder**; deleting a folder never deletes what is in it, which moves up a level. The folders are kept in this browser alone, like the <Noun plural /> in them. An empty folder says so in the middle of the page, with **New** (a <Noun /> kept Offline, made right in that folder, or a subfolder) and a **Delete Folder** link under it.
 
 ## Archiving an offline <Noun />
 
@@ -107,7 +107,7 @@ You can change your mind at any time, from the <Noun />'s **⋯** menu.
 
 - **When you sign in** with <Noun plural /> kept Offline, they stay in this browser and nothing asks about them. Move each one yourself with **Sync <Noun capital />**.
 - **Sync <Noun capital />** (in a <Noun />'s Share dialog, signed in or not, and on each <Noun /> under **Offline**, in the Explorer and the Explorer panel, when you're signed in) uploads a <Noun /> kept Offline to the cloud. From the Explorer, <AppName /> opens for a moment to do it and brings you back. It becomes a normal <Noun />, shareable and (when you're signed in) reachable from your other devices, and the copy in this browser is removed.
-- **A <Noun /> in a folder keeps its place.** Sync <Noun capital /> offers the My Work folder with the same name (or My Work itself when there is none) and says where it will go. The folder in this browser stays, empty, until you delete it.
+- **A <Noun /> in a folder keeps its place.** Sync <Noun capital /> offers the folder with the same name in your own space (or the top of your space when there is none) and says where it will go. This works the same from the Explorer and from the editor's Explorer panel. If your folders can't be loaded just then, it says so, and the <Noun /> goes to the top of your space; in the Explorer panel, **Choose Folder** lets you pick another place. The folder in this browser stays, empty, until you delete it.
 - **Take Offline** (on a <Noun />'s menu in the Explorer and the Explorer panel) does the reverse: it downloads a cloud <Noun /> into this browser and then **removes it from your account and every other device**. Because that deletes the server copy for good, we ask you to confirm first.
 
 <NotFor app="livepeople">

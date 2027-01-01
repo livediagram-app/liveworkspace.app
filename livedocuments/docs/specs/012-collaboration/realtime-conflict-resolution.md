@@ -55,14 +55,18 @@ op: ElementOp }` and `{ kind: 'tab-meta'; tabId; patch }` alongside the kept
 Last-writer-wins in room order holds on every screen, including the writer's own. A save derives its element ops at
 its snapshot, writes the tab, then sends them, so the room orders them after any peer op it already had. A peer's
 `update` or `patch` of an element this editor is writing, arriving before the room confirms our op, is therefore
-ordered first, and our op replaces it on every other screen. So it is not applied here: from the snapshot until the
+ordered first, and our op replaces it on every other screen. So from the snapshot until the
 room confirms the element ops (they go through `sequence`, its `ref` echoed in the `cursor` frame), the elements a
-save writes are **held** (`own-element-writes.ts`), and a peer's update of a held element is left out of the screen
-and the save baseline alike. A peer's `remove` is never held back (our later update of a removed element is a no-op
-everywhere), and a hold ends when the room confirms, when the write fails (the retry still carries the change, since
-the skipped op never reached the baseline) or when the room cannot say (a closed socket, the confirm timeout).
+save writes are **held** (`own-element-writes.ts`), and a peer's update of a held element is never taken whole: what it
+changed is put beside what we wrote, on this screen alone, and the next save gives everyone both
+([Two people, one element](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md)). A peer's `remove` is never held back (our later update of a removed element is a no-op
+everywhere), and a hold ends when the room confirms, when the write fails (the retry still carries our change) or when the room cannot say (a closed socket, the confirm timeout).
 
 So two people dragging one element at once both end on the same position (`realtime-same-element.spec.ts` locks it).
+
+**An edit here that is not being saved yet** stays too: a peer's op that arrives meanwhile changes only what the peer
+changed, a table cell by cell. Of the same thing the later stands, and the one not sent yet is the later
+([Two people, one element](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md)).
 
 An article's writing is held the same way, block by block and cell by cell: a save's `article` ops go through
 `sequence` too, and until the room confirms them a peer's put of one of the blocks they write (in its place; a put
@@ -243,10 +247,15 @@ the editor until a reload, and nothing says so. The client therefore checks its 
    attached to an element your undo takes back (the box you added) stays, its
    end freed where it was drawn (`freeDanglingEnds`, `@liveworkspace/element-model/arrow-free-ends`),
    never naming an element that is gone.
+   A snapshot takes only what a peer's op changed in an element, field by field and a table cell by cell, never the
+   whole copy the op carries: that copy holds your own earlier edit too. What both of you changed stays as they have
+   it, and a toast says why
+   ([Undo with others](../../../../liveworkspace/docs/specs/011-workbench/undo-with-others.md)). An article's table is
+   told apart the same way, by its rows and columns.
    A snapshot takes the ops when it is restored, not when they arrive: the history keeps the peer ops in
    arrival order (`@liveworkspace/workbench/lib/remote-op-log`) and the log position each snapshot was
    taken at, and Undo, Redo or a cancelled gesture applies only the ops that snapshot lacks, in order, which
-   is exactly what applying them on arrival gave. A run of element ops on one tab (peers' `el` ops, a
+   is what applying them on arrival would give. A run of element ops on one tab (peers' `el` ops, a
    changeset that creates no tab) is applied in one pass over the tab. The log reaches back only to the
    oldest snapshot still held and keeps at most `REMOTE_OP_LOG_LIMIT` (500) ops; past that, the snapshots
    behind take its oldest half and it is dropped. So a peer op costs one pass over the present however deep
@@ -282,8 +291,13 @@ the cost outweighs the benefit:
 
 If same-element field-level merge becomes a real need, it is built then, verified end to end with two live clients.
 
+Each editor does keep its own unsaved edit beside a peer's, field by field and a table cell by cell, as the peer's
+arrives ([Two people, one element](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md)). That takes no library, no shared document state and no second sync path.
+
 ## Implementation map
 
+- `@liveworkspace/workbench/lib/peer-element-ops`, bound in `room-op-apply.ts` (`remoteRoomOp`, `remoteTabOp`): what a
+  peer's op changed, for the undo snapshots.
 - `packages/document`: `element-ops.ts`: `ElementOp`, `diffToElementOps`,
   `applyElementOp` (pure, unit-tested).
 - `packages/api-schema/src/room-messages.ts`: `el` / `tab-meta` ops; `seq` /

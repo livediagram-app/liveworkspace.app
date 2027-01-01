@@ -46,6 +46,21 @@ describe('the galleries a file can use', () => {
     expect((await names({ file: 'bare' }))[0]).toEqual(['the space', 't2', []]);
   });
 
+  it('call their own by its name, when the api gives it', async () => {
+    const own = { id: 'my_user_ada', name: 'Ada’s Space' };
+    const api = answering({
+      '': { images: [], own },
+      '?d=doc': { images: [], own, team: { id: 't1', name: 'Projects' } },
+    });
+    expect((await readGalleries(api)).map((g) => [g.name, g.teamId])).toEqual([
+      ['Ada’s Space', null],
+    ]);
+    expect((await readGalleries(api, { file: 'doc' })).map((g) => g.name)).toEqual([
+      'Projects',
+      'Ada’s Space',
+    ]);
+  });
+
   it('are refused in words for a space the person is not in, and pass any other failure on', async () => {
     const api = answering({});
     await expect(readGalleries(api, { teamId: 't9' })).rejects.toMatchObject({
@@ -85,12 +100,16 @@ describe('the gallery a delete works on', () => {
 });
 
 describe('where an upload went', () => {
-  it('is the space, the shared My Work, or the person’s own', () => {
+  it('is the space, the one somebody shared, or the person’s own by its name', () => {
     expect(uploadedTo({ team: { id: 't1', name: 'Projects' } })).toEqual({
       gallery: 'Projects',
       teamId: 't1',
     });
-    expect(uploadedTo({ shared: true })).toEqual({ gallery: 'the My Work the file is in' });
+    const own = { id: 'my_user_ada', name: 'Ada’s Space' };
+    // Somebody else's: never by the uploader's own name.
+    expect(uploadedTo({ shared: true, own })).toEqual({ gallery: 'the space the file is in' });
+    expect(uploadedTo({ own })).toEqual({ gallery: 'Ada’s Space' });
+    expect(uploadedTo({ own: { ...own, name: '' } })).toEqual({ gallery: 'My Work' });
     expect(uploadedTo({})).toEqual({ gallery: 'My Work' });
   });
 });

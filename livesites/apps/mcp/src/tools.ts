@@ -19,7 +19,7 @@ import {
   type LiveDoc,
   type TrashedSite,
 } from '@livesites/api-schema';
-import { createdFolderLabel } from '@liveworkspace/mcp-kit/created-folder';
+import { filingFor, type PlaceAsked } from '@liveworkspace/mcp-kit/created-folder';
 import { createdTabRev } from '@liveworkspace/mcp-kit/app-view-step';
 import { ApiError, apiFetch, apiJson, clientFor, reportApiFailure } from './api';
 import { readSiteItem } from './read-site';
@@ -103,7 +103,7 @@ export function registerTools(server: McpServer, env: Env): void {
     async (args, extra) => {
       const token = requireToken(extra);
       // A website (docs/specs/024-agents/site-for-agents.md "Make"): one tab, its site started as Start a Site does.
-      if (args.site) return createSite(env, token, args.name, args.site, args.markUsed);
+      if (args.site) return createSite(env, token, args.name, args.site, args.markUsed, args);
       // Accept either `tabs` (preferred) or a single `tab` alias, checked here against the tab shape.
       const single = args.tabs || args.tab === undefined ? null : createSiteTab.safeParse(args.tab);
       if (single && !single.success)
@@ -125,6 +125,7 @@ export function registerTools(server: McpServer, env: Env): void {
         ...(start ? { site: siteOfStart(start, tabName) } : {}),
         ...(args.finish ? { finish: args.finish } : {}),
       };
+      const filing = await filingFor(clientFor(env, token), args, 'create_site');
       const id = crypto.randomUUID();
       // Tag the site as made by AI (docs/specs/013-workspace/folders.md): the Explorer's Made by AI
       // filter and badge read source != null, wherever the site is filed.
@@ -139,10 +140,11 @@ export function registerTools(server: McpServer, env: Env): void {
           name: args.name,
           tabs: [tab],
           source: 'mcp',
+          ...filing.body,
           intent,
           ...(args.markUsed !== undefined ? { markUsed: args.markUsed } : {}),
         }),
-      });
+      }).catch(filing.refused);
       return imageResult(
         {
           id,
@@ -151,7 +153,7 @@ export function registerTools(server: McpServer, env: Env): void {
           tabCount: 1,
           tabIds: [tab.id],
           ...(await createdTabRev(tab, () => getTab(env, token, id, tab.id))),
-          folder: await createdFolderLabel(clientFor(env, token), created, 'create_site'),
+          folder: await filing.label(created),
           url: deepLink(env, id),
         },
         tab,
@@ -302,10 +304,12 @@ async function createSite(
   name: string,
   site: { template?: string; blank?: true; describe?: string },
   markUsed: boolean | undefined,
+  at: PlaceAsked,
 ) {
   const ways = [site.template !== undefined, site.blank === true, site.describe !== undefined];
   if (ways.filter(Boolean).length !== 1)
     return errorResult('site takes one of template, blank or describe.');
+  const filing = await filingFor(clientFor(env, token), at, 'create_site');
   const id = crypto.randomUUID();
   const tab = buildBlankTab(crypto.randomUUID(), 'Site');
   const { site: created } = await apiJson<{ site?: LiveDoc }>(env, token, '/sites', {
@@ -315,10 +319,11 @@ async function createSite(
       name,
       tabs: [tab],
       source: 'mcp',
+      ...filing.body,
       intent: creationIntentOf(tab),
       ...(markUsed !== undefined ? { markUsed } : {}),
     }),
-  });
+  }).catch(filing.refused);
   const api = clientFor(env, token);
   const done = await changeSiteTab(api, id, tab.id, [{ op: 'start', ...site, name }], 'mcp');
   if (!done.ok)
@@ -331,7 +336,7 @@ async function createSite(
     name,
     tabCount: 1,
     tabIds: [tab.id],
-    folder: await createdFolderLabel(api, created, 'create_site'),
+    folder: await filing.label(created),
     rev: done.tab.rev,
     url: deepLink(env, id),
     site: { lines: [...done.lines, ...done.checks], pages: done.pages },

@@ -125,9 +125,9 @@ Once liveworkspace is listed in Claude's connector directory, you won't need the
 
 ## What the AI can do
 
-The connection gives your AI tool twelve core tools that work on any item: `find_items`, `read_item`, `create_item`, `share_item`, `rename_item`, `style_item`, `trash_item`, `restore_item`, `view_image`, `list_app_tools`, `read_with_app_tool` and `change_with_app_tool`. An item is named by a ref, its kind and its id (`diagram:` followed by the id, for example). The editing tools of each app (boxes and arrows, slides, article text, cards, sheet cells, knowledgebase pages) come on request: the AI asks `list_app_tools` for the kind it is working on, then runs one with `read_with_app_tool` or `change_with_app_tool`, so it sees twelve tools to start with, not every app's whole list. Between them they can:
+The connection gives your AI tool fourteen core tools that work on any item: `find_items`, `read_item`, `create_item`, `share_item`, `rename_item`, `list_folders`, `move_item`, `style_item`, `trash_item`, `restore_item`, `view_image`, `list_app_tools`, `read_with_app_tool` and `change_with_app_tool`. An item is named by a ref, its kind and its id (`diagram:` followed by the id, for example). The editing tools of each app (boxes and arrows, slides, article text, cards, sheet cells, knowledgebase pages) come on request: the AI asks `list_app_tools` for the kind it is working on, then runs one with `read_with_app_tool` or `change_with_app_tool`, so it sees fourteen tools to start with, not every app's whole list. Between them they can:
 
-- **Find <Noun plural capital />**: search your <Noun plural /> by name, across your personal library and the shared libraries of every [team](/help/collaboration/teams/) you belong to.
+- **Find <Noun plural capital />**: search your <Noun plural /> by name, across your own space and every [team](/help/collaboration/teams/) you belong to.
 
 <NotFor app="livepeople">
 
@@ -142,6 +142,8 @@ The connection gives your AI tool twelve core tools that work on any item: `find
 - **Create a <Noun />**: turn a request into a new <Noun />, <NotFor app="livesites">with one tab or several. A tab can start from a template, and the AI then fills in your content.</NotFor><ForApps app="livesites">which the AI then fills in with your content.</ForApps>
 
 </NotFor>
+
+- **Put it in a folder**: say where a new <Noun /> goes, such as "in the Finance folder of my work", or ask the AI to move one later. It finds the folder by its name, and when two folders share a name it asks which you mean. Moving to another space changes who can open it, so the AI first tells you how many people gain and lose access, and moves it only once you agree.
 
 <NotFor app="livesites,livepeople">
 
@@ -361,13 +363,13 @@ The AI does the thinking; <AppName /> validates, saves and shows what it produce
 
 <AppNote app="livediagram,livedocuments,livedesign,livesites">
 
-<AppName /> also lays out what it produces. New <Noun plural /> an AI creates land at the root of **My Work** (or your default folder, if you set one), each with a **Made by AI** badge; the **Made by AI** filter lists them all, wherever you file them.
+<AppName /> also lays out what it produces. New <Noun plural /> an AI creates go to your default folder if you set one, or else to your default space, which is your own until you choose another in **Settings**, **Profile**,, each with a **Made by AI** badge; the **Made by AI** filter lists them all, wherever you file them.
 
 </AppNote>
 
 <AppNote app="liveplanner">
 
-New plans an AI creates go where any new plan goes: into your default folder when you have set one (**Settings**, **Explorer**, **Where New Plans Go**), otherwise at the root of **My Work**.
+New plans an AI creates go where any new plan goes: into your default folder when you have set one (**Settings**, **Explorer**, **Where New Plans Go**), otherwise to your default space, which is your own until you choose another (**Settings**, **Profile**, **Default Space**).
 
 </AppNote>
 

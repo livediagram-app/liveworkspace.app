@@ -219,7 +219,7 @@ hex from `crypto.getRandomValues`). `helloPresence` sets `presence.key` from `se
 `onCollabKey`, and `useRoomConnection` sets `selfParticipant.key` to it. `gateClientOp` (`apps/api/src/room-op-gate.ts`) drops, at
 every level and before the ladder, an op that `namesAnotherPerson(op, sender.key)`: a `vote` whose `voter`, or an
 `el-delta` `response` whose `participantId`, is not the sender's key (no key: dropped). `stampCommentAuthor` sets a
-reaction's `by` from `presence.key`. The comment reaction route (`routes/comment-routes.ts` `reactTo`) records `by` as
+reaction's `by` from `presence.key`. The comment reaction route (`reactTo` in `@liveworkspace/api-core/routes/comment-routes`) records `by` as
 `collabKeyFor(caller.owner)` and ignores a `key` in the body.
 
 ## Interfaces and contracts

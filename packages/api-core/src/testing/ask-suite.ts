@@ -217,17 +217,20 @@ export function describeAskRoute(
       // Once for the key and once for who pays, each time.
       expect(granted.asked).toEqual(Array(6).fill('item_1'));
       expect(service.to('spend').map((spend) => [spend.owner, spend.meter, spend.amount])).toEqual([
-        ['p:user_owner', 'aiCredits', 1],
-        ['p:user_owner', 'aiCredits', 1],
+        ['t:my_user_owner', 'aiCredits', 1],
+        ['t:my_user_owner', 'aiCredits', 1],
         ['p:user_a', 'aiCredits', 1],
       ]);
       // The owner's month is used: the question is refused with whose it is, and the model is not asked.
-      service.spent.set('p:user_owner:aiCredits', 50);
+      service.spent.set('t:my_user_owner:aiCredits', 50);
       granted.level = 'edit';
       const asksBefore = asked.length;
       const used = await askAbout(pro);
       expect(used.status).toBe(429);
-      expect(await used.json()).toMatchObject({ error: 'ai_credits_used', owner: 'p:user_owner' });
+      expect(await used.json()).toMatchObject({
+        error: 'ai_credits_used',
+        owner: 't:my_user_owner',
+      });
       expect(asked).toHaveLength(asksBefore);
     });
 

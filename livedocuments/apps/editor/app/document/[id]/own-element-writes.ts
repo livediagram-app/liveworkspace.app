@@ -1,7 +1,8 @@
-import type { ArticleOp, RoomElementOp } from '@livedocuments/document';
+import type { ArticleOp, RoomElementOp, Tab } from '@livedocuments/document';
 import type { RoomOp } from '@livedocuments/api-schema';
 import {
   createOwnWrites,
+  elementsBeforeWrite,
   holdOwnWriteKeys,
   ownWriteKey as keyOf,
   type OwnWrites,
@@ -14,8 +15,8 @@ import {
 // peer op it already had. A peer's whole-element `update` for the same element that reaches this editor before the room
 // confirms ours was therefore ordered BEFORE ours, and ours replaces it on every other screen. Applying it here would
 // leave this screen alone on the peer's copy: both people dragging one element at once each ended up seeing the
-// other's position, until a reload. So while an element is held, a peer's `update` of it is not applied (nor folded
-// into the save baseline, so a failed save still carries the change when it retries).
+// other's position, until a reload. So while an element is held, a peer's `update` of it is not taken whole: what it
+// changed is put beside what we wrote (peerOpBeforeOwnWrite), on this screen alone, and the next save gives everyone both.
 //
 // Only a peer's `update` or `patch` is held back: our later whole-element write replaces either on every screen. A
 // peer's `remove` ordered first still wins, because our later `update` of a removed element is a no-op everywhere;
@@ -59,8 +60,13 @@ function opsOf(op: RoomOp): readonly ArticleOp[] | null {
 }
 
 /** Holds what a save's room ops write: the elements of its `el` ops and the blocks and cells of its `article`
- *  ops. The returned function releases them, once. */
-export function holdOwnRoomWrites(writes: OwnElementWrites, ops: readonly RoomOp[]): () => void {
+ *  ops. The returned function releases them, once. `before`: the tab as everyone has it, which the writes
+ *  were made over. */
+export function holdOwnRoomWrites(
+  writes: OwnElementWrites,
+  ops: readonly RoomOp[],
+  before?: Tab,
+): () => void {
   const keys: string[] = [];
   for (const op of ops) {
     if (op.kind === 'el') {
@@ -75,7 +81,7 @@ export function holdOwnRoomWrites(writes: OwnElementWrites, ops: readonly RoomOp
       if (key !== null) keys.push(key);
     }
   }
-  return holdOwnWriteKeys(writes, keys);
+  return holdOwnWriteKeys(writes, keys, elementsBeforeWrite(before));
 }
 
 /** Whether a peer's op is a whole-element update of an element this editor is writing, ordered before our write. */

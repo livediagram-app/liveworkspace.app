@@ -4,12 +4,22 @@ import {
   DRAFT_KEEP_MS,
   DRAFT_TOUCH_MS,
   blockPrint,
+  DRAFT_MADE_MAX,
   draftDiffers,
+  DRAFT_TAKEN_CHARS,
+  DRAFT_TAKEN_MAX,
+  draftHavingMade,
+  draftHavingTaken,
+  draftWithBoth,
+  elementsAsPlaced,
+  zoneMembersLeaving,
   draftIsStale,
   draftOf,
   holdsDraft,
   isDraftFlow,
+  layOutPages,
   mergeDraftOverSaved,
+  pagesOf,
   pageTitleOf,
   parseTabDraft,
   printsOf,
@@ -426,5 +436,269 @@ describe('a rename under an open draft', () => {
     const base = drafted();
     const same = withPageTitle(base, 'Onboarding');
     expect(savedChangesUnderDraft(same)).toBe(0);
+  });
+});
+
+describe('what a draft did to the elements on the page, thrown away with it', () => {
+  // docs/specs/030-knowledgebase/editing.md "Cancel": elements are the page's own, so Cancel takes back what was added.
+  const { x: left, y: top } = layOutPages(pagesOf(page(saved)))[0]!.rect;
+  const zone = (id: string, y: number, more: object = {}): ArticleBlock => ({
+    id,
+    type: 'zone',
+    zone: 'drawing',
+    width: 300,
+    height: 100,
+    at: { page: 'p1', x: 40, y },
+    ...more,
+  });
+  const box = (id: string, y: number, more: object = {}) =>
+    ({
+      id,
+      type: 'shape',
+      shape: 'square',
+      x: left + 60,
+      y: top + y,
+      width: 50,
+      height: 50,
+      ...more,
+    }) as Tab['elements'][number];
+  const drafted = (
+    elements: Tab['elements'],
+    writing: ArticleBlock[],
+    made: string[],
+    savedBlocks: ArticleBlock[],
+  ) => {
+    const tab = withDraftMade(page(savedBlocks, { elements }), flowOf(...writing), 'Priya', 1);
+    return { ...tab, draft: draftHavingMade(tab.draft!, made) };
+  };
+
+  it('takes off the ones added, and never one that was there, even inside a drawing the draft added', () => {
+    const tab = drafted(
+      [box('float', 120), box('new', 130)],
+      [...saved, zone('n', 100)],
+      ['new', 'undone'],
+      saved,
+    );
+    expect(draftDiffers(tab)).toBe(true);
+    const back = withDraftDiscarded(tab);
+    expect(back.elements).toEqual([box('float', 120)]);
+    expect(holdsDraft(back)).toBe(false);
+    // Saved, they are the page's own.
+    expect(withDraftSaved(tab).elements).toHaveLength(2);
+  });
+
+  it('puts a drawing the draft pushed down back where the saved writing has it, and an object at its size', () => {
+    const object = (y: number, more: object = {}) =>
+      zone('o', y, { zone: 'object', width: 50, height: 50, ...more });
+    const was = [...saved, zone('z', 100), object(300)];
+    const tab = drafted(
+      [
+        box('in', 420),
+        { ...box('pic', 600), x: left + 40, width: 80, height: 80 } as Tab['elements'][number],
+      ],
+      [...saved, para('c', 'More'), zone('z', 400), object(600, { width: 80, height: 80 })],
+      [],
+      was,
+    );
+    expect(withDraftDiscarded(tab).elements).toMatchObject([
+      { id: 'in', x: left + 60, y: top + 120, width: 50 },
+      { id: 'pic', x: left + 40, y: top + 300, width: 50, height: 50 },
+    ]);
+  });
+
+  it('answers the same elements when the draft touched none', () => {
+    const tab = drafted(
+      [box('in', 120)],
+      [...saved, zone('z', 100)],
+      [],
+      [...saved, zone('z', 100)],
+    );
+    expect(withDraftDiscarded(tab).elements).toBe(tab.elements);
+  });
+
+  it('frees the end of an arrow that stays and ran to one added', () => {
+    const line = (to: object) =>
+      ({
+        id: 'l',
+        type: 'arrow',
+        from: { kind: 'free', x: 0, y: 0 },
+        to,
+      }) as Tab['elements'][number];
+    const tab = drafted(
+      [box('new', 0), line({ kind: 'pinned', elementId: 'new', anchor: 'w' })],
+      saved,
+      ['new'],
+      saved,
+    );
+    expect(withDraftDiscarded(tab).elements).toEqual([
+      line({ kind: 'free', x: left + 60, y: top + 25 }),
+    ]);
+    const on = drafted([box('new', 0), line({ kind: 'free', x: 5, y: 5 })], saved, ['new'], saved);
+    expect(withDraftDiscarded(on).elements).toEqual([line({ kind: 'free', x: 5, y: 5 })]);
+  });
+
+  it('keeps the newest names when there are too many, and reads the record back', () => {
+    const record = { by: 'a', at: 1, base: {} };
+    expect(draftHavingMade(record, [])).toBe(record);
+    const ids = Array.from({ length: DRAFT_MADE_MAX + 5 }, (_, i) => `e${i}`);
+    const made = draftHavingMade(draftHavingMade(record, ['old']), ids).made!;
+    expect([made.length, made[0]]).toEqual([DRAFT_MADE_MAX, 'e5']);
+    expect(parseTabDraft({ ...record, made: ['a', 3, ''] })!.made).toEqual(['a']);
+    expect(parseTabDraft({ ...record, made: 'a' })).toEqual(record);
+    expect(parseTabDraft({ ...record, made: [] })).toEqual(record);
+  });
+
+  const took = (
+    tab: Tab,
+    ...taken: { element: Tab['elements'][number]; after: string | null }[]
+  ) => ({
+    ...tab,
+    draft: draftHavingTaken(tab.draft!, taken),
+  });
+
+  it('puts a drawing cut and pasted elsewhere back in its place, its copy gone', () => {
+    const was = [...saved, zone('z', 100)];
+    const real = page(was, { elements: [box('under', 700), box('in', 120), box('over', 800)] });
+    const cut = took(
+      drafted(
+        [box('under', 700), box('over', 800), box('copy', 420)],
+        [...saved, zone('n', 400)],
+        ['copy'],
+        was,
+      ),
+      { element: box('in', 120), after: 'under' },
+    );
+    expect(draftDiffers(cut)).toBe(true);
+    expect(withDraftDiscarded(cut)).toEqual(real);
+    expect(withDraftSaved(cut).elements.map((e) => e.id)).toEqual(['under', 'over', 'copy']);
+  });
+
+  it('puts each back at its own depth, whatever was taken before or after it', () => {
+    const start = drafted([box('a', 0), box('e', 0)], saved, [], saved);
+    // From a b c d e: b and c first, then d, then a at the bottom, then e once nothing it stood on is left.
+    const one = took(
+      start,
+      { element: box('b', 0), after: 'a' },
+      { element: box('c', 0), after: 'b' },
+    );
+    const two = took(one, { element: box('d', 0), after: 'a' });
+    const three = took({ ...two, elements: [box('e', 0)] }, { element: box('a', 0), after: null });
+    expect(withDraftDiscarded(three).elements.map((e) => e.id)).toEqual(['a', 'b', 'c', 'd', 'e']);
+    const lost = took(start, { element: box('x', 0), after: 'nowhere' });
+    expect(withDraftDiscarded(lost).elements.map((e) => e.id)).toEqual(['a', 'e', 'x']);
+  });
+
+  it('says nothing changed once what was taken is back, and never puts it there twice', () => {
+    const taken = { element: box('a', 0), after: null };
+    const gone = took(drafted([], saved, [], saved), taken);
+    expect(draftDiffers(gone)).toBe(true);
+    const undone = { ...gone, elements: [box('a', 5)] };
+    expect(draftDiffers(undone)).toBe(false);
+    // Still on the page though its drawing left the writing: as the saved page had it.
+    expect(withDraftDiscarded(undone).elements).toEqual([box('a', 0)]);
+    // Put back through the edit, it is the page's own again and not an added one.
+    const record = draftHavingMade(gone.draft, ['a', 'new']);
+    expect([record.made, record.taken]).toEqual([['new'], undefined]);
+    const both = draftHavingTaken(gone.draft, [{ element: box('b', 0), after: null }]);
+    expect(draftHavingMade(both, ['a'])).toMatchObject({ taken: [{ element: { id: 'b' } }] });
+    expect(draftHavingMade(both, ['a']).made).toBeUndefined();
+  });
+
+  it('keeps nothing of an added one taken off again', () => {
+    const record = draftHavingMade({ by: 'a', at: 1, base: {} }, ['new']);
+    expect(draftHavingTaken(record, [{ element: box('new', 0), after: null }])).toBe(record);
+    // Nor of one it holds already, which was kept where the saved page has it.
+    const held = draftHavingTaken(record, [{ element: box('a', 0), after: null }]);
+    expect(draftHavingTaken(held, [{ element: box('a', 90), after: 'b' }])).toBe(held);
+  });
+
+  it('leaves every element as it stands once more was taken than it keeps', () => {
+    const many = Array.from({ length: DRAFT_TAKEN_MAX + 1 }, (_, i) => ({
+      element: box(`e${i}`, 0),
+      after: null,
+    }));
+    const big = [{ element: box('big', 0, { label: 'x'.repeat(DRAFT_TAKEN_CHARS) }), after: null }];
+    for (const gone of [many, big]) {
+      const tab = took(drafted([box('copy', 0)], saved, ['copy'], saved), ...gone);
+      expect(tab.draft).toEqual({ by: 'Priya', at: 1, base: tab.draft.base, loose: true });
+      expect(draftHavingMade(tab.draft, ['more'])).toBe(tab.draft);
+      expect(draftHavingTaken(tab.draft, big)).toBe(tab.draft);
+      expect(draftDiffers(tab)).toBe(true);
+      expect(withDraftDiscarded(tab).elements).toBe(tab.elements);
+    }
+  });
+
+  it('reads what was taken back defensively', () => {
+    const record = { by: 'a', at: 1, base: {} };
+    const taken = [{ element: box('a', 0), after: null }];
+    expect(parseTabDraft({ ...record, taken, loose: true })).toEqual({
+      ...record,
+      taken,
+      loose: true,
+    });
+    const bad = [
+      null,
+      { after: null },
+      { element: { id: 1, type: 'shape' }, after: null },
+      { element: { id: 'a' }, after: null },
+      { element: box('a', 0), after: 3 },
+    ];
+    expect(parseTabDraft({ ...record, taken: bad, loose: 'yes' })).toEqual(record);
+    expect(parseTabDraft({ ...record, taken: 'a' })).toEqual(record);
+  });
+
+  it('answers where the saved writing has a drawing the draft moved', () => {
+    const was = [...saved, zone('z', 100)];
+    const tab = drafted([box('in', 420)], [...saved, para('c', 'More'), zone('z', 400)], [], was);
+    expect(elementsAsPlaced(tab)).toMatchObject([{ id: 'in', y: top + 120 }]);
+    const plain = page(was, { elements: [box('in', 120)] });
+    expect(elementsAsPlaced(plain)).toBe(plain.elements);
+  });
+
+  it('names the elements of the drawings a change takes out of the writing', () => {
+    const tab = page([...saved, zone('z', 100), zone('y', 400)], {
+      elements: [box('in', 120), box('other', 420), box('out', 700)],
+    });
+    const was = tab.articles!['art-1'] as ArticleFlow;
+    const without = (...ids: string[]) => ({
+      blocks: was.blocks.filter((b) => !ids.includes(b.id)),
+    });
+    expect([...zoneMembersLeaving(tab, was, without('z'))]).toEqual(['in']);
+    expect([...zoneMembersLeaving(tab, was, without('a'))]).toEqual([]);
+    // A drawing not laid out yet has no place to look in.
+    const unplaced = { blocks: [...was.blocks, { ...zone('x', 0), at: undefined }] } as ArticleFlow;
+    expect([...zoneMembersLeaving(tab, unplaced, was)]).toEqual([]);
+  });
+});
+
+// docs/specs/030-knowledgebase/editing.md "Edit mode": a draft two people changed at once.
+describe('draftWithBoth', () => {
+  const draft = (made?: string[], taken?: string[]) => ({
+    by: 'a',
+    at: 1,
+    base: {},
+    ...(made ? { made } : {}),
+    ...(taken ? { taken: taken.map((id) => ({ element: { id }, at: 0 })) } : {}),
+  });
+  type D = Parameters<typeof draftWithBoth>[0];
+  const both = (theirs: unknown, mine: unknown, was: unknown) =>
+    draftWithBoth(theirs as D, mine as D, was as D);
+
+  it('says what each of them added and took off, each once', () => {
+    const out = both(draft(['x', 'y']), draft(['y', 'z'], ['gone']), draft());
+    expect([...(out!.made ?? [])].sort()).toEqual(['x', 'y', 'z']);
+    expect(out!.taken!.map((t) => t.element.id)).toEqual(['gone']);
+    expect(both(draft(['x']), draft(), draft())).toEqual(draft(['x']));
+    expect(both(draft(), draft(['z']), draft())).toEqual(draft(['z']));
+  });
+
+  it('is gone once they ended it, and a new one stands where there was none', () => {
+    expect(both(undefined, draft(['z']), draft())).toBeUndefined();
+    expect(both(undefined, draft(['z']), undefined)).toEqual(draft(['z']));
+  });
+
+  it('undone here, is gone unless they have changed it since', () => {
+    expect(both(draft(), undefined, draft())).toBeUndefined();
+    expect(both(draft(['x']), undefined, draft())).toEqual(draft(['x']));
   });
 });

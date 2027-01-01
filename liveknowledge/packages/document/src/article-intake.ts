@@ -95,6 +95,14 @@ export function hasZoneBlock(doc: Pick<ArticleFlow, 'blocks'>): boolean {
 // commit changes one (a typing commit on a 100-card stack), so the rest are answered from here.
 const zoneBlockSeen = new WeakMap<readonly unknown[], boolean>();
 
+/** How an edit's zones are fitted (withZonesFitted). */
+export type ZoneFit = {
+  /** Whether this edit may grow a drawing: one whose elements it gave no need of more room keeps the size it has. */
+  grows?: (zoneId: string) => boolean;
+  /** How much smaller than stored a zone is drawn in this window (1 when it is not). */
+  drawnAt?: (zoneId: string) => number;
+};
+
 /**
  * An article's zones fitted to their elements (docs/specs/007-editor/article-pages.md "Zones"):
  * an object zone takes its object's size and keeps it at its corner (a resize from any handle);
@@ -102,7 +110,8 @@ const zoneBlockSeen = new WeakMap<readonly unknown[], boolean>();
  * the text width) to keep its elements inside with ARTICLE_DRAWING_PAD to spare, and never shrinks past
  * them. The same tab back when nothing changes, and at once (no page laid out) for writing without a
  * zone. `laid` is the tab's pages laid out, when the caller has them: fitting every article of a tab
- * then lays its pages out once, not once an article.
+ * then lays its pages out once, not once an article. `fit` says which drawings this edit may grow (all, without it) and
+ * the scale each is drawn at in a narrow window: the room to spare is drawn at that scale too.
  */
 export function withZonesFitted<T extends ArticlesTab>(
   tab: T,
@@ -110,6 +119,7 @@ export function withZonesFitted<T extends ArticlesTab>(
   textWidth: number,
   textHeight: number = ARTICLE_ZONE_MAX,
   laid?: readonly LaidOutPage[],
+  fit: ZoneFit = {},
 ): T {
   const doc = articlesOf(tab)[flow];
   if (!doc || !hasZoneBlock(doc)) return tab;
@@ -158,15 +168,24 @@ export function withZonesFitted<T extends ArticlesTab>(
       blocks.push(b);
       continue;
     }
+    if (fit.grows && !fit.grows(b.id)) {
+      // Not given anything to hold by this edit: its size is as it was, but for a text column made narrower than it.
+      if (b.width > textWidth + 0.5) {
+        blocks.push({ ...b, width: Math.round(textWidth) });
+        changed = true;
+      } else blocks.push(b);
+      continue;
+    }
     const box = boundsOf(members, elements);
+    const pad = ARTICLE_DRAWING_PAD * (fit.drawnAt?.(b.id) ?? 1);
     const width = Math.round(
-      Math.min(textWidth, Math.max(b.width, box.x + box.width + ARTICLE_DRAWING_PAD - rect.x)),
+      Math.min(textWidth, Math.max(b.width, box.x + box.width + pad - rect.x)),
     );
     // Grown to keep its elements, but never past what a page holds (nor what a stored zone reads back as).
     const height = Math.round(
       Math.min(
         Math.max(b.height, zoneHeightMax(textHeight)),
-        Math.max(b.height, box.y + box.height + ARTICLE_DRAWING_PAD - rect.y),
+        Math.max(b.height, box.y + box.height + pad - rect.y),
       ),
     );
     if (width !== b.width || height !== b.height) {

@@ -2,6 +2,7 @@ import type { LoadError } from '@liveworkspace/workbench/lib/share-restriction';
 import { useItemUndo } from '@/hooks/plan/useItemUndo';
 import { useCallback, useMemo, useState, useRef } from 'react';
 import { type Tab, stampTabKind, stampNewElementLayers } from '@liveplanner/project';
+import { stampNewAdder } from '@liveworkspace/model-core/adder';
 import type { WarmPlan } from '@/lib/last-seen-plan';
 import { useProjectHistory } from '@/hooks/canvas/useProjectHistory';
 import { type Participant, participantKey } from '@/lib/identity';
@@ -23,7 +24,7 @@ import type { EditorLate } from './editor-late';
 export function useEditorProject(
   env: EditorEnvSlice,
   selectionSlice: EditorSelectionSlice,
-  late: Pick<EditorLate, 'activeLayerStampRef'>,
+  late: Pick<EditorLate, 'activeLayerStampRef' | 'adderStampRef'>,
 ) {
   const { initialTabs } = env;
   const { activeId } = selectionSlice;
@@ -82,9 +83,20 @@ export function useEditorProject(
       // it look edited to the autosave (docs/specs/006-project/per-tab-storage.md).
       const before = new Set<Tab>(ts);
       const next = mapTabs(ts).map((t) => (before.has(t) ? t : stampTabKind(t)));
+      // A Participant's adds carry its key from here (docs/specs/013-workspace/share-roles.md "Undo"), whichever path
+      // made them: one sent without it comes back from the room as someone else's, and Undo then keeps it.
+      const adderKey = late.adderStampRef().current;
+      const added = adderKey
+        ? next.map((t) => {
+            const prev = ts.find((p) => p.id === t.id);
+            if (!prev || prev === t) return t;
+            const els = stampNewAdder(prev.elements, t.elements, adderKey);
+            return els === t.elements ? t : { ...t, elements: els };
+          })
+        : next;
       const stamp = late.activeLayerStampRef().current;
-      if (!stamp) return next;
-      return next.map((t) => {
+      if (!stamp) return added;
+      return added.map((t) => {
         if (t.id !== stamp.tabId) return t;
         const prev = ts.find((p) => p.id === t.id);
         const els = stampNewElementLayers(

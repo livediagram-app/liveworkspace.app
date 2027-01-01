@@ -22,7 +22,8 @@ export function useWritingHolds(deps: {
   flow: string;
   viewRef: RefObject<EditorView | null>;
   committed: RefObject<ArticleFlow>;
-  scheduleCommit: () => void;
+  onGranted: () => void;
+  onRefused: () => void;
 }): void {
   const { flow, viewRef } = deps;
   const holds = useArticleHolds(flow);
@@ -35,9 +36,10 @@ export function useWritingHolds(deps: {
     const view = viewRef.current;
     if (answer.flow !== flow || !view) return;
     if (answer.granted) {
-      deps.scheduleCommit();
+      deps.onGranted();
       return;
     }
+    deps.onRefused();
     const base = deps.committed.current.blocks;
     const blocks = docToBlocks(view.state.doc, base);
     const back = heldBackBlocks(blocks, base, answer.spot.blockId);

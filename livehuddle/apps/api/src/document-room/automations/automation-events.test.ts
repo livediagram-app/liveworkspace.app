@@ -30,9 +30,11 @@ describeAutomationEvents(
     },
     readsThreads: false,
     versions: false,
+    approvals: false,
     articles: false,
     comments: false,
     agentWrites: null,
+    tabAddedByToken: 'An agent',
     standingKey: standingKey(),
   },
 );

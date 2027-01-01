@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { usePopoverLayer } from '../popover-stack';
 import { useFocusTrap } from '../useFocusTrap';
 import { ToastProvider, useToast, type ToastApi } from './ToastProvider';
+import { ToastCard } from './ToastCard';
+import { ToastNotice } from './ToastNotice';
 import { TOAST_REACH_KEY } from './ToastStack';
 
 // liveworkspace/docs/specs/016-notifications/toasts.md "Keyboard and screen readers" and
@@ -117,6 +119,67 @@ describe('reaching a toast from the keyboard', () => {
     here.focus();
     expect(press(TOAST_REACH_KEY)).toBe(true);
     expect(document.activeElement).toBe(here);
+  });
+});
+
+// toasts.md "Keyboard and screen readers": an Inbox notice stands in the stack's notice row, with its own buttons and Escape.
+describe('reaching a notice from the keyboard', () => {
+  function Notice() {
+    const [open, setOpen] = useState(true);
+    if (!open) return null;
+    return (
+      <ToastNotice>
+        <ToastCard
+          tone="info"
+          title="You have 1 unread Inbox item"
+          actions={[{ label: 'Open Inbox', onSelect: () => setOpen(false), primary: true }]}
+          onClose={() => setOpen(false)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setOpen(false);
+          }}
+        />
+      </ToastNotice>
+    );
+  }
+  function start() {
+    render(
+      <ToastProvider>
+        <Grab />
+        <button type="button">Elsewhere</button>
+        <Notice />
+      </ToastProvider>,
+    );
+    const from = screen.getByRole('button', { name: 'Elsewhere' });
+    from.focus();
+    press(TOAST_REACH_KEY);
+    return from;
+  }
+  const openInbox = () => screen.queryByRole('button', { name: 'Open Inbox' });
+
+  it.each([
+    ['Escape', () => press('Escape')],
+    ['its button', () => fireEvent.click(openInbox()!)],
+    ['Dismiss', () => fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))],
+  ])('moves focus to its action, and back after %s', (_, answer) => {
+    const from = start();
+    expect(document.activeElement).toBe(openInbox());
+    answer();
+    expect(openInbox()).toBeNull();
+    expect(document.activeElement).toBe(from);
+  });
+
+  it('goes to a toast with an action first', () => {
+    const from = start();
+    from.focus();
+    act(() =>
+      api.action({
+        key: 'undo:1',
+        message: 'Deleted.',
+        actions: [{ label: 'Undo', onSelect: vi.fn() }],
+      }),
+    );
+    press(TOAST_REACH_KEY);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Undo' }));
   });
 });
 

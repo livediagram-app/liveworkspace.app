@@ -1,6 +1,7 @@
 'use client';
 
 // Connecting a file from another app, or making one. The person's file keeps only which it is.
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 import type { ConnectedFile } from '@livepeople/people';
 import { CONNECTED_APPS } from '@livepeople/people';
 import {
@@ -158,6 +159,7 @@ export function ConnectDialog({ onClose }: { onClose: () => void }) {
 /** A new file in another app, made where this person is kept and connected here. */
 export function CreateFileDialog({ onClose }: { onClose: () => void }) {
   const { person, as, change, open } = usePersonPage();
+  const shared = useSharedSpace(person.teamId) !== null;
   const toast = useToast();
   const titleId = useId();
   const [making, setMaking] = useState<BesideKindId | null>(null);
@@ -197,8 +199,8 @@ export function CreateFileDialog({ onClose }: { onClose: () => void }) {
         art={createFileHeroArt}
         help="files"
         subtitle={
-          person.teamId
-            ? 'It is made in the same team, so everyone in it can open it.'
+          shared
+            ? 'It is made in the same space, so everyone in it can open it.'
             : 'It is made in your own space, where only you can open it.'
         }
         onClose={onClose}

@@ -358,6 +358,11 @@ Pages button. The logo that heads it carries the **Beta** badge beside it (`Beta
 landing page's header does (Thomas, 2026-12-29: 'Add a "BETA" badge next to the logo in the landing page and the
 editor').
 
+- **Pages and Dashboard**: for an Editor of a site saved to the cloud, a two-part switch at the sidebar's top, as
+  liveknowledge's Pages and Recent, in place of the word Pages. **Dashboard** puts the
+  [Site dashboard](../040-publishing/site-dashboard.md) where the page is and its jump links where the site map is; Pages
+  comes back to the same page and place. The rail shows the two as icons over its pages, and a phone has the switch in its
+  top row while the dashboard shows, with a Dashboard button beside Pages in the toolbar until then.
 - **A site map by route**: Home at the top with a house, then each page in the order of the site's pages, a page
   nested under the page whose route is its parent path (`/services/repairs` under `/services`; `siteMap`,
   `packages/design/src/site/site-map.ts`). A page with no parent page among the site's stands at the top level.
@@ -557,13 +562,34 @@ that is visual is picked by its picture, never by a word list.
   people who can't see it"). **Use a Link**, a disclosure under the card, takes a web address instead.
   **Frame**: **Fit** (Fill or Fit, each a glyph), **Shape** (Original, Square, 4:3, Tall, Wide, Banner, each a small
   frame of that shape) and **Width** (a slider from 160 px to 1280 px with **Column** at its left end, which is no
-  fixed width).
+  fixed width). In a section with **Pictures** (below), Frame has the picture's own choice in place of Fit and Shape:
+  **Show** (Whole, Own Shape or Fill, the section's until one is pressed); once it fills its frame, **Keep in View**, the
+  picture itself with nine places over it, the pressed one marked and the part the frame cuts faded (measured from the
+  frame on the canvas; arrow keys move it); **Shape**, with **Auto** first; and, once any is its own, **Use the Section's
+  Choice**, which clears them. They are the same at every size.
+- **Pictures** (a Work, Gallery, Features or Hero section with a picture selected;
+  [Section library](../030-site/section-library.md#pictures-whole-or-filling)): **Show** as three small drawings, **Shape**
+  as a row of frames with **Auto** first, and in Showcase **Size** as a slider (Small, Medium, Large, Full, with its px).
+  A line under them says what Auto is and how many pictures have their own choice. A Work section with no choice made,
+  one from before there was one, opens with a notice that the edges of its pictures may be cut off and **Show Whole**. A
+  section of videos alone has Shape and Size only.
+- **Content** (a Features item selected; [Section library](../030-site/section-library.md#a-features-subtitle-and-detail)):
+  its **Title**, **Subtitle**, **Detail** and **Text** as fields, those it has. A quiet dashed button adds each part it
+  lacks (**Add Subtitle**, **Add Detail**; **Show 2018 to 2022** for a detail kept hidden), putting the typing in its new
+  field. While an item has a part others lack, **Add Detail to All 4** gives it to every one. With a word of the item
+  selected, the buttons alone show, as **Item Parts**.
+- **Details Sit** (a Features section or item, once an item shows a detail): **Above**, **Beside** or **Own Column**, drawn as
+  small items; where the layout has no room for a column it says the details sit above.
 - **Logo** (a header, or its brand, selected): the logo left of the site name ([Section library](../030-site/section-library.md)
   "A header's logo sits left of its name"; Thomas, 2026-12-29: "Headers should allow me to have a logo to the left
   of the site name"). The same thumbnail card as Image, with **Choose a Logo** while there is none, else
   **Replace** and **Remove**; Replace opens the same image picker, without Built In (a logo is the person's own
   picture), and Use a Link takes a web address. Remove takes the logo away, leaving the name. The logo is the same
   at every size, so it is set on the brand's Desktop base whichever breakpoint is shown.
+- **When Scrolling** (a header selected, under its Logo): **Scrolls Away** or **Stays in View**, drawn as two small pages
+  scrolled part way, with a line on what the choice does and **See It in Preview**, which opens the site's Preview tab,
+  since the canvas does not scroll as a site does. The same at every size
+  ([Section library](../030-site/section-library.md#a-header-that-stays-in-view)).
 - **Logo** (a logo in a Logos section, its picture or its name selected; [Section library](../030-site/section-library.md)
   "A logo may be a picture"): the same thumbnail card as Image, a built-in mark drawn in the site's colours with
   its name, the person's picture, or **Shown as Words** while it has neither. **Replace** opens the image picker,
@@ -679,6 +705,9 @@ that is visual is picked by its picture, never by a word list.
   at the breakpoint shown, with its dot and Reset to Desktop; a section's fades the whole of it, its background with
   it (a background picture's own is Picture Opacity). It shows on the canvas, in Preview and on the published page
   alike.
+  A whole section also has **Show Between Dates** under Opacity, which makes a rule that puts it up and takes it down
+  ([Automations "Shortcuts"](../013-workspace/automations.md#shortcuts)); while it waits to show, its tag on the canvas
+  reads "Shows 14 January".
   On the canvas a section switched off at the breakpoint shown stays in its place, faded (35% opacity, its colours
   greyed) with a **Hidden on Desktop** (Tablet, Phone) tag at its top left (under its Live badge when it has one), so
   it can still be hovered and picked and shown again from its panel (Thomas, 2026-12-29: hidden sections vanished from
@@ -804,7 +833,7 @@ panel is retired: the bar's flyouts, More, the Add Section line's menu and Descr
 
 | Role        | May                                                                                 |
 | ----------- | ----------------------------------------------------------------------------------- |
-| Editor      | Everything here                                                                     |
+| Editor      | Everything here, the Dashboard included                                             |
 | Participant | Look at every page and breakpoint, select to read, comment on any section; no edits |
 | Viewer      | Look at every page and breakpoint, read every section's comments                    |
 

@@ -412,6 +412,18 @@ the source maps of production builds, about 17 KiB of modules left the first loa
 bytes (372.0 KiB) in 25 scripts, 18.0 KiB under the budget; `/` is unchanged at 216.8 KiB. The budget stays at 390
 KiB. `app/first-load-lazy.test.ts` and `packages/explorer/src/explorer/panes-lazy-load.test.ts` keep both out.
 
+**A space's page and the team error words leave `/explorer`'s first load (2026-12-31, Work Tracker 2078).** Everyone's
+own space becoming an ordinary space took `/explorer` from 388.2 KiB in 24 scripts to 392.2 KiB in 26, over its budget:
+about 5.6 KB of modules before compression (the biggest: the own-space store, `TeamPane.tsx`'s states for it, the
+addresses and the token's spaces), and two more scripts from how the bundler then cut the shared chunks. Home draws no
+space's page, so `SpacePage` is now a `lazyPanel` (`packages/explorer/src/explorer/lazy-panes.ts`), and `TeamPane.tsx`,
+`teams/team-details.ts` and `teams/rules.ts` load with it. `preloadExplorerView` fetches it beside the list's code where
+a visit lands on any other view, and the idle preload does on Home. The account client (`data/teams.ts`) used one
+constant of `data/team-errors.ts`, which brought every refusal's words with it: the constant is now
+`data/team-unconfirmed.ts`. Measured with the site's own export: 386.7 KiB in 25 scripts, 3.3 KiB under; `/` is
+unchanged at 212.4 KiB. `app/first-load-lazy.test.ts` and `panes-lazy-load.test.ts` keep both out. The budget stays at
+390 KiB.
+
 **Closing a toast stays inside the budget (2026-11-20, #2058).** Closing a toast now dismisses it (it fades in place
 and leaves the notification list) and a popover risen from the bottom chrome is a toast floor. The toast provider,
 stack and floor hook are in `/explorer`'s first load, and the first cut added 135 bytes gzipped (389,052 to 389,187,
@@ -554,6 +566,16 @@ The rest waits for the first search: the ranking, the results' cards and the ind
 a chunk of its own. The index is 91.3 KB for 41 guides, 27.0 KB compressed, and capped by
 `lib/blog/search-index.test.ts`; a visitor who never searches downloads neither, and an app fetches the index only once
 two characters are typed in its Search panel.
+
+**Menus and accounts' calls leave `/explorer` (2027-01-01, Work Tracker 2084).** Deleting and leaving any space put
+`/explorer` at 390.9 KiB (27 scripts), over its budget, in small pieces: the default space on accounts' list,
+New's place on a person's own page, the view of somebody with no space of their own, and the index client's question of where
+a file goes. Its dialogs, their words and the list of spaces to choose from were already in lazy chunks. Two things in the
+first load were not needed for it. `packages/explorer/src/data/teams.ts` held every change to a team, an organisation or a
+brand kit and how each answer is read: all but the list, one team's members and how a call is sent is now `data/team-calls.ts`,
+fetched on idle or with the first call. A folder's menu, My Work's and Offline's three are now chunks of their own
+(`explorer/lazy-row-menus.ts`), as a team's already was, fetched on idle too. Measured the same way: 397,605 bytes (388.3 KiB), 27 scripts.
+The budget stays at 390 KiB. `dialogs-lazy-load.test.ts` keeps both out of a static import.
 
 ## Presentation and UX
 

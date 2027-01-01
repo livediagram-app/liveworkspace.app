@@ -45,7 +45,7 @@ export type PersonRows = {
   bytes(): number;
   /** The whole file, as export and Drive carry it. */
   file(): PersonFile;
-  personFor(caller: Pick<Caller, 'id'>, level: Level): PersonDTO;
+  personFor(caller: Pick<Caller, 'id' | 'team'>, level: Level): PersonDTO;
 };
 
 /** A record as someone is sent it: whose account added it stays here. */

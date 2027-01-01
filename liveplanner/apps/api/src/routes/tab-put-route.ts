@@ -32,8 +32,7 @@ import {
 } from '../comments';
 import { changesetMergePages, getTab, isTabRevStale, upsertTabAtRev } from '../db';
 import { getParticipant } from '../person/profiles';
-import { emailEnabled } from '../email/client';
-import { notifyMentions, notifyNewComment } from '../email/notifications';
+import { emailComments } from '../email/comment-emails';
 import { pushItemOf, pushNewComments } from '../person/push';
 import { MAX_TAB_BYTES, bodyExceedsCap, storeTab } from '../limits';
 import { capStoredName } from '@liveworkspace/api-kit/stored-name';
@@ -162,7 +161,14 @@ export async function writeTabSave(
       body = kept;
       // Nor does it name a picture beyond its tab (docs/specs/030-forms/forms.md "A tab-scoped Editor's pictures"):
       // the plan would then serve it to the link. Such a picture is taken out; the rest of the save lands.
-      const foreign = await foreignTabImages(env, id, scope, owner, existingTab, body);
+      const foreign = await foreignTabImages(
+        env,
+        id,
+        scope,
+        { id: owner, teams: ctx.teams ?? null },
+        existingTab,
+        body,
+      );
       body = withoutTabImageIds(body, foreign);
     }
     // A form's rounds are the server's: a save from an undo, an older tab or a peer's stale copy keeps them as stored
@@ -241,30 +247,17 @@ export async function writeTabSave(
     // notifies the owner; on a team plan, the teammates the writer's new comments @-mention hear of it
     // (docs/specs/012-collaboration/comment-mentions.md). Their own comments only, read from the authors the
     // server just set.
-    // Only a save that could email anyone looks: a visitor's (the owner's email), or any on a team plan (mentions).
-    const fresh =
-      emailEnabled(env) && (owner !== existing.ownerId || existing.teamId)
-        ? newCommentsBy(sanitised.elements, existingTab?.elements ?? [], owner)
-        : [];
-    if (fresh.length > 0 && owner !== existing.ownerId) {
-      ctx.waitUntil?.(
-        notifyNewComment(
-          env,
-          { id, ownerId: existing.ownerId, name: existing.name, teamId: existing.teamId ?? null },
-          writerParticipant?.name ?? null,
-        ),
-      );
-    }
-    if (existing.teamId && fresh.some((c) => c.mentions?.length)) {
-      ctx.waitUntil?.(
-        notifyMentions(env, {
-          plan: { id, name: existing.name, teamId: existing.teamId },
-          authorId: owner,
-          authorFallbackName: ctx.accountEmail,
-          comments: fresh,
-        }),
-      );
-    }
+    ctx.waitUntil?.(
+      emailComments(env, {
+        item: { id, ownerId: existing.ownerId, name: existing.name, teamId: existing.teamId },
+        authorId: owner,
+        authorName: writerParticipant?.name ?? null,
+        authorFallbackName: ctx.accountEmail,
+        // A token never does a whole-tab save (refuseTokenTabPut).
+        agent: false,
+        comments: () => newCommentsBy(sanitised.elements, existingTab?.elements ?? [], owner),
+      }),
+    );
     // Phone notifications for the writer's new comments (docs/specs/014-identity/phone-notifications.md), email or
     // not; never an API token's save.
     if (!ctx.token)

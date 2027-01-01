@@ -26,7 +26,7 @@ const NONE: never[] = [];
 const NO_NAMES = new Map<string, string>();
 const ALL_SPACES = '*';
 const EVERY_SPACE = { all: true } as const;
-const MY_WORK_ROOT = { folderId: null, teamId: null };
+const HOME_PLACE = { folderId: null, teamId: null };
 
 export default function AllSpacesWidget({
   id,
@@ -68,8 +68,8 @@ export default function AllSpacesWidget({
         loading={loading}
         failed={failed}
         files={{ kind: 'recent' }}
-        // New from Home lands where Home's own New makes it, My Work's root (Work Tracker 1784).
-        onCreate={onCreate ? createAt(onCreate, MY_WORK_ROOT) : undefined}
+        // New from Home lands where Home's own New makes it, their default space (Work Tracker 1784).
+        onCreate={onCreate ? createAt(onCreate, HOME_PLACE) : undefined}
       />
     );
   else if (id === 'links')
@@ -78,7 +78,7 @@ export default function AllSpacesWidget({
         links={dash?.links ?? null}
         loading={loading}
         failed={failed}
-        mine={false}
+        alone={false}
         now={now || null}
       />
     );

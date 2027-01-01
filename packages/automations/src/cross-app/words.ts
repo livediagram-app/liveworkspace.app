@@ -6,6 +6,7 @@ import {
   CROSS_APP_AUTHOR_DAY_MAX,
   CROSS_APP_HOPS_MAX,
   CROSS_APP_RULE_DAY_MAX,
+  isCrossAppKind,
   type App,
   type CrossAppRefusal,
   type CrossAppTarget,
@@ -33,11 +34,11 @@ export const CROSS_APP_LOOP = 'Skipped: would loop back to this rule';
 export const CROSS_APP_CHAIN_LONG = `Stopped after ${CROSS_APP_HOPS_MAX} hops across apps`;
 export const CROSS_APP_RULE_CAPPED = `This rule ran ${CROSS_APP_RULE_DAY_MAX} times with steps in other apps today; they run again tomorrow`;
 export const CROSS_APP_AUTHOR_CAPPED = `Your rules have run their ${CROSS_APP_AUTHOR_DAY_MAX} steps in other apps today; they run again tomorrow`;
-export const CROSS_APP_NOT_SET_UP = "Steps in other apps aren't set up here";
+export const CROSS_APP_NOT_SET_UP = 'Steps in other apps aren’t set up here';
 export const CROSS_APP_NO_AUTHOR =
   'Nobody is the author of this rule: an Editor must save it first';
 export const CROSS_APP_EMPTY = 'The step came out empty';
-export const CROSS_APP_UNREACHED = "Couldn't reach the other app; the run may be tried again";
+export const CROSS_APP_UNREACHED = 'Couldn’t reach the other app; the run may be tried again';
 
 /** "Stopped: no access to “Docs”": the rule pauses with it. */
 export const noAccessWords = (target: CrossAppTarget | null): string =>
@@ -50,6 +51,21 @@ export const isAccessPause = (reason: string): boolean =>
 
 /** An access pause's reason after "Paused: ", its own "Stopped: " dropped: "no access to “Notes”". */
 export const accessPauseWords = (reason: string): string => reason.replace(/^Stopped: /, '');
+
+// Whether a step in another app stands anywhere among them, an If / Else's and a branch's own steps included.
+const hasCrossAppStep = (steps: readonly unknown[]): boolean =>
+  steps.some((s) => {
+    const step = s as { kind?: unknown; then?: unknown; else?: unknown };
+    return (
+      isCrossAppKind(step.kind) ||
+      [step.then, step.else].some((inner) => Array.isArray(inner) && hasCrossAppStep(inner))
+    );
+  });
+
+/** Whose rights a paused rule had, after its reason: its steps in other apps', or, for a rule whose own app's step lost
+ *  them (a site's Publish Site) and that has none elsewhere, the whole rule's. */
+export const actsAsWords = (steps: readonly unknown[]): string =>
+  hasCrossAppStep(steps) ? 'Its steps in other apps act as' : 'It acts as';
 
 /** A refusal's words for the step's line: the index's or the target's reason where it gave one. */
 export function refusalWords(
@@ -69,6 +85,6 @@ export function refusalWords(
     case 'unavailable':
       return CROSS_APP_UNREACHED;
     default:
-      return reason || "Couldn't do it in the other app";
+      return reason || 'Couldn’t do it in the other app';
   }
 }

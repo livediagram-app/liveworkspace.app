@@ -146,7 +146,8 @@ choice is design-wide, applying to every share link's image.
 ### Where thumbnails appear
 
 The thumbnail shows on **every** Explorer surface that lists a site:
-the full-page `/explorer` rows (Recent / My Work / folders / Search results /
+the full-page `/explorer` rows (Recent / the person's
+[own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) / folders / Search results /
 Offline), the team library page, the "Shared With Me" list, and the
 in-editor Explorer. A single shared `SiteThumbnail`
 component (`components/panels/SiteThumbnail.tsx`) backs them all, fed
@@ -157,7 +158,7 @@ of those gets a 404 and the row falls back to its icon.
 
 ### List / card view
 
-The browse views (Recent / My Work / folders / Search results / Offline)
+The browse views (Recent / the person's own space / folders / Search results / Offline)
 have a **List / Card / Details** toggle in the header's actions, left of Help and
 Create, which always sit further right (device-local preference,
 `livesites:explorer-view`). **Card is the default**:

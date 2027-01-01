@@ -194,8 +194,8 @@ export function ChangeOrganisationDialog({
         <Callout tone="warning">
           <bdi className="font-semibold">{team.name}</bdi> leaves{' '}
           <bdi className="font-semibold">{team.organisation}</bdi> and stands on its own, listed
-          with My Work. Its admins no longer run it, and Pro paid by the organisation ends for it.
-          If it is the organisation’s last team, the organisation is deleted.
+          with your other spaces. Its admins no longer run it, and Pro paid by the organisation ends
+          for it. If it is the organisation’s last team, the organisation is deleted.
         </Callout>
       ) : path === 'create' ? (
         <div>

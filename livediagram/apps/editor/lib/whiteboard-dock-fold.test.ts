@@ -7,6 +7,7 @@ import {
   dockBarWidth,
   drawingRuns,
   fitDock,
+  leastDockWidth,
   placeTopDock,
   foldedInBarOrder,
   type FoldableTool,
@@ -171,5 +172,104 @@ describe('placeTopDock', () => {
     const placed = placeTopDock({ ...args, leftRoom: 600, wide: true });
     expect(placed.centred).toBe(false);
     expect(placed.fit).toEqual({ pins: 1, folded: new Set() });
+  });
+
+  it('stays beside the card where even the fully folded bar is too wide centred', () => {
+    // The narrowest pane of a split view: beside takes the folded bar, centred (200 - 2 * 20) does not, though both
+    // fold everything.
+    const everything = new Set(DOCK_FOLD_ORDER);
+    const width = dockBarWidth(PENS, 0, everything);
+    const narrow = { ...args, clear: 244, clearRight: 110, leftRoom: width + 20, wide: true };
+    const placed = placeTopDock(narrow);
+    expect(placed.centred).toBe(false);
+    expect(placed.fit.folded).toEqual(everything);
+  });
+});
+
+// Work Tracker 2199: a guest's corner card is wider by its menu's chevron, which left the narrowest right pane of a
+// split view, at the largest toolbar scale, 165 dock px for a bar whose fully folded form is 174.
+describe('the last step, the hairlines between the groups', () => {
+  const everything = new Set(DOCK_FOLD_ORDER);
+  const folded = dockBarWidth(PENS, 0, everything);
+
+  it('keeps them wherever the fully folded bar fits', () => {
+    expect(fitDock({ room: folded, pens: PENS, pins: 1, canDrag: false }).bare).toBeFalsy();
+  });
+
+  it('drops them where it does not, and fits the guest’s room', () => {
+    const fit = fitDock({ room: 165, pens: PENS, pins: 1, canDrag: false });
+    expect(fit).toEqual({ pins: 0, folded: everything, bare: true });
+    expect(dockBarWidth(PENS, 0, everything, false, { bare: true })).toBeLessThanOrEqual(165);
+    expect(folded).toBeGreaterThan(165);
+  });
+
+  // Work Tracker 2206: what each corner card leaves the narrowest right pane (640 px) at 140% (drawn at 1.61), in dock
+  // px, beside the menu card at its smallest (108). The card's buttons as corner-actions.css draws them without names.
+  describe('the corner card of each person, in the narrowest right pane at 140%', () => {
+    const SCALE = 1.4 * 1.15;
+    const SHARE = 36;
+    const CALL = 36;
+    const ACCOUNT = 36;
+    const GUEST = 36 + 24 - 4;
+    const roomBeside = (...buttons: number[]) => {
+      const card = 10 + buttons.reduce((sum, w) => sum + w, 0) + 4 * (buttons.length - 1);
+      const clearRight = Math.round((Math.ceil(card * SCALE) + 12 + 16) / SCALE);
+      return Math.round(640 / SCALE - 108 - clearRight);
+    };
+    const fitIn = (room: number, pins = 2) => fitDock({ room, pens: PENS, pins, canDrag: true });
+    const widthOf = (fit: ReturnType<typeof fitDock>, pins = 2) =>
+      dockBarWidth(PENS, fit.pins, fit.folded, fit.pins === pins, fit);
+
+    it('signed in with no Call: everything folded fits, hairlines, Shapes and Settings on the bar', () => {
+      const room = roomBeside(SHARE, ACCOUNT);
+      expect(fitIn(room)).toEqual({ pins: 0, folded: everything });
+      expect(widthOf(fitIn(room))).toBeLessThanOrEqual(room);
+    });
+
+    it('a guest: the hairlines go, Shapes and Settings stay', () => {
+      const room = roomBeside(SHARE, GUEST);
+      expect(fitIn(room)).toEqual({ pins: 0, folded: everything, bare: true });
+      expect(widthOf(fitIn(room))).toBeLessThanOrEqual(room);
+    });
+
+    it('signed in with Call: Settings folds, and the hairline before Shapes stays', () => {
+      const room = roomBeside(CALL, SHARE, ACCOUNT);
+      expect(dockBarWidth(PENS, 0, everything, false, { bare: true })).toBeGreaterThan(room);
+      expect(fitIn(room)).toEqual({ pins: 0, folded: everything, openers: ['settings'] });
+      expect(widthOf(fitIn(room))).toBeLessThanOrEqual(room);
+      // With no shape pinned the bar keeps the separator shapes drag to, and still fits.
+      expect(widthOf(fitIn(room, 0), 0)).toBeLessThanOrEqual(room);
+    });
+
+    it('with an approval in the card as well: Shapes folds too', () => {
+      const room = roomBeside(36, CALL, SHARE, ACCOUNT);
+      expect(fitIn(room).openers).toEqual(['shapes', 'settings']);
+      expect(widthOf(fitIn(room))).toBeLessThanOrEqual(room);
+    });
+
+    it('never leaves the bar wider than its room while a step is left, and folds no sooner than it must', () => {
+      const least = dockBarWidth(PENS, 0, everything, false, { openers: ['shapes', 'settings'] });
+      for (let room = least; room <= 700; room++) {
+        const fit = fitIn(room);
+        expect(widthOf(fit)).toBeLessThanOrEqual(room + 0.5);
+        if (room >= 160) expect(fit.openers).toBeUndefined();
+      }
+    });
+  });
+
+  it('still asks the menu card for the room with them, so the card steps down first', () => {
+    expect(leastDockWidth({ pens: PENS, pins: 1, canDrag: false })).toBe(folded);
+  });
+});
+
+describe('leastDockWidth', () => {
+  it('is the bar with every pin off it and every tool folded', () => {
+    const least = leastDockWidth({ pens: PENS, pins: 3, canDrag: true });
+    expect(least).toBe(dockBarWidth(PENS, 0, new Set(DOCK_FOLD_ORDER)));
+  });
+
+  it('counts the separator shapes are dragged to where there is no pin to take off', () => {
+    const least = leastDockWidth({ pens: PENS, pins: 0, canDrag: true });
+    expect(least).toBe(dockBarWidth(PENS, 0, new Set(DOCK_FOLD_ORDER), true));
   });
 });

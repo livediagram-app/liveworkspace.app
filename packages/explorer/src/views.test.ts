@@ -6,6 +6,7 @@ import {
   sameView,
   teamFilesView,
   viewFromLocation,
+  withoutOwnSpace,
   type ExplorerView,
 } from './views';
 import { FILE_WORDS, kindWords, siteOf } from './words';
@@ -251,5 +252,33 @@ describe('a space’s Dashboard', () => {
     expect(
       sameView({ kind: 'team', id: 'T1', tab: 'people', at: 'm1' }, { kind: 'team', id: 'T1' }),
     ).toBe(true);
+  });
+});
+
+// ending-a-space.md: somebody with no space of their own.
+describe('the own space’s addresses with none', () => {
+  it('open the space new files go to instead', () => {
+    const to = (view: ExplorerView) => withoutOwnSpace(view, 'T1');
+    for (const kind of ['all', 'dashboard', 'people', 'usage', 'brand'] as const)
+      expect(to({ kind })).toEqual(teamFilesView('T1'));
+    for (const kind of [
+      'gallery',
+      'shape-libraries',
+      'walkthroughs',
+      'trash',
+      'archived',
+    ] as const) {
+      expect(to({ kind })).toEqual({ kind, team: 'T1' });
+      const other = { kind, team: 'T2' } as ExplorerView;
+      expect(to(other)).toBe(other);
+    }
+    // What is only on this device is in no space.
+    const offline = { kind: 'trash', offline: true } as ExplorerView;
+    expect(to(offline)).toBe(offline);
+    const home: ExplorerView = { kind: 'home' };
+    expect(to(home)).toBe(home);
+    // Before their spaces are known there is nowhere to send them.
+    const all: ExplorerView = { kind: 'all' };
+    expect(withoutOwnSpace(all, null)).toBe(all);
   });
 });

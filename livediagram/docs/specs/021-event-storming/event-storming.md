@@ -321,7 +321,9 @@ placed, and that is where making room in the middle earns its keep.
 - **Discoverability.** While a note is on the move on one of these
   boards, the modifier hint banner offers the gesture: "Alt · Press to
   insert it between two notes". A held modifier nobody has heard of is a
-  feature nobody finds, and the offer only makes sense during the drag.
+  feature nobody finds, and the offer only makes sense during the drag. It is
+  an Editor's gesture: a Participant, who may not move other people's notes,
+  is offered neither the slot nor the hint.
 
 **Why here and nowhere else.** An event-storming wall is a
 left-to-right timeline of domain events, so "this happened before that"

@@ -7,11 +7,13 @@ import { parseStoredSendTo } from './contact';
 import { parseConcept } from './concept-graphic';
 import { parseAnim, parseHover } from './animation';
 import { MEDIA_LIMITS, MEDIA_LOOKS, MEDIA_MODES, parseEmbed, parseVideo } from './media';
+import { FEATURE_DETAILS } from './feature-details';
 import { footerLines } from './footer-lines';
 import { isRecord } from './is-record';
+import { isWorkPictureSize, PICTURE_SHOWS, type PicturesLook } from './pictures';
 import { normaliseHex } from './colour';
 import { bodyFontId, isSiteFont, DEFAULT_SITE_FONT } from './fonts';
-import { SCALE_MAX, SCALE_MIN, BASE_SIZE_MAX, BASE_SIZE_MIN, darkPalette } from './theme';
+import { SCALE_STORED_MAX, SCALE_MIN, BASE_SIZE_MAX, BASE_SIZE_MIN, darkPalette } from './theme';
 import {
   ART_KINDS,
   LOGO_MARK_IDS,
@@ -83,6 +85,19 @@ const percent = (v: unknown): number | undefined => {
 };
 
 const ASPECT = /^\d{1,2}\/\d{1,2}$/;
+const isAspect = (v: unknown): v is string => typeof v === 'string' && ASPECT.test(v);
+
+/** A section's Pictures choice, each part valid or left out. */
+function parsePictures(v: unknown): PicturesLook | undefined {
+  if (!isRecord(v)) return undefined;
+  const show = oneOf(PICTURE_SHOWS, v.show);
+  const out: PicturesLook = {
+    ...(show ? { show } : {}),
+    ...(isAspect(v.shape) ? { shape: v.shape } : {}),
+    ...(isWorkPictureSize(v.size) ? { size: v.size } : {}),
+  };
+  return Object.keys(out).length ? out : undefined;
+}
 
 /** The props that are valid, each checked against its own rule. */
 export function parseProps(v: unknown): NodeProps {
@@ -95,7 +110,7 @@ export function parseProps(v: unknown): NodeProps {
   set('columns', num(v.columns, 1, 6) && Math.round(num(v.columns, 1, 6)!));
   set('gap', oneOf(SPACE_TOKENS, v.gap));
   set('padding', oneOf(SPACE_TOKENS, v.padding));
-  set('align', oneOf(['start', 'center', 'end', 'stretch'] as const, v.align));
+  set('align', oneOf(['start', 'center', 'end', 'stretch', 'baseline'] as const, v.align));
   set('justify', oneOf(['start', 'center', 'end', 'between'] as const, v.justify));
   if (typeof v.wrap === 'boolean') out.wrap = v.wrap;
   set('phoneLayout', oneOf(PHONE_LAYOUTS, v.phoneLayout));
@@ -109,6 +124,12 @@ export function parseProps(v: unknown): NodeProps {
   set('spacing', oneOf(SECTION_SPACINGS, v.spacing));
   set('width', oneOf(CONTENT_WIDTHS, v.width));
   if (typeof v.tall === 'boolean') out.tall = v.tall;
+  set('pictures', parsePictures(v.pictures));
+  set('show', oneOf(PICTURE_SHOWS, v.show));
+  if (isAspect(v.shape)) out.shape = v.shape;
+  set('focus', oneOf(BG_FOCI, v.focus));
+  set('details', oneOf(FEATURE_DETAILS, v.details));
+  if (typeof v.sticky === 'boolean') out.sticky = v.sticky;
   set('background', parseBackground(v.background));
   set('color', parseColour(v.color));
   set('border', parseColour(v.border));
@@ -126,8 +147,7 @@ export function parseProps(v: unknown): NodeProps {
   set('originalSrc', str(v.originalSrc, 200_000));
   set('alt', str(v.alt, 300));
   set('art', oneOf(ART_KINDS, v.art));
-  if (typeof v.aspect === 'string' && (ASPECT.test(v.aspect) || v.aspect === 'auto'))
-    out.aspect = v.aspect;
+  if (isAspect(v.aspect) || v.aspect === 'auto') out.aspect = v.aspect;
   set('fit', oneOf(['cover', 'contain'] as const, v.fit));
   set('imageWidth', num(v.imageWidth, 24, 1280) && Math.round(num(v.imageWidth, 24, 1280)!));
   set('media', oneOf(MEDIA_MODES, v.media));
@@ -181,6 +201,14 @@ function parseOverrides(v: unknown): NodeOverrides | undefined {
     delete p.video;
     delete p.embed;
     delete p.mediaLook;
+    // A header stays in view at every size or at none.
+    delete p.sticky;
+    delete p.details;
+    // How a picture sits in its frame is the picture's at every size (pictures.ts).
+    delete p.pictures;
+    delete p.show;
+    delete p.shape;
+    delete p.focus;
     if (Object.keys(p).length) out[bp] = p;
   }
   return Object.keys(out).length ? out : undefined;
@@ -240,9 +268,10 @@ export function parseTheme(v: unknown, fallback: SiteTheme): SiteTheme {
       body: bodyFontId(isSiteFont(t.body) ? t.body : (fallback.type.body ?? DEFAULT_SITE_FONT)),
       headingWeight: num(t.headingWeight, 300, 900) ?? fallback.type.headingWeight,
       headingTracking: num(t.headingTracking, -0.08, 0.15) ?? fallback.type.headingTracking,
-      scale: num(t.scale, SCALE_MIN, SCALE_MAX) ?? fallback.type.scale,
+      scale: num(t.scale, SCALE_MIN, SCALE_STORED_MAX) ?? fallback.type.scale,
       baseSize: num(t.baseSize, BASE_SIZE_MIN, BASE_SIZE_MAX) ?? fallback.type.baseSize,
       ...(t.headingUpper === true ? { headingUpper: true as const } : {}),
+      ...(t.posterHeadings === true ? { posterHeadings: true as const } : {}),
     },
     palette: parsePalette(v.palette, fallback.palette),
     shape: oneOf(THEME_SHAPES, v.shape) ?? fallback.shape,

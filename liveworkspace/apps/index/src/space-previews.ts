@@ -12,7 +12,7 @@ import {
   type App,
   type Item,
 } from '@liveworkspace/index-client';
-import { personalScope, teamScope, type Person } from './auth';
+import { ownLiveScopes, spaceScopes, type Person } from './auth';
 import type { PersonContext } from './context';
 import type { Env } from './env';
 import type { BuiltQuery } from './folder-previews';
@@ -27,8 +27,10 @@ export type SpacePreview = { teamId: string | null; itemCount: number; items: It
 /** The person's spaces in the order the tiles take them: their own, then each team in the token's order. */
 function spacesOf(person: Person): { scope: string; teamId: string | null }[] {
   return [
-    { scope: personalScope(person.id), teamId: null },
-    ...[...new Set(person.teams)].map((id) => ({ scope: teamScope(id), teamId: id })),
+    ...ownLiveScopes(person).map((scope) => ({ scope, teamId: null })),
+    ...[...new Set(person.teams)].flatMap((id) =>
+      spaceScopes(id).map((scope) => ({ scope, teamId: id })),
+    ),
   ];
 }
 
@@ -69,18 +71,20 @@ async function spacePreviews(env: Env, person: Person, app: App | null): Promise
     db.prepare(q.items.sql).bind(...q.items.args),
     db.prepare(q.counts.sql).bind(...q.counts.args),
   ])) as [D1Result<ItemRow>, D1Result<{ scope: string; n: number }>];
-  const previews = spaces.map((s): SpacePreview => ({ teamId: s.teamId, itemCount: 0, items: [] }));
-  const byScope = new Map(spaces.map((s, k) => [s.scope, previews[k]!]));
+  const byTeam = new Map(
+    spaces.map((s) => [s.teamId, { teamId: s.teamId, itemCount: 0, items: [] } as SpacePreview]),
+  );
+  // A space made for a person has two scopes (own-spaces.ts), and one of them is always empty.
+  const byScope = new Map(spaces.map((s) => [s.scope, byTeam.get(s.teamId)!]));
   for (const row of counts.results) {
     const preview = byScope.get(row.scope);
-    if (preview) preview.itemCount = row.n;
+    if (preview) preview.itemCount += row.n;
   }
-  // A personal item has no team and a team's names it, so each lands in its own space.
-  const byTeam = new Map(previews.map((p) => [p.teamId, p]));
+  // The reader's own names no team and another space's names it, so each lands in its own space.
   for (const item of await decorate(env, person, items.results)) {
     byTeam.get(item.teamId)?.items.push(item);
   }
-  return previews;
+  return [...byTeam.values()];
 }
 
 export async function handleSpacePreviews(ctx: PersonContext): Promise<Response> {

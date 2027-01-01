@@ -2,13 +2,16 @@
 // each a glyph with its name, and the one line under its name. Pure: the card reads the pins store, the viewer and the
 // clock, and hands them in.
 
+import { isSharedSpace, spacesHere } from '@liveworkspace/ui/own-space';
 import type { Item } from '@liveworkspace/index-client';
 import { relativeSince } from '../time';
 import { kindWords } from '../words';
-import { isTrashExpired, trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
-import { daysLeft, NEXT_CLEAN_UP } from './trash-days';
-
-const DAY_MS = 86_400_000;
+import {
+  isTrashExpired,
+  TRASH_NEXT_CLEAN_UP,
+  trashCountdown,
+  trashDaysWords,
+} from '@liveworkspace/api-schema/trash';
 
 export type FileMarkKey = 'team' | 'shared' | 'public' | 'ai' | 'pinned' | 'view' | 'archived';
 export type FileMark = { key: FileMarkKey; label: string };
@@ -19,13 +22,18 @@ type Marked = Pick<
 > & { hasLinks?: boolean };
 
 /**
- * The item's marks, in their order: where it lives (Team; then Public, which wins over Shared), Made by AI, Pinned to
+ * The item's marks, in their order: whether others are in its space (Team; then Public, which wins over Shared), Made by AI, Pinned to
  * Home, View only and Archived. Private has no mark: most files are. A deleted item wears none.
  */
-export function fileMarks(item: Marked, pinned: boolean): FileMark[] {
+export function fileMarks(
+  item: Marked,
+  pinned: boolean,
+  // Whether anyone else is in its space.
+  shared: boolean = isSharedSpace(spacesHere(), item.teamId),
+): FileMark[] {
   if (item.trashedAt) return [];
   const out: FileMark[] = [];
-  if (item.teamId) out.push({ key: 'team', label: 'Team: everyone in the team can open it' });
+  if (shared) out.push({ key: 'team', label: 'Team: everyone in its space can open it' });
   if (item.summary?.public === true)
     out.push({ key: 'public', label: 'Public: anyone can find it' });
   else if (item.sharedVia)
@@ -40,9 +48,13 @@ export function fileMarks(item: Marked, pinned: boolean): FileMark[] {
   return out;
 }
 
-/** Whether only its owner reaches it: no team, no link either way, not public. Said on hover, never marked. */
-export function onlyYou(item: Marked): boolean {
-  return !item.teamId && !item.sharedVia && !item.hasLinks && item.summary?.public !== true;
+/** Whether only the reader reaches it: nobody else in its space, no link either way, not public. Said on hover, never
+ *  marked. */
+export function onlyYou(
+  item: Marked,
+  shared: boolean = isSharedSpace(spacesHere(), item.teamId),
+): boolean {
+  return !shared && !item.sharedVia && !item.hasLinks && item.summary?.public !== true;
 }
 
 // A livedocuments document's leading page kind (`summary.pageKind`), as the card names it.
@@ -59,13 +71,14 @@ export function kindWordOf(item: Pick<Item, 'app' | 'summary'>): string {
   return (typeof page === 'string' && PAGE_KIND_WORDS[page]) || kindWords(item.app).one;
 }
 
-/** "Deletes in 12 days", "Deletes in 1 day", "Deletes today", "Removed at the next clean-up": a deleted item's countdown to its own `purgeAt`. */
+/** "Deletes in 12 days", "Deletes in 1 day", "Deletes today" in its last 24 hours, "Deletes in under 7 days" just after a
+ *  delete, "Removed at the next clean-up": a deleted item's countdown to its own `purgeAt`, never more than is left. */
 export function deletesIn(item: Pick<Item, 'trashedAt' | 'purgeAt'>, now: number): string {
-  if (isTrashExpired(item.trashedAt ?? now, now, item.purgeAt)) return NEXT_CLEAN_UP;
-  // Its last day is the last 24 hours before it goes: the day count rounds up, so it would still say "1 day" there.
-  if (trashPurgeDueAt(item.trashedAt ?? now, item.purgeAt) - now < DAY_MS) return 'Deletes today';
-  const days = daysLeft(item.trashedAt ?? now, now, item.purgeAt);
-  return days === 1 ? 'Deletes in 1 day' : `Deletes in ${days} days`;
+  const trashedAt = item.trashedAt ?? now;
+  if (isTrashExpired(trashedAt, now, item.purgeAt)) return TRASH_NEXT_CLEAN_UP;
+  const { days, under } = trashCountdown(trashedAt, now, item.purgeAt);
+  if (days === 0) return 'Deletes today';
+  return `Deletes in ${under ? 'under ' : ''}${trashDaysWords(days)}`;
 }
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;

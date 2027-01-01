@@ -15,6 +15,7 @@ import type { RoomOutgoing } from '@livedocuments/api-schema';
 import type { CanvasTool } from '@/components/palette/palette.types';
 import { trimLaserBuffer, type LaserPoint } from '@liveworkspace/workbench/lib/laser-buffer';
 import type { LaserConfig } from '@/lib/laser-config';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 export const BROADCAST_THROTTLE_MS = 33;
 // The viewport (docs/specs/012-collaboration/follow-me-viewport.md) publishes at ~10 Hz, a third of the cursor's rate: a
@@ -84,6 +85,8 @@ type ViewportSample = {
 };
 
 export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastApi {
+  // Published while anyone else can be here: a link, or a space with others in it.
+  const sharedSpace = useSharedSpace(deps.documentTeamId);
   const { activeId, canvasTool } = deps;
   const [localLaserTrail, setLocalLaserTrail] = useState<LaserPoint[]>([]);
   const lastCursorSentRef = useRef(0);
@@ -125,8 +128,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   }
 
   const broadcastCursor = (pos: { x: number; y: number } | null) => {
-    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !deps.documentTeamId))
-      return;
+    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !sharedSpace)) return;
     const send = (at: { x: number; y: number } | null) => {
       lastCursorSentRef.current = performance.now();
       deps.roomRef.current?.send({
@@ -178,8 +180,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
     if (now - lastLaserSentRef.current < BROADCAST_THROTTLE_MS) return;
     lastLaserSentRef.current = now;
     setLocalLaserTrail((prev) => trimLaserBuffer([...prev, { x, y, t: now }]));
-    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !deps.documentTeamId))
-      return;
+    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !sharedSpace)) return;
     deps.roomRef.current?.send({
       kind: 'op',
       // The pen rides the sample (docs/specs/008-canvas/laser-panel.md) so peers draw MY laser, not
@@ -195,8 +196,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
     zoom: number,
     size: { width: number; height: number },
   ) => {
-    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !deps.documentTeamId))
-      return;
+    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !sharedSpace)) return;
     const send = (view: ViewportSample) => {
       lastViewportSentRef.current = performance.now();
       deps.roomRef.current?.send({

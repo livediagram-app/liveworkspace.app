@@ -12,7 +12,7 @@ export const RULE_TABS_MAX = 200;
 export const tabLimitWords = (itemWord: ItemWord): string =>
   inTabWords(`This ${itemWord} has ${RULE_TABS_MAX} tabs, the most a rule adds to`, itemWord);
 export const TEMPLATE_GONE = 'The template is gone';
-export const TEMPLATE_FAILED = "Couldn't make a tab from that template";
+export const TEMPLATE_FAILED = 'Couldn’t make a tab from that template';
 export const TAB_TOO_LARGE = 'The tab came out too large to store';
 
 export interface AddTemplateTabInput<Tab> {

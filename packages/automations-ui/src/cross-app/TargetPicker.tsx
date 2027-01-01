@@ -3,7 +3,8 @@
 // Where a step in another app acts (liveworkspace/docs/specs/018-automations/automations.md "Steps in other apps";
 // blueprint cross-app.md "Picking the target"): the person's Recent in the apps the step reaches, as the Connect list
 // draws them (ConnectRow). Only an item they can edit may be picked: one they can only view stays in the list, locked
-// and saying so, so nobody wonders where it went. The item the rule lives in is left out.
+// and saying so, so nobody wonders where it went. The item the rule lives in is left out. Sites that share a name each
+// say the address they are live at, which is asked only for those.
 import { useId, useMemo, useState } from 'react';
 import type { App, IndexClient, Item } from '@liveworkspace/index-client';
 import { Button, CompactEmptyState, Dialog, PANEL_INK, lucideGlyph } from '@liveworkspace/ui';
@@ -16,6 +17,7 @@ import {
 } from '@liveworkspace/workbench/components/connect/ConnectRow';
 import { useRecentFiles } from '@liveworkspace/workbench/components/connect/useRecentFiles';
 import { AutomationsHelp } from '../AutomationsHelp';
+import { useSameNameAddresses } from './same-name';
 
 const SearchGlyph = lucideGlyph(lucideSearch, 15);
 const ClockGlyph = lucideGlyph(lucideClock, 20);
@@ -47,7 +49,7 @@ export function TargetPicker({
   onPick,
   onClose,
 }: {
-  client: Pick<IndexClient, 'listItems'>;
+  client: Pick<IndexClient, 'listItems' | 'automationTarget'>;
   // The item the rule lives in, never its own target.
   hostId: string;
   apps: readonly App[];
@@ -69,6 +71,7 @@ export function TargetPicker({
     () => (files.state === 'ready' ? targetItems(files.items, apps, query) : []),
     [files, apps, query],
   );
+  const addresses = useSameNameAddresses(client, shown);
   return (
     <Dialog open onClose={onClose} titleId={titleId} size="lg" phoneSheet>
       <HeroDialogHeader
@@ -138,6 +141,7 @@ export function TargetPicker({
                 state={targetRowState(item)}
                 error={null}
                 now={now}
+                note={addresses.get(item.id)}
                 onPress={() => onPick(item)}
               />
             ))}

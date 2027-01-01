@@ -290,6 +290,7 @@ function SummaryView({
           ]}
           action="Start Round"
           initial={nextRoundName(form)}
+          current={{ round: current, name: rounds ? name(current) : 'Round 1' }}
           onSave={async (given) => {
             const failed = await actions.start(current, given);
             if (failed === null) setPicked(null);

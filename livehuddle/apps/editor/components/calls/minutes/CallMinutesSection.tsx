@@ -8,7 +8,7 @@
 import { useEffect, useId, useState } from 'react';
 import type { CallMinutesResponse } from '@livehuddle/api-schema';
 import { Button } from '@livehuddle/ui';
-import { isOwnerScope } from '@liveworkspace/subscription';
+import { isOwnerScope, sameSpace } from '@liveworkspace/subscription';
 import {
   ownerViewOf,
   proOn,
@@ -61,9 +61,9 @@ export function CallMinutesSection({ caller }: { caller: CallsCaller | null }) {
   // The owner's own count, where this person may see it: theirs, or their team's.
   const me = mine.status === 'ready' ? mine.me : null;
   const summary =
-    me?.personal.owner === view.owner
+    me && sameSpace(me.personal.owner, view.owner)
       ? me.personal
-      : (me?.teams.find((team) => team.owner === view.owner) ?? null);
+      : (me?.teams.find((team) => sameSpace(team.owner, view.owner)) ?? null);
   // The service's limit as the page holds it, read again after an upgrade; the api's answers from a minute's cache.
   const limit =
     summary?.limits.callMinutesPerMonth ?? view.limits?.callMinutesPerMonth ?? read.limit;

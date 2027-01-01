@@ -87,6 +87,7 @@ export function useEditorState(opts: { surface?: EditorSurface } = {}) {
     pagesSlice,
   });
   const historySlice = useEditorUndoState({
+    sessionSlice,
     designSlice,
     selectionSlice,
     pagesSlice,

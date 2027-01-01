@@ -8,6 +8,7 @@ import {
   replaceSection,
   sectionRoot,
   updateSectionTree,
+  withOneDisplay,
   type SectionKind,
   type Site,
 } from '@livesites/design/site';
@@ -52,7 +53,7 @@ export function swapSectionLayout(
     };
   }
   const out = swapLayout(section, variantId, opts);
-  return out ? replaceSection(site, sectionId, out) : site;
+  return out ? replaceSection(site, sectionId, withOneDisplay(site, out)) : site;
 }
 
 /** A new header or footer keeps the words of the site's own: its content, read from its tree. A site with none
@@ -61,5 +62,7 @@ export function chromeContent(site: Site, kind: SectionKind): SectionContent | u
   if (kind !== 'header' && kind !== 'footer') return undefined;
   const slot = kind === 'header' ? SITE_HEADER : SITE_FOOTER;
   const own = site.sections.find((s) => s.pageId === slot);
-  return own ? extractContent(sectionRoot(site, own)) : { brand: site.settings.name, buttons: [] };
+  return own
+    ? extractContent(sectionRoot(site, own))
+    : { brand: site.settings.name, buttons: [], look: { sticky: true } };
 }

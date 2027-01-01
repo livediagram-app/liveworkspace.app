@@ -25,6 +25,9 @@ const CONTENT: ReadonlySet<string> = new Set([
   'video',
   'embed',
   'mediaHeight',
+  'show',
+  'shape',
+  'focus',
   'bgSrc',
   'bgArt',
 ]);

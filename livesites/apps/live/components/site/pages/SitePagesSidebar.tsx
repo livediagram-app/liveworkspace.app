@@ -1,4 +1,5 @@
 'use client';
+import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import { useMediaQuery } from '@liveworkspace/ui';
 // The Pages sidebar (docs/specs/004-interface-design/site-editor.md "Pages sidebar"): always down the canvas's left on
@@ -7,13 +8,20 @@ import { useMediaQuery } from '@liveworkspace/ui';
 // Collapse folds it to a slim rail of page icons with Add Page, Preview and Expand at its foot, remembered in this browser; the window decides until the person chooses (a rail under 1200 px). A phone has the Pages sheet instead
 // (SitePagesSheet).
 import {
+  lucideChartNoAxesColumnIncreasing,
   lucidePanelLeftClose,
   lucidePanelLeftOpen,
   lucideDatabase,
   lucideFileText,
   lucideHouse,
+  lucideListTree,
   lucidePlus,
 } from '@liveworkspace/icons/lucide';
+import {
+  SidebarViewSwitch,
+  sidebarPanelId,
+  sidebarTabId,
+} from '@liveworkspace/workbench/components/canvas/SidebarViewSwitch';
 import { DockedSidebar } from '@liveworkspace/workbench/components/canvas/DockedSidebar';
 import {
   CONTENTS_FOOT_BUTTON,
@@ -32,6 +40,12 @@ import { toolbarTopClearancePx } from '@/lib/canvas-chrome';
 import { track } from '@/lib/telemetry';
 import { setSiteEditor, useSiteEditor } from '../site-editor-store';
 import { useSite } from '../useSite';
+import {
+  showSiteView,
+  SITE_VIEW_LABELS,
+  SITE_VIEWS,
+  useSiteViewSwitch,
+} from '../dashboard/useSiteViewSwitch';
 import { PreviewButton } from '../preview/PreviewButton';
 import { SiteChromeControls } from '../chrome/SiteChromeControls';
 import { SiteMapList } from './SiteMapList';
@@ -44,9 +58,19 @@ export const SITE_PAGES_WIDTH_KEY = 'livesites:pages-sidebar-width';
 /** The rail's width, px at the panels' UI scale. */
 export const SITE_PAGES_RAIL_WIDTH = 52;
 
+// The Dashboard's jump links load with it, the first time the switch is pressed (site-dashboard.md blueprint).
+const DashboardNav = dynamic(
+  () => import('../dashboard/DashboardNav').then((m) => m.DashboardNav),
+  {
+    ssr: false,
+  },
+);
+
+const Dash = lucideGlyph(lucideChartNoAxesColumnIncreasing, 16);
 const Collapse = lucideGlyph(lucidePanelLeftClose, 16);
 const Expand = lucideGlyph(lucidePanelLeftOpen, 16);
 const Plus = lucideGlyph(lucidePlus, 16);
+const SiteMapIcon = lucideGlyph(lucideListTree, 16);
 const House = lucideGlyph(lucideHouse, 16);
 const PageIcon = lucideGlyph(lucideFileText, 16);
 const Collection = lucideGlyph(lucideDatabase, 16);
@@ -120,11 +144,13 @@ export function SitePagesSidebar({ peek }: { peek?: Peek } = {}) {
   const toolbarScale = useUiScale('toolbar');
   const scale = useUiScale('panels');
   const sized = useSitePagesWidth();
+  const { available, view, dashboard } = useSiteViewSwitch();
   if (!site) return null;
+  const scope = peek ? 'peek' : 'site';
   const sidebar = (
     <DockedSidebar
       side="left"
-      label="Pages"
+      label={SITE_VIEW_LABELS[view]}
       top={toolbarTopClearancePx(toolbarScale)}
       width={sized.width}
       scale={scale}
@@ -152,23 +178,46 @@ export function SitePagesSidebar({ peek }: { peek?: Peek } = {}) {
         />
       }
     >
-      <div className="flex h-11 shrink-0 items-center pl-3 pr-2">
-        <h2 className="min-w-0 flex-1 truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">
-          Pages
-        </h2>
-      </div>
+      {available ? (
+        <div className="shrink-0 px-2.5 py-2">
+          <SidebarViewSwitch
+            views={SITE_VIEWS}
+            labels={SITE_VIEW_LABELS}
+            view={view}
+            onChange={showSiteView}
+            scope={scope}
+          />
+        </div>
+      ) : (
+        <div className="flex h-11 shrink-0 items-center pl-3 pr-2">
+          <h2 className="min-w-0 flex-1 truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">
+            Pages
+          </h2>
+        </div>
+      )}
       <div
+        {...(available
+          ? {
+              role: 'tabpanel',
+              id: sidebarPanelId(view, scope),
+              'aria-labelledby': sidebarTabId(view, scope),
+            }
+          : {})}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
         onWheel={(e) => e.stopPropagation()}
       >
-        <SiteMapList site={site} canEdit={canEdit} actions={actions} commit={commit} />
+        {dashboard ? (
+          <DashboardNav />
+        ) : (
+          <SiteMapList site={site} canEdit={canEdit} actions={actions} commit={commit} />
+        )}
       </div>
       {/* The foot row, pinned under the list as livedocuments' Contents has it (Thomas, 2026-12-20: "Add Page should be
           sticky bottom like in livedocuments, and the collapse button should be there also"): Add Page wide, then
           Preview and Collapse Pages square at its right (Thomas, 2026-12-29: "I want a preview button next to Add Page
           in the left sidebar"). Add Page opens its fields in a popover (AddPagePopover), never inline. */}
       <div data-site-pages-foot="" className={CONTENTS_FOOT_ROW}>
-        {canEdit ? (
+        {canEdit && !dashboard ? (
           <HoverCard
             className="min-w-0 flex-1"
             title="Add Page"
@@ -210,7 +259,7 @@ export function SitePagesSidebar({ peek }: { peek?: Peek } = {}) {
           </button>
         </HoverCard>
       </div>
-      {canEdit && !peek ? <AddPagePopover site={site} actions={actions} /> : null}
+      {canEdit && !peek && !dashboard ? <AddPagePopover site={site} actions={actions} /> : null}
       <SiteChromeControls />
     </DockedSidebar>
   );
@@ -245,6 +294,7 @@ export function SitePagesRail({
   const current = useSiteEditor((s) => s.pageId) ?? site?.pages[0]?.id;
   const toolbarScale = useUiScale('toolbar');
   const scale = useUiScale('panels');
+  const { available, dashboard } = useSiteViewSwitch();
   if (!site) return null;
   const rows = siteMap(site.pages);
   return (
@@ -262,7 +312,48 @@ export function SitePagesRail({
       }}
       className="pointer-events-auto absolute bottom-3 left-3 z-[var(--z-panel)] flex flex-col items-center gap-1 overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 shadow-md shadow-slate-900/5 motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:starting:-translate-x-2 motion-safe:starting:opacity-0 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40"
     >
+      {available ? (
+        <div
+          role="group"
+          aria-label="Sidebar view"
+          data-site-view-rail=""
+          className="flex shrink-0 flex-col items-center gap-1 border-b border-slate-100 pb-1.5 dark:border-slate-800"
+        >
+          {SITE_VIEWS.map((v) => {
+            const on = (v === 'dashboard') === dashboard;
+            const Glyph = v === 'dashboard' ? Dash : SiteMapIcon;
+            return (
+              <HoverCard
+                key={v}
+                title={SITE_VIEW_LABELS[v]}
+                description={
+                  v === 'dashboard'
+                    ? 'Whether the site is live, what needs you, and its visits.'
+                    : 'The page you were on, as you left it.'
+                }
+              >
+                <button
+                  type="button"
+                  aria-label={SITE_VIEW_LABELS[v]}
+                  aria-pressed={on}
+                  data-site-view={v}
+                  onClick={() => showSiteView(v)}
+                  className={
+                    on
+                      ? `${RAIL_BUTTON} bg-slate-200/70 text-slate-900 dark:bg-slate-700 dark:text-white`
+                      : RAIL_BUTTON
+                  }
+                >
+                  <Glyph />
+                </button>
+              </HoverCard>
+            );
+          })}
+        </div>
+      ) : null}
       <ol
+        // In the Dashboard the rail holds the two views alone.
+        hidden={dashboard}
         className="flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto"
         onWheel={(e) => e.stopPropagation()}
       >
@@ -301,12 +392,13 @@ export function SitePagesRail({
           );
         })}
       </ol>
+      {dashboard ? <span className="flex-1" /> : null}
       {/* The foot, as the sidebar's: Add Page, Preview, then Expand, just above the editor's controls. */}
       <div
         data-site-pages-foot=""
         className="flex shrink-0 flex-col items-center gap-1 border-t border-slate-100 pt-1.5 dark:border-slate-800"
       >
-        {canEdit ? (
+        {canEdit && !dashboard ? (
           <HoverCard
             title="Add Page"
             description={

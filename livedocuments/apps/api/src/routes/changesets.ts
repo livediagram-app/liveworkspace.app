@@ -101,6 +101,7 @@ async function handleSubmit(
     tokenName: ctx.token?.name ?? null,
     frontDoor: frontDoorOf(ctx.request),
     tabScoped: (grantOn(ctx, document.id)?.tabScope ?? null) !== null,
+    teams: ctx.teams ?? null,
     ...(ctx.waitUntil ? { waitUntil: ctx.waitUntil } : {}),
   });
   refreshAfterWrite(ctx, document.id, tabId, author, result);
@@ -169,6 +170,7 @@ async function handleRevert(
     tokenName: ctx.token?.name ?? null,
     frontDoor: frontDoorOf(ctx.request),
     tabScoped: (grantOn(ctx, document.id)?.tabScope ?? null) !== null,
+    teams: ctx.teams ?? null,
     ...(ctx.waitUntil ? { waitUntil: ctx.waitUntil } : {}),
   });
   refreshAfterWrite(ctx, document.id, record.tabId, author, result);

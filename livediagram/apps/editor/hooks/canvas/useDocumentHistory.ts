@@ -12,6 +12,7 @@ import {
   withSettled,
   type RebasingHistory,
 } from '@liveworkspace/workbench/lib/remote-op-log';
+import { useUndoLeftSignal } from '@liveworkspace/workbench/hooks/editor/useUndoLeftNotice';
 import { endUndoBursts } from '@liveworkspace/workbench/lib/undo-bursts';
 
 // Bounded undo/redo over the tabs array. See docs/specs/008-canvas/canvas-and-palette.md ("Undo / Redo").
@@ -70,7 +71,7 @@ export function historyCommit(h: History, mapTabs: (tabs: Tab[]) => Tab[]): Hist
   if (sameTabs(h.present, present)) return h;
   return {
     ...h,
-    ...stacksAfterStep(h, HISTORY_LIMIT),
+    ...stacksAfterStep(h, HISTORY_LIMIT, present),
     present,
   };
 }
@@ -212,6 +213,9 @@ type DocumentHistory = {
   applyRemoteOp: (apply: (tabs: Tab[]) => Tab[]) => void;
   undo: () => void;
   redo: () => void;
+  // The tabs an undo or a redo pressed now would leave, without taking it.
+  peekUndo: () => Tab[];
+  peekRedo: () => Tab[];
 };
 
 export function useDocumentHistory(initialTabs: Tab[]): DocumentHistory {
@@ -220,6 +224,7 @@ export function useDocumentHistory(initialTabs: Tab[]): DocumentHistory {
     present: initialTabs,
     future: [],
   });
+  useUndoLeftSignal(history.leftAsIs);
 
   const commit = (mapTabs: (tabs: Tab[]) => Tab[]) => {
     setHistory((h) => historyCommit(h, mapTabs));
@@ -295,5 +300,7 @@ export function useDocumentHistory(initialTabs: Tab[]): DocumentHistory {
     applyRemoteOp,
     undo,
     redo,
+    peekUndo: () => historyUndo(history).present,
+    peekRedo: () => historyRedo(history).present,
   };
 }

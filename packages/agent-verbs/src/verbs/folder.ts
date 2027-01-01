@@ -1,5 +1,5 @@
 // The folder verbs (docs/specs/015-api/cli.md "Commands": `folder ls`, `folder create`; blueprint CLI86, CLI87): the
-// person's folders as paths with their ids, and a new folder, at the top of My Work or inside another. A
+// person's folders as paths with their ids, and a new folder, at the top of their own space or inside another. A
 // workbench names a project's folder by these ids (`workbench open --workspace --folder <f>`).
 
 import { z } from 'zod';
@@ -33,7 +33,7 @@ export function createFolderVerbs({
   const folderLs = defineVerb({
     id: 'folder.ls',
     summary: 'The folders, as paths with their ids',
-    description: `Lists your folders as paths: My Work first, then each team you joined, depth first. Each line is the folder’s id, its path and its library; ${workbench ? 'workbench open --workspace --folder and folder create --in take' : 'folder create --in takes'} the id.`,
+    description: `Lists your folders as paths: your own space first, then each team you joined, depth first. Each line is the folder’s id, its path and its library; ${workbench ? 'workbench open --workspace --folder and folder create --in take' : 'folder create --in takes'} the id.`,
     behaviour: 'read',
     input: z.object({}),
     output: z.object({ folders: z.array(folderRow) }),
@@ -58,7 +58,7 @@ export function createFolderVerbs({
     id: 'folder.create',
     summary: 'A new folder',
     description:
-      'Makes a folder named <name> at the top of My Work, or inside the folder --in names (its id, id prefix, name or path); inside a team’s folder it is the team’s. Prints its id and path.',
+      'Makes a folder named <name> at the top of your own space, or inside the folder --in names (its id, id prefix, name or path); inside a team’s folder it is the team’s. Prints its id and path.',
     behaviour: 'write',
     input: z.object({
       name: z.string().trim().min(1).max(FOLDER_NAME_MAX_LENGTH).describe('The new folder’s name'),

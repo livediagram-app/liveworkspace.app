@@ -13,6 +13,7 @@ import {
   type SiteNode,
   type SiteSection,
 } from '@livesites/design/site';
+import { NEW_PART } from './new-parts';
 import { SLOTS } from './section-kit';
 import { extractContent, type ItemContent } from './section-content';
 import { backdropHost, contentWithBackdrop } from './section-backdrop';
@@ -34,6 +35,7 @@ export type SamplePartName =
   | 'field'
   | 'rows'
   | 'title'
+  | 'subtitle'
   | 'text'
   | 'meta'
   | 'points';
@@ -65,7 +67,7 @@ const LABELS: Partial<Record<SectionKind, 'title' | 'meta'>> = {
 type Samples = {
   own: Partial<Record<string, ReadonlySet<string>>>;
   buttons: ReadonlySet<string>;
-  items: Record<'title' | 'text' | 'meta' | 'points' | 'button', ReadonlySet<string>>;
+  items: Record<'title' | 'subtitle' | 'text' | 'meta' | 'points' | 'button', ReadonlySet<string>>;
   /** Each field's placeholder, by its label. */
   fields: ReadonlyMap<string, string>;
   alts: ReadonlySet<string>;
@@ -93,8 +95,9 @@ function samplesOf(kind: SectionKind): Samples {
     buttons: set(...(s.buttons ?? []).map((b) => b.text), NEW_BUTTON),
     items: {
       title: set(...all.map((i) => i.title)),
+      subtitle: kind === 'features' ? set(NEW_PART.subtitle) : set(),
       text: set(...all.map((i) => i.text)),
-      meta: set(...all.map((i) => i.meta)),
+      meta: set(...all.map((i) => i.meta), kind === 'features' ? NEW_PART.meta : undefined),
       // A footer column's lines are its text's (footer-links.ts).
       points: set(
         ...all.flatMap((i) => i.points ?? []),
@@ -198,6 +201,9 @@ export function sampleParts(section: Drawn, root: SiteNode): SamplePart[] {
       case SLOTS.itemTitle:
         if (s.items.title.has(words)) add(n, 'title', item);
         break;
+      case SLOTS.itemSubtitle:
+        if (s.items.subtitle.has(words)) add(n, 'subtitle', item);
+        break;
       case SLOTS.itemText:
         if (s.items.text.has(words)) add(n, 'text', item);
         break;
@@ -297,6 +303,7 @@ const brief = (s: string) => {
 // An item's parts in one order, whatever order its layout draws them in, so like items read as one.
 const ITEM_ORDER: readonly SamplePartName[] = [
   'title',
+  'subtitle',
   'text',
   'meta',
   'points',

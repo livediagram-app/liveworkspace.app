@@ -109,6 +109,7 @@ const CROSS_TARGET: Readonly<Record<string, string>> = {
   kb_page: 'Handbook',
   space_post: 'Studio',
   doc_tab: 'Release Notes',
+  site_publish: 'Harbour',
 };
 async function fillCross(key: string) {
   const panel = () => document.querySelector<HTMLElement>('[data-step-panel]')!;
@@ -375,6 +376,7 @@ describe('building a rule', () => {
       'kb_page',
       'space_post',
       'doc_tab',
+      'site_publish',
       'inbox_notice',
       'ai',
     ]);
@@ -400,7 +402,7 @@ describe('building a rule', () => {
       text: 'Look at {{item.name}}',
     });
     // Each target was read once, however often its panel drew.
-    expect(fakes.automationTarget).toHaveBeenCalledTimes(4);
+    expect(fakes.automationTarget).toHaveBeenCalledTimes(5);
     // Revert names the snapshot it picked, and the list was read once for all of it.
     const revert = client.create.mock.calls[1]![1] as ItemRuleBody;
     expect(revert.steps[0]).toEqual({
@@ -658,6 +660,22 @@ describe('the Audit Trail', () => {
   });
 });
 
+describe('an app whose item is always one tab', () => {
+  it('has no Tab column, no tab for a run and no way to one', async () => {
+    render(<Screen client={itemClient()} over={{ oneTab: true }} />);
+    await screen.findByText('Nightly Snapshot');
+    fireEvent.click(screen.getByRole('tab', { name: 'Audit Trail' }));
+    await screen.findByText('Result');
+    await waitFor(() => expect(document.querySelector('[data-run-row="run1"]')).toBeTruthy());
+    expect(screen.queryByText('Tab')).toBeNull();
+    expect(screen.queryByText('No tab')).toBeNull();
+    expect(screen.queryByText('Roadmap')).toBeNull();
+    const first = document.querySelector<HTMLElement>('[data-run-row="run1"]')!;
+    fireEvent.click(within(first).getByRole('button', { name: /Expand run/ }));
+    expect(within(first).queryByRole('button', { name: 'Open Tab' })).toBeNull();
+  });
+});
+
 describe('what a rule needs', () => {
   const needs = (id: string) => row(id).querySelector('[data-rule-needs]')?.textContent ?? null;
 
@@ -697,7 +715,7 @@ describe('what a rule needs', () => {
     expect(needs('r5')).toBe('Needs Attention: A tab is gone · Pick a connection');
     // The sentence names a snapshot by the item's own name for it, and a gone one as gone.
     expect(sentenceOf('r4')).toContain('Revert to “Clean board”');
-    expect(sentenceOf('r2')).toContain("Revert to “a snapshot that's gone”");
+    expect(sentenceOf('r2')).toContain('Revert to “a snapshot that’s gone”');
     expect(fakes.snapshots).toHaveBeenCalledTimes(1);
     expect(fakes.listWebhooks).toHaveBeenCalledTimes(1);
     expect(fakes.listWebhooks).toHaveBeenCalledWith('d1', null);

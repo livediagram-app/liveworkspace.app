@@ -93,7 +93,7 @@ describe('GET /space-dash: how many go at the next clean-up', () => {
     const ada = await person('user_due');
     bin('p:user_due', 6, 8, 7);
     bin('p:user_due', 1, 29, 30);
-    fake.tiers.set('p:user_due', 'pro');
+    fake.tiers.set('t:my_user_due', 'pro');
     const got = await trash(ada.auth);
     expect(got.due).toEqual({ count: 0, more: false });
     // The card's order and dates are the Trash's too: the one trashed on Pro goes first now.

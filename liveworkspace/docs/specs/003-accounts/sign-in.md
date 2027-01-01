@@ -174,7 +174,9 @@ account's email**, the same kind of code that signs in, and only the person who 
    The code goes to the account's own address, never one the caller names, in the brand of the app that asked. A new
    code replaces the one before it.
 2. **The code is checked, before anything is deleted.** The app's Worker sends the code it was given to
-   `POST /api/auth/delete-account/check` (`checkDeletionCode`). A wrong code deletes nothing in any app.
+   `POST /api/auth/delete-account/check` (`checkDeletionCode`). A wrong code deletes nothing in any app. Nor does a right one while the space made for the
+   person has others in it and can't be left to them just now (`503 own_space_unavailable`,
+   [own-space.md](own-space.md#closing-an-account)).
 3. **The app deletes its own data, then closes the account.** `POST /api/auth/delete-account` takes the same client
    credentials, the access token and the code (`closeAccount`), checks the code again and spends it, then closes the
    account. The check here is the one that counts: no app can close an account without the code, whatever it checked

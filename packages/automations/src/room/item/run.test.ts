@@ -362,7 +362,7 @@ describe('a run', () => {
     const both = await fire(w);
     const unwired = both.find((r) => r.ruleId === first.id);
     const locked = both.find((r) => r.ruleId !== first.id);
-    expect(unwired).toMatchObject({ result: 'failed', reason: "Unwired can't run here" });
+    expect(unwired).toMatchObject({ result: 'failed', reason: 'Unwired can’t run here' });
     expect(locked).toMatchObject({
       result: 'failed',
       reason: 'The box is locked',
@@ -492,8 +492,8 @@ describe('the shared steps', () => {
     }
     expect(reasons).toEqual([
       NAME_EMPTY,
-      "Couldn't take the snapshot: too_large",
-      "Couldn't revert: unreadable",
+      'Couldn’t take the snapshot: too_large',
+      'Couldn’t revert: unreadable',
       NAME_EMPTY,
       'This document holds as many tabs as it may',
     ]);
@@ -505,7 +505,7 @@ describe('the shared steps', () => {
       trigger: { kind: 'joined' },
       steps: [{ kind: 'add_tab', template: 't', name: 'Retro' }],
     });
-    expect((await fire(w))[0]!.reason).toBe("This document can't add a tab from a template");
+    expect((await fire(w))[0]!.reason).toBe('This document can’t add a tab from a template');
   });
 
   it('revert inside a silent window: no edit, no tab event, and the snapshot by name', async () => {
@@ -572,8 +572,8 @@ describe('the shared steps', () => {
     await one(world({ mail: null }), { owner: true });
     expect(reasons).toEqual([
       EMAIL_NOBODY,
-      "Couldn't email whoever started it: no address to send to",
-      "Couldn't email whoever started it: the email could not be sent",
+      'Couldn’t email whoever started it: no address to send to',
+      'Couldn’t email whoever started it: the email could not be sent',
       EMAIL_EMPTY,
       EMAIL_NOT_SET_UP,
     ]);
@@ -619,7 +619,7 @@ describe('the shared steps', () => {
       result: 'skipped',
       reason: 'This document has sent its 50 emails to typed-in addresses today',
     });
-    expect(texts(second!)[1]).toBe("Emailed nobody (1 unsubscribed, 1 left out by today's limit)");
+    expect(texts(second!)[1]).toBe('Emailed nobody (1 unsubscribed, 1 left out by today’s limit)');
     expect(w.mailed).toHaveLength(2);
     // A day's count that cannot be read sends nothing.
     w.sql.exec("UPDATE automation_email_days SET sent = 'x'");
@@ -645,9 +645,9 @@ describe('the shared steps', () => {
     expect(run).toMatchObject({
       result: 'skipped',
       reason:
-        "The owner's items have sent all the emails to typed-in addresses they can today (200)",
+        'The owner’s items have sent all the emails to typed-in addresses they can today (200)',
     });
-    expect(texts(run!)[1]).toBe("Emailed a@example.com (1 left out by today's limit)");
+    expect(texts(run!)[1]).toBe('Emailed a@example.com (1 left out by today’s limit)');
     expect(w.mailed.map((m) => m.to)).toEqual(['a@example.com']);
   });
 
@@ -670,11 +670,11 @@ describe('the shared steps', () => {
     });
     const [some] = await fire(w);
     expect(some!.result).toBe('done');
-    expect(texts(some!)[1]).toBe("Emailed a@example.com (couldn't send to b@example.com)");
+    expect(texts(some!)[1]).toBe('Emailed a@example.com (couldn’t send to b@example.com)');
     refused.add('a@example.com');
     const [none] = await fire(w);
     expect(none).toMatchObject({ result: 'failed' });
-    expect(texts(none!)[1]).toBe("Emailed nobody (couldn't send to a@example.com and 1 more)");
+    expect(texts(none!)[1]).toBe('Emailed nobody (couldn’t send to a@example.com and 1 more)');
   });
 
   it('post a message through a connection, about the run’s tab, and fail on a refusal', async () => {

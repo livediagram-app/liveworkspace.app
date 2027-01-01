@@ -52,6 +52,17 @@ const stateNow = () => w.room('d1').object.github.summary()?.state ?? null;
 const diagram = async (person = ANA) =>
   (await w.account(person)).connections[0]!.repositories[0]!.diagrams[0];
 
+/** Ana's diagram listed by a repository she connected before her space went to Free. */
+async function connectedOnFree() {
+  w.person(ANA, 'Ana Lima', 'ana');
+  await w.create(ANA, 'd1');
+  await w.repository(['d1'], { push: ['ana', 'ben'] });
+  tiers[`t:my_${ANA}`] = 'pro';
+  expect(await w.trip(ANA, 'ana')).toBe('connected');
+  tiers = {};
+  await w.settle();
+}
+
 describe('diagrams kept in GitHub and Pro', () => {
   it('Pro off: it locks, and nothing is asked', async () => {
     w = await world(false);
@@ -62,18 +73,18 @@ describe('diagrams kept in GitHub and Pro', () => {
 
   it('a Free space’s doesn’t lock and says why; opening the page after an upgrade locks it', async () => {
     w = await world(true);
-    await w.kept();
+    await connectedOnFree();
     expect(stateNow()).toBeNull();
     expect(await diagram()).toEqual({
       id: 'd1',
       name: 'Board',
       reason: 'needs_pro',
-      space: `p:${ANA}`,
+      space: `t:my_${ANA}`,
     });
     expect((await w.save(ANA, 'd1', { id: 'd1-t1', name: 'One', elements: [box('b')] })).ok).toBe(
       true,
     );
-    tiers[`p:${ANA}`] = 'pro';
+    tiers[`t:my_${ANA}`] = 'pro';
     vi.setSystemTime(Date.now() + TIER_RECHECK_MS);
     await w.account(ANA);
     await w.settle();
@@ -85,7 +96,7 @@ describe('diagrams kept in GitHub and Pro', () => {
 
   it('back on Free it unlocks within the hour as it stands, the holder’s edits kept, and locks again with Pro', async () => {
     w = await world(true);
-    tiers[`p:${ANA}`] = 'pro';
+    tiers[`t:my_${ANA}`] = 'pro';
     await w.kept();
     expect((await w.move(ANA, 'd1', 'unlock')).status).toBe(200);
     await w.save(ANA, 'd1', { id: 'd1-t1', name: 'One', elements: [box('b')] });
@@ -93,7 +104,7 @@ describe('diagrams kept in GitHub and Pro', () => {
     await w.pass(REPOSITORY_RECHECK_MS, REPOSITORY_RECHECK_MS / 2);
     expect(stateNow()).toBeNull();
     expect(await w.labels('d1')).toEqual(['b']);
-    tiers[`p:${ANA}`] = 'pro';
+    tiers[`t:my_${ANA}`] = 'pro';
     await w.pass(REPOSITORY_RECHECK_MS, REPOSITORY_RECHECK_MS / 2);
     expect(stateNow()).toBe('locked');
   });
@@ -123,7 +134,8 @@ describe('diagrams kept in GitHub and Pro', () => {
     w.accounts.memberships.set(ANA, [{ id: 'team-1', name: 'team-1', role: 'member' as const }]);
     await w.create(ANA, 'd1', 'Board', undefined, { teamId: 'team-1' });
     await w.repository(['d1']);
-    await w.connect(ANA, 'ana');
+    // Connected from her own space, which has Pro.
+    await w.connect(ANA, 'ana', '/');
     expect(stateNow()).toBeNull();
     // The offer is for the team, not for My Work.
     expect(await diagram()).toMatchObject({ reason: 'needs_pro', space: 't:team-1' });
@@ -135,8 +147,9 @@ describe('diagrams kept in GitHub and Pro', () => {
   it('another person on the installation is not told a space’s tier', async () => {
     w = await world(true);
     w.person(BEN, 'Ben Ode', 'ben');
-    await w.kept('d1', { push: ['ana', 'ben'] });
-    await w.connect(BEN, 'ben');
+    await connectedOnFree();
+    tiers[`p:${BEN}`] = 'pro';
+    expect(await w.connect(BEN, 'ben')).toBe('connected');
     expect(await diagram()).toMatchObject({ reason: 'needs_pro' });
     expect(await diagram(BEN)).toEqual({});
   });

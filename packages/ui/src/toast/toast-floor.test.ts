@@ -3,6 +3,8 @@ import {
   TOAST_EDGE_PX,
   TOAST_FLOOR_GAP_PX,
   TOAST_FLOOR_SELECTOR,
+  TOAST_MAX_WIDTH_PX,
+  TOAST_MIN_BESIDE_SIDE_PX,
   toastFloor,
   toastPlacement,
   TOAST_PHONE_FLOOR_SELECTOR,
@@ -43,11 +45,24 @@ describe('toastFloor', () => {
     expect(
       toastFloor({ viewportWidth: 1600, viewportHeight: 900, obstacles: [tabBar, wideCluster] }),
     ).toBe(56);
-    // At 1280 the cluster (878 to 1264) reaches into the 352 to 928 column.
+    // At 1280 the cluster (878 to 1264) reaches into the 320 to 960 column.
     const laptopCluster = rect(878, 690, 386, 46);
     expect(
       toastFloor({ viewportWidth: 1280, viewportHeight: 800, obstacles: [laptopCluster] }),
     ).toBe(118);
+  });
+
+  it('keeps a one-row toast at its widest clear of chrome beside the centre', () => {
+    // 40rem: the column at 1600 is 480 to 1120. Chrome reaching 1px into it is stood on; at its edge, it is clear.
+    expect(TOAST_MAX_WIDTH_PX).toBe(640);
+    const at = (left: number) =>
+      toastFloor({
+        viewportWidth: 1600,
+        viewportHeight: 900,
+        obstacles: [rect(left, 800, 380, 44)],
+      });
+    expect(at(1119)).toBe(100 + TOAST_FLOOR_GAP_PX);
+    expect(at(1120)).toBe(TOAST_EDGE_PX);
   });
 
   it('spans the phone between its gutters, so any bottom chrome counts', () => {
@@ -115,7 +130,7 @@ describe('toastPlacement', () => {
   });
 
   it('still stands beside a cluster with just enough room on its left', () => {
-    const narrow = rect(16 + TOAST_FLOOR_GAP_PX + 320, 790, 300, 46);
+    const narrow = rect(16 + TOAST_FLOOR_GAP_PX + TOAST_MIN_BESIDE_SIDE_PX, 790, 300, 46);
     const placed = toastPlacement({
       viewportWidth: 1440,
       viewportHeight: 900,
@@ -123,6 +138,14 @@ describe('toastPlacement', () => {
       sides: [narrow],
     });
     expect(placed.right).not.toBeNull();
+  });
+
+  // An 800px tablet leaves 320px left of the cluster, where the unread notice wrapped to three lines beside its button.
+  it('stands above the cluster where a toast beside it would be squeezed', () => {
+    const tablet = rect(344, 690, 440, 46);
+    expect(
+      toastPlacement({ viewportWidth: 800, viewportHeight: 800, floors: [], sides: [tablet] }),
+    ).toEqual({ bottom: 800 - 690 + TOAST_FLOOR_GAP_PX, right: null });
   });
 
   // liveworkspace/docs/specs/022-interface-design/undo-not-confirm.md: an Undo toast never covers Tools' Present.

@@ -37,6 +37,7 @@ describeAutomationEvents(world, {
   articles: false,
   comments: true,
   agentWrites: (id) => ({ op: 'add', element: box(id) }),
+  tabAddedByToken: 'Deploy Bot',
   standingKey: standingKey('design'),
 });
 

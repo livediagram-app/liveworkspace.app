@@ -64,6 +64,31 @@ describe('the Explorer’s first load', () => {
     expect(read('lazy-dialogs.ts')).toContain("import('@liveworkspace/ui/confirm-dialog')");
   });
 
+  it('the sidebar rows’ menus and an Offline item’s load as they open', () => {
+    const lazy = ['folder-menus', 'OfflineItemMenu', 'this-browser-space/LocalFolderMenu'];
+    for (const file of [
+      'Sidebar.tsx',
+      'ThisBrowser.tsx',
+      'menus.tsx',
+      'sidebar/rowMenus.tsx',
+      'home/RecentWidget.tsx',
+      'this-browser-space/ThisBrowserSpaceRow.tsx',
+    ]) {
+      const imports = staticImports(read(file));
+      for (const module of lazy)
+        expect(
+          imports.some((from) => from.endsWith(`/${module.split('/').at(-1)}`)),
+          `${file} ${module}`,
+        ).toBe(false);
+    }
+    for (const module of lazy) expect(read('lazy-row-menus.ts')).toContain(`import('./${module}')`);
+  });
+
+  it('what sends a change to a team loads with the first that is made', () => {
+    expect(staticImports(read('../data/teams.ts'))).not.toContain('./team-calls');
+    expect(read('../data/teams.ts')).toContain("import('./team-calls')");
+  });
+
   it('nothing the first load keeps imports the placement browser for its constants', () => {
     // Dialogs.tsx once took ARCHIVED_PLACEMENT from PlacementBrowser.tsx, carrying the whole browser up front.
     for (const file of ['Dialogs.tsx', 'lazy-dialogs.ts', 'menus.tsx', 'Explorer.tsx'])

@@ -24,11 +24,11 @@ describe('redactDesignForReader', () => {
   it('hands the owner their own id back untouched', () => {
     // Same object, not a copy: the owner path is the hot one (every editor
     // load) and there is nothing to rewrite.
-    expect(redactDesignForReader(liveDoc, GUEST_OWNER)).toBe(liveDoc);
+    expect(redactDesignForReader(liveDoc, GUEST_OWNER, null)).toBe(liveDoc);
   });
 
   it('blanks it for a share-link visitor', () => {
-    const out = redactDesignForReader(liveDoc, 'some-other-guest');
+    const out = redactDesignForReader(liveDoc, 'some-other-guest', null);
     expect(out.ownerId).toBe('');
     // Everything else survives — the visitor still needs the design.
     expect(out.id).toBe('d1');
@@ -38,20 +38,20 @@ describe('redactDesignForReader', () => {
   // The primary share code is the design's OLDEST link, of any role. Handing
   // it to a view-link visitor handed them an edit link.
   it('withholds the primary share code from a share-link visitor', () => {
-    expect(redactDesignForReader(liveDoc, 'some-other-guest').shareCode).toBeNull();
-    expect(redactDesignForReader(liveDoc, null).shareCode).toBeNull();
+    expect(redactDesignForReader(liveDoc, 'some-other-guest', null).shareCode).toBeNull();
+    expect(redactDesignForReader(liveDoc, null, null).shareCode).toBeNull();
   });
 
   it('hands the owner their primary share code', () => {
-    expect(redactDesignForReader(liveDoc, GUEST_OWNER).shareCode).toBe('EDITCODE');
+    expect(redactDesignForReader(liveDoc, GUEST_OWNER, null).shareCode).toBe('EDITCODE');
   });
 
   it('blanks it for an unidentified caller', () => {
-    expect(redactDesignForReader(liveDoc, null).ownerId).toBe('');
+    expect(redactDesignForReader(liveDoc, null, null).ownerId).toBe('');
   });
 
   it('never mutates the row it was handed', () => {
-    redactDesignForReader(liveDoc, null);
+    redactDesignForReader(liveDoc, null, null);
     expect(liveDoc.ownerId).toBe(GUEST_OWNER);
   });
 
@@ -60,13 +60,13 @@ describe('redactDesignForReader', () => {
     // read as "this caller is the owner" for a caller with no identity, which
     // a bare `caller === ownerId` would.
     const blanked = { ...liveDoc, ownerId: '' } as DesignDTO;
-    expect(redactDesignForReader(blanked, '').ownerId).toBe('');
-    expect(redactDesignForReader(blanked, null).ownerId).toBe('');
+    expect(redactDesignForReader(blanked, '', null).ownerId).toBe('');
+    expect(redactDesignForReader(blanked, null, null).ownerId).toBe('');
   });
 
   it('blanks a string that is merely similar', () => {
-    expect(redactDesignForReader(liveDoc, `${GUEST_OWNER} `).ownerId).toBe('');
-    expect(redactDesignForReader(liveDoc, GUEST_OWNER.toUpperCase()).ownerId).toBe('');
+    expect(redactDesignForReader(liveDoc, `${GUEST_OWNER} `, null).ownerId).toBe('');
+    expect(redactDesignForReader(liveDoc, GUEST_OWNER.toUpperCase(), null).ownerId).toBe('');
   });
 });
 
@@ -130,8 +130,8 @@ describe('communityState', () => {
   const owned = { ...liveDoc, communityState: 'listed' } as DesignDTO;
 
   it('reaches the owner and nobody else', () => {
-    expect(redactDesignForReader(owned, GUEST_OWNER).communityState).toBe('listed');
-    expect(redactDesignForReader(owned, 'some-other-guest').communityState).toBeNull();
-    expect(redactDesignForReader(owned, null).communityState).toBeNull();
+    expect(redactDesignForReader(owned, GUEST_OWNER, null).communityState).toBe('listed');
+    expect(redactDesignForReader(owned, 'some-other-guest', null).communityState).toBeNull();
+    expect(redactDesignForReader(owned, null, null).communityState).toBeNull();
   });
 });

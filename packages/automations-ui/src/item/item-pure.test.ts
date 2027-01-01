@@ -34,6 +34,7 @@ import {
   goneLabel,
   needWord,
   needWords,
+  ownNeeds,
   pickWords,
   runRefusalWords,
   runToast,
@@ -118,7 +119,7 @@ describe('the pickers’ groups', () => {
     // The steps in other apps: badged New, saying who they act as.
     expect(groups.find((g) => g.name === 'In Other Apps')).toMatchObject({
       id: 'in-other-apps',
-      kinds: ['plan_card', 'kb_page', 'space_post', 'doc_tab', 'inbox_notice'],
+      kinds: ['plan_card', 'kb_page', 'space_post', 'doc_tab', 'site_publish', 'inbox_notice'],
       badge: 'New',
       footnote: 'Every step acts as you, and only on items you can edit.',
     });
@@ -452,6 +453,17 @@ describe('the outline', () => {
     expect(after.names.connections!.get('w1')).toBe('Launch Channel');
     expect([...after.have.snapshot!]).toEqual(['s1', 's2']);
     expect(after.have.template).toBeUndefined();
+    expect(after).not.toHaveProperty('owned');
+    const owned = { section: [{ id: 's1', name: 'Hero' }] };
+    const own = buildOutline({
+      kinds: KINDS,
+      item: ITEM,
+      templates: [],
+      snapshots: { ...idle, ...asks },
+      connections: idle,
+      owned,
+    });
+    expect(own.owned).toBe(owned);
     expect(snapshotLabel({ name: '  ', createdAt: 0 })).toMatch(/^Snapshot of /);
   });
 
@@ -464,5 +476,27 @@ describe('the outline', () => {
         { trigger: { kind: 'edited', tab: 't1' } },
       ]),
     ]).toEqual(['snapshot', 'tab']);
+  });
+});
+
+describe('what a rule names of the app’s own', () => {
+  const declared = [
+    { field: 'section', noun: 'a section', title: 'The section', gone: 'Its section is gone' },
+  ];
+  const naming = (section: string) => ({
+    trigger: { kind: 'edited' },
+    conditions: [],
+    steps: [{ kind: 'if', conditions: [], then: [{ kind: 'show', section }] }],
+  });
+  const owned = { section: [{ id: 's1', name: 'Offer' }] };
+  it('is said once it is gone, or is still to pick, in the app’s words', () => {
+    expect(ownNeeds(naming('s1'), declared, owned)).toEqual([]);
+    expect(needWords(ownNeeds(naming('s9'), declared, owned))).toBe('Its section is gone');
+    expect(needWords(ownNeeds(naming(''), declared, owned))).toBe('Pick a section');
+  });
+  it('is not checked where the app hands in nothing', () => {
+    expect(ownNeeds(naming('s9'), declared, undefined)).toEqual([]);
+    expect(ownNeeds(naming('s9'), declared, {})).toEqual([]);
+    expect(ownNeeds(naming('s9'), undefined, owned)).toEqual([]);
   });
 });

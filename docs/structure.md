@@ -356,16 +356,20 @@ Each step is its own PR, and both products build and pass their tests after ever
    - `document`, article slice: `@liveworkspace/article` (`packages/article`) holds livedocuments' and liveknowledge's
      article writing, which neither copy could change alone: the blocks and runs (`article-flow`), footnotes, tables,
      headers and footers, the table of contents, and Markdown read and written (`article-markdown`,
-     `article-markdown-io`), 7 modules and their tests. The copies differed only where one side was ahead: liveknowledge's
+     `article-markdown-io`), 7 modules and their tests, joined later by the block ops two people's writing merges with
+     (`article-flow-ops`, the linear one livedocuments had). The copies differed only where one side was ahead: liveknowledge's
      page links (a run's `page`, written `[[Title]]`) and its cache of a flow read under a draft's id, livedocuments'
      footnotes numbered on through a multi-article file; the shared copy has all three, and liveknowledge's Markdown export
      now numbers its footnotes on too. livedocuments' `newFlashcardFlow` stayed behind, in its `article-pages.ts`. Each
      product's index re-exports the modules, so no caller changed; the tests that reach a product's ops, style or
-     Participant rules stayed in the product (`article-flow-block-ops`, `article-table-ops`, `article-bands-room`).
+     Participant rules stayed in the product (`article-table-ops`, `article-bands-room`).
      The editors' ProseMirror side of the footnotes (numbering, the breaks above the notes, putting one in and taking
      one out, the reference's node view) is one copy too, `@liveworkspace/article/article-footnote-editor`, imported
      by path so the document packages that re-export the index carry no ProseMirror; it reads the `footnote` and
      `table_row` nodes by name, as each product's writing schema differs in its other marks.
+     So is how a drawing or an object travels on the clipboard with the writing, `@liveworkspace/article/article-zone-clipboard`;
+     what it takes off the tab and puts back is `@liveworkspace/document-editor`'s `useZonePaste` and `zone-paste`, since
+     that reads elements.
    - `document`, the union slice: `@liveworkspace/document-model` (`packages/document-model`) holds what livedocuments'
      and liveknowledge's document packages share, the element union itself included, about 75 modules and 128 tests.
      Their unions held the same kinds, and differed only by optional fields: livedocuments' `container`,
@@ -732,7 +736,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      `lib/element-style-ops.ts`), the empty image face (each editor passes its brand ramp in
      `components/canvas/image-placeholder-tone.ts`), `useSplitView`, `useAddCustomColour`, and a page's animated
      background (`PageMotionLayer`, its export frame and `styles/motion-page.css`). Still per editor: the arrow drag
-     handlers and format painter, which lean on each product's own model functions, and `canvas-motion.css`.
+     handlers (shared since the eighteenth slice) and format painter, which lean on each product's own model functions, and `canvas-motion.css`.
    - Fifteenth slice, the tests every editor repeated over its own modules, and more of what they test.
      `@liveworkspace/editor-suites` (`packages/editor-suites`) holds one suite per test file, as `api-core`'s
      `testing/` does for the api Workers: a product's test file keeps its mocks and its own cases, and calls the suite
@@ -768,8 +772,23 @@ Each step is its own PR, and both products build and pass their tests after ever
      and liveknowledge's leading group are its slots) and pan, marquee and held Space (`createCanvasPanAndMarquee`,
      handed what a sweep takes of the product's elements). `@liveworkspace/ask` gains the editor panel's question
      (`search/editor-panel-ask`), which the panel takes as a prop since `ask` reads the workbench. Still per editor: the
-     Settings catalogue and dialog, `SplitViewFrame`, `ImagePicker`, `useEditorViewport`, `useRoomResync`, the
+     Settings catalogue and dialog, `ImagePicker`, `useRoomResync`, the
      changeset feed's and the Offline store's own code, and the near-copies the sixteenth slice names.
+   - Eighteenth slice, the canvas and palette code left from the fifteenth. To `@liveworkspace/workbench`, each bound once
+     in the editor's file at its old path: the split's frame (`createSplitViewFrame`, six editors, and the one
+     `SplitViewContext`); the canvas's view, as parts an editor puts together (`hooks/canvas/useCanvasView`,
+     `useRefittedTab`, `useRevealNewElement`, `useFocusGlide`), which livedesign, livedocuments, liveknowledge and
+     liveplanner take whole (`createEditorViewport`) and livediagram, livehuddle and livesites take with their own
+     fits; the arrow gestures and their moves (`createArrowDragHandlers`, `arrow-drag-apply`, and `ArrowDragState`, the
+     arrow half of every `DragState`), handed what an end snaps to and which tool takes a press; the table
+     (`createTableView`, with `TableCellView` and `TableCellMenu` still each editor's); and the element menu's Colours,
+     Border, Shadow and Finish (`createElementColourBorderSections`), the same for several
+     (`createMultiStyleSections`) and the several's Line, Pointer, Text and Table (`createMultiContentSections`). The
+     arrow moves' and the table's tests are suites in `lib/testing/`, run by the workbench and by every editor. Still
+     per editor, because what is left is the product's own: `BoxedElementView` and `CanvasElementsLayer` (each routes
+     its own kinds and layers), the rest of `MultiSelectionContextMenu` and the menu hosts (which sections, in which
+     order), the data sections, `TableCellView`, boxed drags, an arrow end's snapping, the format painter, a tab's
+     canvas export, and `canvas-motion.css`.
 5. **`api-core`** out of the two `apps/api` Workers.
    - First slices, the plumbing every product's api, MCP and CLI had in its own copy, each one copy
      now with the product's own names handed in:
@@ -874,9 +893,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      differs is bound: whether an empty profile name is kept (livediagram, liveplanner and livehuddle) or reads as none,
      whether comments carry an agent's marks (not livehuddle's), and where threads sit (a Sheet's cells too in
      liveplanner). The comments module is held at full coverage in api-core's own test, and each product tests its
-     bindings. Left, largest first: `index-adapters`, the email templates, `item-views-route`, `comment-routes`, the
-     changeset request, submit, write, revert and after modules, `room-op`, then the tests of the room's routes, its
-     grants, its Participants and the team notices.
+     bindings.
 
    - Eleventh slice, the item room's own tests. `room-kit` holds the fakes a room is driven through and a product's
      ways into it (`roomKit`: how it makes a room, its argument order for a session, whether a hello names one), and
@@ -899,6 +916,65 @@ Each step is its own PR, and both products build and pass their tests after ever
      under `automation-runs-suite` and `automation-events-suite`; each product's `test-automation-world.ts` binds its
      room to it. Bound: what else a session needs to join, the templates and version steps a rule has, how an agent
      writes, and the moments only one product has. liveplanner's own world and engine tests stay its own.
+
+   - Twelfth slice, what the seven apis' tests still copied. New suites in `api-core/testing`, called as before by each
+     product's own test file: the image route with its claims and usage (`image-routes-suite`, `image-claims-suite`,
+     `image-usage-suite` over `image-routes-kit`), the item's own routes (`item-route-suite`, and `item-deck-route-suite`
+     for livediagram and livehuddle), an item as a Drive file (`internal-file-suite`), the ids each share level reads
+     (`viewer-ids-suite`), the participants route (`participants-suite`, and `participants-accounts-suite` for livedesign and
+     livesites), the outbox (`outbox-suite` over `outbox-kit`), snapshots (`snapshots-suite`), grants in the room
+     (`room-grants-suite`), a Participant in the room (`room-participant-suite` over `room-participant-kit`), the team
+     notices (`team-notices-suite` over `team-notices-kit`) and an item drawn for a preview (`drawing-suite` over
+     `drawing-kit`). The test database and the route context are one core each (`item-sqlite-d1`, `route-context`), which a
+     product's `test-sqlite-d1.ts` and `routes/test-route-context.ts` bind to its tables, its rooms' RPCs and its context.
+     A suite with a speed budget is handed the CPU clock (`cpu`), or imports it itself: `vitest-budgets` follows a test
+     file's imports to either.
+     A mock a `vi.mock` factory needs lives in a kit it imports (`drawing-kit`, `room-participant-kit`). Bound, not
+     unified, among others: whether whose an image is stays in the item's store or in the Worker, whether a grant that
+     names no owner starts an item, whether an add a Participant stamped comes back to them, and which session a full
+     room turns away. Still per product: liveplanner's image route, its cards in the outbox and its viewer ids, the
+     parked outbox and snapshot reader tests, `participant-write`, `room-op-gate`, and the pushes.
+
+   - Thirteenth slice, what the product CLIs, MCPs and marketing apps still copied. To `cli-kit`: the commands over one
+     item (`item/`: `wait`, `watch`, `pull`, `push`, `export`, the pull file and its offline views, and what a room op
+     means), and the three help levels (`app/help`). Each CLI's `item.ts` names its item, and its command files bind the
+     shared ones. Bound, not unified: the ops only one room has (votes, cards, a page's comments, a component's main),
+     the writing a tab keeps beside its elements, the text formats, whether anything is sent back (livesites' CLI only
+     pulls), and how long a rate limit is waited out. cli-kit tests them through a small product of its own
+     (`testing/livetest-item`), and each CLI runs the same suites (`testing/suites`). livediagram keeps its pull file in
+     `@livediagram/repository-link`, whose mirror files hold no time.
+     To `mcp-kit/testing`: the tests of every registered tool (`tools-suite`, handed a table of what each tool does to
+     what it touches), the image tools and a space's gallery (`image-tools-suite`, `image-spaces-suite`), the Archive
+     (`archive-tools-suite`) and tab folders (`tab-folder-tools-suite`). liveplanner's and liveknowledge's tool tests stay
+     their own: their tools are cards, sheets and pages, not elements.
+     To `marketing-site`: the canvas cards' drawing parts and the sharing cards for every product (each binds its hue, its
+     pills, its words and who can hold a link), what a root layout says to search engines (`lib/site-facts`), and the
+     brand contrast suite (`lib/brand-contrast-testing`).
+     Left, largest first, and why: the hero pictures, `feature-art/together` and the feature art beyond those cards, which
+     draw each product's own work; the output schema, changeset and view tests of the MCPs, whose cases follow each
+     product's elements; `tools.ts`, where each product wires its own verbs; the FAQ, sitemap and page routes, thin over
+     their product's content; and a root layout's markup and boot scripts, which each `ui` package's tests read in place.
+
+   - Fourteenth slice, live code every api repeated, each difference a required binding with no default:
+     - `email` (`item-emails`, `createItemEmails`): the emails about an item. Each `email/templates.ts` binds its noun,
+       its words and where a button leads, and keeps the emails only it sends.
+     - `index-adapters` (`createIndexAdapters`): the item, trash, folder, share and team calls an API client makes,
+       answered from the index.
+     - `changesets/`: the request a route receives, the submit, the write, its room op and the revert. Bound: the
+       engine, the sources a `replace` takes, which tab may be made or edited, what a confined grant may not leave
+       behind, the rules a tab write meets, the lint, and what else a write carries. A product's `changesets/<name>.ts`
+       binds each. livesites, whose agents do not submit, binds the write and the revert.
+     - `routes/item-views`: `?view=` on a tab and on an item. Bound: the views, whether there is a lint, what an
+       overview may read of a tab, and livedesign's `components` view. livesites answers its own two views itself.
+     - `routes/comment-routes` and `routes/comment-list`: the comment endpoints and the listing. Bound: where a thread
+       sits (a Sheet's cell in liveplanner, a section livesites makes an element for), whether a guest is credited by
+       the name they send, who a comment is told to, and whether its author may edit it or a Participant react to it.
+       livehuddle, which takes no comment, binds the listing alone.
+
+     These modules are held at full coverage in api-core's own tests, and each product's tests run the checks through its
+     own bindings. A binding reads `../db` when it is called, never as its module loads, so a test may stand in for part
+     of it; a route verb only some products have (`react`) is compared in the product, where its drift test reads it.
+     Left: the changeset `after` modules (which emails and events follow a write is the product's).
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite

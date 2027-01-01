@@ -73,6 +73,19 @@ describe('checks', () => {
     expect(cleanReactions([stamped, sam])).toEqual([stamped, sam]);
   });
 
+  it('keeps a reaction left under a blank name, as Anonymous', () => {
+    for (const name of ['', '   ']) {
+      const blank: CommentReaction = { ...ana, name };
+      const shown = { ...ana, name: 'Anonymous' };
+      expect(isReactionChange({ ...blank, on: true })).toBe(true);
+      expect(withReaction(undefined, { ...blank, on: true })).toEqual([shown]);
+      expect(cleanReactions([blank, sam])).toEqual([shown, sam]);
+      // One stored blank before this reads the same.
+      expect(reactionGroups([blank])[0]!.names).toEqual(['Anonymous']);
+    }
+    expect(isCommentReaction({ ...ana, name: 7 })).toBe(false);
+  });
+
   it('takes a change only with its on flag', () => {
     expect(isReactionChange({ ...ana, on: true })).toBe(true);
     expect(isReactionChange(ana)).toBe(false);
@@ -160,6 +173,7 @@ describe('reactorsLine', () => {
       'You and Ana',
     );
     expect(reactorsLine({ names: ['Ana', 'Me'], mine: true })).toBe('You and Ana');
+    expect(reactorsLine({ names: ['Anonymous', 'Ana'], mine: true }, ' ')).toBe('You and Ana');
   });
 
   it('counts the rest past the shown names', () => {

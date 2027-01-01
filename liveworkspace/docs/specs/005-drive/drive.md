@@ -19,11 +19,11 @@ which is gone ([Coming from livediagram's mirror](#coming-from-livediagrams-mirr
 ## Who and what
 
 There is **one kind of sync, a space's** (Thomas, 2026-12-30: "there will be no sort of individual Google sync anymore.
-An admin for a space can set up a sync."). My Work is a space like any other here: its owner is its admin, and so is
+An admin for a space can set up a sync."). A person's own space is a space like any other here: its first admin is the person it was made for, and so is
 anyone they make one.
 
 - **One connection per space, never one per person** (Thomas, 2026-12-18). A space has at most one: one `DriveMirror`
-  object per space holding one connection row, keyed `team:<spaceId>` (My Work's id is `my_<accountId>`,
+  object per space holding one connection row, keyed `team:<spaceId>` (the one made for a person is `my_<accountId>`, converted or not,
   [accounts.md](../003-accounts/accounts.md) "Sharing My Work"). A second connect by another admin is refused
   (`409 team_already_connected`), checked twice: when the consent `state` is asked for, so the second admin never
   leaves for Google, and again in the space's object when the code comes back. The object claims the connection for one
@@ -230,16 +230,16 @@ Named constants in `@liveworkspace/drive` (`constants.ts`):
 
 ## Connecting
 
-- **Where:** the space's page, People tab, the **Google Drive** card ([The space's card](#the-spaces-card)). My Work's
-  is the same card on My Work's People tab, there before anyone is added to it. There is no Google Drive setting
-  anywhere in Settings. The welcome's Connect step offers the same for My Work
+- **Where:** the space's page, People tab, the **Google Drive** card ([The space's card](#the-spaces-card)). A person's
+  own space has the same card on its People tab, there before anyone is added to it. There is no Google Drive setting
+  anywhere in Settings. The welcome's Connect step offers the same for their own space
   ([onboarding.md](../003-accounts/onboarding.md)).
 - **The flow.** Connect sends the browser to `<liveworkspace>/drive/connect?return=<the page it came
 from>&team=<space>&folder=<name>` (a page of liveworkspace.app's site), which asks the service for a signed `state`
   and goes to Google (authorisation code, redirect mode, `prompt=consent`, offline access). Google returns to
   `<liveworkspace>/drive/connected`, which posts the code and state to the service and sends the browser back to
   `return`. `return` must be a page of liveworkspace or of an app in this environment (`appOfOrigin`); anything else
-  returns to My Work's People tab on liveworkspace.app. A cancel at Google comes back the same way, calmly.
+  returns to the People tab of the person's own space on liveworkspace.app. A cancel at Google comes back the same way, calmly.
 - **Any Google account, and never a sign-in.** Drive's consent asks only the sync's scopes (`drive.file`,
   `drive.install`: no `openid`, `email` or `profile`), so it reads no email address and compares none: any Google
   account connects, whatever its address. Its sealed token lives in the space's Drive object, never in the accounts
@@ -292,7 +292,8 @@ The sync writes into one person's Google Drive, so it ends with that person's pl
   an admin of the organisation.
 - **The gate behind it:** each pass still asks the index first whether the person is in the space. Should they be out by
   a way that told no one (the space deleted, the space taken out of its organisation), it stops there, before anything
-  is read or written. My Work's owner is always in it, for as long as they have an account: once it is closed they are
+  is read or written. Until it is [converted](../003-accounts/own-space.md#converting-the-ones-from-before), My Work's owner
+  is always in it, for as long as they have an account: once it is closed they are
   out, so a sync whose stop was missed ends there too, before a pass could take the emptied space for one whose files all
   go to the bin. When accounts can't say, the pass fails and tries again.
 - **Made a member, still in the space:** the sync **pauses** (`needs_reconnect`, `reason: admin_left`) at its next pass,
@@ -345,7 +346,7 @@ CI deploys this service before the index, and the index before accounts, so for 
 
 ## Pro
 
-Google Drive sync needs Pro on the space it copies, **My Work included** (Thomas, Work Tracker 2069; a team's since Work
+Google Drive sync needs Pro on the space it copies, **a person's own included** (Thomas, Work Tracker 2069; a team's since Work
 Tracker 1973): `driveSync` in [subscription.md](../019-subscription/subscription.md#tiers-and-limits), paid by the space
 or by its organisation. Being on Pro in one space never reaches another's.
 
@@ -487,7 +488,7 @@ its `appProperties` and answers one of:
 
 - **open** the item in its app (it is in that space, and the sync records this file for it, or records none);
 - **import**: a copy of a mirrored item, a file someone shared with them, or one from another environment, offered
-  as **Import as a copy**, which the service does through the app's import door into the person's My Work, and then opens
+  as **Import as a copy**, which the service does through the app's import door into the person's own space, and then opens
   the new item;
 - **not ours**: not a liveworkspace file, or unreadable, with a clear error page.
 
@@ -684,15 +685,16 @@ service: the index's `drive_teams` flag (below) is the only record outside it.
 
 - A guest, an API token or no token answers `401 unauthorised` (the wire's code). `config` answers a guest
   `connected: false`.
-- `config` and `marks` take the person's spaces from their access token's `teams` claim and their own My Work, and ask
+- `config` and `marks` take the person's spaces from their access token's `teams` claim (and their own My Work, until
+  the claim names their own space), and ask
   the index in one read which have a sync, so a page view wakes no object of a space without one. `marks` reads at most
   `DRIVE_MARKS_SPACES_MAX` (20) of them.
 - The token can be 15 minutes old, so `marks` asks the index, for each of those spaces it calls the person an admin of
-  (never their own My Work), whether they still are, before any object is woken: a member now reads what a member does,
+  (never their own My Work until it is converted, when another admin can change their role in it), whether they still are, before any object is woken: a member now reads what a member does,
   someone out of the space nothing, and while it can't be learnt the answer is `503 team_unavailable`.
 - A failed flag write on connect is logged, and the next pass sets it again.
 - Check now sets the next pass to write every changed item regardless of the per-item interval.
-- An import lands in the person's own My Work, at its top level (`folderId: null`). An import door that refuses the envelope answers
+- An import lands in the person's own space, at its top level (`folderId: null`). An import door that refuses the envelope answers
   `400 invalid_request`, and one that finds it too big `413 file_too_large`. Any other door failure answers
   `502 google_failed`.
 - An import downloads at most 32 MiB (`DRIVE_IMPORT_MAX_BYTES`, the apps' import door's own cap, index-app
@@ -757,7 +759,7 @@ secret, the service's `DRIVE_KEY_<APP>`) on exactly these two routes, alongside 
 - **Import a file.** `POST /import`, JSON `{ owner, folderId, name, file }`: `owner` an account id, `folderId` a
   folder of theirs or null, `name` the new item's name, `file` the envelope text. The handler `import(input)` makes
   a new item for `owner` from it, with fresh ids throughout (tab ids and links remapped as a copy remaps them),
-  registers it in the index as `owner`'s personal item in `folderId`, and answers `201 { id }`. It refuses an
+  registers it in the index in `owner`'s own space, in `folderId`, and answers `201 { id }`. It refuses an
   envelope of another kind or that doesn't parse (`400 invalid_file`) and one past the app's item limits
   (`413 too_large`).
 

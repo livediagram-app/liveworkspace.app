@@ -1,5 +1,6 @@
 'use client';
 
+import { MY_WORK_NAME } from '@liveworkspace/ui/own-space';
 import { useId } from 'react';
 import { TIER_NAMES } from '@liveworkspace/subscription';
 import type { Space } from '@liveworkspace/subscription-ui';
@@ -36,7 +37,9 @@ export function BackOnFree({
     >
       <div className="flex flex-col gap-1">
         <h4 id={titleId} className="text-base font-bold text-slate-900 dark:text-slate-100">
-          {space.mine ? 'You’re Back on Free' : `${space.name} Is Back on Free`}
+          {space.mine && space.name === MY_WORK_NAME
+            ? 'You’re Back on Free'
+            : `${space.name} Is Back on Free`}
         </h4>
         <p className="text-[13px] leading-normal text-slate-600 dark:text-slate-300">
           {`${space.name}’s ${TIER_NAMES.pro} has ended.`} Nothing was deleted. Here is what works

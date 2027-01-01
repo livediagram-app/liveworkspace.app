@@ -144,12 +144,16 @@ describe('pushComment', () => {
     expect(linked.sent.map((n) => [n.userId, n.kind])).toEqual([['user_own', 'comment']]);
   });
 
-  it("still sends a personal item's owner their comment with no team read", async () => {
+  it("still sends a personal item's owner their comment, unless they are out of their own space", async () => {
     const { pusher, sent, indexAsks, teamReads } = setup();
     await pusher.pushComment({}, { ...base, item: { ...item, teamId: null } });
     expect(sent.map((n) => [n.userId, n.kind])).toEqual([['user_own', 'comment']]);
     expect(indexAsks).toEqual([]);
-    expect(teamReads()).toBe(0);
+    // One read: whether they are still in the space made for them.
+    expect(teamReads()).toBe(1);
+    const out = setup({ team: [person('user_bea')] });
+    await out.pusher.pushComment({}, { ...base, item: { ...item, teamId: null } });
+    expect(out.sent).toEqual([]);
   });
 
   it('never reaches someone already looking at the item', async () => {

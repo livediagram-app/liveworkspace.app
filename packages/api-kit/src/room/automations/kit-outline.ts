@@ -4,6 +4,8 @@
 // (its maker only while they are one): who Send Email may name and Who Did It may check. No address is read here; Send Email resolves one when
 // it sends. The product hands in its own reads: the stored outline, its link, the team and the owner's profile.
 
+import { myWorkId } from '@liveworkspace/api-schema/my-work';
+
 // The most people an outline names: a team past it keeps its first (the picker and Who Did It read no more).
 export const OUTLINE_PEOPLE_MAX = 200;
 
@@ -54,12 +56,20 @@ export async function outlinePeople(
 ): Promise<RoomItemOutline['people']> {
   const named = new Map<string, string>();
   if (!teamId) {
+    // The item's own copy of its space can be older than the owner's leaving it (index-app item-readers.ts `isOut`).
+    const people = ownerId.startsWith('user_') ? await reads.team(myWorkId(ownerId)) : null;
+    if (people && !people.some((p) => p.status === 'joined' && p.userId === ownerId)) return [];
     if (ownerId) named.set(ownerId, (await reads.ownerName(ownerId)) ?? 'The owner');
     return [...named].map(([id, name]) => ({ id, name }));
   }
   const team = (await reads.team(teamId)) ?? [];
   const joined = team.filter((p) => p.status === 'joined' && p.userId);
-  for (const p of joined.slice(0, OUTLINE_PEOPLE_MAX)) named.set(p.userId!, p.name ?? 'Someone');
+  for (const p of joined.slice(0, OUTLINE_PEOPLE_MAX))
+    // The one person of a space accounts has no record of comes without a name (index-app space-people.ts).
+    named.set(
+      p.userId!,
+      p.name ?? (p.userId === ownerId ? await reads.ownerName(ownerId) : null) ?? 'Someone',
+    );
   const maker = ownerId && !named.has(ownerId) ? joined.find((p) => p.userId === ownerId) : null;
   if (maker) named.set(ownerId, maker.name ?? 'Someone');
   return [...named].map(([id, name]) => ({ id, name }));

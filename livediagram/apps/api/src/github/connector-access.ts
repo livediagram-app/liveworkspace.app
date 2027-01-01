@@ -20,6 +20,9 @@ const refused = (err: unknown): boolean =>
 
 export type ConnectorAccess = {
   manages(documentId: string): Promise<Manages>;
+  /** Who a diagram belongs to, for anyone in its space whatever they may do there; `outside` for one that isn't in a space of
+   *  theirs, a share link's included. */
+  spaceOf(documentId: string): Promise<ItemHead | 'outside' | 'unknown'>;
   /** Whether the space of a diagram they manage has Pro's diagrams kept in GitHub; null when that can't be told. */
   included(documentId: string): Promise<Included | null>;
   /** What a diagram they manage is called, for their own GitHub page; null when that can't be told. */
@@ -69,23 +72,36 @@ export function connectorAccess(env: Env, personId: string, tierOf: KeepIncluded
       return null;
     })().catch(() => null));
 
+  // The index's word on the diagram for them, and whether it is in their own space or a team of theirs.
+  const claimsOf = async (documentId: string) => {
+    const as = await callerNow();
+    const client = as && indexService.clientFor(env, as);
+    if (!as || as.kind !== 'delegate' || !client) return 'unknown';
+    try {
+      const { grant } = await client.grant(documentId, null);
+      const claims = await indexService.verifyGrant(env, grant, documentId);
+      if (!claims) return 'unknown';
+      // In its space, whoever made it: a diagram that names none is in its owner's own.
+      const theirs =
+        claims.team === null ? claims.owner === personId : as.teams.includes(claims.team);
+      return theirs ? claims : 'outside';
+    } catch (err) {
+      return refused(err) ? 'outside' : 'unknown';
+    }
+  };
+
   return {
     async manages(documentId) {
-      const as = await callerNow();
-      const client = as && indexService.clientFor(env, as);
-      if (!as || as.kind !== 'delegate' || !client) return 'unknown';
-      try {
-        const { grant } = await client.grant(documentId, null);
-        const claims = await indexService.verifyGrant(env, grant, documentId);
-        if (!claims) return 'unknown';
-        const theirs =
-          claims.owner === personId || (claims.team !== null && as.teams.includes(claims.team));
-        if (!theirs || claims.level !== 'edit' || claims.tab !== null || claims.link) return 'no';
-        heads.set(documentId, { owner: claims.owner, team: claims.team });
-        return claims.trashed ? 'trashed' : 'yes';
-      } catch (err) {
-        return refused(err) ? 'no' : 'unknown';
-      }
+      const claims = await claimsOf(documentId);
+      if (claims === 'unknown') return 'unknown';
+      if (claims === 'outside' || claims.level !== 'edit' || claims.tab !== null || claims.link)
+        return 'no';
+      heads.set(documentId, { owner: claims.owner, team: claims.team });
+      return claims.trashed ? 'trashed' : 'yes';
+    },
+    async spaceOf(documentId) {
+      const claims = await claimsOf(documentId);
+      return typeof claims === 'string' ? claims : { owner: claims.owner, team: claims.team };
     },
     async included(documentId) {
       const head = heads.get(documentId);

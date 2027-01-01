@@ -3,9 +3,17 @@
 // that uses it is now, as the index answers, never from the move alone, so a file moved twice or moved back is settled
 // for where it is.
 
-import { isGuestOwner, teamGalleryOwner, teamOfGalleryOwner } from '@liveworkspace/media';
+import {
+  galleryKey,
+  isBareOwner,
+  personOfGallery,
+  teamGalleryOwner,
+  teamOfGalleryOwner,
+} from '@liveworkspace/media';
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import type { Env } from '../env';
 import type { ImageRow } from '../images';
+import { galleryNamed, NOBODY, type Gallery } from '../own-space/gallery';
 import {
   docKey,
   isFollowed,
@@ -35,8 +43,18 @@ export type Settled = {
 };
 export type Budget = { copies: number };
 
+// A file with no team is in its owner's own space, by the one name that gallery has (galleryKey): a move the index wrote
+// before an account was converted says no team where its pictures now name the space.
 const galleryOfPlace = (place: Place): string =>
-  place.team ? teamGalleryOwner(place.team) : place.owner;
+  place.team ? teamGalleryOwner(place.team) : galleryKey(place.owner);
+
+// Whose gallery the index can name: a team's, or an account's own space's. A guest's pictures are under a hash.
+const isPlace = (gallery: string): boolean => {
+  const space = teamOfGalleryOwner(gallery);
+  if (space === null) return false;
+  const person = myWorkOwner(space);
+  return person === null || person.startsWith('user_');
+};
 
 /** The pictures `ids` (a JSON list) with every reference to each. */
 export async function usedPictures(env: Env, ids: readonly string[]): Promise<Used[]> {
@@ -109,29 +127,33 @@ export async function settlePictures(
       galleries.set(to, found);
     }
     for (const [to, { asked, ...candidate }] of galleries) {
-      // A guest's My Work has no gallery the index can name.
-      const person = teamOfGalleryOwner(to) === null;
-      if (!asked || to === used.image.owner || (person && !to.startsWith('user_'))) continue;
+      if (!asked || to === galleryKey(used.image.owner) || !isPlace(to)) continue;
       candidates.push(candidate);
     }
   }
 
-  const pairs = candidates.flatMap(({ used, place, docs: at }): Pair[] =>
-    place.team && isPerson(used.image.owner) && asksMember(used, at, place)
-      ? [{ team: place.team, person: used.image.owner }]
-      : [],
-  );
+  const pairs = candidates.flatMap(({ used, place, docs: at }): Pair[] => {
+    const person = personOf(used.image);
+    return place.team && person && asksMember(used, at, place)
+      ? [{ team: place.team, person }]
+      : [];
+  });
   const members = pairs.length > 0 ? await joinedOf(doors, pairs) : new Set<string>();
   if (!members) return { ...out, stopped: true };
 
+  const galleries = new Map<string, Gallery>();
+  for (const { to } of candidates) {
+    if (!galleries.has(to)) galleries.set(to, await galleryNamed(env, to));
+  }
   const placings = candidates.flatMap((c): Placing[] => {
     const { image, refs, pending } = c.used;
+    const person = personOf(image);
     const joined =
-      !!c.place.team && members.has(pairKey({ team: c.place.team, person: image.owner }));
+      !!c.place.team && !!person && members.has(pairKey({ team: c.place.team, person }));
     const verdict = judge(c.used, c.docs, c.place, joined);
     if (!verdict.copy) return [];
     const goes = verdict.leave && !pending && c.docs.length === refs.length;
-    return [{ image, to: c.to, docs: c.docs, goes }];
+    return [{ image, to: galleries.get(c.to)!, docs: c.docs, goes }];
   });
   const whole = await moveWhole(
     env,
@@ -155,8 +177,22 @@ export async function settlePictures(
   return out;
 }
 
-export const isPerson = (owner: string): boolean =>
-  teamOfGalleryOwner(owner) === null && !isGuestOwner(owner) && !owner.startsWith('left:');
+/** The account whose own a picture is: it came from their personal gallery, or is in the gallery of the space made for
+ *  them. Null for a team's, a guest's, and one its gallery let go. */
+export const personOf = (image: Pick<ImageRow, 'owner' | 'private_to'>): string | null =>
+  (image.private_to !== NOBODY && image.private_to) || personOfGallery(image.owner);
+
+// Those of the galleries `pictures` are in that are somebody's own space's.
+async function ownGalleries(env: Env, pictures: readonly Used[]): Promise<Set<string>> {
+  const spaces = new Set(pictures.flatMap(({ image }) => teamOfGalleryOwner(image.owner) ?? []));
+  if (spaces.size === 0) return new Set();
+  const { results } = await env.MEDIA_DB.prepare(
+    `SELECT DISTINCT o.space_id AS id FROM json_each(?) j CROSS JOIN own_spaces o ON o.space_id = j.value`,
+  )
+    .bind(JSON.stringify([...spaces]))
+    .all<{ id: string }>();
+  return new Set(results.map((r) => teamGalleryOwner(r.id)));
+}
 
 /** Settles a page of moves. */
 export async function settleMoves(
@@ -185,22 +221,29 @@ export async function settleMoves(
     docs.some((d) =>
       left
         .get(docKey(d))
-        ?.some((l) => l.gallery === image.owner && (image.arrived_at || image.created_at <= l.at)),
+        ?.some(
+          (l) =>
+            l.gallery === galleryKey(image.owner) && (image.arrived_at || image.created_at <= l.at),
+        ),
     );
   const total: Settled = { moved: 0, copied: 0, failed: 0, stopped: false, more: false };
   const ids = results.map((r) => r.id);
   for (let i = 0; i < ids.length; i += PICTURES_PAGE) {
+    const used = await usedPictures(env, ids.slice(i, i + PICTURES_PAGE));
+    const own = await ownGalleries(env, used);
     const page = await settlePictures(
       env,
       bucket,
       doors,
-      await usedPictures(env, ids.slice(i, i + PICTURES_PAGE)),
+      used,
       (doc) => left.has(docKey(doc)),
       (used, docs) => !leftBehind(used, docs),
       (used, docs, _place, joined) => {
         const from = leftBehind(used, docs);
-        // A team keeps what was uploaded to it: only its admins take pictures out of its gallery.
-        const mayLeave = isPerson(used.image.owner) || !!used.image.arrived_at;
+        const { owner, private_to, arrived_at } = used.image;
+        // A team keeps what was uploaded to it: only its admins take pictures out of its gallery. Somebody's own space
+        // doesn't: a picture leaves it with its file, as it left their personal gallery.
+        const mayLeave = isBareOwner(owner) || !!private_to || own.has(owner) || !!arrived_at;
         return { copy: from || joined, leave: from && mayLeave };
       },
       budget,

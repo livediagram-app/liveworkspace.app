@@ -66,6 +66,13 @@ describe('POST /api/internal/site-contact', () => {
     expect((await post({ ...BODY, answers: 'Two loaves' })).status).toBe(400);
   });
 
+  it("passes on the message's own id, and leaves out one that isn't", async () => {
+    await post({ ...BODY, sendId: 'send-1' });
+    expect(siteContact.mock.calls[0]![0]).toMatchObject({ sendId: 'send-1' });
+    await post({ ...BODY, sendId: 'x'.repeat(65) });
+    expect(siteContact.mock.calls[1]![0]).not.toHaveProperty('sendId');
+  });
+
   it('refuses a wrong key before anything else', async () => {
     expect((await post(BODY, 'nope')).status).toBe(401);
     expect(grantNow).not.toHaveBeenCalled();

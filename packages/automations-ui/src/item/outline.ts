@@ -19,6 +19,7 @@ import { onceStore, type OnceState } from './once-store';
 import { snapshotListStore, useSnapshotList } from './snapshot-list';
 import type {
   ItemAutomationsKitInput,
+  ItemOwned,
   ItemSnapshot,
   ItemSnapshots,
   ItemTabTemplate,
@@ -54,6 +55,7 @@ export function buildOutline(o: {
   templates: readonly ItemTabTemplate[];
   snapshots: ItemSnapshots;
   connections: OnceState<Named>;
+  owned?: ItemOwned | undefined;
 }): ItemUiOutline {
   const snapshots = o.snapshots.status === 'ready' ? o.snapshots.list : null;
   const connections = o.connections.status === 'ready' ? o.connections.list : null;
@@ -75,6 +77,7 @@ export function buildOutline(o: {
     have,
     snapshots: o.snapshots,
     templates: o.templates,
+    ...(o.owned ? { owned: o.owned } : {}),
   };
 }
 
@@ -85,22 +88,25 @@ export function listsNamed(rules: readonly unknown[] | undefined): ReadonlySet<I
   return kinds;
 }
 
+const useNoOwned = (): ItemOwned | undefined => undefined;
 const NO_TEMPLATES: readonly ItemTabTemplate[] = [];
 
 /** The kit's `useOutline`, over the app's own reads. Made once per kit: its two lists are the kit's. */
 export function makeUseItemOutline(
   input: Pick<
     ItemAutomationsKitInput,
-    'kinds' | 'plumbing' | 'useItem' | 'snapshots' | 'tabTemplates' | 'indexClient'
+    'kinds' | 'plumbing' | 'useItem' | 'useOwned' | 'snapshots' | 'tabTemplates' | 'indexClient'
   >,
 ): () => ItemUiOutline {
   const snapshotLists = snapshotListStore();
   const connectionLists = onceStore<Named>();
   const templates = input.tabTemplates ?? NO_TEMPLATES;
   const { client } = input.plumbing;
+  const useOwned = input.useOwned ?? useNoOwned;
 
   return function useItemOutline(): ItemUiOutline {
     const item = input.useItem();
+    const owned = useOwned();
     const { id, shareCode, signedIn } = item;
     // The rules the list holds (read by the screen): what they name decides what is worth reading.
     const scope = useAutomationsAccess()?.scope ?? null;
@@ -139,8 +145,9 @@ export function makeUseItemOutline(
           templates,
           snapshots,
           connections,
+          owned,
         }),
-      [item, snapshots, connections],
+      [item, snapshots, connections, owned],
     );
   };
 }

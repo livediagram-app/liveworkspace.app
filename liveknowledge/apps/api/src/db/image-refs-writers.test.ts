@@ -82,6 +82,16 @@ describe('upsertTab (autosave, realtime flush, comment and action routes)', () =
     expect(refs(db.sql, 't1')).toEqual([]);
   });
 
+  it('keeps a picture taken off a page being edited until the draft goes', async () => {
+    const db = withDocument();
+    const [picture] = tabWith('t1', 'img-1').elements;
+    const draft = { by: 'P', at: 1, base: {}, taken: [{ element: picture!, after: null }] };
+    await upsertTab(db.env, 'A', { ...tabWith('t1', 'img-2'), draft }, 0);
+    expect(refs(db.sql, 't1')).toEqual(['img-1', 'img-2']);
+    await upsertTab(db.env, 'A', tabWith('t1', 'img-2'), 0);
+    expect(refs(db.sql, 't1')).toEqual(['img-2']);
+  });
+
   it('never indexes a data URI', async () => {
     const db = withDocument();
     await upsertTab(db.env, 'A', tabWith('t1', 'data:image/png;base64,AAAA', 'img-1'), 0);

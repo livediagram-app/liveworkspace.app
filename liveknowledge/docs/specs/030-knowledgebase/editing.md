@@ -97,7 +97,9 @@ editing share live (everyone who may edit joins them) and that no Viewer sees un
   keeps everyone's confirmations.
 - **Cancel** leaves edit mode. If others are still editing, the draft stays theirs and nothing is lost. If you are the
   last one editing and the draft has unsaved changes, Cancel asks first: "Discard your changes to this page?" with
-  **Discard Changes** (destructive) and **Keep Editing**. Discarding throws the draft away, with any comment or action started on words only the draft held (its margin marker goes too). A comment or action on
+  **Discard Changes** (destructive) and **Keep Editing**. Discarding throws the draft away, with any comment or action started on words only the draft held (its margin marker goes too), and any picture, drawing
+  or shape added to the page while editing; what was on the page before goes back where the saved
+  writing has it, even when it was deleted, or cut and pasted elsewhere, while editing. A comment or action on
   saved words that the saved page lost while the draft was open (an agent's `write_article`, a restore) is kept,
   detached ([Page comments](page-comments.md) "Detached"), on Discard as on Save.
   What counts as a change is what the saved page would store, never how this window draws it: in the narrow view
@@ -118,6 +120,8 @@ editing share live (everyone who may edit joins them) and that no Viewer sees un
   untouched for 30 days is thrown away by the room's daily upkeep.
 - Undo and redo work within the draft: Edit starts the undo history and Save or Discard ends it, so undo never
   undoes a save. Version history records saves only, never draft keystrokes.
+- Undoing the change that made the draft takes back that change alone: what someone else has written in the draft since
+  stays, in a draft of its own. With nothing of theirs in it, the page has no unsaved changes again.
 
 ## What reads the saved page only
 

@@ -43,6 +43,7 @@ import {
   searchMoreFor,
   retiredAddressOf,
   sameSpacePage,
+  ownSpaceView,
   viewFromLocation,
   type ExplorerView,
   type NavigateOptions,
@@ -62,6 +63,7 @@ import {
   type AppName,
 } from '@liveworkspace/sites';
 import { signInHref, signUpHref } from '@/lib/accounts';
+import { useSpacesHere } from '@liveworkspace/ui/own-space';
 import { useSession } from '@/lib/session';
 import { workspaceHref } from '@/lib/explorer/page-app';
 import { WELCOME_PATH, welcomeHref } from '@/lib/onboarding';
@@ -129,6 +131,7 @@ import { useItemArrival } from './useItemArrival';
 import { ExplorerUnreachable } from './ExplorerUnreachable';
 import { explorerPath, linkKeeping } from './explorer-link';
 import { useExplorerIdentity } from './useExplorerIdentity';
+import { pickDefaultSpace } from '@/lib/explorer/pick-default-space';
 import { takeInviteFromAddress } from '@/lib/invited-address';
 
 // The apps New offers. One array, so a render never hands the Explorer a new one.
@@ -150,7 +153,7 @@ const renderAppLogo: RenderAppLogo = (app) => (
   <BrandMark accentColor={app === 'all' ? PLATFORM_SITE.accent : siteOfApp(app).accent} />
 );
 
-const client = createIndexClient({ getToken: workspaceToken });
+const client = createIndexClient({ getToken: workspaceToken, pickSpace: pickDefaultSpace });
 // The person's own accounts routes on this origin: people's names (owners, who did what, one cache; a guest's too),
 // and, signed in, a team's members and count and the invitations waiting. On an app's address, through its router
 // with the page's token (accountFetch).
@@ -249,9 +252,12 @@ export function ExplorerShell() {
     if (identityKind) void takeInviteFromAddress(identityKind !== 'account');
   }, [identityKind]);
 
+  // A link that names the reader's own space by its id opens it at the addresses it always had.
+  const { own } = useSpacesHere();
+  const ownId = own?.converted ? own.id : null;
   const view: ExplorerView = useMemo(
-    () => viewFromLocation(pathname, searchParams.toString()),
-    [pathname, searchParams],
+    () => ownSpaceView(viewFromLocation(pathname, searchParams.toString()), ownId),
+    [pathname, searchParams, ownId],
   );
   // A list's code is not in the page's first load (Home's is): landing on one fetches it now, beside the sign-in the
   // skeleton waits on, so the list draws as soon as the person is known (Work Tracker 1791).

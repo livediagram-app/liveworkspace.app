@@ -19,7 +19,7 @@ import { RUNS_USED } from '@liveworkspace/automations/room';
 // service a stand-in (tier/test-tier.ts).
 vi.mock('../../auth/accounts', async () => (await import('../test-accounts-mock')).accountsMock);
 
-const ME = `p:${OWNER}`;
+const ME = `t:my_${OWNER}`;
 
 let w: AutomationWorld;
 let fake: FakeSubscription;
@@ -284,13 +284,13 @@ describe('a space’s pooled month', () => {
           'X-Tier': 'pro',
           'X-Subscription-Tier': 'pro',
           'X-Subscription-App': 'liveplanner.app',
-          'X-Owner-Scope': 'p:user_ada',
+          'X-Owner-Scope': 't:my_user_ada',
         },
         body: JSON.stringify({
           item: c.id,
           tier: 'pro',
           limits: { automationRunsPerMonth: 9999 },
-          owner: 'p:user_ada',
+          owner: 't:my_user_ada',
         }),
       }),
       identityOf('A', 'owner'),
@@ -326,6 +326,6 @@ describe('what the subscription service is asked and told', () => {
     expect(fake.to('entitlement')).toHaveLength(2);
     setPlanOwner(plan().db, 'A', 'user_ada');
     await list();
-    expect(fake.to('entitlement').at(-1)).toEqual({ owner: 'p:user_ada' });
+    expect(fake.to('entitlement').at(-1)).toEqual({ owner: 't:my_user_ada' });
   });
 });

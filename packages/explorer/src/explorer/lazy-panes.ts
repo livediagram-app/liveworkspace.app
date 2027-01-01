@@ -1,12 +1,11 @@
 'use client';
 
+import { createElement } from 'react';
 import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 import type { ExplorerView } from '../views';
 import { SkeletonRows } from './EmptyPane';
 import { FilteredEmpty, LensBar } from './lazy-lens';
-import { SpaceHead } from './space-tabs/lazy';
-
-import { preloadTeamCard } from './TeamPane';
+import { SpaceHead, SpaceHeadPlaceholder } from './space-tabs/lazy';
 import { whenIdle } from './when-idle';
 
 // The sections most visits never open, each from its own chunk (liveworkspace/docs/specs/004-index/one-explorer.md
@@ -24,6 +23,25 @@ export const ItemsPane = lazyPanel('items', () => import('./ItemsPane').then((m)
   fallback: SkeletonRows,
   onFail: 'throw',
 });
+
+/** A space's page around its open tab: the reader's own, a team's (./TeamPane.tsx) and Offline's. Home draws none, so it
+ *  loads as a list does: with the page where a visit lands on a space (preloadExplorerView), else on idle. A block of
+ *  its head's height over skeleton rows stands in, so the tab under it never moves; a failed load throws to the page's
+ *  error card. */
+export const SpacePage = lazyPanel(
+  'space-page',
+  () => import('./space-tabs/SpacePage').then((m) => m.SpacePage),
+  { fallback: SpacePagePlaceholder, onFail: 'throw' },
+);
+
+function SpacePagePlaceholder() {
+  return createElement(
+    'div',
+    { className: 'flex flex-col gap-5' },
+    createElement(SpaceHeadPlaceholder),
+    createElement(SkeletonRows),
+  );
+}
 
 export const InboxPane = lazyPanel('inbox', () => import('./InboxPane').then((m) => m.InboxPane));
 export const InvitesPane = lazyPanel('invites', () =>
@@ -136,10 +154,15 @@ const PANES = [
   MyWorkUsage,
   MyWorkPeople,
   SpaceDashboard,
+  SpacePage,
   SpaceHead,
   LensBar,
   FilteredEmpty,
 ];
+
+/** The team view's card, from the team page's own chunk (./TeamPane.tsx). Never rejects. */
+const preloadTeamCard = (): Promise<void> =>
+  import('./TeamPane').then((m) => m.preloadTeamCard()).catch(() => {});
 
 /** Fetches every section's code, and the team view's card. Never rejects. */
 export function preloadExplorerPanes(): Promise<void> {
@@ -147,9 +170,12 @@ export function preloadExplorerPanes(): Promise<void> {
 }
 
 /** Fetches the code the view the page opens on draws, as the page starts, before the person is known: a list's
- *  (ItemsPane) for any view but Home. Home's own code is in the first load; the rest arrives on idle. */
+ *  (ItemsPane) and a space's page (SpacePage) for any view but Home. Home's own code is in the first load; the rest
+ *  arrives on idle. */
 export function preloadExplorerView(view: ExplorerView): void {
-  if (view.kind !== 'home') void ItemsPane.preload();
+  if (view.kind === 'home') return;
+  void ItemsPane.preload();
+  void SpacePage.preload();
 }
 
 /** Fetches every section's code once the page is idle; returns a cancel for an unmount before then. */

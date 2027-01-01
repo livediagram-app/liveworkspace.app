@@ -124,6 +124,62 @@ describe('link review', () => {
     );
   });
 
+  describe('changes the pictures do not show', () => {
+    const reviewed = async (before: Parameters<typeof tab>, after: Parameters<typeof tab>) => {
+      const file = (t: Parameters<typeof tab>) => ({
+        'd.livediagram.json': mirrorText('d1', 'Shop', [tab(...t), tab('next', 'Orders', [])]),
+      });
+      const { out, err, io } = await review(['--json', 'main'], {
+        commits: { base: file(before), head: file(after) },
+        refs: { main: 'base', HEAD: 'head' },
+        mergeBase: 'base',
+      });
+      const comment = io.fileMap.get('/work/livediagram-review/comment.md')!.data;
+      return { json: JSON.parse(out) as { pictures: unknown[] }, err, comment };
+    };
+    const [cart, pay] = [box('a', 'Cart', 0), box('b', 'Pay', 200)];
+    const noted = (el: typeof cart, note: string) => ({ ...el, note }) as typeof cart;
+
+    it('shows one picture for a change to a note alone, and says what changed', async () => {
+      const { json, err, comment } = await reviewed(
+        ['f', 'Flow', [noted(cart, 'image storage limit'), pay]],
+        ['f', 'Flow', [noted(cart, 'file storage limit'), pay]],
+      );
+      expect(json).toMatchObject({ tabs: 1, drawn: 1, listed: 0 });
+      expect(json.pictures).toHaveLength(1);
+      expect(comment.match(/!\[/g)).toHaveLength(1);
+      expect(comment).toContain(
+        "doesn't show in it:\n\n- **Cart**, note: image storage limit, now file storage limit\n",
+      );
+      expect(err).toContain('[review] details d1 f 1 same');
+      expect(err).not.toContain('storage');
+    });
+
+    it('keeps two pictures of a mixed change, and lists only what they cannot show', async () => {
+      const link = { kind: 'tab', tabId: 'next' };
+      const { err, comment } = await reviewed(
+        ['f', 'Flow', [cart, pay]],
+        ['f', 'Flow', [{ ...cart, link } as typeof cart, { ...pay, label: 'Pay now' }]],
+      );
+      expect(comment.match(/!\[/g)).toHaveLength(2);
+      expect(comment).toContain(
+        "Changes these pictures don't show:\n\n- **Cart**, link added: tab Orders\n\n",
+      );
+      expect(comment).not.toContain('Pay');
+      expect(err).toMatch(/details d1 f 1\n/);
+    });
+
+    it('sees two drawings with one look: a new stacking order with nothing overlapping', async () => {
+      const { json, comment } = await reviewed(
+        ['f', 'Flow', [cart, pay]],
+        ['f', 'Flow', [pay, cart]],
+      );
+      expect(json.pictures).toHaveLength(2);
+      expect(comment.match(/!\[/g)).toHaveLength(1);
+      expect(comment).toContain('- Stacking order changed\n');
+    });
+  });
+
   describe('images', () => {
     // The smallest header the renderer's size check reads, `width` telling two apart.
     const png = (width: number, side = 1) => {

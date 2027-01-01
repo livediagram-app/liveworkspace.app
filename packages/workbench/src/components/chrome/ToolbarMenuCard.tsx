@@ -49,10 +49,11 @@ export function ToolbarMenuCard({
   const scaled = !inline && scale !== 1;
   // Never under the strip (useMenuCardRoom, toolbar-layout.md "The tab's name"): the button and the mode switch keep
   // their size (shrink-0 below), the switch dropping to its icon where the room runs short (`form`,
-  // menu-card-form.ts). Not inline, where the strip's row holds the card, nor joined, where it spans the sidebar.
+  // menu-card-form.ts). Not inline, where the strip's row holds the card. Joined, it spans the sidebar and only its
+  // wordmark gives way, where the strip has to reach over it.
   const cardRef = useRef<HTMLDivElement>(null);
-  const { form } = useMenuCardFit(cardRef, !inline && joinedWidth === undefined);
   const joined = !inline && joinedWidth !== undefined;
+  const { form } = useMenuCardFit(cardRef, !inline, joined);
   return (
     <div
       ref={cardRef}

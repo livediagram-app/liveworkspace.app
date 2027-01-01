@@ -56,9 +56,9 @@ function siteListText({
 
 export const siteLs = defineVerb({
   id: 'site.ls',
-  summary: 'Sites in the personal library and joined teams, newest first',
+  summary: 'Sites in your own space and joined teams, newest first',
   description:
-    "Lists the sites the token can reach: the personal library and every joined team, newest saved first. A query keeps the sites whose name, or whose folder's name, holds each of its words.",
+    "Lists the sites the token can reach: your own space and every joined team, newest saved first. A query keeps the sites whose name, or whose folder's name, holds each of its words.",
   behaviour: 'read',
   input: z.object({
     query: z

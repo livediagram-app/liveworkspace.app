@@ -17,9 +17,10 @@ engineering detail are in [the blueprint](blueprints/ai-keys.md).
 
 - **One kind of key: a space's.** One per space, set by the space's admins, used by every joined member's model calls
   on the space's work, in every app. No one, admin or not, ever sees it again once saved.
-- **My Work is a space like any other here.** Its key is held under its space id, `my_<account id>`, whether or not
-  its owner has shared it. Until they do, its only admin is its owner. Sharing My Work changes nothing about its key:
-  the same key carries on, and the people in it use it.
+- **A person's [own space](own-space.md) is a space like any other here.** Its key is held under its space id,
+  `my_<account id>`, and adding people to it changes nothing about the key: the same one carries on, and the people in it
+  use it. An account not converted yet has its key under the same id, and is that space's only sure admin
+  ([Sharing My Work](accounts.md#sharing-my-work)). "My Work" below is that one.
 - Each holds a **provider** (`anthropic`, Anthropic's Claude, or `openai`), a **model** (one of the provider's,
   `@liveworkspace/ai` `MODEL_PROVIDERS`), the key itself, **sealed** (below), a **hint** (its last four characters,
   for "Key Ending 4f2a"; a value under 12 characters has no hint), **who set it** and **when**.
@@ -38,15 +39,13 @@ app's server on every call, never the caller's own and never an id the request's
 1. **No AI**, before anything: the person's own ([No AI](#no-ai)), then the space's or its organisation's
    ([No AI for a team or an organisation](#no-ai-for-a-team-or-an-organisation)). Nothing runs.
 2. **The item's own key**, where an app keeps one (a liveknowledge knowledgebase's own key, kept in its room).
-3. **The space's key**, when the person is a joined member of the item's space now (its owner, for My Work) and the
+3. **The space's key**, when the person is a joined member of the item's space now (its owner, for a My Work not converted yet) and the
    space has a key.
 4. **Built-in AI**, where the app has it; otherwise the feature says it needs a key.
 
 | The work                                                            | Which AI answers                     |
 | ------------------------------------------------------------------- | ------------------------------------ |
-| An item in a space the person is in                                 | That space's key, else built-in AI   |
-| An item in the person's own My Work                                 | My Work's key, else built-in AI      |
-| An item in someone else's shared My Work the person is in           | That My Work's key, else built-in AI |
+| An item in a space the person is in, their own included             | That space's key, else built-in AI   |
 | An item opened by a share link, in a space the person is not in     | Built-in AI                          |
 | An item in a team an organisation's admin runs but has not joined   | Built-in AI                          |
 | A knowledgebase with its own key                                    | Its own key                          |
@@ -67,7 +66,7 @@ credential to use it later would put the key one stolen row away.
   which. An item moved to another space uses that space's key from the next grant (a grant lasts ten minutes at most,
   as for every other access).
 - **Never a default.** An item whose space the server cannot work out has none: no key is asked for. It never falls
-  back to the caller's own My Work.
+  back to the caller's own space.
 - **A team the page names is only ever a reason to refuse.** Where the page says the item is in a team and the index
   cannot confirm the item, the call is refused in words, so a team's key and its No AI are never passed over because
   the index was down.
@@ -84,13 +83,14 @@ credential to use it later would put the key one stolen row away.
   space they could no longer remove it. The space's remaining admins are emailed, once
   ([Changes are deliberate](#changes-are-deliberate)). The space's work then uses built-in AI until an admin adds
   another. A key another admin added stays.
-- In My Work the owner never leaves, so this applies there only to a key another of its admins added.
+- The same holds in a person's own space, should an admin remove them from it. In a My Work not converted yet the owner
+  never leaves, so there it applies only to a key another of its admins added.
 
 ### Personal keys, as they were
 
 An account could hold a key of its own until 2026-12-31, stored as an `account` row. Such a row is never handed out as
-a key. The 15-minute cron moves each to its owner's My Work ([Moving a personal key](#moving-a-personal-key)), where it
-works without being typed again. It no longer covers their other spaces, which My Work's row in Settings says.
+a key. The 15-minute cron moves each to its owner's own space ([Moving a personal key](#moving-a-personal-key)), where it
+works without being typed again. It no longer covers their other spaces, which that space's row in Settings says.
 
 ## Settings
 
@@ -101,11 +101,11 @@ none). One page, its steps in place.
 
 From the top:
 
-- **In Use Now, in My Work**: one card naming what answers in My Work this moment, with a mark in its tone (the source
-  line's: built-in AI's sparkle, the provider's key, No AI's slash), its name (**Built-In AI**, **My Work's Key**,
+- **In Use Now, in `<the person's own space, by name>`** (My Work until it has one): one card naming what answers there this moment, with a mark in its tone (the source
+  line's: built-in AI's sparkle, the provider's key, No AI's slash), its name (**Built-In AI**, **`<Space>`'s Key**,
   **No AI**), a second line (built-in AI's allowance; "Anthropic · Claude Fable 5.2 · No daily limits"; "No app shows
   you an AI feature.") and a status pill: **Working**, **Checking**, **Not Working** (a saved key whose last check
-  failed, the card then titled **My Work's Key Needs Attention** with the failure's words), **Couldn't Check** (the
+  failed, the card then titled **`<Space>`'s Key Needs Attention** with the failure's words), **Couldn't Check** (the
   company could not be reached) or **Off**. It changes the moment anything below does.
 - **AI for You**: two cards, each a radio (`role="radio"` in a `radiogroup`, arrow keys move, Space or Enter picks), the
   one in use badged **In Use**:
@@ -113,7 +113,7 @@ From the top:
     does.", and built-in AI's allowance.
   - **No AI**: "Hide every AI feature in every app. Nothing runs AI for you. Turn it back on any time." Picked, it is
     saved at once and opens on what that means.
-- **Keys by Space**, under "A key belongs to one space. Everyone in the space uses it, in every app.": My Work first,
+- **Keys by Space**, under "A key belongs to one space. Everyone in the space uses it, in every app.": the person's own first,
   then each other space the person has joined, one row each and the same row for all: the space's name, **You're an
   Admin** or **You're a Member**, and **In this space**: what answers the person there now, by [Which key is used
   where](#which-key-is-used-where). Then:
@@ -121,10 +121,10 @@ From the top:
     **Manage**; with none, admins get **Add a Key**. Both open the one key screen in place: the steps, or the saved
     key's card. A member sees "This space's OpenAI key answers everyone in it. Only its admins can change it.", or
     "No key. Ask one of this space's admins to add one."
-  - **My Work's row** also says "This key covers My Work only. Each of your other spaces needs its own.", which is how
+  - **Their own space's row** also says "This key covers `<Space>` only. Each of your other spaces needs its own.", which is how
     someone whose personal key moved here is told.
   - **AI in This Space**, its admins' switch ([No AI for a team or an organisation](#no-ai-for-a-team-or-an-organisation));
-    a member reads whether it is off. My Work has none: No AI above is its owner's. With it off, its admins still see
+    a member reads whether it is off. A My Work not converted yet has none: No AI above is its owner's. With it off, its admins still see
     the key with **Manage**, under "The key isn't used while AI is off here. You can still replace or remove it."
 - **What's an AI Key?**: four short answers while the person runs no space with a key, open to read, never in a dialog:
   **What is it?**, **When would I want one?**, **What does it cost?** and **Who can use it?**, the companies' pricing
@@ -136,11 +136,11 @@ In place, never in a tooltip, above **Check and Save** and again when a key is r
 
 - **Who can use it**: "Everyone in this space, and anyone who joins later, can use this key in every app."
 - **Who pays**: "Anthropic bills the key's owner for everything the key runs."
-- For My Work before it is shared: "Only you are in My Work now. Anyone you add later can use this key too, in every
+- For their own space while they are alone in it: "Only you are in `<Space>` now. Anyone you add later can use this key too, in every
   app."
 
 The same is said before the **first other person** is added to a space that has a key: where people are invited, where
-the join link is made, and in the warning My Work's owner accepts before sharing it: "This space has an Anthropic key.
+the join link is made, and in the warning shown before the first person is added to somebody's own space: "This space has an Anthropic key.
 Everyone you add, and anyone who joins later, can use it in every app. Anthropic bills the key's owner for what they
 use."
 
@@ -233,10 +233,11 @@ no tool, script or agent can read the state or change a key.
 | `DELETE /api/account/teams/:id/ai-key`                          | removes it; answers the `GET`                                                                                                                       |
 | `POST /api/account/teams/:id/ai-key/check`                      | checks the saved key with its provider now ([Checking a saved key](#checking-a-saved-key)); its admins only; answers `{ health }`                   |
 
-`:id` is any space's: a team's id, or `my_<account id>` for a My Work, shared or not. An unshared My Work answers its
+`:id` is any space's: a team's id, or `my_<account id>` for a My Work not converted yet, shared or not. An unshared one answers its
 owner alone; to anyone else it is `404 not_found`, as any space they are not in.
 
-In the answer, `off` is the person's No AI. `myWork` is their own, `{ id, shared, key }`. `teams` is each other space
+In the answer, `off` is the person's No AI. `myWork` is their own space, `{ id, shared, key }`, with `{ name, canManage, noAi }`
+once it is an ordinary one. `teams` is each other space
 they have joined, someone else's shared My Work included, `{ id, name, canManage, key, noAi, organisationNoAi }`,
 `canManage` for its admins. A `key` is null or `{ provider, model, hint, setAt }`, its `hint` empty for a member who is
 not an admin. The top-level `key` is always null: a page loaded before personal keys went reads it as none.
@@ -275,7 +276,7 @@ state }`, never the key. Nothing is kept: Settings asks again each time it opens
   (`sid`) is still live, so a change never outlives Sign out (an access token alone lives out its 15 minutes). Never a
   guest, an API token or an agent: the internal door below only reads. An app's server that is sent a person's bearer
   could use it here for those 15 minutes, as for every bearer setting; the change email is the person's warning.
-- Only a space's admin: in My Work, its owner and anyone they made an admin of it.
+- Only a space's admin; in a My Work not converted yet, its owner and anyone they made an admin of it.
 - Each change of a key goes to the space's audit log as `team_ai_key_changed` ([Team events for the audit
   log](accounts.md#team-events-for-the-audit-log)), its detail `{ change: 'set' | 'replaced' | 'model' | 'removed',
 provider }`, in the same batch as the change. An unshared My Work has no audit log.
@@ -309,7 +310,7 @@ provider }`, in the same batch as the change. An unshared My Work has no audit l
   client. So an app can only get the key of the person whose request it is serving. There is no way to ask for a key
   by account or team id alone.
 - **A space's key only for a member.** `teamId` names the item's space, a team's id or `my_<account id>`; accounts
-  reads the person's membership itself, now. Someone's own My Work needs no membership row. Anyone else who is not a
+  reads the person's membership itself, now. Someone's own My Work not converted yet needs no membership row. Anyone else who is not a
   joined member is answered `{ source: null }`, so the included AI answers.
 - **No space, no key.** A request with no `teamId` is answered `{ source: null }`: accounts never guesses a space, and
   never answers a personal key.
@@ -321,7 +322,7 @@ provider }`, in the same batch as the change. An unshared My Work has no audit l
   ([AI Help](../../../../livepeople/docs/specs/014-ai/ai-help.md)). Every registered app may ask `which`.
 - **No AI first.** A person with No AI on is answered `403 ai_off` for either `want`, before the master secret is
   checked, so it holds on a deployment that keeps no keys too; `aiKeyFor` reads it as `off`.
-- **`want`**: `key` answers `{ source: 'team', provider, model, key }` (`team` for any space, My Work included); `which` answers the same without
+- **`want`**: `key` answers `{ source: 'team', provider, model, key }` (`team` for any space, the person's own included); `which` answers the same without
   `key` (for a settings view saying which applies); none applies: `{ source: null }`. A key that will not open
   answers `409 ai_key_unreadable` `{ source }`, so the app says so rather than quietly using another.
 - **Limited** to 120 calls a minute per account for each of `key` and `which`, counted apart (`AI_KEY_LIMITER`),
@@ -392,7 +393,7 @@ beside each person's own No AI. A company that keeps AI off its shared work sets
   `PUT /api/account/teams/:id/ai-off { off }` (the team's admins: `403 admin_only`; not a joined member `404 not_found`) and `PUT /api/account/organisations/:id/ai-off { off }` (its admins). A team's change goes to the team's audit log as `team_ai_off_changed` (`{ off }`); an organisation's to the
   organisation's audit log (organisations.md "AI in Teams").
 - **What it covers.** Only the team's work: an item in the team, for every member and guest in it. AI in it is off
-  while the team's switch or its organisation's is off. My Work has no such switch, shared or not: No AI is its owner's own choice. A
+  while the team's switch or its organisation's is off. A person's own space has the switch as any space does; a My Work not converted yet has none, shared or not: No AI is its owner's own choice. A
   person's No AI still turns AI off everywhere for them.
 - **Hidden and refused, as a person's.** An editor opening a team's item reads the flag for that team
   (`GET /api/account/ai-off?team=<id>`, `{ off, by }`, `by` one of `'account' | 'team' | 'organisation'`, null when on),
@@ -434,18 +435,19 @@ Losing the secret makes every stored key unreadable: each person and team saves 
 ## Moving a personal key
 
 Every 15 minutes, in the cron that re-seals keys, each `account` row left from when a person could hold a key of their
-own is opened and sealed again as their My Work's (`moveAccountKeys`), with its provider, model, hint and date. A sealed
+own is opened and sealed again as their own space's, `my_<account id>` (`moveAccountKeys`), with its provider, model, hint and date. A sealed
 key names its owner, so only the Worker can move it, never a migration.
 
 - Saving the new row and removing the old one are one batch, and both happen only if the old row is still the one that was
   read. Run twice, or at once, it changes nothing the second time.
-- My Work already has a key: that one is kept and the old row is deleted.
+- That space already has a key: that one is kept and the old row is deleted.
 - One that will not open stays where it is, unused, and is counted. Nothing hands it out: no door reads an `account` row.
 - Logged as `[ai-keys] moved { moved, dropped, unreadable }`, never a key.
 
 ## Deletion and export
 
-- **Closing an account** deletes its My Work's key, whoever added it, in the same steps as its settings ([Closing an
+- **Closing an account** deletes its own space's key, whoever added it, where that space ends with the account (one with
+  others in it goes on, and so does a key somebody else added there), in the same steps as its settings ([Closing an
   account](accounts.md#closing-an-account) step 2), and every other space's key the account added.
 - **Deleting a team** (and the last member leaving, and a team closing with the account that ran it alone) deletes the
   team's key in the same batch.
@@ -550,4 +552,4 @@ One extra service-binding call per model call, on the app's server, never on a p
 isolate for five minutes), the token's introspection, one rate-limit count, one read of the person's No AI, one
 indexed read of the space's key row with the membership in the same query, one read of a team's No AI (none for a My
 Work), and one HKDF and AES-GCM open. With no space, the No AI read alone. Settings reads the category's state in one call per open
-of it: their My Work's key and their spaces with their keys, one query each.
+of it: their own space's key and their spaces with their keys, one query each.

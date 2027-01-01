@@ -98,6 +98,17 @@ export function describeAccount(f: {
         expect(authClient.closeAccount).toHaveBeenCalledTimes(1);
       });
 
+      it('leaves the files to the index when accounts says the space is theirs and others’, whatever the token names', async () => {
+        authClient.confirmDeletionCode.mockResolvedValueOnce({
+          ok: true,
+          ownSpace: true,
+          closeAccount: authClient.closeAccount,
+        });
+        expect((await remove()).status).toBe(200);
+        if (index) expect(index.deleted).toEqual([]);
+        expect(authClient.closeAccount).toHaveBeenCalledTimes(1);
+      });
+
       it('clears the refresh cookie, since the refresh token went with the account', async () => {
         const cookies = (await remove()).headers.getSetCookie();
         expect(

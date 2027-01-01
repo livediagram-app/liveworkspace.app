@@ -5,7 +5,7 @@ import { ComparisonGrid, useSubscription, type AccountKnown } from '@liveworkspa
 import { accountApi } from '@/lib/account-api';
 import { signInHref } from '@/lib/accounts';
 
-/** Whether a signed-in person's My Work has an AI key set (Settings › AI), read once: null for a visitor, or when the
+/** Whether a signed-in person's own space has an AI key set (Settings › AI), read once: null for a visitor, or when the
  *  account API cannot say, so the cell stays quiet rather than guess. */
 function useOwnAiKey(account: AccountKnown): boolean | 'loading' | null {
   const [key, setKey] = useState<boolean | 'loading' | null>('loading');
@@ -24,7 +24,7 @@ function useOwnAiKey(account: AccountKnown): boolean | 'loading' | null {
 
 /**
  * Every limit, side by side (subscription.md "The pricing page"): the same comparison the upgrade dialog draws, from
- * the same rows. Signed in, a Your Usage Now column from My Work; signed out, the way to sign in and see
+ * the same rows. Signed in, a Your Usage Now column from their own space; signed out, the way to sign in and see
  * it.
  */
 export function PricingComparison({ account }: { account: AccountKnown }) {
@@ -67,7 +67,7 @@ export function PricingComparison({ account }: { account: AccountKnown }) {
           </a>
         ) : account === 'in' ? (
           <span className="text-[13px] text-slate-500 dark:text-slate-400">
-            Comparing My Work’s usage
+            Comparing your own space’s usage
           </span>
         ) : null}
       </div>

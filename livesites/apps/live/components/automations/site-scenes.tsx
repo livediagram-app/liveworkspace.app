@@ -8,10 +8,16 @@
 // screen. Decoration only.
 
 import type { ReactNode } from 'react';
-import type { ItemVignette } from '@liveworkspace/automations-ui/item';
-import { Fire } from '@liveworkspace/automations-ui/item';
-import { Cursor, SparklesGlyph } from '@liveworkspace/automations-ui/scene-parts';
-import { PANEL, at } from '@liveworkspace/ui/tile-picker/tile-scene';
+import type { ItemOwnAction, ItemVignette } from '@liveworkspace/automations-ui/item';
+import { Fire, Page } from '@liveworkspace/automations-ui/item';
+import { CheckGlyph, Cursor, SparklesGlyph } from '@liveworkspace/automations-ui/scene-parts';
+import { lucideGlyph } from '@liveworkspace/ui';
+import { lucideEye, lucideGlobe, lucideX } from '@liveworkspace/icons/lucide';
+import { PANEL, at, type ToneClasses } from '@liveworkspace/ui/tile-picker/tile-scene';
+
+const Globe = lucideGlyph(lucideGlobe, 17);
+const Eye = lucideGlyph(lucideEye, 11);
+const Cross = lucideGlyph(lucideX, 8);
 
 // A text line, as the shared scenes draw one (scene-bits.tsx INK and INK_SOFT).
 const LINE = 'h-[3px] rounded-full';
@@ -31,6 +37,44 @@ function ArtFrame({ children }: { children?: ReactNode }) {
     </div>
   );
 }
+
+/** The web, as the Publish button's glyph draws it, on a white tile. */
+function Web({ tone, children }: { tone: ToneClasses; children?: ReactNode }) {
+  return (
+    <div className={`relative grid size-9 shrink-0 place-items-center ${PANEL}`}>
+      <span className={tone.label}>
+        <Globe aria-hidden />
+      </span>
+      {children}
+    </div>
+  );
+}
+
+/** A mark that lands on a corner: a tick or a cross. */
+function Mark({
+  solid,
+  d,
+  className,
+  Glyph,
+}: {
+  solid: string;
+  d: number;
+  className: string;
+  Glyph: ItemOwnAction['glyph'];
+}) {
+  return (
+    <span
+      className={`ats-t ats-in ats-pop absolute z-10 grid size-4 place-items-center rounded-full ${solid} ${className}`}
+      style={at('none', 'scale(0.2)', d)}
+    >
+      <Glyph aria-hidden />
+    </span>
+  );
+}
+
+// Small enough that a trigger's picture and a step's stand side by side on a template's tile.
+const PAGE = 'h-[36px] w-[38px]';
+const BAR = 'h-[6px] rounded-[2px]';
 
 export const SITE_TRIGGER_SCENES: Readonly<Record<string, ItemVignette>> = {
   // An agent's pointer drags a block into a frame, a sparkle where it lands.
@@ -55,6 +99,118 @@ export const SITE_TRIGGER_SCENES: Readonly<Record<string, ItemVignette>> = {
         <Cursor name="Agent" />
       </span>
       <Fire tone={tone} d={620} />
+    </div>
+  ),
+  // A page rises onto the web, a tick as it lands.
+  site_published: ({ tone }) => (
+    <div className="relative flex shrink-0 items-center gap-1.5">
+      <div className="ats-t ats-drag" style={at('none', 'translate(-6px, 12px)', 80)}>
+        <Page className={PAGE} />
+      </div>
+      <Web tone={tone}>
+        <Mark solid={tone.solid} d={380} className="-bottom-0.5 -left-1" Glyph={CheckGlyph} />
+      </Web>
+      <Fire tone={tone} d={520} />
+    </div>
+  ),
+  // A page stopped at a barrier, the web behind it untouched.
+  publish_failed: ({ tone }) => (
+    <div className="relative flex shrink-0 items-center gap-1.5">
+      <div className="ats-t ats-drag relative" style={at('none', 'translateX(-12px)', 80)}>
+        <Page className={PAGE} />
+        <Mark
+          solid="bg-red-600 text-white"
+          d={320}
+          className="-bottom-1.5 -right-1.5"
+          Glyph={Cross}
+        />
+      </div>
+      <span className="h-[40px] w-[4px] shrink-0 rounded-full bg-red-300 dark:bg-red-500/60" />
+      <Web tone={tone} />
+      <Fire tone={tone} d={520} />
+    </div>
+  ),
+  // A line is written in one app, then the same line on the site.
+  connected_changed: ({ tone }) => (
+    <div className="relative flex shrink-0 items-center gap-1.5">
+      {[120, 420].map((d, i) => (
+        <Page key={d} className={PAGE} lines={2}>
+          <span
+            className={`ats-t ats-in ${BAR} w-4/5 origin-left ${i === 0 ? 'bg-slate-400 dark:bg-slate-500' : tone.solid}`}
+            style={at('none', 'scaleX(0.1)', d)}
+          />
+        </Page>
+      ))}
+      <Fire tone={tone} d={620} />
+    </div>
+  ),
+  // Three changes wait while the days are crossed off.
+  changes_waiting: ({ tone }) => (
+    <div className="relative flex shrink-0 items-center gap-2.5">
+      <span className="flex flex-col gap-[5px]">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className="flex items-center gap-1">
+            <span className="size-[7px] rounded-full bg-amber-500" />
+            <span className={`w-6 ${INK}`} />
+          </span>
+        ))}
+      </span>
+      <div className={`w-[52px] overflow-hidden ${PANEL}`}>
+        <span className={`block h-[8px] w-full ${tone.solid}`} />
+        <span className="grid grid-cols-4 gap-[3px] p-[5px]">
+          {Array.from({ length: 8 }, (_, i) => (
+            <span
+              key={i}
+              className="relative size-[8px] rounded-[2px] bg-slate-200 dark:bg-slate-700"
+            >
+              {i < 7 ? (
+                <span
+                  className={`ats-t ats-in absolute inset-0 rounded-[2px] ${tone.soft}`}
+                  style={at('none', 'scale(0.2)', 80 + i * 60)}
+                />
+              ) : null}
+            </span>
+          ))}
+        </span>
+      </div>
+      <Fire tone={tone} d={560} />
+    </div>
+  ),
+};
+
+/** The pictures of the website's own steps, by kind: what each does, landing as it plays. */
+export const SITE_ACTION_SCENES: Readonly<Record<string, ItemVignette>> = {
+  // Two waiting pages go to the web together.
+  publish_site: ({ tone }) => (
+    <div className="relative flex shrink-0 items-center gap-1.5">
+      <div className="relative h-[43px] w-[45px]">
+        {[0, 1].map((i) => (
+          <div
+            key={i}
+            className="ats-t ats-drag absolute"
+            style={{ left: i * 7, top: i * 7, ...at('none', 'translateX(-14px)', 80 + i * 90) }}
+          >
+            <Page className={PAGE} />
+          </div>
+        ))}
+      </div>
+      <Web tone={tone}>
+        <Mark solid={tone.solid} d={420} className="-bottom-0.5 -right-0.5" Glyph={CheckGlyph} />
+      </Web>
+    </div>
+  ),
+  // One section of a page comes up between the others.
+  show_section: ({ tone }) => (
+    <div className={`relative flex h-[50px] w-[70px] shrink-0 flex-col gap-[4px] p-1.5 ${PANEL}`}>
+      <span className={`${BAR} w-full bg-slate-200 dark:bg-slate-600`} />
+      <span className="relative flex-1">
+        <span
+          className={`ats-t ats-in absolute inset-0 rounded-[3px] ${tone.soft}`}
+          style={at('none', 'scaleY(0.15)', 140)}
+        />
+      </span>
+      <span className={`${BAR} w-full bg-slate-200 dark:bg-slate-600`} />
+      <Mark solid={tone.solid} d={360} className="-right-1.5 -top-1.5" Glyph={Eye} />
     </div>
   ),
 };

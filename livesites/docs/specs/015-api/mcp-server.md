@@ -305,7 +305,7 @@ are refused before anything is written: `change_site` fills the site in once mad
 must be one of the theme ids the description lists; an unknown one is refused by the input check
 rather than taken silently as the Default scheme. The MCP:
 
-1. **Tags it as made by AI.** The create sends `source: 'mcp'`, which the Explorer's **Made by AI** filter (`made-by:ai`, [Explorer filters](../013-workspace/explorer-filters.md)) reads, so a user's own work and AI-made sites can be told apart wherever either is filed. Unfiled, it sits at the root of My Work like any other site, with its **Made by AI** badge. The create also sends the creation `intent` and the template it used, so with no folder named the server files it in the user's [default folder](../013-workspace/default-folders.md) for that intent, when they have one.
+1. **Tags it as made by AI.** The create sends `source: 'mcp'`, which the Explorer's **Made by AI** filter (`made-by:ai`, [Explorer filters](../013-workspace/explorer-filters.md)) reads, so a user's own work and AI-made sites can be told apart wherever either is filed. Unfiled, it sits at the root of the user's [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) like any other site, with its **Made by AI** badge. The create also sends the creation `intent` and the template it used, so with no folder named the server files it in the user's [default folder](../013-workspace/default-folders.md) for that intent, when they have one.
 2. **Persists** the tab via `POST /api/sites`, which makes the site from its template ([API app](api.md)), so the MCP
    and the [CLI](cli.md) build sites alike.
    Making a site is a use of it, so it joins the user's
@@ -314,9 +314,16 @@ rather than taken silently as the Default scheme. The MCP:
    ([API](api.md#marking-a-design-used)) for a model making many sites in one go,
    so a batch never pushes the user's own work out of reach. Absent, nothing is sent and the
    create counts.
-3. **Returns** the new `id`, tab count + ids, the folder ("My Work" for the root,
+3. **Returns** the new `id`, tab count + ids, the folder (the own space's name for the root, such as "Ada’s Space",
    or the name of the default folder it was filed in), the deep-link `url`,
    **and the rendered PNG of the first tab** so the user sees the result inline.
+
+**Where it goes.** The optional `folder` (a name, a path or an id) and `space` (a team's name or id, or `personal`) file the
+site there; a `space` alone is its top. They are read as every app's create reads them
+([Folders and moving](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#folders-and-moving)): a name two folders have is
+refused with both listed, and so is a folder nobody has or one the person can't add to, before anything is made. The answer's
+`folder` then says the path and the space (`Clients/Acme in Ops`). With neither, the site is filed by its default folder, as
+any create that names no place.
 
 ### 4.3a Tools a site no longer has
 
@@ -489,7 +496,7 @@ assistant to "rename that" or "delete the old one":
   ([§4.3a](#43a-tools-a-site-no-longer-has)).
 - **`delete_site`**: `{ siteId }`. Moves the site to the
   [Trash](../013-workspace/trash.md) (`DELETE /api/sites/<id>`), restorable
-  for 7 days on Free or 30 on Pro (the space owner's plan), and says how long in its result (`trashed: true`,
+  for 7 days on Free or 30 on Pro (the space's plan), and says how long in its result (`trashed: true`,
   `restorableForDays`, from the delete's `X-Trash-Purge-At`).
   There is no permanent option: an AI tool can only ever bin a site, never
   destroy it. A permanent delete stays with the person (the Explorer's Trash) or
@@ -535,7 +542,7 @@ index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are de
   team, or `teamId: 'personal'`). Returns `{ unarchived, id, name, library, url }`, `library` as `find_sites` names it. A site that is not archived is refused 409
   `not_archived` and stays where it is.
 - **`find_sites` with `archived: true`** lists only the archived sites of every space the user is in, `library` naming each
-  one's; **`archivedIn`** (`personal`, or a team's id or name) those of one space (`&team=<id>` in place of `team=all`; `GET /api/sites?team=all&archived=1`,
+  one's; **`archivedIn`** (a team's id or name; for the user's own space `personal`, My Work, its name or its id; a name two spaces have is refused, with both ids) those of one space (`&team=<id>` in place of `team=all`; `GET /api/sites?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived site is never listed.
 - While archived, every tool that opens or changes the site (`read_site`, `change_site` and the rest) is
   refused 409 `archived`, in words that name `unarchive_site` (`@liveworkspace/agent-verbs/api-refusal`). So is `delete_site`, whether it deletes the site or one of its tab: a refusal the api names by code (`archived`, `trashed`, `not_owner`,
@@ -1007,7 +1014,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (59,500; it was 101,100 while the tools that drew elements each carried the
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (61,400 since a create takes `folder` and `space`; 59,500; it was 101,100 while the tools that drew elements each carried the
   element format); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose.
 - **A tab by its name.** Where a tool reads a tab (`read_site`, `change_site`, `style_site` and the rest), `tabId` takes the tab's id or its name, in any case, when exactly one tab has that name
@@ -1239,7 +1246,7 @@ failed: production counted no successful `view_tab` in the five days after the v
 
 - **Streaming progress** from tools (the SDK supports it; v1 returns once).
 - **Folder / team management** via MCP: there are no tools to list, rename, or
-  move folders (create_site files new sites at the root of the user's My Work, or their default folder);
+  move folders (create_site files new sites at the root of the user's own space, or their default folder);
   more `/api` surface can be wrapped later if demand appears. (Share-link
   creation IS in scope now: `share_site`, [§4.8](#48-share_site); managing
   folders/teams themselves stays out.)

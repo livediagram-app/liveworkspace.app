@@ -1,6 +1,6 @@
 // The Library illustrations for The Library article (liveworkspace/docs/specs/017-help/help-centre.md; drawing
 // liveworkspace/docs/specs/006-media/libraries.md). Real labels from the shared workbench's SaveToLibraryDialog.tsx
-// (Save to Library, Name, Save to, Personal with "Only you", a team's line, Folder (optional), Save) and
+// (Save to Library, Name, Save to, a person’s own space with "Only you", a team's line, Folder (optional), Save) and
 // LibraryPaletteTab.tsx (Search the library, a folder heading per scope, the saved tiles).
 
 import {
@@ -54,7 +54,7 @@ function Destination({
   );
 }
 
-/** The Save to Library dialog: the item's name, Personal or a team, an optional folder, and Save. */
+/** The Save to Library dialog: the item's name, the person’s own space or a team, an optional folder, and Save. */
 export function SaveToLibraryScene() {
   return (
     <Scene w={420} h={300} bg="plain">
@@ -86,7 +86,7 @@ export function SaveToLibraryScene() {
         <Label x={32} y={110} size={10} weight={600} tone="body">
           Save to
         </Label>
-        <Destination x={32} y={118} title="Personal" line="Only you" on={false} />
+        <Destination x={32} y={118} title="Ada’s Space" line="Only you" on={false} />
         <Destination
           x={32}
           y={160}

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { forgetSpaces, saySpaces } from '@liveworkspace/ui/own-space';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AccountDeletion, DeletionCodeSent } from '../../lib/account-deletion';
@@ -81,11 +82,10 @@ function typeCode(code: string) {
 describe('DeleteAccountDialog', () => {
   it('says what goes, in every app, before anything else', () => {
     open();
-    expect(screen.getByText(/everything you own in every liveworkspace app/)).toBeTruthy();
-    expect(screen.getByText(/not just livediagram/)).toBeTruthy();
     expect(
-      screen.getByText('any paid plan for My Work or those teams, which ends straight away'),
+      screen.getByText(/everything that is only yours in every liveworkspace app/),
     ).toBeTruthy();
+    expect(screen.getByText(/not just livediagram/)).toBeTruthy();
     expect(screen.getByText(/Canvases kept Offline stay on this device/)).toBeTruthy();
     // Every app's work goes, so every app is named: the five that share the account today.
     expect(
@@ -93,6 +93,55 @@ describe('DeleteAccountDialog', () => {
         /every canvas, plan, document, design, space, knowledgebase, site and person in livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livepeople/,
       ),
     ).toBeTruthy();
+  });
+
+  // accounts.md "Closing an account": until accounts' list is read, or on a page that never reads it, nothing is said
+  // to go that a shared space would keep.
+  it('says only what is true while who is in the spaces is not known', () => {
+    const { view } = open();
+    const text = view.baseElement.textContent ?? '';
+    expect(text).toContain(
+      'including the Trash, apart from what is in a space other people are in',
+    );
+    expect(text).toContain(
+      'any paid plan for those teams, or for a space nobody else is in, which',
+    );
+    expect(text).toContain('If your card pays for a space, a team or an organisation other people');
+    expect(text).toContain(
+      'any older file in your own space that other people may have made, where nothing says who did',
+    );
+    expect(text).not.toContain('My Work');
+  });
+
+  // own-space.md "Closing an account", and subscription.md "Whose card pays": the space, its files and its plan stay.
+  it('says their own space stays with the others in it, and that their card stops for it', () => {
+    const own = { id: 'my_ada', name: 'Ada’s Space', role: 'admin' as const, converted: true };
+    const none: ReadonlySet<string> = new Set();
+    const said = (converted: boolean, members: number) => {
+      saySpaces({ own: { ...own, converted }, members, alone: none, myWorksOf: none });
+      const { view } = open();
+      const text = view.baseElement.textContent ?? '';
+      view.unmount();
+      return text;
+    };
+    try {
+      const shared = said(true, 2);
+      expect(shared).toContain('What is in Ada’s Space stays with the other people in it');
+      expect(shared).toContain('any paid plan for those teams, which ends straight away');
+      expect(shared).toContain('If your card pays for Ada’s Space, a team or an organisation');
+      // Still a My Work, it is made a space first, and stays the same (ending-a-space.md "Closing an account").
+      expect(said(false, 2)).toBe(shared);
+      // Alone in it, it goes with the account.
+      const gone = said(true, 1);
+      expect(gone).not.toContain('stays with the other people');
+      expect(gone).toContain('that other people may have made, where nothing says who did');
+      expect(shared).not.toContain('other people may have made');
+      expect(gone).toContain('any paid plan for Ada’s Space or those teams, which ends');
+      expect(gone).toContain('If your card pays for a team or an organisation');
+      expect(shared).toContain('apart from what is in a space other people are in');
+    } finally {
+      forgetSpaces();
+    }
   });
 
   it('asks for a code only once the email matches, whatever its case', async () => {
@@ -243,7 +292,9 @@ describe('DeleteAccountDialog', () => {
     session.fail = true;
     const { onDeleted } = open({ platform: true });
     const description = document.getElementById('delete-account-description')!.textContent;
-    expect(description).toMatch(/everything you own in every liveworkspace app:/);
+    expect(description).toMatch(
+      /everything that is only yours in every liveworkspace app. A space/,
+    );
     expect(description).not.toMatch(/not just/);
     expect(description).not.toMatch(/Offline/);
     expect(description).toMatch(/This can’t be undone\.$/);

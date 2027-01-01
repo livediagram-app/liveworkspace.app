@@ -12,8 +12,9 @@ import type {
 import { appLibraryHosts, placeHash } from '@liveworkspace/explorer';
 import type { OrganiseTelemetry, ShareHelpHref } from '@liveworkspace/explorer';
 import { createInboxActions } from '@liveworkspace/explorer/inbox-actions';
-import { teamsOfToken } from '@liveworkspace/index-client/browser';
+import { ownSpaceOfToken, teamsOfToken } from '@liveworkspace/index-client/browser';
 import { APP_ITEMS, siteOfApp, siteUrlHere } from '@liveworkspace/sites';
+import { sayTokenOwnSpace } from '@liveworkspace/ui/own-space';
 import { appCardItemView } from '@liveworkspace/workbench/components/inbox-card/app-card-item-view';
 import { explorerCrossAppApi } from '@liveworkspace/workbench/lib/explorer-cross-app';
 import { useEffect, useState } from 'react';
@@ -45,7 +46,9 @@ export function useTokenTeams(signedIn: boolean): TeamRef[] {
     if (!signedIn) return;
     let live = true;
     void currentBearer().then((token) => {
-      if (live) setTeams(teamsOfToken(token));
+      if (!live) return;
+      setTeams(teamsOfToken(token));
+      sayTokenOwnSpace(ownSpaceOfToken(token));
     });
     return () => {
       live = false;

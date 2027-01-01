@@ -16,6 +16,7 @@
 import { TAB_VIEW_NAMES } from '@livehuddle/api-schema';
 import { NAME_MAX_LENGTH } from '@livehuddle/document';
 import { FIND_QUERY_MAX_LENGTH, VIEW_BUDGET_MAX } from '@livehuddle/document-views';
+import { FOLDERS_TEAM_QUERY } from '@liveworkspace/api-kit/move-openapi';
 import type { BodySchema } from '@liveworkspace/api-kit/openapi-types';
 import { TAB_DELTA_OPENAPI } from '@liveworkspace/api-kit/tab-delta-door';
 import { itemAutomationOperations } from '@liveworkspace/automations/room';
@@ -314,7 +315,8 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
         teamId: {
           type: ['string', 'null'],
           description:
-            "The team library to file into; absent or null = the caller's My Work. " +
+            "The space to file into: a team's id, or null (or `personal`) for the caller's own. Absent, with no folderId: " +
+            'their default space, their own until they choose another in Settings. ' +
             'Requires a signed-in caller (or API token) who has joined the team.',
         },
         folderId: {
@@ -329,7 +331,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
           description:
             'What the new Space is made as, recorded on it (opensIn, tabKind, templateFamily). ' +
             "With no choice of place, the Space lands in the caller's default folder for new " +
-            'Spaces, else the root of My Work. Malformed: intent_invalid (400).',
+            'Spaces, else the top of their own space. Malformed: intent_invalid (400).',
           properties: {
             mode: ref('EditorMode'),
             tabKind: { anyOf: [ref('CreationTabKind'), { type: 'null' }] },
@@ -905,9 +907,10 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/folders',
     segment: 'folders',
     tag: 'Folders',
-    summary: "List the caller's personal folder tree.",
+    summary: "List the folder tree of the caller's own space, or of another they are in.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
+    query: [FOLDERS_TEAM_QUERY],
     responseSchema: listOf('folders', 'Folder'),
     statuses: [200, 401],
   },
@@ -917,7 +920,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'folders',
     tag: 'Folders',
     summary:
-      'Make a folder at the top of My Work, or inside another (`parentId`); inside a team’s folder it is the ' +
+      'Make a folder at the top of the caller’s own space, or inside another (`parentId`); inside a team’s folder it is the ' +
       'team’s (`teamId`). Made at the liveworkspace index as the caller.',
     auth: 'guest-or-clerk',
     tokenUsable: true,
@@ -1295,7 +1298,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'trash',
     tag: 'Trash',
     summary:
-      'The Spaces the caller may restore: their personal Trash and every joined team Trash, the soonest to be removed for good first.',
+      'The Spaces the caller may restore: their own space’s Trash and every joined team Trash, the soonest to be removed for good first.',
     auth: 'guest-or-clerk',
     tokenUsable: true,
     responseSchema: listOf('trash', 'TrashedDocument'),
@@ -1307,7 +1310,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'trash',
     tag: 'Trash',
     summary:
-      'Empty the personal Trash of Spaces, or one team Trash with team=<id> (joined members only).',
+      'Empty the caller’s own space’s Trash of Spaces, or one team Trash with team=<id> (joined members only).',
     auth: 'guest-or-clerk',
     tokenUsable: true,
     query: [{ name: 'team', required: false, description: 'Empty this team Trash instead.' }],

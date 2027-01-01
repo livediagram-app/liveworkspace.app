@@ -93,11 +93,22 @@ export function listItemsAsked(client: IndexClient, app: App, asked: ListAsked):
   );
 }
 
-export const listAllFolders = (client: IndexClient, team: string): Promise<Folder[]> =>
-  allPages((cursor) =>
-    client
-      .listFolders({ team, limit: LIST_LIMIT_MAX, ...(cursor ? { cursor } : {}) })
-      .then((p) => ({ list: p.folders, nextCursor: p.nextCursor })),
+// `team` undefined: every space the caller is in.
+export const listAllFolders = (
+  client: IndexClient,
+  team: string | undefined,
+  pages = LIST_PAGES,
+): Promise<Folder[]> =>
+  allPages(
+    (cursor) =>
+      client
+        .listFolders({
+          ...(team === undefined ? {} : { team }),
+          limit: LIST_LIMIT_MAX,
+          ...(cursor ? { cursor } : {}),
+        })
+        .then((p) => ({ list: p.folders, nextCursor: p.nextCursor })),
+    pages,
   );
 
 // POST /api/folders for an API client (the CLI's `folder create`): the body `{name, id?, parentId?, teamId?}` passed
@@ -133,6 +144,7 @@ export function createFolderInputOf(body: unknown): CreateFolderInput | null {
     name,
     ...(id !== undefined ? { id } : {}),
     ...(parentId !== undefined ? { parentId } : {}),
-    ...(teamId !== undefined ? { teamId } : {}),
+    // `personal` is the caller's own space, as in every list.
+    ...(teamId !== undefined ? { teamId: teamId === 'personal' ? null : teamId } : {}),
   };
 }

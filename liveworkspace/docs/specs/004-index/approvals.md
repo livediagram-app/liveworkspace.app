@@ -85,7 +85,7 @@ and a guest token, as the index refuses guests everywhere. A Community visitor's
 
 An approver is an **account** who reaches the **whole item** now, at any level:
 
-- its owner (a personal item);
+- its owner (an item that names no space);
 - a joined member of its team (a team item), as accounts says now;
 - someone who came in through one of its live share links that opens every tab (they are in its Shared with me).
 
@@ -132,7 +132,7 @@ on the approval. Asking for changes asks for a note in the editor; the index tak
 - `GET /items/:id/approval` → `{approval}`: the item's approval as the wire `Approval` below, or null. Anyone who
   reaches the item at any level (its tab or the whole of it) reads it, so every collaborator sees the badge.
 - `GET /items/:id/approval/people` → `{people: [{id, name, via}]}`: who an Editor of the whole item may name beside the
-  team's members: the owner (`via: 'owner'`) of a personal item, and each account in its Shared with me through a live
+  team's members: the owner (`via: 'owner'`) of an item in no space of others, and each account in its Shared with me through a live
   link that opens every tab (`via: 'link'`), at most 100, newest visitor first. A team's members come from the app's own
   team read, which every editor already makes for mentions and assignments.
 
@@ -171,6 +171,13 @@ emails each approver whose **Actions Assigned to Me** emails are on (an approval
 assigned action does): "<Requester> asked you to approve <item>", the note quoted, the due day, and a button that
 opens the item, where the banner waits. An app without the door answers the notice and sends nothing. Best-effort, as
 every notice: a failure is logged and dropped.
+
+## Rules that wait for it
+
+When the last approver approves, the index also tells the item's app `{type: 'approval_given', approvalId, approverId,
+approverName}` on the same door, for the item's rules that start at **Approval Given**
+([automations.md](../018-automations/automations.md#triggers-every-app-has)). Only the decision that closes the request
+as approved sends it, so an approval by several people sends it once. Best-effort, as the email's.
 
 ## History and the team audit log
 

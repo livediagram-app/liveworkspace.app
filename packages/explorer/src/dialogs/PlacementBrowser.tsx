@@ -7,6 +7,7 @@
 // Placements are strings so a selection compares by value: `unsorted`, `folder:<id>`, `team:<id>`,
 // `team:<id>:folder:<id>`.
 
+import { useOwnSpaceName, useSharedSpace, useSpacesHere } from '@liveworkspace/ui/own-space';
 import { useMemo, useState, type ReactNode } from 'react';
 import { FOLDER_NAME_MAX } from '@liveworkspace/index-client';
 import { BackBar, Button, isComposingKey } from '@liveworkspace/ui';
@@ -89,7 +90,7 @@ export function PlacementBrowser({
   onCommitPlacement,
   folders,
   teams: hostTeams = [],
-  showPersonal = true,
+  showPersonal: offersPersonal = true,
   onCreateFolder,
   onCreateTeam,
   onFindTeam,
@@ -113,6 +114,11 @@ export function PlacementBrowser({
   onFindTeam?: FindTeam;
 }) {
   const chosen = parsePlacement(placement);
+  const ownName = useOwnSpaceName();
+  const shared = useSharedSpace(null);
+  // Nowhere to put a thing for somebody with no space of their own.
+  const { none } = useSpacesHere();
+  const showPersonal = offersPersonal && !none;
   // Teams made here, shown at once (the host's list catches up after).
   const [made, setMade] = useState<PickerTeam[]>([]);
   const teams = useMemo(
@@ -166,8 +172,8 @@ export function PlacementBrowser({
         <BackBar label="Choose a Space" gap="tight" />
         {showPersonal ? (
           <PlacementCard
-            label="My Work"
-            sub="Your folders"
+            label={ownName}
+            sub={shared ? 'Everyone in it sees what you put here' : 'Your folders'}
             icon={<PersonalSpaceIcon />}
             selected={!special && chosen.teamId === null}
             drills
@@ -261,7 +267,7 @@ export function PlacementBrowser({
 
   const teamId = space === PERSONAL ? null : space;
   const shownTeam = teamId ? teams.find((t) => t.id === teamId) : undefined;
-  const spaceName = teamId ? (shownTeam?.name ?? 'Team') : 'My Work';
+  const spaceName = teamId ? (shownTeam?.name ?? 'Team') : ownName;
   const open = openId ? byId.get(openId) : undefined;
   const children = spaceFolders
     .filter((f) => f.parentId === (open?.id ?? null))
@@ -305,7 +311,7 @@ export function PlacementBrowser({
             : teamId
               ? (shownTeam?.rootLabel ?? 'Team Library')
               : hasOverview
-                ? 'My Work'
+                ? ownName
                 : 'Top level'
         }
         sub={

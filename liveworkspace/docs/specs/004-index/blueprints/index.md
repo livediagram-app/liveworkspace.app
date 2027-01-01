@@ -26,7 +26,7 @@ the tables, configuration, logs and tests. Each feature has its own file:
 | ---------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | App        | `App`: `livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `livehuddle` | Each makes one `Kind`: `canvas`, `plan`, `document`, `design`, `space`        |
 | Item       | `items` row, id a UUID (or one the client minted)                                | One Canvas, Plan, Document or Design; its content stays in its app            |
-| Scope      | `p:<owner id>` or `t:<team id>`                                                  | The space an item or folder lives in; every list walks an index starting here |
+| Scope      | `t:<space id>`, or `p:<owner id>` for a person not converted yet                 | The space an item or folder lives in; every list walks an index starting here |
 | Person     | `Person { id, kind, teams, app?, drive?, driveSpace? }`                          | Who a request acts for                                                        |
 | Access     | `Access { level, tabId, via, code, public? }`                                    | `via`: `owner`, `team` or `link`                                              |
 | Level      | `view` < `participate` < `edit`                                                  | `levelAtLeast(have, need)`                                                    |
@@ -57,7 +57,7 @@ the tables, configuration, logs and tests. Each feature has its own file:
 
 | Caller                         | Proof                                                                                                                  | Person                                                                                                                                                            |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A person                       | `Bearer` access or guest token, verified offline against `${ACCOUNTS_URL}/api/auth`, audience any of `INDEX_AUDIENCES` | account: `{ id, teams }` from the claim; guest: `{ id, teams: [] }`                                                                                               |
+| A person                       | `Bearer` access or guest token, verified offline against `${ACCOUNTS_URL}/api/auth`, audience any of `INDEX_AUDIENCES` | account: `{ id, teams, own? }` from the claim; guest: `{ id, teams: [] }`                                                                                         |
 | An app for an account          | `Bearer INDEX_KEY_<APP>`, `X-Index-App`, `X-Index-Person`, optional `X-Index-Teams` (≤ 50 ids)                         | `{ id, kind: 'account', teams, app }`; a `:` or bad id is refused                                                                                                 |
 | Accounts for an account        | `Bearer MERGE_KEY`, `X-Index-App`, `X-Index-Person` (a workbench token's)                                              | as an app's                                                                                                                                                       |
 | An app or accounts for a guest | as either above, `X-Index-Person: guest_<uuid>` (`GUEST_ID`), `X-Index-Teams` ignored                                  | `{ id, kind: 'guest', teams: [], app, grantOnly: true }`: `POST /items/:id/grant` alone (live embeds), every other route `404`; a guest id of another shape `401` |
@@ -73,8 +73,9 @@ public `${ACCOUNTS_URL}/api/auth/jwks` and its twin only when the binding is mis
 
 ### The access rule (`access.ts`, `rows.ts`)
 
-1. `directAccess`: the owner of a personal item (`team_id IS NULL`) or a member of its team (from the claim): `edit`,
-   no tab. A team item's maker reaches it only as a member. With a code sent that is the item's public link, step 1 and
+1. `directAccess`: a member of the item's space (from the claim), or the owner of an item that names none
+   (`team_id IS NULL`: not converted yet, or theirs alone): `edit`,
+   no tab. A space's item's maker reaches it only as a member. With a code sent that is the item's public link, step 1 and
    2 give way to steps 4 and 5: the link's level, as any visitor's (the Community's viewer and embed are view-only for
    their author too). An ordinary link's code leaves their own access standing.
 2. A team the claim lacks: `inTeamNow` asks accounts (`POST ${ACCOUNTS_URL}/api/account/index/teams { userId }`,
@@ -108,12 +109,12 @@ answers `503`. `GET /jwks` answers `{ keys: [publicJwk] }`, `Cache-Control: publ
 `touchItem` collects the space (its team, or `my_<owner>`) of any item or folder a request changed (`DriveTouched`, each
 with the ids of the items the request moved or deleted for good while live: `updateItem` on a folder or team change,
 `archiveItem`, `deleteItem` with `permanent=true` on a live item). After the answer, one read of
-`drive_teams` for those ids (a guest's My Work skipped), then `POST https://drive/app/changes { teamId, at, itemIds? }`
+`drive_teams` for those ids (a guest's space skipped), then `POST https://drive/app/changes { teamId, at, itemIds? }`
 (`full: true` and no ids past `DRIVE_SIGNAL_ITEMS_MAX`, 100, ids, and for a merge) with
 `DRIVE_KEY_INDEX` through the `DRIVE` binding, 6 at a time; failures are logged, never thrown. Without the binding
 nothing is read. A summary push signals when `updated_at` moved on. `handleTeamDriveFlag` and `handleDriveSpaces`, with
 `INDEX_KEY_DRIVE`, are the routes in [one-explorer-contracts.md](../one-explorer-contracts.md#google-drive-sync);
-`driveIncluded` reads the payer's `driveSync` (`p:<owner>` for a My Work). For a My Work's owner the `GET` asks
+`driveIncluded` reads the payer's `driveSync` (`p:<owner>` for a My Work not converted yet, else `t:<space>`). For the owner of one not converted the `GET` asks
 `accountsAccount` (one `POST /api/account/index/people`, the name in the same answer) in place of `accountsTeamStanding`:
 an account, named or not, is `admin`, one left out is closed and stands nowhere, and any other answer is unknown. A bad id
 is `400`.
@@ -122,10 +123,10 @@ is `400`.
 
 Each step runs in `step()`: a throw is logged `[index] cron step failed: <name>` and the next step runs. Off: nothing.
 
-| Cron           | Steps, in order                                                                                                                                                                                                                                                                                                                                                                                  |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `*/15 * * * *` | 1. `purges` (`continuePurges`): up to 20 recorded person purges oldest first within 30 s / 300 D1 calls; then up to 300 tombstones never tried or not tried for an hour; then `drainPersonNotices`; then `deleted teams` (`sweepDeletedTeams`): up to 2,000 held teams within 20 s / 300 calls ([trash.md](trash.md)). 2. `person merges` (`drainPersonMerges`). 3. `webhooks` (`kickWebhooks`). |
-| `23 4 * * *`   | 1. `sweep`: the empty clean-up (≤ 1000), items 30 days in the Trash purged (≤ 500), Drive signals, up to 200 tombstones drained. 2. `events`: events past 30 days swept (`sweepEvents`, ≤ 20,000). 3. `team audit`: audit rows past the year swept (`sweepTeamAudit`, ≤ 100,000, a minute).                                                                                                      |
+| Cron           | Steps, in order                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `*/15 * * * *` | 1. `purges` (`continuePurges`): up to 20 recorded person purges oldest first within 30 s / 300 D1 calls; then up to 300 tombstones never tried or not tried for an hour; then `drainPersonNotices`; then `makers` (`backfillMakers`): up to 100 shared My Works whose older files' makers are still to settle, once each; then `deleted teams` (`sweepDeletedTeams`): up to 2,000 held teams within 20 s / 300 calls ([trash.md](trash.md)). 2. `person merges` (`drainPersonMerges`). 3. `webhooks` (`kickWebhooks`). |
+| `23 4 * * *`   | 1. `sweep`: the empty clean-up (≤ 1000), items 30 days in the Trash purged (≤ 500), Drive signals, up to 200 tombstones drained. 2. `events`: events past 30 days swept (`sweepEvents`, ≤ 20,000). 3. `team audit`: audit rows past the year swept (`sweepTeamAudit`, ≤ 100,000, a minute).                                                                                                                                                                                                                            |
 
 Details are in [trash.md](trash.md), [guest-merge.md](guest-merge.md) and [events.md](events.md).
 

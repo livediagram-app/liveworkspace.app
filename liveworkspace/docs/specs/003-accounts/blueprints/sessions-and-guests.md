@@ -9,35 +9,38 @@ are relative to the repository root.
 
 Scope, by file:
 
-| File                                                                                                                     | Role                                                                                          |
-| ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| `liveworkspace/apps/accounts/src/guests.ts`                                                                              | The `lw_guest` cookie, `GET /api/auth/guest`, the guest merge on sign-in and on authorize     |
-| `liveworkspace/apps/accounts/src/guest-proof.ts`                                                                         | `readGuestProof` and the `lw_guest_proof` cookie: a renewal's guest token as proof            |
-| `packages/auth-client/src/guest-renewal.ts`                                                                              | The app's side of a renewal: the `lw_guest_renewal` cookie and the page posting the token     |
-| `liveworkspace/apps/accounts/src/workspace-token.ts`                                                                     | `GET /api/auth/workspace-token`: liveworkspace.app's own token                                |
-| `liveworkspace/apps/accounts/src/end-session.ts`                                                                         | `POST` and `GET /api/auth/end-session`; every app's tokens on a session, at any sign-out      |
-| `liveworkspace/apps/accounts/src/bearer.ts`                                                                              | `bearerPerson`: an app API's access or guest token, checked against this Worker's keys        |
-| `liveworkspace/apps/accounts/src/own-sessions.ts`                                                                        | Where You're Signed In, on both doors: list, end one, end the others                          |
-| `liveworkspace/apps/accounts/src/link-social.ts`                                                                         | The bearer's Sign-in Methods, and the hops to Google and GitHub (`/api/auth/link-<provider>`) |
-| `liveworkspace/apps/accounts/src/legacy-guests.ts`                                                                       | `POST /api/account/internal/legacy-guests/claim`                                              |
-| `liveworkspace/apps/accounts/src/legacy-guest-rekey.ts`                                                                  | `POST /api/auth/internal/legacy-guests/rekey`                                                 |
-| `liveworkspace/apps/accounts/src/guest-sweep.ts`                                                                         | `noteGuestSeen`, `sweepIdleGuests`                                                            |
-| `liveworkspace/apps/accounts/src/expired-sweep.ts`                                                                       | `sweepExpired`, `EXPIRED_KEEP_MS`                                                             |
-| `liveworkspace/apps/accounts/src/account-api/signed-in.ts`, `liveworkspace/apps/accounts/src/account-api/bearer-door.ts` | `GET /api/account/people` on each door                                                        |
-| `liveworkspace/apps/accounts/src/profiles.ts`                                                                            | `withSessionColour` on `GET /api/auth/get-session`                                            |
-| `packages/auth-client/src/silent.ts`, `oauth.ts`                                                                         | Each app's side: the guest hand-off and `prompt=none`                                         |
+| File                                                                                                                     | Role                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/accounts/src/guests.ts`                                                                              | The `lw_guest` cookie, `GET /api/auth/guest`, the guest merge on sign-in and on authorize      |
+| `liveworkspace/apps/accounts/src/guest-proof.ts`                                                                         | `readGuestProof` and the `lw_guest_proof` cookie: a renewal's guest token as proof             |
+| `packages/auth-client/src/guest-renewal.ts`                                                                              | The app's side of a renewal: the `lw_guest_renewal` cookie and the page posting the token      |
+| `liveworkspace/apps/accounts/src/guest-explorer.ts`                                                                      | `/api/auth/guest/explorer`: the app's guest, proven, for an Explorer opened without the cookie |
+| `liveworkspace/apps/site/lib/explorer/ask-app-guest.ts`                                                                  | The Explorer's side: whether an app can be asked, going there, and coming back                 |
+| `liveworkspace/apps/accounts/src/workspace-token.ts`                                                                     | `GET /api/auth/workspace-token`: liveworkspace.app's own token                                 |
+| `liveworkspace/apps/accounts/src/end-session.ts`                                                                         | `POST` and `GET /api/auth/end-session`; every app's tokens on a session, at any sign-out       |
+| `liveworkspace/apps/accounts/src/bearer.ts`                                                                              | `bearerPerson`: an app API's access or guest token, checked against this Worker's keys         |
+| `liveworkspace/apps/accounts/src/own-sessions.ts`                                                                        | Where You're Signed In, on both doors: list, end one, end the others                           |
+| `liveworkspace/apps/accounts/src/link-social.ts`                                                                         | The bearer's Sign-in Methods, and the hops to Google and GitHub (`/api/auth/link-<provider>`)  |
+| `liveworkspace/apps/accounts/src/legacy-guests.ts`                                                                       | `POST /api/account/internal/legacy-guests/claim`                                               |
+| `liveworkspace/apps/accounts/src/legacy-guest-rekey.ts`                                                                  | `POST /api/auth/internal/legacy-guests/rekey`                                                  |
+| `liveworkspace/apps/accounts/src/guest-sweep.ts`                                                                         | `noteGuestSeen`, `sweepIdleGuests`                                                             |
+| `liveworkspace/apps/accounts/src/expired-sweep.ts`                                                                       | `sweepExpired`, `EXPIRED_KEEP_MS`                                                              |
+| `liveworkspace/apps/accounts/src/account-api/signed-in.ts`, `liveworkspace/apps/accounts/src/account-api/bearer-door.ts` | `GET /api/account/people` on each door                                                         |
+| `liveworkspace/apps/accounts/src/profiles.ts`                                                                            | `withSessionColour` on `GET /api/auth/get-session`                                             |
+| `packages/auth-client/src/silent.ts`, `oauth.ts`                                                                         | Each app's side: the guest hand-off and `prompt=none`                                          |
 
 ## Domain and naming
 
-| Term            | Identifier                                                                                             | Meaning                                                                |
-| --------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| Guest cookie    | `lw_guest=<guest id>.<HMAC>`                                                                           | HMAC-SHA-256 of `lw_guest:<id>` under `BETTER_AUTH_SECRET`, base64url  |
-| Guest token     | JWT `{ iss, aud: <resource>, sub: <guest>, kind: 'guest', iat, exp, oiat }`                            | Signed by the jwt plugin, 45 days; `oiat` when the cookie last vouched |
-| Guest proof     | `lw_guest_proof=<guest token>`, `Path=/api/auth/guest`, 120 s                                          | Set only by an Origin-checked `POST /api/auth/guest`                   |
-| Workspace token | JWT `{ iss, aud: RESOURCES, azp: 'liveworkspace.app', sub, … }`                                        | liveworkspace.app's Explorer, 15 minutes                               |
-| Legacy guest    | `guest_<old uuid>` (from before signing, once re-keyed: `rekeyedLegacyGuestOwner`), `legacy_guest` row | Copied work of the old livediagram.app                                 |
-| Seen            | `guest_seen (guest_id, seen_at)`                                                                       | When an id was last handed out                                         |
-| Sign-out ticket | `<base64url JSON { c: client, s: account, e: exp }>.<HMAC>`                                            | HMAC-SHA-256 of `end-session:<payload>`, base64url; five minutes       |
+| Term            | Identifier                                                                                             | Meaning                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Guest cookie    | `lw_guest=<guest id>.<HMAC>`                                                                           | HMAC-SHA-256 of `lw_guest:<id>` under `BETTER_AUTH_SECRET`, base64url            |
+| New guest mark  | `lw_guest_new=<HMAC>`                                                                                  | HMAC-SHA-256 of `lw_guest_new:<id>`: the Explorer made this guest knowing nobody |
+| Guest token     | JWT `{ iss, aud: <resource>, sub: <guest>, kind: 'guest', iat, exp, oiat }`                            | Signed by the jwt plugin, 45 days; `oiat` when the cookie last vouched           |
+| Guest proof     | `lw_guest_proof=<guest token>`, `Path=/api/auth/guest`, 120 s                                          | Set only by an Origin-checked `POST /api/auth/guest`                             |
+| Workspace token | JWT `{ iss, aud: RESOURCES, azp: 'liveworkspace.app', sub, … }`                                        | liveworkspace.app's Explorer, 15 minutes                                         |
+| Legacy guest    | `guest_<old uuid>` (from before signing, once re-keyed: `rekeyedLegacyGuestOwner`), `legacy_guest` row | Copied work of the old livediagram.app                                           |
+| Seen            | `guest_seen (guest_id, seen_at)`                                                                       | When an id was last handed out                                                   |
+| Sign-out ticket | `<base64url JSON { c: client, s: account, e: exp }>.<HMAC>`                                            | HMAC-SHA-256 of `end-session:<payload>`, base64url; five minutes                 |
 
 ## Behaviour and state
 
@@ -118,7 +121,8 @@ app's address, with `pageApp()`'s name.
    must be one of its registered ones exactly (`400 invalid_redirect_uri`); `state` 1 to 200 characters (`400
 invalid_state`); `resource` the client's only one, or named and one of its own (`400 invalid_resource`). Every
    `400` is `no-store`.
-3. From here the browser always goes back: the cookie's guest (`oiat = now`), else the `lw_guest_proof` cookie's guest
+3. From here the browser always goes back: the cookie's guest (`oiat = now`), unless `lw_guest_new` matches it and the
+   proof names another (then the proof's guest, and the cookie still names its own), else the `lw_guest_proof` cookie's guest
    when `readGuestProof` passes (`oiat` carried from the proof), else a new `guest_<uuid>` (`oiat = now`);
    `noteGuestSeen`; a guest token signed with `exp = iat + GUEST_TOKEN_TTL_SECONDS` (45 days) and `oiat`; `302` to
    `<redirect_uri>#guest_token=…&state=…` with the cookie set again (`Max-Age` ten years, `Path=/; HttpOnly;
@@ -152,10 +156,28 @@ button under `noscript`), attribute values escaped; `Content-Security-Policy: de
 strict-origin` (never `no-referrer`, under which the POST's `Origin` would be `null`), and the renewal cookie cleared.
 Anything else keeps the `302`.
 
+### An Explorer opened without the cookie (`/api/auth/guest/explorer?client_id=&redirect_uri=[&resource=]`)
+
+The Explorer's first ask is `GET /api/auth/workspace-token?known=1`, when its path is `/explorer…`, it is in no frame,
+`arrival()` names an app and the tab has not just come back from one. On `{ guest: null }` it writes `lw-guest-ask` `{ at, to }`
+to `sessionStorage` (reading it back: blocked storage means no ask) and replaces itself with
+`<app origin>/api/auth/explorer`. Coming back within `ASK_MS` (two minutes) it replaces itself with `to` when that
+is another address, else drops the note and asks without `known`.
+
+1. The app's `GET /api/auth/explorer` (`createAppAuth`): `appGuestPage`, as `guestRenewalPage` is, with an empty field its
+   script fills from `localStorage[guestTokenStorageKey(app)]`; left empty when the signed-in hint is `1`. Not
+   configured: `302 /explorer`.
+2. `POST`: `GUEST_LIMITER`, `checkClient` (the hand-off's step 2 but `state`) and `takeProof`, the renewal's own; `303`
+   to itself.
+3. `GET`: `GUEST_LIMITER`, `checkClient`; no session, no `lw_guest` guest and a proof that passes sets `lw_guest` and stamps
+   it seen. Always `302 ${BASE_URL}/explorer?from=<the redirect URI's app>`, the proof cleared, `no-store`,
+   `no-referrer`; an error is logged and changes nothing.
+
 ### liveworkspace.app's own token (`GET /api/auth/workspace-token`)
 
 `Sec-Fetch-Site: cross-site` is `403 cross_site`. A session: an access token `{ sub, email, email_verified, teams }`.
-Otherwise a guest: a new one first passes `GUEST_LIMITER`; the guest stamped seen, the cookie set again. Either way
+Otherwise a guest: with `?known=1` and no cookie's guest, `{ guest: null }` and nothing made; a new one first passes
+`GUEST_LIMITER` and is marked with `lw_guest_new`; the guest stamped seen, the cookie (and a mark that matches) set again. Either way
 `exp = iat + 900`, `aud` every resource of the environment, `azp 'liveworkspace.app'`; answer `{ token, kind, sub,
 expiresAt (ms) }`, `no-store`.
 
@@ -228,7 +250,8 @@ hand-off.
 2. `INDEX_URL` and `INDEX_MERGE_KEY` set (else logged once, `false`): `POST ${INDEX_URL}/internal/merge { guestId,
 userId[, legacy: true] }` with the merge key, 5 s, through the `INDEX` binding.
 3. `true` only when the index answered `2xx`: then the guest cookie is cleared (`Max-Age=0`) beside the session's.
-   Otherwise the cookie stays and the next sign-in tries again.
+   Otherwise the cookie stays and the next sign-in tries again. The guest's own space, if it has a row, ends then
+   (`endGuestSpaces`): its work is in the account's own space ([own-space.md](../own-space.md#guests)).
 
 ### A returning guest of the old livediagram.app (`POST /api/account/internal/legacy-guests/claim`)
 
@@ -294,6 +317,9 @@ well above the sweep's 500.
 | --------------------------------------------------------------------- | -------------------------------------------------------- |
 | A forged or another site's guest cookie                               | a new guest                                              |
 | A guest proof with the cookie there too                               | the cookie's guest                                       |
+| A guest proof of another guest, the cookie's made by the Explorer     | the proof's guest for the app; the cookie keeps its own  |
+| The Explorer opened from an app, no cookie, a proof that passes       | the proof's guest                                        |
+| The same signed in, with the cookie, or a proof refused               | nothing changes; the Explorer opens                      |
 | A guest proof from another origin                                     | no proof cookie; the cookie's guest or a new one         |
 | A forged, expired, another app's, an account's or a 180-day-old proof | no proof cookie; the cookie's guest or a new one         |
 | A redirect URI not registered                                         | `400`, never a redirect                                  |
@@ -310,7 +336,7 @@ well above the sweep's 500.
 
 - A guest id is only ever believed from the HMAC-signed cookie, so nobody claims another guest's items at sign-up.
   The renewal's proof names a guest for one hand-off only: a guest token signed here, addressed to the app presenting
-  it, from that app's own origin, never from a query string, and never over a cookie's guest. A chain of renewals by
+  it, from that app's own origin, never from a query string, and never changes the guest a cookie names. A chain of renewals by
   token alone carries `oiat` forward and ends 180 days after the cookie last vouched, so a stolen token can't live for
   ever; the sign-in merge still reads only the signed cookie.
 - Guest tokens are signed by the same keys as access tokens and addressed to one app's API.
@@ -328,8 +354,10 @@ well above the sweep's 500.
 | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `liveworkspace/apps/accounts/src/guests.test.ts` (20)                                                | the guest hand-off; signing in as a guest; signing in to an app with a session already there; `prompt=none`                                   |
 | `liveworkspace/apps/accounts/src/guests.test.ts` "renewing without the cookie" (8)                   | same id without the cookie, the cookie wins, Origin, never the query, every refused proof, `oiat`, the 180-day chain                          |
+| `liveworkspace/apps/accounts/src/guest-explorer.test.ts`                                             | the Explorer's guest from the app's proof: each case, each attack, and the renewal after                                                      |
+| `liveworkspace/apps/site/lib/explorer/ask-app-guest.test.ts`                                         | every way in names its app; asking once, coming back, and never looping                                                                       |
 | `packages/auth-client/src/app-auth.test.ts`, `packages/index-client/src/browser/guest-token.test.ts` | the renewal cookie, the api's posting page, its headers and escaping, and the plain hand-off otherwise                                        |
-| `liveworkspace/apps/accounts/src/workspace-token.test.ts` (4)                                        | the workspace token for an account, a guest, cross-site, the limit                                                                            |
+| `liveworkspace/apps/accounts/src/workspace-token.test.ts` (6)                                        | the workspace token for an account, a guest, cross-site, the limit                                                                            |
 | `liveworkspace/apps/accounts/src/end-session.test.ts` (20)                                           | ending a session from an app, the browser's hop, liveworkspace.app and Security: every app's tokens gone, tickets, redirects refused          |
 | `liveworkspace/apps/accounts/src/legacy-guests.test.ts` (24)                                         | claiming a returning guest of the old livediagram.app, re-keyed ids among them                                                                |
 | `liveworkspace/apps/accounts/src/legacy-guest-rekey.test.ts` (9)                                     | re-keying the guests from before signing: the dry run, a run, holds, failures, resuming                                                       |
@@ -341,7 +369,7 @@ well above the sweep's 500.
 ## Constants and configuration
 
 `GUEST_PATH` `/guest`, `GUEST_COOKIE` `lw_guest`, `GUEST_TOKEN_TTL_SECONDS` 45 d, `COOKIE_MAX_AGE_SECONDS` 10 years,
-`STATE_MAX_LENGTH` 200, `MERGE_TIMEOUT_MS` 5 s, `AUTHORIZE_PATH` `/oauth2/authorize` (`guests.ts`);
+`GUEST_NEW_COOKIE` `lw_guest_new`, `GUEST_EXPLORER_PATH` `/guest/explorer`, `STATE_MAX_LENGTH` 200, `MERGE_TIMEOUT_MS` 5 s, `AUTHORIZE_PATH` `/oauth2/authorize` (`guests.ts`);
 `GUEST_PROOF_COOKIE` `lw_guest_proof`, `GUEST_PROOF_COOKIE_MAX_AGE_SECONDS` 120, `GUEST_PROOF_MAX_AGE_SECONDS` 180 d,
 `GUEST_PROOF_CLOCK_SKEW_SECONDS` 60 (`guest-proof.ts`); `GUEST_RENEWAL_COOKIE` `lw_guest_renewal`,
 `GUEST_RENEWAL_COOKIE_PATH` `/api/auth/guest`, `GUEST_RENEWAL_COOKIE_MAX_AGE_SECONDS` 60 (`@liveworkspace/auth-client`

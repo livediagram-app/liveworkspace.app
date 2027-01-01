@@ -92,10 +92,12 @@ export const holdsSnapshotStep = (rule: Pick<AutomationRuleBody, 'steps'>): bool
 export const ruleReverts = (rule: Pick<AutomationRuleBody, 'steps'>): boolean =>
   rule.steps.some((s) => s.kind === 'revert_snapshot');
 
-/** Whether a time rule runs once a moment for the plan, with no card, rather than once for each card: a Scheduled rule
- *  that holds a snapshot step and can run without a card. */
+/** Whether a time rule runs once a moment for the plan, with no card, rather than once for each card: a Scheduled or On a
+ *  Date rule that holds a snapshot step and can run without a card. */
 export const runsForPlan = (rule: Pick<AutomationRuleBody, 'trigger' | 'conditions' | 'steps'>) =>
-  rule.trigger.kind === 'scheduled' && holdsSnapshotStep(rule) && runsWithoutCard(rule);
+  (rule.trigger.kind === 'scheduled' || rule.trigger.kind === 'on_date') &&
+  holdsSnapshotStep(rule) &&
+  runsWithoutCard(rule);
 
 export const NO_CARDS_NAMED = "No cards named: this rule's steps need a card";
 

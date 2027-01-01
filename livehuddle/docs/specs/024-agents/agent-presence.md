@@ -64,6 +64,9 @@ livehuddle has no comments ([Comments, actions, links and notes](../002-project-
 - **Reads stay.** `GET /api/documents/:id/comments?status=open|resolved|all` lists the threads a canvas already
   holds, across tabs, with their element's ref and label, so an agent can still read a conversation stored before.
   It is not capped: it reads one tab at a time.
+- **No comment is stored without a name.** A comment a tab's save still carries (an older editor, an import) is by the
+  saver's profile name; one that is missing or only spaces is no name, and the comment keeps the name it was posted
+  under, else **Anonymous**.
 - The room drops a comment delta from any client at its op gate, so no stored thread changes from there either.
 
 ## Token levels

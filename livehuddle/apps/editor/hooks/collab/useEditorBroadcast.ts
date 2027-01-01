@@ -16,6 +16,7 @@ import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import type { CallSignal } from '@/lib/calls/proximity-call';
 import { callSelf, micOn, onCallSelf } from '@/lib/calls/calls-store';
 import { meetingState, onMeeting } from '@/lib/meeting/meeting-store';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 /**
  * The packet as sent: in a Meeting, its meeting id and, while your microphone is not live, `muted` (the grid's struck
@@ -109,6 +110,8 @@ type ViewportSample = {
 };
 
 export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastApi {
+  // Published while anyone else can be here: a link, or a space with others in it.
+  const sharedSpace = useSharedSpace(deps.documentTeamId);
   const lastCursorSentRef = useRef(0);
   // The cursor position a throttle window held back, sent when the window ends: the last move of a quick drag or
   // flick lands inside one, and dropping it left peers seeing the cursor parked short of where it stopped.
@@ -141,8 +144,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   );
 
   const broadcastCursor = (pos: { x: number; y: number } | null) => {
-    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !deps.documentTeamId))
-      return;
+    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !sharedSpace)) return;
     const send = (at: { x: number; y: number } | null) => {
       lastCursorSentRef.current = performance.now();
       deps.roomRef.current?.send({
@@ -187,8 +189,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   // as the wire is concerned. `null` (leaving the mode) always goes out
   // un-throttled, otherwise a peer keeps a ghost standing on their canvas.
   const broadcastAvatar = (given: AvatarPresence | null) => {
-    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !deps.documentTeamId))
-      return;
+    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !sharedSpace)) return;
     lastAvatarRef.current = given;
     const avatar = given ? stampMeeting(given) : null;
     const now = performance.now();
@@ -244,8 +245,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
     zoom: number,
     size: { width: number; height: number },
   ) => {
-    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !deps.documentTeamId))
-      return;
+    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !sharedSpace)) return;
     const send = (view: ViewportSample) => {
       lastViewportSentRef.current = performance.now();
       deps.roomRef.current?.send({
@@ -277,7 +277,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   // Returns whether it went out, so the presser can be told when they are the
   // only one here rather than watching a button do nothing.
   const broadcastFocusHere = (at: { x: number; y: number }, zoom: number): boolean => {
-    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !deps.documentTeamId))
+    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !sharedSpace))
       return false;
     const room = deps.roomRef.current;
     if (!room) return false;
@@ -289,8 +289,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   // avatar snapshot it is never throttled or dropped — but it rides the same
   // presence gate: no room, no push.
   const broadcastAvatarPush = (targetId: string, dx: number, dy: number) => {
-    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !deps.documentTeamId))
-      return;
+    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !sharedSpace)) return;
     deps.roomRef.current?.send({
       kind: 'op',
       op: { kind: 'avatar-push', tabId: deps.activeId, targetId, dx, dy },
@@ -300,8 +299,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   // A speech bubble (docs/specs/008-canvas/avatar-mode.md "Speech bubbles"). Discrete like the shove above:
   // never throttled, same presence gate.
   const broadcastAvatarSay = (say: { id: string; text: string; x: number; y: number }) => {
-    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !deps.documentTeamId))
-      return;
+    if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !sharedSpace)) return;
     deps.roomRef.current?.send({
       kind: 'op',
       op: { kind: 'avatar-say', tabId: deps.activeId, ...say },
@@ -310,8 +308,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
 
   // Proximity audio (docs/specs/012-collaboration/proximity-audio.md "The wire"): discrete like the push, paced
   // by the call itself (a level at most four times a second, a locator at most once a second).
-  const callsRoom =
-    deps.hydrated && !!deps.documentId && (deps.documentShareable || !!deps.documentTeamId);
+  const callsRoom = deps.hydrated && !!deps.documentId && (deps.documentShareable || !!sharedSpace);
   // One function for the life of the editor, reading the room and the tab when it sends: the knocker and the bell
   // ringer are registered against it, and a new one each render re-registered them (and woke every Room Sign) on
   // every render of the canvas host.

@@ -3,16 +3,14 @@
 // thread listing across a document still answers what is stored, and every write (add, delete-own, reply, resolve,
 // reopen on a tab) answers 410 `comments_gone`, so stored threads stay exactly as they are.
 
-import { logRefusal } from '@liveworkspace/api-kit/refusal-log';
-import { peopleForReader } from '@liveworkspace/api-kit/hidden-people';
 import {
-  isCommentListStatus,
-  type DocumentCommentThread,
-  type DocumentCommentsResponse,
-} from '@livehuddle/api-schema';
+  createCommentList,
+  loggedCommentRoutes,
+} from '@liveworkspace/api-core/routes/comment-list';
 import { threadsOfTab } from '../comments';
 import { getDocument, getTab, tabIdsWithComments } from '../db';
 import { json, methodNotAllowed } from '../responses';
+import type { DocumentEnv, TabDTO } from '../types';
 import {
   deniedOnTab,
   gateRead,
@@ -21,8 +19,7 @@ import {
   type DocumentRouteContext,
 } from './context';
 
-// Which comment route a path of this many segments is; a thread verb names itself (its last segment).
-const COMMENT_ROUTE_NAMES: Record<number, string> = { 4: 'list', 6: 'add', 7: 'delete' };
+type Doc = NonNullable<Awaited<ReturnType<typeof getDocument>>>;
 
 // The thread verbs a tab's comment path once took (its last segment).
 const THREAD_VERBS: ReadonlySet<string> = new Set(['reply', 'resolve', 'reopen']);
@@ -37,55 +34,23 @@ const commentsGone = () =>
     { status: 410 },
   );
 
-// GET /api/documents/:id/comments?status=: the threads across the document, one tab read at a time (PR21). A
-// grant confined to one tab lists that tab only.
-async function listThreads(ctx: DocumentRouteContext, id: string): Promise<Response> {
-  const status = ctx.url.searchParams.get('status') ?? 'open';
-  if (!isCommentListStatus(status)) return json({ error: 'invalid_status' }, { status: 400 });
-  const doc = await getDocument(ctx.env, id);
-  if (!doc) return missingDocument(ctx, id);
-  const whole = await gateRead(ctx, id, doc.ownerId, doc.teamId);
-  const viewer = ctx.resolveOwner();
-  const threads: DocumentCommentThread[] = [];
-  let readable = whole;
-  let tabsRead = 0;
-  for (const tabId of await tabIdsWithComments(ctx.env, id)) {
-    if (!whole && !(await gateRead(ctx, id, doc.ownerId, doc.teamId, tabId))) continue;
-    readable = true;
-    // A tab whose body does not parse is left out of the list, not the whole list refused (E21).
-    try {
-      const tab = await getTab(ctx.env, id, tabId);
-      if (tab) threads.push(...threadsOfTab(tab, status, viewer));
-      tabsRead++;
-    } catch (err) {
-      console.warn('[comments] list skipped tab', { documentId: id, tabId, error: String(err) });
-    }
-  }
-  // A grant confined to a tab with no comments yet still reads that tab: an empty list, as a whole-canvas reader
-  // gets, rather than the refusal a caller with no grant at all gets.
-  const scope = whole || readable ? null : (grantOn(ctx, id)?.tabScope ?? null);
-  if (scope !== null && (await gateRead(ctx, id, doc.ownerId, doc.teamId, scope))) readable = true;
-  if (!readable) return deniedOnTab(ctx, doc);
-  console.info('[comments] listed', { documentId: id, status, tabsRead, threads: threads.length });
-  // A Viewer reads who was mentioned by name, not by id (share-roles.md "Ids a Viewer sees").
-  const body: DocumentCommentsResponse = {
-    threads: peopleForReader(threads, grantOn(ctx, id)?.role, viewer),
-  };
-  return json(body);
-}
+const idKey = 'documentId';
 
-// The comment routes, or null for a path that is not theirs. Every refusal is logged here, once, with its code.
-export async function handleCommentRoutes(ctx: DocumentRouteContext): Promise<Response | null> {
-  const answered = await commentRoute(ctx);
-  if (answered && answered.status >= 400)
-    await logRefusal('[comments] refused', answered, {
-      documentId: ctx.segments[2],
-      tabId: ctx.segments[4] ?? null,
-      route: COMMENT_ROUTE_NAMES[ctx.segments.length] ?? ctx.segments[7] ?? 'comments',
-      agent: ctx.token !== null,
-    });
-  return answered;
-}
+const listThreads = createCommentList<DocumentEnv, DocumentRouteContext, Doc, TabDTO>({
+  idKey,
+  json,
+  getItem: (...args) => getDocument(...args),
+  missingItem: missingDocument,
+  gateRead: (ctx, document, tabId) =>
+    gateRead(ctx, document.id, document.ownerId, document.teamId, tabId),
+  deniedOnTab,
+  grantOn,
+  tabIdsWithComments: (...args) => tabIdsWithComments(...args),
+  getTab: (...args) => getTab(...args),
+  threadsOf: (_env, _documentId, tab, status, viewer) => threadsOfTab(tab, status, viewer),
+});
+
+export const handleCommentRoutes = loggedCommentRoutes({ idKey, ownVerb: 'delete' }, commentRoute);
 
 function commentRoute(ctx: DocumentRouteContext): Promise<Response> | Response | null {
   const { segments, request } = ctx;

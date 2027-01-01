@@ -356,7 +356,11 @@ Coverage never judges a budget. Instrumentation runs the same work several times
 under it were the commonest red on CI (15 of 25 failed runs in November 2026, each a miss of 1% to 50%). In a
 coverage run `cpuBudgetMs` is unbounded: the test still runs and its lines still count. **`vitest-budgets`**
 (from `@liveworkspace/vitest-config`) then reruns, without coverage, every test file that imports
-`@liveworkspace/vitest-config/cpu-time`, where the budget holds. A file reruns whole, not only its budget
+`@liveworkspace/vitest-config/cpu-time`, where the budget holds. It follows each test file's imports
+(`budget-imports.js`: relative paths, the `@/` alias and this repo's own packages), so a test file that calls a
+shared suite with a budget is rerun too, and neither has to say so. Until 2027-01-01 it read only the test file's own
+text, and the budgets in six of api-core's shared suites were held for no product. Following imports takes an api
+about 0.2 s and an editor about 0.4 s. A file reruns whole, not only its budget
 tests: a budget test run alone pays the warm-up its file's earlier tests absorb (livehuddle's pet-wander
 budget read 1,342 ms against 200 that way, 2026-11-23). Each workspace's `test:coverage` runs
 `vitest run --coverage && vitest-budgets`, and each editor shard runs its share after its coverage run
@@ -429,6 +433,11 @@ The Checks job's **Speed budgets use CPU time** step (`.github/scripts/cpu-budge
 the pre-push hook) fails a change that adds `performance.now()` to a test file. No test outside `e2e/` holds one for a budget
 any more (Work Tracker 217 moved the last ones); the few left, such as a fake frame's timestamp, say why in a
 `wall-clock:` comment, as does a line that truly needs the wall clock.
+
+The next step, **Shared speed budgets are held** (`.github/scripts/shared-budget-guard.mjs`, also in the pre-push
+hook), fails when a shared suite has a budget CI would never hold: no test file's imports lead to it (one reached only
+through a computed `import(path)`, say), or a workspace that calls it has a `test:coverage` without `vitest-budgets`.
+It looks over the whole repository each time, in about three seconds.
 
 ## Lint disables and console.log
 

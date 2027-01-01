@@ -11,7 +11,7 @@ Top to bottom, left column:
 - **Status pills**, two, each a link with a coloured dot, on the hero's top line: level with Help and the close
   (the same top, centred on them), so the greeting starts right under them. On a narrow phone the pills wrap or
   shrink beside the corner, never under it:
-  - the person's plans: "1 plan" / "N plans" (every space the person is in, in this app: My Work and each of their teams, each item counted once; not what was shared with them through a link), opening **My Work**, or for someone in a team, Search results narrowed to those spaces (`space:mine,team:…`); a
+  - the person's plans: "1 plan" / "N plans" (every space the person is in, in this app: their [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) and each of their teams, each item counted once; not what was shared with them through a link), opening **their own space**, or for someone in a team, Search results narrowed to those spaces (`space:mine,team:…`); a
     green dot. The count is one request of up to 200 items, made only while the hero shows; past that it reads "200+ plans";
   - the Inbox: "Inbox is clear" when nothing open is assigned to the person, else "N open in your Inbox", the
     sidebar's Inbox count ([Inbox](inbox.md)), opening the **Inbox**; a sky dot.

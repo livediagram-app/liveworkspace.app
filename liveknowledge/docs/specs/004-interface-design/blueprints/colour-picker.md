@@ -255,7 +255,7 @@ tab, surface, memo?)` (a table among `els` gives `cellContrastProbes` of `tableT
   leaving the root calls `onPreviewEnd` and `end`. Under the groups it renders `ContrastHint({ probes: contrast,
 judged, onUse: onPick, onArrive })`; `onArrive` previews the swatch `arrive` returns (`onPreviewEnd` for null).
 - `ColourRow` (`components/palette/context-menu-input-rows.tsx`) and `ColourSwatchButton` pass `contrast` to the
-  picker. Surfaces: the element menu's Text row (`ElementColourBorderSections.tsx`, `useTextContrast([target],
+  picker. Surfaces: the element menu's Text row (`../packages/workbench/src/components/palette/ElementColourBorderSections.tsx`, `useTextContrast([target],
 open)`; several: `MultiStyleSections.tsx` with `textSel`), the rich-text toolbar (`RichTextToolbar.tsx`, `element`;
   `current` is the words' own colour) and the table cell menu's Text row (`TableCellMenu.tsx`,
   `useCellTextContrast`). Use calls the picker's `onPick`, so one undoable edit through the surface's own path.

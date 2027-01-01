@@ -19,7 +19,7 @@ describe('checks before a publish', () => {
     const problem = free.problems.find((p) => p.code === 'form_password')!;
     expect(problem).toMatchObject({ route: '/visit', nodeId: 'pw', blocking: true });
     expect(problem.message).toBe(
-      "Published forms can't ask for passwords. Remove the Password field on /visit.",
+      'Published forms can’t ask for passwords. Remove the Password field on /visit.',
     );
     const custom = await buildSite(bakeryInput({ free: false }, bakerySite()));
     expect(blocking(custom.problems)).toEqual([]);
@@ -59,7 +59,7 @@ describe('checks before a publish', () => {
       ['soon', false],
     ]);
     expect(broken[0]!.message).toBe(
-      "A link on the home page goes to /nowhere, which isn't a page of this site. Point it at one of your pages.",
+      'A link on the home page goes to /nowhere, which isn’t a page of this site. Point it at one of your pages.',
     );
   });
 

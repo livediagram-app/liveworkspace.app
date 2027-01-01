@@ -17,6 +17,9 @@ import {
   LIST_DEFAULT_LIMIT,
   LIST_MAX_LIMIT,
 } from '@liveworkspace/agent-verbs/listing';
+import { placeShape } from '@liveworkspace/agent-verbs/mcp/place-schema';
+import { placeAsked, placeBody, placeRefused, placeWords } from '@liveworkspace/agent-verbs/places';
+import { PERSONAL } from '@liveworkspace/agent-verbs/spaces';
 import { namesMatching, readTrash } from '@liveworkspace/agent-verbs/trash';
 import { defineOp, refuse, type OpContext } from '../op';
 import { AGENT_PRODUCT, personPath, readPerson, searchPeople } from '../product';
@@ -221,20 +224,28 @@ export const createPerson = defineOp({
       .optional()
       .describe('What to start with (list_starters). Anything you give here wins over it'),
     ...aboutInput,
-    folderId: z.string().optional().describe('One of your own folders to put them in'),
+    ...placeShape,
   },
   output: saved,
-  run: async (ctx, { name, starter = BLANK_STARTER, folderId, ...given }) => {
+  run: async (ctx, { name, starter = BLANK_STARTER, folder, space, ...given }) => {
+    const place = await placeAsked(ctx.api, { folder, space });
+    // Anywhere else has people in it who would read this, and only a move says who they are first.
+    if (place && place.teamId !== PERSONAL)
+      throw refuse(
+        `Nobody was added. Only a person can put someone in ${placeWords(place)}, where others would read everything about them: start them in your own space, and they can be moved there in the Explorer.`,
+      );
     const { scale, ...details } = detailsOf(given);
-    const made = await ctx.api.json<PersonDTO>('/persons', {
-      method: 'POST',
-      body: JSON.stringify({
-        id: ctx.newId(),
-        name,
-        file: writeFile(startedFrom(starterOf(starter)!, name, details)),
-        ...(folderId === undefined ? {} : { folderId }),
-      }),
-    });
+    const made = await ctx.api
+      .json<PersonDTO>('/persons', {
+        method: 'POST',
+        body: JSON.stringify({
+          id: ctx.newId(),
+          name,
+          file: writeFile(startedFrom(starterOf(starter)!, name, details)),
+          ...placeBody(place),
+        }),
+      })
+      .catch(placeRefused(place, 'Nobody was added.'));
     if (scale) await change(ctx, made.id, { details: { scale } });
     return savedPerson(ctx, made);
   },

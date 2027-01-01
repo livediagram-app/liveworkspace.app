@@ -11,6 +11,7 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import type { SectionKind } from '@livesites/design/site';
 import {
+  lucideChartNoAxesColumnIncreasing,
   lucideListTree,
   lucideSlidersHorizontal,
   lucideSunMoon,
@@ -42,6 +43,7 @@ import {
   useSiteEditor,
 } from './site-editor-store';
 import { ToolButton } from './site-ui';
+import { showSiteView, useSiteViewSwitch } from './dashboard/useSiteViewSwitch';
 import { DeviceSelector } from './DeviceSelector';
 import { useSite } from './useSite';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
@@ -70,6 +72,7 @@ import { useSiteBarFold } from './bar/useSiteBarFold';
 import { useSiteBarInsert } from './bar/useSiteBarInsert';
 
 const PagesIcon = lucideGlyph(lucideListTree, 18);
+const DashboardIcon = lucideGlyph(lucideChartNoAxesColumnIncreasing, 18);
 const DesignIcon = lucideGlyph(lucideSlidersHorizontal, 18);
 const DarkIcon = lucideGlyph(lucideSunMoon, 18);
 const DescribeIcon = lucideGlyph(lucideWandSparkles, 18);
@@ -87,6 +90,7 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
   const cardRef = useRef<HTMLDivElement>(null);
   const leadingRef = useRef<HTMLDivElement>(null);
   const phone = useIsMobileViewport();
+  const { available: dashboardHere } = useSiteViewSwitch();
   const scale = useUiScale('toolbar');
   // Its categories wait on the load (an Editor's, a Participant's): held unseen until it lands, so the bar never shows
   // short and then grows, or moves aside as the corner card fills (site-editor.md "Opening a site moves nothing").
@@ -317,6 +321,15 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
               pressed={panel === 'pages'}
               onClick={() => toggle('pages')}
               testId="site-pages"
+            />
+          ) : null}
+          {phone && dashboardHere ? (
+            <ToolButton
+              label="Dashboard"
+              description="Whether the site is live, what needs you, and its visits."
+              icon={<DashboardIcon />}
+              onClick={() => showSiteView('dashboard')}
+              testId="site-dashboard"
             />
           ) : null}
           <CategoryBarButtons

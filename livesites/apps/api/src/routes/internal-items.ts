@@ -40,12 +40,13 @@ import {
 import { reportServerEvent } from '../server-telemetry';
 import { importSiteFileFor } from './internal-file';
 import { siteFromTemplate } from './internal-template';
-import { indexAppClient } from '../index-service';
+import { indexAppClient, indexService } from '../index-service';
 import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import type { Env } from '../types';
 import { relaySiteRename } from '../room-client';
 import { forgetPublishedSite } from '../publish/forget-site';
 import { publishStanding } from '../publish/trash-site';
+import { siteTargetOf } from '../publish/target-address';
 
 export function handleInternalItems(
   request: Request,
@@ -60,6 +61,8 @@ export function handleInternalItems(
     // The Community's sweep calls its door with the same key this api publishes with (liveworkspace community.md).
     communityKey: serviceKeys(env, 'COMMUNITY_KEY'),
     waitUntil,
+    // A step from another app's rule carries its author's grant, checked here before the room is asked.
+    verifyGrant: (grant, id) => indexService.verifyGrant(env, grant, id),
     handlers: {
       // Where Community posts' items stand, as the index reads them, for the Community's sweep.
       communityStates: (posts) => askIndexCommunityStates(indexAppClient(env), posts),
@@ -74,6 +77,8 @@ export function handleInternalItems(
       revoke: (id, codes, reason) => siteRoom(env, id).revokeCodes(codes, reason),
       // An approval request (liveworkspace approvals.md): the approvers' email.
       approvalRequested: (id, notice) => notifyApprovalRequested(env, id, notice),
+      // And one approved by everyone asked: Approval Given, for the rules that hear it.
+      approvalGiven: (id, notice) => siteRoom(env, id).approvalGiven(notice),
       // Request Access (liveworkspace request-access.md "The emails"): a manager's email when someone asks, and the
       // requester's when a manager shares it.
       // And Access Requested, for the site's rules that hear it (docs/specs/013-workspace/automations.md).
@@ -103,6 +108,13 @@ export function handleInternalItems(
       // A Sheet a chart in the site reads changed (liveworkspace/docs/specs/004-index/sheet-sources.md): the
       // room tells every open session, which reads it again with its own access.
       sourceChanged: (id, change) => siteRoom(env, id).sourceChanged(change),
+      // Something the site shows from another app changed (liveworkspace/docs/specs/004-index/site-sources.md): its
+      // rules at Connected Content Changed hear it. Ids alone, and nothing is answered.
+      shownChanged: (id, change) => siteRoom(env, id).shownChanged(change),
+      // Publish a Site from another app's rule, and nothing to pick of a site but itself, which its address tells
+      // from another of its name.
+      automationStep: (id, call) => siteRoom(env, id).automationStep(call),
+      automationTarget: (id) => siteTargetOf(env, id),
       // A closed account, wherever it was closed: what livesites keeps for them beside their sites (their images),
       // and their name off each site of someone else's that names them.
       personClosed: (personId) => deleteAccount(env, personId),
@@ -184,8 +196,9 @@ export function handleInternalItems(
         canvasKnowledgeChunks,
       ),
       // Every comment thread in the site with its real authors, for the data export (site-room.ts
-      // `exportComments`). It has no boards or sheets, so the door's `csv` format is a 404.
+      // `exportComments`), and the published site's visits as its tables (`exportTables`).
       exportComments: (id) => siteRoom(env, id).exportComments(),
+      exportTables: (id) => siteRoom(env, id).exportTables(),
       // A new site from a Drive file, as its owner's (routes/internal-file.ts).
       import: (input) => importSiteFileFor(env, input),
       // A new item from one of this app's templates, a project kit's part (internal-template.ts).

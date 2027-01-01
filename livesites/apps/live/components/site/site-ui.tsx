@@ -17,6 +17,7 @@ import { useSite } from './useSite';
 import { setPanelFolded, usePanelFolded } from './panel-folds';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import {
+  lucideArrowUpDown,
   lucideBrush,
   lucideChevronDown,
   lucideCrop,
@@ -99,6 +100,7 @@ export function SitePanel({
   count,
   children,
   footer,
+  opensDialogs = false,
 }: {
   name: string;
   title: string;
@@ -111,6 +113,9 @@ export function SitePanel({
   actions?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  /** It opens a dialog of its own, which on a phone must draw over its sheet: the sheet stands at the dialogs' layer,
+   *  under whatever opens after it. */
+  opensDialogs?: boolean;
 }) {
   const phone = useIsMobileViewport();
   const { canEdit } = useSite();
@@ -137,7 +142,7 @@ export function SitePanel({
   );
   if (phone) {
     return (
-      <PhoneDrawer name={name} onClose={onClose}>
+      <PhoneDrawer name={name} onClose={onClose} layer={opensDialogs ? 'modal' : 'popover'}>
         <div className="flex max-h-[min(78dvh,640px)] min-h-0 flex-col">
           {header}
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
@@ -190,6 +195,10 @@ const GROUP_GLYPHS: Record<string, ReturnType<typeof lucideGlyph>> = {
   Link: lucideGlyph(lucideLink, 14),
   Links: lucideGlyph(lucideLink, 14),
   Logo: lucideGlyph(lucideShapes, 14),
+  'Details Sit': lucideGlyph(lucideLayoutGrid, 14),
+  Pictures: lucideGlyph(lucideImage, 14),
+  'Item Parts': lucideGlyph(lucideType, 14),
+  'When Scrolling': lucideGlyph(lucideArrowUpDown, 14),
   'Logo Style': lucideGlyph(lucideBuilding2, 14),
   Template: lucideGlyph(lucideBrush, 14),
   Motion: lucideGlyph(lucideSparkles, 14),

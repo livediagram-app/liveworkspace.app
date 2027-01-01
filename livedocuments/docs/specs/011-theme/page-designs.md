@@ -113,17 +113,18 @@ Every design exposes the controls that mean something for it; each design lists 
 
 A team keeps its decks on brand by saving the designs it tunes. A saved design is a Page Design with its tuning, kept
 in the **Library** every app shares ([Libraries](../../../../liveworkspace/docs/specs/006-media/libraries.md) "Saved Page
-Designs"), in **My Work** (the person's Personal library) or in one of their teams.
+Designs"), in the person's [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) (their
+Personal library) or in one of their teams.
 
 - **Save This Design** sits at the foot of Fine Tune. It asks for a name (the design's name, tuned, to start with) and
-  where it goes: My Work, or a team the person is in. It saves the design as it is tuned now (colours, sliders, seed,
+  where it goes: their own space, or a team the person is in. It saves the design as it is tuned now (colours, sliders, seed,
   Animate and Speed, rhythm, flow and the Contrast Guard), never the document's theme or content.
 - **Saved** is a group of its own at the top of the picker's Designs, one tile a saved design, each drawn in this
   document's theme (a saved design keeps chosen colours only if it was saved with its own). A tile says whose it is
-  (My Work, or the team's name). A click applies it to whatever Applies To names (the whole tab or this page), as any
+  (its space's name: "Ada’s Space" for the person's own, My Work for a guest, or the team's). A click applies it to whatever Applies To names (the whole tab or this page), as any
   design does: one undo step. The group shows only when there is a saved design to show.
-- **Tidying.** A saved tile's menu has **Rename** and **Delete** for whoever may tidy that library (My Work: its owner;
-  a team: the team's admins, as the Library's rule). Deleting a saved design changes no deck that wears it: applying
+- **Tidying.** A saved tile's menu has **Rename** and **Delete** for whoever may tidy that library (the space's
+  admins, in the person's own space as in a team, as the Library's rule). Deleting a saved design changes no deck that wears it: applying
   copies it, as placing a Library item does.
 - **No live link.** A deck wears a copy of the design; changing or deleting the saved one later changes nothing already
   applied.
@@ -244,8 +245,8 @@ speed?, rhythm?, flow?, guard? }`; every tuning field is absent at its default, 
 - A text's Backdrop is an element field like its other styles: `set` takes `backdrop` (`on`, `off`, or `null` for
   Auto), a whole element may carry it, a value off the list is refused naming the two, and the views print
   `backdrop=on` or `backdrop=off` on a pinned text (nothing on an Auto one).
-- **Saved designs.** `list_templates` lists the designs saved to the caller's My Work and teams (`savedDesigns`: id,
-  title, whose), and `livedocuments page designs` prints them. Either one's id, as `saved:<id>`, is a design anywhere a
+- **Saved designs.** `list_templates` lists the designs saved to the caller's own space and teams (`savedDesigns`: id,
+  title, and whose, the name of the space it is saved to), and `livedocuments page designs` prints them. Either one's id, as `saved:<id>`, is a design anywhere a
   design id is taken (`design`, `tab_design`, `--design`, `--tab-design`); the tool or command reads the saved design
   and sends it as a design with its tuning. An id the caller can't see is refused with the saved designs it can.
   Agents list and apply; saving, renaming and deleting stay with people in the editor.

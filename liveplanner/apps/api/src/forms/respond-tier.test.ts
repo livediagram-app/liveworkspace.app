@@ -60,9 +60,9 @@ const respond = (code: string, extra: Record<string, unknown> = {}) =>
   pub(`POST`, `${code}/responses`, { answers: { 'q-sum': 'It broke' }, ...extra });
 const month = () => monthKey(Date.now());
 // The owner has spent `used` of this month's responses, over every form they own.
-const tookThisMonth = (used: number, owner = 'p:user_owner') =>
+const tookThisMonth = (used: number, owner = 't:my_user_owner') =>
   fake.spent.set(`${owner}:formResponses`, used);
-const spentThisMonth = (owner = 'p:user_owner') => fake.spent.get(`${owner}:formResponses`) ?? 0;
+const spentThisMonth = (owner = 't:my_user_owner') => fake.spent.get(`${owner}:formResponses`) ?? 0;
 const markedFull = async (code: string, limit: number) =>
   formMonthFull((await getFormLink(env(), code))!, { key: month(), limit });
 
@@ -163,7 +163,7 @@ describe('the owner’s month', () => {
     expect((await respond(code)).status).toBe(201);
     expect(spentThisMonth()).toBe(100);
     expect(fake.to('spend')).toEqual([
-      { owner: 'p:user_owner', meter: 'formResponses', amount: 1 },
+      { owner: 't:my_user_owner', meter: 'formResponses', amount: 1 },
     ]);
     const over = await respond(code);
     expect(over).toEqual({ status: 409, body: { error: 'form_closed' } });
@@ -183,7 +183,7 @@ describe('the owner’s month', () => {
     expect((await tab('GET', 'form-link')).body).toMatchObject({
       link: { open: true },
       month: { limit: 100, full: true },
-      owner: 'p:user_owner',
+      owner: 't:my_user_owner',
     });
   });
 
@@ -196,7 +196,7 @@ describe('the owner’s month', () => {
   });
 
   it('allows more on Pro', async () => {
-    world({ 'p:user_owner': 'pro' });
+    world({ 't:my_user_owner': 'pro' });
     const code = await publish();
     tookThisMonth(100);
     expect((await respond(code)).status).toBe(201);
@@ -217,7 +217,7 @@ describe('the owner’s month', () => {
     tookThisMonth(100);
     expect((await respond(code)).status).toBe(409);
     vi.useFakeTimers({ toFake: ['Date'] });
-    fake.set('p:user_owner', 'pro');
+    fake.set('t:my_user_owner', 'pro');
     vi.setSystemTime(Date.now() + 61_000);
     const later = await respond(code);
     vi.useRealTimers();
@@ -230,7 +230,7 @@ describe('the owner’s month', () => {
     tookThisMonth(100);
     expect((await respond(code)).status).toBe(409);
     // The owner pays; the room and the client both still remember Free.
-    fake.tiers.set('p:user_owner', 'pro');
+    fake.tiers.set('t:my_user_owner', 'pro');
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(Date.now() + 6_000);
     const later = await respond(code);
@@ -270,7 +270,7 @@ describe('the owner’s month', () => {
 
   it('is the space’s for a space’s plan, pooled over its members, whatever the owning person holds', async () => {
     // A Pro person's form in a three-member Pro space: the space's 500 a member, pooled.
-    world({ 'p:user_owner': 'pro', 't:team_1': 'pro' });
+    world({ 't:my_user_owner': 'pro', 't:team_1': 'pro' });
     fake.seats.set('t:team_1', 3);
     head = { ownerId: 'user_owner', teamId: 'team_1', name: 'Ops' };
     const code = await publish();
@@ -301,7 +301,7 @@ describe('the owner’s month', () => {
   });
 
   it('keeps the form’s own Response Limit and its message in force, spending nothing past it', async () => {
-    world({ 'p:user_owner': 'pro' });
+    world({ 't:my_user_owner': 'pro' });
     sql.sql
       .prepare(`UPDATE tabs SET data = ?, rev = rev + 1 WHERE id = 'ftab'`)
       .run(JSON.stringify({ kind: 'form', elements: [], form: { ...FORM, limit: 1 } }));

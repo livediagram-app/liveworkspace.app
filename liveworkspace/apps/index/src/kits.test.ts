@@ -406,6 +406,27 @@ describe('Remove Files', () => {
     expect(rows('SELECT * FROM folders')).toHaveLength(1);
   });
 
+  it('deletes them for someone whose own space is an ordinary one, with no one else’s in it', async () => {
+    h.db.sql.exec(
+      `INSERT INTO own_spaces (person_id, space_id, converted_at) VALUES ('user_a', 'my_user_a', 1)`,
+    );
+    const space = [{ id: 'my_user_a', name: 'Ada’s Space', role: 'admin' as const }];
+    const ada = await person('user_a', { teams: [{ ...space[0]!, own: true }] });
+    const bo = await person('user_b', { teams: space });
+    answerDoors(ada.auth);
+    const run = await body<KitRun>(await start(ada.auth, SOFTWARE));
+    expect(rows('SELECT DISTINCT team_id FROM items')).toEqual([{ team_id: 'my_user_a' }]);
+    const bos = await makeItem(bo.auth, { teamId: 'my_user_a', folderId: run.folderId });
+    const made = { ...madeOf(run), space: bos.id };
+    const left = run.parts.find((p) => p.slot === 'space')!.itemId!;
+    expect((await remove(ada.auth, { folderId: run.folderId, made })).status).toBe(204);
+    expect(
+      rows<{ id: string }>('SELECT id FROM items')
+        .map((r) => r.id)
+        .sort(),
+    ).toEqual([bos.id, left].sort());
+  });
+
   it('removes an empty run’s folder when it made nothing', async () => {
     const ada = await person('user_a');
     answerDoors(ada.auth, {

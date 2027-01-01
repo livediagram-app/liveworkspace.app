@@ -2,7 +2,16 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRef } from 'react';
-import { barFold, useBarFold, type BarMeasure } from './useBarFold';
+import { STRIP_SIDE_SPACE_PX } from '../canvas/menu-join';
+import {
+  barFold,
+  quickFold,
+  useBarFold,
+  useBarFolds,
+  type BarFolds,
+  type BarMeasure,
+  type QuickMeasure,
+} from './useBarFold';
 
 // docs/specs/007-editor/toolbar-layout.md "The strip's room": a category bar still wider than its room once its names
 // are gone shows its first categories and folds the rest behind More, so the strip never runs under the menu box.
@@ -37,6 +46,34 @@ describe('barFold', () => {
 
   it('shows nothing to fold with no categories', () => {
     expect(barFold({ ends: [], trailing: 60, button: BUTTON }, 10)).toBeNull();
+  });
+});
+
+// Work Tracker 2181: five 36px quick tools from 60px in, 6px before the bar, so the bar starts at 246.
+const quick: QuickMeasure = { ends: [96, 132, 168, 204, 240], barStart: 246 };
+const allFolded = quick.barStart + BUTTON + whole.trailing;
+
+describe('quickFold', () => {
+  it('keeps every quick tool while they fit with More and Search', () => {
+    expect(quickFold(quick, whole, allFolded)).toBeNull();
+    expect(quickFold({ ends: [], barStart: 60 }, whole, 10)).toBeNull();
+  });
+
+  it('folds from the last, one for each tool’s width the room is short', () => {
+    expect(quickFold(quick, whole, allFolded - 1)).toBe(4);
+    expect(quickFold(quick, whole, allFolded - 36)).toBe(4);
+    expect(quickFold(quick, whole, allFolded - 37)).toBe(3);
+    expect(quickFold(quick, whole, 0)).toBe(0);
+  });
+
+  it('never runs past its room while any shows, and comes back in the reverse order', () => {
+    let last = 0;
+    for (let room = 0; room < allFolded; room += 5) {
+      const shown = quickFold(quick, whole, room)!;
+      if (shown > 0) expect(quick.ends[shown - 1]! + 6 + BUTTON + 60).toBeLessThanOrEqual(room);
+      expect(shown).toBeGreaterThanOrEqual(last);
+      last = shown;
+    }
   });
 });
 
@@ -136,5 +173,76 @@ describe('useBarFold', () => {
     expect(seen.at(-1)).not.toBeNull();
     rerender(<Strip enabled={false} onShown={(n) => seen.push(n)} />);
     expect(seen.at(-1)).toBeNull();
+  });
+});
+
+// The same strip with five quick tools ahead of the categories, as livediagram's Quick Pick is.
+describe('useBarFolds', () => {
+  const QUICK_PX = quick.barStart - 8;
+  function QuickStrip({ onFolds }: { onFolds: (f: BarFolds) => void }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const folds = useBarFolds(ref, { enabled: true, categoriesKey: 'a', scale: 1 });
+    onFolds(folds);
+    const at = (right: number, w: number) => (el: HTMLElement | null) => {
+      if (el) el.getBoundingClientRect = () => new DOMRect(right - w, 12, w, 36);
+    };
+    return (
+      <div
+        data-strip-between=""
+        ref={(el) => {
+          ref.current = el;
+          if (el) el.getBoundingClientRect = () => new DOMRect(0, 12, QUICK_PX + width, 50);
+        }}
+      >
+        {quick.ends.slice(0, folds.quick ?? 5).map((end) => (
+          <span key={end} data-category-bar-quick="" ref={at(end, BUTTON)} />
+        ))}
+        {ends.slice(0, folds.shown ?? ends.length).map((end) => (
+          <button key={end} data-category-bar-button="" ref={at(QUICK_PX + end, BUTTON)} />
+        ))}
+      </div>
+    );
+  }
+
+  it('folds the categories first, then the quick tools, and brings them back the other way', () => {
+    document.querySelector('[data-toolbar-menu]')!.removeAttribute('data-menu-joined');
+    // The gap: the window less the menu box and its space, and the 12px inset on the right.
+    const windowFor = (room: number) => room + MENU_RIGHT + STRIP_SIDE_SPACE_PX + 12;
+    vi.stubGlobal('innerWidth', windowFor(2000));
+    const seen: BarFolds[] = [];
+    render(<QuickStrip onFolds={(f) => seen.push(f)} />);
+    const answers = () => {
+      const all = [2000, allFolded + 40, allFolded, allFolded - 1, allFolded - 80, 60];
+      const down = all.map((room) => {
+        at(windowFor(room));
+        return seen.at(-1)!;
+      });
+      const up = all.toReversed().map((room) => {
+        at(windowFor(room));
+        return seen.at(-1)!;
+      });
+      expect(up.toReversed()).toEqual(down);
+      return down;
+    };
+    expect(answers()).toEqual([
+      { shown: null, quick: null },
+      { shown: 1, quick: null },
+      { shown: 0, quick: null },
+      { shown: 0, quick: 4 },
+      { shown: 0, quick: 2 },
+      { shown: 0, quick: 0 },
+    ]);
+  });
+
+  it('counts on the mode switch’s name giving way before a quick tool does', () => {
+    const menu = document.querySelector<HTMLElement>('[data-toolbar-menu]')!;
+    menu.removeAttribute('data-menu-joined');
+    vi.stubGlobal('innerWidth', allFolded - 40 + MENU_RIGHT + STRIP_SIDE_SPACE_PX + 12);
+    const seen: BarFolds[] = [];
+    render(<QuickStrip onFolds={(f) => seen.push(f)} />);
+    expect(seen.at(-1)).toEqual({ shown: 0, quick: 3 });
+    menu.dataset.menuNameRoom = '40';
+    act(() => fire());
+    expect(seen.at(-1)).toEqual({ shown: 0, quick: null });
   });
 });

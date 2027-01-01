@@ -5,12 +5,13 @@
 
 import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import { MEDIA_APP_HEADER } from '@liveworkspace/media';
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import type { Env } from '../env';
 import { json, unavailable } from '../http';
 import { doorsOf, movesAfter, type Cursor, type Doors } from './ask';
 import { dropLeft } from './place';
 import {
-  isPerson,
+  personOf,
   PICTURES_PAGE,
   settleMoves,
   settlePictures,
@@ -29,13 +30,16 @@ export const RETRY_MS = 2 * 24 * 60 * 60 * 1000;
 /** What the index names itself in X-Media-App. */
 export const INDEX_CALLER = 'index';
 
-/** Whether a request is the index's word that files moved, with the key the two share (INDEX_KEY_MEDIA). */
-export async function isMovesCaller(request: Request, env: Env, path: string): Promise<boolean> {
-  if (request.method !== 'POST' || path !== '/moves') return false;
+/** Whether a request is the index's, with the key the two share (INDEX_KEY_MEDIA). */
+export async function isIndexCaller(request: Request, env: Env): Promise<boolean> {
   if (request.headers.get(MEDIA_APP_HEADER) !== INDEX_CALLER) return false;
   const token = request.headers.get('Authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
   return matchesServiceKey(token, serviceKeys(env, 'INDEX_KEY_MEDIA'));
 }
+
+/** Whether a request is the index's word that files moved. */
+export const isMovesCaller = async (request: Request, env: Env, path: string): Promise<boolean> =>
+  request.method === 'POST' && path === '/moves' && (await isIndexCaller(request, env));
 
 type State = {
   after_at: number;
@@ -218,7 +222,7 @@ export async function walkPictures(
         .prepare(
           `SELECT id FROM images
             WHERE id > ? AND created_at < ?
-              AND NOT (owner >= 'team:' AND owner < 'team;')
+              AND (private_to IS NOT NULL OR NOT (owner >= 'team:' AND owner < 'team;'))
               AND NOT (owner >= 'guest:' AND owner < 'guest;')
               AND NOT (owner >= 'left:' AND owner < 'left;')
             ORDER BY id LIMIT ?`,
@@ -230,12 +234,13 @@ export async function walkPictures(
         env,
         bucket,
         doors,
-        (await usedPictures(env, ids)).filter((u) => isPerson(u.image.owner)),
-        (_doc, place) => place.team !== null,
+        (await usedPictures(env, ids)).filter((u) => personOf(u.image) !== null),
+        // Into a team alone, as ever: somebody's own space, named or not, is no team it went to.
+        (_doc, place) => place.team !== null && myWorkOwner(place.team) === null,
         () => true,
         // Someone who left the team keeps their picture; an item still theirs gets the team its own copy.
         ({ image }, _docs, place, joined) => ({
-          copy: joined || place.owner === image.owner,
+          copy: joined || place.owner === personOf(image),
           leave: joined,
         }),
         budget,

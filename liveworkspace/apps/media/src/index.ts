@@ -21,7 +21,8 @@ const SHARED_WALKTHROUGHS_PATH = '/walkthroughs/shared';
 const TOURS_PATH = '/tours';
 const MODELS_PATH = '/models';
 import { handlePreviews } from './previews/routes';
-import { handleApp } from './routes';
+import { handleApp, readJson } from './routes';
+import { handleOwnSpace, OWN_SPACE_PATH } from './own-space/route';
 import { under } from '@liveworkspace/platform-kit/worker-http';
 import { guardRequest } from '@liveworkspace/api-kit/request-failure';
 import { createApiRouteLabel } from '@liveworkspace/telemetry/error-tokens';
@@ -54,6 +55,10 @@ const routeLabel = createApiRouteLabel(
     'tours',
     'models',
     'embeds',
+    'moves',
+    'held',
+    'internal',
+    'own-space',
   ]),
 );
 
@@ -90,6 +95,8 @@ async function serve(request: Request, env: Env, ctx?: ExecutionContext): Promis
     if (!env.MEDIA) return unavailable();
     return handleModel(request, env.MEDIA, path.slice(MODELS_PATH.length + 1));
   }
+  // The index passing on accounts' word about a person's own space.
+  if (mediaEnabled(env) && path === OWN_SPACE_PATH) return handleOwnSpace(request, env, readJson);
   if (!mediaEnabled(env) || !under(path, '/app')) return notFound();
   const defer = (work: Promise<unknown>) => (ctx ? ctx.waitUntil(work) : void work);
   return handleApp(request, env, url, path.slice('/app'.length), defer);

@@ -97,6 +97,7 @@ function stepSummary(step: AutomationStep, outline: RuleSentenceOutline): Automa
     case 'kb_page':
     case 'space_post':
     case 'doc_tab':
+    case 'site_publish':
     case 'inbox_notice':
       return { kind: step.kind, words: crossAppChip(step) };
     // A reader sees the step, never which snapshot or its name.

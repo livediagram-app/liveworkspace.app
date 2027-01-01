@@ -430,7 +430,7 @@ export function fixtureReader(
 ): ConnectedReader {
   const fail = () => {
     if (options.failing)
-      throw new ReadFailure('unavailable', "livedocuments didn't answer. Try again.");
+      throw new ReadFailure('unavailable', 'livedocuments didn’t answer. Try again.');
   };
   return {
     async list(kind, { q } = {}) {
@@ -446,6 +446,10 @@ export function fixtureReader(
       return [
         { tabId: 'tab_form', name: 'Class Bookings', code: 'AbCdEfGhIjKlMnOpQrStUv', open: true },
       ];
+    },
+    async formAnswers() {
+      fail();
+      return { responses: 38, unseen: 3 };
     },
     async cardTargets() {
       fail();

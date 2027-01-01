@@ -29,7 +29,7 @@ import { DefaultFolderMarker } from '../defaults/DefaultFolderMarker';
 import { folderCountLabel, siteOf } from '../words';
 import { useExplorer } from './context';
 import { FolderAppBadges, FolderElsewhere, FolderGlyph, useFolderInside } from './FolderInside';
-import { FolderMenu } from './menus';
+import { FolderMenu } from './folder-menus';
 import { useFolderBits } from './rows';
 
 // ---------- The light ----------

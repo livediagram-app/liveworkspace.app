@@ -1,4 +1,5 @@
 // The routes every app's API has, each the platform's own with livepeople's names given to it.
+import { otherSpaces, ownSpaceOf } from '@liveworkspace/api-schema/own-space';
 import { PERSON_FORMAT, SIGNED_IN_HINT_COOKIE } from '@livepeople/api-schema';
 import { bearerTokenOf } from '@liveworkspace/api-kit/request-auth';
 import { createPreferencesRoute } from '@liveworkspace/api-kit/preferences-route';
@@ -52,6 +53,7 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
 const HOME = '/explorer/home';
 
 const auth = createAppAuth<Env>({
+  app: INDEX_APP,
   hintCookie: SIGNED_IN_HINT_COOKIE,
   pkceCookie: 'lpeople_pkce',
   refreshCookie: 'lpeople_refresh',
@@ -114,7 +116,11 @@ export async function handleTeams(ctx: RouteContext): Promise<Response> {
   if (!personId) return signInRequired();
   const [, , teamId, what] = segments;
   if (!teamId)
-    return json({ teams: (ctx.teams ?? []).map(({ id, name, role }) => ({ id, name, role })) });
+    return json({
+      // Beside their own space, whose people are their own to every list.
+      teams: otherSpaces(ctx.teams).map(({ id, name, role }) => ({ id, name, role })),
+      own: ownSpaceOf(ctx.teams),
+    });
   if (teamId === 'invites' && segments.length === 3) return listInvites(ctx, personId);
   const reader = accountsTeamReader(accountCredentials(env));
   if (segments.length !== 4 || !(await teamAccess.inTeam(reader, personId, ctx.teams, teamId)))

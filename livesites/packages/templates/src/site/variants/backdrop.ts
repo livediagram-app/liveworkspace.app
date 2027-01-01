@@ -20,6 +20,7 @@ import {
 } from '../section-kit';
 import type { ItemContent, SectionContent } from '../section-content';
 import type { SectionVariant } from '../section-variant';
+import { featureWords } from './features-words';
 import { detail, form } from './contact';
 
 const items = (c: SectionContent) => c.items ?? [];
@@ -214,10 +215,12 @@ const FEATURES: SectionVariant[] = [
                     padding: 'sm',
                     radius: 'theme',
                   }),
-                  stack({ gap: 'xs' }, [
-                    text(SLOTS.itemTitle, item.title, 'h3'),
-                    text(SLOTS.itemText, item.text, 'body', { color: { token: 'muted' } }),
-                  ]),
+                  featureWords(c, item, {
+                    group: { gap: 'xs' },
+                    title: { style: 'h3' },
+                    text: { style: 'body', props: { color: { token: 'muted' } } },
+                    narrow: n === 4 ? 'always' : 'tablet',
+                  }),
                 ],
                 SLOTS.item,
                 { phone: { padding: 'lg' } },

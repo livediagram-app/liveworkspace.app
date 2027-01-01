@@ -100,7 +100,6 @@ const Panel = createSearchPanel({
     Body: () => null,
   },
   overPage: false,
-  heldInList: false,
 });
 
 const go = (href: string) => assignAppLocation(href);

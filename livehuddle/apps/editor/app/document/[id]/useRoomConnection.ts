@@ -22,6 +22,7 @@ import {
   syncRoomPresence,
 } from '@liveworkspace/workbench/lib/room-presence';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { watchRoom } from '@liveworkspace/workbench/lib/away-edits';
 import { prunePeerDragPreviews } from '@/hooks/collab/peer-drag-previews';
 import { joinRefusedBecauseTrashed } from './room-refusal';
 import { resetSpeechBubbles } from '@livehuddle/avatar/speech-store';
@@ -157,6 +158,9 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       if (!joinedRef.current) {
         joinedRef.current = true;
         roomJoined();
+        // What somebody changed between the page's read and this moment reached no one here
+        // (docs/specs/012-collaboration/resync-without-reload.md "Joining").
+        void resyncFromServer({ joined: true });
       }
       // Each peer's server-verified role, read when their drag preview arrives: only an editor's is
       // drawn (docs/specs/008-canvas/drag-preview.md).
@@ -259,6 +263,7 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       return;
     }
     joinedRef.current = false;
+    const room = watchRoom();
     // Batched cursor / avatar presence, committed one Map update
     // per animation frame instead of one per packet — see the coalescer.
     // Created per effect run, so a reconnect starts with empty buffers.
@@ -274,6 +279,7 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
     const handlers: RoomHandlers = {
       onCollabKey: (key) => roomCollabKey(key),
       onPresence: (participants, agents) => {
+        room.joined();
         // Buffered packets from anyone who has left go before the roster prunes their state, so
         // the next frame's flush cannot bring a departed peer's cursor back.
         presence.prune(new Set(participants.map((p) => p.id)));
@@ -304,7 +310,10 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       onResync: () => roomResync(),
       // Our own socket dropped (it reconnects as a new presence): the room lowered our raised hand for everyone, so
       // the Call dock lowers it too (docs/specs/012-collaboration/meeting-rooms-and-stage.md "Raise hand").
-      onClose: () => noteRoomDropped(),
+      onClose: () => {
+        room.dropped();
+        noteRoomDropped();
+      },
     };
     // Every session joins through a one-time room ticket (docs/specs/015-api/api.md "Realtime model"),
     // minted over REST, where the access gates already read the index's grant (and through it the share code,
@@ -353,6 +362,7 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       resetSpeechBubbles();
       // Nobody's level or microphone outlives the room either.
       resetCallPeers();
+      room.leave();
       openedRoom.close();
       roomRef.current = null;
       // The room closed: anything still held goes too (it was handed over as the room was made).

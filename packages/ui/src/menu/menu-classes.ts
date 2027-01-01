@@ -12,7 +12,7 @@ export function menuRadioRowClass(
   { weight = 'always' }: { weight?: 'always' | 'checked' } = {},
 ): string {
   const medium = weight === 'always' || checked ? ' font-medium' : '';
-  return `flex items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm${medium} transition-colors duration-micro focus-visible:outline-2 focus-visible:outline-brand-600 ${
+  return `flex items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm${medium} transition-colors duration-micro focus-visible:outline-2 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 ${
     checked
       ? 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100'
       : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'

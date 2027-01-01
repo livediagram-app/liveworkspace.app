@@ -502,7 +502,7 @@ describe('Team', () => {
     fireEvent.change(await screen.findByLabelText('Team Name'), { target: { value: ' Ops ' } });
     expect(screen.getByLabelText('Organisation (Optional)')).toBeTruthy();
     expect(
-      screen.getByText(/Leave it empty to keep the team on its own, under My Work/),
+      screen.getByText(/Leave it empty to keep the team on its own, beside your own space/),
     ).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Invite by Email'), {
       target: { value: 'maya@example.com, no@example.com' },

@@ -339,13 +339,13 @@ export class PersonStore implements PersonRows {
   }
 
   /** The file as `caller` is sent it. */
-  personFor(caller: Pick<Caller, 'id'>, level: Level): PersonDTO {
+  personFor(caller: Pick<Caller, 'id' | 'team'>, level: Level): PersonDTO {
     const { id, name, ownerId, teamId, createdAt, savedAt, version, details } = this.head()!;
     return {
       id,
       name,
       ownerId,
-      teamId,
+      teamId: caller.team === undefined ? teamId : caller.team,
       createdAt,
       savedAt,
       version,

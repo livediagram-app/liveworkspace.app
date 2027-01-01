@@ -1,17 +1,18 @@
 // Whose gallery a picture is in, for agents (liveworkspace/docs/specs/021-mcp/mcp.md "Whose gallery a picture is in"): the
-// person's own (My Work), or a space's, named by a file in it or by its id. The api decides who may see and use a space's
+// person's own by its name, or another space's, named by a file in it or by its id. The api decides who may see and use a space's
 // gallery (media.md "Team galleries"); these only name the file or the space, and say in words what it answered.
 
 import { ApiError, type ApiClient } from '@liveworkspace/api-client';
 import { VerbRefusal } from '../define';
+import { ownNameIn } from '../spaces';
 import type { GalleryUpload } from './gallery';
 
 /** The file a picture is for, or the space itself. Neither: the person's own gallery. */
 export type GalleryOf = { file?: string | undefined; teamId?: string | undefined };
 
-export const MY_WORK = 'My Work';
-/** Where a picture for a file in someone's shared My Work goes: they own that gallery, and only they open it. */
-export const SHARED_MY_WORK = 'the My Work the file is in';
+/** Where a picture for a file shared from someone's own space goes, while that space has no name to say: they own that
+ *  gallery, and only they open it. */
+export const SHARED_SPACE = 'the space the file is in';
 
 export type Gallery = {
   name: string;
@@ -23,7 +24,9 @@ export type Gallery = {
 };
 
 type TeamPart = { id: string; name?: string; admin?: boolean; images?: GalleryUpload[] };
-type ListAnswer = { images?: GalleryUpload[]; team?: TeamPart; space?: TeamPart };
+// The person's own space by its name; absent until they are converted, and from an older api.
+type OwnPart = { own?: { id: string; name?: string } | null };
+type ListAnswer = OwnPart & { images?: GalleryUpload[]; team?: TeamPart; space?: TeamPart };
 
 const spaceName = (space: { name?: string }) => space.name?.trim() || 'the space';
 
@@ -57,7 +60,7 @@ export async function readGalleries(api: ApiClient, of: GalleryOf = {}): Promise
   if (space) {
     return [{ name: spaceName(space), teamId: space.id, admin: space.admin === true, images }];
   }
-  const own: Gallery = { name: MY_WORK, teamId: null, admin: true, images };
+  const own: Gallery = { name: ownNameIn(answer), teamId: null, admin: true, images };
   if (!team) return [own];
   return [{ name: spaceName(team), teamId: team.id, admin: false, images: team.images ?? [] }, own];
 }
@@ -77,10 +80,9 @@ export async function galleryToDeleteFrom(api: ApiClient, of: GalleryOf): Promis
 }
 
 /** Where an upload went, from the api's answer. */
-export function uploadedTo(answer: { team?: { id: string; name?: string }; shared?: boolean }): {
-  gallery: string;
-  teamId?: string;
-} {
+export function uploadedTo(
+  answer: OwnPart & { team?: { id: string; name?: string }; shared?: boolean },
+): { gallery: string; teamId?: string } {
   if (answer.team) return { gallery: spaceName(answer.team), teamId: answer.team.id };
-  return { gallery: answer.shared ? SHARED_MY_WORK : MY_WORK };
+  return { gallery: answer.shared ? SHARED_SPACE : ownNameIn(answer) };
 }

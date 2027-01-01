@@ -62,6 +62,24 @@ needs an owner who can be reached about it.
 - An API token may publish with its Editor grant, the same as the editor; a read-only token may only read the status.
 - The api decides every one of these on the server from the grant; the panel only hides what it would refuse.
 
+### Publishing by a rule
+
+A rule publishes through the button's own path, as the person who made it
+([Automations "Publish Site"](../013-workspace/automations.md#publish-site)): the same checks, moderation and history,
+at most 20 of the site's 60 an hour, never a first publish, and never while the site is unpublished, held or taken
+down. A connected source goes out by a rule only when it is live already or whoever put it on the site can open it
+([Connected content "What a rule may publish"](../050-connected-content/connected-content.md#what-a-rule-may-publish)).
+The panel's foot says when the next one is, and every one that was stopped since the last publish.
+
+### An open editor keeps up
+
+Whoever publishes, rolls back, unpublishes, or changes the address or the badge, whether a person, a rule or an
+assistant, every open editor of the site hears it from the site's room and reads the status again with its own access:
+the button, the panel, its History and the count of changes. Nothing polls. What someone changed since that publish is
+still counted, and an edit not saved yet joins the count when its save lands. An editor whose connection dropped reads
+the status again as it comes back. A source the publish read newer than this editor had is read again, so it is not
+counted as a change.
+
 ### The address
 
 Every published site has one free address, `https://www.livesites.app/live/<name>`, shown as
@@ -286,7 +304,9 @@ that use them, within the budget below, and work without it: the docs search and
 ([Connected content](../050-connected-content/connected-content.md)). A page with an animated node links the motion
 script (`_assets/motion.<hash>.js`, under 1 KB), which starts the entrances; without it every node shows where it
 is ([Animation](../030-site/animation.md) "The script"). A page with a video or an embed links the media script
-(`_assets/media.<hash>.js`), which plays each in place; without it each is a link to a new tab.
+(`_assets/media.<hash>.js`), which plays each in place; without it each is a link to a new tab. A site whose header
+stays in view links the header script (`_assets/header.<hash>.js`, under 1 KB gzipped), which closes the phone menu on
+Escape and on a press outside it ([Section library](../030-site/section-library.md#a-header-that-stays-in-view)).
 
 ### Budgets
 
@@ -316,8 +336,9 @@ The Publish panel shows how fast the published site is, honestly: what is **meas
 - **What to fix** where one is not Good, in the page's words: "The hero picture on /menu is 2.4 MB at a phone's
   width. Use a smaller picture or crop it."
 
-The estimate is not a lab test. Real visitors' numbers are not collected: livesites adds nothing to a published site
-to measure them.
+The estimate is not a lab test. Real visitors' speed is not measured: livesites adds nothing to a published page to
+measure it. Visits, and the names of the websites they came from, are counted as the host serves a page, as daily totals
+with nothing about the visitor, for the site's people to read in the [Site dashboard](site-dashboard.md).
 
 ### Preview before publishing
 

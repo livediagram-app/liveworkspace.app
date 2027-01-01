@@ -830,3 +830,63 @@ describe('endSpaceCall', () => {
     expect(seen[0]!.url.endsWith('/items/lh_room/call/end')).toBe(true);
   });
 });
+
+// Where a new file goes when nothing says where (liveworkspace/docs/specs/003-accounts/ending-a-space.md "The default space").
+describe('a create with no place named', () => {
+  const refusing = (times: number) => {
+    let left = times;
+    return fakeFetch(() =>
+      left-- > 0
+        ? Response.json({ error: 'pick_default_space' }, { status: 409 })
+        : Response.json({ item: { id: 'i1' }, grant: { grant: 'g' } }),
+    );
+  };
+  const make = (client: ReturnType<typeof createIndexClient>) =>
+    client.createItem({ app: 'liveplanner' });
+
+  it('asks where the page can, then makes it', async () => {
+    const { seen, doFetch } = refusing(1);
+    const pickSpace = vi.fn(async () => true);
+    const client = createIndexClient({ getToken: () => 't', fetch: doFetch, pickSpace });
+    expect((await make(client)).item.id).toBe('i1');
+    expect(pickSpace).toHaveBeenCalledTimes(1);
+    expect(seen.map((s) => s.body)).toEqual([
+      { app: 'liveplanner', ask: true },
+      { app: 'liveplanner' },
+    ]);
+  });
+
+  it('is refused when they pick none, and asks nobody for another refusal', async () => {
+    const pickSpace = vi.fn(async () => false);
+    const none = createIndexClient({ getToken: () => 't', fetch: refusing(1).doFetch, pickSpace });
+    await expect(make(none)).rejects.toMatchObject({ code: 'pick_default_space' });
+    const { doFetch } = fakeFetch(() => Response.json({ error: 'invalid_app' }, { status: 400 }));
+    const bad = createIndexClient({ getToken: () => 't', fetch: doFetch, pickSpace });
+    await expect(make(bad)).rejects.toMatchObject({ code: 'invalid_app' });
+    expect(pickSpace).toHaveBeenCalledTimes(1);
+  });
+
+  it('never asks for one with a place, nor from a page that can’t', async () => {
+    const { seen, doFetch } = fakeFetch();
+    const asks = createIndexClient({
+      getToken: () => 't',
+      fetch: doFetch,
+      pickSpace: async () => true,
+    });
+    await asks.createItem({ app: 'liveplanner', folderId: null });
+    await asks.createItem({ app: 'liveplanner', teamId: 't1' });
+    await make(createIndexClient({ getToken: () => 't', fetch: doFetch }));
+    expect(seen.some((s) => 'ask' in (s.body as object))).toBe(false);
+    await asks.copyItem('i1', {}, { code: 'CODE' });
+    await asks.startKit({ kit: 'software-project', name: 'Launch', level: 'view' } as never);
+    expect(seen.slice(-2).map((s) => s.body)).toMatchObject([{ ask: true }, { ask: true }]);
+    expect(seen.at(-2)!.headers.get('X-Share-Code')).toBe('CODE');
+  });
+
+  it('counts the files of a space that is ending', async () => {
+    const { seen, doFetch } = fakeFetch(() => Response.json({ mine: 2, others: 1 }));
+    const client = createIndexClient({ getToken: () => 't', fetch: doFetch });
+    expect(await client.spaceEnding('t 1')).toEqual({ mine: 2, others: 1 });
+    expect(seen[0]!.url).toBe('/api/index/spaces/t%201/ending');
+  });
+});

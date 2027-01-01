@@ -45,6 +45,7 @@ export const safeReturnPath = (value: string | null): string =>
   sameOriginPath(value) ?? DEFAULT_RETURN;
 
 const auth = createAppAuth<Env, AuthUser & AppAuthUser>({
+  app: 'livediagram',
   hintCookie: SIGNED_IN_HINT_COOKIE,
   pkceCookie: 'ld_pkce',
   refreshCookie: 'ld_refresh',

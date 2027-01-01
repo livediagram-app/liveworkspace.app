@@ -66,7 +66,8 @@ migration. It was written only by `setAiTeamUseStatement` (an upsert that writes
 member of the undeleted team); deleted with the member (`removeMember`'s batch, `leaveAllTeams`), the team
 (`deleteTeamRows`, `deleteTeamAiUseStatement`) and the account (`deleteAccountAiKey`).
 
-No foreign key: a My Work's row is deleted explicitly with its account's settings (`deleteAccountAiKey`), a team's in
+No foreign key: the row of an account's own space is deleted explicitly with its settings (`deleteAccountAiKey`), unless that space goes on
+without it, a team's in
 `deleteTeamRows`' batch (`deleteTeamAiKeyStatement`). `set_by` is an account id kept as text; the read names it with
 `"user".name`, "Deleted account" for none.
 
@@ -92,11 +93,11 @@ No foreign key: a My Work's row is deleted explicitly with its account's setting
 (`handleSignedIn`, `handleBearer`, after their account checks; the session's writes already passed the same-origin
 check). Null for any other path.
 
-- `GET ai-key`: `readAiKey` of the person's My Work (primary key), whether it is shared, and `readSpaceKeys` (the
+- `GET ai-key`: `readSpaceKey` of the person's own space (primary key; its id from `own_space`, else `my_<account id>`), whether it is shared, and `readSpaceKeys` (the
   person's other joined, undeleted spaces left joined to their `ai_key` rows, one query, at most 50).
 - `PUT`: secrets (else `503`), the write limiter (`write:<user id>`, else `429`), body checks, the provider check
   (`checkProviderKey`, 8 s, through `providerFetch`), then `saveAiKeyStatement` (an upsert that writes only
-  while `mayHoldKey` holds: the person may still manage the undeleted space, or it is their own My Work) and, with a team
+  while `mayHoldKey` holds: the person may still manage the undeleted space, or it is their own My Work, not converted yet) and, with a team
   row, the audit event in the same batch, written only if the key was. Unsaved: `404 not_found` or `403 admin_only`, no email.
   Then the email, after the answer (`waitUntil`).
 - `PATCH { model }`: `isProviderModel(stored provider, model)` else `400 invalid_model`; no provider call; a team's
@@ -135,8 +136,8 @@ invalid_client`.
 7. `readAiOff` and `readApplyingKey` together: No AI on answers `403 { error: 'ai_off' }`. Only then
    `aiKeySecrets(env)`, else `503 ai_keys_unavailable`, so No AI holds where no keys are kept.
 8. The read (`readApplyingKey`), one query: the space's row, if the person is a joined member of that undeleted team
-   (`EXISTS` on `team_member` and `team`), or the space is `my_<their own id>`. With no `teamId` nothing is read and the
-   answer is `{ source: null }`. An `account` row is never read. A My Work's No AI is not looked for (it has no switch),
+   (`EXISTS` on `team_member` and `team`), or the space is `my_<their own id>` and not converted yet. With no `teamId` nothing is read and the
+   answer is `{ source: null }`. An `account` row is never read. No AI is not looked for in a My Work not converted yet (it has no switch),
    so no request makes more reads than before space keys.
 9. `want: 'key'`: open it; `AiKeySealError` answers `409 ai_key_unreadable` `{ source }`, logged as
    `[ai-keys] unreadable { source, version }`.
@@ -183,7 +184,7 @@ one read (a key replaced meanwhile is left as it is). Logs `{ resealed, unreadab
 | The browser saves the key as a password                            | No `<form>` and no password field: masked text (`-webkit-text-security`), sent by the button or Enter                                                                                        |
 | A weak or misrotated master secret                                 | Under 32 characters refused (fail closed); a previous secret of the current version ignored; each said once in the log, never the secret                                                     |
 | Someone changes a team's key without being its admin               | `getMembership` role check inside the route; the audit log and the admins' email                                                                                                             |
-| A guest or a closed account keeps a key                            | Guests have no key routes; closing deletes My Work's key and every key they added; a deleted team's key goes in the same batch                                                               |
+| A guest or a closed account keeps a key                            | Guests have no key routes; closing deletes every key they added, and their own space's where it ends with them; a deleted team's key goes in the same batch                                  |
 
 What is accepted, after the security review (2026-11-21):
 

@@ -131,8 +131,8 @@ still holds what this check wrote, else `invalid_code` (two closes can't share o
 1. The door and the code, above, checked and not yet spent (`spend: false`). Then `stopBeforeLeaving(leavingSteps(env))`
    for `spacesOf(db, userId)`, `reason: 'closed'`: refused, `503 drive_unavailable` and nothing else runs. Then the code is
    spent.
-2. `leaveAllTeams` ([teams.md](teams.md)): teams run alone close; a sole admin's role passes to the longest-standing
-   member; their address comes off every row, and an invitation still waiting for it is withdrawn (`removed`). In
+2. `leaveAllTeams` ([teams.md](teams.md)): spaces the account is alone in close, its own included; a sole admin's role passes to the longest-standing
+   member; a My Work not converted yet with others in it is converted first (`readyToClose`), so it is one of these; their address comes off every row, and an invitation still waiting for it is withdrawn (`removed`). In
    its batch: `team_member.invitedBy` and `legacy_guest.claimedBy`
    naming them become `deleted` (`ANONYMISED_PERSON`, `@liveworkspace/index-client`); `claimingBy`/`claimingUntil`
    held by them go null (`legacyGuestCloseStatements`, `legacy-guests.ts`).
@@ -344,7 +344,7 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | `liveworkspace/apps/accounts/src/teams/shared.ts`             | The team limits, row types and the helpers every write uses                                                                                                                                                        |
 | `liveworkspace/apps/accounts/src/teams/reads.ts`              | An account's teams, invitations and memberships, and a team's members                                                                                                                                              |
 | `liveworkspace/apps/accounts/src/teams/manage.ts`             | Making, renaming and deleting a team                                                                                                                                                                               |
-| `liveworkspace/apps/accounts/src/teams/members.ts`            | Inviting, roles, removing, answering an invitation, `leaveAllTeams`                                                                                                                                                |
+| `liveworkspace/apps/accounts/src/teams/members.ts`            | Inviting, roles, removing, answering an invitation                                                                                                                                                                 |
 | `liveworkspace/apps/accounts/src/teams/changes.ts`            | The change feed the apps follow                                                                                                                                                                                    |
 | `liveworkspace/apps/accounts/src/teams/tokens.ts`             | The secrets behind team links, and declining from the email                                                                                                                                                        |
 | `liveworkspace/apps/accounts/src/teams/join-link.ts`          | A team's join link                                                                                                                                                                                                 |

@@ -111,6 +111,15 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
     </Glyph>
   ),
+  // A page of cards, a line of visits rising across the widest.
+  'site-dashboard': (
+    <Glyph>
+      <rect x="3" y="3" width="18" height="11" rx="2" />
+      <path d="M6 11l3.5-3.5L12.5 9 18 5.5" />
+      <rect x="3" y="17" width="7.5" height="4" rx="1" />
+      <rect x="13.5" y="17" width="7.5" height="4" rx="1" />
+    </Glyph>
+  ),
   // An address bar with a padlock: your own domain over HTTPS.
   'custom-domains': (
     <Glyph>

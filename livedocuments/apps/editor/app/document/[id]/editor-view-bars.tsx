@@ -26,6 +26,7 @@ import { AreaErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import { useEditorChrome, useEditorChromeStore } from './EditorContext';
 import { sameTabExcept } from '@liveworkspace/document-editor/lib/editor-chrome-equal';
 import { ItemCallButton } from '@liveworkspace/workbench/components/item-call/ItemCallButton';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 // The document in a full tab, by its link when the frame opened it by one.
 const workbenchDocumentHref = (documentId: string, shareCode: string | null) =>
@@ -54,7 +55,7 @@ export const EditorViewHeader = memo(function EditorViewHeader(view: {
   const canShareDocument = useEditorChrome((s) => s.canShareDocument);
   const communityVisitor = useEditorChrome((s) => s.sessionCommunity !== null);
   const copying = useEditorChrome((s) => s.copying);
-  const teamDocument = useEditorChrome((s) => !!s.documentTeamId);
+  const teamDocument = useSharedSpace(useEditorChrome((s) => s.documentTeamId ?? null)) !== null;
   const slideCount = useEditorChrome((s) => s.slideDeck.runnable.length);
   const startingDeck = useEditorChrome((s) => s.slideDeck.startingDeck);
   const { isMobileViewport } = view;

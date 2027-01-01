@@ -1,3 +1,4 @@
+import { tablePatchNow } from '@liveworkspace/element-model/table-change';
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { useRef, type Dispatch, type SetStateAction } from 'react';
 import { isUntitledDesignName } from '@livedesign/templates';
@@ -151,8 +152,14 @@ export function useSelectionEditing(opts: {
     elementId: string,
     patch: Partial<Pick<TableElement, 'cells' | 'colWidths' | 'rowHeights' | 'cellStyles'>>,
   ) => {
+    // Made from the table as it was last drawn; a collaborator's edit may have landed since (tablePatchNow).
+    const drawn = activeTab.elements.find((e) => e.id === elementId && e.type === 'table');
+    const patchNow = (el: TableElement) =>
+      tablePatchNow(el, drawn as TableElement | undefined, patch);
     commit((els) =>
-      els.map((el) => (el.id === elementId && el.type === 'table' ? { ...el, ...patch } : el)),
+      els.map((el) =>
+        el.id === elementId && el.type === 'table' ? { ...el, ...patchNow(el) } : el,
+      ),
     );
   };
 
@@ -187,6 +194,9 @@ export function useSelectionEditing(opts: {
         // round-trips cleanly through API JSON.
         if (isBoxed(el)) {
           const { richText: _prev, ...base } = el as typeof el & { richText?: TextRun[] };
+          // Nothing typed into an element that never had a label: the same element, so the history pushes no
+          // empty step and one undo takes back the add (canvas "Undo / Redo"). An empty `label` key is a change.
+          if (label === '' && el.label === undefined && !_prev && !hugsText(el)) return [el];
           const next = keepRich ? { ...base, label, richText } : { ...base, label };
           // A fixed text sized to its one line of words widens to hold longer ones (canvas "Text sized to its words").
           if (!hugsText(next)) return [growTextToLabel(el, next, roomBoxesOf(els))];

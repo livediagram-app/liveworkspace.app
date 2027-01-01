@@ -73,7 +73,8 @@ A Participant changes the board's **content**, never its **shape**.
 - **The server is the rule.** A Participant's content changes travel as element changes the server applies one by
   one against the stored tab: a permitted change lands, a forbidden field is left as stored, a forbidden add or
   delete is refused. A stale screen therefore never writes an old copy of the board over a newer one.
-- **Undo** takes back the Participant's own steps; an undo that would make a forbidden change is refused like any
+- **Undo** takes back the Participant's own steps, text dropped by a double-click included, and redo
+  brings it back; an undo that would make a forbidden change is refused like any
   other.
 - **A chord the role may not run stays the canvas's.** A Viewer's or Participant's Cmd/Ctrl+A, +D, +Shift+L and the
   z-order chords do nothing rather than reaching the browser, which selected the page's text or opened the bookmark
@@ -85,15 +86,16 @@ Every feature a shared project can reach states, in its own spec, what an Editor
 with it, and is gated and tested to match ([Gate a feature by share role](../../instructions/gate-a-feature-by-share-role.md)).
 The defaults: a Viewer only looks; a Participant takes part and adds content but never reshapes the board, runs the
 session or changes settings; the rest is an Editor's. The role tests (the participant rule's leak test, the editor
-capabilities, the Participant palette, the room) keep a new feature from widening a role by accident.
+capabilities, the room) keep a new feature from widening a role by accident.
 
-## The Participant palette
+## What a Participant adds with
 
-- **One category, Participate**, holding just what a Participant may add, as the palette's own tiles: an Event
-  Storming board's coloured notes, else Sticky and Text (whatever the mode's Popular holds); then Image. On every mode, Draw included. No Search, no More. Plan has no mind maps
-  ([Diagram kinds Plan has no](../009-elements/retired-kinds.md)). Each tile works as an Editor's does: dragged onto the
-  canvas it lands where it is let go; pressed, it arms a tap to drop or a drag to draw. No plain key adds anything in liveplanner (there is no palette, so no tool or add keys; N on a focused card is the board's own key).
-- **The selection modes it needs**: Select, Hand and Zen.
+liveplanner has no palette for anyone ([No palette](../026-plan/plan-mode.md#no-palette)), a Participant included:
+
+- **Text**: a double-click on the empty canvas with a mouse, trackpad or pen ([Quick text drop](../008-canvas/canvas-and-palette.md#quick-text-drop)). A finger's double-tap zooms, so a phone adds none.
+- **Cards**: on a board, as [What a Participant changes](#what-a-participant-changes) says.
+- **No plain key adds anything** (there are no tool or add keys; N on a focused card is the board's own key).
+- An empty tab's card tells them so ([Starting a board](../026-plan/plan-mode.md#starting-a-board)).
 
 ## Ownership
 

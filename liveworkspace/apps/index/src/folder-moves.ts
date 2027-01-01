@@ -27,7 +27,7 @@ import {
   type PeopleNames,
   type SpaceMembers,
 } from './accounts-access';
-import type { Person } from './auth';
+import { ownSpaceOf, type Person } from './auth';
 import { bytesToBase64Url, isId } from './codec';
 import { communitySpacesNow } from './community-spaces';
 import type { PersonContext } from './context';
@@ -38,12 +38,14 @@ import { getFolderRow, toFolder, type FolderRow } from './folders';
 import { badRequest, conflict, json, notFound } from './http';
 import {
   afterMovedToTeam,
+  makerAfterMove,
   mayMoveBetween,
   movedItemStatements,
   placedAfterMove,
-  type Placed,
 } from './item-moves';
-import { myWorkId, placeOf, spaceSeenBy } from './my-work';
+import { MADE_BY_BACK, MADE_BY_HELD, MADE_BY_LEFT } from './makers';
+import { spaceSeenBy } from './my-work';
+import { handToMakers, haveOwnSpace, placeOf, settleOwnSpace, type Place } from './own-spaces';
 import { tellPictures } from './picture-moves';
 import { directAccess, LIVE_LINK, type ItemRow } from './rows';
 import { bulkItemAuditStatement } from './team-audit';
@@ -114,10 +116,10 @@ async function versionOf(tree: Tree): Promise<string> {
 type From = { space: string | null };
 /** The space a folder is in, as the person names it: null for their own My Work. */
 const fromOf = (folder: FolderRow, person: Person): From => ({
-  space: spaceSeenBy(folder, person.id),
+  space: spaceSeenBy(folder, person),
 });
 const targetOf = (person: Person, teamId: string | null) =>
-  teamId === myWorkId(person.id) ? null : teamId;
+  teamId === ownSpaceOf(person) ? null : teamId;
 
 /** Whether naming this team moves the folder to another space. */
 export const changesSpace = (folder: FolderRow, person: Person, teamId: string | null): boolean =>
@@ -129,7 +131,7 @@ async function peopleIn(
   person: Person,
   space: string | null,
 ): Promise<Set<string> | null> {
-  const answer = await members(person.id, { team: space ?? myWorkId(person.id) });
+  const answer = await members(person.id, { team: space ?? ownSpaceOf(person) });
   // A My Work shared with nobody is its owner's alone.
   if (answer === 'not_found') return space === null ? new Set([person.id]) : null;
   return answer && new Set([person.id, ...answer.teams.flatMap((t) => t.members)]);
@@ -160,7 +162,7 @@ export async function planFolderMove(
   const db = env.INDEX_DB;
   // A Community post follows its file (007-community/community.md "Where the file is now"): it stops showing only in a
   // team whose organisation has publishing off.
-  const into = placeOf(person.id, to).teamId;
+  const into = (await placeOf(env, person, to)).teamId;
   const shut = !!into && (await communitySpacesNow(env, [into]))?.get(into)?.off === true;
   const [before, after, version, counts] = await Promise.all([
     peopleIn(members, person, from),
@@ -217,7 +219,7 @@ const stillThere = (
   db: D1Database,
   root: FolderRow,
   tree: Tree,
-  place: Placed,
+  place: Place,
   parentId: string | null,
 ): D1PreparedStatement =>
   db
@@ -249,21 +251,37 @@ function chunks<T>(all: readonly T[]): T[][] {
   return out;
 }
 
-// Puts rows in their new space, each its new owner's: `table` is `items` or `folders`.
+// Puts rows in their new space, each its new owner's: `table` is `items` or `folders`. A file's `madeBy` is who made it where
+// its owner doesn't say so (makers.ts); undefined for one put back where it was, which keeps what it said there. `mover`:
+// who moves them, who into their own space (`own`) keeps the maker of what they took out of it.
 const placeRows = (
   db: D1Database,
   table: 'items' | 'folders',
-  rows: readonly { id: string; ownerId: string }[],
-  place: Placed,
+  rows: readonly { id: string; ownerId: string; madeBy?: string | null }[],
+  place: Place,
+  mover: string,
+  own: boolean,
 ): D1PreparedStatement[] =>
-  chunks(rows).map((some) =>
-    db
+  chunks(rows).map((some) => {
+    const writes = table === 'items' && some[0]!.madeBy !== undefined;
+    const back = writes && own;
+    const madeBy = back
+      ? MADE_BY_BACK('?4')
+      : place.teamId !== null
+        ? MADE_BY_LEFT
+        : MADE_BY_HELD("json_extract(m.value, '$[2]')");
+    return db
       .prepare(
-        `UPDATE ${table} SET owner_id = json_extract(m.value, '$[1]'), team_id = ?2, scope = ?3
+        `UPDATE ${table} SET ${writes ? `made_by = ${madeBy},` : ''} owner_id = json_extract(m.value, '$[1]'), team_id = ?2, scope = ?3
          FROM json_each(?1) m WHERE ${table}.id = json_extract(m.value, '$[0]')`,
       )
-      .bind(JSON.stringify(some.map((r) => [r.id, r.ownerId])), place.teamId, place.scope),
-  );
+      .bind(
+        JSON.stringify(some.map((r) => [r.id, r.ownerId, r.madeBy ?? null])),
+        place.teamId,
+        place.scope,
+        ...(back ? [mover] : []),
+      );
+  });
 
 /** Whose each file was before the move `moveId`, which `person` made out of the space `to` within the hour; null when a
  *  file in the folder did not come with it. */
@@ -272,7 +290,7 @@ async function ownersBefore(
   files: readonly FileRow[],
   person: Person,
   moveId: string,
-  place: Placed,
+  place: Place,
   now: number,
 ): Promise<Map<string, string> | null> {
   if (files.length === 0) return new Map();
@@ -321,7 +339,8 @@ export async function moveFolder(
   const to = targetOf(person, input.teamId);
   const refused = await mayMoveBetween(env, person, fromOf(first, person).space, to);
   if (refused) return refused;
-  const place = placeOf(person.id, to);
+  if (to === null) await haveOwnSpace(env, person);
+  let place = await placeOf(env, person, to);
   const moveId = crypto.randomUUID();
 
   let root = first;
@@ -332,6 +351,8 @@ export async function moveFolder(
       // Somebody else moved it to another space meanwhile: what this move was checked for is gone.
       if (again.scope !== first.scope) return conflict('folder_changed');
       root = again;
+      // Its new space may have been converted meanwhile.
+      place = await placeOf(env, person, to);
     }
     if (input.parentId) {
       const parent = await getFolderRow(env, input.parentId);
@@ -362,7 +383,8 @@ export async function moveFolder(
     const moved = tree.files.map((f) => ({
       id: f.id,
       fromOwnerId: f.owner_id,
-      ownerId: before?.get(f.id) ?? placedAfterMove(person.id, f, to).ownerId,
+      ownerId: before?.get(f.id) ?? placedAfterMove(person.id, f, place, to === null).ownerId,
+      madeBy: before ? undefined : makerAfterMove(person.id, f, place),
     }));
     const folderNames = new Map(tree.folders.map((f) => [f.id, f.name]));
     if (input.name !== undefined) folderNames.set(root.id, input.name);
@@ -387,14 +409,14 @@ export async function moveFolder(
     });
     const folderRows = tree.folders.map((f) => ({
       id: f.id,
-      ownerId: placedAfterMove(person.id, f, to).ownerId,
+      ownerId: placedAfterMove(person.id, f, place, to === null).ownerId,
     }));
     const folderIds = JSON.stringify(folderRows.map((f) => f.id));
     try {
       await db.batch([
         stillThere(db, root, tree, place, input.parentId),
-        ...placeRows(db, 'folders', folderRows, place),
-        ...placeRows(db, 'items', moved, place),
+        ...placeRows(db, 'folders', folderRows, place, person.id, to === null),
+        ...placeRows(db, 'items', moved, place, person.id, to === null),
         db
           .prepare(
             'UPDATE folders SET parent_id = ?, name = COALESCE(?, name), updated_at = ? WHERE id = ?',
@@ -417,6 +439,22 @@ export async function moveFolder(
           ),
         ]),
         ...(moved.length > 0 ? movedItemStatements(db, moved, root.team_id, place.teamId) : []),
+        // Into a space converted since `place` was read (own-spaces.ts): the folder and its files together.
+        settleOwnSpace(db, 'folders', folderIds),
+        settleOwnSpace(
+          db,
+          'items',
+          moved.map((m) => m.id),
+        ),
+        // Back in its owner's own space: whoever made each has it there. An Undo put back whose each was.
+        ...(to === null && !before
+          ? [
+              handToMakers(
+                db,
+                moved.map((f) => f.id),
+              ),
+            ]
+          : []),
       ]);
     } catch (err) {
       if (String(err).includes(CHANGED)) continue;

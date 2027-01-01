@@ -344,6 +344,18 @@ describe('sync at index and none', () => {
     );
   });
 
+  it('takes the name their own space was given in INDEX.md once, touching no mirror file or link', async () => {
+    const { io, host } = setup('files', [home()]);
+    await sync(io);
+    const [link, mirror] = [file(io, '/work/livediagram.toml'), file(io, MIRROR)];
+    expect(file(io, INDEX)).toContain('- Folder: My Work/');
+    host.own = { id: 'my_user_ada', name: 'Ada’s Space' };
+    expect(await sync(io)).toMatchObject({ code: 0, out: '~ diagrams/INDEX.md\n1 in step\n' });
+    expect(file(io, INDEX)).toContain('- Folder: Ada’s Space/');
+    expect([file(io, '/work/livediagram.toml'), file(io, MIRROR)]).toEqual([link, mirror]);
+    expect((await sync(io)).out).toBe('1 in step\n');
+  });
+
   it('writes nothing in the tree at none, and records the revisions it read', async () => {
     const { io } = setup('none', [home()]);
     expect((await sync(io)).out).toBe('+ "Home screen" · 1 tab · rev 1\n1 written\n');

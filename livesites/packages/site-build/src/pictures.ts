@@ -5,8 +5,10 @@
 import type { PictureShape } from '@livesites/api-schema/publish';
 import {
   FILE_PATH,
+  framedTree,
   hasBackdrop,
   isMedia,
+  type FramedNode,
   type Site,
   type SiteNode,
   type SiteSection,
@@ -112,13 +114,13 @@ function childShare(node: SiteNode, child: SiteNode, bp: 'desktop' | 'tablet' | 
 /** Each image node's `sizes`, from where it sits in its section's layout. */
 export function sizesFor(site: Site): Map<string, string> {
   const out = new Map<string, string>();
-  const walk = (node: SiteNode, share: Share, contentPx: number | null) => {
+  const walk = (node: FramedNode, share: Share, contentPx: number | null) => {
     if (node.type === 'image') {
       const pct = (n: number) => `${Math.max(10, Math.min(100, Math.round(n * 100)))}vw`;
       const desktop =
         contentPx === null
           ? pct(share.desktop)
-          : `min(${pct(share.desktop)}, ${Math.round(contentPx * share.desktop)}px)`;
+          : `min(${pct(share.desktop)}, ${Math.round(Math.min(contentPx * share.desktop, node.most ?? Infinity))}px)`;
       out.set(
         node.id,
         `(max-width: 639px) ${pct(share.phone)}, (max-width: 1023px) ${pct(share.tablet)}, ${desktop}`,
@@ -136,7 +138,7 @@ export function sizesFor(site: Site): Map<string, string> {
       );
   };
   for (const section of site.sections) {
-    const root = rootOf(site, section);
+    const root = framedTree(rootOf(site, section), section.variant);
     const width = root.props.width ?? 'normal';
     walk(root, { desktop: 1, tablet: 1, phone: 1 }, CONTENT_PX[width] ?? 1120);
   }

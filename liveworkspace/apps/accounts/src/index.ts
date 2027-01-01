@@ -37,6 +37,7 @@ import {
 import { guardRequest } from '@liveworkspace/api-kit/request-failure';
 import { withD1OutageWatch } from './d1-outage.ts';
 import { createApiRouteLabel } from '@liveworkspace/telemetry/error-tokens';
+import { GUEST_EXPLORER_PATH, guestToExplorer, guestToExplorerProof } from './guest-explorer.ts';
 import { sweepIdleGuests } from './guest-sweep.ts';
 import { sweepExpired } from './expired-sweep.ts';
 import {
@@ -58,6 +59,10 @@ import { LINK_PATHS, LINK_PROVIDERS, linkHop } from './link-social.ts';
 const GET_SESSION_PATH = '/get-session';
 import { SIGN_IN_OPTIONS_PATH, signInOptions } from './sign-in-options.ts';
 import { sendEmail, sendTeamInviteEmail } from './email.ts';
+import { runOwnSpaceJob } from './own-spaces/job.ts';
+import { callOwnSpace } from './own-spaces/services.ts';
+import { tellWaitingOwnSpaces } from './own-spaces/tell.ts';
+import { makeMissedSpaces } from './teams/own-space.ts';
 import { runLifecycle, sendWelcomes, takeWelcomes, type SendEmail } from './lifecycle.ts';
 import { sweepInvitations, type ReminderEmail } from './teams.ts';
 import { canSendEmail, cronRun } from './cron-run.ts';
@@ -92,6 +97,7 @@ const routeLabel = createApiRouteLabel(
   new Set(['auth', 'account']),
   new Set([
     'guest',
+    'explorer',
     'workspace-token',
     'end-session',
     'sign-in-options',
@@ -138,6 +144,10 @@ const routeLabel = createApiRouteLabel(
     'index',
     'legacy-guests',
     'teams-deleted',
+    'default-space',
+    'new-file-space',
+    'own-spaces',
+    'spaces-ended',
     'claim',
     'data-export',
     'download',
@@ -198,6 +208,13 @@ async function serve(incoming: Request, env: Env, ctx: ExecutionContext): Promis
       }
       return guestHandoff(request, env, getAuth(env));
     }
+    // The Explorer opened from an app without the guest cookie: the guest the app proved (guest-explorer.ts).
+    if (pathname === `${AUTH_BASE_PATH}${GUEST_EXPLORER_PATH}`) {
+      if (!(await env.GUEST_LIMITER.limit({ key: `ip:${networkOf(request, env)}` })).success) {
+        return Response.json({ error: 'rate_limited' }, { status: 429 });
+      }
+      return guestToExplorer(request, env, getAuth(env));
+    }
     // liveworkspace.app's own Explorer: a short-lived token for the session's account or the browser's guest.
     if (pathname === `${AUTH_BASE_PATH}${WORKSPACE_TOKEN_PATH}`) {
       return workspaceToken(request, env, getAuth(env));
@@ -235,11 +252,17 @@ async function serve(incoming: Request, env: Env, ctx: ExecutionContext): Promis
   }
 
   // Renewing a guest with the app's guest token as proof, when Safari cleared `lw_guest` (guests.ts guestRenewal).
-  if (request.method === 'POST' && pathname === `${AUTH_BASE_PATH}${GUEST_PATH}`) {
+  // Or proving it to the Explorer, opened from that app (guest-explorer.ts).
+  const provesGuest =
+    pathname === `${AUTH_BASE_PATH}${GUEST_PATH}` ||
+    pathname === `${AUTH_BASE_PATH}${GUEST_EXPLORER_PATH}`;
+  if (request.method === 'POST' && provesGuest) {
     if (!(await env.GUEST_LIMITER.limit({ key: `ip:${networkOf(request, env)}` })).success) {
       return Response.json({ error: 'rate_limited' }, { status: 429 });
     }
-    return guestRenewal(request, env, getAuth(env));
+    return pathname.endsWith(GUEST_EXPLORER_PATH)
+      ? guestToExplorerProof(request, env, getAuth(env))
+      : guestRenewal(request, env, getAuth(env));
   }
 
   if (request.method === 'POST' && pathname === CLIENTS_PATH) {
@@ -423,6 +446,16 @@ const worker = {
       const events = await flushEvents(env.AUTH_DB, indexPurgeConfig(env), EVENTS_CALLS_PER_RUN);
       if (events.sent > 0 || events.waiting)
         console.info('[accounts] team events', JSON.stringify(events));
+    });
+    // Every run: people's own spaces (own-space.md). One a sign-up couldn't make is made; whoever's the other services
+    // haven't all taken is told again; then the conversion of the accounts from before, while it is on.
+    await step('own spaces', async () => {
+      const missed = await makeMissedSpaces(env.AUTH_DB, now);
+      if (missed > 0) console.warn('[own-space] made after a sign-up that didn’t', missed);
+      const told = await tellWaitingOwnSpaces(env.AUTH_DB, callOwnSpace(env));
+      if (told.told + told.waiting > 0) console.info('[own-space] told', JSON.stringify(told));
+      const job = await runOwnSpaceJob(env.AUTH_DB, callOwnSpace(env));
+      if (job.ran) console.info('[own-space] job', JSON.stringify(job));
     });
     // Every run: organisations not yet keyed by name (one an older Worker made, or one the migration couldn't key) are
     // keyed, or renamed when their name is taken (organisations.md "Organisation names are unique").

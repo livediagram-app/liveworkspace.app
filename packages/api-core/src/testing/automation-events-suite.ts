@@ -16,18 +16,24 @@ export function describeAutomationEvents(
     readsThreads: boolean;
     /** Whether a tab keeps versions. */
     versions: boolean;
+    /** Whether the product offers approvals (all but livehuddle). */
+    approvals?: boolean;
     /** Whether a token writes articles. */
     articles: boolean;
     /** Whether a rule hears a comment. */
     comments: boolean;
     /** What an agent's changeset does, given a new element's id; null where an agent writes another way. */
     agentWrites: ((id: string) => object) | null;
+    /** Whom a rule names for a tab a token's changeset adds; null where no changeset adds one a rule hears of. */
+    tabAddedByToken: string | null;
     /** Where the room keeps whether the item is put away. */
     standingKey: string;
   },
 ): void {
   const { item, tab } = kit;
   const { moments, readsThreads, versions, articles, comments, agentWrites, standingKey } = f;
+  const { tabAddedByToken } = f;
+  const approvals = f.approvals ?? true;
   const { box, roomWorld, started: start, base } = engineStarter(kit, f.more);
 
   afterEach(() => {
@@ -87,6 +93,26 @@ export function describeAutomationEvents(
       // The writer's window closed with the write.
       expect(w.rows('SELECT * FROM automation_writer')).toEqual([]);
     });
+
+    if (tabAddedByToken !== null) {
+      it("names whoever's changeset added a tab: a person, or an agent", async () => {
+        const w = await started();
+        await hearing(w, 'tab_added');
+        const make = (id: string, who?: Parameters<EngineWorld['send']>[3]) =>
+          w.send(
+            'POST',
+            `${base}/tabs/${id}/changesets`,
+            { replace: { elements: [], name: 'Plan' } },
+            who,
+          );
+        expect((await make('t3')).status).toBe(200);
+        expect((await make('t4', { token: { name: 'Deploy Bot' } })).status).toBe(200);
+        expect(w.queued()).toMatchObject([
+          { kind: 'tab_added', tab: 't3', by: { id: ANA }, role: 'editor' },
+          { kind: 'tab_added', tab: 't4', by: { id: ANA, name: tabAddedByToken }, role: 'agent' },
+        ]);
+      });
+    }
 
     it('starts an Edited, Then Quiet stretch on a save, and runs the rule once it is quiet', async () => {
       const w = await started();
@@ -196,8 +222,24 @@ export function describeAutomationEvents(
       ]);
     });
 
+    if (approvals)
+      it('queues Approval Given once a request, with whoever approved last', async () => {
+        const w = await started();
+        const given = { approvalId: 'ap-1', approverId: BEN, approverName: 'Ben Okafor' };
+        // No rule hears it: nothing is written.
+        await w.room.approvalGiven!(DOC, given);
+        expect(w.queued()).toEqual([]);
+        await hearing(w, 'approval_given');
+        await w.room.approvalGiven!(DOC, given);
+        expect(w.queued()).toMatchObject([
+          { id: 'approval:ap-1', kind: 'approval_given', by: { id: BEN, name: 'Ben Okafor' } },
+        ]);
+      });
+
     it('starts nothing in an item never started', async () => {
       const w = roomWorld();
+      if (approvals)
+        await w.room.approvalGiven!(DOC, { approvalId: 'a', approverId: BEN, approverName: null });
       await w.room.accessRequested(DOC, { id: BEN, name: 'Ben' });
       expect(w.rows("SELECT name FROM sqlite_master WHERE type = 'table'")).toEqual([]);
     });

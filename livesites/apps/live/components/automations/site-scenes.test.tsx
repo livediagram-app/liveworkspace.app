@@ -3,10 +3,15 @@
 // shared parts, decoration only, and the kit builds with them, their panels, its templates and its examples.
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ADD_TAB_UNAVAILABLE, SITE_TRIGGERS } from '@livesites/design/automations';
+import {
+  ADD_TAB_UNAVAILABLE,
+  SITE_TRIGGERS,
+  WEBSITE_ACTIONS,
+  WEBSITE_CONDITIONS,
+} from '@livesites/design/automations';
 import { TONES } from '@liveworkspace/ui/tile-picker/tile-scene';
 import { DESCRIBE_EXAMPLES, DESCRIBE_PLACEHOLDER, SITE_AUTOMATIONS_KIT } from './site-kit';
-import { SITE_TRIGGER_SCENES } from './site-scenes';
+import { SITE_ACTION_SCENES, SITE_TRIGGER_SCENES } from './site-scenes';
 
 const TRIGGERS = SITE_TRIGGERS.map((t) => t.kind);
 
@@ -28,6 +33,18 @@ describe('the site’s own pictures', () => {
     expect(container.querySelector('.ats-pop.z-10')).toBeTruthy();
   });
 
+  it('draws one for each of its own steps, moving the same way', () => {
+    expect(Object.keys(SITE_ACTION_SCENES).sort()).toEqual(
+      WEBSITE_ACTIONS.map((a) => a.kind).sort(),
+    );
+    for (const [kind, scene] of Object.entries(SITE_ACTION_SCENES)) {
+      const { container } = render(<>{scene({ tone: TONES.blue })}</>);
+      const parts = [...container.querySelectorAll<HTMLElement>('.ats-t')];
+      expect(parts.length, kind).toBeGreaterThan(0);
+      for (const part of parts) expect(part.style.getPropertyValue('--ats-p'), kind).not.toBe('');
+    }
+  });
+
   it('puts the agent on a frame', () => {
     const agent = render(<>{SITE_TRIGGER_SCENES['agent_changed']!({ tone: TONES.violet })}</>);
     expect(agent.container.textContent).toContain('Agent');
@@ -45,6 +62,11 @@ describe('the site’s kit', () => {
   it('offers its own triggers in the pickers, each with its panel', () => {
     const { kinds } = SITE_AUTOMATIONS_KIT;
     for (const kind of TRIGGERS) expect(kinds.triggers[kind]?.Panel, kind).toBeTruthy();
+    for (const { kind } of WEBSITE_CONDITIONS)
+      expect(kinds.conditions[kind]?.Panel, kind).toBeTruthy();
+    // Publishing has nothing to set: its note says what goes, as whom, and what it never does.
+    expect(kinds.actions['publish_site']?.note).toContain('Everything waiting goes live together');
+    expect(kinds.actions['show_section']?.Panel).toBeTruthy();
     // No Add a Tab from a Template: a site has one tab (site-editor.md "One site, one tab").
     expect(kinds.actions['add_tab']).toBeUndefined();
     // A rule saved before still holding one shows it as not available, with why (automations.md "Steps of its own").

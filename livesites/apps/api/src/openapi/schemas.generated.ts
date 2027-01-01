@@ -3331,6 +3331,14 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     ]
   },
+  "FeatureDetails": {
+    "enum": [
+      "above",
+      "beside",
+      "column"
+    ],
+    "type": "string"
+  },
   "Finish": {
     "enum": [
       "flexible",
@@ -4487,11 +4495,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "description": "Every style and content property a node may carry. One flat bag, so an override is a Partial of it. A node reads only the props that mean something for its type; the rest are ignored.",
     "properties": {
       "align": {
+        "description": "`baseline`: a row's children on their first lines' baseline (a date beside a title).",
         "enum": [
           "start",
           "center",
           "end",
-          "stretch"
+          "stretch",
+          "baseline"
         ],
         "type": "string"
       },
@@ -4570,6 +4580,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "description": "Grid columns at Desktop (1 to 6). Tablet and Phone derive theirs unless overridden.",
         "type": "number"
       },
+      "details": {
+        "$ref": "#/components/schemas/FeatureDetails",
+        "description": "Where a Features section's items show their detail (feature-details.ts), on its root. Absent is `above`."
+      },
       "direction": {
         "enum": [
           "row",
@@ -4601,6 +4615,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "contain"
         ],
         "type": "string"
+      },
+      "focus": {
+        "$ref": "#/components/schemas/BgFocus",
+        "description": "The part kept in view when the picture is cut to its frame. Absent is center."
       },
       "gap": {
         "$ref": "#/components/schemas/SpaceToken"
@@ -4697,6 +4715,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "$ref": "#/components/schemas/PhoneLayout",
         "description": "How a row or grid lays out on a phone. Absent is `stack` (one column)."
       },
+      "pictures": {
+        "$ref": "#/components/schemas/PicturesLook",
+        "description": "How the section's pictures sit in their frames (pictures.ts), at every size. Absent is as the layout draws them."
+      },
       "placeholder": {
         "type": "string"
       },
@@ -4725,11 +4747,23 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "description": "A grid drawn as a ruled wall: no gap, hairlines in the rule colour between and round its children.",
         "type": "boolean"
       },
+      "shape": {
+        "description": "The frame's shape chosen for this picture, whatever its layout's (`aspect`); absent is the layout's.",
+        "type": "string"
+      },
+      "show": {
+        "$ref": "#/components/schemas/PictureShow",
+        "description": "This picture's own choice in a section that has one for all of them. Absent follows it, else `fit`."
+      },
       "spacing": {
         "$ref": "#/components/schemas/SectionSpacing"
       },
       "src": {
         "type": "string"
+      },
+      "sticky": {
+        "description": "A header that stays in view as visitors scroll (sticky-header.ts), at every size. Absent scrolls away.",
+        "type": "boolean"
       },
       "tall": {
         "description": "The section fills the window's height (a hero).",
@@ -5532,6 +5566,29 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "two-up"
     ],
     "type": "string"
+  },
+  "PictureShow": {
+    "enum": [
+      "whole",
+      "own",
+      "fill"
+    ],
+    "type": "string"
+  },
+  "PicturesLook": {
+    "additionalProperties": false,
+    "properties": {
+      "shape": {
+        "type": "string"
+      },
+      "show": {
+        "$ref": "#/components/schemas/PictureShow"
+      },
+      "size": {
+        "$ref": "#/components/schemas/WorkPictureSize"
+      }
+    },
+    "type": "object"
   },
   "PieAnim": {
     "enum": [
@@ -7529,6 +7586,23 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "op": {
+            "const": "set_header",
+            "type": "string"
+          },
+          "sticky": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "op",
+          "sticky"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
           "content": {
             "$ref": "#/components/schemas/SiteContentInput"
           },
@@ -7857,6 +7931,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
               "type": "string"
             },
             "type": "object"
+          },
+          "posterHeadings": {
+            "description": "A hero heading of 24 letters or fewer may be drawn larger than Display.",
+            "type": "boolean"
           },
           "preset": {
             "type": "string"
@@ -8189,6 +8267,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         },
         "type": "array"
       },
+      "details": {
+        "description": "Where a Features section's items show their meta.",
+        "enum": [
+          "above",
+          "beside",
+          "column"
+        ],
+        "type": "string"
+      },
       "eyebrow": {
         "type": "string"
       },
@@ -8221,6 +8308,34 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "note": {
         "type": "string"
+      },
+      "pictures": {
+        "additionalProperties": false,
+        "description": "How a Work, Gallery, Features or Hero section's pictures sit in their frames; `size` is Showcase's.",
+        "properties": {
+          "shape": {
+            "type": "string"
+          },
+          "show": {
+            "$ref": "#/components/schemas/SitePictureShow"
+          },
+          "size": {
+            "enum": [
+              "small",
+              "medium",
+              "large",
+              "full",
+              480,
+              720,
+              960
+            ],
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        },
+        "type": "object"
       }
     },
     "type": "object"
@@ -8666,6 +8781,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "$ref": "#/components/schemas/SiteLinkInput"
       },
       "meta": {
+        "description": "A small line: a role, a price, a Features item's dates.",
         "type": "string"
       },
       "points": {
@@ -8673,6 +8789,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "type": "string"
         },
         "type": "array"
+      },
+      "subtitle": {
+        "description": "A Features item's line under its title.",
+        "type": "string"
       },
       "text": {
         "type": "string"
@@ -9027,11 +9147,31 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "alt": {
         "type": "string"
       },
+      "keep": {
+        "description": "The part kept in view when it is cut: `left`, `top-right`...",
+        "type": "string"
+      },
+      "shape": {
+        "type": "string"
+      },
+      "show": {
+        "$ref": "#/components/schemas/SitePictureShow",
+        "description": "This picture's own choice, in a section with one for all of them."
+      },
       "src": {
         "type": "string"
       }
     },
     "type": "object"
+  },
+  "SitePictureShow": {
+    "description": "How a picture sits in its frame: all of it on a soft ground, a frame of its own shape, or cut to fill the frame.",
+    "enum": [
+      "whole",
+      "own",
+      "fill"
+    ],
+    "type": "string"
   },
   "SiteSection": {
     "additionalProperties": false,
@@ -10892,8 +11032,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "description": "Heading weight, 400 to 800.",
         "type": "number"
       },
+      "posterHeadings": {
+        "const": true,
+        "description": "Poster Headings: a hero's heading of 24 letters or fewer is drawn larger than Display (theme-studio.md \"Poster Headings\"). Absent is off.",
+        "type": "boolean"
+      },
       "scale": {
-        "description": "The contrast scale: how far each text style steps up from the body (1.125 to 1.75).",
+        "description": "How far each text style steps up from the body (1.125 to 1.4; an older site's, up to 1.75, is drawn as 1.4).",
         "type": "number"
       }
     },
@@ -11243,6 +11388,18 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "outline"
     ],
     "type": "string"
+  },
+  "WorkPictureSize": {
+    "enum": [
+      480,
+      720,
+      960,
+      "full"
+    ],
+    "type": [
+      "number",
+      "string"
+    ]
   },
   "WorkbenchPairing": {
     "additionalProperties": false,

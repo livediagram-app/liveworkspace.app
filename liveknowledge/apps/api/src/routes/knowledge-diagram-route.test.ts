@@ -281,7 +281,7 @@ describe('POST pages/<tab>/describe-diagram on built-in AI', () => {
     expect(res.status).toBe(200);
     expect((await res.json<{ credits?: unknown }>()).credits).toEqual({ used: 1, limit: 50 });
     expect(fake.to('spend')).toEqual([
-      expect.objectContaining({ owner: 'p:user_o', meter: 'aiCredits', amount: 1 }),
+      expect.objectContaining({ owner: 't:my_user_o', meter: 'aiCredits', amount: 1 }),
     ]);
     for (let i = 0; i < BUILT_IN_CEILING_PER_PERSON_PER_DAY; i += 1)
       if (!(await count.spendSetupDraft(today(), BUILT_IN_CEILING_PER_PERSON_PER_DAY))) break;
@@ -298,7 +298,7 @@ describe('POST pages/<tab>/describe-diagram on built-in AI', () => {
     const ai = fakeAi({ response: JSON.parse(REPLY) });
     const kit = await knowledgeKit({ AI: ai });
     proEnv(kit.db.env, fake);
-    fake.spent.set('p:user_o:aiCredits', 50);
+    fake.spent.set('t:my_user_o:aiCredits', 50);
     expect(await failure(await draft(kit, 'editor'))).toEqual([429, 'ai_credits_used']);
     expect(ai.sent).toEqual([]);
   });

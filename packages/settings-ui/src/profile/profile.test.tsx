@@ -435,7 +435,7 @@ describe('Delete Account, where the host opens its own dialog', () => {
     drawn(rows.at(-2));
     expect(
       screen.getByText(
-        'Permanently deletes your liveworkspace account and everything you own in every liveworkspace app.',
+        'Permanently deletes your liveworkspace account and everything that is only yours. A space with other people in it carries on without you.',
       ),
     ).toBeTruthy();
     // Nothing is deleted from the row: it only opens the dialog, which asks for the email and the code.

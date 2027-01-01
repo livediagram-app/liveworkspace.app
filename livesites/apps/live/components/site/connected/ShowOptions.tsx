@@ -78,7 +78,7 @@ export function ShowOptions({
               </Field>
             ) : null}
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Featured shows this slide's speaker notes on the site.
+              Featured shows this slide’s speaker notes on the site.
             </p>
           </>
         ) : null}
@@ -167,7 +167,7 @@ export function ShowOptions({
         ) : null}
         {draft.form && !draft.form.open ? (
           <p className="text-xs text-amber-700 dark:text-amber-300">
-            This form isn't taking answers right now. The site shows it closed until it opens again
+            This form isn’t taking answers right now. The site shows it closed until it opens again
             in liveplanner.
           </p>
         ) : null}

@@ -44,7 +44,8 @@ export interface Env {
   // Pictures follow their file (picture-moves/): the index's INDEX_KEY_MEDIA, with which the index says files moved and
   // this service asks it, through the INDEX binding, which and where to. Unset, pictures stay where they are.
   // Also what proves the visitor whose wrong share codes the index counts (previews/access.ts): unset, a wrong code at
-  // a preview door counts against no one.
+  // a preview door counts against no one. The index also passes on, with it, accounts' word about a person's own space
+  // (own-space/route.ts).
   INDEX_KEY_MEDIA?: string;
   // Pro (liveworkspace/docs/specs/019-subscription/subscription.md): the four vars `subscriptionClientOf(env,
   // 'liveworkspace.app')` reads. PRO_ENABLED is the flag (`true`, `1` or `on`; unset is off, and nothing asks the

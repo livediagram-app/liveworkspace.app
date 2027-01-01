@@ -29,7 +29,8 @@ answered invitations and delete it; anyone can leave. A team always keeps an adm
 can't step down or leave while others remain, and the last member leaving deletes the team. Only leaving does that:
 an organisation's admin who is not in the team can't remove its last joined admin (`409 last_admin`), even when that
 admin is its only member, so a removal never deletes a team; Delete Team is the way.
-Closing an account leaves every team first: a team it ran alone goes, and one where it was the only
+Nobody can delete or leave the last space they have ([ending-a-space.md](ending-a-space.md#the-last-space)).
+Closing an account leaves every space first, its own included: one it was alone in goes, and one where it was the only
 admin passes to the longest-standing member. Both ways a team goes with its last member check inside the write that
 nobody joined meanwhile: someone who did keeps the team, and its things. Its address then comes off every team row it had (joined, removed, left
 or declined), which reads "Deleted account" instead, in the members lists and the change feed alike, and its id comes
@@ -37,7 +38,9 @@ off every invitation it sent, which then names no inviter. An invitation still w
 (`removed`, the address off it too), so no reminder goes to an address whose account closed.
 
 **How an app and the index know someone's teams.** Neither keeps a copy. Every access token carries the
-person's teams (`teams`, up to 15 minutes old), and so does every API token check. A team made or joined
+person's teams (`teams`, up to 15 minutes old), and so does every API token check. Their own space is among them, first,
+marked `own: true`, once they have one ([own-space.md](own-space.md#which-space-is-someones-own)); it is over and above the
+50 a person may be in. A team made or joined
 since then is usable at once: when a request names a team the claim doesn't hold, the app asks
 `POST /api/account/internal/teams/of {userId}`, and the index asks `POST /api/account/index/teams` (with
 the key it shares with accounts). Each gets the list a token minted now would carry. Only a miss asks,
@@ -174,8 +177,10 @@ holds any number (Thomas, Work Tracker 2069, [subscription.md](../019-subscripti
 
 ### Sharing My Work
 
-My Work is a space like any other (Thomas, Work Tracker 2069): its owner can add people to it. It is private until they
-do, and everything in it was made while it was private, so nothing about it is shared before they agree.
+**A person's own space is an ordinary space** ([own-space.md](own-space.md)), and everything in this file about a space
+is true of it. This section is only about an account **not converted yet** ([Converting the ones from
+before](own-space.md#converting-the-ones-from-before)): its own space is called My Work, and it works as follows until the
+job reaches it. The two are told apart by `team.madeForPerson`, never by the id.
 
 - **Turning it on is one deliberate act.** The first time its owner invites someone or turns on its join link, a warning
   says "Everyone you add can see and edit everything in My Work, including what you made while it was only yours." and
@@ -189,12 +194,13 @@ do, and everything in it was made while it was private, so nothing about it is s
 - **The record** is a row in `team` whose id is made from the account's, `my_<accountId>`, with the owner as its one
   permanent admin. Invitations, the join link, reminders, roles, removal, the audit log and the member limit are a
   team's, by the same code. No item moves and no item's owner changes
-  ([one-explorer-contracts.md](../004-index/one-explorer-contracts.md#a-shared-my-work)).
+  ([one-explorer-contracts.md](../004-index/one-explorer-contracts.md#a-shared-my-work)). Converting the account keeps
+  the row, its id and everyone in it, and marks it.
 - **Its owner can't be removed, demoted or leave** (`409 owner_of_my_work`), by anyone. Any admin may invite, change
   other people's roles and remove them; only the owner pays for it or sees its bills.
-- **It can't be deleted, renamed, given a logo or put in an organisation** (`409 my_work_fixed`). It ends with its
-  owner's account, and never passes to another member as a team does. Its AI key is set as any space's is, shared or not
-  ([ai-keys.md](ai-keys.md#what-a-key-is)).
+- **It can't be deleted, renamed, given a logo or put in an organisation** (`409 my_work_fixed`). When its owner closes
+  their account it ends with it if nobody else is in it. With others in it, it is converted first and carries on for them
+  ([ending-a-space.md](ending-a-space.md#closing-an-account)).
 - **What members see it as:** "<owner's name>'s My Work", as the name is now.
 - **Who it is told to.** `GET /api/account/teams` answers the caller's own as `myWork: { id, members, invited } | null`,
   beside `teams`, and somebody else's among `teams` with `myWorkOf: { id, name }`. A token's `teams` claim holds other
@@ -561,8 +567,8 @@ a guest token it still holds presents that token as proof of who the guest is:
    (`GUEST_PROOF_MAX_AGE_SECONDS`). Either way it answers `303` to the same address by `GET`; a proof that checked
    out rides along as a short `lw_guest_proof` cookie (the token, `Path=/api/auth/guest`, two minutes, HttpOnly,
    SameSite=Lax, Secure outside development), since the browser leaves `lw_guest` off a cross-site `POST`.
-3. The `GET` then picks the guest in this order: `lw_guest`'s guest (the cookie wins whenever both name a guest),
-   else the proof's guest (checked again, exactly as above), else a new guest. It clears `lw_guest_proof` whenever one
+3. The `GET` then picks the guest in this order: `lw_guest`'s guest (the cookie wins whenever both name a guest,
+   but for one [the Explorer made knowing nobody](#opening-the-explorer-without-the-cookie)), else the proof's guest (checked again, exactly as above), else a new guest. It clears `lw_guest_proof` whenever one
    came, and sets `lw_guest` to the guest it picked, so every other app finds the same guest again. A token named by
    the proof alone carries its `oiat` forward; one named by the cookie or a new guest starts it again.
 
@@ -579,7 +585,8 @@ the key set from D1 on each of the two checks.
 `lw_guest` cookie (Better Auth's `session.create.after` hook), the Worker sends
 `POST ${INDEX_URL}/internal/merge` `{ guestId, userId }` with `Bearer ${INDEX_MERGE_KEY}`, in the
 background with a 5 second timeout, and clears the cookie, so the next guest visit starts a fresh
-guest. A failed merge never fails the sign-in. Without `INDEX_URL` and `INDEX_MERGE_KEY` it does
+guest. What the guest made lands in the account's own space, whoever else is in it, and the guest's space ends
+([own-space.md](own-space.md#guests)). A failed merge never fails the sign-in. Without `INDEX_URL` and `INDEX_MERGE_KEY` it does
 nothing and the cookie stays.
 
 An app's sign-in that finds a liveworkspace session already there, by a click or
@@ -587,6 +594,64 @@ An app's sign-in that finds a liveworkspace session already there, by a click or
 authorize step instead (`mergeGuestOnAuthorize`): when the authorize answer carries a code and the
 request a valid `lw_guest` cookie, the session's account takes the guest's settings, profile and
 index items, and the cookie is cleared. Without a guest cookie it costs nothing.
+
+### Opening the Explorer without the cookie
+
+The cookie can also be gone when a guest opens the Explorer, before any app renews. liveworkspace.app then doesn't know
+them, but the app they came from still holds their guest token. The Explorer asks that app before it makes anyone new,
+so the guest sees their own work, and the app's next renewal finds the same guest in the cookie.
+
+1. Every way into the Explorer names the app it is opened from (`?from=<app>`, else the referrer), and its link is
+   the plain address it always was: it opens in a new tab, and copied it says nothing of who copied it. The Explorer's
+   first ask for [its own token](#liveworkspaceapps-own-token) is then `GET /api/auth/workspace-token?known=1`: someone
+   signed in, or a guest the cookie names, gets their token from that one request, with no extra step. With
+   neither, it answers `{ guest: null }`, and no guest is made.
+2. Given that, the page goes (`location.replace`) to the app's own `GET /api/auth/explorer`, a fixed address that
+   carries nothing. Where it was is kept in the tab's `sessionStorage`, never in an address, since an Explorer address
+   can hold an invitation. The app answers a small page on its own origin, which reads the app's guest token from its
+   storage and posts it in a form body to `POST /api/auth/guest/explorer?client_id=&redirect_uri=&resource=`. An app
+   someone is signed in to (its signed-in hint) presents none, nor does one that holds none: the form is then empty.
+3. The `POST` takes the token exactly as [a renewal's](#renewing-without-the-cookie) does: the same checks of the
+   client, `redirect_uri` and `resource`, the same `Origin`, the same signature, audience, expiry and 180 day limit,
+   and the same two minute `lw_guest_proof` cookie, carried by a `303` to the same address by `GET`. Both
+   redirects name this site by path alone, so they also hold behind a local proxy on another port.
+4. The `GET` changes who the browser is only when nobody is signed in here, `lw_guest` names no guest, and the proof
+   (checked again) does: it then sets `lw_guest` to the proven guest. It clears the proof whichever way it went, makes
+   no guest, hands out no token, and always goes to this deployment's own `/explorer?from=<app>`, an address fixed here.
+5. Back on the Explorer, the page returns to the address it kept, when that was another one (a part after `#` alone is put
+   back in place, since going there would load nothing), and asks for its token as it always has. A guest with no work anywhere gets a new guest here, and the normal empty Explorer. The app is asked
+   once per opening, so an app with no answer never makes a loop; with `sessionStorage` blocked, or in a frame, it isn't
+   asked at all.
+
+Every step replaces the last in the history, so Back leaves the Explorer for the page before it, and nothing that
+names or proves a guest is in an address, a log or a `Referer`.
+
+**What a link from someone else can do.** Nothing but what the person could do alone: the token presented is always the one
+in this browser's own app storage, posted by the app's own page. A form on another site has another `Origin` and is
+refused, so nobody can plant their guest here.
+
+**Two guests in one browser.** When `lw_guest` names one guest and the app holds another, the cookie wins and the app is
+not asked: the Explorer shows the cookie's guest, and nothing is merged or swapped.
+
+**Opened with no app involved** (its address typed, a bookmark), the Explorer has nobody to ask, so a browser without the
+cookie gets a new guest and an empty Explorer. That guest must not cost an app its own: liveworkspace.app knew
+nothing when it made them. So `GET /api/auth/workspace-token`, making a guest, also sets `lw_guest_new`: an HMAC under
+`BETTER_AUTH_SECRET` of that guest's id, with `lw_guest`'s attributes, good for that guest alone. While it matches the
+cookie's guest, an app that renews with proof of another guest **keeps its own guest**, carrying `oiat` forward as with
+no cookie, and the cookie goes on naming its guest. No work changes hands: the app's stays the app's, and the
+Explorer's stays the Explorer's. An app that holds no guest token, or this same guest's, is handed the cookie's guest as
+ever, and a guest made by an app's own hand-off has no such mark, so there the cookie wins as it always has.
+
+What the person then sees: the app keeps showing their work, and the Explorer shows the guest it made. They meet again only
+if the cookie goes and the Explorer is opened from the app. The Explorer does not switch by itself, even for a guest who
+seems to own nothing, because that can't be proven here: besides the index, a guest may own pictures and libraries
+in the media service and whatever each app keeps, and the page may still hold that guest's token and be making
+something. Switching on a guess would lose or mix someone's work. An app's guest kept this way still ends 180 days
+after the cookie last vouched for them, and someone who signs in hands over the cookie's guest alone.
+Someone whose app has already moved to the new guest can't be helped either: no token of the old one is left to prove it.
+
+**What it costs.** Nothing with a session or the cookie. Without either, opened from an app: one more token request, the
+app's page, and two hops through liveworkspace.app, once; a deep link loads the Explorer once more.
 
 ### Returning guests of the old livediagram.app
 
@@ -670,6 +735,8 @@ The Explorer lives on liveworkspace.app itself ([site.md](../010-site/site.md#th
 cookie rather than an OAuth client. It asks `GET /api/auth/workspace-token` (`src/workspace-token.ts`) for
 `{ token, kind, sub, expiresAt }`: an access token for the signed-in account, with its teams, or else a guest
 token for the browser's `lw_guest` guest (made here on a first visit), the same guest every app's hand-off names.
+With `?known=1` it makes nobody: a browser with no session and no guest is answered `{ guest: null }`, and the page asks
+the app it was opened from first ([above](#opening-the-explorer-without-the-cookie)).
 Its audiences are every app's API, so the index takes it, and so does an app's API when the Explorer asks it for
 an item's preview. It lasts 15 minutes; the page asks again a minute before it runs out. It answers only this
 origin: there is no CORS, and a cross-site request (by `Sec-Fetch-Site`) is refused. A session that couldn't be read
@@ -1732,8 +1799,8 @@ daily run (the hourly cron's 09:17 UTC run, `src/guest-sweep.ts`) deletes its se
 batch, writes a purge request for it to `pending_purges` (no teams: a guest runs none): up to 500 guests a run, the
 longest unseen first, checked again in every statement so a guest seen meanwhile keeps everything. The 15-minute cron
 sends the request to the index like a closed account's ([Closing an account](#closing-an-account) step 5), and the
-index deletes every item the guest owns, in every app and the Trash, with its content, for good
-([one-explorer-contracts.md](../004-index/one-explorer-contracts.md#guests)). Nobody could reach those items as their
+index deletes every item in the guest's space, in every app and the Trash, with its content, for good
+([one-explorer-contracts.md](../004-index/one-explorer-contracts.md#guests)). The space's own row goes with them. Nobody could reach those items as their
 owner again, and kept forever they would only grow the storage bill. An item a guest shared goes too, though people
 with its link could still open it: a visit through a link is not the guest being seen. Each app's help says so
 (Guest identity, Deleting your data). Signing in removes the guest's stamp with the rest of the guest, so a guest who
@@ -2010,6 +2077,13 @@ app's token, and Sign Out signs out of the app (Work Tracker 1228). Whichever do
 liveworkspace.app's Sorry to See You Go page (`/goodbye`, [site.md](../010-site/site.md#sorry-to-see-you-go-goodbye);
 Work Tracker 1759).
 
+The dialog says first what goes, and what a paid plan does. What is in a space other people are in is never said to
+go. With other people in the person's own space, converted or not, it says that space stays with them, and that their card
+isn't charged for it again ([Whose card pays](../019-subscription/subscription.md#whose-card-pays)); alone in it, that
+its plan ends straight away with it. Until the page knows who is in their spaces, and on
+a page that never reads it, it names none: the plan of a space nobody else is in ends straight away, and a card paying
+for one other people are in isn't charged again.
+
 An app's server asks (`POST /api/auth/delete-account`, with its client credentials, the person's access token and the
 code emailed to them, `src/delete-account.ts`), and the account closes for every app at once. Without the right code
 nothing happens: the code is sent and checked first, by the same app's server
@@ -2034,8 +2108,10 @@ code is still good, so trying again needs no other.
 
 Then:
 
-1. It leaves every team: a team it ran alone is deleted, and one where it was the only admin passes to
-   the longest-standing member. Then every `team_member` row it had (its own by `userId`, and those addressed to it that
+1. It leaves every space: one it was alone in is deleted, its own included, and one where it was the only admin passes to
+   the longest-standing member. Its own space follows the same rule, so one with others in it stays theirs
+   ([ending-a-space.md](ending-a-space.md#closing-an-account)). A My Work [not converted yet](#sharing-my-work) that other
+   people are in is converted before this, so it stays theirs too. Then every `team_member` row it had (its own by `userId`, and those addressed to it that
    were declined or removed) has its `email` replaced by "Deleted account" (`DELETED_MEMBER_EMAIL`), in one update
    that moves them on in the change feed (`rev`), so the apps' copies lose the address too. An invitation still
    waiting for its address is withdrawn in the same update (`removed`, as an admin withdrawing it does, and its
@@ -2045,7 +2121,7 @@ Then:
    (`legacy_guest.claimedBy`), read `deleted` (`ANONYMISED_PERSON` from `@liveworkspace/index-client`, the index's
    word for a closed account), and a claim it held part way (`claimingBy`) is let go. The change feed doesn't carry
    `invitedBy`, so these rows don't move on in it.
-2. Its settings rows, its profile and its My Work's AI key ([ai-keys.md](ai-keys.md#deletion-and-export)) are deleted, and its workbench store is emptied: every pairing ends and the
+2. Its settings rows, its profile and its own space's AI key, where that space went with it ([ai-keys.md](ai-keys.md#deletion-and-export)), are deleted, and its workbench store is emptied: every pairing ends and the
    rooms its sessions had open are closed ([workbench.md](../011-workbench/workbench.md)).
 3. A purge request for the index is in `pending_purges` (`migrations/0004_pending_purges.sql`), naming the teams
    deleted in step 1: it is written in step 1's own batch, and a request already there (an earlier try that stopped
@@ -2054,7 +2130,8 @@ Then:
    tokens, its onboarding series and what each app recorded of it (sign-ups and milestones).
 5. The request is sent to the index (`POST ${INDEX_URL}/internal/purge-person` `{ personId, teamIds, names }`,
    `Bearer ${INDEX_MERGE_KEY}`, the same key and binding as the guest merge; `src/index-purge.ts`), which
-   purges every item the person owns, with its content in each app, and everything else it holds for
+   purges every item in the spaces that closed and every item only the person could see, with its content in each app,
+   leaves what is in any other space to the people in it, and purges everything else it holds for
    them ([one-explorer-contracts.md](../004-index/one-explorer-contracts.md#closing-an-account)). Once the index
    takes it, the row is cleared. `names` is the account's display names (`"user".name` and its profile's name, read
    before step 2 deletes the profile), so the index can take them off what keeps a name with no id beside it (a
@@ -2159,7 +2236,7 @@ go: its `pending_purges` row (cleared once the index takes it, step 5), team eve
 (cleared once the index takes them), and its deletion code in `verification` (spent by the close itself). Every
 other row naming it either has a foreign key that cascades or sets null with the user (sessions and, through them,
 `sign_in_handoff`; linked sign-ins; OAuth tokens, consents and clients; API tokens; push devices; `account_app`;
-`email_lifecycle`; `team_member.userId`, set null), is deleted in step 2 (settings, the profile, its My Work's AI key), or is rewritten in
+`email_lifecycle`; `team_member.userId`, set null), is deleted in step 2 (settings, the profile, its own space's AI key), or is rewritten in
 step 1 (`team_member.email` and `invitedBy`, `legacy_guest.claimedBy` and `claimingBy`).
 
 The account is closed whatever the index answers. A request it doesn't take (an error, a timeout, or
@@ -2226,11 +2303,14 @@ sessions and connects Google, a trade-off accepted on purpose
 
 | Route                                                                                     | Does                                                                                                                                                                                                                  |
 | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/account/teams`                                                                  | their teams (counts and first four members each, one query) and the invitations waiting                                                                                                                               |
+| `GET /api/account/teams`                                                                  | their teams (counts and first four members each, one query), their own space as `own` ([own-space.md](own-space.md)), and the invitations waiting                                                                     |
 | `POST /api/account/teams` `{ name, organisation?, organisationId?, joinOrganisationId? }` | makes a team, with them as admin, in `organisationId` or a new organisation, or on its own asking to join `joinOrganisationId`; `409 organisation_name_taken` for a taken name ([organisations.md](organisations.md)) |
+| `POST /api/account/own-space/name-seen`                                                   | they have read what their own space is called now; bearer too                                                                                                                                                         |
+| `POST /api/account/my-work/share` `{ accepted: true }`                                    | lets people be added to a My Work not converted yet ([above](#sharing-my-work))                                                                                                                                       |
 | `POST /api/account/teams/:id/organisation` `{ name }` or `{ organisationId }`             | Change Organisation: a new one, or a request to an existing one (team admins; [organisations.md](organisations.md#changing-a-teams-organisation))                                                                     |
 | `/api/account/organisations/…`                                                            | organisations: search by name, read, rename, admins, teams, requests, merge, notices ([organisations.md](organisations.md#the-api))                                                                                   |
-| `PATCH` / `DELETE /api/account/teams/:id`                                                 | `{ name? }` / deletes (admins, and its organisation's admins)                                                                                                                                                         |
+| `PUT /api/account/default-space` `{ spaceId }`                                            | where new files go when nothing says where; null for their own ([ending-a-space.md](ending-a-space.md#the-default-space))                                                                                             |
+| `PATCH` / `DELETE /api/account/teams/:id`                                                 | `{ name? }` / deletes `{ files?, to?, count?, unknown?, defaultSpaceId? }` (admins, and its organisation's admins; [ending-a-space.md](ending-a-space.md))                                                            |
 | `GET /api/account/teams/:id/members`                                                      | the team, their role, members and invitations (each with `invitedByName`, `sentAt`), and `inviteLink` (admins)                                                                                                        |
 | `POST` / `DELETE /api/account/teams/:id/invite-link`                                      | makes the join link anew / turns it off (admins)                                                                                                                                                                      |
 | `GET /api/account/join/:token`                                                            | no session needed: the team a join link names                                                                                                                                                                         |
@@ -2261,7 +2341,7 @@ sessions and connects Google, a trade-off accepted on purpose
 | `GET` / `POST /api/account/push/devices`                                                  | their phone devices and the VAPID public key / registers this browser ([push.md](push.md)); bearer too                                                                                                                |
 | `DELETE /api/account/push/devices/:id`                                                    | removes one of their devices; bearer too                                                                                                                                                                              |
 | `GET /api/account/ai-key`                                                                 | their spaces' AI keys' state, never a key ([ai-keys.md](ai-keys.md)); bearer too                                                                                                                                      |
-| `PUT` / `PATCH` / `DELETE /api/account/teams/:id/ai-key`                                  | a space's AI key, My Work's included (admins; [ai-keys.md](ai-keys.md)); bearer too                                                                                                                                   |
+| `PUT` / `PATCH` / `DELETE /api/account/teams/:id/ai-key`                                  | a space's AI key, their own's included (admins; [ai-keys.md](ai-keys.md)); bearer too                                                                                                                                 |
 
 For an app's server, by its OAuth client credentials (`Authorization: Basic`, checked by the OAuth
 provider's own introspection and remembered per isolate for five minutes):
@@ -2308,5 +2388,8 @@ two times are null for an account that has never set either. The person's own `G
 /api/account/profile` add `googlePicture` (their own picture, whatever the switch says), `showPicture`, and the
 [time zone](#the-send-window): `timeZone` (null with none kept) and `timeZoneAuto` (false while one picked by hand
 stands).
+
+Accounts itself calls each service about a person's own space (`POST …/internal/own-space`), with the key and binding it
+already has there: [blueprints/own-space.md](blueprints/own-space.md#the-one-call).
 
 The app side of these is in `@liveworkspace/auth-client` (`src/account.ts`).

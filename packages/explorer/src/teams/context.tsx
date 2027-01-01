@@ -27,11 +27,12 @@ import type {
   NewTeamInput,
   OrganisationRef,
   PendingInvitation,
-  RemovedMember,
   TeamResult,
   TeamsHost,
 } from '../data/teams';
 import { useChanged } from '../ui/useChanged';
+import { forgetSpaces, sayOwnSpaceName, saySpaces, spacesHere } from '@liveworkspace/ui/own-space';
+import { spacesHereOf } from '../data/spaces-here';
 
 type TeamsContext = {
   host: TeamsHost | null;
@@ -58,8 +59,8 @@ type TeamsContext = {
     teamId: string,
     patch: { name?: string; organisation?: string | null },
   ) => Promise<TeamResult<TeamRef & { organisation: string | null }>>;
-  remove: (teamId: string) => Promise<TeamResult<null>>;
-  removeMember: (teamId: string, memberId: string) => Promise<TeamResult<RemovedMember>>;
+  remove: TeamsHost['remove'];
+  removeMember: TeamsHost['removeMember'];
   answer: (
     invitation: PendingInvitation,
     accept: boolean,
@@ -172,6 +173,19 @@ export function TeamsProvider({
     [myTeams],
   );
 
+  // The own space's name and who is in each space, for every screen on the page.
+  useEffect(() => {
+    // The page knows who is here; the editor's panel can be drawn before it does.
+    if (!signedIn && eager) forgetSpaces();
+    if (!signedIn || !myTeams) return;
+    // Their own space is another than the page's token says, or none: taken out of it elsewhere. A token made now names
+    // it as it is, so what they open next is in the right one without waiting for this one to run out.
+    const named = spacesHere().own;
+    const stale = named?.converted && named.id !== myTeams.own?.id;
+    saySpaces(spacesHereOf(myTeams));
+    if (stale) void Promise.resolve(live?.onTeamsChanged?.()).catch(() => {});
+  }, [signedIn, eager, myTeams, live]);
+
   // After a change to the person's teams: the host renews its token, and the page reads the list again.
   const changed = useCallback(() => {
     // The subscription is read again with the renewed token, so a team just joined or made shows its tier (the Pro
@@ -222,24 +236,25 @@ export function TeamsProvider({
         const result = await live.update(teamId, patch);
         if (result.ok) {
           teamChanges.renamed(teamId, result.value.name);
+          sayOwnSpaceName(teamId, result.value.name);
           changed();
         }
         return result;
       },
-      remove: async (teamId) => {
-        const result = await live.remove(teamId);
+      remove: async (teamId, ending) => {
+        const result = await live.remove(teamId, ending);
         if (result.ok) {
           teamChanges.gone(teamId);
           changed();
         }
         return result;
       },
-      removeMember: async (teamId, memberId) => {
-        const result = await live.removeMember(teamId, memberId);
+      removeMember: async (teamId, memberId, ending) => {
+        const result = await live.removeMember(teamId, memberId, ending);
         if (result.ok && (result.value.removed === 'self' || result.value.teamDeleted)) {
           teamChanges.gone(teamId);
           changed();
-        }
+        } else if (result.ok && eager) refresh(); // Who is in it changed: a space of one is private again.
         return result;
       },
       answer: async (invitation, accept) => {

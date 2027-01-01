@@ -1,29 +1,86 @@
-// A command's help, from its verbs (each product's docs/specs/015-api/cli.md "Help"): a resource's verbs in a line each,
-// and one verb's usage, flags and examples. The top level is the product's own words round `resourceRows`.
-import type { AnyVerb } from './verb';
+// The three help levels (each product's docs/specs/015-api/cli.md "Help"): top, resource and verb, from the product's
+// catalogue, each within its token budget. The top level's own words, its grouped rows and its examples are the
+// product's (its `help/help.ts`).
+
 import { fieldsOf, flagOf, keyOf, restName } from '../fields';
+import { appGuidePage } from '../suite';
+import type { AnyVerb } from './verb';
 
-type HelpVerb = AnyVerb;
-type Resource = { name: string; alias?: string; summary: string };
-export type HelpBinding = {
+export type HelpBinding<V extends AnyVerb> = {
+  // The command (`PRODUCT.name`).
   cli: string;
-  resources: readonly Resource[];
-  verbsOf: (resource: string) => readonly HelpVerb[];
+  resources: readonly { name: string; summary: string; alias?: string }[];
+  verbsOf: (resource: string) => readonly V[];
+  // The command words that name a verb directly, by its id: `apply (edit)`.
+  aliases: Readonly<Record<string, string>>;
+  top: {
+    // What the CLI does, then how a command reads; any lines of its own before the resources.
+    intro: readonly string[];
+    // Top-level verbs that belong together share a line after the resource row they follow (blueprint "Help", final
+    // copy, CLI82).
+    grouped: readonly { words: readonly string[]; after: string; summary: string }[];
+    // The commands a first read needs least are only named, on one line; `alsoNamed` go first on it, and are still
+    // listed as rows when they are resources.
+    namedOnly: readonly string[];
+    alsoNamed: readonly string[];
+    // What `<doc>` stands for.
+    reference: string;
+    // `Start`: a command and what it does, in one column.
+    start: readonly string[];
+  };
 };
-
-const verbWord = (v: HelpVerb) => v.id.slice(v.id.indexOf('.') + 1);
 
 // A flag name longer than this (an enum's every value) keeps its description beside it, out of the column.
 const FLAG_COLUMN_MAX = 28;
 
-export function createHelp({ cli, resources, verbsOf }: HelpBinding) {
-  /** Each resource with its verbs, in one column. */
-  function resourceRows(): string[] {
-    const label = (r: Resource) => (r.alias ? `${r.name} (${r.alias})` : r.name);
-    const width = Math.max(...resources.map((r) => label(r).length));
-    return resources.map(
-      (r) => `  ${label(r).padEnd(width + 2)}${verbsOf(r.name).map(verbWord).join(', ')}`,
+const verbWord = (v: AnyVerb) => v.id.slice(v.id.indexOf('.') + 1);
+
+export function createHelp<V extends AnyVerb>({
+  cli,
+  resources,
+  verbsOf,
+  aliases,
+  top,
+}: HelpBinding<V>) {
+  // A verb's word, with the command word that names it directly: `apply (edit)`.
+  const verbWithAlias = (v: V) => {
+    const alias = Object.entries(aliases).find(([, id]) => id === v.id)?.[0];
+    return alias ? `${verbWord(v)} (${alias})` : verbWord(v);
+  };
+
+  function topHelp(): string {
+    const label = (r: { name: string; alias?: string }) =>
+      `${r.name}${r.alias ? ` (${r.alias})` : ''}`;
+    const rows = resources.filter((r) => !top.namedOnly.includes(r.name));
+    const groupLabel = (g: { words: readonly string[] }) => g.words.join(', ');
+    const width = Math.max(
+      ...rows.map((r) => label(r).length),
+      ...top.grouped.map((g) => groupLabel(g).length),
     );
+    const pad = (s: string) => s.padEnd(width + 2);
+    return [
+      ...top.intro,
+      '',
+      ...rows.flatMap((r) => [
+        `  ${pad(label(r))}${verbsOf(r.name).map(verbWithAlias).join(', ')}`,
+        ...top.grouped
+          .filter((g) => g.after === r.name)
+          .map((g) => `  ${pad(groupLabel(g))}${g.summary}`),
+      ]),
+      `  ${[...top.alsoNamed, ...top.namedOnly].join(', ')}`,
+      '',
+      top.reference,
+      'stdout is data, hints stderr; --json (=a,b picks fields), -q refs only.',
+      'Exit 0 done, 1 refused, 2 usage, 3 not found, 4 auth, 5 conflict, 6 rate limit, 7 network.',
+      '',
+      'Start',
+      ...top.start.map((line) => `  ${line}`),
+      '',
+      'Sign in: auth login, or LIVEWORKSPACE_TOKEN. Never prompts.',
+      `More: ${cli} <resource> --help, ${cli} guide <topic>`,
+      `Guide: ${appGuidePage(cli)}`,
+      '',
+    ].join('\n');
   }
 
   function resourceHelp(resource: string): string {
@@ -40,7 +97,7 @@ export function createHelp({ cli, resources, verbsOf }: HelpBinding) {
     ].join('\n');
   }
 
-  function verbHelp(verb: HelpVerb): string {
+  function verbHelp(verb: V): string {
     const command = verb.id.includes('.') ? verb.id.replace('.', ' ') : verb.id;
     const positionals = verb.cli?.positionals ?? [];
     const keys = positionals.map(keyOf);
@@ -86,5 +143,5 @@ export function createHelp({ cli, resources, verbsOf }: HelpBinding) {
     ].join('\n');
   }
 
-  return { resourceRows, resourceHelp, verbHelp };
+  return { topHelp, resourceHelp, verbHelp };
 }

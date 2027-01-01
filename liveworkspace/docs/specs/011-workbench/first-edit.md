@@ -62,12 +62,17 @@ whether its desktop card offers Help (an Editor's only).
   from the Palette").
 - **Its line:** a Viewer reads "Nothing here yet. The owner can build it out, and your view updates live." A
   Participant reads what they may add where the product lets them add something (livediagram: a sticky, text or an
-  image), else the Viewer's line.
+  image), else the Viewer's line. The line names only what is on their screen and works on that tab: while the tab
+  takes nothing from them (the tab or its active layer is locked, or the room has not yet let them add), a
+  Participant reads the Viewer's line.
 - **Where it does not show:** zen, an embed, a connected tab, while a draw tool is armed, and livediagram's Draw mode
   (its dock is the hint). liveknowledge shows it on an empty canvas tab, not on a page (a page's read view is its own).
 - **Each product's line:** livedocuments and liveknowledge give every non-Editor the Viewer's line (a Participant
-  comments and votes there; they add no pages). livedesign and liveplanner give a Participant "Nothing here yet. Add a
-  sticky, text or an image from the Palette to get it going."
+  comments and votes there; they add no pages), and livehuddle and livesites do too. livediagram and livedesign give a
+  Participant "Nothing here yet. Add a sticky, text or an image from the Palette to get it going.": their palette is up,
+  on a phone too. liveplanner has no palette, so a Participant there reads "Nothing here yet. Double-click an empty
+  spot to add text.", or on a touch-first screen, where a double-tap zooms, "Nothing here yet. You can add text to it
+  from a computer, and your view updates live."
 - **Beside a standing tray:** the name tray goes first among the trays under the strip; the template example tray and
   Show Templates step aside while it shows (`[data-standing-first]`).
 

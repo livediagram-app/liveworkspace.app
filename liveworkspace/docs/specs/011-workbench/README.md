@@ -21,6 +21,10 @@ Follow the references below only as needed; never upfront.
   placing path for the hover and the press, drawn by the canvas, the settle on a sweep
 - ./peer-activity.md - when working on what a person sees of the others in any editor: a peer's edit revealed
   where it lands, cursors that glide and rest, the presence stack's join pulse and leave, the one presence code
+- ./two-people-one-element.md - when working on what happens as two people change the same thing in any editor, or one
+  works while disconnected or joins slowly: both stay, whose stands where they meet, and the toast
+- ./undo-with-others.md - when working on Undo or Redo in any editor while others edit too: what counts as a person's
+  own edit inside one element, tables cell by cell, writing, sites, and the toast that says why something stayed
 - ./remove-background.md - when working on Remove Background in any editor with pictures: a picture's cut-out
   (transparent PNG) made in the browser by a flat-colour key or the IS-Net model in a Web Worker, swapped in with Undo
   and Restore Original (`originalImageId`), the model's licence and its lazy, cached download, what each editor binds

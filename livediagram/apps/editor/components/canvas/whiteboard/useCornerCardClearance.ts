@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useState, type RefObject } from 'react';
+import { watchEditorViewport } from '@liveworkspace/workbench/lib/editor-viewport';
 import {
   CORNER_CARD_EVENT,
   cornerCardClear,
@@ -30,10 +31,10 @@ export function useCornerCardClearance(
     measure();
     // The card says when it mounts, resizes (dropping its names) or goes; the window moves it.
     window.addEventListener(CORNER_CARD_EVENT, measure);
-    window.addEventListener('resize', measure);
+    const stopWatching = watchEditorViewport(measure);
     return () => {
       window.removeEventListener(CORNER_CARD_EVENT, measure);
-      window.removeEventListener('resize', measure);
+      stopWatching();
     };
   }, [dock, scale, active]);
   return active ? clearance : null;

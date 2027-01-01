@@ -3,6 +3,7 @@
 // sharing, renaming, deleting and restoring a knowledgebase. The api and its links call a knowledgebase a
 // `document`, so the tool names and `documentId` keep that word; everything a model reads says knowledgebase, and
 // what is inside one is a page. The page tools' shapes are knowledge-schema.ts.
+import { placeShape } from '@liveworkspace/agent-verbs/mcp/place-schema';
 import { z } from 'zod';
 import { findArchived, findArchivedIn } from './archive-tools';
 import { createAiEditingShape } from './ai-editing-tool';
@@ -71,6 +72,7 @@ export const createDocumentShape = {
     ),
   // Its AI Editing from the start, as set_ai_editing sets it (ai-editing.md "Who sets it", Work Tracker 1657).
   ...createAiEditingShape,
+  ...placeShape,
   // Making a knowledgebase is a use (docs/specs/015-api/mcp-server.md §4.3).
   markUsed: z
     .boolean()

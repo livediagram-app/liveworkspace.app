@@ -11,6 +11,12 @@
 // opens it, within the ten minutes a grant lasts for a session already open.
 //
 // A grant signed before the index named the owner carries no `owner`: it changes nothing.
+//
+// A person's own space has two names until every account is converted (liveworkspace/docs/specs/003-accounts/own-space.md):
+// no team, and `my_<owner>`. They are one space, and the named one stands: a grant signed before the conversion, used after
+// a newer one, never puts the item back where someone taken out of that space would be let in as its owner.
+
+import { myWorkId } from '@liveworkspace/api-schema/my-work';
 
 export type ItemHead = { ownerId: string; teamId: string | null };
 
@@ -21,6 +27,16 @@ export function itemHeadOf(grant: { owner?: string | null; team: string | null }
 
 export const sameItemHead = (a: ItemHead, b: ItemHead): boolean =>
   a.ownerId === b.ownerId && a.teamId === b.teamId;
+
+/** Whether two heads are one owner's item in one space, whichever way each names it: nothing about the item changed. */
+export const sameItemPlace = (a: ItemHead, b: ItemHead): boolean => {
+  const spaceOf = (head: ItemHead) => head.teamId ?? myWorkId(head.ownerId);
+  return a.ownerId === b.ownerId && spaceOf(a) === spaceOf(b);
+};
+
+// Whether the copy held already says what a grant does: the same words, or the space by its name where the grant has none.
+const holds = (held: ItemHead, fresh: ItemHead): boolean =>
+  sameItemHead(held, fresh) || (fresh.teamId === null && sameItemPlace(held, fresh));
 
 export type ItemHeadStore = {
   // The stored copy, or null for an item not started (nothing to correct).
@@ -43,10 +59,10 @@ export function createItemHeadSync(store: ItemHeadStore): ItemHeadSync {
   let pending: Promise<ItemHead | null> | null = null;
 
   const apply = async (fresh: ItemHead): Promise<ItemHead | null> => {
-    if (known && sameItemHead(known, fresh)) return null;
+    if (known && holds(known, fresh)) return null;
     const stored = await store.read();
     if (!stored) return null;
-    if (sameItemHead(stored, fresh)) {
+    if (holds(stored, fresh)) {
       known = stored;
       return null;
     }
@@ -58,7 +74,7 @@ export function createItemHeadSync(store: ItemHeadStore): ItemHeadSync {
   return {
     async sync(grant) {
       const fresh = itemHeadOf(grant);
-      if (!fresh || (known && sameItemHead(known, fresh))) return null;
+      if (!fresh || (known && holds(known, fresh))) return null;
       // One at a time: two sockets joining together read and write once.
       const run = (pending ?? Promise.resolve(null)).catch(() => null).then(() => apply(fresh));
       pending = run;

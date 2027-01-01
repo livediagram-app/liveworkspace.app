@@ -4,6 +4,7 @@
 // someone signs in with that cookie, the guest's settings and profile move to the account and the
 // index is told to move the guest's things too.
 import type { GenericEndpointContext } from 'better-auth';
+import { endGuestSpaces } from './teams/own-space.ts';
 import { readCookie } from '@liveworkspace/auth-client/silent';
 import { clearedCookies, cookieDomain, domainAttribute } from './cookie-scope.ts';
 import { AUTH_BASE_PATH } from './auth-options.ts';
@@ -96,13 +97,52 @@ export function guestOfRequest(request: Request, secret: string): Promise<string
   return readGuestCookie(readCookie(request.headers.get('cookie'), GUEST_COOKIE), secret);
 }
 
-// On `domain` in production (cookie-scope.ts), so www. and the bare domain share one guest.
-function guestCookie(value: string, maxAge: number, secure: boolean, domain?: string): string {
-  return `${GUEST_COOKIE}=${value}; Max-Age=${maxAge}; Path=/; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}${domainAttribute(domain)}`;
-}
-
 const GUEST_COOKIE_ATTRIBUTES = (secure: boolean) =>
   `; Path=/; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
+
+// Beside `lw_guest` when the Explorer made its guest with nothing to say who the browser was (accounts.md "Opening the
+// Explorer without the cookie"): a MAC of that guest's id, so it marks that guest alone. An app that proves another
+// guest keeps its own.
+export const GUEST_NEW_COOKIE = 'lw_guest_new';
+
+async function newGuestMark(guestId: string, secret: string): Promise<string> {
+  const mac = await crypto.subtle.sign(
+    'HMAC',
+    await hmacKey(secret),
+    encoder.encode(`${GUEST_NEW_COOKIE}:${guestId}`),
+  );
+  return base64url(mac);
+}
+
+/** Whether this request's `lw_guest_new` marks `guestId`. */
+export async function isMarkedNew(
+  cookies: string | null,
+  guestId: string,
+  secret: string,
+): Promise<boolean> {
+  const mac = fromBase64url(readCookie(cookies, GUEST_NEW_COOKIE) ?? '');
+  if (!mac?.length) return false;
+  return crypto.subtle.verify(
+    'HMAC',
+    await hmacKey(secret),
+    mac,
+    encoder.encode(`${GUEST_NEW_COOKIE}:${guestId}`),
+  );
+}
+
+/** The Set-Cookie values that make `guestId` this browser's guest, with the mark when `isNew`. */
+export async function browserGuestCookies(
+  env: Env,
+  guestId: string,
+  isNew = false,
+): Promise<string[]> {
+  const secret = env.BETTER_AUTH_SECRET;
+  const values = [`${GUEST_COOKIE}=${await signGuestCookie(guestId, secret)}`];
+  if (isNew) values.push(`${GUEST_NEW_COOKIE}=${await newGuestMark(guestId, secret)}`);
+  const attributes = `; Max-Age=${COOKIE_MAX_AGE_SECONDS}${GUEST_COOKIE_ATTRIBUTES(env.ENVIRONMENT !== 'development')}`;
+  // On the domain in production (cookie-scope.ts), so www. and the bare domain share one guest.
+  return values.map((v) => `${v}${attributes}${domainAttribute(cookieDomain(env.ENVIRONMENT))}`);
+}
 
 type Client = { redirectUris: string[]; resources: string[] };
 
@@ -140,21 +180,31 @@ type Handoff = { redirectUri: string; state: string; resource: string };
 // The hand-off's query, checked: the client, its exact redirect URI, the state and the resource. A 400 when anything
 // is wrong, so the browser is never sent anywhere but one of the client's registered URIs.
 async function checkHandoff(request: Request, env: Env): Promise<Handoff | Response> {
+  const client = await checkClient(request, env);
+  if (client instanceof Response) return client;
+  const state = new URL(request.url).searchParams.get('state') ?? '';
+  if (!state || state.length > STATE_MAX_LENGTH) return refuse('invalid_state');
+  return { ...client, state };
+}
+
+/** The same but the state: the client, its exact redirect URI and its resource (guest-explorer.ts). */
+export async function checkClient(
+  request: Request,
+  env: Env,
+): Promise<Omit<Handoff, 'state'> | Response> {
   const params = new URL(request.url).searchParams;
   const clientId = params.get('client_id') ?? '';
   const redirectUri = params.get('redirect_uri') ?? '';
-  const state = params.get('state') ?? '';
 
   const client = clientId ? await findClient(env.AUTH_DB, clientId) : null;
   if (!client || client.resources.length === 0) return refuse('invalid_client');
   if (!client.redirectUris.includes(redirectUri)) return refuse('invalid_redirect_uri');
-  if (!state || state.length > STATE_MAX_LENGTH) return refuse('invalid_state');
 
   // A client with one API gets that one; a client with several names which.
   const resource =
     params.get('resource') ?? (client.resources.length === 1 ? client.resources[0] : null);
   if (!resource || !client.resources.includes(resource)) return refuse('invalid_resource');
-  return { redirectUri, state, resource };
+  return { redirectUri, resource };
 }
 
 // POST /api/auth/guest?client_id=&redirect_uri=&state=[&resource=], body `guest_token=`: an app renewing a guest token
@@ -163,11 +213,28 @@ async function checkHandoff(request: Request, env: Env): Promise<Handoff | Respo
 // it rides to the GET below in the proof cookie. Either way the answer is a 303 to that GET.
 export async function guestRenewal(request: Request, env: Env, auth: Auth): Promise<Response> {
   const checked = await checkHandoff(request, env);
-  if (checked instanceof Response) return checked;
+  return checked instanceof Response ? checked : takeProof(request, env, auth, checked);
+}
+
+/** A redirect's `Location` for an address of this site: the path alone when the request came to the same origin, as
+ *  wrangler's local proxy (`--local-upstream`) rewrites a full one to the Worker's own port. */
+export function locationFrom(request: Request, address: string): string {
+  const url = new URL(address);
+  return url.origin === new URL(request.url).origin ? `${url.pathname}${url.search}` : address;
+}
+
+/** The form's `guest_token`, taken as proof only from the app's own origin and only when readGuestProof passes: it
+ *  then rides in the proof cookie. Either way a 303 to the request's own address by GET. */
+export async function takeProof(
+  request: Request,
+  env: Env,
+  auth: Auth,
+  checked: Omit<Handoff, 'state'>,
+): Promise<Response> {
   const form = await request.formData().catch(() => null);
   const token = form?.get('guest_token');
   const headers = new Headers({
-    location: request.url,
+    location: locationFrom(request, request.url),
     'cache-control': 'no-store',
     'referrer-policy': 'no-referrer',
   });
@@ -217,24 +284,35 @@ export async function guestHandoff(request: Request, env: Env, auth: Auth): Prom
 }
 
 // The guest to hand out, and when its chain of renewals by token alone started (`oiat`): the cookie's guest, which
-// always wins, else the proof cookie's (carrying its `oiat` forward), else a new guest. The cookie and a new guest
-// start the chain again.
+// wins, else the proof cookie's (carrying its `oiat` forward), else a new guest. The cookie and a new guest
+// start the chain again. One exception: a cookie's guest the Explorer made knowing nobody (`lw_guest_new`) never takes
+// an app's proven guest away. The app keeps its own, and `inCookie`, the guest the cookie names, stays as it was.
 async function guestOf(
   request: Request,
   env: Env,
   auth: Auth,
   resource: string,
   now: number,
-): Promise<{ guestId: string; oiat: number }> {
+): Promise<{ guestId: string; oiat: number; inCookie: string; isNew: boolean }> {
   const cookies = request.headers.get('cookie');
   const fromCookie = await readGuestCookie(
     readCookie(cookies, GUEST_COOKIE),
     env.BETTER_AUTH_SECRET,
   );
-  if (fromCookie) return { guestId: fromCookie, oiat: now };
+  const isNew = fromCookie ? await isMarkedNew(cookies, fromCookie, env.BETTER_AUTH_SECRET) : false;
   const proof = readCookie(cookies, GUEST_PROOF_COOKIE);
-  const proven = proof ? await readGuestProof(proof, env, auth, resource) : null;
-  return proven ?? { guestId: `guest_${crypto.randomUUID()}`, oiat: now };
+  const proven =
+    proof && (!fromCookie || isNew) ? await readGuestProof(proof, env, auth, resource) : null;
+  if (fromCookie) {
+    const keeps = proven && proven.guestId !== fromCookie;
+    return {
+      ...(keeps ? proven : { guestId: fromCookie, oiat: now }),
+      inCookie: fromCookie,
+      isNew,
+    };
+  }
+  const guest = proven ?? { guestId: `guest_${crypto.randomUUID()}`, oiat: now };
+  return { ...guest, inCookie: guest.guestId, isNew: false };
 }
 
 async function handOff(
@@ -243,9 +321,8 @@ async function handOff(
   auth: Auth,
   { redirectUri, state, resource }: Handoff,
 ): Promise<Response> {
-  const secret = env.BETTER_AUTH_SECRET;
   const now = Math.floor(Date.now() / 1000);
-  const { guestId, oiat } = await guestOf(request, env, auth, resource, now);
+  const { guestId, oiat, inCookie, isNew } = await guestOf(request, env, auth, resource, now);
 
   // When the id was last handed out, so one that can never be used again is swept (guest-sweep.ts).
   // At most a write a day per guest; a failure never stops the hand-off.
@@ -275,15 +352,8 @@ async function handOff(
     'cache-control': 'no-store',
     'referrer-policy': 'no-referrer',
   });
-  headers.append(
-    'set-cookie',
-    guestCookie(
-      await signGuestCookie(guestId, secret),
-      COOKIE_MAX_AGE_SECONDS,
-      env.ENVIRONMENT !== 'development',
-      cookieDomain(env.ENVIRONMENT),
-    ),
-  );
+  for (const cookie of await browserGuestCookies(env, inCookie, isNew))
+    headers.append('set-cookie', cookie);
   // A proof is spent once read, whichever guest won.
   if (readCookie(request.headers.get('cookie'), GUEST_PROOF_COOKIE) !== null) {
     headers.append('set-cookie', guestProofCookie('', 0, env.ENVIRONMENT !== 'development'));
@@ -364,8 +434,13 @@ export async function mergeGuestInto(
     body: JSON.stringify(options.legacy ? { guestId, userId, legacy: true } : { guestId, userId }),
     signal: AbortSignal.timeout(MERGE_TIMEOUT_MS),
   }).then(
-    (response) => {
+    async (response) => {
       if (!response.ok) console.error(`Guest merge failed: ${response.status}`);
+      // Their space ends once its work is in the account's (teams/own-space.ts): never before, or it would be in none.
+      else if (config.db)
+        await config.db
+          .batch(endGuestSpaces(config.db, '= ?', [guestId]))
+          .catch((error: unknown) => console.warn('[own-space] guest’s not ended', String(error)));
       return response.ok;
     },
     (error: unknown) => {

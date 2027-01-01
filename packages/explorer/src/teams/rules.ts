@@ -64,8 +64,10 @@ export function removalOf(m: TeamMember, self: boolean): Removal {
 
 // Where a deleted team's work goes (one-explorer-contracts.md "A deleted team"), as whoever deletes it reads it: an admin,
 // its organisation's, or the last member leaving.
-const WORK_GOES =
-  'Work kept in the team goes to whoever made it, or to you if their account is closed.';
+const workGoes = (word: SpaceWord) =>
+  `Work kept in the ${word === 'Team' ? 'team' : 'space'} goes to whoever made it, or to you if their account is closed.`;
+
+export type SpaceWord = 'Team' | 'Space' | 'My Work';
 
 /** The question asked before a removal, and its button. */
 export function removalCopy(
@@ -73,22 +75,23 @@ export function removalCopy(
   name: string,
   teamName: string,
   alone = false,
-  myWork = false,
+  // What the space is called to somebody leaving it: a team, a space made for a person, or a My Work that isn't one yet.
+  word: SpaceWord = 'Team',
 ): { title: string; message: string; confirm: string } {
-  // Someone's My Work is no team, and its name already says whose work it is.
-  const access = myWork ? teamName : `${teamName}’s work`;
+  // A My Work's name already says whose work it is.
+  const access = word === 'My Work' ? teamName : `${teamName}’s work`;
   switch (kind) {
     case 'self':
       return alone
         ? {
-            title: 'Leave Team?',
-            message: `You’re the only member of ${teamName}, so leaving deletes the team. ${WORK_GOES} Any paid plan of its own ends straight away.`,
+            title: `Leave ${word}?`,
+            message: `You’re the only member of ${teamName}, so leaving deletes the ${word === 'Team' ? 'team' : 'space'}. ${workGoes(word)} Any paid plan of its own ends straight away.`,
             confirm: 'Leave and Delete',
           }
         : {
-            title: myWork ? 'Leave My Work?' : 'Leave Team?',
+            title: `Leave ${word}?`,
             message: `You’ll lose access to ${access} in every app. You can be invited back.`,
-            confirm: myWork ? 'Leave My Work' : 'Leave Team',
+            confirm: `Leave ${word}`,
           };
     case 'invite':
       return {
@@ -111,11 +114,11 @@ export function removalCopy(
   }
 }
 
-export function deleteCopy(teamName: string) {
+export function deleteCopy(teamName: string, word: SpaceWord = 'Team') {
   return {
-    title: 'Delete Team?',
-    message: `${teamName} goes from every app, for everyone in it. ${WORK_GOES} Any paid plan of its own ends straight away.`,
-    confirm: 'Delete Team',
+    title: `Delete ${word}?`,
+    message: `${teamName} goes from every app, for everyone in it. ${workGoes(word)} Any paid plan of its own ends straight away.`,
+    confirm: `Delete ${word}`,
   };
 }
 

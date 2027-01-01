@@ -5,23 +5,23 @@ read from the code. Paths are relative to the repository root.
 
 Scope, by file:
 
-| File                                                          | Role                                                                                                     |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `packages/explorer/src/inbox-notices/watch.ts`                | `createInboxWatch`, `inboxWatchFor`: the one read per browser and address, shared over a channel         |
-| `packages/explorer/src/inbox-notices/rows.ts`                 | `noticeRows`, `freshRows`, `noticeHeadline`: which rows notify and what each says                        |
-| `packages/explorer/src/inbox-notices/seen.ts`                 | `createSeenStore`, `seenStoreFor`: rows shown, dismissed or read here, per person, across tabs           |
-| `packages/explorer/src/inbox-notices/center.ts`               | `createNoticeCenter`: the notice on screen, grouping, its timer, dismissal                               |
-| `packages/ui/src/toast/dialog-open.ts`                        | `dialogOpenNow`, `subscribeDialogs`: whether a dialog is open over the page, told at most every 200 ms   |
-| `packages/explorer/src/inbox-notices/InboxNotice.tsx`         | The card: a stacked `ToastCard` in the toast stack (`ToastNotice`), holding the notice slot              |
-| `packages/explorer/src/inbox-notices/useInboxNotices.tsx`     | `useInboxNotices`: the watch, the seen rows and the center for one reader; the count; the layer          |
-| `packages/explorer/src/inbox-notices/InboxCountBadge.tsx`     | The Explorer button's count                                                                              |
-| `packages/explorer/src/inbox-notices/index.ts`                | `@liveworkspace/explorer/inbox-notices`: small on purpose, so an editor's first load carries no Explorer |
-| `packages/explorer/src/data/useInbox.ts`                      | Takes the watch's answers as the list (every app's rows, whatever the app filter)                        |
-| `packages/explorer/src/explorer/InboxPane.tsx`                | `?at=<row key>` opens the pane on that row; a list on screen marks its rows seen                         |
-| `packages/workbench/src/components/chrome/useEditorInbox.tsx` | The editor's door: a signed-in account, the index client, the app's `track`                              |
-| `<product>/…/components/chrome/ToolbarExplorerButton.tsx`     | The count on the Explorer button and the notice layer, in each editor with an Inbox                      |
-| `liveworkspace/apps/index/src/inbox.ts`                       | The `shares` statement                                                                                   |
-| `liveworkspace/apps/index/src/access-requests.ts`             | The grant's `shared` event with the granter's name                                                       |
+| File                                                          | Role                                                                                                                                          |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/explorer/src/inbox-notices/watch.ts`                | `createInboxWatch`, `inboxWatchFor`: the one read per browser and address, shared over a channel                                              |
+| `packages/explorer/src/inbox-notices/rows.ts`                 | `noticeRows`, `freshRows`, `noticeHeadline`: which rows notify and what each says                                                             |
+| `packages/explorer/src/inbox-notices/seen.ts`                 | `createSeenStore`, `seenStoreFor`: rows shown, dismissed or read here, per person, across tabs                                                |
+| `packages/explorer/src/inbox-notices/center.ts`               | `createNoticeCenter`: the notice on screen, grouping, its timer, dismissal                                                                    |
+| `packages/ui/src/toast/dialog-open.ts`                        | `dialogOpenNow`, `subscribeDialogs`: whether a dialog is open over the page, told at most every 200 ms                                        |
+| `packages/explorer/src/inbox-notices/InboxNotice.tsx`         | The card: a `ToastCard` in the toast stack, one row for the count and stacked for a row that arrives (`ToastNotice`), holding the notice slot |
+| `packages/explorer/src/inbox-notices/useInboxNotices.tsx`     | `useInboxNotices`: the watch, the seen rows and the center for one reader; the count; the layer                                               |
+| `packages/explorer/src/inbox-notices/InboxCountBadge.tsx`     | The Explorer button's count                                                                                                                   |
+| `packages/explorer/src/inbox-notices/index.ts`                | `@liveworkspace/explorer/inbox-notices`: small on purpose, so an editor's first load carries no Explorer                                      |
+| `packages/explorer/src/data/useInbox.ts`                      | Takes the watch's answers as the list (every app's rows, whatever the app filter)                                                             |
+| `packages/explorer/src/explorer/InboxPane.tsx`                | `?at=<row key>` opens the pane on that row; a list on screen marks its rows seen                                                              |
+| `packages/workbench/src/components/chrome/useEditorInbox.tsx` | The editor's door: a signed-in account, the index client, the app's `track`                                                                   |
+| `<product>/…/components/chrome/ToolbarExplorerButton.tsx`     | The count on the Explorer button and the notice layer, in each editor with an Inbox                                                           |
+| `liveworkspace/apps/index/src/inbox.ts`                       | The `shares` statement                                                                                                                        |
+| `liveworkspace/apps/index/src/access-requests.ts`             | The grant's `shared` event with the granter's name                                                                                            |
 
 ## Behaviour and state
 

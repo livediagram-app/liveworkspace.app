@@ -169,7 +169,7 @@ export const VIDEO_VARIANTS: readonly SectionVariant[] = [
             stack({ gap: 'lg', align: 'center', padding: '3xl' }, [
               text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', { textAlign: 'center' }),
               node('icon', 'Play', { icon: 'play' }),
-              text(SLOTS.heading, c.heading, 'display', { textAlign: 'center', measure: 18 }),
+              text(SLOTS.heading, c.heading, 'h1', { textAlign: 'center', measure: 18 }),
               text(SLOTS.body, c.body, 'body', { textAlign: 'center', measure: 48 }),
               twoButtons(c, { justify: 'center' }),
             ]),

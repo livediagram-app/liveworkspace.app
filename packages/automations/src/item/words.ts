@@ -130,4 +130,4 @@ export const needLine = (need: ItemRef): string =>
 
 /** A need of the app's own as a line for agents: "Version v1 is gone", "Pick a version". */
 export const ownNeedLine = (own: ItemOwnRef, id: string): string =>
-  id === '' ? `Pick ${own.noun}` : `${own.title} ${id} is gone`;
+  id === '' ? `Pick ${own.noun}` : (own.gone ?? `${own.title} ${id} is gone`);

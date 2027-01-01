@@ -23,6 +23,8 @@
 // visitor always has their own code already (the one they arrived with), and
 // only the owner manages links, so nobody else needs it.
 
+import { redactItemForReader } from '@liveworkspace/api-kit/redact-item';
+import type { TeamClaim } from '@liveworkspace/auth-client';
 import type { DesignDTO } from './types';
 
 // `caller` is the resolved owner of the request (account id, API-token owner,
@@ -32,11 +34,12 @@ import type { DesignDTO } from './types';
 // and `shareCode` nulled for everyone else, including a null caller. Blank
 // rather than absent so the wire type stays `ownerId: string` and no client
 // has to handle `undefined`; null is the type's existing "no link" value.
-export function redactDesignForReader(liveDoc: DesignDTO, caller: string | null): DesignDTO {
-  return caller && caller === liveDoc.ownerId
-    ? liveDoc
-    : { ...liveDoc, ownerId: '', shareCode: null, communityState: null };
-}
+// `teams` is the caller's claim: their own space's items name none, as they always did.
+export const redactDesignForReader = (
+  liveDoc: DesignDTO,
+  caller: string | null,
+  teams: readonly TeamClaim[] | null | undefined,
+): DesignDTO => redactItemForReader(liveDoc, caller, teams);
 
 // A Community visitor's copy (docs/specs/025-community/community.md "Viewing a post's design"), on top of the
 // reader redaction: the post names its author (or "Anonymous") itself, so the design carries nobody's name or

@@ -160,3 +160,9 @@ export function sourceHref(source: SectionSource): string {
   if (source.kind === 'articles' && source.folder) return appHome(source.kind);
   return `${appHome(source.kind)}${APP_ITEMS[app].itemPath}${encodeURIComponent(source.itemId)}`;
 }
+
+/** A plan in liveplanner, on one of its tabs (a form's) when named. */
+export function planTabHref(planId: string, tabId?: string): string {
+  const plan = `${appHome('form')}${APP_ITEMS.liveplanner.itemPath}${encodeURIComponent(planId)}`;
+  return tabId ? `${plan}#t=${encodeURIComponent(tabId)}` : plan;
+}

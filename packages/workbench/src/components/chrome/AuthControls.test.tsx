@@ -109,6 +109,57 @@ describe('AuthControls', () => {
     expect(link.querySelector('svg')).not.toBeNull();
   });
 
+  // Work Tracker 2199: a guest's account menu, beside Sign In.
+  it('opens the guest menu beside Sign In: Sign In, Create Account, then the signed-in menu’s Explorer', async () => {
+    window.history.replaceState(null, '', '/document/d1');
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const person = renderControls(signedIn({ firstName: 'Webber' }));
+    openMenu();
+    const signedInItem = (await screen.findByRole('menuitem', { name: EXPLORER_ITEM_LABEL }))
+      .outerHTML;
+    person.unmount();
+
+    renderControls({ isSignedIn: false });
+    const trigger = screen.getByRole('button', { name: 'Account menu' });
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    openMenu();
+    const items = await screen.findAllByRole('menuitem');
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(items.map((i) => i.textContent)).toEqual([
+      'Sign In',
+      'Create Account',
+      EXPLORER_ITEM_LABEL,
+    ]);
+    expect(items[0]!.getAttribute('href')).toBe('/sign-in?redirect_url=%2Fdocument%2Fd1');
+    expect(items[1]!.getAttribute('href')).toBe('/get-started?redirect_url=%2Fdocument%2Fd1');
+    expect(items[2]!.outerHTML).toBe(signedInItem);
+    // Opening it asks nothing, so it makes no guest.
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it('closes the guest menu as an item goes, on Escape back to its button, and on a click outside', async () => {
+    renderControls({ isSignedIn: false });
+    for (const name of ['Sign In', 'Create Account', EXPLORER_ITEM_LABEL]) {
+      openMenu();
+      const item = await screen.findByRole('menuitem', { name });
+      item.addEventListener('click', (e) => e.preventDefault());
+      fireEvent.click(item);
+      expect(screen.queryByRole('menu')).toBeNull();
+    }
+    const trigger = screen.getByRole('button', { name: 'Account menu' });
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+    fireEvent.keyDown(await screen.findByRole('menu'), { key: 'Escape' });
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    openMenu();
+    await screen.findByRole('menu');
+    fireEvent.pointerDown(document.body);
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
   it('shows the first name on the pill, the full name and email in the menu', () => {
     renderControls(
       signedIn({ firstName: 'Webber', fullName: 'Webber Takken', email: 'w@example.com' }),

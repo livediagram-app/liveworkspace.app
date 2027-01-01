@@ -1,201 +1,99 @@
-import {
-  CHANGESET_PART_MAX_BYTES,
-  type ChangesetCounts,
-  type ChangesetWritten,
-} from '@livesites/api-schema';
+import { CHANGESET_PART_MAX_BYTES } from '@livesites/api-schema';
 import {
   diffToElementOps,
   elementFingerprint,
   invertElementOps,
   type Element,
-  type ElementOp,
   type Tab,
 } from '@livesites/design';
-import { stampContactChoosers } from '@livesites/design/site';
+import {
+  createChangesetWrite,
+  type ChangesetWrite as SharedWrite,
+} from '@liveworkspace/api-core/changesets/write';
 import {
   insertChangesetPartStatement,
   insertChangesetStatement,
   isTabRevStale,
   revFromBatch,
   tabWriteStatements,
-  type ChangesetFingerprints,
   type ChangesetRecord,
 } from '../db';
+import { stampContactChoosers } from '@livesites/design/site';
+import { queueAgentChanged } from '@liveworkspace/automations/room';
+import type { StoredTab } from './stored-tab';
+import { sourcePeopleStatements } from '../connected/source-people';
 import { TabTooLargeError } from '../limits';
 import { relayChangeset } from '../room-client';
 import type { SiteEnv } from '../types';
-import { queueAgentChanged } from '@liveworkspace/automations/room';
-import { mintChangesetId } from '@liveworkspace/api-kit/changeset-id';
-import { agentKeyFor, changesetRoomOp } from './room-op';
-import type { StoredTab } from './stored-tab';
+import { changesetRoomOp } from './room-op';
 
-// One changeset's write (docs/specs/024-agents/blueprints/agent-changesets.md "The pipeline" steps
-// 7 to 10), shared by a tab's restyle and a revert: the tab at the revision it was read, the record and
-// its three parts in ONE batch (the revision trigger aborts all of it when the tab moved), then the
-// relay to the site's room, which never fails the write.
+// One changeset's write (docs/specs/024-agents/blueprints/agent-changesets.md "The pipeline" steps 7 to 10), shared by
+// a submit and a revert.
 
-export type Author = { id: string; name: string; color: string };
+export type { ChangesetAuthor as Author } from '@liveworkspace/api-core/changesets/write';
 
 // A write that lost its race is repeated once, from the read (agent-changesets.md "The write path").
-export const WRITE_ATTEMPTS = 2;
+export { SUBMIT_ATTEMPTS as WRITE_ATTEMPTS } from '@liveworkspace/api-core/changesets/submit';
 
-type ChangesetWrite = {
-  siteId: string;
-  tabId: string;
-  // The tab as read.
-  stored: StoredTab;
-  next: Tab;
-  author: Author;
-  tokenId: string | null;
-  // The token's name, for a rule's Who Did It (docs/specs/013-workspace/automations.md "Agent Made Changes").
-  tokenName?: string | null;
-  baseRev: number | null;
-  prevRev: number | null;
-  // The answer's text for the written changeset, stored in the results part for `GET .../changesets/:id`.
-  textFor: (written: ChangesetWritten) => string;
-  revertOf: string | null;
-};
-
-type WriteOutcome =
-  | { kind: 'written'; written: ChangesetWritten }
-  | { kind: 'unchanged' }
-  | { kind: 'stale' }
-  | { kind: 'too_large' };
-
-export async function writeChangeset(env: SiteEnv, w: ChangesetWrite): Promise<WriteOutcome> {
-  const before = w.stored.tab.elements;
-  // What turns the stored elements into the next ones, so the record, the relay and the merge on
-  // save all say exactly what landed (server rules included).
-  const elementOps = diffToElementOps(before, w.next.elements);
-  if (elementOps.length === 0) return { kind: 'unchanged' };
-  const inverse = invertElementOps(before, elementOps);
-  const expected = w.stored.rev;
-  const rev = expected + 1;
-  const now = Date.now();
+const write = createChangesetWrite<
+  SiteEnv,
+  Element,
+  Tab,
+  ChangesetRecord,
+  'site',
+  SharedWrite<Tab, 'site'>
+>({
+  noun: 'site',
+  linkTable: 'site_tabs',
+  db: (env) => env.SITE_DB,
+  partMaxBytes: CHANGESET_PART_MAX_BYTES,
+  diffToElementOps,
+  invertElementOps,
+  elementFingerprint,
+  tabWriteStatements: (...args) => tabWriteStatements(...args),
+  insertChangesetStatement: (...args) => insertChangesetStatement(...args),
+  insertChangesetPartStatement: (...args) => insertChangesetPartStatement(...args),
+  revFromBatch: (...args) => revFromBatch(...args),
+  isTabRevStale: (...args) => isTabRevStale(...args),
+  isTabTooLarge: (err) => err instanceof TabTooLargeError,
+  relay: (env, itemId, op, more) =>
+    relayChangeset(env, itemId, changesetRoomOp({ ...op, ...more })),
+  lockWrite: null,
   // Who chose each Contact form's plan (section-library.md "Who chose the plan"): the stored site's, else this author.
-  const site = stampContactChoosers(w.next.site, w.stored.tab.site, w.author.id);
-  const stamped = site === w.next.site ? w.next : { ...w.next, site };
-  const writtenAs = (id: string): ChangesetWritten => ({
-    id,
-    tabId: w.tabId,
-    rev,
-    previousRev: expected,
-    rebasedOver: 0,
-  });
-  const partsFor = (id: string) => ({
-    ops: JSON.stringify(elementOps),
-    inverse: JSON.stringify(inverse),
-    results: JSON.stringify({ results: [], text: w.textFor(writtenAs(id)) }),
-  });
-  let record: ChangesetRecord = {
-    id: mintChangesetId(),
-    siteId: w.siteId,
-    tabId: w.tabId,
-    rev,
-    baseRev: w.baseRev,
-    authorId: w.author.id,
-    authorName: w.author.name,
-    authorColor: w.author.color,
-    tokenId: w.tokenId,
-    summary: null,
-    fingerprints: fingerprintsOf(before, w.next.elements, elementOps),
-    counts: countsOf(elementOps),
-    createdTab: false,
-    revertOf: w.revertOf,
-    createdAt: now,
-  };
-  let parts = partsFor(record.id);
-  if (Object.values(parts).some((p) => byteLength(p) > CHANGESET_PART_MAX_BYTES)) {
-    return { kind: 'too_large' };
-  }
-  // One re-mint inside the attempt on an id collision (CS7, E21).
-  for (let mint = 0; mint < 2; mint += 1) {
-    try {
-      const results = await env.SITE_DB.batch([
-        ...tabWriteStatements(env, w.siteId, stamped, w.stored.orderIndex, { expected }, now),
-        insertChangesetStatement(env, record),
-        insertChangesetPartStatement(env, record.id, 'ops', parts.ops),
-        insertChangesetPartStatement(env, record.id, 'inverse', parts.inverse),
-        insertChangesetPartStatement(env, record.id, 'results', parts.results),
-      ]);
-      record = { ...record, rev: revFromBatch(results) };
-      // Agent Made Changes (docs/specs/013-workspace/automations.md): once per changeset a token wrote, queued in
-      // the same stretch as the write.
-      if (w.tokenId)
-        queueAgentChanged(env, {
-          key: record.id,
-          tab: w.tabId,
-          author: w.author,
-          tokenName: w.tokenName ?? null,
-        });
-      break;
-    } catch (err) {
-      if (err instanceof TabTooLargeError) return { kind: 'too_large' };
-      if (isTabRevStale(err)) return { kind: 'stale' };
-      if (mint === 0 && isIdCollision(err)) {
-        record = { ...record, id: mintChangesetId() };
-        parts = partsFor(record.id);
-        continue;
-      }
-      throw err;
-    }
-  }
-  await relayChangeset(
-    env,
-    w.siteId,
-    changesetRoomOp({
-      id: record.id,
-      tabId: w.tabId,
-      rev: record.rev,
-      prevRev: w.prevRev,
-      author: { name: w.author.name, color: w.author.color },
-      summary: null,
-      counts: record.counts,
-      elementOps,
-      ...(w.tokenId ? { agentKey: await agentKeyFor(w.tokenId) } : {}),
-      revertOf: w.revertOf,
+  stampTab: (next, w) => {
+    const site = stampContactChoosers(next.site, w.stored?.tab.site, w.author.id);
+    return site === next.site ? next : { ...next, site };
+  },
+  recordFields: () => ({}),
+  tabChange: () => null,
+  firstStatements: () => [],
+  // Who put each connected source on the site (docs/specs/050-connected-content/connected-content.md "What a rule may
+  // publish"): it lands with the content it is about, or not at all.
+  besideTab: (env, w, next, now) =>
+    sourcePeopleStatements(env.SITE_DB, w.stored?.tab.site, next.site, w.author.id, now),
+  addTab: (_env, _w, write) => write(),
+  tokenWrote: (env, w, id) =>
+    queueAgentChanged(env, {
+      key: id,
+      tab: w.tabId,
+      author: w.author,
+      tokenName: w.tokenName ?? null,
     }),
-  );
-  return { kind: 'written', written: writtenAs(record.id) };
-}
+  roomFields: () => ({}),
+});
 
-// Each touched element as found and as left; the order found when the changeset reordered (CS17).
-function fingerprintsOf(
-  before: Element[],
-  after: Element[],
-  ops: readonly ElementOp[],
-): ChangesetFingerprints {
-  const beforeById = new Map(before.map((e) => [e.id, e] as const));
-  const afterById = new Map(after.map((e) => [e.id, e] as const));
-  const fps: ChangesetFingerprints = { before: {}, after: {} };
-  for (const op of ops) {
-    if (op.kind === 'reorder') {
-      fps.beforeOrder = before.filter((e) => afterById.has(e.id)).map((e) => e.id);
-      continue;
-    }
-    const id = op.kind === 'remove' ? op.id : op.element.id;
-    const was = beforeById.get(id);
-    const now = afterById.get(id);
-    if (was) fps.before[id] = elementFingerprint(was);
-    if (now) fps.after[id] = elementFingerprint(now);
-  }
-  return fps;
-}
-
-function countsOf(ops: readonly ElementOp[]): ChangesetCounts {
-  const counts = { added: 0, changed: 0, removed: 0 };
-  for (const op of ops) {
-    if (op.kind === 'add') counts.added += 1;
-    else if (op.kind === 'update') counts.changed += 1;
-    else if (op.kind === 'remove') counts.removed += 1;
-  }
-  return counts;
-}
-
-function byteLength(text: string): number {
-  return new TextEncoder().encode(text).length;
-}
-
-function isIdCollision(err: unknown): boolean {
-  return err instanceof Error && err.message.includes('agent_changesets.id');
-}
+// livesites' changesets change a tab that exists, with no summary, base or results to keep.
+export const writeChangeset = (
+  env: SiteEnv,
+  w: Omit<
+    SharedWrite<Tab, 'site'>,
+    'stored' | 'orderIndex' | 'summary' | 'rebasedOver' | 'results'
+  > & { stored: StoredTab },
+) =>
+  write(env, {
+    ...w,
+    orderIndex: w.stored.orderIndex,
+    summary: null,
+    rebasedOver: 0,
+    results: [],
+  });

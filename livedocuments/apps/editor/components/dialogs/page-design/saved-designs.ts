@@ -14,15 +14,14 @@ import {
 } from '@livedocuments/document';
 import type { LibraryItemSummary, LibraryTeam } from '@liveworkspace/media';
 import type { LibrarySaveDraft } from '@liveworkspace/workbench/components/library/LibraryProvider';
-
-const MY_WORK = 'My Work';
+import { ownSpaceName, spacesHere } from '@liveworkspace/ui/own-space';
 
 export type SavedDesign = {
   item: LibraryItemSummary;
   design: PageDesign;
-  // My Work, or the team's name.
+  // The space it is saved in, by name.
   whose: string;
-  // Rename and Delete: its owner's for My Work, a team's admins' for a team's (the Library's rule).
+  // Rename and Delete: the space's admins' (the Library's rule).
   tidy: boolean;
 };
 
@@ -40,8 +39,8 @@ export function savedDesignsOf(
     out.push({
       item,
       design,
-      whose: item.scope === 'personal' ? MY_WORK : (t?.name ?? 'A team'),
-      tidy: item.scope === 'personal' || t?.role === 'admin',
+      whose: item.scope === 'personal' ? ownSpaceName() : (t?.name ?? 'A team'),
+      tidy: item.scope === 'personal' ? spacesHere().own?.role !== 'member' : t?.role === 'admin',
     });
   }
   return out.sort((a, b) => b.item.createdAt - a.item.createdAt);
@@ -74,7 +73,7 @@ export function saveDraftOf(design: PageDesign): LibrarySaveDraft {
       title: 'Save This Design',
       subtitle: 'Keep this design as it is tuned, to use on any page of any document.',
       placeholder: 'Name this design',
-      personalLabel: MY_WORK,
+      personalLabel: ownSpaceName(),
       verb: 'use it',
     },
   };

@@ -9,9 +9,11 @@ import {
 } from '@livesites/design/site';
 import {
   applyPreset,
+  biggestHeading,
   cardInView,
   editColour,
   editType,
+  fontColumns,
   fontsByCategory,
   pickedHex,
   presetInUse,
@@ -71,22 +73,39 @@ describe('applyPreset', () => {
 });
 
 describe('labels and small sums', () => {
-  it('names the scale in quarters', () => {
+  it('names the heading sizes in thirds', () => {
     expect(scaleWord(SCALE_MIN)).toBe('Gentle');
-    expect(scaleWord(1.35)).toBe('Balanced');
-    expect(scaleWord(1.5)).toBe('Bold');
-    expect(scaleWord(SCALE_MAX)).toBe('Dramatic');
+    expect(scaleWord(1.26)).toBe('Balanced');
+    expect(scaleWord(SCALE_MAX)).toBe('Bold');
   });
 
   it('groups every font once, Serif first', () => {
     const groups = fontsByCategory();
-    expect(groups.map((g) => g.label)).toEqual(['Serif', 'Sans', 'Display', 'Mono']);
-    expect(groups.flatMap((g) => g.fonts)).toHaveLength(SITE_FONTS.length);
+    expect(groups.map((g) => g.label)).toEqual([
+      'Serif',
+      'Sans',
+      'Condensed',
+      'Rounded and Display',
+      'Mono',
+    ]);
+    const offered = SITE_FONTS.filter((f) => !f.retired);
+    expect(groups.flatMap((g) => g.fonts)).toHaveLength(offered.length);
+    expect(fontColumns('heading').map((c) => c.length)).toEqual([1, 1, 3]);
+  });
+
+  it('says what the biggest heading comes to, never past the most', () => {
+    expect(biggestHeading(editType(base, { scale: SCALE_MAX, baseSize: 20 }))).toBe(
+      'Biggest heading: 64 px on a desktop, 40 px on a phone.',
+    );
   });
 
   it('offers the Body picker the text faces alone, Serif then Sans', () => {
     const groups = fontsByCategory('body');
-    expect(groups.map((g) => g.label)).toEqual(['Serif', 'Sans']);
+    expect(groups.map((g) => g.label)).toEqual(
+      fontColumns('body')
+        .flat()
+        .map((g) => g.label),
+    );
     const faces = groups.flatMap((g) => g.fonts);
     expect(faces.every((f) => f.text)).toBe(true);
     expect(faces.map((f) => f.id)).not.toContain('bebas-neue');

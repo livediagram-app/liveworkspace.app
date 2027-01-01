@@ -39,7 +39,7 @@ export function prepareTabSave(
   const { ops, refetch } = opsWithinRelay(tabBroadcastOps(before, tab));
   if (!writes) return { ops, release: null, refetch };
   const elementOps = ops.flatMap((op) => (op.kind === 'el' ? [op.op] : []));
-  return { ops, release: holdOwnWrites(writes, tab.id, elementOps), refetch };
+  return { ops, release: holdOwnWrites(writes, tab.id, elementOps, before), refetch };
 }
 
 export async function saveTabAndRelay<R>(
@@ -102,7 +102,7 @@ export async function relayParticipantChanges(
 ): Promise<null> {
   if (!room()) throw new Error('participant save: the room is not open');
   const ops = participantElementOps(before, tab);
-  const release = writes ? holdOwnWrites(writes, tab.id, ops) : null;
+  const release = writes ? holdOwnWrites(writes, tab.id, ops, before) : null;
   await sendParticipantOps(
     ops.map((op) => ({ kind: 'el', tabId: tab.id, op })),
     room,

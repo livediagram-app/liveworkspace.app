@@ -262,6 +262,17 @@
   float: right;
   margin-left: 14px;
 }
+/* In line, and too wide for the room beside the wrapped zone before it: it starts under that one
+   (@liveworkspace/article's article-zone-clear.ts says which). */
+.article-flow .article-zone-clear-left {
+  clear: left;
+}
+.article-flow .article-zone-clear-right {
+  clear: right;
+}
+.article-flow .article-zone-clear-both {
+  clear: both;
+}
 .article-flow:not([data-readonly]) .article-zone:hover {
   outline-color: color-mix(in srgb, var(--article-accent) 45%, transparent);
 }

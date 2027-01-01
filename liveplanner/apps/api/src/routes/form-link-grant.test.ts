@@ -9,6 +9,7 @@ import { makeTestRouteContext } from './test-route-context';
 import { handleProjects } from './projects';
 
 let sql: SqliteD1;
+let index: ReturnType<typeof stubFormIndex>;
 
 async function ask(method: string, door: string, level: PlanGrant['level'] | null) {
   const res = await handleProjects(
@@ -25,7 +26,8 @@ async function ask(method: string, door: string, level: PlanGrant['level'] | nul
 afterEach(() => vi.unstubAllGlobals());
 
 beforeEach(() => {
-  sql = sqliteD1(stubFormIndex().env);
+  index = stubFormIndex();
+  sql = sqliteD1(index.env);
   const run = (q: string) => sql.sql.prepare(q).run();
   run(
     `INSERT INTO test_plans (id, owner_id, name, shareable, saved_at, created_at) VALUES ('d1', 'owner', 'Ops', 1, 1, 1)`,
@@ -48,6 +50,30 @@ describe('a form link read with a grant alone', () => {
       const seen = await ask('GET', 'form-link', level);
       expect([seen.status, seen.body.link?.code]).toEqual([200, '']);
     }
+  });
+
+  it("counts what is new to the person the grant names, and nothing for a link's visitor", async () => {
+    sql.sql.prepare("UPDATE form_links SET responses = 5 WHERE code = 'CODE'").run();
+    for (let i = 1; i <= 5; i++)
+      sql.sql
+        .prepare(
+          `INSERT INTO items (plan_id, id, type, item_key, rank, fields, rev, created_at, updated_at, created_by, updated_by)
+           VALUES ('d1', ?, 'task', ?, ?, ?, 1, 1, 1, 'x', 'x')`,
+        )
+        .run(`c${i}`, `C-${i}`, `a${i}`, JSON.stringify({ fromForm: `ftab:${i}` }));
+    index.seen.set('d1/ftab/user_a', 3);
+    const read = async (grant: Partial<PlanGrant>) => {
+      const res = await handleProjects(
+        makeTestRouteContext('GET', '/api/projects/d1/tabs/ftab/form-link', {
+          env: sql.env,
+          owner: null,
+          grant: { item: 'd1', level: 'edit', tab: null, shareCode: null, ...grant } as PlanGrant,
+        }),
+      );
+      return res.json<FormLinkResponse>();
+    };
+    expect(await read({ sub: 'user_a' })).toMatchObject({ responses: 5, unseen: 2 });
+    expect((await read({ sub: 'user_a', shareCode: 'link' })).unseen).toBe(0);
   });
 
   it('refuses a caller with no grant, and every door that acts as someone', async () => {

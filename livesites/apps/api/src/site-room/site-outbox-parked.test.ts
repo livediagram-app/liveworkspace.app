@@ -129,7 +129,7 @@ describe("a site's parked outbox keys", () => {
     raw.exec('DROP INDEX outbox_due');
     raw.exec('ALTER TABLE outbox DROP COLUMN parked_at');
     raw.exec('CREATE INDEX outbox_due ON outbox (retry_at)');
-    raw.exec(`UPDATE _site_schema SET version = ${SITE_SCHEMA_VERSION - 2}`);
+    raw.exec(`UPDATE _site_schema SET version = ${SITE_SCHEMA_VERSION - 4}`);
     raw.exec(`INSERT INTO outbox (site_id, kind, key, attempts)
               VALUES ('P', 'summary', '', ${OUTBOX_MAX_ATTEMPTS}), ('P', 'tab', 't1', 2)`);
     expect(() => raw.prepare('SELECT parked_at FROM outbox').all()).toThrow();

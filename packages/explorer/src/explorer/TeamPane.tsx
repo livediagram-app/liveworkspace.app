@@ -11,7 +11,11 @@ import { LIST_CARD, SKELETON } from '../ui/classes';
 import { initialsOf, useTeamDetails } from '../teams/team-details';
 import { SpaceShell } from './space-tabs/SpaceShell';
 import { useTeams } from '../teams/context';
-import { DEFAULT_TEAM_TAB, SIDEBAR_LABELS } from '../views';
+import { Callout } from '@liveworkspace/ui/callout';
+import { ownSpaceName, type OwnSpaceRef } from '@liveworkspace/ui/own-space';
+import type { TeamDetails } from '../data/teams';
+import { MyWorkIcon } from '../ui/icons';
+import { DEFAULT_TEAM_TAB } from '../views';
 import { assetKindOfView, type FilesCountNote, type SpaceTab } from './space-tabs/space';
 import { useExplorer } from './context';
 import { NotFoundCard } from './NotFoundCard';
@@ -41,18 +45,22 @@ export function TeamPage({
   teamId,
   tab = DEFAULT_TEAM_TAB,
   filesCount,
+  own = null,
   children,
 }: {
   teamId: string;
   tab?: SpaceTab;
+  /** The reader's own space, once it is an ordinary one (liveworkspace/docs/specs/003-accounts/own-space.md): this same
+   *  page, its files naming no space to them. */
+  own?: OwnSpaceRef | null;
   /** What the page knows of the Files tab's count (space.ts FilesCountNote). */
   filesCount?: FilesCountNote;
   /** The open tab when it is the caller's: the Dashboard, Files (the team's list with its toolbar), Assets or Trash. */
   children: ReactNode;
 }) {
   const { teams, viewerId, helpHref, navigate, view } = useExplorer();
-  const space = { team: teamId };
-  const member = teams.some((t) => t.id === teamId);
+  const space = { team: own ? null : teamId };
+  const member = own !== null || teams.some((t) => t.id === teamId);
   const [load, reload] = useTeamDetails(teamId);
   const { retryMyTeams } = useTeams();
   // The sidebar still lists a team accounts says the person is no longer in (an admin removed them elsewhere): the
@@ -70,11 +78,33 @@ export function TeamPage({
   useEffect(() => {
     if (entered && proOn()) enterTeam?.(teamId);
   }, [entered, enterTeam, teamId]);
+  if (load.state === 'gone' && own) return <TeamPageSkeleton />;
   if (load.state === 'gone' || (!member && !entered && load.state !== 'loading'))
     return <TeamNotFound />;
   // Accounts couldn't be asked: the team's name over its own Dashboard, Files, Assets and Trash, with no People to run.
   if (load.state === 'unknown') {
-    const name = teams.find((t) => t.id === teamId)?.name ?? 'Team';
+    const name = own?.name ?? teams.find((t) => t.id === teamId)?.name ?? 'Team';
+    // The tabs only its details can fill say so; the rest of it is still there.
+    if (own && !OWN_WITHOUT_DETAILS.has(tab))
+      return (
+        <SpaceShell
+          space={space}
+          tab={tab}
+          filesCount={filesCount}
+          title={name}
+          icon={<MyWorkIcon />}
+          tone="sky"
+        >
+          <Callout
+            tone="error"
+            size="md"
+            role="alert"
+            action={{ label: 'Try Again', onSelect: reload }}
+          >
+            Couldn’t load who is in <bdi>{name}</bdi>.
+          </Callout>
+        </SpaceShell>
+      );
     return (
       <SpaceShell
         space={space}
@@ -83,21 +113,25 @@ export function TeamPage({
           tab === 'files' ||
           tab === 'archive' ||
           tab === 'trash' ||
-          (tab === 'assets' && assetKindOfView(view) !== 'brand')
+          (tab === 'assets' && (own !== null || assetKindOfView(view) !== 'brand'))
             ? tab
             : DEFAULT_TEAM_TAB
         }
         filesCount={filesCount}
         title={name}
-        icon={initialsOf(name)}
-        tone="brand"
+        icon={own ? <MyWorkIcon /> : initialsOf(name)}
+        tone={own ? 'sky' : 'brand'}
       >
         {children}
       </SpaceShell>
     );
   }
-  if (load.state === 'loading') return <TeamPageSkeleton />;
-  const { details } = load;
+  // The reader's own space draws at once, as it always has, on what the page knows of it; who is in it fills in.
+  if (load.state === 'loading' && !(own && tab !== 'people')) return <TeamPageSkeleton />;
+  const details =
+    load.state === 'found'
+      ? load.details
+      : { team: teamOfOwn(own!), members: [], inviteLink: null };
   const teamHelp = helpHref?.({ kind: 'team', id: teamId });
 
   return (
@@ -108,7 +142,7 @@ export function TeamPage({
         viewerId={viewerId}
         helpHref={teamHelp}
         tab={tab}
-
+        own={own !== null}
         filesCount={filesCount}
         content={children}
         onGone={() => {
@@ -135,12 +169,31 @@ export function TeamPage({
   );
 }
 
-/** After leaving or deleting a team its card, and the control that was focused, are gone: the keyboard lands on My
- *  Work's row in the sidebar, where the person now is, or (on a phone, where the sidebar is in its drawer) on the
+// The own space's tabs that need nothing accounts says of it.
+const OWN_WITHOUT_DETAILS: ReadonlySet<SpaceTab> = new Set([
+  'files',
+  'dashboard',
+  'archive',
+  'trash',
+  'assets',
+]);
+
+/** The own space as its token or the list names it, before its details are read. */
+const teamOfOwn = ({ id, name, role }: OwnSpaceRef): TeamDetails['team'] => ({
+  id,
+  name,
+  organisation: null,
+  myRole: role,
+  myMemberId: null,
+  madeForPerson: true,
+});
+
+/** After leaving or deleting a team its card, and the control that was focused, are gone: the keyboard lands on the
+ *  reader's own space's row in the sidebar, where the person now is, or (on a phone, where the sidebar is in its drawer) on the
  *  sections bar, rather than on the page's body. */
 export function landOnMyWork(): void {
   const row = document.querySelector<HTMLElement>(
-    `[data-explorer] aside [role="treeitem"][data-tree-label="${SIDEBAR_LABELS.myWork}"]`,
+    `[data-explorer] aside [role="treeitem"][data-tree-label="${CSS.escape(ownSpaceName())}"]`,
   );
   row?.focus({ preventScroll: true });
   if (row && document.activeElement === row) return;

@@ -16,6 +16,7 @@ const SHARED_TAB_STORE = [
   'index-app/src/item-tab-reads.ts',
   'index-app/src/item-tab-writes.ts',
   'index-app/src/room/storage/anonymise.ts',
+  'api-core/src/testing/item-sqlite-d1.ts',
 ];
 
 const WRITES_TABS =
@@ -39,9 +40,9 @@ const KNOWN_WRITERS: Record<string, number> = {
   // one in through tabWriteStatements (the app's insertTab), and a later body from another holder replaces the data
   // in the same batch as this file's bodyTaken, which stamps the element count and replaces its references.
   'api/src/document-room/tab-shares.ts': 1,
-  // The test database's stand-in for a document's purge (its object deletes everything it stores); the
+  // The shared test database's stand-in for a document's purge (its object deletes everything it stores); the
   // references go with the tabs by their foreign key.
-  'api/src/test-sqlite-d1.ts': 1,
+  'api-core/src/testing/item-sqlite-d1.ts': 1,
 };
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

@@ -1,14 +1,19 @@
+import {
+  describeChangesetChecks,
+  describeRevertChecks,
+} from '@liveworkspace/api-core/testing/changeset-checks-suite';
 import { describeChangesetRoutes } from '@liveworkspace/api-core/testing/changesets-routes-suite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../person/profiles', () => import('../test-profiles'));
 import { clearTestProfiles, setTestProfile } from '../test-profiles';
 import { sentJson } from '@liveworkspace/vitest-config/sent-request';
-import { CHANGESET_MAX_OPERATIONS } from '@livedocuments/api-schema';
+import { CHANGESET_MAX_OPERATIONS, CHANGESET_PART_MAX_BYTES } from '@livedocuments/api-schema';
 import { elementFingerprint, type Element } from '@livedocuments/document';
 import { testShareLink } from '../test-sqlite-d1';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import { captureTelemetry, TELEMETRY_ON } from '@liveworkspace/telemetry/testing';
 import type { Env } from '../types';
+import { TabTooLargeError } from '../limits';
 import { makeTestRouteContext } from './test-route-context';
 import { refreshAfterRead } from './changesets';
 import { handleDocuments } from './documents';
@@ -202,4 +207,34 @@ describe('submitting a changeset', () => {
     expect(stored(db).map((e) => e.id)).toEqual(['a', 'b']);
     expect(records(db)).toEqual([]);
   });
+});
+
+const checksKit = {
+  item: 'document',
+  storeOf: (db: SqliteD1) => db.env.DOCUMENT_DB,
+  linkTable: 'document_tabs',
+  tabTooLarge: () => new TabTooLargeError('t1', 1, 'test'),
+  box,
+  call,
+  setUp,
+  stored,
+  records,
+};
+describeChangesetChecks({
+  ...checksKit,
+  submit,
+  elementComments: true,
+  pagesTemplate: 'article',
+  maxOperations: CHANGESET_MAX_OPERATIONS,
+});
+describeRevertChecks({
+  ...checksKit,
+  partMaxBytes: CHANGESET_PART_MAX_BYTES,
+  change: async (db: SqliteD1, edit = 'label') => {
+    const body =
+      edit === 'swap'
+        ? { replace: { elements: stored(db).toReversed() } }
+        : { operations: [{ op: 'set', target: 'a', fields: { label: 'new' } }] };
+    return (await (await submit(db, body, {})).json<{ changeset: { id: string } }>()).changeset.id;
+  },
 });

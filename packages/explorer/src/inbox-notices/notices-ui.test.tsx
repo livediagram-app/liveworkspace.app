@@ -131,7 +131,9 @@ describe('a new row shows', () => {
     expect(card.textContent).toContain('Roadmap › Q3');
     const open = screen.getByRole('link', { name: 'Open in Inbox' });
     expect(open.getAttribute('href')).toBe('/explorer/inbox?at=t%3Alivediagram%3Ad1%3At1%3Ae1');
-    expect(screen.getByRole('status').textContent).toBe('Priya mentioned you');
+    expect(screen.getByRole('status').textContent).toBe(
+      'Priya mentioned you. Press F6 to reach Open in Inbox.',
+    );
   });
 
   it('a card handed over, an access request and a share', () => {
@@ -556,6 +558,27 @@ describe('on opening a file', () => {
     thread({ elementId: 'new', latestAt: NOW - 100, latestText: 'Ship it?' }),
   ];
 
+  // Work Tracker 2204 (owner, 2027-01-01): Open Inbox stood on a line of its own with room to spare beside the words.
+  it.each([1, 12, 128])('says %i unread on one row: the words, Open Inbox, close', (n) => {
+    const t = setup({}, { open: false });
+    t.answer({
+      threads: Array.from({ length: n }, (_, i) =>
+        thread({ elementId: `p${i}`, latestAt: NOW - 1 - i }),
+      ),
+    });
+    const card = notice()!;
+    expect(card.getAttribute('data-toast-layout')).toBe('inline');
+    expect(card.querySelector('[data-toast-foot]')).toBeNull();
+    const row = card.querySelector('[data-toast-row]')!;
+    expect(row.firstElementChild!.textContent).toBe(
+      `You have ${n} unread Inbox ${n === 1 ? 'item' : 'items'}`,
+    );
+    expect(row.contains(screen.getByRole('link', { name: 'Open Inbox' }))).toBe(true);
+    expect(card.lastElementChild!.contains(screen.getByRole('button', { name: 'Dismiss' }))).toBe(
+      true,
+    );
+  });
+
   it('counts the unread rows alone: no who, quote or place, and Open Inbox at the newest', async () => {
     const t = setup({}, { open: false });
     t.answer({ threads: waiting });
@@ -565,7 +588,9 @@ describe('on opening a file', () => {
     expect(card.textContent).not.toContain('Ship it?');
     expect(card.textContent).not.toContain('Roadmap');
     expect(card.getAttribute('aria-label')).toBe('Inbox notice: You have 2 unread Inbox items');
-    expect(screen.getByRole('status').textContent).toBe('You have 2 unread Inbox items');
+    expect(screen.getByRole('status').textContent).toBe(
+      'You have 2 unread Inbox items. Press F6 to reach Open Inbox.',
+    );
     const open = await screen.findByRole('link', { name: 'Open Inbox' });
     expect(open.getAttribute('href')).toBe('/explorer/inbox?at=t%3Alivediagram%3Ad1%3At1%3Anew');
     fireEvent.click(open);

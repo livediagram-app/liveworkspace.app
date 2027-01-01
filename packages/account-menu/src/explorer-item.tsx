@@ -7,7 +7,7 @@ import {
   workspaceOriginFor,
 } from '@liveworkspace/sites';
 
-// The account menu's Explorer item, the same everywhere a signed-in person opens an account menu: liveworkspace.app's
+// The account menu's Explorer item, the same everywhere anyone, signed in or a guest, opens an account menu: liveworkspace.app's
 // header, the Explorer, every app's marketing pages (AccountMenu) and every editor (the workbench's AuthControls)
 // (liveworkspace/docs/specs/010-site/site.md "The header", Work Tracker 1877). One label, one icon, one address.
 

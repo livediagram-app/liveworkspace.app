@@ -15,6 +15,10 @@ Web, Public Roadmaps, Subscribe to Calendar, Custom Domains, Google Drive Sync a
   [organisation](#organisations) pays for them, which pays for each person once.
 - Every limit is the space's, over everything it owns in every app: none is per item (owner, 2026-11-22).
 
+**My Work** is what this page calls a person's own space until their account is converted. From then on it is an ordinary
+space, made for them, and every rule here for "another space" is its rule
+([A person's own space](../003-accounts/own-space.md), and [below](#a-persons-own-space)).
+
 In code and in this spec a **team** is a space other than My Work; the word is never shown. A row or an answer from
 before the two tiers may still hold the tier `team`: it is read as `pro` everywhere, and never written.
 
@@ -57,10 +61,12 @@ Usage is charged to the item's **owner**, never to the person acting.
 Whether a person or a team subscribes is shown only to that person or that team's members. A collaborator is told
 the limits they meet by the item's own app, and never the owner's tier.
 
-An owner is written as the index writes a scope: `p:<accountId>` for My Work, `t:<teamId>` for any other
-space.
+An owner is written as a scope. An item names **the space it is in**: `t:<teamId>`, or `t:my_<accountId>` for one that
+names no team. `p:<accountId>` is a **person**, and means whichever space is their own now (AI with no file open, their
+own calendar feed). An answer names the owner by whichever it was asked for.
 
-**A guest's item.** An item whose owner has no account (someone who has not signed in yet) has nobody to charge. One
+**A guest's item.** An item whose owner has no account (someone who has not signed in yet), or that is in a guest's space
+(`my_guest_…`), whatever team it names, has nobody to charge. The service refuses a guest's scope by either name. One
 rule holds in every app, from one helper (`itemPayer` in `@liveworkspace/subscription`):
 
 - It gets **Free's limits**, held to that one item, since there is no account to count them against: Public Roadmaps and Public Knowledgebases, which Free
@@ -204,7 +210,8 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
 - **Diagrams Kept in GitHub are Pro's** (Thomas, 2026-12-31): a repository in charge of a livediagram diagram, which then
   locks and changes by pull request ([github-diagrams.md](../../../../livediagram/docs/specs/027-repositories/github-diagrams.md#pro)),
   is `githubDiagrams` in the limits, a yes or no as Google Drive Sync is. It follows the diagram's owner (its space's tier),
-  never who connected GitHub. A diagram in a Free space doesn't lock, and one that was locked unlocks and stays as it is when
+  never who connected GitHub. Connecting a repository is refused from a space on Free, with Upgrade to Pro in Connect's place
+  (Work Tracker 2163); linking one and syncing copies one way stays free. A diagram in a Free space doesn't lock, and one that was locked unlocks and stays as it is when
   its space moves to Free: the connection is kept, and it locks again once the space has Pro. A service that can't say changes nothing.
 - **Custom Domains are Pro's** (livesites, build plan step 10): a published site served at the owner's own domain
   (Cloudflare for SaaS custom hostnames) is `customDomains` in the limits, a yes or no as Subscribe to Calendar is:
@@ -450,7 +457,7 @@ mock's own pages are not there.
   moves it on a month), and the controls are bounded by the same rules (a renewal only near the period's end, seats
   1 or more).
 
-Only its owner may subscribe My Work or manage its billing, whoever else is in it. Only its admins may subscribe
+Only its owner may subscribe a My Work not converted yet, or manage its billing, whoever else is in it. Only its admins may subscribe
 another space, and only the person whose card pays opens its billing page ([Whose card pays](#whose-card-pays)). Who is an admin is asked of accounts **at that
 moment**, for the checkout, for the portal and for every change made in the mock portal: a sign-in's word on it can
 be fifteen minutes old, and a billing page stays open longer than a role may last. If accounts cannot answer, the
@@ -548,6 +555,30 @@ notice can be met in a minute. It is off unless set: `.dev.vars.example` carries
 shows Free's real figures (owner, 2026-11-22). Staging and production ignore it. The comparison still shows the real figures; the
 meters and notices show what the server enforced.
 
+### A person's own space
+
+What this service keeps for a My Work is kept under `p:<accountId>`. Converting the account
+([own-space.md](../003-accounts/own-space.md#converting-the-ones-from-before)) puts all of it under `t:my_<accountId>`: the
+subscription, its customers and payers, the month's use, what is published and the requests for Pro.
+
+- **Nobody is charged again and nothing stops.** The subscription is the same one, on the same card, renewing on the same
+  day. The rows move in one batch, and every read finds them under one name or the other within its own statement, so
+  there is no moment at which the space reads as Free or its use as 0.
+- **Whose card pays is written down as it converts**: its owner's. So another admin doesn't find a billing page open to
+  them that was hers alone. From then on the rules are [any space's](#whose-card-pays): any admin may subscribe it, only
+  whoever pays opens the billing page, and a payer who leaves is not charged again.
+- **Stripe is told after.** The subscription's `metadata.owner`, and its description where that says My Work, are set
+  once the rows have moved. One Stripe didn't take is told again by a repeat of the call and by the hourly sweep. Nothing
+  waits on it: `p:<accountId>` at Stripe, in an old event or from a checkout opened before, is read as that space.
+- **Both names holding something** should not happen, and loses nothing: counts are added, and of two subscriptions the
+  one that is live is kept, else the one a card pays for, else the one that lasts longest. If both are paid for, the
+  other is set to take no new month, and the log says so for a refund.
+- **It can be put back**, use since included. Counts that were added are taken apart again. One paid for by another admin
+  is still theirs to leave: their card stops as in any space ([Whose card pays](#whose-card-pays)), and its person pays as a
+  customer of their own.
+- **What was paid for stays with the space it was paid for.** Someone an admin takes out of the space made for them has a
+  new space, on Free; the old one keeps its Pro to the end of the month they paid for.
+
 ## When the owner is deleted
 
 When an account is closed, or a team or an organisation is deleted, what it paid for is **cancelled at once** (owner,
@@ -572,13 +603,17 @@ organisation's last team leaving it.
   cancel doesn't wait for the hour. The nudge only names owners and is never believed: this service asks accounts about
   each first, so a forged one does nothing. One that is lost costs nothing but the wait for the sweep.
 - **Stripe failing** leaves the row as it was and is tried again by the next sweep, until it is done.
+- **A person's own space** goes as any space does, by what accounts says of the space. One that closes with its account is
+  cancelled, whether or not it was converted. One with other people in it outlives the account: its subscription is not
+  cancelled, and the card of whoever left is stopped at the end of the month. A My Work not converted yet that outlives
+  its account is converted then. While accounts can't say whether the space is still here, nothing is done.
 - **A checkout paid after its owner went** is cancelled the same way, by the next sweep (an organisation's at once,
   when Stripe reports it).
 
 ## Whose card pays
 
 A space's subscription is paid by one person's card: whoever took it at the checkout, its **payer** (Thomas, 2026-12-30,
-Work Tracker 2083). My Work's is always its owner. The service keeps who that is for each subscription, with the Stripe
+Work Tracker 2083). A My Work's is its owner. The service keeps who that is for each subscription, with the Stripe
 customer their card is under (`subscription_payers`).
 
 **The billing page is the payer's.** Only they open Stripe's portal, where the card, the invoices and Cancel are, and

@@ -27,6 +27,11 @@ import {
   shareMyWork,
   spaceLimitOf,
 } from '../teams.ts';
+import { callOwnSpace } from '../own-spaces/services.ts';
+import { tellOwnSpace, tellOwnSpaceSoon, tellUntoldOf } from '../own-spaces/tell.ts';
+import { readDefaultSpace, setDefaultSpace } from '../teams/default-space.ts';
+import { countFilesAt } from '../teams/ending.ts';
+import { readOwnSpace, seeOwnSpaceName } from '../teams/own-space.ts';
 import { inviteDaySpent, takeInviteEmails } from '../teams/invite-day.ts';
 import { leavingSteps, stopBeforeLeaving } from '../teams/leaving.ts';
 import { nudgeAboutPeople, pokeBilling } from '../billing-poke.ts';
@@ -137,6 +142,16 @@ export async function teamRoutes(
   // Team events are counted under the app the actor signed up through, found when the batch goes (telemetry.ts).
   const home = () => signupAppOf(db, actor.id);
 
+  // They have seen what their space is called now (own-space.md "Its name").
+  if (section === 'own-space' && id === 'name-seen' && !sub && method === 'POST') {
+    await seeOwnSpaceName(db, actor.id);
+    return json({ ok: true });
+  }
+
+  // Settings' Default Space, and the answer to being asked for one (ending-a-space.md "The default space").
+  if (section === 'default-space' && !id && method === 'PUT')
+    return answer(await setDefaultSpace(db, actor.id, (await readBody(request)).spaceId));
+
   // Sharing their own My Work, once they have accepted that whoever they add sees everything in it.
   if (section === 'my-work' && id === 'share' && !sub && method === 'POST') {
     const shared = await shareMyWork(db, actor, (await readBody(request)).accepted);
@@ -173,11 +188,16 @@ export async function teamRoutes(
         return answer(result);
       }
       if (method === 'DELETE') {
-        const result = await deleteTeam(db, actor, id);
+        const result = await deleteTeam(db, actor, id, Date.now(), {
+          asked: await readBody(request),
+          countFiles: countFilesAt(env),
+          settleOwn: (person) => tellOwnSpace(db, callOwnSpace(env), person),
+        });
         if (result.ok) {
           reportServerEvent(env, 'Team', 'Deleted', null, home);
           returnTeamsWork(env, [id], waitUntil);
           pokeBilling(env, waitUntil, { teams: [id] });
+          tellUntoldOf(env, waitUntil, id);
         }
         return answer(result);
       }
@@ -280,13 +300,16 @@ export async function teamRoutes(
             subId,
             Date.now(),
             stopBeforeLeaving(leavingSteps(env)),
+            (await readBody(request)).defaultSpaceId,
           );
           if (result.ok && result.value.teamDeleted) returnTeamsWork(env, [id], waitUntil);
-          if (result.ok) {
-            reportServerEvent(env, 'Team', 'Removed', REMOVED_TYPES[result.value.removed], home);
-            if (result.value.teamDeleted) pokeBilling(env, waitUntil, { teams: [id] });
-          }
-          return answer(result);
+          if (!result.ok) return answer(result);
+          const { ownSpaceOf, ...value } = result.value;
+          reportServerEvent(env, 'Team', 'Removed', REMOVED_TYPES[value.removed], home);
+          if (value.teamDeleted) pokeBilling(env, waitUntil, { teams: [id] });
+          // Out of their own space, another id is theirs: the services hear at once.
+          if (ownSpaceOf) tellOwnSpaceSoon(env, waitUntil, ownSpaceOf);
+          return json(value);
         }
       }
     }
@@ -348,16 +371,33 @@ export async function teamRoutes(
 // --- The reads both doors answer: the session's on liveworkspace.app, the bearer's on an app's address ---
 
 async function myTeams(db: Env['AUTH_DB'], actor: Reader): Promise<Response> {
-  const [teams, myWork, invitations, organisations, organisationInbox] = await Promise.all([
-    listMyTeams(db, actor.id),
-    // Their own My Work, once they have shared it (accounts.md "Sharing My Work").
-    myWorkOf(db, actor.id),
-    listMyInvitations(db, actor.email),
-    listMyOrganisations(db, actor.id),
-    // What waits on them from organisations: requests to answer, and notices (organisations.md "Telling people").
-    readOrganisationInbox(db, actor.id),
-  ]);
-  return json({ teams, myWork, invitations, organisations, organisationInbox });
+  const [teams, own, held, defaultSpace, myWork, invitations, organisations, organisationInbox] =
+    await Promise.all([
+      listMyTeams(db, actor.id),
+      // Their own space (teams/own-space.ts), apart from the rest: a page that lists `teams` shows nothing twice.
+      listMyTeams(db, actor.id, { own: true }),
+      readOwnSpace(db, actor.id),
+      readDefaultSpace(db, actor.id),
+      // The same for a page from before own spaces, once other people are in it (accounts.md "Sharing My Work").
+      myWorkOf(db, actor.id),
+      listMyInvitations(db, actor.email),
+      listMyOrganisations(db, actor.id),
+      // What waits on them from organisations: requests to answer, and notices (organisations.md "Telling people").
+      readOrganisationInbox(db, actor.id),
+    ]);
+  return json({
+    teams,
+    own: own[0]
+      ? { ...own[0], renamed: held?.renamed_at != null && held.name_seen_at === null }
+      : null,
+    // They deleted or left their own and have not needed one since (ending-a-space.md): `own` null alone says not converted.
+    noOwn: held !== null && !own[0],
+    defaultSpace: { id: defaultSpace.id, ask: defaultSpace.ask },
+    myWork,
+    invitations,
+    organisations,
+    organisationInbox,
+  });
 }
 
 async function teamMembers(
@@ -385,6 +425,8 @@ async function teamMembers(
       organisationId: me.organisationId,
       myRole: me.role,
       myMemberId: me.memberId,
+      // Made for a person (own-space.md "The mark"): in no organisation, and not to be deleted yet.
+      ...(me.madeForPerson ? { madeForPerson: true } : {}),
       // `organisation` when the reader is not in it and runs it as its organisation's admin.
       via: me.via,
       pendingOrganisation,

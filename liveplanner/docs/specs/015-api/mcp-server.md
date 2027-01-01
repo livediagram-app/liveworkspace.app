@@ -177,7 +177,7 @@ is refused, naming the tab, before anything is written. `add_tab` does the same.
    a clear message naming the offending tab).
 2. **Keeps the model's placement.** Elements are kept at the `x` and `y` given; nothing is laid out for the model,
    and a tab may hold only the Plan elements (§4.7a).
-3. **Tags it as made by AI.** The create sends `source: 'mcp'`, which the Explorer's **Made by AI** filter (`made-by:ai`, [Explorer filters](../013-workspace/explorer-filters.md)) reads, so a user's own work and AI-made projects can be told apart wherever either is filed. Unfiled, it sits at the root of My Work like any other project, with its **Made by AI** badge. (Earlier this find-or-created a real "Generated" folder, then the Explorer showed a Generated view; provenance is a filter, not a place.) The create also sends the creation `intent` of the first tab it built and the template it used, so with no folder named the server files it in the user's [default folder](../013-workspace/default-folders.md) for that intent, when they have one.
+3. **Tags it as made by AI.** The create sends `source: 'mcp'`, which the Explorer's **Made by AI** filter (`made-by:ai`, [Explorer filters](../013-workspace/explorer-filters.md)) reads, so a user's own work and AI-made projects can be told apart wherever either is filed. Unfiled, it sits at the root of the user's [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) like any other project, with its **Made by AI** badge. (Earlier this find-or-created a real "Generated" folder, then the Explorer showed a Generated view; provenance is a filter, not a place.) The create also sends the creation `intent` of the first tab it built and the template it used, so with no folder named the server files it in the user's [default folder](../013-workspace/default-folders.md) for that intent, when they have one.
 4. **Persists** all tabs via `POST /api/projects` (which seeds a `tabs[]` array
    and accepts `source`). A tab given as a `template` travels
    as such and is compiled by the api ([API app](api.md)), so the MCP and the
@@ -188,9 +188,16 @@ is refused, naming the tab, before anything is written. `add_tab` does the same.
    ([API](api.md#marking-a-project-used)) for a model making many projects in one go,
    so a batch never pushes the user's own work out of reach. Absent, nothing is sent and the
    create counts.
-5. **Returns** the new `id`, tab count + ids, the folder ("My Work" for the root,
+5. **Returns** the new `id`, tab count + ids, the folder (the own space's name for the root, such as "Ada’s Space",
    or the name of the default folder it was filed in), the deep-link `url`,
    **and the rendered PNG of the first tab** so the user sees the result inline.
+
+**Where it goes.** The optional `folder` (a name, a path or an id) and `space` (a team's name or id, or `personal`) file the
+plan there; a `space` alone is its top. They are read as every app's create reads them
+([Folders and moving](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#folders-and-moving)): a name two folders have is
+refused with both listed, and so is a folder nobody has or one the person can't add to, before anything is made. The answer's
+`folder` then says the path and the space (`Clients/Acme in Ops`). With neither, the plan is filed by its default folder, as
+any create that names no place.
 
 ### 4.3a `add_tab`
 
@@ -428,7 +435,7 @@ assistant to "rename that" or "delete the old one":
   (`PUT /api/projects/<id>/tabs/<tabId>/name`, no whole-tab save). Non-destructive.
 - **`delete_project`**: `{ projectId, tabId? }`. Moves the project to the
   [Trash](../013-workspace/trash.md) (`DELETE /api/projects/<id>`), restorable
-  for 7 days on Free or 30 on Pro (the space owner's plan), and says how long in its result (`trashed: true`,
+  for 7 days on Free or 30 on Pro (the space's plan), and says how long in its result (`trashed: true`,
   `restorableForDays`, from the delete's `X-Trash-Purge-At`).
   There is no permanent option: an AI tool can only ever bin a project, never
   destroy it. A permanent delete stays with the person (the Explorer's Trash) or
@@ -475,7 +482,7 @@ index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are de
   team, or `teamId: 'personal'`). Returns `{ unarchived, id, name, library, url }`, `library` as `find_projects` names it. A plan that is not archived is refused 409
   `not_archived` and stays where it is.
 - **`find_projects` with `archived: true`** lists only the archived plans of every space the user is in, `library` naming each
-  one's; **`archivedIn`** (`personal`, or a team's id or name) those of one space (`&team=<id>` in place of `team=all`; `GET /api/projects?team=all&archived=1`,
+  one's; **`archivedIn`** (a team's id or name; for the user's own space `personal`, My Work, its name or its id; a name two spaces have is refused, with both ids) those of one space (`&team=<id>` in place of `team=all`; `GET /api/projects?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived plan is never listed.
 - While archived, every tool that opens or changes the plan (`read_project`, `update_project` and the rest) is
   refused 409 `archived`, in words that name `unarchive_project` (`@liveworkspace/agent-verbs/api-refusal`). So is `delete_project`, whether it deletes the plan or one of its tab: a refusal the api names by code (`archived`, `trashed`, `not_owner`,
@@ -924,7 +931,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (223,000; 218,000 until survey rounds, Work Tracker 2065; 216,000 until a board's Rows layout, Work Tracker 2014; 215,000 until a Dashboard's `fields`, Work Tracker 1995); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (223,200; 223,000 until a create's `folder` and `space` and the site rules, Work Tracker 2142 and 2112; 218,000 until survey rounds, Work Tracker 2065; 216,000 until a board's Rows layout, Work Tracker 2014; 215,000 until a Dashboard's `fields`, Work Tracker 1995); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 250,833 before
   the element format moved and output schemas went shallow (2026-11-21), 202,468 after.
 - **A tab by its name.** Where a tool reads a tab (`read_project`, `update_project`, the tools that load a tab the same way,
@@ -1126,7 +1133,7 @@ failed: production counted no successful `view_tab` in the five days after the v
 
 - **Streaming progress** from tools (the SDK supports it; v1 returns once).
 - **Folder / team management** via MCP: there are no tools to list, rename, or
-  move folders (create_project files new projects at the root of the user's My Work, or their default folder);
+  move folders (create_project files new projects at the root of the user's own space, or their default folder);
   more `/api` surface can be wrapped later if demand appears. (Share-link
   creation IS in scope now: `share_project`, [§4.8](#48-share_project); managing
   folders/teams themselves stays out.)

@@ -3,6 +3,7 @@
 // Trash are the index's (liveworkspace/docs/specs/004-index/one-explorer.md); the doors an API client still calls for those are
 // answered from it (site-index-routes.ts).
 
+import { withSpaceTold } from '@liveworkspace/api-kit/redact-item';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import type { Tab } from '@livesites/design';
 import { isValidTab, migrateIncomingTab } from '@livesites/design';
@@ -210,7 +211,8 @@ function createRequestOf(body: Record<string, unknown>): ItemCreateRequest | Res
     ...(typeof body.folderId === 'string' || body.folderId === null
       ? { folderId: body.folderId }
       : {}),
-    ...(typeof body.teamId === 'string' ? { teamId: body.teamId } : {}),
+    // Null is the caller's own space, on purpose; left out, it is their default space.
+    ...(typeof body.teamId === 'string' || body.teamId === null ? { teamId: body.teamId } : {}),
     // The intent as the index keeps it, one word for filters and defaults ("pages:diagram"), as the editor sends it.
     intent: intent ? [intent.mode, intent.tabKind].join(':') : null,
     source: itemSourceOf(body.source),
@@ -396,7 +398,7 @@ export async function handleSiteRequest(ctx: SiteRouteContext): Promise<Response
       // first per-tab fetch already has data.
       if (seeded) {
         try {
-          await seedTabs(env, body.id, seeded, savedAt);
+          await seedTabs(env, body.id, seeded, owner, savedAt);
         } catch (error) {
           if (error instanceof TabTooLargeError) return payloadTooLarge();
           throw error;
@@ -406,7 +408,7 @@ export async function handleSiteRequest(ctx: SiteRouteContext): Promise<Response
       if (!clash) console.info('[sites] created', { siteId: body.id, marked: making.markUsed });
       // A genuine create may be the owner's tenth design (docs/specs/014-identity/transactional-email.md #6).
       if (!clash) ctx.waitUntil?.(notifyMilestone(env, owner));
-      return json({ site: liveDoc }, { status: 201 });
+      return json({ site: liveDoc && withSpaceTold(liveDoc, owner, ctx.teams) }, { status: 201 });
     }
   }
 
@@ -430,7 +432,7 @@ export async function handleSiteRequest(ctx: SiteRouteContext): Promise<Response
       // (docs/specs/025-community/community.md); a tab-scoped visitor
       // (docs/specs/013-workspace/tab-scoped-share-links.md) sees the other tabs locked.
       const caller = ctx.resolveOwner();
-      const reader = redactSiteForReader(d, caller);
+      const reader = redactSiteForReader(d, caller, ctx.teams);
       // Its space's own read carries the post's state, for the header's Public badge after a reload.
       const seen =
         caller !== null && grant.shareCode === null
@@ -484,7 +486,7 @@ export async function handleSiteRequest(ctx: SiteRouteContext): Promise<Response
       // change_tabs, as a site has one tab).
       if (ctx.token && liveDoc && (name !== existing.name || order))
         ctx.waitUntil?.(relaySiteRename(env, id, liveDoc.name, liveDoc.tabs));
-      return json({ site: liveDoc ? redactSiteForReader(liveDoc, owner) : liveDoc });
+      return json({ site: liveDoc ? redactSiteForReader(liveDoc, owner, ctx.teams) : liveDoc });
     }
   }
 

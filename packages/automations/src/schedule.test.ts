@@ -40,6 +40,16 @@ describe('a rule time', () => {
 });
 
 describe('the days a trigger falls on', () => {
+  it('is On a Date’s one day, and its end’s where it has one', () => {
+    const day: AutomationTimed = { kind: 'on_date', on: '2026-12-17', at: '09:00' };
+    const until = { on: '2027-01-02', at: '07:00' };
+    const days = ['2026-12-17', '2026-12-18', '2027-01-02'];
+    expect(days.map((d) => firesOn(day, d))).toEqual([true, false, false]);
+    expect(days.map((d) => firesOn({ ...day, until }, d))).toEqual([true, false, true]);
+    // A time no rule may hold counts from midnight, never as no moment at all.
+    expect(iso(nextMoment({ ...day, at: 'soon' }, 'UTC', 0))).toBe('2026-12-17T00:00:00.000Z');
+  });
+
   it('follows a Repeat: weekdays, chosen days, a day of the month past its end its last', () => {
     expect(firesOn({ kind: 'scheduled', every: 'weekday', at: '09:00' }, '2026-11-14')).toBe(false);
     expect(firesOn({ kind: 'scheduled', every: 'weekday', at: '09:00' }, '2026-11-16')).toBe(true);

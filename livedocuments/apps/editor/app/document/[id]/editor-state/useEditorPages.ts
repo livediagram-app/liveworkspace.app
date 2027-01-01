@@ -45,7 +45,7 @@ export function useEditorPages({
 }) {
   // Unmemoised by the React Compiler, as the one hook it was cut from was (see ../useEditorState.ts).
   'use no memo';
-  const { embedMode, pageLockGuardRef, commitTabs } = documentSlice;
+  const { embedMode, pageLockGuardRef, commitTabs, tickTabs } = documentSlice;
   const { activeId, setSelectedId, setEditingId, setMultiSelectedIds } = selectionSlice;
   const {
     openComments,
@@ -224,7 +224,7 @@ export function useEditorPages({
 
   // A history commit of whole tabs, for a Participant: each tab it changes passes its guard first, or none lands
   // (docs/specs/013-workspace/share-roles.md). Its article writing commits through here.
-  const guardedCommitTabs = (map: (ts: Tab[]) => Tab[]) => {
+  const guarded = (land: typeof commitTabs) => (map: (ts: Tab[]) => Tab[]) => {
     if (editsBlocked) return;
     const live = tabsRef.current;
     const next = map(live);
@@ -233,8 +233,11 @@ export function useEditorPages({
       if (!before || before === tab) continue;
       if (!participant.guardCommit(before, tab)) return;
     }
-    commitTabs(map);
+    land(map);
   };
+  const guardedCommitTabs = guarded(commitTabs);
+  // The same for what joins the step before it (useArticles joinTabs).
+  const guardedTickTabs = guarded(tickTabs);
 
   // Tab-level history commit scoped to the ACTIVE tab, for mutations
   // that touch more than the elements array — the layer ops and the
@@ -282,6 +285,7 @@ export function useEditorPages({
     structureBlocked,
     commit,
     guardedCommitTabs,
+    guardedTickTabs,
     commitActiveTab,
     findOpenRef,
     find,

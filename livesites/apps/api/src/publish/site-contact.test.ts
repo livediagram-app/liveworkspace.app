@@ -3,9 +3,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Site } from '@livesites/design/site';
 import type { Env } from '../types';
+import { ContactSends, SEND_HOLD_MS, type SendBy, type SendEnd } from './contact-sends';
+import { nodeRegistrySql } from './testing';
 
 const site = vi.fn();
-vi.mock('./site-registry', () => ({ siteRegistry: () => ({ site }) }));
+let sends: ContactSends;
+vi.mock('./site-registry', () => ({
+  siteRegistry: () => ({
+    site,
+    contactState: async (key: string) => sends.state(key),
+    claimContact: async (key: string, by: SendBy) => sends.claim(key, by),
+    contactToEmail: async (key: string) => sends.toEmail(key),
+    settleContact: async (key: string, end: SendEnd) => sends.settle(key, end),
+  }),
+}));
 const emailOf = vi.fn<(...a: unknown[]) => unknown>();
 vi.mock('../accounts/people', () => ({ emailOf: (...a: unknown[]) => emailOf(...a) }));
 const sendEmail = vi.fn(async () => ({ sent: true }));
@@ -24,6 +35,7 @@ const FIELDS = [
 ];
 let contactFile: object;
 let planner: ReturnType<typeof vi.fn<(req: Request) => Promise<Response>>>;
+const noteAnswer = vi.fn(async (..._a: unknown[]) => {});
 let limited: boolean;
 let secret: string | undefined;
 let siteverify: ReturnType<typeof vi.fn<(url: string, init: RequestInit) => Promise<Response>>>;
@@ -40,6 +52,7 @@ const env = () =>
     LIVEPLANNER_KEY: 'k-live',
     CONTACT_RATE_LIMITER: { limit: async () => ({ success: !limited }) },
     TURNSTILE_SECRET_KEY: secret,
+    SITE_ROOM: { idFromName: (n: string) => n, get: () => ({ noteAnswer }) },
   }) as unknown as Env;
 
 const post = (body: object) =>
@@ -60,6 +73,7 @@ const answers = {
 };
 
 beforeEach(() => {
+  sends = new ContactSends(nodeRegistrySql());
   site.mockReset().mockResolvedValue({
     siteId: 's1',
     owner: 'u1',
@@ -69,6 +83,7 @@ beforeEach(() => {
   });
   emailOf.mockReset().mockResolvedValue('owner@example.com');
   sendEmail.mockClear();
+  noteAnswer.mockReset().mockResolvedValue(undefined);
   planner = vi.fn(async () => new Response(JSON.stringify({ made: true }), { status: 201 }));
   limited = false;
   secret = 'turnstile-secret';
@@ -97,6 +112,18 @@ describe('POST /api/site-contact', () => {
     expect(msg.html).toContain('Two loaves');
     expect(msg.html).not.toContain('extra');
     expect(planner).not.toHaveBeenCalled();
+  });
+
+  it('counts an answer once it is sent on, by its form alone, and is never failed by the count', async () => {
+    await post({ siteId: 's1', sectionId: 'sec_1', answers });
+    expect(noteAnswer.mock.calls).toEqual([['s1', 'sec_1']]);
+    sendEmail.mockResolvedValueOnce({ sent: false });
+    expect((await post({ siteId: 's1', sectionId: 'sec_1', answers })).status).toBe(503);
+    expect(noteAnswer).toHaveBeenCalledTimes(1);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    noteAnswer.mockRejectedValueOnce(new Error('busy'));
+    expect((await post({ siteId: 's1', sectionId: 'sec_1', answers })).status).toBe(201);
+    warn.mockRestore();
   });
 
   it('refuses a post without a person check, a token for elsewhere, and every post with no secret', async () => {
@@ -329,5 +356,167 @@ describe('the card and the reply', () => {
   it('replies only to an address that reads as one', () => {
     expect(replyToOf([{ kind: 'email', value: 'not an address' }])).toBeNull();
     expect(replyToOf([{ kind: 'email', value: 'a@b.co' }])).toBe('a@b.co');
+  });
+});
+
+describe('a message sent twice', () => {
+  const ID = 'sendAAAAAAAAAAAAAAAAAA';
+  const KEY = `s1:${ID}`;
+  const plan = { kind: 'plan', planId: 'p1', cardTypeId: 'lead', status: 'new' };
+  const toPlan = () =>
+    void (contactFile = { contacts: { sec_1: { fields: FIELDS, sendTo: plan } } });
+  const send = () => post({ siteId: 's1', sectionId: 'sec_1', answers, sendId: ID });
+  const errorOf = async (res: Response) => (await res.json<{ error: string }>()).error;
+
+  beforeEach(() => {
+    for (const level of ['info', 'warn'] as const)
+      vi.spyOn(console, level).mockImplementation(() => {});
+  });
+
+  it('is one email: the second is told it was sent, its used token never checked', async () => {
+    expect((await send()).status).toBe(201);
+    siteverify.mockClear();
+    expect((await send()).status).toBe(201);
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(siteverify).not.toHaveBeenCalled();
+    // Another message, or one without an id, is its own.
+    await post({ siteId: 's1', sectionId: 'sec_1', answers, sendId: `${ID.slice(0, -1)}B` });
+    await post({ siteId: 's1', sectionId: 'sec_1', answers });
+    expect(sendEmail).toHaveBeenCalledTimes(3);
+  });
+
+  it('goes on the next try when the first was refused', async () => {
+    sendEmail.mockResolvedValueOnce({ sent: false });
+    expect((await send()).status).toBe(503);
+    emailOf.mockRejectedValueOnce(new Error('accounts down'));
+    expect((await send()).status).toBe(503);
+    expect((await send()).status).toBe(201);
+    expect(sendEmail).toHaveBeenCalledTimes(2);
+  });
+
+  it('pressed twice at once is one email, the other told it is being sent', async () => {
+    const both = await Promise.all([send(), send()]);
+    expect(both.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(await errorOf(both.find((r) => r.status === 409)!)).toBe('sending');
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives liveplanner the same id each try, which makes one card of them', async () => {
+    toPlan();
+    planner.mockRejectedValueOnce(new DOMException('timed out', 'TimeoutError'));
+    expect((await send()).status).toBe(502);
+    expect((await send()).status).toBe(201);
+    const ids = await Promise.all(
+      planner.mock.calls.map(async ([req]) => (await req.json<{ sendId: string }>()).sendId),
+    );
+    expect(ids).toEqual([ID, ID]);
+    expect((await send()).status).toBe(201);
+    expect(planner).toHaveBeenCalledTimes(2);
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it('is never emailed beside a card an earlier try may have made', async () => {
+    toPlan();
+    planner.mockRejectedValueOnce(new Error('lost'));
+    await send();
+    for (const refusal of [
+      Response.json({ error: 'not_checked' }, { status: 503 }),
+      new Response(null, { status: 403 }),
+    ]) {
+      planner.mockResolvedValueOnce(refusal);
+      expect((await send()).status).toBe(503);
+    }
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect((await send()).status).toBe(201);
+  });
+
+  it('is emailed once when its plan took nothing, and a plan that refused may be tried again', async () => {
+    toPlan();
+    planner.mockResolvedValueOnce(new Response(null, { status: 429 }));
+    expect((await send()).status).toBe(429);
+    planner.mockResolvedValueOnce(new Response(null, { status: 403 }));
+    expect((await send()).status).toBe(201);
+    expect((await send()).status).toBe(201);
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(planner).toHaveBeenCalledTimes(2);
+  });
+
+  describe('when the email service is slow to answer', () => {
+    let finish: { resolve: () => void; reject: (err: unknown) => void };
+    let pending: Promise<unknown>[];
+    const slow = () =>
+      handleSiteContact(
+        new Request('https://api.internal/api/site-contact', {
+          method: 'POST',
+          body: JSON.stringify({
+            siteId: 's1',
+            sectionId: 'sec_1',
+            answers,
+            sendId: ID,
+            challenge: 'tok',
+          }),
+        }),
+        {
+          ...env(),
+          EMAIL: {
+            send: () =>
+              new Promise((resolve, reject) => {
+                finish = { resolve: () => resolve({ messageId: 'm' }), reject };
+              }),
+          },
+        } as unknown as Env,
+        (p) => void pending.push(p),
+      );
+    beforeEach(() => {
+      pending = [];
+      // The real one gives up waiting after 10 seconds, its send still going.
+      sendEmail.mockImplementationOnce((async (e: Env) => {
+        void e.EMAIL!.send({} as never).then(
+          () => {},
+          () => {},
+        );
+        return { sent: false };
+      }) as never);
+    });
+
+    it('waits, then says it was sent once the email has gone', async () => {
+      const first = await slow();
+      expect([first.status, await errorOf(first)]).toEqual([409, 'sending']);
+      expect(await errorOf(await send())).toBe('sending');
+      expect(noteAnswer).not.toHaveBeenCalled();
+      finish.resolve();
+      await Promise.all(pending);
+      expect((await send()).status).toBe(201);
+      expect(sendEmail).toHaveBeenCalledTimes(1);
+      // Counted when it went, and not again for the second try.
+      expect(noteAnswer.mock.calls).toEqual([['s1', 'sec_1']]);
+    });
+
+    it('sends again only when it was refused', async () => {
+      await slow();
+      finish.reject(Object.assign(new Error('no'), { code: 'E_RECIPIENT_SUPPRESSED' }));
+      await Promise.all(pending);
+      expect((await send()).status).toBe(201);
+      expect(sendEmail).toHaveBeenCalledTimes(2);
+    });
+
+    it('never sends again when nobody can say', async () => {
+      await slow();
+      finish.reject(new Error('Network connection lost.'));
+      await Promise.all(pending);
+      expect(await errorOf(await send())).toBe('unsure');
+      expect(sendEmail).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('whose end could not be written down is not sent again', async () => {
+    const settle = vi.spyOn(sends, 'settle').mockImplementation(() => {
+      throw new Error('registry down');
+    });
+    expect((await send()).status).toBe(201);
+    settle.mockRestore();
+    expect(await errorOf(await send())).toBe('sending');
+    expect(sends.state(KEY)).toBe('busy');
+    expect(SEND_HOLD_MS).toBeGreaterThan(35_000);
   });
 });

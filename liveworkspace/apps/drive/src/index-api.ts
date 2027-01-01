@@ -148,7 +148,8 @@ function mirrorTrash(items: readonly Item[], space: string): MirrorTrashed[] {
 }
 
 // The index narrows every list to the space already. It names a space's id on each row, but none on what its reader owns
-// in their own My Work (one-explorer-contracts.md "A shared My Work").
+// in the space made for them (one-explorer-contracts.md "A shared My Work"), whichever form it is in. An own space with
+// another id is named like any other, since a sync reads as a person with no space of their own in hand.
 const inSpace = (teamId: string | null, space: string): boolean =>
   teamId === space || (teamId === null && myWorkOwner(space) !== null);
 

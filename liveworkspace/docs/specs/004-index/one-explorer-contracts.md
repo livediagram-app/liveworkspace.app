@@ -85,7 +85,7 @@ comma-separated, ≤ 50>`. Every person route then answers as that account, but 
   secret.
 - **The Google Drive sync's service acting for a space** ([drive.md](../005-drive/drive.md) "Contracts > The index"):
   `Authorization: Bearer <INDEX_KEY_DRIVE>`, `X-Index-App: drive`, `X-Index-Person: <who connected it>` and
-  `X-Index-Drive-Team: <space>`, a team's id or `my_<accountId>` for a My Work. It reads (`GET` only) `/items`, `/trash`
+  `X-Index-Drive-Team: <space>`, a space's id (`my_<accountId>` for the one made for a person, converted or not). It reads (`GET` only) `/items`, `/trash`
   and `/folders` (every other person route is 404) for that space's items in every app: its lists are not filtered to one
   app (an `app` or `apps` filter it sends still applies) but every view is narrowed to the space, with nothing archived;
   another space's item answers 404. `X-Index-Teams` and `X-Share-Code` are ignored. No space named, or a guest id, is
@@ -130,11 +130,13 @@ silently. The app hands off again on the first page load that needs it once it h
 still holds, the app presents that token in a form body (never a query string), so a guest whose cookie Safari
 cleared keeps their id; the cookie wins when both name a guest, and a chain of renewals by token alone ends 180 days
 after the cookie last vouched for the guest ([accounts.md](../003-accounts/accounts.md#renewing-without-the-cookie)).
+An Explorer opened from an app in a browser with no cookie asks that app to prove its guest the same way before it makes
+a new one ([accounts.md](../003-accounts/accounts.md#opening-the-explorer-without-the-cookie)).
 
 **Becoming an account.** When someone signs in or signs up on liveworkspace.app with an `lw_guest`
 cookie, accounts tells the index (`POST /internal/merge`, accounts' own key), which moves the guest's
 items, folders, opens and placement defaults to the account in one batch, and clears the
-cookie. Where both opened a link to one item, Shared With Me keeps the link opened last, as when one person opens two,
+cookie. They land in the account's own space ([own-space.md](../003-accounts/own-space.md#guests)), whoever else is in it. Where both opened a link to one item, Shared With Me keeps the link opened last, as when one person opens two,
 and never one that has expired over one that works. The index then tells each app, `POST /api/internal/people/:guest/merge {into}` (at once, and from its
 frequent cron until the app confirms, for up to a week), so the app moves what it keeps for the guest beside
 their items, such as their images or its own per-person store (`personMerged` in `@liveworkspace/index-app`). A link visitor with no identity needs no redirect: a share code is enough for a grant.
@@ -328,8 +330,8 @@ nothing, rather than a restore that changed nothing or a purge of a live item (`
 
 **How long the Trash keeps an item** (owner, Work Tracker 1582: "Free accounts get 7 days of Trash, Pro gets 30
 days"). The Trash is a Pro limit (`trashDays`, [subscription.md](../019-subscription/subscription.md) "Tiers and
-limits"), and it follows the **owner of the space** the item was deleted from: My Work's Trash keeps what the
-account's own tier keeps, a team's Trash what the team's tier keeps, whoever deleted it. Free keeps an item 7 days;
+limits"), and it follows the **space** the item was deleted from: its Trash keeps what the space's own tier keeps, whoever deleted
+it. Free keeps an item 7 days;
 Pro keeps it 30. A guest's item is Free's (subscription.md "A guest's item"); an item that names no
 owner keeps 30. With `PRO_ENABLED` off there are no tiers and every Trash keeps 30 days, as it always did.
 
@@ -425,13 +427,13 @@ space, out of its lists, and closed to opening and editing until it is brought b
   event with `{archived: '1'}` is recorded, in its team's audit log too. The app is told to end the sessions its links
   admitted (`POST <app>/api/internal/items/:id/revoke`).
 - **A file only its maker sees there.** What was archived before each space had an Archive had been taken to its
-  maker's own Archived, whichever space it came from. It is in the Archive of that person's My Work, and stays **theirs
-  alone**, whoever else is in that My Work, until they bring it back. It is told apart by its scope, `a:<owner>` with no
+  maker's own Archived, whichever space it came from. It is in the Archive of that person's own space, and stays **theirs
+  alone**, whoever else is in that space, until they bring it back. It is told apart by its scope, `a:<owner>` with no
   `p:` or `t:` in it, and by `archivedAlone: true` on the item. Nobody who was not already its maker is ever answered for
   one: every door is `404`, and no list, search, count or Trash of theirs holds it. What a deleted team's Archive gives back
   is kept the same way ("A deleted team"). Nothing new is put there otherwise.
 - `view=archived` lists what is archived in every space the person is in, or in the `team` filter's alone (`personal`
-  for their My Work, with what is theirs alone there), newest change first, with `app` and the lens. `view=search`
+  for their own space, with what is theirs alone there), newest change first, with `app` and the lens. `view=search`
   includes the Archive of each space it searches. Every other list leaves archived items out: their scope is in none, and
   their open, use-day, link and Inbox rows are gone. `GET /space-dash` answers `archived`, how many the space's Archive
   holds up to 20 (`SPACE_DASH_ARCHIVED_CAP`), which the Archive tab shows by.
@@ -450,8 +452,8 @@ space, out of its lists, and closed to opening and editing until it is brought b
 - An app's unarchive door (`POST /api/<collection>/:id/unarchive`, the MCP's `unarchive_<noun>` and the CLI's
   `unarchive`) asks with `?from=archived`: an item that is not archived is `409 not_archived` and nothing moves. There
   `teamId: null` (or none) is **the item's own space**, since every CLI and MCP from before each space had an Archive
-  sends it when nobody named one; beside a folder of the caller's My Work it is their My Work, as those meant it; and
-  `teamId: 'personal'` is their My Work outright. The CLI's `--team` takes a team's id or its name, case ignored, or
+  sends it when nobody named one; beside a folder of the caller's own space it is that space, as those meant it; and
+  `teamId: 'personal'` is their own space outright. The CLI's `--team` takes a team's id or its name, case ignored, or
   `personal`; two teams of one name are listed with their ids, never picked between.
 - `GET /api/<collection>?archived=1` lists what is archived in every space, or in `team=<id>` or `team=personal` alone;
   each item carries its `teamId`.
@@ -673,11 +675,13 @@ steps, dueAt?, audience, people?, mine?, counts?, teams?}], admin, name}`. An ac
 ## Closing an account
 
 When a liveworkspace account closes, accounts tells the index (`POST /internal/purge-person`
-`{personId, teamIds, names?}`, accounts' own key, the one the merge uses), and the index removes everything it
-holds for that person:
+`{personId, teamIds, names?, ownSpaceOpen?}`, accounts' own key, the one the merge uses), and the index removes everything it
+holds for that person. With `ownSpaceOpen`, others are still in the space made for them: whatever of it is in the old form
+is made the space's first, here and in media, and `503` answers when media can't
+([blueprint](../003-accounts/blueprints/own-space.md#the-one-call)).
 
-- **Purged**, as a permanent delete is, with the content dropped by each app: every item they own in
-  every app, the Trash included, and with each one its opens, share links, password,
+- **Purged**, as a permanent delete is, with the content dropped by each app: every item of theirs in a space that
+  closed with them, in every app, the Trash included, every item only they could see (their own old form and `a:<owner>`), and with each one its opens, share links, password,
   Shared with me rows and comment and action rows.
 - **Deleted**: their folders, opens (Recent), use
   days (Most Used), Shared with me rows, placement defaults, their calendar feeds ([Calendar feeds](#calendar-feeds)),
@@ -687,8 +691,9 @@ holds for that person:
   [one-explorer.md "Favourites removed"](one-explorer.md#favourites-removed)), and the guests merged into them
   (`person_aliases`, [Becoming an account](#guests)), so no grant names those keys again (a copy stays only for
   the apps' notices, below).
-- **Kept by the team**: an item or folder they made in a team stays with that team, its owner anonymised.
-  `teamIds` names the teams that closed with the account (one it ran alone); their items and folders in
+- **Kept by the space**: an item or folder they made in a space that goes on stays there, its owner anonymised, their own
+  space included when others are in it ([own-space.md](../003-accounts/own-space.md#closing-an-account)).
+  `teamIds` names the spaces that closed with the account (each it was alone in); their items and folders in
   those go too, while anyone else's go to whoever made them, as in any deleted team
   ([A deleted team](#a-deleted-team)).
 - **Anonymised**: on other people's items, a comment thread they are in or are mentioned in, an action
@@ -752,7 +757,7 @@ leaves its detail. A team that closed with the account loses its log.
 The connections they added ([webhooks.md](webhooks.md)) are paused, their creator `deleted`, for anyone who can edit
 the document to delete or resume; those on their own documents go with the documents when those are deleted.
 
-Their My Work's Google Drive flag (`drive_teams`, below) goes too, and the old `drive_people` one; accounts has stopped
+The Google Drive flag (`drive_teams`, below) of each space that closed goes too, and the old `drive_people` one; accounts has stopped
 every sync they connected before it asks.
 
 Grants are not stored (they lapse within 10 minutes), and the link codes of their own items go with the
@@ -768,18 +773,23 @@ A team ends when an admin (its own, or its organisation's) deletes it, when its 
 that ran it alone. Its work outlives it: **each item goes to whoever made it, or, where their account is closed, to
 whoever deleted the team** (owner, 2026-12-25).
 
-- **What moves**: every item in the team, in every app, as a move to My Work puts it there: its owner's own, in no team,
-  at the top of My Work, `updatedAt` as it was, with a `moved` event in its History that names nobody. An item in the
+- **What moves**: every item in the team, in every app, as a move to that person's [own
+  space](../003-accounts/own-space.md#which-space-is-someones-own) puts it there: theirs,
+  at the top of it, `updatedAt` as it was, with a `moved` event in its History that names nobody. An item in the
   team's Trash goes to that person's Trash, with the purge date it had. Its share links, comments and connected tabs
-  go with it. No item is refused or deleted because My Work is then over a limit; from then on each follows its new
-  owner's tier, its version history included, as anything in their My Work does. It keeps
+  go with it. No item is refused or deleted because that space is then over a limit; from then on each follows that
+  space's tier, its version history included, as anything in it does. It keeps
   showing the pictures it places from the team's gallery, for as long as it places them
   ([../006-media/media.md](../006-media/media.md#team-galleries) "Leaving a team"); the team's Library goes.
-- **What was in its Archive** goes to whoever made it the same way, in My Work's Archive: still archived, and theirs alone
-  there whoever else is in their My Work ("Archived", "A file only its maker sees there"), since nobody chose to show it to
+- **Someone who has no space of their own gets one first** (`POST /api/account/index/own-spaces`), and nothing goes to them
+  until accounts has said which it is. Someone deleting **their own space** chooses instead what happens to the files they
+  made in it: moved to another of their spaces, or deleted for good
+  ([ending-a-space.md](../003-accounts/ending-a-space.md#where-the-files-go)).
+- **What was in its Archive** goes to whoever made it the same way, in their own space's Archive: still archived, and theirs alone
+  there whoever else is in it ("Archived", "A file only its maker sees there"), since nobody chose to show it to
   them. A team left holding only an Archive is found by the cron as any other.
 - **Folders**: the team's folders go once it holds no item. A folder is the team's, filled by several people, so no one
-  person's My Work takes it; an item leaving a team lands in no folder for the same reason.
+  person's space takes it; an item leaving a team lands in no folder for the same reason.
 - **Who deleted it**: whoever pressed Delete Team, an organisation's admin from outside the team included, or the last
   member, whose leaving deleted it. Only accounts says: its event of the deletion (`team_deleted`, in the organisation's
   [audit log](team-audit-log.md)), else the one admin the team's own rows name
@@ -857,7 +867,9 @@ updatedAt}`; 409 `folder_exists`, `cycle`. Deleting moves children (folders and 
   family, or `<app>:mode:<mode>` for one that opens in that mode. An intent is `<mode>:<kind>[:<family>]`
   (`draw:diagram`, `plan:board:kanban`), or one word naming a family. `POST /items` with no `folderId` key, no team
   and an `intent` files the item in the first working default of its kind's key, its template's, its mode's, then
-  the app's (`placementDefaultKeysFor`); a default in a gone folder or a left team is skipped. The Explorer's
+  the app's (`placementDefaultKeysFor`); a default in a gone folder or a left team is skipped, and
+  with none the item goes to the person's default space
+  ([ending-a-space.md](../003-accounts/ending-a-space.md#the-default-space)). The Explorer's
   Default Folders lists the app's entry, the app's modes and kinds (`defaultFolderOptions`), then its template
   families. An explicit
   `folderId: null` is the root chosen on purpose and wins over any default.
@@ -878,14 +890,14 @@ updatedAt}`; 409 `folder_exists`, `cycle`. Deleting moves children (folders and 
 A folder moves with its subfolders and every live file in them. **Each file moves as one moved on its own does, by the
 same code** (`item-moves.ts`), so its access after can't differ:
 
-- **Who may.** Someone in both spaces: joined members of each team, or its owner for a My Work. A token's claim can be
+- **Who may.** Someone in both spaces: joined members of each, or its owner for a My Work not converted yet. A token's claim can be
   older than a removal, so a move between spaces (one file's too) asks accounts who is in each now; while accounts can't
   say, the claim stands, as everywhere. Not in the space it is in: 404. Not in the one it goes to: 403
   `not_team_member`. The parent named must be a folder of the space it goes to (404 `folder_not_found`). There is no
   limit by plan or by a space's settings on what is moved into a space; if one is made, it belongs in `item-moves.ts`,
   where a file and a folder both meet it.
-- **What it becomes.** Between teams a file keeps its owner. Out of a team into a My Work, it is that My Work's owner's;
-  out of a My Work into a team, the mover's. Whoever reached it only by being in the space it left no longer does.
+- **What it becomes.** Between spaces a file keeps its maker. Moved into the mover's own space, it is theirs
+  (`placedAfterMove`). Into a My Work not converted yet it is that My Work's owner's, and out of one the mover's. Whoever reached it only by being in the space it left no longer does.
 - **What goes with it.** Share links and who was let in by one, passwords and sign-in rules stay. So does a Community
   post, by the rule of the space it is in now ([community.md](../007-community/community.md#where-the-file-is-now)): it
   stops showing in a team whose organisation has publishing off. Courses are asked of the new space. A Space made by Call is kept.
@@ -919,17 +931,23 @@ folders}}`. A `teamId` it is already in is a move inside the space, so a request
 
 ## A shared My Work
 
-A person can add people to My Work ([accounts.md](../003-accounts/accounts.md#sharing-my-work)). Its items and folders
-stay exactly as they were: `owner_id` the owner, `team_id` null, scope `p:<owner>`. What changes is who reaches them.
+A person's own space is an ordinary space: its rows name it (`team_id` `my_<accountId>`, scope `t:my_<accountId>`) and
+everything said of a team here is true of it. The one difference on the wire is its name to the person whose own it is:
+`teamId: null`, as always, and its id to everyone else in it ([own-space.md](../003-accounts/own-space.md#which-space-is-someones-own),
+[its blueprint](../003-accounts/blueprints/own-space.md)).
 
-- **Its id on the wire** is `my_<ownerId>` (`myWorkId` and `myWorkOwner` in `@liveworkspace/api-schema`), the only id a
-  `teams` claim, an `X-Index-Teams` or a `team=` ever names it by. It is never stored on a row here.
+This section is about one **not converted yet**, whose owner may have added people to it all the same
+([accounts.md](../003-accounts/accounts.md#sharing-my-work)). Its items and folders
+have `owner_id` the owner, `team_id` null, scope `p:<owner>`.
+
+- **Its id on the wire** is `my_<ownerId>` too (`myWorkId` and `myWorkOwner` in `@liveworkspace/api-schema`), the only id a
+  `teams` claim, an `X-Index-Teams` or a `team=` names it by. No row stores it until the account is converted.
 - **Access.** A person whose teams hold `my_<ownerId>` edits every item and folder of that owner's whose `team_id` is
   null, as a joined member edits a team's. Nothing else of the owner's: not what they archived before each space had an
-  Archive (theirs alone, scope `a:<owner>`), not another space's, not an item shared with them, and none of what is a person's rather than a space's
-  (their Inbox, history, settings, kits, AI keys, picture gallery and Drive connection).
-- **As its scope.** `my_<ownerId>` reads as the scope `p:<ownerId>` in every list, search, dashboard, Trash and folder
-  tree, so a member finds it wherever they find a team.
+  Archive (theirs alone, scope `a:<owner>`), not another space's, not an item shared with them, and none of what is a
+  person's rather than a space's (their Inbox, history, settings, kits and picture gallery).
+- **As its scope.** `my_<ownerId>` reads as both scopes, `p:<ownerId>` and `t:my_<ownerId>`, in every list, search,
+  dashboard, Trash and folder tree (`scopesOfSpace`), so a member finds it wherever they find a team, before and after.
 - **Making and moving there.** An item or folder a member makes in it, or moves into it, is the owner's (`owner_id` the
   owner, `team_id` null), so it stays when they leave, and the owner's My Work pays for it. Moving one out needs the
   same access and gives it to the place it goes.
@@ -974,7 +992,7 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
 - `GET /items/:id/community`: where the item and the caller stand for the Community, for the item's app to decide by
   ([community.md](../007-community/community.md#who-may-publish-edit-and-remove)): `{joined, admin, space, spaceName,
 organisation, organisationName, publishing, putAway}`, as accounts says now. Only for its owner or a member: a link's
-  visitor is 403, anyone else 404; 503 `accounts_unavailable` when accounts can't say. A person's own My Work asks nobody.
+  visitor is 403, anyone else 404; 503 `accounts_unavailable` when accounts can't say. A My Work not converted yet asks nobody.
 - The levels a new link may grant are each app's (`APP_LINK_LEVELS`, most capable first) and so is the level a link
   made without one grants (`APP_DEFAULT_LINK_LEVEL`), both in `packages/index-client`: every app offers Editor,
   Participant and Viewer and starts at Editor, except livehuddle, which offers Editor and Participant and starts at
@@ -1099,8 +1117,8 @@ organisation, organisationName, publishing, putAway}`, as accounts says now. Onl
 - A connected tab's pass is a share link like these, made by `POST /items/:id/connections` and handed out only by
   `GET /connections/:id` ([connected-tabs.md](connected-tabs.md)).
 
-Who gets what, the rule the grant applies: the owner of a personal item, and every joined member of a team item's
-team, edit everything; anyone else needs a live share link (its level, and its tab when it is scoped to one). A
+Who gets what, the rule the grant applies: every joined member of the item's space (and the owner of an item that names
+none) edits everything; anyone else needs a live share link (its level, and its tab when it is scoped to one). A
 request that comes in through a public link (a Community post's, its code sent) opens at the link's level for everyone,
 the owner and the team's members included: the post's viewer and embed are a viewing surface, so its author never
 edits there, and the grant, `GET /share/:code` and every door read `view` (owner, 2026-11-10). Without the code their
@@ -1529,8 +1547,8 @@ never every minute.
 ### A shared tab stays in one scope
 
 A tab shared between items never crosses from one team into another, or between a team and someone's own items:
-its holders are all items of one team, or all personal items of one owner. Each item's **scope** is the index's:
-its team when it has one, else its owner. The rule is one helper, `sameItemScope` (with `itemScopeOf`, an index
+its holders are all items of one space. Each item's **scope** is the index's:
+its team when it has one, else its owner's own space (`my_<owner>`, by which the two forms are one). The rule is one helper, `sameItemScope` (with `itemScopeOf`, an index
 item's `{team, owner}`) in `@liveworkspace/index-client`, so a browser and an app's server judge it alike; the same
 rule keeps a liveplanner Card field to plans in its own plan's space
 ([item-types.md "The same space"](../../../../liveplanner/docs/specs/026-plan/item-types.md#cross-plan-same-space)).
@@ -1599,11 +1617,11 @@ the item for the person and has that app write it.
 ## Google Drive sync
 
 The index's half of [drive.md](../005-drive/drive.md) "Contracts > The index" (`apps/index/src/drive.ts`). One kind of
-flag, a space's (`drive_teams`), a My Work's under `my_<accountId>`. With `INDEX_KEY_DRIVE` only (an app's key is 401, and
+flag, a space's (`drive_teams`), the one made for a person under `my_<accountId>`, converted or not. With `INDEX_KEY_DRIVE` only (an app's key is 401, and
 the Drive key opens no other `/app` route):
 
 - `GET /app/teams/:id/drive?person=` answers `{ mirrored, admin, member, included }`: whether it has a sync, whether that
-  person runs it and is in it now (accounts' answer, null when it can't say; a My Work's owner does while they
+  person runs it and is in it now (accounts' answer, null when it can't say; the owner of a My Work not converted yet does while they
   have an account), and whether its plan has the sync; `&name=1` adds their name. `PUT { actorId, folderName, quiet? }` sets the flag, `DELETE
 { actorId, folderName, stopped? }` clears it and `PATCH { actorId, folderName, from? | paused? }` notes a rename, a pause or a
   resume, each with its audit row in one batch (`204`; none for a `quiet` PUT).

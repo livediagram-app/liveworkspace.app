@@ -29,7 +29,7 @@ export function kitSnapshots(
   const db = env.SITE_DB;
   const keep = (keptIds: readonly string[]) =>
     ruleSnapshotKeep(env, 'livesites.app', db, siteId, owner() ?? undefined, keptIds);
-  const door = () => siteSnapshotDoor(env, siteId);
+  const door = () => siteSnapshotDoor(env, siteId, null);
   return itemKitSnapshots({
     itemWord: KINDS.itemWord,
     list: () => listSnapshots(db, siteId),

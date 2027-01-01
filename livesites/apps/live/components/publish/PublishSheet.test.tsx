@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The Publish sheet's states (docs/specs/040-publishing/blueprints/publish-panel.md "Tests"): never published, a run
 // in progress, live, failed checks, a guest, an Editor who is not the owner, and the custom domain's states.
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DomainStatus, PublishStatus } from '@livesites/api-schema/publish';
 import { PublishSheet } from './PublishSheet';
@@ -147,7 +147,9 @@ describe('the Publish sheet', () => {
       screen
         .getByRole('link', { name: 'livesites.app/live/harbour-and-hearth' })
         .getAttribute('href'),
-    ).toBe('https://www.livesites.app/live/harbour-and-hearth/');
+    ).toMatch(
+      /^https:\/\/www\.livesites\.app\/live\/harbour-and-hearth\/\?ls-look=\d{4}-\d\d-\d\d$/,
+    );
     expect(screen.getAllByRole('button', { name: 'Copy Link' }).length).toBeGreaterThan(0);
   });
 
@@ -241,8 +243,9 @@ describe('the Publish sheet', () => {
     );
     expect(screen.getByRole('button', { name: 'Publish 3 Changes' })).toBeTruthy();
     expect(screen.getByText('livesites.app/live/harbour-and-hearth')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Open Site' }).getAttribute('href')).toBe(
-      'https://www.livesites.app/live/harbour-and-hearth/',
+    expect(screen.getByRole('link', { name: 'Open Site' }).getAttribute('href')).toMatch(
+      // Marked as the editor's own look, which the host counts none of.
+      /^https:\/\/www\.livesites\.app\/live\/harbour-and-hearth\/\?ls-look=/,
     );
     expect(screen.getByText('Live · free address')).toBeTruthy();
     expect(screen.getByText('0.9 s')).toBeTruthy();
@@ -251,6 +254,26 @@ describe('the Publish sheet', () => {
     expect(screen.getAllByRole('button', { name: /^Roll back to/ })).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Unpublish' }));
     expect(screen.getByText(/stays yours for 30 days/)).toBeTruthy();
+  });
+
+  it('stops saying the site is live once it is unpublished', async () => {
+    show(liveStatus());
+    act(() => {
+      const run = runAfter(
+        { steps: [], percent: 2, outcome: null, failure: null, warnings: [], startedAt: 0 },
+        { type: 'done', status: liveStatus(), warnings: [] } as never,
+      );
+      Object.assign(getPublishState(), { run });
+      acceptStatus('site-1', liveStatus());
+    });
+    expect(getPublishState().run?.outcome).toBe('done');
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify(liveStatus({ state: 'unpublished' })), { status: 200 }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Unpublish' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Unpublish Site' }));
+    await waitFor(() => expect(getPublishState().status?.state).toBe('unpublished'));
+    await waitFor(() => expect(getPublishState().run).toBeNull());
   });
 
   it('keeps an Editor who is not the owner to Publish and Roll Back', () => {
@@ -384,7 +407,7 @@ describe('the Publish sheet', () => {
     const { unmount } = show(
       liveStatus({ domain: domain({ releasesAt: Date.now() + 5.5 * DAY }) }),
     );
-    expect(screen.getByText("6 days left to connect it, then it's released.")).toBeTruthy();
+    expect(screen.getByText('6 days left to connect it, then it’s released.')).toBeTruthy();
     unmount();
     show(liveStatus({ domain: domain({ state: 'live', releasesAt: Date.now() + DAY }) }));
     expect(screen.queryByText(/left to connect it/)).toBeNull();

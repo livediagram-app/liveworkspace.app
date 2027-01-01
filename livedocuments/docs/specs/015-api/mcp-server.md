@@ -187,7 +187,7 @@ canvas overrides; the model then personalises labels via `update_document`'s
    piled at ~one point (`nodesLookUnplaced`). The server never overrides the
    model's spatial intent; when it does lay out it reuses the editor's engine, so
    the model is never _forced_ into pixel-perfect placement.
-3. **Tags it as made by AI.** The create sends `source: 'mcp'`, which the Explorer's **Made by AI** filter (`made-by:ai`, [Explorer filters](../013-workspace/explorer-filters.md)) reads, so a user's own work and AI-made documents can be told apart wherever either is filed. Unfiled, it sits at the root of My Work like any other document, with its **Made by AI** badge. (Earlier this find-or-created a real "Generated" folder, then the Explorer showed a Generated view; provenance is a filter, not a place.) The create also sends the creation `intent` of the first tab it built and the template it used, so with no folder named the server files it in the user's [default folder](../013-workspace/default-folders.md) for that intent, when they have one.
+3. **Tags it as made by AI.** The create sends `source: 'mcp'`, which the Explorer's **Made by AI** filter (`made-by:ai`, [Explorer filters](../013-workspace/explorer-filters.md)) reads, so a user's own work and AI-made documents can be told apart wherever either is filed. Unfiled, it sits at the root of the user's [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) like any other document, with its **Made by AI** badge. (Earlier this find-or-created a real "Generated" folder, then the Explorer showed a Generated view; provenance is a filter, not a place.) The create also sends the creation `intent` of the first tab it built and the template it used, so with no folder named the server files it in the user's [default folder](../013-workspace/default-folders.md) for that intent, when they have one.
 4. **Persists** all tabs via `POST /api/documents` (which seeds a `tabs[]` array
    and accepts `source`). A tab given as a `template` travels
    as such and is compiled by the api ([API app](api.md)), so the MCP and the
@@ -198,7 +198,7 @@ canvas overrides; the model then personalises labels via `update_document`'s
    ([API](api.md#marking-a-document-used)) for a model making many documents in one go,
    so a batch never pushes the user's own work out of reach. Absent, nothing is sent and the
    create counts.
-5. **Returns** the new `id`, tab count + ids, the folder ("My Work" for the root,
+5. **Returns** the new `id`, tab count + ids, the folder (the own space's name for the root, such as "Ada’s Space",
    or the name of the default folder it was filed in), the deep-link `url`,
    **and the rendered PNG of the first tab** so the user sees the result inline.
 
@@ -211,6 +211,13 @@ eval run that knew only `create_document` had to guess both the template's name 
 
 **Style** (owner, 2026-11-25): `style` (a recipe or `"auto"`) and `font` dress every new tab, as
 [the style guide](../011-theme/style-guide.md) "Agents" says; the guide is the `livedocuments://guide/styles` resource.
+
+**Where it goes.** The optional `folder` (a name, a path or an id) and `space` (a team's name or id, or `personal`) file the
+document there; a `space` alone is its top. They are read as every app's create reads them
+([Folders and moving](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#folders-and-moving)): a name two folders have is
+refused with both listed, and so is a folder nobody has or one the person can't add to, before anything is made. The answer's
+`folder` then says the path and the space (`Clients/Acme in Ops`). With neither, the document is filed by its default folder, as
+any create that names no place.
 
 ### 4.3a `add_tab`
 
@@ -561,7 +568,7 @@ assistant to "rename that" or "delete the old one":
   (`PUT /api/documents/<id>/tabs/<tabId>/name`, no whole-tab save). Non-destructive.
 - **`delete_document`**: `{ documentId, tabId? }`. Moves the document to the
   [Trash](../013-workspace/trash.md) (`DELETE /api/documents/<id>`), restorable
-  for 7 days on Free or 30 on Pro (the space owner's plan), and says how long in its result (`trashed: true`,
+  for 7 days on Free or 30 on Pro (the space's plan), and says how long in its result (`trashed: true`,
   `restorableForDays`, from the delete's `X-Trash-Purge-At`).
   There is no permanent option: an AI tool can only ever bin a document, never
   destroy it. A permanent delete stays with the person (the Explorer's Trash) or
@@ -608,7 +615,7 @@ index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are de
   team, or `teamId: 'personal'`). Returns `{ unarchived, id, name, library, url }`, `library` as `find_documents` names it. A document that is not archived is refused 409
   `not_archived` and stays where it is.
 - **`find_documents` with `archived: true`** lists only the archived documents of every space the user is in, `library` naming each
-  one's; **`archivedIn`** (`personal`, or a team's id or name) those of one space (`&team=<id>` in place of `team=all`; `GET /api/documents?team=all&archived=1`,
+  one's; **`archivedIn`** (a team's id or name; for the user's own space `personal`, My Work, its name or its id; a name two spaces have is refused, with both ids) those of one space (`&team=<id>` in place of `team=all`; `GET /api/documents?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived document is never listed.
 - While archived, every tool that opens or changes the document (`read_document`, `update_document` and the rest) is
   refused 409 `archived`, in words that name `unarchive_document` (`@liveworkspace/agent-verbs/api-refusal`). So is `delete_document`, whether it deletes the document or one of its tab: a refusal the api names by code (`archived`, `trashed`, `not_owner`,
@@ -1004,7 +1011,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (108,000 since `change_pages` names the eleven layout categories and `list_layouts` answers one category's layouts, in place of every layout's whenToUse line, so a new layout or category no longer grows it, at 107,090 bytes where it was 127,147, Work Tracker 1767; 128,000 since the Detail slides came in, seven where there were three, at 127,650 bytes, Work Tracker 1737; 127,500 since the Design slides came in, seven in a category that had none, at 127,223 bytes, Work Tracker 1736; 127,000 since the Agenda infographics came in, seven where there were four, at 126,567 bytes after their whenToUse lines were cut to about 90 characters each, Work Tracker 1740; 126,500 since the Time slides came in, seven where there were five, Work Tracker 1735; 126,000 since the Steps slides came in, seven where there were four, Work Tracker 1734; 125,500 since the Highlights slides say when to use each, when not and what to fill in, Work Tracker 1731; 124,000 since the Agenda slides came in, seven where there were four, Work Tracker 1729, and the Content slides' fuller when-to-use lines, Work Tracker 1730; 121,000 since each layout id carries when to use it, Work Tracker 1728; 107,000 until then, 105,000 until `style_document`); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (108,600 since a create takes `folder` and `space`; 108,000 since `change_pages` names the eleven layout categories and `list_layouts` answers one category's layouts, in place of every layout's whenToUse line, so a new layout or category no longer grows it, at 107,090 bytes where it was 127,147, Work Tracker 1767; 128,000 since the Detail slides came in, seven where there were three, at 127,650 bytes, Work Tracker 1737; 127,500 since the Design slides came in, seven in a category that had none, at 127,223 bytes, Work Tracker 1736; 127,000 since the Agenda infographics came in, seven where there were four, at 126,567 bytes after their whenToUse lines were cut to about 90 characters each, Work Tracker 1740; 126,500 since the Time slides came in, seven where there were five, Work Tracker 1735; 126,000 since the Steps slides came in, seven where there were four, Work Tracker 1734; 125,500 since the Highlights slides say when to use each, when not and what to fill in, Work Tracker 1731; 124,000 since the Agenda slides came in, seven where there were four, Work Tracker 1729, and the Content slides' fuller when-to-use lines, Work Tracker 1730; 121,000 since each layout id carries when to use it, Work Tracker 1728; 107,000 until then, 105,000 until `style_document`); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 136,821 before
   the element format moved and output schemas went shallow (2026-11-21), 96,528 after.
 - **A tab by its name.** Where a tool reads a tab (`read_document`, `update_document`, the tools that load a tab the same way,
@@ -1240,7 +1247,7 @@ failed: production counted no successful `view_tab` in the five days after the v
 
 - **Streaming progress** from tools (the SDK supports it; v1 returns once).
 - **Folder / team management** via MCP: there are no tools to list, rename, or
-  move folders (create_document files new documents at the root of the user's My Work, or their default folder);
+  move folders (create_document files new documents at the root of the user's own space, or their default folder);
   more `/api` surface can be wrapped later if demand appears. (Share-link
   creation IS in scope now: `share_document`, [§4.8](#48-share_document); managing
   folders/teams themselves stays out.)

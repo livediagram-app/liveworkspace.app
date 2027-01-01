@@ -1,7 +1,7 @@
 // What the room's constructor (plan-room.ts) wires up: the env the plan's code runs with, its PLAN_ROOM answering
 // this object's own id, the plan's owner and team kept from its grants, a Participant's writes, and the surface the
 // internal endpoints act on. Each takes the room.
-import { createItemHeadSync, type ItemHeadSync } from '@liveworkspace/index-app';
+import { createItemHeadSync, sameItemPlace, type ItemHeadSync } from '@liveworkspace/index-app';
 import { RoomAgentPresence } from '@liveworkspace/api-kit/room-agent-presence';
 import { watchIdsOfOp } from './sheet-watchers';
 import { RoomParticipantWrites } from '../room-participant';
@@ -83,7 +83,7 @@ export function roomHead(room: PlanRoom): ItemHeadSync {
         .toArray()[0];
       return row ? { ownerId: row.owner_id, teamId: row.team_id ?? null } : null;
     },
-    write: async (h) => {
+    write: async (h, stored) => {
       // The owner the plan is leaving, whose count its roadmaps come off (roadmap/roadmap-gauge.ts; Pro on only).
       // Null for a guest's plan, which the service never counted.
       const moving = room.tier.on;
@@ -96,6 +96,8 @@ export function roomHead(room: PlanRoom): ItemHeadSync {
         room.planId,
       );
       console.info('[room] owner or team taken from the grant', { team: h.teamId !== null });
+      // Its space only took a name (item-head.ts): the plan is where it was, so nothing follows.
+      if (sameItemPlace(stored, h)) return;
       noteWrite(room);
       // A new owner or team can open or close a Community post: it asks where it stands now.
       if (room.communityAt !== null) room.communityAt = Date.now();

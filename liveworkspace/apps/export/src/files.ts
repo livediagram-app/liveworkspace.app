@@ -204,7 +204,8 @@ export function readme(facts: ReadmeFacts): string {
     '    - <Name>.<app>   the whole item as JSON: every tab, element and setting, exactly as',
     '                     liveworkspace keeps it. This is the file to keep, and to bring back.',
     '    - 01 <Tab>.png   a picture of each tab, in order, to read without the app.',
-    "    - <Name>.csv     liveplanner only: each board's cards and each sheet's cells, for a spreadsheet.",
+    "    - <Name>.csv     liveplanner: each board's cards and each sheet's cells, for a spreadsheet.",
+    '                     livesites: Visits and Referring Websites, as totals for each day.',
     '',
     facts.kind === 'personal'
       ? 'comments.json, comments.csv\n    Every comment you wrote in the items here, with its item, tab and time.'

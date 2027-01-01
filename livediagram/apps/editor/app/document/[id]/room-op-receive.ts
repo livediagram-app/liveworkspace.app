@@ -1,4 +1,3 @@
-import { keepUnsavedEdits } from './rebase-local-edits';
 import { parseViewport } from '@liveworkspace/api-schema/viewport';
 import { setRemoteBesideTab } from '@liveworkspace/workbench/lib/split-presence';
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
@@ -6,7 +5,7 @@ import type { RoomHandlers } from '@/lib/api-client';
 import { parseLaserConfig } from '@/lib/laser-config';
 import type { PresenceCoalescer } from '@liveworkspace/workbench/lib/presence-coalescer';
 import { remoteSelectionOf } from '@/lib/presence-rows';
-import { applyRoomOpToTabs, remoteRoomOp, type PendingIdeaIds } from './room-op-apply';
+import { applyRoomOpToTabs, remoteRoomOp, remoteTabOp, type PendingIdeaIds } from './room-op-apply';
 import { keepUnsavedTabChanges } from './meta-keep-local';
 import { peerModeSwitchOf } from '@/lib/peer-mode-switch';
 import { foldRemoteOpIntoBaseline } from './save-baseline';
@@ -14,6 +13,8 @@ import { isSupersededByOwnWrite } from './own-element-writes';
 import { closeStartsOnReplacedTabs } from '@liveworkspace/workbench/components/start/replaced-tab-starts';
 import { startClosedKeys } from '@/components/start/start-closed-key';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { sideOf } from '@liveworkspace/workbench/lib/away-edits';
+import { isTabWriteHeld, peerOpBeforeOwnWrite } from '@liveworkspace/workbench/lib/own-writes';
 import { shareLinkOpEffect } from '@liveworkspace/workbench/lib/share-link-ops';
 import { endPeerDragPreview, receivePeerDragPreview } from '@/hooks/collab/peer-drag-previews';
 import type { RoomConnectionOptions } from './useRoomConnection.types';
@@ -91,11 +92,21 @@ export function receiveRoomOp(
     // before it is applied (a removed element's box) and before their drag preview ends (it showed the drag).
     opts.receivePeerEdit?.(from, op);
     endPeerDragPreview(from);
-    // Ordered before our own pending write of the same element, which replaces it on every screen: showing it
-    // here alone would leave this screen on the peer's copy (realtime-conflict-resolution.md "Same-element
-    // edits converge").
+    // Ordered before our own pending write of the same element, which replaces it on every screen. What it changed
+    // goes beside what we wrote, here alone, and the next save gives everyone both
+    // (realtime-conflict-resolution.md "Same-element edits converge"). Edited here while the room was
+    // gone, theirs stands where both changed the same (away-edits.ts).
+    const side = sideOf();
     if (ownWrites && isSupersededByOwnWrite(ownWrites, op)) {
-      debugLog('[room] peer update superseded by our pending write');
+      const ours = peerOpBeforeOwnWrite(ownWrites, saveBaseline.tabs.current, op, (tabs) =>
+        applyRoomOpToTabs(tabs, op),
+      );
+      debugLog('[room] peer update ordered before our pending write', { kept: ours !== null });
+      if (ours) applyRemoteOp(remoteRoomOp(op, ours.before, undefined, side));
+      if (ours && !ours.written) {
+        foldRemoteOpIntoBaseline(saveBaseline, op, true);
+        countAppliedOp();
+      }
       return;
     }
     // A peer's tab list keeps what this editor has not saved yet: a tab added here, one deleted here
@@ -115,8 +126,8 @@ export function receiveRoomOp(
       op.kind === 'document-meta'
         ? (prev) => keepUnsavedTabChanges(prev, applyRoomOpToTabs(prev, op), savedBefore)
         : op.kind === 'tab'
-          ? (prev) => keepUnsavedEdits(prev, applyRoomOpToTabs(prev, op), savedBefore, op.tabId)
-          : remoteRoomOp(op, pendingNow),
+          ? remoteTabOp(op, savedBefore, side)
+          : remoteRoomOp(op, savedBefore, pendingNow, side),
     );
     foldRemoteOpIntoBaseline(saveBaseline, op);
     const switched = peerModeSwitchOf(op);
@@ -138,7 +149,9 @@ export function receiveRoomOp(
       return;
     }
     const tab = saveBaseline.tabs.current.find((t) => t.id === op.tabId);
-    if (tab) receiveTabSaved?.(tab, op.rev, op.digest);
+    // Not while a save from here is going out: it was made over the copy before (own-writes.ts).
+    if (tab && !(ownWrites && isTabWriteHeld(ownWrites, op.tabId)))
+      receiveTabSaved?.(tab, op.rev, op.digest);
   } else if (op.kind === 'select') {
     setRemoteSelections((prev) => {
       const next = new Map(prev);

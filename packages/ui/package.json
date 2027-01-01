@@ -9,6 +9,7 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./trend-line": "./src/charts/trend-line.ts",
     "./relative-time": "./src/relative-time.ts",
     "./course-tint": "./src/course-tint.ts",
     "./tool-explainer": "./src/ToolExplainer.tsx",
@@ -56,6 +57,9 @@
     "./agent-for-person": "./src/ai-writer/agent-for-person.ts",
     "./voice-input": "./src/voice-input/index.ts",
     "./voice-input-testing": "./src/voice-input/fake-speech.ts",
+    "./own-space": "./src/own-space.ts",
+    "./space-choice": "./src/space-choice.ts",
+    "./space-choices": "./src/space-choices.tsx",
     "./consent": "./src/consent/index.ts",
     "./consent-cover": "./src/consent/covered.ts"
   },

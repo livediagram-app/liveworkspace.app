@@ -195,6 +195,12 @@ const MARKED: Readonly<Record<string, Mark>> = {
     'livesites',
     'livepeople',
   ),
+  'packages/index-client/src/site-sources.ts': mark(
+    CONTENT,
+    'livehuddle',
+    'livesites',
+    'livepeople',
+  ),
   'packages/explorer/src/kits.tsx': mark(
     "The first kit's apps, for its border's colours",
     'livedesign',

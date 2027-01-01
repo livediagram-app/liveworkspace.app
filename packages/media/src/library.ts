@@ -3,7 +3,6 @@
 // whether an app can draw them, the gallery pictures it places and their copies, who may see and tidy a scope, and the
 // ids of the old shape libraries read in place.
 
-import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { MEDIA_APPS, type MediaApp } from './apps';
 import { isGalleryImageId } from './gallery-id';
@@ -35,11 +34,12 @@ export const LIBRARY_LEGACY_APPS: readonly MediaApp[] = ['livediagram.app', 'liv
 export const LIBRARY_LEGACY_TIMEOUT_MS = 3_000;
 // The `refs.app` a library item's pictures are kept under, so the unused-image sweep never takes them.
 export const LIBRARY_REF_APP = 'library';
-// Teams an actor carries: an account is in at most 50.
-export const LIBRARY_ACTOR_TEAMS_MAX = 50;
+// Teams an actor carries: an account is in at most 50, and its own space.
+export const LIBRARY_ACTOR_TEAMS_MAX = 51;
 
 export type LibraryTeamRole = 'admin' | 'member';
-export type LibraryTeam = { id: string; name: string; role: LibraryTeamRole };
+// `own`: the actor's own space. Only in what an app vouches: the list never names it, as its items read as Personal.
+export type LibraryTeam = { id: string; name: string; role: LibraryTeamRole; own?: true };
 // Who is asking, as their app vouches: their media owner and the teams their token says they are in.
 export type LibraryActor = { owner: string; teams: LibraryTeam[] };
 
@@ -243,8 +243,8 @@ export function parseLibraryActor(value: unknown): LibraryActor | null {
   for (const t of value.teams) {
     if (!isRecord(t) || !isId(t.id) || typeof t.name !== 'string') return null;
     if (t.role !== 'admin' && t.role !== 'member') return null;
-    // Someone's My Work keeps no library: theirs is their own (libraries.md).
-    if (!myWorkOwner(t.id)) teams.push({ id: t.id, name: cutText(t.name, 120), role: t.role });
+    const own = t.own === true ? { own: true as const } : {};
+    teams.push({ id: t.id, name: cutText(t.name, 120), role: t.role, ...own });
   }
   return { owner: value.owner, teams };
 }

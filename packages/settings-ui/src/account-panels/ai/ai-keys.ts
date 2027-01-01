@@ -1,6 +1,8 @@
 // What Settings › AI reads and sends (liveworkspace/docs/specs/003-accounts/ai-keys.md "The account API"): the state
 // of a key, never the key. A key goes out once, in a PUT's body, and nothing here keeps it.
 
+import { MY_WORK_NAME, spacesHere } from '@liveworkspace/ui/own-space';
+
 export type AiProviderId = 'anthropic' | 'openai';
 
 export type AiKeyState = { provider: AiProviderId; model: string; hint: string; setAt: number };
@@ -21,7 +23,7 @@ export type AiSpaceKey = {
   canManage: boolean;
   key: AiKeyState | null;
   // AI off in the space's work by its admins, or its organisation's (ai-keys.md "No AI for a team or an organisation").
-  // Absent from an older server, and for a My Work: on.
+  // Absent from an older server, and for a My Work that isn't an ordinary space yet: on.
   noAi?: boolean;
   organisationNoAi?: boolean;
 };
@@ -42,8 +44,17 @@ export type AiKeysAnswer = {
   available: boolean;
   // No AI (ai-keys.md "No AI"): every app hides its AI features for this person. Absent from an older server: on.
   off?: boolean;
-  // The person's own My Work and its key. Absent from a server older than space keys, which holds none for it.
-  myWork?: { id: string; shared: boolean; key: AiKeyState | null };
+  // The person's own space and its key. Its name, who manages it and its AI switch come once it is an ordinary space
+  // (own-space.md); until then it is their My Work, theirs to manage, with no switch. Absent from a server older than
+  // space keys, which holds none for it.
+  myWork?: {
+    id: string;
+    shared: boolean;
+    key: AiKeyState | null;
+    name?: string;
+    canManage?: boolean;
+    noAi?: boolean;
+  };
   teams: AiSpaceKey[];
   providers: AiProviderChoice[];
 };
@@ -55,13 +66,24 @@ export const AI_OFF_ROUTE = '/ai-off';
 export const aiKeyPath = (spaceId: string): string =>
   `/teams/${encodeURIComponent(spaceId)}/ai-key`;
 
-/** What the person's own My Work is called. */
-export const MY_WORK_NAME = 'My Work';
+/** What the person's own space is called here. */
+export const ownNameIn = (answer: AiKeysAnswer): string =>
+  (answer.myWork?.name === undefined ? undefined : spacesHere().own?.name) ??
+  answer.myWork?.name ??
+  MY_WORK_NAME;
 
-/** Every space the answer names, the person's own My Work first. */
+/** Every space the answer names, the person's own first. */
 export const spacesOf = (answer: AiKeysAnswer): AiSpaceKey[] => [
   ...(answer.myWork
-    ? [{ id: answer.myWork.id, name: MY_WORK_NAME, canManage: true, key: answer.myWork.key }]
+    ? [
+        {
+          id: answer.myWork.id,
+          name: ownNameIn(answer),
+          canManage: answer.myWork.canManage ?? true,
+          key: answer.myWork.key,
+          ...(answer.myWork.noAi === undefined ? {} : { noAi: answer.myWork.noAi }),
+        },
+      ]
     : []),
   ...answer.teams,
 ];

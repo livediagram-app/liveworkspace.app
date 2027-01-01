@@ -77,6 +77,7 @@ import {
 } from '@/lib/api/core';
 import { SpaceAutomationsHost } from '@/components/automations/SpaceAutomationsHost';
 import { useSpaceAutomations } from '@/components/automations/use-space-automations';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 // Loaded when first drawn (docs/specs/016-platform/web-performance.md): search while it is open. Its code is
 // fetched once the editor is idle (EDITOR_SURFACE_CODE), so opening it does not wait.
@@ -115,6 +116,8 @@ export function EditorView() {
   useEffect(() => registerUnsavedWork(hasUnsavedChanges), [hasUnsavedChanges]);
   // F6 moves between the header, palette, canvas, controls and tab bar (canvas-accessibility.md).
   useRegionCycle();
+  // The space of the open item, while anyone else is in it.
+  const sharedSpace = useSharedSpace(ctx.documentTeamId);
   // Which team the item is in, for every AI feature's source line (ai-keys.md "The source line").
   useAiSourceScope({
     itemId: ctx.documentId ?? null,
@@ -145,7 +148,6 @@ export function EditorView() {
     documentId,
     documentList,
     documentShareable,
-    documentTeamId,
     duplicateTab,
     hydrated,
     setImportOpen,
@@ -276,7 +278,7 @@ export function EditorView() {
       canShareDocument && !sessionShareCode && !sessionCommunity && offlineOwnerId && documentId,
     ),
     offline: isOffline,
-    team: !!documentTeamId,
+    team: sharedSpace !== null,
     community: !!headerCommunity,
     sync: documentId ? () => void syncToCloud({ id: documentId, name: spaceName }) : undefined,
     openShare: () => setShareDialogOpen(true),
@@ -304,7 +306,7 @@ export function EditorView() {
         showShare={canShareDocument && hydrated}
         shareable={documentShareable}
         // The Share button's colour reads the document's visibility, as the header's badge did.
-        visibility={{ team: !!documentTeamId, offline: isOffline, community: headerCommunity }}
+        visibility={{ team: sharedSpace !== null, offline: isOffline, community: headerCommunity }}
         // Visitors see "Make a copy" instead of "Share" (a joined team member is no visitor). Hidden during
         // hydration; a Community visitor gets it from the Community bar instead.
         onMakeCopy={

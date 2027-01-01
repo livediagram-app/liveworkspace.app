@@ -23,7 +23,6 @@ import {
 } from './dash-cache';
 import type { ShownItem } from '../../data/overlay';
 import { useTrashDueTaken } from '../../data/trash-count';
-import { useReturnToTab } from '../../data/useReturnToTab';
 import { useLibraryHost, useSpaceHosts } from '../../library/context';
 import { readGallery, type GalleryRead } from '../../library/gallery-cache';
 import type { ImageStorage } from '@liveworkspace/subscription-ui/images';
@@ -72,13 +71,12 @@ const openable = (i: ShownItem) => !i.gone && i.trashedAt === null && !i.archive
 /** The space's dashboard: My Work's (`team` null) or a team's; `all`, every space the person is in (Home's widgets,
  *  one-explorer.md "One set of widgets"). */
 export function useSpaceDash(team: string | null, all = false): SpaceDashState {
-  const { client, overlay, epoch, apps, inScope } = useExplorer();
+  const { client, overlay, epoch, apps, inScope, returns } = useExplorer();
   // The header's Which apps (one-explorer.md "One set of widgets"): one app chosen reads only its items, counts too;
   // several narrow the rows on the page.
   const app = apps?.length === 1 ? apps[0]! : null;
   const key = `${all ? ALL_SPACES : (team ?? '')}${app ? `@${app}` : ''}`;
   const [attempt, setAttempt] = useState(0);
-  const [quiet, setQuiet] = useState(0);
   const [loaded, setLoaded] = useState<{ key: string; dash: SpaceDash | null; error: boolean }>(
     () => ({ key, dash: remembered(client, key), error: false }),
   );
@@ -125,8 +123,7 @@ export function useSpaceDash(team: string | null, all = false): SpaceDashState {
         },
       );
     return () => controller.abort();
-  }, [client, key, team, all, app, epoch, attempt, quiet, placed]);
-  useReturnToTab(() => setQuiet((n) => n + 1), 30_000, true);
+  }, [client, key, team, all, app, epoch, attempt, returns, placed]);
   // Another space's answer never shows here, even for the render before its effect runs.
   const raw = loaded.key === key ? loaded.dash : remembered(client, key);
   const version = useSyncExternalStore(overlay.subscribe, overlay.version, overlay.version);

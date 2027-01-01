@@ -12,6 +12,8 @@ export type Caller = {
   via?: ItemAgentVia;
   /** What the index's grant gives them, or null for someone it gives nothing. */
   level: Level | null;
+  /** The person's space as the caller is told of it: null for their own. */
+  team?: string | null;
 };
 
 export type Answer = { status: number; body: unknown };

@@ -16,6 +16,7 @@ import type { PresenceClock } from './usePresenceState';
 import type { AgentPresence } from '@livesites/api-schema';
 import { foldAgentPresence } from '@liveworkspace/workbench/lib/agent-presence-rows';
 import { buildParticipantsByTab, buildRemoteCursorRows } from '@/lib/presence-rows';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 type PresenceRowsDeps = {
   siteShareable: boolean;
@@ -77,10 +78,11 @@ export function usePresenceRows(deps: PresenceRowsDeps) {
     () => (ownPicture ? { ...selfParticipant, picture: ownPicture } : selfParticipant),
     [ownPicture, selfParticipant],
   );
+  const sharedSpace = useSharedSpace(siteTeamId);
   const participantsByTab = foldAgentPresence({
     participantsByTab: buildParticipantsByTab({
       siteShareable,
-      siteTeamId,
+      siteTeamId: sharedSpace,
       agentsPresent: liveAgents.length > 0,
       activeId,
       selfParticipant: shownSelf,

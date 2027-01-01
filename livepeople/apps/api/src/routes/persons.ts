@@ -16,6 +16,7 @@ import {
   type PersonDTO,
   type PersonSummary,
 } from '@livepeople/api-schema';
+import { withSpaceTold } from '@liveworkspace/api-kit/redact-item';
 import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { purgeAtHeaders } from '@liveworkspace/api-schema/trash';
 import {
@@ -26,7 +27,9 @@ import {
   forgetPutAwayGrant,
   itemAgentOf,
   listAskedOf,
+  listAllFolders,
   listItemsAsked,
+  moveDoorOf,
   putAwayGate,
   resolveItemGrant,
   shareAccessOf,
@@ -34,9 +37,11 @@ import {
   shareSignInAskedOf,
   standingOfGrant,
   throughArchiveDoor,
+  throughMoveDoor,
+  type MoveDoor,
 } from '@liveworkspace/index-app';
 import { linkLevelOffered, type Item } from '@liveworkspace/index-client';
-import { profileOf } from '../accounts';
+import { profileOf, teamPeople } from '../accounts';
 import { mayUsePhoto } from '../media';
 import { INDEX_APP, indexService, type ItemGrant } from '../index-service';
 import {
@@ -49,13 +54,14 @@ import {
   signInRequired,
 } from '../responses';
 import type { Caller } from '@livepeople/person-file';
-import { grantCallerOf, roomOf, withIndex, type RouteContext } from './context';
+import { clientFor, grantCallerOf, roomOf, withIndex, type RouteContext } from './context';
 import { draftFor } from './drafts';
 
 const ID = /^[\w-]{1,200}$/;
 const respond = (body: { error: string }, status: number) => json(body, { status });
+type Fields = Record<string, unknown>;
 const fieldsOf = async (request: Request) =>
-  ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+  ((await request.json().catch(() => null)) ?? {}) as Fields;
 
 export const summaryOf = (item: Item): PersonSummary => ({
   id: item.id,
@@ -81,6 +87,8 @@ async function callerOf(ctx: RouteContext, personId: string, grant: ItemGrant): 
     agent: agent?.name ?? null,
     ...(agent ? { via: agent.via } : {}),
     level,
+    team: withSpaceTold({ ownerId: grant.owner ?? '', teamId: grant.team }, personId, ctx.teams)
+      .teamId,
   };
 }
 
@@ -132,6 +140,49 @@ const unshared = (stored: StoredRecord): StoredRecord =>
       }
     : stored;
 
+const isOwn = (teamId: unknown) => teamId === undefined || teamId === null || teamId === 'personal';
+
+/** Whether a request's place is in the caller's own space: a folder alone may be any space's, so it is looked for. */
+async function inOwnSpace(ctx: RouteContext, { teamId, folderId }: Fields): Promise<boolean> {
+  if (!isOwn(teamId)) return false;
+  if (typeof folderId !== 'string') return true;
+  const client = clientFor(ctx);
+  if (client instanceof Response) return false;
+  return (await listAllFolders(client, 'personal')).some((folder) => folder.id === folderId);
+}
+
+/** To another folder, for the one MCP and scripts. Another space's people would read everything, so only a person, who is
+ *  shown that first, moves someone there. */
+function moveRoute(ctx: RouteContext, id: string, door: MoveDoor): Promise<Response> {
+  const { request, url, personId, teams } = ctx;
+  return withIndex(ctx, async (client) => {
+    const team = url.searchParams.get('team');
+    const body = door === 'move' ? await fieldsOf(request) : {};
+    const asked = { client, itemId: id, personId: personId!, teams };
+    const peopleOf = (spaceId: string) => teamPeople(ctx.env, spaceId);
+    if (ctx.token) {
+      const to = door === 'move' ? body.teamId : (team ?? undefined);
+      const plan =
+        to === undefined
+          ? null
+          : await throughMoveDoor({
+              ...asked,
+              door: 'plan',
+              team: typeof to === 'string' ? to : 'personal',
+              body: {},
+              peopleOf,
+            });
+      if (plan && 'move' in plan && plan.move.changesSpace) return forbidden('needs_a_person');
+    }
+    const done = await throughMoveDoor({ ...asked, door, team, body, peopleOf });
+    if ('error' in done) {
+      const { status, ...refused } = done;
+      return json(refused, { status });
+    }
+    return json('move' in done ? done : { person: summaryOf(done.item) });
+  });
+}
+
 async function createPerson(ctx: RouteContext, personId: string): Promise<Response> {
   const { env, request } = ctx;
   const body = await fieldsOf(request);
@@ -139,14 +190,14 @@ async function createPerson(ctx: RouteContext, personId: string): Promise<Respon
   if (body.file !== undefined && !file) return badRequest('file');
   if (file && ctx.token) file.records = file.records.map(unshared);
   // A team's library is read by the whole team, so putting someone in one is sharing them.
-  if (ctx.token && body.teamId !== undefined) return forbidden('needs_a_person');
+  if (ctx.token && !(await inOwnSpace(ctx, body))) return forbidden('needs_a_person');
   const name = readName(body.name) ?? (body.name === undefined ? (file?.name ?? null) : null);
   if (!name) return badRequest('name');
   const details = readDetails(body.details ?? {});
   if (!details.ok) return badRequest(details.why);
   // The scale is a plan's to allow, so it is set on the person once they exist.
   const { scale: _scale, ...given } = details.details;
-  const intoTeam = typeof body.teamId === 'string' ? body.teamId : null;
+  const intoTeam = typeof body.teamId === 'string' && !isOwn(body.teamId) ? body.teamId : null;
   const space = { level: 'edit' as const, team: intoTeam };
   if (given.photo && !(await mayUsePhoto(ctx, personId, given.photo, space)))
     return badRequest('photo');
@@ -166,7 +217,7 @@ async function createPerson(ctx: RouteContext, personId: string): Promise<Respon
     {
       title,
       ...(typeof body.folderId === 'string' ? { folderId: body.folderId } : {}),
-      ...(typeof body.teamId === 'string' ? { teamId: body.teamId } : {}),
+      ...(intoTeam ? { teamId: intoTeam } : {}),
       agent:
         itemAgentOf(request, ctx.token, { client: CLIENT_HEADER, agent: AGENT_HEADER }) ??
         undefined,
@@ -196,7 +247,7 @@ async function createPerson(ctx: RouteContext, personId: string): Promise<Respon
   return read.ok ? json(await read.json(), { status: 201 }) : read;
 }
 
-/** Delete, copy and the share link are the index's own. */
+/** Delete, copy, a move and the share link are the index's own. */
 function indexRoute(ctx: RouteContext, id: string): Promise<Response> | null {
   const { request, segments, url } = ctx;
   const { method } = request;
@@ -207,13 +258,14 @@ function indexRoute(ctx: RouteContext, id: string): Promise<Response> | null {
         purgeAtHeaders(await client.deleteItem(id, { permanent, fromLive: !permanent })),
       );
     });
+  const moving = moveDoorOf(segments, method);
+  if (moving) return moveRoute(ctx, id, moving);
   if (segments.length !== 4 || method !== 'POST') return null;
   const door = archiveDoorOf(segments, method);
   if (door)
     return withIndex(ctx, async (client) => {
       const body = await fieldsOf(request);
-      if (ctx.token && (body.teamId ?? body.folderId ?? null) !== null)
-        return forbidden('needs_a_person');
+      if (ctx.token && !(await inOwnSpace(ctx, body))) return forbidden('needs_a_person');
       const item = await throughArchiveDoor(client, door, id, body);
       return 'error' in item ? json(item, { status: 400 }) : json({ person: summaryOf(item) });
     });

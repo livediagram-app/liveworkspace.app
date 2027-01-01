@@ -50,7 +50,7 @@ A standing toast in the highlight look, solid green so it is noticed ([Toasts](.
   its key.
 
 The line is the owner's, the same in every editor (2026-11-20), kept short enough to sit on one line beside Sign In
-and the close at a toast's usual widest, so every toast keeps one width ([Toasts](../../../../liveworkspace/docs/specs/016-notifications/toasts.md) \"One line by default\").
+and the close within a one-row toast's widest ([Toasts](../../../../liveworkspace/docs/specs/016-notifications/toasts.md) \"One line by default\").
 On a phone it may wrap.
 
 There is no Learn More and no reasons dialog any more: the line says what an account gives, and the guest-vs-account

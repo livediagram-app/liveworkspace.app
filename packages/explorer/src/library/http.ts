@@ -5,6 +5,7 @@
 // stored here. A shape is drawn by the app's API (one request a library, its every shape as an SVG), since drawing one
 // takes the app's renderer.
 
+import { spacesHere } from '@liveworkspace/ui/own-space';
 import { createElement } from 'react';
 import {
   ACCEPTED_IMAGE_TYPES,
@@ -393,12 +394,16 @@ function spaceLibraryHost(
         items: WireLibraryItem[];
         teams: { id: string; role: string }[];
       };
-      const role = team === null ? 'admin' : body.teams.find((t) => t.id === team)?.role;
+      // The reader's own space: its items are theirs, by either name it goes by (own-space.md).
+      const { own } = spacesHere();
+      const role =
+        team === null ? (own?.role ?? 'admin') : body.teams.find((t) => t.id === team)?.role;
       if (!role) return null;
       const items = body.items
         .filter((i) =>
           team === null
-            ? i.scope === 'personal' && !i.legacy
+            ? (i.scope === 'personal' && !i.legacy) ||
+              (i.scope === 'team' && i.teamId !== null && i.teamId === own?.id)
             : i.scope === 'team' && i.teamId === team,
         )
         .map((i): SpaceLibraryItem => ({

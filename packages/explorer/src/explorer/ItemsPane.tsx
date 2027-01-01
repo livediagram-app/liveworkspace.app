@@ -67,10 +67,11 @@ import { Callout } from '@liveworkspace/ui/callout';
 import { noteArchiveCount } from '../data/archive-count';
 import { noteTrashCount } from '../data/trash-count';
 import { useEndFanInOnChange, useFirstLoadFanIn } from '../ui/first-load';
+import { useRootPlace } from './root-place';
 
 export function ItemsPane({ view }: { view: ItemsView }) {
   const ctx = useExplorer();
-  const { client, overlay, epoch, folders, words, onCreate, viewerId, only, apps } = ctx;
+  const { client, overlay, epoch, folders, words, onCreate, viewerId, only, apps, returns } = ctx;
   const [mode, setMode] = useViewMode();
   const phone = useIsPhone();
   // Details draws from its own chunk: a list that opens in it fetches the code while its items load.
@@ -101,6 +102,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     belongs: list?.belongs,
     cap: list?.cap,
     epoch,
+    fresh: returns,
     enabled: Boolean(list?.enabled),
   });
 
@@ -161,7 +163,10 @@ export function ItemsPane({ view }: { view: ItemsView }) {
             .then((made) => made && ctx.setRenamingId(made.id));
         }
       : undefined;
-  const createItem = place && !teamGone ? createAt(onCreate, place) : undefined;
+  // At the root of their own space's page, New makes it there, wherever new files go by default.
+  const ownRoot = useRootPlace(null);
+  const newPlace = view.kind === 'all' ? ownRoot : place;
+  const createItem = newPlace && !teamGone ? createAt(onCreate, newPlace) : undefined;
 
   // More's Archived also lists what is archived Offline (its own group below); only both empty is empty, and only once
   // Offline's has been read.
@@ -613,7 +618,7 @@ function heading(
   view: ExplorerView,
   ctx: ReturnType<typeof useExplorer>,
 ): { title: string; crumbs: Crumb[] } {
-  const { folders, teamName, navigate } = ctx;
+  const { folders, teamName, spaceName, navigate } = ctx;
   const crumbsFor = (folderId: string | null, root: Crumb): Crumb[] => [
     root,
     ...folderPath(folders.byId, folderId).map<Crumb>((f) => ({
@@ -665,7 +670,7 @@ function heading(
                 name: teamName(view.team) ?? 'Team',
                 onClick: () => navigate(teamFilesView(view.team!)),
               }
-            : { name: SIDEBAR_LABELS.myWork, onClick: () => navigate({ kind: 'all' }) },
+            : { name: spaceName(null), onClick: () => navigate({ kind: 'all' }) },
           { name: SIDEBAR_LABELS.trash },
         ],
       };

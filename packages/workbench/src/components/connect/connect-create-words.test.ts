@@ -77,13 +77,13 @@ describe('the wizard words', () => {
 
   it('says where the new file lands, before it is made', () => {
     expect(galleryLine(true)).toBe('Made where this file is, and connected as a tab here.');
-    expect(galleryLine(false)).toBe('Made in your My Work and connected as a tab here.');
+    expect(galleryLine(false)).toBe('Made in My Work and connected as a tab here.');
     expect(placeLine(true, 'Website Relaunch')).toBe('Made in the same place as Website Relaunch');
     expect(placeLine(true, undefined)).toBe('Made in the same place as this file');
-    expect(placeLine(false, 'Website Relaunch')).toBe('Made in your My Work');
+    expect(placeLine(false, 'Website Relaunch')).toBe('Made in My Work');
     expect(linkNote(deck, 'Website Relaunch')).toEqual({
       title: 'You reach Website Relaunch through a link',
-      line: 'So this deck is made in your My Work. Website Relaunch still gets its tab.',
+      line: 'So this deck is made in My Work. Website Relaunch still gets its tab.',
     });
     expect(linkNote(deck, undefined).title).toBe('You reach this file through a link');
   });

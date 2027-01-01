@@ -37,8 +37,8 @@ Each app offers the same Community, in its own words and look, built from the sa
 
 - **Publishing**: a signed-in member of a space shares its document to the Community from the **Community** tab of
   the Share dialog, beside Passes. The tab is the same wherever the Share dialog opens: in the app's editor, in the
-  app's Explorer, and in the Explorer on liveworkspace.app, for every app's documents. It is offered in a person's own My
-  Work, in a My Work somebody shared with them and in every team they are in, unless the team's organisation turned it
+  app's Explorer, and in the Explorer on liveworkspace.app, for every app's documents. It is offered in every space the
+  person is in, their own and one made for somebody else included, unless the team's organisation turned it
   off ("Who may publish, edit and remove" below). The publish dialog it
   opens (`CommunityPublishDialog`, **Share to Community** or **Edit Listing**) wears the [dialog hero
   header](../004-index/dialog-hero-header.md), its one line "Show what you made for others to find and copy.", then
@@ -75,21 +75,21 @@ publish to the community, even if it's in a team." "Any member, but allow an org
 at an organization level."). One rule each, in one place (`communityRights`, `@liveworkspace/community`), which every
 app's server asks and every menu and dialog reads from its answer:
 
-- **Publish**: any **joined** member of the space the file is in: its owner in their own My Work, anyone they share it
-  with, any member of a team. Never a guest, an API token, a visitor through a share link, somebody invited who has not
+- **Publish**: any **joined** member of the space the file is in, whether a team or a space made for one person (a My Work not converted yet: its owner, and
+  anyone they share it with). Never a guest, an API token, a visitor through a share link, somebody invited who has not
   joined, or an organisation's admin who has only looked in. Not a file in the Trash or Archived, nor one behind a share
   password or Require Sign In, and not in a team whose organisation has turned publishing off.
 - **Edit the listing**: the person who published it, while they are in the space and publishing is on there. Nobody else,
   the space's admins included: it carries that person's name.
-- **Remove**: the person who published it, and the space's admins (a team's admins and its organisation's; a My Work's
-  owner). In person, signed in, as for publishing: never through an API token (`401 sign_in_required`). A post hidden
+- **Remove**: the person who published it, and the space's admins (a team's admins and its organisation's; for a My Work not
+  converted yet, its owner). In person, signed in, as for publishing: never through an API token (`401 sign_in_required`). A post hidden
   after reports is final for everyone.
 
 **The post is in the name of the person who published it**, the **publisher**, with Share Anonymously on by default as
 ever. The publisher and the file's owner are two people: a team's file keeps the owner it had, and nothing about a post
 is decided by who owns the file.
 
-**Before publishing from a shared space** (a team, or somebody else's My Work) the dialog says, before the form, that the
+**Before publishing from a shared space** (a team, or any other space with other people in it) the dialog says, before the form, that the
 file belongs to that space, by name, and that anyone will be able to see and copy it.
 
 **A publisher who leaves the space.** The post stays, since the file is the space's, and the space's admins can still
@@ -124,7 +124,7 @@ lost is caught by the sweep, which asks accounts about the organisations of the 
 
 ### Where the file is now
 
-A post follows its file. Moving a published file from a My Work into a team, between teams, or out of a team keeps its
+A post follows its file. Moving a published file from somebody's own space into a team, between teams, or out of a team keeps its
 post, its publisher and its public link, whoever moves it, and the rule is the new space's: into a team whose
 organisation has publishing off it stops showing, and it shows again once it leaves or the switch is turned on. A team
 joining or leaving an organisation is the same. The listing follows within the sweep's ten or so minutes; publishing, and
@@ -137,7 +137,7 @@ again by itself**. The service knows each post by `space_rule`: 0 for every post
 under this rule, or been checked under it while it was listed. A closed post at 0 is asked about by the old rule alone,
 under which a team's file is closed, so it stays closed, its link opens nothing, and the Community tab offers the file as
 unpublished. It comes back when a member publishes the file again (its own publisher keeps its likes and copies), or when
-the file returns to its publisher's own My Work, as before. A listed post is checked under the new rule on the first sweep
+the file returns to its publisher's own space, as before. A listed post is checked under the new rule on the first sweep
 after the deploy, so a move made after that keeps it.
 
 ## One page for every app
@@ -808,7 +808,7 @@ app knows who owns the document and whether it may be published).
   shared there, never on page load, and once per app. An app's own Explorer reads its own capabilities once per page,
   the same cached answer the rest of the page uses, for guests and accounts alike. Until it answers, the tab is
   offered.
-- The tab is offered to a member of the file's space: its owner, anyone in their shared My Work, any member of its team.
+- The tab is offered to a member of the file's space: anyone joined to it.
   The app's answer says what they may do there (`can`), so the tab never works it out for itself. It says who a post's
   publisher is only as the post does. A guest sees it on their own files too, with a one-line note that sharing to
   the Community needs an account and **Sign In to Share**, coming back to the document; nothing is read for a guest.

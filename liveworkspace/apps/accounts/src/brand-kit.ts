@@ -59,6 +59,18 @@ export const deleteTeamBrandKitStatement = (db: D1Database, teamId: string): D1P
     )
     .bind(brandKitOwner('team', teamId), teamId);
 
+/** The same for every team `closed` (SQL and its binds) answers. */
+export const closeTeamsBrandKitsStatement = (
+  db: D1Database,
+  closed: string,
+  args: unknown[],
+): D1PreparedStatement =>
+  db
+    .prepare(
+      `DELETE FROM settings WHERE owner_id IN (SELECT '${brandKitOwner('team', '')}' || id FROM (${closed})) AND ${IN_SCOPES}`,
+    )
+    .bind(...args);
+
 const upsert = (db: D1Database, owner: string, scope: string, value: unknown, now: number) =>
   db
     .prepare(

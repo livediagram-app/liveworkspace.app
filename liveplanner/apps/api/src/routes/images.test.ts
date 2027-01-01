@@ -1075,6 +1075,26 @@ describe('GET /api/images and POST /api/images/{id}/claim?p=', () => {
     expect(granted).toEqual([]);
   });
 
+  it('claims a picture in the caller’s own space, and none in one they only are in or have left', async () => {
+    const id = await uploaded();
+    const status = async (own: string) => {
+      stored.get(id)!.owner = 'team:my_user_ada';
+      clearMediaOwnersForTests();
+      const ctx = makeTestRouteContext('POST', `/api/images/${id}/claim?p=${PLAN}`, {
+        owner: 'user_ada',
+        env,
+        headers: { 'X-Index-Grant': grantOf('user_ada', 'edit') },
+        teams: [
+          { id: own, name: 'Own', role: 'admin', own: true },
+          { id: 'my_user_ada', name: 'Ada’s Space', role: 'admin' },
+        ].slice(0, own === 'my_user_ada' ? 1 : 2) as never,
+      });
+      return (await handleImages(ctx)).status;
+    };
+    expect(await status('my_user_ada')).toBe(200);
+    expect(await status('space_new')).toBe(404);
+  });
+
   it('refuses an API token and a workbench session both', async () => {
     for (const extra of [
       { token: { id: 'tok' } },

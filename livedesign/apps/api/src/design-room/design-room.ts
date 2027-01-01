@@ -79,6 +79,7 @@ import {
   revokeCodes,
   joined,
   accessRequested,
+  approvalGiven,
   anonymise,
   receiveShares,
 } from './design-room-doors';
@@ -493,6 +494,14 @@ export class DesignRoom extends DurableObject<Env> {
     requester: { id: string; name: string | null; requestId?: string },
   ): Promise<void> {
     accessRequested(this, designId, requester);
+  }
+
+  // Its approval request closed as approved (the index's notice): the rules that hear it.
+  async approvalGiven(
+    designId: string,
+    given: { approvalId: string; approverId: string; approverName: string | null },
+  ): Promise<void> {
+    approvalGiven(this, designId, given);
   }
 
   // ---------- RPC: Automations' doors (@liveworkspace/automations/room doors.ts, standing.ts) --------------------

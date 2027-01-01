@@ -5,6 +5,7 @@ import {
   ContextMenu,
   ContextMenuDivider,
 } from '@liveworkspace/workbench/components/palette/ContextMenu';
+import { TEXT_ALIGN_LABEL } from '@liveworkspace/workbench/components/canvas/label-align';
 import { SizeButton } from '@liveworkspace/workbench/components/palette/palette-buttons';
 import {
   TextGlyph,
@@ -174,6 +175,7 @@ export function TableCellMenu({
           {(['left', 'center', 'right'] as const).map((al) => (
             <SizeButton
               key={al}
+              label={TEXT_ALIGN_LABEL[al]}
               active={(sc?.alignX ?? element.textAlignX ?? 'center') === al}
               onClick={() => applyStyle({ alignX: al })}
             >

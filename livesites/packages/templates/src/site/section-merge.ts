@@ -71,7 +71,7 @@ export function mergeItem(
   keepsFilm: boolean,
 ): ItemContent {
   const out: ItemContent = { ...own };
-  for (const k of ['title', 'text', 'meta', 'icon', 'link'] as const) {
+  for (const k of ['title', 'subtitle', 'text', 'meta', 'icon', 'link'] as const) {
     if (content[k] !== undefined) Object.assign(out, { [k]: content[k] });
   }
   // A footer column's words given as its text are its lines, in place of the ones it has (footer-links.ts).
@@ -79,6 +79,8 @@ export function mergeItem(
     delete out.points;
     delete out.pointLinks;
   }
+  // A meta given is drawn, and one taken away leaves nothing kept.
+  if (content.meta !== undefined || without.includes('meta')) delete out.metaHidden;
   if (content.points) {
     out.points = content.points;
     const links = linksFor(own, content);
@@ -119,6 +121,15 @@ export function mergeContent(
   const films = isMediaKind(kind);
   for (const k of ['eyebrow', 'heading', 'body', 'note', 'brand'] as const) {
     if (g[k] !== undefined) out[k] = g[k];
+  }
+  if (g.look) {
+    const pictures = Object.fromEntries(
+      Object.entries({ ...own.look?.pictures, ...g.look.pictures }).filter(
+        ([, v]) => v !== undefined,
+      ),
+    );
+    const { pictures: _pictures, ...look } = { ...own.look, ...g.look };
+    out.look = { ...look, ...(Object.keys(pictures).length ? { pictures } : {}) };
   }
   if (g.image) out.image = mergePicture(own.image, g.image, films);
   if (g.buttons) out.buttons = g.buttons.map((b, i) => mergeButton(own.buttons?.[i], b));

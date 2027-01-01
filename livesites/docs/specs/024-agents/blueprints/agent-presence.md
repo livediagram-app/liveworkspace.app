@@ -36,7 +36,7 @@ Scope, by file:
 | `apps/api/src/db/tabs.ts`                                                                                                           | `tabIdsWithComments(env, siteId)`                                                                                                                       |
 | `../packages/api-kit/src/person-tag.ts`                                                                                             | `personTagFor(siteId, ownerId)`                                                                                                                         |
 | `apps/api/src/comments.ts`                                                                                                          | `tokenId` locked by `rewriteCommentAuthors`, blanked by `redactCommentAuthorIds`; `threadsOfTab`                                                        |
-| `apps/api/src/routes/comment-routes.ts` (+ test)                                                                                    | `handleCommentRoutes`: add, delete-own (moved, PR28), reply, resolve, reopen, list                                                                      |
+| `apps/api/src/routes/comment-routes.ts` (+ test)                                                                                    | `handleCommentRoutes`: add, delete-own (moved, PR28), reply, resolve, reopen, list; binds `@liveworkspace/api-core/routes/comment-routes`               |
 | `packages/site-views/src/comments.ts`                                                                                               | `commentHosts(model)`: the elements holding a thread in outline order, with ref and label                                                               |
 | `apps/api/src/routes/agent-presence-routes.ts` (+ test), `../packages/api-kit/src/refusal-log.ts` (+ test)                          | `handleAgentPresenceRoute`: `PUT` / `DELETE .../tabs/:tabId/presence`; `logRefusal` for both route families                                             |
 | `apps/api/src/routes/site-subresource-routes.ts`                                                                                    | Dispatches to the two handlers above; loses the inline add and delete-own                                                                               |
@@ -189,13 +189,13 @@ does; the add's route answers 201 too, as the OpenAPI manifest says. Resolve and
 
 Side effects, all in `waitUntil` (PR24, PR25):
 
-| Verb    | Timeline                                                                                    | Email                                               |
-| ------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| add     | `recordCommentAdded`, `reply` when the thread held a comment                                | `notifyNewComment` when the caller is not the owner |
-| reply   | `recordCommentAdded` with `reply: true`                                                     | as add                                              |
-| resolve | `recordCommentResolved` with thread key `<siteId>:<elementId>` and the first comment's text | none                                                |
-| reopen  | none                                                                                        | none                                                |
-| delete  | none                                                                                        | none                                                |
+| Verb    | Timeline                                                                                    | Email                                                                                 |
+| ------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| add     | `recordCommentAdded`, `reply` when the thread held a comment                                | `notifyNewComment` when the caller is not the owner and no mention email reached them |
+| reply   | `recordCommentAdded` with `reply: true`                                                     | as add                                                                                |
+| resolve | `recordCommentResolved` with thread key `<siteId>:<elementId>` and the first comment's text | none                                                                                  |
+| reopen  | none                                                                                        | none                                                                                  |
+| delete  | none                                                                                        | none                                                                                  |
 
 `SiteCommentThread`:
 

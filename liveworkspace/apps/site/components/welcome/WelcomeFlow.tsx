@@ -93,8 +93,20 @@ import { FAINT, GLASS, INK, MUTED, Pill } from './ui';
 import { wornColour, YouStep } from './YouStep';
 import { ProStep } from './ProStep';
 import { forgetWelcome, moveDirection, recallWelcome, stepHref } from './welcome-memory';
+import { spacesHereOf } from '@liveworkspace/explorer/spaces-here';
+import { saySpaces } from '@liveworkspace/ui/own-space';
 
 const request: SettingsRequest = accountApi;
+
+/** The person's spaces and invitations, their own space's name said for every step; null when they can't be read. */
+const readTeams = (teams: TeamsHost) =>
+  teams.myTeams().then(
+    (mine) => {
+      saySpaces(spacesHereOf(mine));
+      return mine;
+    },
+    () => null,
+  );
 
 type Boot =
   | { kind: 'loading' }
@@ -159,7 +171,7 @@ export function WelcomeFlow() {
     void (async () => {
       const [read, mine, profile] = await Promise.all([
         readOnboardingSetting(),
-        teams.myTeams().catch(() => null),
+        readTeams(teams),
         profileHost.load().catch(() => null),
       ]);
       if (!read.ok) return window.location.replace(safeDestination(next.current));
@@ -517,6 +529,8 @@ export function Flow({
             profile={boot.profile}
             accountName={accountName}
             picture={picture}
+            // A space with no name of its own yet takes theirs: the steps after say it.
+            onNamed={() => void readTeams(teams)}
           />
         );
       case 'team':

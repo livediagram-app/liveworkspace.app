@@ -35,13 +35,14 @@ import {
   usePlacementDefaults,
   type PlacementDefaultsStore,
 } from '../defaults/usePlacementDefaults';
+import { MY_WORK_NAME, useSpacesHere } from '@liveworkspace/ui/own-space';
 import { useToast, type ToastApi } from '../ui/Toasts';
 import { createExpansion, type Expansion } from './sidebar/expansion';
 import type { LensOption, LensTelemetryType } from '../lens';
 import {
   explorerPath,
   lensViewOf,
-  SIDEBAR_LABELS,
+  ownSpaceView,
   viewLens,
   withLens,
   type ExplorerView,
@@ -101,7 +102,8 @@ export type DialogTarget =
   | {
       kind: 'sync-local';
       item: ThisBrowserItem;
-      to: { folderId: string | null; teamId: string | null };
+      // A place the person chose, or the name of the local folder it is in: the dialog finds the account's own.
+      to: { folderId: string | null; teamId: string | null } | { named: string };
       archived?: boolean;
     }
   // An archived document opened: it says so, with Change Folder (one-explorer.md "Archived").
@@ -154,6 +156,8 @@ type ExplorerContextValue = {
   toast: ToastApi;
   teams: TeamRef[];
   teamName: (id: string | null) => string | null;
+  /** A space's name, wherever a file or folder is said to be: the reader's own for null. */
+  spaceName: (id: string | null) => string;
   viewerId: string | null;
   view: ExplorerView;
   // Goes to a view; from one aggregate list to another the lens comes along. `replace`: no new history entry
@@ -201,8 +205,8 @@ type ExplorerContextValue = {
   onFolderShown?: (shown: FolderShown) => void;
   // The host's take on an item just archived (HostArchived): Offline's archive asks it too.
   hostArchived?: HostArchived;
-  // Bumped by the host to read its lists again quietly, the rows on screen kept (the editors' panel: a return to the
-  // page while it shows, Work Tracker 1461). 0 where the host never asks.
+  // Bumped to read the lists again quietly, the rows on screen kept: a return to the page (the Explorer's own, and the
+  // editors' panel's while it shows, Work Tracker 1461). 0 where nothing counts them.
   returns: number;
 };
 
@@ -374,15 +378,19 @@ export function ExplorerProvider({
   );
   const [placedEpoch, setPlacedEpoch] = useState(0);
   const onPlaced = useCallback(() => setPlacedEpoch((n) => n + 1), []);
+  // The reader's own space: its name, and its id once it is an ordinary space.
+  const { own } = useSpacesHere();
+  const ownName = own?.name ?? MY_WORK_NAME;
+  const ownId = own?.converted ? own.id : null;
   // Where a move went, in words: a folder's name, a team's, or My Work.
   const placeName = useCallback(
     (to: { folderId: string | null; teamId: string | null }) => {
       const folder = to.folderId ? folders.byId.get(to.folderId) : undefined;
       if (folder) return folder.name;
       if (to.teamId) return teams.find((t) => t.id === to.teamId)?.name ?? 'the team';
-      return SIDEBAR_LABELS.myWork;
+      return ownName;
     },
-    [folders.byId, teams],
+    [folders.byId, teams, ownName],
   );
   const actions = useItemActions({
     client,
@@ -439,12 +447,12 @@ export function ExplorerProvider({
   });
   const navigate = useCallback(
     (v: ExplorerView, options?: NavigateOptions) => {
-      const to = carryLens(viewRef.current, v);
+      const to = carryLens(viewRef.current, ownSpaceView(v, ownId));
       const href = explorerPath(to, basePath);
       if (options) onNavigate(to, href, options);
       else onNavigate(to, href);
     },
-    [onNavigate, basePath],
+    [onNavigate, basePath, ownId],
   );
   // A team's folder lives on its team's page: a folder view on one (a link to it, a workbench frame started on it)
   // moves there in place, its lens with it, once the folders say whose it is.
@@ -467,8 +475,12 @@ export function ExplorerProvider({
   );
   const teamNames = useMemo(() => new Map(teams.map((t) => [t.id, t.name])), [teams]);
   const teamName = useCallback(
-    (id: string | null) => (id ? (teamNames.get(id) ?? 'Team') : null),
-    [teamNames],
+    (id: string | null) => (id ? (teamNames.get(id) ?? (id === ownId ? ownName : 'Team')) : null),
+    [teamNames, ownId, ownName],
+  );
+  const spaceName = useCallback(
+    (id: string | null) => teamName(id) ?? ownName,
+    [teamName, ownName],
   );
 
   // New offers every app's kind in no app, where the host gives them (liveworkspace.app): the Explorer then speaks of
@@ -483,8 +495,9 @@ export function ExplorerProvider({
   const only = apps && apps.length === 1 ? apps[0]! : null;
   // A page's address, the chosen apps in it where the address keeps them (./apps-param).
   const viewHref = useCallback(
-    (v: ExplorerView) => withApps(explorerPath(v, basePath), askedApps ?? null),
-    [basePath, askedApps],
+    (v: ExplorerView) =>
+      withApps(explorerPath(ownSpaceView(v, ownId), basePath), askedApps ?? null),
+    [basePath, askedApps, ownId],
   );
   const filter: AppFilter = only ? 'app' : 'all';
   const setApps = useCallback(
@@ -525,6 +538,7 @@ export function ExplorerProvider({
       toast,
       teams,
       teamName,
+      spaceName,
       viewerId,
       view,
       navigate,
@@ -580,6 +594,7 @@ export function ExplorerProvider({
       toast,
       teams,
       teamName,
+      spaceName,
       viewerId,
       view,
       navigate,

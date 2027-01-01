@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Element, Tab } from '@livedesign/design';
 import { rebaseLocalEdits } from './rebase-local-edits';
 
@@ -84,5 +84,97 @@ describe('rebaseLocalEdits', () => {
       ...el('a'),
       ...said('old', 'theirs', 'mine'),
     });
+  });
+
+  it('keeps a page each person added', () => {
+    const pages = (...ids: string[]) =>
+      ({
+        pages: ids.map((id) => ({ id, name: id, orientation: 'portrait' })),
+      }) as never;
+    const ids = (t: Tab) => (t as unknown as { pages: { id: string }[] }).pages.map((p) => p.id);
+    const was = tab([], pages('one'));
+    const out = rebaseLocalEdits(
+      tab([], pages('one', 'theirs')),
+      tab([], pages('one', 'mine')),
+      was,
+    );
+    expect(ids(out).sort()).toEqual(['mine', 'one', 'theirs']);
+  });
+});
+
+// liveworkspace/docs/specs/011-workbench/two-people-one-element.md: a photo by layer, a 3D model by part.
+describe('a photo and a model two people changed', () => {
+  const layer = (id: string, name: string) => ({
+    id: id === 'a' ? 'ly-0000000a' : 'ly-0000000b',
+    name,
+    layerKind: 'pixel',
+    pixels: { tiles: {} },
+  });
+  const photos = (a: string, b: string, more: object = {}): Tab =>
+    tab([], {
+      photos: { p: { width: 10, height: 10, layers: [layer('a', a), layer('b', b)], ...more } },
+    } as never);
+  const part = (id: string, colour: string) => ({
+    id,
+    shape: 'box',
+    size: [20, 20, 20],
+    at: [0, 0, 0],
+    colour,
+  });
+  const models = (...parts: object[]): Tab => tab([], { models: { p: { parts } } } as never);
+
+  it('keeps each person’s own layer, and theirs of one layer after a gap', () => {
+    const was = photos('a', 'b');
+    expect(rebaseLocalEdits(photos('a', 'theirs'), photos('mine', 'b'), was)).toEqual(
+      photos('mine', 'theirs'),
+    );
+    const leave = vi.fn();
+    const away = { keep: 'theirs' as const, leave };
+    // A preview is drawn from the layers: no one is told of it.
+    const blob = (c: string) => ({ preview: c.repeat(22) });
+    const shown = photos('a', 'b', blob('t'));
+    rebaseLocalEdits(shown, photos('mine', 'b', blob('m')), was, away);
+    expect(leave).not.toHaveBeenCalled();
+    expect(rebaseLocalEdits(photos('theirs', 'b'), photos('mine', 'mine'), was, away)).toEqual(
+      photos('theirs', 'mine'),
+    );
+    expect(leave).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a layer and a part taken off here beside a change to another', () => {
+    const gone = tab([], {
+      photos: { p: { width: 20, height: 10, layers: [layer('b', 'b')] } },
+    } as never);
+    const out = rebaseLocalEdits(photos('a', 'theirs'), gone, photos('a', 'b'));
+    expect(out).toEqual(
+      tab([], {
+        photos: { p: { width: 20, height: 10, layers: [layer('b', 'theirs')] } },
+      } as never),
+    );
+    const was = models(part('a', '#111111'), part('b', '#222222'));
+    expect(
+      rebaseLocalEdits(
+        models(part('a', '#111111'), part('b', '#333333')),
+        models(part('b', '#222222')),
+        was,
+      ),
+    ).toEqual(models(part('b', '#333333')));
+    expect(
+      rebaseLocalEdits(
+        models(part('a', '#111111'), part('b', '#333333')),
+        models(part('a', '#444444'), part('b', '#222222')),
+        was,
+      ),
+    ).toEqual(models(part('a', '#444444'), part('b', '#333333')));
+    // The same part, after a gap: theirs, and told. A part taken off there stays off.
+    const leave = vi.fn();
+    const away = { keep: 'theirs' as const, leave };
+    const recoloured = models(part('a', '#444444'), part('b', '#222222'));
+    const theirs = models(part('a', '#555555'), part('b', '#222222'));
+    expect(rebaseLocalEdits(theirs, recoloured, was, away)).toEqual(theirs);
+    expect(leave).toHaveBeenCalledTimes(1);
+    const off = models(part('b', '#222222'));
+    expect(rebaseLocalEdits(off, recoloured, was, away)).toEqual(off);
+    expect(leave).toHaveBeenCalledTimes(2);
   });
 });

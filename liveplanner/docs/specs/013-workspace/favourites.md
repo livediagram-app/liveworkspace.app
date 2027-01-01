@@ -5,7 +5,9 @@ plan: no **Add to Favourites** or **Remove from Favourites** in its menu, no sta
 the Explorer panel, and no **Favourites** page, sidebar row or panel section. Home's Most Used and Recent, Search and
 folders are how a plan is found again.
 
-- An old `/explorer/favourites` address opens My Work, and a panel left on Favourites opens on My Work.
+- An old `/explorer/favourites` address opens the person's
+  [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md), and a panel left on Favourites opens on
+  it too.
 - A plan kept only Offline carries no star either: an older local record's mark is ignored, and Take
   Offline and Sync move none.
 - What the index keeps and why is in

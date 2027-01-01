@@ -2,6 +2,7 @@
 
 // The frame around a person's page: everyone down the left, Share and your account in the corner, the
 // views and the tools below (livepeople/docs/specs/007-editor/screens.md).
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 import {
   sayItemOwner,
   useAiSourceScope,
@@ -84,8 +85,7 @@ function useWhoCanOpen(moving: boolean) {
     offline: unlisted,
     open: !moving && !over,
   });
-  const team = person.teamId !== null || !!item?.teamId;
-  return { shareable, team, teamId: item?.teamId ?? person.teamId };
+  return { shareable, teamId: item?.teamId ?? person.teamId };
 }
 
 const VIEW_ICONS: Readonly<Record<View, ReactNode>> = {
@@ -128,7 +128,7 @@ export function PersonShell({ children }: { children: ReactNode }) {
   const { person, as, offline, draft, view, setView, open, over } = usePersonPage();
   const can = useCan();
   const [explorer, setExplorer] = useState<HTMLElement | null>(null);
-  const { shareable, team, teamId } = useWhoCanOpen(explorer !== null);
+  const { shareable, teamId } = useWhoCanOpen(explorer !== null);
   const phone = useIsMobileViewport();
   useAiSourceScope({
     itemId: offline || draft ? null : person.id,
@@ -136,6 +136,7 @@ export function PersonShell({ children }: { children: ReactNode }) {
     own: person.level === 'owner',
     accountId: offline || draft ? null : as.who.id || null,
   });
+  const team = useSharedSpace(teamId) !== null;
   useEffect(() => {
     if (!offline && !draft) sayItemOwner(person.id, person.ownerId);
   }, [offline, draft, person.id, person.ownerId]);

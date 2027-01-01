@@ -246,6 +246,8 @@ the server, which the rest of this spec covers.
   failure toast reads "You're offline. Keep this tab open to save when you
   reconnect." instead of the connection message: one line, as every toast is
   ([Toasts](../004-interface-design/toasts.md)).
+  They save beside whatever others did meanwhile; where someone changed the same thing, theirs stays and a toast says so
+  ([Two people, one element](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md)).
 - **Leaving with unsaved changes asks first.** While this tab holds changes the server has not taken, and
   either the browser is offline, the last save failed (status `error`: a network failure or a 5xx, waiting on
   its retry), a save was refused for good (`forbidden`: its changes are kept on screen, never sent), or the last save was refused

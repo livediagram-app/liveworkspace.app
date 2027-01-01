@@ -143,6 +143,9 @@ export function EditorStartPanels() {
   const showPlanBoardPicker = tabEmpty && !isReadOnly;
   // A Participant's or Viewer's empty tab: the empty-canvas card every editor shares (plan-mode.md "Starting a board").
   const showEmptyCard = tabEmpty && isReadOnly;
+  // A Dashboard, Form or Session tab is a page with an Editor's set-up, not a canvas to drop text on.
+  const canvasTab =
+    activeTab.kind !== 'dashboard' && activeTab.kind !== 'form' && activeTab.kind !== 'session';
   // A Dashboard tab's page (docs/specs/026-plan/plan-tabs.md), for everyone who opens it; one with no rows left shows
   // Start Planning again, a new choice replacing it.
   // A warm open paints it before hydration too, its tiles drawn from what the last seen copy kept (offline-mode.md
@@ -218,7 +221,7 @@ export function EditorStartPanels() {
           key={activeTab.id}
           tabId={activeTab.id}
           tabName={activeTab.name}
-          participant={ctx.can.level === 'participate'}
+          canAddText={canvasTab && ctx.can.addContent && !ctx.createBlocked}
         />
       ) : null}
       {showPlanBoardPicker ? (

@@ -22,6 +22,7 @@ import {
   componentRefAddStatements,
   readComponents,
 } from '../db/components';
+import { sourcePeopleStatements } from '../connected/source-people';
 import { servableImageIds } from '../db/image-grants';
 import { imageRefAddStatements } from '../db/image-refs';
 import { tabStatsOfData, tabStatsStatement } from '../db/tab-stats';
@@ -254,6 +255,9 @@ export async function claimCommentNotify(
 // carries (as placement grants, docs/specs/009-elements/images.md "Placement grants"). Sent as one RPC message, so a site past the 32 MiB a message may carry cannot be copied this
 // way (the follow-up is to stream it in pages).
 export type SiteCopy = {
+  // Who makes the copy, as the server knows them: whom its connected sources are held to (connected/source-people.ts).
+  // Never from a file; absent from a copy an older object sends, and null where the index named nobody.
+  by?: string | null;
   // The copy's name, the index's title for it (internal-items.ts); absent from an index that does not send one,
   // and from a Drive file's import, which names the site as it starts it.
   name?: string;
@@ -386,6 +390,7 @@ export async function exportSiteCopy(
   );
   const rules = withRules && !community ? copiedRulesOf(env, tabIdMap) : null;
   return {
+    by: copierId,
     opensIn: siteItem?.opens_in ?? null,
     tabKind: siteItem?.tab_kind ?? null,
     tabs,
@@ -420,6 +425,16 @@ export function withoutFileLinksInData(data: string): string {
     return site === tab.site ? data : JSON.stringify({ ...tab, site });
   } catch {
     return data;
+  }
+}
+
+// The site in a tab's stored `data`: parsed only when it may connect something.
+function siteOfData(data: string): unknown {
+  if (!data.includes('"source"')) return undefined;
+  try {
+    return (JSON.parse(data) as { site?: unknown } | null)?.site;
+  } catch {
+    return undefined;
   }
 }
 
@@ -492,6 +507,9 @@ export async function importSiteCopy(
       ...componentRefAddStatements(env, tab.id, componentRefIdsFromData(tab.data)),
     );
     if (tab.connection) stmts.push(tabConnectionStatement(db, tab.id, tab.connection));
+    stmts.push(
+      ...(await sourcePeopleStatements(db, null, siteOfData(tab.data), copy.by ?? null, now)),
+    );
   }
   stmts.push(...componentInsertStatements(env, copy.components ?? []));
   if (copy.owners.length > 0) {

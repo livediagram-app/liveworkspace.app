@@ -351,7 +351,13 @@ export async function scopedForeignImage(
   if (!caller.scope) return null;
   // A scope is only ever read from a named tab (reachOf); were it missing, no tab shows anything.
   const tabId = ctx.url.searchParams.get('tabId') ?? '';
-  const found = await foreignImageField(ctx.env, caller.projectId, tabId, caller.owner, writes);
+  const found = await foreignImageField(
+    ctx.env,
+    caller.projectId,
+    tabId,
+    { id: caller.owner, teams: ctx.teams ?? null },
+    writes,
+  );
   if (found) console.info('[items] scoped write named a foreign picture', { field: found.field });
   return found;
 }

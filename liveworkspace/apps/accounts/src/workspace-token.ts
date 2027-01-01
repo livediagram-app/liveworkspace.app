@@ -5,15 +5,15 @@
 // token for their account, with their teams; anyone else gets a guest token for the `lw_guest` guest, the same
 // guest every app's hand-off names (made here on a first visit).
 //
-// GET /api/auth/workspace-token → { token, kind, sub, expiresAt }. Same-origin only: a page on another site can
+// GET /api/auth/workspace-token → { token, kind, sub, expiresAt }; with `?known=1`, `{ guest: null }` in place of making
+// a guest, so the page can first ask the app it was opened from (guest-explorer.ts). Same-origin only: a page on another site can
 // neither read the answer (no CORS) nor, by Sec-Fetch-Site, make one.
 import type { Auth } from './auth.ts';
 import { AUTH_BASE_PATH } from './auth-options.ts';
 import type { Env } from './env.ts';
 import { noteGuestSeen } from './guest-sweep.ts';
 import { readCookie } from '@liveworkspace/auth-client/silent';
-import { cookieDomain, domainAttribute } from './cookie-scope.ts';
-import { GUEST_COOKIE, readGuestCookie, signGuestCookie } from './guests.ts';
+import { browserGuestCookies, GUEST_COOKIE, isMarkedNew, readGuestCookie } from './guests.ts';
 import { networkOf } from './rate-limit.ts';
 import { RESOURCES } from './resources.ts';
 import { readSession } from './session-read.ts';
@@ -23,7 +23,6 @@ export const WORKSPACE_TOKEN_PATH = '/workspace-token';
 // Short: the page asks again a minute before it runs out (as an editor renews a grant), and a token that leaks
 // from the page is good for minutes, not the year a guest hand-off's is.
 export const WORKSPACE_TOKEN_TTL_SECONDS = 15 * 60;
-const COOKIE_MAX_AGE_SECONDS = 10 * 365 * 24 * 60 * 60;
 
 const NO_STORE = { 'cache-control': 'no-store' };
 
@@ -79,10 +78,10 @@ export async function workspaceToken(
 
   // A guest: the browser's own, or a new one, limited per network as the hand-off is.
   const secret = env.BETTER_AUTH_SECRET;
-  const known = await readGuestCookie(
-    readCookie(request.headers.get('cookie'), GUEST_COOKIE),
-    secret,
-  );
+  const cookies = request.headers.get('cookie');
+  const known = await readGuestCookie(readCookie(cookies, GUEST_COOKIE), secret);
+  if (!known && new URL(request.url).searchParams.get('known') === '1')
+    return Response.json({ guest: null }, { headers: NO_STORE });
   if (!known && env.GUEST_LIMITER) {
     if (!(await env.GUEST_LIMITER.limit({ key: `ip:${networkOf(request, env)}` })).success) {
       return Response.json({ error: 'rate_limited' }, { status: 429, headers: NO_STORE });
@@ -98,12 +97,10 @@ export async function workspaceToken(
   const body: WorkspaceToken = { token, kind: 'guest', sub: guestId, expiresAt: exp * 1000 };
   const headers = new Headers(NO_STORE);
   // Set on every answer, as the hand-off does, so a browser's cap on a cookie's life never drops the guest.
-  headers.append(
-    'set-cookie',
-    `${GUEST_COOKIE}=${await signGuestCookie(guestId, secret)}; Max-Age=${COOKIE_MAX_AGE_SECONDS}; Path=/; HttpOnly; SameSite=Lax${
-      env.ENVIRONMENT !== 'development' ? '; Secure' : ''
-    }${domainAttribute(cookieDomain(env.ENVIRONMENT))}`,
-  );
+  // A guest made here is marked as made knowing nobody, so they never cost an app the guest it can prove (guests.ts).
+  const isNew = !known || (await isMarkedNew(cookies, known, secret));
+  for (const cookie of await browserGuestCookies(env, guestId, isNew))
+    headers.append('set-cookie', cookie);
   return Response.json(body, { headers });
 }
 

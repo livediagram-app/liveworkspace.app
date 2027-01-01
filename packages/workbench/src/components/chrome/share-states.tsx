@@ -89,7 +89,7 @@ export const SHARE_STATE_META: Record<
   },
   team: {
     label: 'Team',
-    description: 'In a team library: every member of the team can open it.',
+    description: 'Everyone in its space can open it.',
     badge: `px-2 text-[10px] font-semibold ring-1 ${VISIBILITY_TONE.team.chip}`,
     dot: VISIBILITY_TONE.team.dot,
   },

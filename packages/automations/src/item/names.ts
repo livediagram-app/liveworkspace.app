@@ -36,11 +36,11 @@ export const UNPICKED_NAMES: Readonly<Record<ItemRefKind, string>> = {
 };
 
 export const GONE_NAMES: Readonly<Record<ItemRefKind, string>> = {
-  tab: "a tab that's gone",
-  snapshot: "a snapshot that's gone",
-  connection: "a connection that's gone",
-  template: "a template that's gone",
-  person: "someone who's gone",
+  tab: 'a tab that’s gone',
+  snapshot: 'a snapshot that’s gone',
+  connection: 'a connection that’s gone',
+  template: 'a template that’s gone',
+  person: 'someone who’s gone',
 };
 
 /** The name `id` has among the item's `kind`s. */

@@ -105,6 +105,8 @@ describeCommentRoutes({
   handleItems: handleDocuments,
   OWNER: 'owner',
   sql: () => sql,
+  room: 'DOCUMENT_ROOM',
+  setProfile: setTestProfile,
 });
 
 // A Participant with no profile name (a guest) signs with the name on
@@ -127,6 +129,18 @@ describe('the name a comment is signed with', () => {
     expect(
       await post('c', { owner: 'guest', code: 'VIEW', body: { elementId: 'c', text: 'x' } }),
     ).toBe('Anonymous');
+  });
+
+  it('never reads the name an agent sends, even for a person with none', async () => {
+    seed([shape('a')]);
+    const agent = await call({
+      path: '/tabs/t1/comments',
+      body: { elementId: 'a', text: 'x', name: 'Sam' },
+      owner: 'guest',
+      code: 'VIEW',
+      token: 'tok_1',
+    });
+    expect((await agent.json<{ comment: Comment }>()).comment.authorName).toBe('Anonymous');
   });
 });
 
@@ -153,6 +167,17 @@ describe('react', () => {
     expect((await react({ emoji: 'eyes', on: false })).status).toBe(204);
     expect((await threadOf('a'))!.comments[0]!.reactions).toBeUndefined();
   });
+
+  it.each(['', '   '])(
+    'stores a reaction as Anonymous under a profile name of %j',
+    async (name) => {
+      setTestProfile('guest', name, '#3b82f6');
+      seed([shape('a', { commentThread: { resolved: false, comments: [comment('c1')] } })]);
+      const as = { owner: 'guest', code: 'VIEW' };
+      expect((await react({ emoji: 'eyes', on: true }, as)).status).toBe(204);
+      expect((await threadOf('a'))!.comments[0]!.reactions).toMatchObject([{ name: 'Anonymous' }]);
+    },
+  );
 
   it('refuses a bad body, an unknown comment, a GET, an agent and a Viewer', async () => {
     seed([shape('a', { commentThread: { resolved: false, comments: [comment('c1')] } })]);

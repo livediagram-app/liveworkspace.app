@@ -3,7 +3,8 @@
 // is a personal key from before 2026-12-31: `moveAccountKeys` moves it, and nothing else reads it. Reads never answer `sealed` to anything but the internal door and the reseal sweep, which
 // open it; every other reader takes the row without it (`AiKeyState`).
 import type { KeyProviderId } from '@liveworkspace/ai';
-import { myWorkId, myWorkOwner } from '@liveworkspace/api-schema/my-work';
+import { myWorkId } from '@liveworkspace/api-schema/my-work';
+import { IS_OWN } from '../teams/own-space.ts';
 import { MAX_TEAMS_PER_ACCOUNT } from '../teams/shared.ts';
 import {
   openAiKey,
@@ -52,6 +53,11 @@ export function readSpaceKey(db: D1Database, spaceId: string): Promise<AiKeyRow 
     .first<AiKeyRow>();
 }
 
+/** Whether the space `space` is the My Work of `person` from before it was an ordinary space, as SQL: theirs with no row
+ *  saying so. Each is named once. */
+const UNCONVERTED = (space: string, person: string) =>
+  `(${space} = 'my_' || ${person} AND NOT EXISTS (SELECT 1 FROM own_space WHERE person_id = ${person}))`;
+
 type SpaceAiKey = {
   id: string;
   name: string;
@@ -70,10 +76,10 @@ export async function readSpaceKeys(db: D1Database, userId: string): Promise<Spa
                 WHERE a.organisationId = t.organisationId AND a.userId = m.userId)) AS canManage, ${COLUMNS}
        FROM team_member m JOIN team t ON t.id = m.teamId
        LEFT JOIN ai_key k ON k.owner_kind = 'team' AND k.owner_id = t.id
-       WHERE m.userId = ?1 AND m.status = 'joined' AND t.deletedAt IS NULL AND t.id <> ?2
-       ORDER BY t.name COLLATE NOCASE, t.id LIMIT ?3`,
+       WHERE m.userId = ?1 AND m.status = 'joined' AND t.deletedAt IS NULL AND NOT ${IS_OWN('t', 'm.userId')}
+       ORDER BY t.name COLLATE NOCASE, t.id LIMIT ?2`,
     )
-    .bind(userId, myWorkId(userId), MAX_TEAMS_PER_ACCOUNT)
+    .bind(userId, MAX_TEAMS_PER_ACCOUNT)
     .all<AiKeyRow & { spaceId: string; spaceName: string; canManage: number }>();
   return (results ?? []).map(({ spaceId, spaceName, canManage, ...key }) => ({
     id: spaceId,
@@ -93,11 +99,11 @@ export function readApplyingKey(
   return db
     .prepare(
       `SELECT ${COLUMNS} FROM ai_key k
-       WHERE k.owner_kind = 'team' AND k.owner_id = ?1 AND (?1 = ?3 OR EXISTS (
+       WHERE k.owner_kind = 'team' AND k.owner_id = ?1 AND (${UNCONVERTED('?1', '?2')} OR EXISTS (
          SELECT 1 FROM team t JOIN team_member m ON m.teamId = t.id
          WHERE t.id = ?1 AND t.deletedAt IS NULL AND m.userId = ?2 AND m.status = 'joined'))`,
     )
-    .bind(spaceId, userId, myWorkId(userId))
+    .bind(spaceId, userId)
     .first<AiKeyRow>();
 }
 
@@ -106,14 +112,12 @@ export function readApplyingKey(
  *  may be deleted, or the person removed or their account closed, meanwhile; no later delete would find a key saved after
  *  that. */
 function mayHoldKey({ ownerId, setBy }: Pick<AiKeyRow, 'ownerId' | 'setBy'>) {
-  if (myWorkOwner(ownerId) === setBy)
-    return { sql: 'EXISTS (SELECT 1 FROM user WHERE id = ?)', args: [setBy] };
   return {
-    sql: `EXISTS (SELECT 1 FROM team t WHERE t.id = ? AND t.deletedAt IS NULL AND (
+    sql: `(${UNCONVERTED('?', '?')} AND EXISTS (SELECT 1 FROM user WHERE id = ?)) OR EXISTS (SELECT 1 FROM team t WHERE t.id = ? AND t.deletedAt IS NULL AND (
       EXISTS (SELECT 1 FROM team_member m
         WHERE m.teamId = t.id AND m.userId = ? AND m.status = 'joined' AND m.role = 'admin')
       OR EXISTS (SELECT 1 FROM organisation_admin a WHERE a.organisationId = t.organisationId AND a.userId = ?)))`,
-    args: [ownerId, setBy, setBy],
+    args: [ownerId, setBy, setBy, setBy, ownerId, setBy, setBy],
   };
 }
 
@@ -130,7 +134,7 @@ export function saveAiKeyStatement(db: D1Database, row: AiKeyRow): D1PreparedSta
   return db
     .prepare(
       `INSERT INTO ai_key (owner_kind, owner_id, provider, model, sealed, key_version, hint, set_by, set_at)
-       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${held.sql}
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE (${held.sql})
        ON CONFLICT (owner_kind, owner_id) DO UPDATE SET provider = excluded.provider, model = excluded.model,
          sealed = excluded.sealed, key_version = excluded.key_version, hint = excluded.hint,
          set_by = excluded.set_by, set_at = excluded.set_at`,
@@ -170,11 +174,26 @@ export const deleteTeamAiKeyStatement = (db: D1Database, teamId: string): D1Prep
     )
     .bind(teamId);
 
-/** An account's My Work's key, whoever added it, and any personal key not yet moved there, when the account closes
+/** The same for every space `closed` (SQL and its binds) answers. */
+export const closeTeamsAiKeysStatement = (
+  db: D1Database,
+  closed: string,
+  args: unknown[],
+): D1PreparedStatement =>
+  db
+    .prepare(`DELETE FROM ai_key WHERE owner_kind = 'team' AND owner_id IN (${closed})`)
+    .bind(...args);
+
+/** An account's My Work's key, whoever added it (unless others go on in it as an ordinary space), and any personal key not yet moved there, when the account closes
  *  (delete-account.ts). */
 export async function deleteAccountAiKey(db: D1Database, userId: string): Promise<void> {
   await db.batch([
-    deleteSpaceKeyStatement(db, myWorkId(userId)),
+    db
+      .prepare(
+        `DELETE FROM ai_key WHERE owner_kind = 'team' AND owner_id = ?1
+           AND NOT EXISTS (SELECT 1 FROM team WHERE id = ?1 AND madeForPerson = 1 AND deletedAt IS NULL)`,
+      )
+      .bind(myWorkId(userId)),
     db.prepare(`DELETE FROM ai_key WHERE owner_kind = 'account' AND owner_id = ?`).bind(userId),
   ]);
 }

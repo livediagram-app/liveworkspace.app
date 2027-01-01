@@ -19,14 +19,14 @@ import { helpOpened } from './help-opened';
 
 const TONES: Record<HeaderWellTone, string> = {
   light:
-    'text-slate-700 hover:bg-slate-900/[0.07] active:bg-slate-900/[0.12] focus-visible:outline-brand-600 dark:text-slate-200 dark:hover:bg-white/[0.1] dark:active:bg-white/[0.16]',
+    'text-slate-700 hover:bg-slate-900/[0.07] active:bg-slate-900/[0.12] focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 dark:text-slate-200 dark:hover:bg-white/[0.1] dark:active:bg-white/[0.16]',
   dark: 'text-white hover:bg-white/20 active:bg-white/25 focus-visible:outline-white/70',
 };
 
 // The compact `?`, one look with a panel header's reset and minimise (MovablePanelHeader).
 const COMPACT: Record<HeaderWellTone, string> = {
   light:
-    'rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-brand-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100',
+    'rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100',
   dark: 'rounded text-white/80 hover:bg-white/20 hover:text-white focus-visible:outline-white/70',
 };
 

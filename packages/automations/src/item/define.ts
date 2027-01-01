@@ -41,7 +41,7 @@ const wordedTriggers = (kinds: readonly TriggerKind[], itemWord: ItemWord): Trig
 export function defineItemKinds(input: ItemKindsInput): ItemKinds {
   const word = input.itemWord;
   return kindsOf(input, {
-    triggers: [...wordedTriggers(sharedTriggers(input.collab), word), ...(input.triggers ?? [])],
+    triggers: [...wordedTriggers(sharedTriggers(input), word), ...(input.triggers ?? [])],
     conditions: [...worded(sharedConditions(), word), ...(input.conditions ?? [])],
     // The steps in other apps keep their own words: a knowledgebase's "Add a Tab to a Document" names a document's tab.
     actions: [

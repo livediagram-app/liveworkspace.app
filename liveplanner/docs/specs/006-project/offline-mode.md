@@ -282,7 +282,8 @@ the card, or in Offline's Archive on liveworkspace.app, puts it back in Offline'
   offline projects; offline rows never trigger a server fetch (list, thumbnail,
   or otherwise).
 - **The reader's own.** An offline project counts as one of the reader's own
-  projects: Space `mine` and owner "You", like a project in My Work
+  projects: Space `mine` and owner "You", like a project in their
+  [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md)
   ([Explorer structure: projects kept Offline](../013-workspace/explorer-structure.md)).
 - **Sidebar.** The Explorer lives on liveworkspace.app, which can't read this
   browser's storage for liveplanner, so the editor sends the index a pointer to each
@@ -417,13 +418,14 @@ Share dialog gate and Share Form's).
   cloud project owned by the current identity (signed-in account, or the guest's
   liveworkspace guest token if not signed in; [Auth + guest access](../014-identity/auth-and-guest-access.md)).
 - **Everything on the record travels**, not just tabs: the created date, the folder (kept only when it is one of the
-  caller's own personal folders, else the root of My Work). (No star: Favourites were removed, [favourites.md](../013-workspace/favourites.md).) The
+  caller's own personal folders, else the root of their own space). (No star: Favourites were removed, [favourites.md](../013-workspace/favourites.md).) The
   local copy is deleted next, so anything the create leaves behind is gone.
 - **A refused folder lands at the root, on the sync's say-so.** The create carries the folder as
   its placement ([Folders → Placement on create](../013-workspace/folders.md)),
   and the server refuses a folder deleted since, or not the caller's, by name rather than
   filing it elsewhere. On `folder_not_found` or `folder_scope_mismatch` the sync creates the
-  project again at the root of My Work and logs `[offline-sync] placement refused reason=<code>, filed at root`;
+  project again at the root of the person's own space and logs
+  `[offline-sync] placement refused reason=<code>, filed at root`;
   any other failure fails the sync and keeps the local copy.
 - **A forked tab comes back as its own tab.** The create never writes into a tab
   another project holds: a seeded tab whose id is already taken outside this
@@ -491,7 +493,7 @@ and gated by a confirmation:
   badge flips to **Offline**.
 - **The deck and personal folder come along** for the same reason: the
   server row they live on is about to be deleted. A team project's folder is a
-  team folder, which has no place in the personal tree, so it lands at the root of My Work.
+  team folder, which has no place in the personal tree, so it lands at the root of the person's own space.
 - **Card pictures stay stored.** A card's pictures (its Attachments and Image fields) are ids at liveworkspace's
   media service, not bytes in the record. The server delete first tells the plan's room so, and the purge that follows
   keeps their references there rather than reporting that the plan places none, so the service's sweep never takes a

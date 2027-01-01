@@ -141,6 +141,25 @@ export function describeSearchPanel({
       );
     });
 
+    it('keeps the highlight on a row when the results shorten under it', () => {
+      const onSelectItem = vi.fn();
+      const shown = { folders: [], onSelectItem, onClose: vi.fn() };
+      const [first, second] = [
+        { id: 'a', name: 'Launch plan' },
+        { id: 'b', name: 'Launch notes' },
+      ];
+      const { rerender } = render(<Panel {...shown} items={[first, second]} />);
+      search('launch');
+      const field = screen.getByRole('combobox', { name: 'Search' });
+      fireEvent.keyDown(field, { key: 'ArrowDown' });
+      rerender(<Panel {...shown} items={[first]} />);
+      const row = screen.getByRole('option', { name: 'Launch plan' });
+      expect(row.getAttribute('aria-selected')).toBe('true');
+      expect(field.getAttribute('aria-activedescendant')).toBe(row.id);
+      fireEvent.keyDown(field, { key: 'Enter' });
+      expect(onSelectItem).toHaveBeenCalledWith('a');
+    });
+
     it('says what it searches, with an item open and outside one', () => {
       const shown = { items: [], folders: [], onSelectItem: vi.fn(), onClose: vi.fn() };
       const { rerender } = render(<Panel {...shown} />);

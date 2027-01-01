@@ -1,4 +1,4 @@
-import type { Tab } from '@livedocuments/document';
+import { articleOpsAsSaved, articlesOf, parseArticleOps, type Tab } from '@livedocuments/document';
 import type { RoomOp } from '@livedocuments/api-schema';
 import { opAsSaved } from '@liveworkspace/workbench/lib/resync-own-saves';
 import { applyRoomOpToTabs } from './room-op-apply';
@@ -18,7 +18,8 @@ import { applyRoomOpToTabs } from './room-op-apply';
 export type RemoteOpJournal = {
   // Monotonic count of ops recorded; a save's mark is the value at snapshot.
   next: number;
-  entries: { n: number; op: RoomOp }[];
+  // `overtaken`: the room ordered it before a write of ours to the same element, which everyone ends on.
+  entries: { n: number; op: RoomOp; overtaken?: boolean }[];
   // Saves currently in flight. Nothing is kept while this is zero.
   open: number;
 };
@@ -47,16 +48,20 @@ export type SaveBaselineRefs = {
 
 // A peer's op has been applied on screen: apply it to the baseline too, and
 // journal it if a save is in flight.
-export function foldRemoteOpIntoBaseline(refs: SaveBaselineRefs, op: RoomOp): void {
+export function foldRemoteOpIntoBaseline(
+  refs: SaveBaselineRefs,
+  op: RoomOp,
+  overtaken = false,
+): void {
   refs.tabs.current = applyRoomOpToTabs(refs.tabs.current, op);
   if (op.kind === 'document-meta') refs.name.current = op.name;
   const journal = refs.journal.current;
   journal.next++;
-  if (journal.open > 0) journal.entries.push({ n: journal.next, op });
+  if (journal.open > 0) journal.entries.push({ n: journal.next, op, overtaken });
 }
 
 // The baseline a successful save leaves behind: its own snapshot, plus every
-// peer op that arrived after the snapshot was taken.
+// peer op that arrived after the snapshot was taken, but for one the save's own op replaces on every screen.
 export function baselineAfterSave(
   journal: RemoteOpJournal,
   mark: number,
@@ -65,19 +70,23 @@ export function baselineAfterSave(
 ): { tabs: Tab[]; name: string } {
   let tabs = savedTabs;
   let name = savedName;
-  for (const { n, op } of journal.entries) {
-    if (n <= mark) continue;
+  for (const { n, op, overtaken } of journal.entries) {
+    if (n <= mark || overtaken) continue;
     tabs = applyRoomOpToTabs(tabs, op);
     if (op.kind === 'document-meta') name = op.name;
   }
   return { tabs, name };
 }
 
-// A tab read from the api while these ops arrived, with each peer's element change since `mark` put on it: the copy may
-// have been read before the change was stored (resync-without-reload.md). An op it already holds changes nothing.
-// `saved` is the tab in the save baseline, which holds every one of them and what was saved here since: an element changed
-// again here after a peer's op, and saved, keeps that later change (opAsSaved).
-export function withElementOpsSince(
+// What a peer's op besides an element's leaves of a tab is the same put on twice, so it goes onto a copy that may hold it.
+// Not a dot, a comment or a changeset: each says what to add, and the copy read counts those by itself.
+const AGAIN_IS_SAME: ReadonlySet<string> = new Set(['tab', 'tab-meta', 'article']);
+
+// A tab read from the api while these ops arrived, with each peer's change since `mark` put on it: the copy may have been
+// read before the change was stored (resync-without-reload.md). `saved` is the tab in the save baseline, which holds every
+// one of them and what was saved here since: what was changed again here after a peer's op, and saved, keeps that later
+// change (opAsSaved).
+export function withOpsSince(
   entries: RemoteOpJournal['entries'],
   mark: number,
   tab: Tab,
@@ -85,8 +94,15 @@ export function withElementOpsSince(
 ): Tab {
   let tabs = [tab];
   for (const { n, op } of entries) {
-    if (n <= mark || op.kind !== 'el' || op.tabId !== tab.id) continue;
-    tabs = applyRoomOpToTabs(tabs, { ...op, op: opAsSaved(op.op, saved?.elements) });
+    if (n <= mark || !('tabId' in op) || op.tabId !== tab.id) continue;
+    if (op.kind === 'el')
+      tabs = applyRoomOpToTabs(tabs, { ...op, op: opAsSaved(op.op, saved?.elements) });
+    else if (op.kind === 'article' && 'ops' in op)
+      tabs = applyRoomOpToTabs(tabs, {
+        ...op,
+        ops: articleOpsAsSaved(parseArticleOps(op.ops) ?? [], articlesOf(saved)[op.flow]),
+      });
+    else if (AGAIN_IS_SAME.has(op.kind)) tabs = applyRoomOpToTabs(tabs, op);
   }
   return tabs[0] ?? tab;
 }

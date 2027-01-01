@@ -38,6 +38,9 @@ export type CommunityListing = CommunityShareInfo;
 // Whoever asked for access, as the index's notice names them.
 type AccessRequester = { id: string; name: string | null; requestId?: string };
 
+// The approval that closed, and who closed it, as the index's notice names them.
+type ApprovalGiven = { approvalId: string; approverId: string; approverName: string | null };
+
 type DesignRoomClient = {
   // The tabs (no bodies) and what the design knows of itself, for a design read.
   outline(): Promise<DesignOutline>;
@@ -93,6 +96,8 @@ type DesignRoomClient = {
   joined(personId: string, level?: AccessLevel): Promise<void>;
   // Someone asked for access to the design (the index's notice): Access Requested, for the rules that hear it.
   accessRequested(requester: AccessRequester): Promise<void>;
+  // Its approval request closed as approved (the index's notice): Approval Given, for the rules that hear it.
+  approvalGiven(given: ApprovalGiven): Promise<void>;
   // Automations' doors (@liveworkspace/automations/room doors.ts): an Incoming Webhook call to one rule, and a
   // rule email's unsubscribe (false for a token the design never made).
   incomingHook(ruleId: string, call: HookCall): Promise<HookAnswer>;
@@ -144,6 +149,7 @@ export function designRoom(env: Pick<Env, 'DESIGN_ROOM'>, designId: string): Des
     communityListing: (code) => room.communityListing(designId, code),
     joined: (personId, level) => room.joined(designId, personId, level),
     accessRequested: (requester) => room.accessRequested(designId, requester),
+    approvalGiven: (given) => room.approvalGiven(designId, given),
     incomingHook: (ruleId, call) => room.incomingHook(designId, ruleId, call),
     emailOptOut: (token) => room.emailOptOut(designId, token),
     takeStanding: (standing) => room.takeStanding(designId, standing),
@@ -186,6 +192,7 @@ type DesignRoomRpc = {
   communityListing(designId: string, code: string): Promise<CommunityListing | null>;
   joined(designId: string, personId: string, level?: AccessLevel): Promise<void>;
   accessRequested(designId: string, requester: AccessRequester): Promise<void>;
+  approvalGiven(designId: string, given: ApprovalGiven): Promise<void>;
   incomingHook(designId: string, ruleId: string, call: HookCall): Promise<HookAnswer>;
   emailOptOut(designId: string, token: string): Promise<boolean>;
   takeStanding(designId: string, standing: ItemStanding): Promise<void>;

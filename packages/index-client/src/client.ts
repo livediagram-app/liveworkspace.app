@@ -111,7 +111,7 @@ import type {
 } from './approvals';
 import type { AccessGrantInput, AccessRequestInput } from './access-requests';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
-import { enc, queryString, refusal } from './index-error';
+import { enc, IndexError, queryString, refusal } from './index-error';
 import {
   boundedSignal,
   INDEX_READ_TIMEOUT_MS,
@@ -137,11 +137,16 @@ export {
   type RequestOptions,
 } from './client-request';
 
+/** The index's refusal of a file that names no place, from a page that can ask (`pickSpace`): its person is out of their
+ *  default space. */
+export const PICK_DEFAULT_SPACE = 'pick_default_space';
+
 export function createIndexClient({
   baseUrl = INDEX_API_PATH,
   getToken,
   headers: fixedHeaders,
   fetch: doFetch,
+  pickSpace,
   readTimeoutMs = INDEX_READ_TIMEOUT_MS,
 }: IndexClientOptions) {
   const base = withoutTrailingSlashes(baseUrl);
@@ -153,6 +158,19 @@ export function createIndexClient({
     // A 2xx is its body: one that can't be read (the caller cancelled after the headers came, or the connection cut
     // mid-body) rejects with why, never resolves as null for the caller to read `.items` of.
     return (await res.json()) as T;
+  }
+
+  // A create with no place named, where the page can ask for a default space: asked once, then made as it was asked for.
+  async function make<T>(path: string, body: object, share?: ShareAccess | null): Promise<T> {
+    const post = (sent: object) => call<T>(path, { method: 'POST', body: sent, share });
+    if (!pickSpace) return post(body);
+    try {
+      return await post({ ...body, ask: true });
+    } catch (error) {
+      if (!(error instanceof IndexError) || error.code !== PICK_DEFAULT_SPACE) throw error;
+      if (!(await pickSpace())) throw error;
+      return post(body);
+    }
   }
 
   // A read answered as text (a CSV file), with its response for the headers.
@@ -205,7 +223,9 @@ export function createIndexClient({
         signal: options.signal,
       }),
     createItem: (input: CreateItemInput) =>
-      call<{ item: Item; grant: GrantResponse }>('/items', { method: 'POST', body: input }),
+      input.folderId === undefined && input.teamId === undefined
+        ? make<{ item: Item; grant: GrantResponse }>('/items', input)
+        : call<{ item: Item; grant: GrantResponse }>('/items', { method: 'POST', body: input }),
     getItem: (id: string, share?: ShareAccess | null) =>
       call<ItemRead>(`/items/${enc(id)}`, { share }),
     // Up to ITEM_LOOKUP_IDS_MAX items in one request, each as getItem would answer it without a share password, in
@@ -262,7 +282,7 @@ export function createIndexClient({
     archiveItem: (id: string) =>
       call<{ item: Item }>(`/items/${enc(id)}/archive`, { method: 'POST' }),
     copyItem: (id: string, input: { title?: string } = {}, share?: ShareAccess | null) =>
-      call<{ item: Item }>(`/items/${enc(id)}/copy`, { method: 'POST', body: input, share }),
+      make<{ item: Item }>(`/items/${enc(id)}/copy`, input, share),
     recordOpen: (id: string, share?: ShareAccess | null) =>
       call<void>(`/items/${enc(id)}/open`, { method: 'POST', share }),
     grant: (id: string, share?: ShareAccess | null) =>
@@ -448,7 +468,14 @@ export function createIndexClient({
 
     // Project kits (kits.md), signed in only: start one (or, with `folderId` and `made`, finish one that was partly
     // made), and remove what a run made.
-    startKit: (input: KitStartInput) => call<KitRun>('/kits', { method: 'POST', body: input }),
+    startKit: (input: KitStartInput) => make<KitRun>('/kits', input),
+
+    // How many files the person made in a space, and others did, for the page that asks what becomes of them as it ends
+    // (liveworkspace/docs/specs/003-accounts/ending-a-space.md "Where the files go"). `unknown`: of `mine`, maybe others'.
+    spaceEnding: (spaceId: string, options: RequestOptions = {}) =>
+      call<{ mine: number; others: number; unknown?: number }>(`/spaces/${enc(spaceId)}/ending`, {
+        signal: options.signal,
+      }),
     removeKit: (input: KitRemoveInput) =>
       call<void>('/kits/remove', { method: 'POST', body: input }),
 

@@ -1,3 +1,4 @@
+import { sentJson } from '@liveworkspace/vitest-config/sent-request';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Bound, ItemNoun, SqliteD1, TestElement, TestEnv, TestRouteOptions } from './bindings';
 
@@ -44,13 +45,18 @@ export function describeCommentRoutes(
     OWNER: string;
     /** The store the product seeded for this test. */
     sql: () => SqliteD1;
+    /** The env's room binding (`DOCUMENT_ROOM`). */
+    room: string;
     /** What every write is answered, in a product with no comments. */
     gone?: { status: number; code: string };
-    /** Whether a thread sits on a cell, so the product tests where one goes itself. */
-    onCells?: boolean;
+    /** Where a new comment goes when a thread sits on a cell, so the product tests the rest of that itself. */
+    onCells?: { cell: string; host: Record<string, unknown> };
+    /** Gives a person a stored profile. Every product that takes comments has it. */
+    setProfile?: (owner: string, name: string, color: string) => void;
   },
 ): void {
-  const { item, db, makeTestRouteContext, handleItems, OWNER, sql, gone, onCells } = f;
+  const { item, db, makeTestRouteContext, handleItems, OWNER, sql, room, gone } = f;
+  const { onCells, setProfile } = f;
   describe('comment routes', () => {
     let pending: Promise<unknown>[];
 
@@ -91,11 +97,13 @@ export function describeCommentRoutes(
       owner?: string | null;
       code?: string;
       token?: string;
+      /** The item, when not `d1`. */
+      of?: string;
     };
 
-    function call({ method = 'POST', path, body, owner = OWNER, code, token }: Call) {
+    function call({ method = 'POST', path, body, owner = OWNER, code, token, of = 'd1' }: Call) {
       return handleItems(
-        makeTestRouteContext(method, `/api/${item}s/d1${path}`, {
+        makeTestRouteContext(method, `/api/${item}s/${of}${path}`, {
           env: sql().env,
           owner,
           ...(code ? { headers: { 'X-Share-Code': code } } : {}),
@@ -222,6 +230,92 @@ export function describeCommentRoutes(
     }
 
     if (!gone) {
+      describe('whom every write refuses first', () => {
+        const place = onCells ? { cell: onCells.cell } : {};
+        const WRITES = [
+          ['an add', 'POST', '', { elementId: 'a', text: 'x', ...place }],
+          ['a delete', 'DELETE', '/c1', undefined],
+          ['a reply', 'POST', '/c1/reply', { text: 'x' }],
+          ['a resolve', 'POST', '/c1/resolve', undefined],
+        ] as const;
+
+        it.each(WRITES)(
+          'refuses %s from nobody at all, and on an item that is not there',
+          async (_what, method, rest, body) => {
+            const thread = { resolved: false, comments: [comment('c1', { authorId: OWNER })] };
+            seed([shape('a', { ...onCells?.host, commentThread: thread })]);
+            const before = await stored();
+            const write = { method, path: `/tabs/t1/comments${rest}`, body };
+            const nobody = await call({ ...write, owner: null, code: 'VIEW' });
+            expect(nobody.status).toBe(400);
+            expect((await call({ ...write, of: 'd9' })).status).toBe(404);
+            expect(await stored()).toEqual(before);
+          },
+        );
+      });
+
+      describe('what the room hears of a comment', () => {
+        it('tells it an add and a reply without who wrote them by id, or the token they came by', async () => {
+          const heard: unknown[] = [];
+          Reflect.set(sql().env, room, {
+            idFromName: (name: string) => name,
+            get: () => ({
+              fetch: async (_url: string, init?: RequestInit) => {
+                heard.push(init?.body ? sentJson(init) : null);
+                return new Response(null, { status: 204 });
+              },
+            }),
+          });
+          seed([shape('a', onCells?.host)]);
+          const add = await call({
+            path: '/tabs/t1/comments',
+            body: { elementId: 'a', text: 'first', ...(onCells ? { cell: onCells.cell } : {}) },
+            token: 'tok_secret',
+          });
+          const { comment: posted } = await add.json<{ comment: Comment }>();
+          expect(posted).toMatchObject({ authorId: OWNER, tokenId: 'tok_secret' });
+          const path = `/tabs/t1/comments/${posted.id}/reply`;
+          expect((await call({ path, body: { text: 'second' } })).status).toBe(201);
+          await Promise.all(pending);
+          const deltas = heard
+            .map((body) => JSON.stringify(body))
+            .filter((op) => /comment-add/.test(op));
+          expect(deltas).toHaveLength(2);
+          expect(deltas[0]).toContain('first');
+          expect(deltas[1]).toContain('second');
+          for (const delta of deltas) expect(delta).not.toMatch(/authorId|tokenId|tok_secret/);
+        });
+      });
+
+      describe('who a comment is by', () => {
+        const GUEST = 'guest_00000000-0000-4000-8000-0000000000b1';
+
+        // The spec's "Comments": a missing name or one of only spaces is no name.
+        it.each([
+          ['no name', ''],
+          ['a name of only spaces', '   '],
+        ])('signs a comment and a reply by someone with %s as Anonymous', async (_what, name) => {
+          setProfile!(GUEST, name, '#3b82f6');
+          seed([shape('a', onCells?.host)]);
+          const as = { owner: GUEST, code: 'VIEW' };
+          const add = await call({
+            path: '/tabs/t1/comments',
+            body: { elementId: 'a', text: 'x', ...(onCells ? { cell: onCells.cell } : {}) },
+            ...as,
+          });
+          expect(add.status).toBe(201);
+          const { comment: posted } = await add.json<{ comment: Comment }>();
+          expect(posted.authorName).toBe('Anonymous');
+          const reply = await call({
+            path: `/tabs/t1/comments/${posted.id}/reply`,
+            body: { text: 'y' },
+            ...as,
+          });
+          expect(reply.status).toBe(201);
+          expect((await reply.json<{ comment: Comment }>()).comment.authorName).toBe('Anonymous');
+        });
+      });
+
       describe('reply, resolve and reopen', () => {
         if (!onCells) {
           it('replies on the thread holding a comment, and reopens a resolved one by replying', async () => {
@@ -437,17 +531,32 @@ export function describeCommentRoutes(
         expect((await call({ method: 'POST', path: '/comments' })).status).toBe(405);
       });
 
-      if (!onCells) {
-        it('answers a tab-scoped link whose tab has no comments with an empty list, not a refusal', async () => {
-          seed(
-            [shape('a', { commentThread: { resolved: false, comments: [comment('c1')] } })],
-            [shape('d')],
-          );
-          const res = await list('?status=all', 'guest', 'TAB2');
-          expect(res.status).toBe(200);
-          expect(res.body.threads).toEqual([]);
-        });
-      }
+      it('answers a tab-scoped link whose tab has no comments with an empty list, not a refusal', async () => {
+        seed(
+          [shape('a', { commentThread: { resolved: false, comments: [comment('c1')] } })],
+          [shape('d')],
+        );
+        const res = await list('?status=all', 'guest', 'TAB2');
+        expect(res.status).toBe(200);
+        expect(res.body.threads).toEqual([]);
+        // The same answer when no other tab holds a comment: it says nothing of the tabs the link does not cover.
+        seed([shape('a')], [shape('d')]);
+        expect(await list('?status=all', 'guest', 'TAB2')).toEqual(res);
+      });
+
+      it('answers a tab-scoped link the same 404 for a tab it does not cover and for one that does not exist', async () => {
+        const reach = async (tabId: string) => {
+          const res = await call({
+            path: `/tabs/${tabId}/comments/c1/resolve`,
+            owner: 'guest',
+            code: 'TAB2',
+          });
+          return { status: res.status, body: await res.text() };
+        };
+        const elsewhere = await reach('t1');
+        expect(elsewhere.status).toBe(gone?.status ?? 404);
+        expect(await reach('t9')).toEqual(elsewhere);
+      });
     });
 
     // Agents' comments (docs/specs/024-agents/agent-presence.md "Comments", Work Tracker 875): a token's comment is marked

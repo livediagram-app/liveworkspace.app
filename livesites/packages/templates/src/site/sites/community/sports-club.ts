@@ -28,8 +28,9 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
     'training',
   ],
   theme: templateTheme({
-    type: themeType('bebas-neue', 'inter', 400, 1.41, {
-      headingTracking: 0.01,
+    type: themeType('barlow-condensed', 'inter', 700, 1.4, {
+      headingUpper: true,
+      headingTracking: 0.005,
       baseSize: 17,
     }),
     palette: {

@@ -2,6 +2,7 @@
 // session, measured as the Worker sends it (compacted, output schemas shallow). Its budget holds the cut made by
 // Work Tracker 1325 (250,833 characters before, 202,468 after); a change that grows the list past it says so
 // here, with the new number and why, rather than in silence.
+// Raised to 223,200 for Work Tracker 2112 and 2142 together: 223,081.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -16,7 +17,7 @@ import { connectTestClient } from './mcp-test-client';
 // descriptions already cut and change_form_rounds answering the rounds alone. 218,000 before (Work Tracker 2014): a board's Rows layout (`layout` on add_board and change_board, change_board's
 // `sections`, `rowFields`, `tickCircles` and `tickColumn`, and the Rows settings list_items answers) took it to
 // 217,437. 216,000 before (Work Tracker 1995): a Dashboard's `fields` and the field metric took it to 215,574.
-export const TOOL_LIST_BUDGET_BYTES = 223_000;
+export const TOOL_LIST_BUDGET_BYTES = 223_200;
 
 type Listed = {
   name: string;

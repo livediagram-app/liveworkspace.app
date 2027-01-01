@@ -407,6 +407,14 @@ before the button leaves the page, when it had the focus. One effect on `[starti
 the round picker is focused when there are rounds and nothing has the focus (`document.activeElement` is `<body>`),
 else nothing moves. The dialog's own trap hands focus to a Start New Round still there.
 
+A round arriving with the box open (`RoundDialog.tsx`): Start New Round passes `current` (the form's current round and its
+name), which Rename Round never does. The name shown is the one being saved, else the one typed (`typed`, null until the
+first change), else `initial`, which moves with the form for a new round and is held as the box opened for a rename. A
+suggestion moving on under a focused box is selected again, so typing replaces it. `current.round` past the round the box opened on, with
+nothing being saved, shows the callout (`Callout` `info`, inside a `role="status"` that is there from the start). A
+refusal is kept with the round it was given in and goes once another arrives. A submit within `ARRIVAL_GRACE_MS` (1,000)
+of a round arriving does nothing; a change to the name since lifts it.
+
 ## 6f. A change to a form (`packages/project/src/form-patch.ts`)
 
 [A form's changes travel with what changed](../../012-collaboration/collab-race-hardening.md#a-forms-changes-travel-with-what-changed).
@@ -885,6 +893,7 @@ editor modules: `forms-public.ts`, the shared controls and `@liveplanner/ui`.
 | The link stays and takes responses; roles; two starts at once make one; a response sent as a round starts lands in one, on a card and in a row; older tabs and CLIs, undo, copies and files; the Round column | `apps/api/src/routes/form-rounds.test.ts`                                                                   |
 | A snapshot brings back a form's rounds with its responses                                                                                                                                                     | `apps/api/src/plan-room/plan-snapshots.test.ts`                                                             |
 | The picker, the change lines, Can't Be Compared, an empty round, All Rounds, start and rename dialogs, no controls but an Editor's                                                                            | `components/forms/summary/FormSummary.rounds.test.tsx`                                                      |
+| A round started by someone else with the box open: the untouched name moves on, a typed one stays, the callout, a press at that moment                                                                        | `components/forms/summary/FormSummary.rounds.test.tsx`                                                      |
 | Start and rename from the page, and every failure                                                                                                                                                             | `hooks/forms/useFormRounds.test.tsx`                                                                        |
 | This page's rounds through undo, an older peer, a resync and an import; the round on a card                                                                                                                   | `components/forms/form-rounds-kept.test.tsx`                                                                |
 | read_form_results and change_form_rounds; `form results` and `form round`                                                                                                                                     | `packages/agent-verbs/src/forms/form-results.test.ts`, `packages/agent-verbs/src/verbs/form-rounds.test.ts` |

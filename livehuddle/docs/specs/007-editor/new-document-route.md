@@ -287,7 +287,8 @@ search and the Sync Space to Server switch ([Save Locations → On the start scr
   person is never handed a document kept Offline. Start a Space's footer switch moves it while it is empty.
 - **Filed** (livehuddle) in the `/new?folder=` / `?team=` context when there is one, an explicit placement;
   otherwise the create carries no placement and the server files it in the person's
-  [default folder](../013-workspace/default-folders.md) for its intent, else the root of My Work.
+  [default folder](../013-workspace/default-folders.md) for its intent, else the root of their
+  [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md).
 - **Once, on a first visit too.** A guest's first visit leaves `/new` for the guest token's handoff and comes back
   to it, so a create bound for Offline first waits for the token (`ensureGuestToken`): with none, the page leaves
   before anything is made and creates on its return. A guest who holds a token waits for nothing.

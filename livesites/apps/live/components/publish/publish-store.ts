@@ -41,8 +41,12 @@ export type PublishState = {
   loadError: PublishError | null;
   loading: boolean;
   open: boolean;
+  /** The form a rule is set from, open over the panel's foot (Publish Later, Publish on a Schedule). */
+  form: PublishForm | null;
   run: PublishRun | null;
 };
+
+export type PublishForm = 'later' | 'schedule';
 
 const EMPTY: PublishState = {
   siteId: null,
@@ -52,6 +56,7 @@ const EMPTY: PublishState = {
   loadError: null,
   loading: false,
   open: false,
+  form: null,
   run: null,
 };
 
@@ -125,6 +130,13 @@ export async function refreshPublishStatus(): Promise<void> {
   }
 }
 
+/** The room says the status changed (publishing.md "An open editor keeps up"): read again, unless this session's own
+ *  publish is running, which ends with a status of its own. A read begun before it never lands over this one. */
+export function publishChanged(): void {
+  if (state.run && state.run.outcome === null) return;
+  void refreshPublishStatus();
+}
+
 export function openPublish() {
   if (state.open) return;
   track('UI', 'Opened', 'Publish');
@@ -135,7 +147,19 @@ export function openPublish() {
 export function closePublish() {
   if (!state.open) return;
   // A finished run's report goes with the sheet; one still running keeps going and shows on reopening.
-  set({ open: false, run: state.run && state.run.outcome !== null ? null : state.run });
+  set({ open: false, form: null, run: state.run && state.run.outcome !== null ? null : state.run });
+}
+
+export function openPublishForm(form: PublishForm | null) {
+  if (form) track('UI', 'Opened', form === 'later' ? 'PublishLater' : 'PublishSchedule');
+  set({ form });
+}
+
+/** Escape in the panel: the form over its foot folds away first. True when it did. */
+export function closePublishForm(): boolean {
+  if (!state.form) return false;
+  set({ form: null });
+  return true;
 }
 
 export function clearPublishRun() {
@@ -195,7 +219,9 @@ export async function startPublish(name?: string): Promise<void> {
   if (last.type === 'done') {
     // A publish that went live, as the closed vocabulary words an item sent out (Document·Exported); never a name.
     track('Document', 'Exported', 'Publish');
-    set({ status: last.status, loadError: null });
+    // A read begun before it went live is older than this.
+    loadSeq += 1;
+    set({ status: last.status, loadError: null, loading: false });
   } else void refreshPublishStatus();
 }
 

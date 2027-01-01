@@ -39,6 +39,7 @@ export function contentItems(root: SiteNode): SiteNode[] {
 
 const ITEM_SLOT = {
   title: SLOTS.itemTitle,
+  subtitle: SLOTS.itemSubtitle,
   text: SLOTS.itemText,
   meta: SLOTS.itemMeta,
   image: SLOTS.itemImage,
@@ -47,11 +48,18 @@ const ITEM_SLOT = {
 } as const;
 
 /** The item with what it was given written into its own nodes, or null when one has no node to go in. */
-function itemInPlace(item: SiteNode, given: GivenItem, merged: ItemContent): SiteNode | null {
+function itemInPlace(
+  item: SiteNode,
+  given: GivenItem,
+  own: ItemContent | undefined,
+  merged: ItemContent,
+): SiteNode | null {
   if (given.without.length || item.type !== 'stack') return null;
+  // Words for a meta kept hidden are drawn, so the item is laid out again with it.
+  if (given.content.meta !== undefined && own?.metaHidden) return null;
   const words: ItemContent = {};
   for (const k of Object.keys(given.content) as (keyof ItemContent)[]) {
-    if (k === 'pointLinks') continue;
+    if (k === 'pointLinks' || k === 'metaHidden') continue;
     if (k === 'points') {
       if (!given.content.points!.length || !pointRows(item)) return null;
       words.points = merged.points!;
@@ -71,10 +79,12 @@ function inPlace(
   root: SiteNode,
   variant: SectionVariant,
   given: GivenContent,
+  own: SectionContent,
   merged: SectionContent,
   from: readonly (number | null)[],
 ): SiteNode | null {
-  if (given.without.length) return null;
+  // A look of the section's own may lay its items out again (section-look.ts).
+  if (given.without.length || given.content.look) return null;
   const g = given.content;
   const kept = root.children?.find((c) => c.name === KEPT_GROUP);
   const keeps = (slot: string) => !!kept?.children?.some((c) => c.name === slot);
@@ -120,7 +130,7 @@ function inPlace(
     if (nodes.length !== g.items.length || keeps(SLOTS.item)) return null;
     for (const [i, n] of nodes.entries()) {
       if (from[i] !== i) return null;
-      const next = itemInPlace(n, given.items[i]!, merged.items![i]!);
+      const next = itemInPlace(n, given.items[i]!, own.items?.[i], merged.items![i]!);
       if (!next) return null;
       edits.set(n.id, next);
     }
@@ -149,7 +159,7 @@ export function fillSection(
   const own = contentWithBackdrop(root, variant, extractContent(root));
   const ids = contentItems(root).map((n) => n.id);
   const { content, from } = mergeContent(variant.kind, own, given, ids);
-  const placed = inPlace(root, variant, given, content, from);
+  const placed = inPlace(root, variant, given, own, content, from);
   if (placed) return placed;
   const build = (c: SectionContent) => {
     const built = variant.build(c);

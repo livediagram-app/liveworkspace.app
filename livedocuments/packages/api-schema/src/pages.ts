@@ -58,7 +58,7 @@ export type PageDesignChoice = PageDesign | 'none' | 'tab';
 export type TabDesignChoice = PageDesign | null | 'auto';
 
 // A Page Design saved to the caller's Library (docs/specs/011-theme/page-designs.md "Saved designs"): `id` is the
-// `saved:<itemId>` a design is named by, whose it is (`personal`: My Work, or a team by name), and the design.
+// `saved:<itemId>` a design is named by, whose it is (`personal`: their own space, `team` its name or null before it has one; or a team by name), and the design.
 export type SavedPageDesign = {
   id: string;
   title: string;

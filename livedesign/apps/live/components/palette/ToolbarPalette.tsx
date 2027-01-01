@@ -55,6 +55,8 @@ import { useBarFold } from '@liveworkspace/workbench/components/palette/useBarFo
 import { useBarLabels } from '@liveworkspace/workbench/components/palette/useBarLabels';
 import {
   crowdedPaddingRight,
+  stripGapAlign,
+  STRIP_RAIL_GIVES,
   useStripCrowding,
 } from '@liveworkspace/workbench/components/palette/useStripCrowded';
 import { barCategoriesFor } from './bar-categories';
@@ -62,7 +64,7 @@ import { CategoryBarButtons, CategoryBarFlyout, useCategoryBar } from './Categor
 import { usePaletteKindMotion } from '@liveworkspace/workbench/components/palette/usePaletteKindMotion';
 import { usePaletteKind } from '@/lib/palette-kind';
 import { usePhoneSelectionModeSection } from '@liveworkspace/workbench/components/palette/phone-selection-mode';
-import { CARD_CLASS, CardWidth, StripRow } from './ToolbarStripRow';
+import { CARD_CLASS, CardWidth, StripRow, ToolsInPlace } from './ToolbarStripRow';
 import type { ToolbarPaletteProps } from './toolbar-palette-props';
 import { readAt } from '@liveworkspace/workbench/lib/read-at';
 
@@ -215,9 +217,13 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
     scale,
   });
   // Experiment (no header bar): centred in the gap between the menu box (or the Contents sidebar it heads) and the
-  // corner card, as livediagram's is.
-  const { clear, clearRight } = useStripCrowding(cardRef, leading == null);
+  // corner card, as livediagram's is; wider than it, ended at its right (stripGapAlign).
+  const { crowded, clear, clearRight, least } = useStripCrowding(cardRef, leading == null);
   const between = leading == null;
+  // A photo page's tools have nothing to fold into: wider than the gap, they scroll in the strip's rail, as an article's
+  // formatting does in livedocuments. A model tab's fold instead (useStripFold).
+  const photoRail = photoInPlace && !phoneRow && props.photoTools?.id !== 'model-tools';
+  const railGives = photoRail && crowded;
   const stripLimit = useStripTileLimit(cardRef, {
     leadingRef,
     isMobile,
@@ -392,7 +398,7 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
       // centred; `top` is restated so the strip keeps its 12px from the top.
       style={{
         ...(scale === 1 ? {} : { ...uiScaleStyle(scale), top: toSurfacePx(12, scale) }),
-        alignItems: 'center',
+        alignItems: stripGapAlign(between && crowded),
         ...(between
           ? {
               paddingLeft: toSurfacePx(Math.max(clear, besideWidth ?? 0, 12), scale),
@@ -418,12 +424,16 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
           <PaletteTintProvider tint={themeTint}>
             {/* Whole-pixel wide where centred (see CardWidth). */}
             <StripRow leading={leading} leadingRef={leadingRef}>
-              <CardWidth swipe={swipe}>
+              <CardWidth
+                swipe={swipe || railGives}
+                least={railGives ? toSurfacePx(least, scale) : undefined}
+              >
                 {/* The tour's Palette anchor (docs/specs/007-editor/pages-tour.md) is the card, not the
               full-width row around it, so the ring frames the strip. */}
                 <div
                   ref={cardRef}
                   data-tour-id="palette"
+                  {...(photoRail ? { [STRIP_RAIL_GIVES]: '' } : {})}
                   // Chrome, not canvas: a paste, a drop or a drag ghost over the strip treats it like
                   // any panel (@liveworkspace/workbench/lib/canvas-pointer.ts, PaletteDragGhost, usePaletteDrop).
                   data-floating-panel=""
@@ -433,7 +443,7 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                   // Beside the menu card only the rail gives way (and scrolls): the
                   // selection mode, the category picker and More keep their size.
                   className={
-                    swipe
+                    swipe || railGives
                       ? `${CARD_CLASS} min-w-0 [&>:not([data-strip-rail])]:shrink-0`
                       : CARD_CLASS
                   }
@@ -463,12 +473,9 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                       )}
                       {photoInPlace ? (
                         // Glyphs alone while the strip has no room for the names (useBarLabels).
-                        <span
-                          className="contents"
-                          data-strip-glyphs={fittedLabels ? undefined : ''}
-                        >
+                        <ToolsInPlace rail={photoRail} scrolls={railGives} glyphs={!fittedLabels}>
                           {props.photoTools!.node}
-                        </span>
+                        </ToolsInPlace>
                       ) : categoryBar ? (
                         <CategoryBarButtons
                           bar={bar}

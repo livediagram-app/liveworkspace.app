@@ -124,6 +124,8 @@ export default defineProject({ test: { environment: 'jsdom' } });
   D1 surface a document's own Durable Object runs its handlers on), with foreign keys on. Use it wherever the
   behaviour lives in the schema: cascades, primary-key collisions, `INSERT OR IGNORE` outcomes. It answers the
   `DOCUMENT_ROOM` RPCs from the same tables and pushes each document's outbox on `flush`.
+  Its core, and `routes/test-route-context.ts`'s, is the monorepo's `@liveworkspace/api-core/testing/item-sqlite-d1` and
+  `testing/route-context`; this api binds its tables, its rooms' RPCs and its context.
 - **A document's own Durable Object in tests.** `nodeItemSql` and `nodeTransaction` (`@liveworkspace/index-app/testing`) put
   `ctx.storage.sql` (`exec`) and `transactionSync` over `node:sqlite`, and
   `vitest.config.ts` aliases `cloudflare:workers` to a stub base class, so

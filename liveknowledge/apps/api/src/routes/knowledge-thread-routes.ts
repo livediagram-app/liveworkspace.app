@@ -6,6 +6,7 @@
 // Every change is told to the room as one `page-thread` op with the thread whole, so everyone on the page sees it.
 import { cutText } from '@liveknowledge/document';
 import { guestName } from '@liveknowledge/knowledge';
+import { commentAuthor } from '@liveworkspace/api-core/comments';
 import { collabKeyFor } from '@liveworkspace/api-kit/collab-key';
 import type { PageThreadChange, PageThreadOp } from '@liveknowledge/api-schema';
 import {
@@ -98,12 +99,13 @@ async function authorOf(
   const person = await getParticipant(ctx.env, owner);
   // A guest has no profile: the name on their cursor. An agent's is its person's, never one it sends.
   const typed = !ctx.token && sent ? cutText(sent.trim(), NAME_MAX) : '';
+  // A guest's says so after it: "Bright Marlin (Guest)" (owner 2026-11-21).
+  const signed = commentAuthor(person, ctx.token ? undefined : { name: guestName(typed) });
   return {
     id: owner,
     key: await collabKeyFor(owner),
-    // A guest's says so after it: "Bright Marlin (Guest)" (owner 2026-11-21).
-    name: person?.name || (ctx.token ? 'Anonymous' : guestName(typed)),
-    color: person?.color ?? '#94a3b8',
+    name: signed.authorName,
+    color: signed.authorColor,
     // An agent's, named by its client (a page thread has no Inbox row, so no ask: inbox-reading.md "AI comments").
     ...(ctx.token
       ? { tokenId: ctx.token.id, ...agentCommentMarksOf(ctx.request, ctx.token, AGENT_HEADERS, {}) }

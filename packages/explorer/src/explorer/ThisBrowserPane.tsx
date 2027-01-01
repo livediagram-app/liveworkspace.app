@@ -18,7 +18,7 @@ import { EMPTY_QUIET_LINK, EmptyPane, SkeletonRows } from './EmptyPane';
 import { useExplorer } from './context';
 import { PaneHeader, type Crumb } from './PaneHeader';
 import { parseLens } from '../lens';
-import { SIDEBAR_LABELS, viewLens, withLens } from '../views';
+import { viewLens, withLens } from '../views';
 import { LocalFolderCard } from './this-browser-space/LocalFolderCard';
 import { useCreateLocalFolder } from './this-browser-space/space';
 import { FilteredEmpty, LensBar } from './lazy-lens';
@@ -188,7 +188,7 @@ function SpaceEmpty({
   onCreate?: (app?: App, variant?: string) => void;
   onCreateFolder?: () => void;
 }) {
-  const { navigate, words } = useExplorer();
+  const { navigate, words, spaceName } = useExplorer();
   return (
     <div data-this-browser-empty="">
       <EmptyPane
@@ -202,7 +202,7 @@ function SpaceEmpty({
           className={EMPTY_QUIET_LINK}
           onClick={() => navigate({ kind: 'all' })}
         >
-          {`Go to ${SIDEBAR_LABELS.myWork}`}
+          {`Go to ${spaceName(null)}`}
         </button>
       </EmptyPane>
     </div>

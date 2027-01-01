@@ -24,10 +24,12 @@ import { APPS, type App } from '@liveworkspace/index-client';
 import { EXPLORER_MAIN, EXPLORER_PANE } from '../ui/classes';
 import { noteExplorerView } from '../ui/first-load';
 import { useItemCount } from '../data/useItemCount';
+import { useReturnCount } from '../data/useReturnToTab';
 import { ToastProvider } from '../ui/Toasts';
 import { LibraryHostProvider } from '../library/context';
 import type { LibraryHostProps } from '../library/types';
-import { explorerPath, sameView, type ExplorerView } from '../views';
+import { explorerPath, ownSpaceView, withoutOwnSpace, sameView, type ExplorerView } from '../views';
+import { useSpacesHere } from '@liveworkspace/ui/own-space';
 import { appHasInbox } from '../inbox-apps';
 import {
   ExplorerProvider,
@@ -54,10 +56,11 @@ import {
   SectionsDrawer,
   ShapeLibrariesView,
   SpaceDashboard,
+  SpacePage,
   WalkthroughsView,
 } from './lazy-panes';
-import { SpacePage } from './space-tabs/SpacePage';
 import { useOwnUsage } from './space-tabs/own-usage';
+import { useOwnPeople } from './space-tabs/own-people';
 import { moveFilesCount, spaceTabOfView } from './space-tabs/space';
 import { useSteadyTabSwitch } from './space-tabs/steady';
 import { SearchField } from './SearchField';
@@ -78,6 +81,10 @@ import { withDriveMarks } from '../drive/DriveMarks';
 // Only while Google refuses a grant the person gave, which a Drive read says after the page is up.
 const DriveReconnectBanner = lazy(() =>
   import('../drive/DriveReconnectBanner').then((m) => ({ default: m.DriveReconnectBanner })),
+);
+// Shown once, to someone whose space has just taken a name.
+const OwnSpaceNameNotice = lazy(() =>
+  import('./OwnSpaceNameNotice').then((m) => ({ default: m.OwnSpaceNameNotice })),
 );
 import { useDriveMarks } from '../drive/useDriveMarks';
 import { toReconnect } from '../drive/sync-state';
@@ -181,9 +188,20 @@ function ExplorerInner({
   onViewToggled,
 }: Omit<ExplorerProps, keyof LibraryHostProps | 'teamsHost'>) {
   // An app with no Inbox (appHasInbox) opens Home at the Inbox's address, an old link or a bookmark.
-  const view: ExplorerView =
-    askedView.kind === 'inbox' && !appHasInbox(app) ? { kind: 'home' } : askedView;
-  const shownTeams = useTeams().teams;
+  // The reader's own space opens at the addresses it always had, whoever's link named it by its id.
+  const { own, none } = useSpacesHere();
+  const ownId = own?.converted ? own.id : null;
+  const { teams: shownTeams, myTeams } = useTeams();
+  const instead = none ? (myTeams?.defaultSpace?.id ?? shownTeams[0]?.id ?? null) : null;
+  const view = useMemo<ExplorerView>(
+    () =>
+      askedView.kind === 'inbox' && !appHasInbox(app)
+        ? { kind: 'home' }
+        : withoutOwnSpace(ownSpaceView(askedView, ownId), instead),
+    [askedView, app, ownId, instead],
+  );
+  // Said once: the name their space took (own-space.md "Its name").
+  const renamed = myTeams?.own?.renamed === true;
   const [heroHidden, hideHero] = useHeroHidden(
     app,
     controlledHeroHidden,
@@ -228,6 +246,9 @@ function ExplorerInner({
     setNavOpenAt(viewKey);
   }, [viewKey]);
   const closeNav = useCallback(() => setNavOpenAt(null), []);
+  // Work made or synced in an app's own tab shows when the person comes back here (one-explorer.md "Coming back to the
+  // page"): one count, so the page's reads go out together and Home's stay one request.
+  const returns = useReturnCount();
   const driveMarks = useDriveMarks(drive);
   const reconnect = toReconnect(driveMarks);
   // An item's link pointed at or focused: the host fetches ahead what opening it needs (use-intent-prefetch.ts).
@@ -290,6 +311,7 @@ function ExplorerInner({
         defaultFolderOptions={defaultFolderOptions}
         onFolderShown={onFolderShown}
         onLensSelected={onLensSelected}
+        returns={returns}
       >
         <DriveSyncProvider host={drive} marks={driveMarks}>
           <ExtrasProvider
@@ -361,6 +383,11 @@ function ExplorerInner({
                               <HeroWithCount startHref={startHref} onHide={hideHero} />
                             </div>
                           </div>
+                        ) : null}
+                        {renamed ? (
+                          <Suspense fallback={null}>
+                            <OwnSpaceNameNotice />
+                          </Suspense>
                         ) : null}
                         <DeleteArrivalContext.Provider value={deleteArrival.key}>
                           <Pane view={view} hero={heroOnHome} homeCard={homeCard} />
@@ -463,8 +490,8 @@ function BarSearch({ toolbar }: { toolbar?: ReactNode }) {
 
 /** The hero with My Work's count: asked for only while the hero is in the page. */
 function HeroWithCount({ startHref, onHide }: { startHref?: StartHref; onHide: () => void }) {
-  const { client, app, epoch, only, apps } = useExplorerContext();
-  const indexed = useItemCount(client, true, epoch, only);
+  const { client, app, epoch, only, apps, returns } = useExplorerContext();
+  const indexed = useItemCount(client, true, epoch, only, returns);
   // What this browser keeps is the person's too, and Most Used and Recent lists it: the pill counts it beside the index's.
   const { live: local } = useThisBrowserItems();
   const items = useMemo(
@@ -498,11 +525,11 @@ function OwnUsagePane() {
   );
 }
 
-/** My Work's People tab (one-explorer.md "My Work's People"): its page for its signed-in owner; else its address gives way
- *  to My Work's Files. */
+/** The own space's People tab (one-explorer.md "My Work's People"): its page wherever it can be shown; else its address
+ *  gives way to the space's Files. Once the space is an ordinary one its page draws its own People, as any space's. */
 function OwnPeoplePane() {
   const { navigate } = useExplorerContext();
-  const can = Boolean(useTeams().host?.shareMyWork);
+  const can = useOwnPeople();
   useEffect(() => {
     if (!can) navigate({ kind: 'all' }, { replace: true });
   }, [can, navigate]);
@@ -545,7 +572,7 @@ function Pane({
     case 'team': {
       if (view.kind === 'team' && (view.folderId || view.tab === 'files'))
         return <ItemsPane view={view} />;
-      const team = view.kind === 'team' ? view.id : null;
+      const team = view.kind === 'team' && !view.own ? view.id : null;
       return (
         <SpacePage space={{ team }} tab={spaceTabOfView(view)?.tab ?? 'dashboard'}>
           <SpaceDashboard team={team} />

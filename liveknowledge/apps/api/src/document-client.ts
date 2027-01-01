@@ -45,6 +45,9 @@ export type CommunityListing = CommunityShareInfo;
 // Whoever asked for access, as the index's notice names them.
 type AccessRequester = { id: string; name: string | null; requestId?: string };
 
+// The approval that closed, and who closed it, as the index's notice names them.
+type ApprovalGiven = { approvalId: string; approverId: string; approverName: string | null };
+
 type DocumentRoomClient = {
   // The tabs (no bodies) and slide deck a document read carries.
   outline(): Promise<DocumentOutline>;
@@ -93,6 +96,8 @@ type DocumentRoomClient = {
   joined(personId: string, level?: AccessLevel): Promise<void>;
   // Someone asked for access to the document (the index's notice): Access Requested, for the rules that hear it.
   accessRequested(requester: AccessRequester): Promise<void>;
+  // Its approval request closed as approved (the index's notice): Approval Given, for the rules that hear it.
+  approvalGiven(given: ApprovalGiven): Promise<void>;
   // Automations' doors (@liveworkspace/automations/room doors.ts): an Incoming Webhook call to one rule, and a
   // rule email's unsubscribe (false for a token the document never made).
   incomingHook(ruleId: string, call: HookCall): Promise<HookAnswer>;
@@ -155,6 +160,7 @@ export function documentRoom(
     communityListing: (code) => room.communityListing(documentId, code),
     joined: (personId, level) => room.joined(documentId, personId, level),
     accessRequested: (requester) => room.accessRequested(documentId, requester),
+    approvalGiven: (given) => room.approvalGiven(documentId, given),
     incomingHook: (ruleId, call) => room.incomingHook(documentId, ruleId, call),
     automationStep: (call, grant) => room.automationStep(documentId, call, grant),
     automationTarget: () => room.automationTarget(documentId),
@@ -202,6 +208,7 @@ type DocumentRoomRpc = {
   communityListing(documentId: string, code: string): Promise<CommunityListing | null>;
   joined(documentId: string, personId: string, level?: AccessLevel): Promise<void>;
   accessRequested(documentId: string, requester: AccessRequester): Promise<void>;
+  approvalGiven(documentId: string, given: ApprovalGiven): Promise<void>;
   incomingHook(documentId: string, ruleId: string, call: HookCall): Promise<HookAnswer>;
   automationStep(
     documentId: string,

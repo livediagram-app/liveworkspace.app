@@ -1,6 +1,7 @@
 'use client';
 
 // One person's page: who is asking, whose file, and what to say when it can't be shown.
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 import { dayOf } from '@livepeople/people';
 import { ArchivedCard } from '@liveworkspace/workbench/components/chrome/ArchivedCard';
 import { authHrefWithReturn } from '@liveworkspace/workbench/components/chrome/auth-routes';
@@ -285,7 +286,7 @@ function Open({
   }, []);
   const [reviewId, setReviewId] = useState<string | null>(null);
   const person = state.status === 'ready' ? state.person : null;
-  const members = useMembers(who.id, person?.teamId ?? null);
+  const members = useMembers(who.id, useSharedSpace(person?.teamId));
   const name = person?.name;
   useEffect(() => {
     // Someone who can no longer be opened isn't named by the tab either.

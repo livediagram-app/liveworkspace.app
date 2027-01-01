@@ -21,7 +21,7 @@ import {
   type LiveDoc,
   type TrashedDesign,
 } from '@livedesign/api-schema';
-import { createdFolderLabel } from '@liveworkspace/mcp-kit/created-folder';
+import { filingFor } from '@liveworkspace/mcp-kit/created-folder';
 import { createdTabRev } from '@liveworkspace/mcp-kit/app-view-step';
 import { ApiError, apiFetch, apiJson, clientFor, reportApiFailure } from './api';
 import { readDesign } from './read-design';
@@ -187,6 +187,7 @@ export function registerTools(server: McpServer, env: Env): void {
       }
       // The finish asked for (docs/specs/008-canvas/finish.md) is every new tab's.
       if (args.finish) for (const t of tabs) t.finish = args.finish;
+      const filing = await filingFor(clientFor(env, token), args, 'create_design');
       const id = crypto.randomUUID();
       // Tag the design as made by AI (docs/specs/013-workspace/folders.md): the Explorer's Made by AI
       // filter and badge read source != null, wherever the design is filed.
@@ -201,10 +202,11 @@ export function registerTools(server: McpServer, env: Env): void {
           name: args.name,
           tabs,
           source: 'mcp',
+          ...filing.body,
           intent,
           ...(args.markUsed !== undefined ? { markUsed: args.markUsed } : {}),
         }),
-      });
+      }).catch(filing.refused);
       // The elements given beside a template go onto its first tab as update_design's add ops would
       // (docs/specs/015-api/mcp-server.md §4.3), so a page template holds them rather than dropping them.
       let shown: Tab = tabs[0]!;
@@ -233,7 +235,7 @@ export function registerTools(server: McpServer, env: Env): void {
           tabCount: tabs.length,
           tabIds,
           ...(await createdTabRev(shown, () => getTab(env, token, id, shown.id))),
-          folder: await createdFolderLabel(clientFor(env, token), created, 'create_design'),
+          folder: await filing.label(created),
           url: deepLink(env, id),
           lint,
         },

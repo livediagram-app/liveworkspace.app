@@ -33,7 +33,7 @@ design decision. The page model, the row, page kinds and page actions are
 | Margin note              | `ArticleNoteElement` (`type: 'article-note'`), `articleNote: 'comment' \| 'action'` (`element-types.ts`); `ArticleNoteKind`, `ArticleNotePlace`, `packages/document/src/article-notes.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Note edits               | `articleNoteCorner`, `newArticleNote`, `withNotesSettled`, `withNoteMarksRemoved`, `articleNoteIds`, `withNoteMarkersRemoved`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Note marker face         | `ArticleNoteFace` (`components/canvas/article/ArticleNoteFace.tsx`, `data-note-face` = `comment` / `comment-resolved` / `action-open` / `action-done` / `action-wont-do`), routed by `ElementFaceRouter`; chip variant in `element-variant.ts`; look and name `noteLook`, `noteAriaLabel`, `NOTE_INK` (`../packages/document-editor/src/lib/article/article-note-look.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| Block ops                | `ArticleOp` (`put`, `remove`, `style`), `diffArticleFlow(before, after)`, `applyArticleOps(flow, ops)`, `parseArticleOps(v)`; ids `isArticleId`, `packages/document/src/article-flow-ops.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Block ops                | `ArticleOp` (`put`, `remove`, `style`), `diffArticleFlow(before, after)`, `applyArticleOps(flow, ops)`, `parseArticleOps(v)`; ids `isArticleId`, `../packages/article/src/article-flow-ops.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Room op                  | `RoomOp` `{ kind: 'article'; tabId; flow; ops; created?; agent? }` / `{ …; removed: true }` (mutation), `packages/api-schema/src/room-messages.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | Caret on the wire        | `RoomOp` `'article-caret'` (presence), `ArticleCaret`, `parseArticleCaret`, `packages/api-schema/src/article-caret.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Broadcast / apply        | `tabArticleOps` (`packages/api-schema/src/article-frames.ts`, re-exported by `tab-broadcast-ops.ts`); `wholeTabOp`, `META_SKIP`, `mergeRemoteTab` (`tab-broadcast-ops.ts`); `applyRoomOpToTabs` case `'article'` (`room-op-apply.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -461,14 +461,27 @@ caretOf(state))` (editable only), and `setActiveArticle({ handle, pageId, select
   4. Elements just added and loose on an article page (`looseOnArticles`) per flow:
      `zonePlanFor(els, all, textWidth, textHeight)` (one non-drawing box: an object zone of its size, scaled to
      the text area, `zoneHeightMax` tall at most; else a drawing zone the text width, `max(ARTICLE_DRAWING_MIN_HEIGHT, h + 2 *
-ARTICLE_DRAWING_PAD)` tall), `handle.insertZone(spec, centre)`, `withZoneLanded`,
-     `withElementsIntoZone` (centred, scaled about the box corner). `ArticleDrawing` /
+ARTICLE_DRAWING_PAD)` tall), `handle.insertZone(spec, centre)`, `withElementsTakenIn`. A drawing's box is all of it as drawn
+     (`drawnExtent`, `@liveworkspace/element-model`: turned corners, arrows' lines), and its scale the least of 1, the text
+     width and the zone's most height over it (both less the room to spare). `ArticleDrawing` /
      `ArticleObject`.
+     `withElementsTakenIn` (`@liveworkspace/document-editor/lib/article/zone-paste`) is `withPastedZones` for elements
+     already on the tab: they are lifted off, every zone settles where the insert left it (`LandedZone.zones`), its
+     elements with it, and only then do they go into the new zone (`withElementsIntoZone`: centred, scaled about the box
+     corner). Put in first, they stood where the zone below had just been and went on down with it.
+     **A paste with no caret** (`pasted-together.ts`, same package): `useClipboard` notes what it put down
+     (`notePastedOnCanvas({ ids, fromHere })`, `fromHere` from `copiedFromTab`), the intake takes the note
+     (`takePastedOnCanvas(added)`), and `pastedTogether` answers all of it as one group for the article under its middle
+     (else the first it touches), whatever zones it lies over; null for this tab's own copies, which go by
+     `looseOnArticles` as before. Either way `near.underTitle` keeps the insert at or after `titleEnd(doc)`.
   5. `withZonesFitted` per article that holds a zone block (one without is skipped before its text box is
      measured, and the function itself answers the same tab for one): an object zone takes its object's size
      (capped to the text area) and pins it to its corner; an object zone with no object leaves the writing; a
      drawing zone grows right and down to keep members `ARTICLE_DRAWING_PAD` inside, never past
-     `zoneHeightMax(textHeight)` (one page's text area, at most `ARTICLE_ZONE_MAX`), never shrinks. The intake
+     `zoneHeightMax(textHeight)` (one page's text area, at most `ARTICLE_ZONE_MAX`), never shrinks. Only the drawings in `drawingsToGrow(was, now)`
+     (`lib/article/article-zone-model.ts` over `@liveworkspace/document-editor`'s `zone-room.ts`) may grow: ones new to the writing, and ones
+     whose elements reach further right or down in them than before this edit (what was just taken into another zone left out). With the
+     elements unchanged (typing) nothing is measured. The intake
      lays the pages out once per settle and hands them in (`laid`), so fitting N articles is O(N) page work,
      not N layouts of every page.
   6. **Nothing to settle, no tick**: when no object was dragged out, no zone left the writing, nothing was
@@ -477,10 +490,16 @@ ARTICLE_DRAWING_PAD)` tall), `handle.insertZone(spec, centre)`, `withZoneLanded`
      articles) costs no second render of the editor.
 - **`insertObject`** counts `INSERT_EVENT[what]` only after the insert went in (`insertZone`
   returned a zone, or `placeAt` was called at a caret point), never for a refused one.
+- **A zone in line under a wrapped one** (spec "Wrap"): `zoneClearPlugin` (`@liveworkspace/article/article-zone-clear`, both
+  apps) gives each In Line zone that would lie over the last zone wrapped to a side, in the text's width as this window
+  lays it, the class `article-zone-clear-left`, `-right` or `-both` (CSS `clear`). A plain `clear: both` on every In Line zone
+  would move ones that fit beside a wrapped zone today. Where the wrapped zone has already ended, `clear` moves nothing.
+  It is a decoration, never stored, and the reading view, print and PDF export are the same writing. The layout estimate
+  (`article-layout-estimate.ts`) sets every zone on its own line, so it needs no rule.
 - **`insertZone(spec, near)`**: at `boundaryNear(near)` or after the caret's block; an empty
   paragraph holding the caret beside the boundary gives its place; a paragraph is appended when the
-  zone ends the writing; the caret goes after it. Returns `LandedZone` (blocks taken as written,
-  page index, corner).
+  zone ends the writing; the caret goes after it. With `near.underTitle` never before `titleEnd(doc)`, nor in the place of
+  an empty title. Returns `LandedZone` (blocks taken as written, page index, corner, and `zones`: where every zone lies now).
 - **`boundaryNear(point, skipId)`**: over the top-level nodes' client rects in the point's column
   (24 screen px slack each side), nearest by vertical distance, before the block when in its upper
   half; with the caret line across the column (`nearestDrop`). A block in several boxes (split over
@@ -528,6 +547,49 @@ pagesNeeded)` (adds pages like the last; removes trailing pages with no elements
 - **Resize grips** (`ZoneResizeGrips`): height, width and size grips, each `role="separator"`,
   `tabIndex=0`; arrow keys resize by `GRIP_KEY_STEP` (Shift: ten), one `zoneAction` size edit each;
   a pointer drag previews, and Escape (capture) or `pointercancel` ends it with no edit.
+
+### Zones on the clipboard
+
+Spec "Drawings on the clipboard". The cause of a cut drawing never coming back: its elements are the tab's, found by
+where the zone stands (`at`), and leave with the block (`withZoneContentsRemoved`), while the copied markup was an empty
+`div.article-zone` the schema reads as nothing (`parseDOM: []`, so no pasted page could make a zone).
+
+- **The writing's side**, `@liveworkspace/article/article-zone-clipboard`, bound in `lib/article/article-zone-clipboard.ts`
+  (`articleZoneClipboard`). `zoneClipboard(host, serializer, base, schema)` → `props` for the view and `take(view)`.
+  - Copy: `clipboardSerializer` wraps the list-keeping one and puts `data-zone-copy` on each `.article-zone`: JSON
+    `{ v: 1, app, copy: { zone, wrap, align, roomAbove, box }, elements? | kept? }`. `elements` is the canvas's own
+    clipboard text (`serialiseElements`); `kept` names a copy past `MAX_CLIPBOARD_ELEMENTS` or `MAX_CLIPBOARD_BYTES`
+    (counted over all its zones), held in the module until the next copy with a zone.
+  - Paste: `clipboardParser` is the schema's rules after one for `div.article-zone[data-zone]`. It reads the envelope
+    (`readZoneCopy`), keeps it by a stand-in block id (`pasted-<uuid>`) and makes the zone. `transformPasted` takes out
+    each zone that can't go in and says the first reason (`zoneRefusalText`, through `sayInArticle`); a paste with
+    nothing left does nothing, so what was picked stays. `handlePaste` writes what was typed first (`flush`), and puts a
+    zone pasted on a picked zone after it (`placeZones`).
+  - `take`, asked after every change of the writing (nothing to do unless a paste was just read), gives each new zone its
+    own id and a size that fits the text (two thirds of its width when beside it), and puts the caret in the text block
+    after it, made when there is none.
+- **The tab's side**, `@liveworkspace/document-editor/hooks/article/useZonePaste` over `../packages/document-editor/src/lib/article/zone-paste.ts` (no
+  ProseMirror), given `ZONE_MODEL` (`lib/article/article-zone-model.ts`), this product's reading of zones.
+  - `contents`: `zoneMemberIds` in the zone's box, margin note markers left out, an arrow's end on anything else made free
+    at `endpointPosition`; then `stripIdentity`.
+  - `refuse`: `role` (not `reshape`), `full` (`MAX_ELEMENTS_PER_TAB`), `layers`; `table` is asked first, of the view.
+  - `land`: with `handle.placedZones()` (the writing taken as written, every zone measured), one `commitTabs`: contents
+    of zones the paste replaced removed (each `markZoneReleased`, so the intake leaves them), pages grown, the writing
+    written, `withZonesSettled`, then the copies (`duplicateElements`, made once outside the updater, against no
+    outside ids) through `withElementsIntoZone`, off shut layers.
+- **Elements copied from a canvas** are `useClipboard`'s to read (their payload, or this window's own copy too big for the
+  clipboard): with the paste in an article's writing it hands them to `handle.pasteCanvas(elements)`, false for writing
+  only read. `useZonePaste`'s `fromCanvas` (`canvasContents`) makes them a `ZoneCopy` over `zonePlanFor`: an object's box is its own, a
+  drawing's the planned zone over its scale, centred on them. `zoneClipboard`'s `put` then admits it as any pasted zone
+  (the same refusals and words) and `placeZones` stands it: after a picked zone, under a title, a heading or code, in an
+  empty paragraph's place, else at the caret, splitting its block. A paste of zones alone from the writing is placed by it too. `take` and `land` do the rest, so it is one step to undo. An arrow's
+  end on something left behind comes free where that stands on this tab; one ending nowhere is left out.
+- A cut that took a zone is written at once (`tookZone`), so its elements have gone, as a step of their own, before a
+  paste can stand a zone in the same place.
+- Telemetry: `Element·Added·ArticleDrawing` or `ArticleObject` for each zone pasted.
+- Security: the clipboard is not trusted. The envelope is `JSON.parse`d behind a length cap, each field checked, numbers
+  finite and sides held to a stored zone's; elements go through `parseElementsPayload` (`isValidElement`, both caps) and
+  only those standing in the copied box come in. No pasted markup reaches the page, and no id in it is ever looked up.
 
 ### Margin notes
 
@@ -695,6 +757,13 @@ caret)`; `syncArticlePeople(participants)` names and colours carets and drops th
     (`committed`'s copy) and the commit is tried again once the claim is answered; on `refused`, the writing puts the
     block back as `committed` has it (an `article-remote` transaction, nothing committed) and says
     `announceArticleHeld(name)`.
+  - One step (`heldStep` in `ArticleEditor`): a flush that wrote something and held a block back is half a step. A cut of
+    words round a drawing always is on a live page: it claims the block and flushes in the same transaction. The next
+    flush, made at once on `granted`, passes `joins` to `onCommit`, and `useArticles` then ticks it into the newest step
+    (`joinTabs`, a Participant's through its guard) while that step is still the writing's own (`createStepJoin`,
+    `@liveworkspace/document-editor/lib/article/article-step-join`: no other edit of this person's, undo or redo since);
+    otherwise it is a commit as usual. An undo from the writing flushes the block too first (`flush(true)`), in the same
+    update as the undo, so nothing of it is sent and a redo brings back the whole.
   - Undo and redo (`apps/editor/lib/article/article-hold-undo.ts`, `keepHeldWriting(from, onto, heldIn)`, wired in
     `useDocumentHistory`'s `undo` and `redo` as `historyKeepingHeld(prev, next)` with `peerHeldBlocks(tabId, flow)`
     from the store): for each tab and article in both the present (`from`) and the restored snapshot (`onto`), each
@@ -812,7 +881,8 @@ ops): ArticleFlow` (never empty). For any `a`, `b`: `applyArticleOps(a, diffArti
   tapped card) or Escape closes it; a touch `pointerout` or `pointerleave` starts no grace. Open closes it.
 - **Paste**: HTML is parsed through `articleSchema` only: headings, paragraphs, quotes, `pre`,
   `hr`, `br`, lists and `strong b i em u s del strike code sup sub a[href]` survive; `color`,
-  `highlight` and `note` marks have no `parseDOM` (never from a paste); zones never parse. Google
+  `highlight` and `note` marks have no `parseDOM` (never from a paste); a zone parses only through
+  the view's own `clipboardParser` ("Zones on the clipboard"), never through the schema. Google
   Docs' `<b style="font-weight:normal">` wrapper is not bold.
 - **CSS injection**: colours reach style attributes only as validated hex (`isArticleHex`,
   `safeMarkColor`); fonts resolve through the catalogue (`resolveFontStack`), stored ids match
@@ -830,7 +900,7 @@ ops): ArticleFlow` (never empty). For any `a`, `b`: `applyArticleOps(a, diffArti
   the tab cap binds first; the block caps bound parse time and op size.
 - `articlesOf` is cached per stored object; `docToBlocks` and `diffArticleFlow` keep identity for
   unchanged blocks, so an idle commit diff is O(blocks) and sends only changed blocks.
-- `diffArticleFlow` is O(n log n) (longest increasing subsequence); `applyArticleOps` O(ops x n).
+- `diffArticleFlow` is O(n log n) (longest increasing subsequence); `applyArticleOps` O(ops + n).
 - `article` frames stay under 200,000 characters, inside the room's 256K message cap; ops are
   sent only on commit (at most every 600 ms while typing).
 - Carets: one op per 33 ms per writer at most; the peer store re-renders only the article whose
@@ -936,7 +1006,7 @@ ended`, `articles turned into pages`. Page-level edits log `[page] …` (Pages
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Writing read defensively, caps, style fields, cache, words, a new article                                                                                                                                          | `../packages/article/src/article-flow.test.ts` "article writing: reading it"                                                                                                                                                                                                             |
 | An empty article opens with the caret in its title; a blank page's press starts the title; letters always write                                                                                                    | `apps/editor/hooks/editor/useEmptyArticleCaret.test.tsx`, `apps/editor/lib/article/article-type-in.test.ts`, `apps/editor/lib/article/article-key-route.test.ts`, `useEditorKeyboardShortcuts.dom.test.tsx` "Letters always write on an article tab", `e2e/article-blank-typing.spec.ts` |
-| Block ops: round trip, no resend, two writers merge and converge, missing neighbours, a peer's ops read defensively                                                                                                | `packages/document/src/article-flow-block-ops.test.ts` "article writing: block ops"                                                                                                                                                                                                      |
+| Block ops: round trip, no resend, two writers merge and converge, missing neighbours, a peer's ops read defensively                                                                                                | `../packages/article/src/article-flow-block-ops.test.ts` "article writing: block ops"                                                                                                                                                                                                    |
 | Numbered lists by level, bullets restart                                                                                                                                                                           | `article-flow.test.ts` "list markers"                                                                                                                                                                                                                                                    |
 | Article as a unit: add, remove, move, duplicate, grow and shrink                                                                                                                                                   | `packages/document/src/article-pages.test.ts` "articles in the row"                                                                                                                                                                                                                      |
 | A duplicated article's notes point at the copied markers                                                                                                                                                           | `article-pages.test.ts` "a duplicated article keeps its margin notes to itself"                                                                                                                                                                                                          |
@@ -948,6 +1018,8 @@ ended`, `articles turned into pages`. Page-level edits log `[page] …` (Pages
 | Held blocks outlined, with no name chip; typing, cell edits and a table's shape refused; two writers in one paragraph never lose words; a keystroke's cost with holds (5,000 paragraphs, budget 8 ms)              | `apps/editor/lib/article/article-holds.test.ts`                                                                                                                                                                                                                                          |
 | A key over a block selected whole leaves it; selected text is typed over                                                                                                                                           | `apps/editor/lib/article/article-whole-block.test.ts`, `packages/workbench/src/lib/article/article-whole-block.test.ts`                                                                                                                                                                  |
 | A pending claim commits its block as it was; a refused one is put back with the notice                                                                                                                             | `article-hold-commit.test.ts`, `apps/editor/components/canvas/article/useWritingHolds.test.tsx`                                                                                                                                                                                          |
+| Words and a drawing cut together are one step, whenever the room answers                                                                                                                                           | `article-step-join.test.ts`, `packages/editor-suites/src/canvas-paste-suite.tsx`, the e2e `article-paste.spec.ts` (two people)                                                                                                                                                           |
+| Shapes pasted with no caret: together, under the title, the drawings there as they were                                                                                                                            | `pasted-together.test.ts`, `useZonePaste.test.tsx`, `canvas-paste-suite.tsx`, the e2e `article-paste.spec.ts`                                                                                                                                                                            |
 | An undo or redo keeps a peer-held block as its writer has it (replaced or put back in place), and a restore during a hold keeps their words                                                                        | `article-hold-undo.test.ts`, `apps/editor/hooks/canvas/useDocumentHistory.test.ts`                                                                                                                                                                                                       |
 | A peer's hold arriving from the room                                                                                                                                                                               | `apps/editor/app/document/[id]/room-op-article-hold.test.ts`                                                                                                                                                                                                                             |
 | Zones settle with their elements, never swap, drawing clip, objects whole                                                                                                                                          | `packages/document/src/article-zones.test.ts`                                                                                                                                                                                                                                            |
@@ -955,6 +1027,12 @@ ended`, `articles turned into pages`. Page-level edits log `[page] …` (Pages
 | Article pages read, flow fallback, kept together                                                                                                                                                                   | `packages/document/src/page.test.ts` "page kinds"                                                                                                                                                                                                                                        |
 | Blocks to editor and back, identity kept                                                                                                                                                                           | `apps/editor/lib/article/article-convert.test.ts`                                                                                                                                                                                                                                        |
 | Pasted Markdown, safe links only, plain text                                                                                                                                                                       | `../packages/article/src/article-markdown.test.ts`                                                                                                                                                                                                                                       |
+| Zones on the clipboard: carried, read, refused with a reason, fitted, kept in the window past the caps; hostile text within its budget                                                                             | `../packages/article/src/article-zone-clipboard.test.ts`                                                                                                                                                                                                                                 |
+| An In Line zone too wide to stand beside a wrapped one starts under it, and one that fits stays                                                                                                                    | `../packages/article/src/article-zone-clear.test.ts`, `e2e/article-paste.spec.ts`                                                                                                                                                                                                        |
+| What a copy takes off the tab and where a paste puts it: new ids, replaced zones, layers, a narrow window                                                                                                          | `../packages/document-editor/src/hooks/article/useZonePaste.test.tsx`                                                                                                                                                                                                                    |
+| A drawing cut, copied and pasted through the mounted editor, undone and redone; another page; words round it; each refusal                                                                                         | `apps/editor/components/canvas/article/article-zone-paste.test.tsx`, `apps/editor/e2e/article-paste.spec.ts`                                                                                                                                                                             |
+| Shapes copied from a canvas: each caret place, far apart, refusals, roles, one undo                                                                                                                                | `article-canvas-paste.test.tsx`, `article-zone-plan.test.ts`                                                                                                                                                                                                                             |
+| A drawing grows only for what an edit did to it                                                                                                                                                                    | `useArticleIntake.zones.test.ts`, `zone-room.test.ts`                                                                                                                                                                                                                                    |
 | A late new-article caret leaves focus the person moved (a menu's trigger, the surface and the writing excepted)                                                                                                    | `apps/editor/lib/article/article-late-focus.test.ts`                                                                                                                                                                                                                                     |
 | Copied list items wrapped in their `<ul>` or `<ol>` by level, pasted back with kind and level kept, a long list within its budget                                                                                  | `apps/editor/lib/article/article-clipboard-lists.test.ts`                                                                                                                                                                                                                                |
 | A footnote removed beside its reference, from its note (empty, whole text selected, Backspace at its start) and by its Remove button, one edit each                                                                | `apps/editor/lib/article/article-footnotes.test.ts`, `../packages/document-editor/src/lib/article/article-footnote-notes.test.ts`                                                                                                                                                        |

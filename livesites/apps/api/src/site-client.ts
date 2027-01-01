@@ -5,7 +5,13 @@
 // `localNamespace`), so code shared by the worker and the room (getSite's outline, the room relays) costs no
 // hop there.
 
-import type { ItemStanding, SourceChange } from '@liveworkspace/index-client';
+import type {
+  AutomationStepAnswer,
+  AutomationStepDoorCall,
+  ItemStanding,
+  ShownChange,
+  SourceChange,
+} from '@liveworkspace/index-client';
 import type { HookAnswer, HookCall } from '@liveworkspace/automations/room';
 import type { AccessLevel, CommunityShareInfo } from '@livesites/api-schema';
 import type { SiteCopy, SiteItemOutline } from './site-room/site-content';
@@ -14,6 +20,7 @@ import type { RouteIdentity } from './site-room/site-route';
 import type {
   Copier,
   ExportCommentsResult,
+  ExportTablesResult,
   ExportQuery,
   ExportResult,
   ShareAnswer,
@@ -36,6 +43,9 @@ export type CommunityListing = CommunityShareInfo;
 // Whoever asked for access, as the index's notice names them.
 type AccessRequester = { id: string; name: string | null; requestId?: string };
 
+// The approval that closed, and who closed it, as the index's notice names them.
+type ApprovalGiven = { approvalId: string; approverId: string; approverName: string | null };
+
 type SiteRoomClient = {
   // The tabs (no bodies) and what the site knows of itself, for a site read.
   outline(): Promise<SiteItemOutline>;
@@ -52,6 +62,11 @@ type SiteRoomClient = {
   // Every comment thread in the site, its authors unredacted (the export door's `comments` format, for the data
   // export: liveworkspace/docs/specs/003-accounts/data-export.md).
   exportComments(): Promise<ExportCommentsResult>;
+  // The published site's counts (docs/specs/040-publishing/site-dashboard.md): the host's totals, a Contact form's
+  // answer sent on, and both as tables for the data export.
+  recordVisits(pages: unknown[]): Promise<void>;
+  noteAnswer(section: string): Promise<void>;
+  exportTables(): Promise<ExportTablesResult>;
   // Whether the site holds this tab (a workbench ticket's check).
   hasTab(tabId: string): Promise<boolean>;
   // The index's reverse write of a connected tab (site-room/connected-tab.ts).
@@ -86,6 +101,8 @@ type SiteRoomClient = {
   joined(personId: string, level?: AccessLevel): Promise<void>;
   // Someone asked for access to the site (the index's notice): Access Requested, for the rules that hear it.
   accessRequested(requester: AccessRequester): Promise<void>;
+  // Its approval request closed as approved (the index's notice): Approval Given, for the rules that hear it.
+  approvalGiven(given: ApprovalGiven): Promise<void>;
   // Automations' doors (@liveworkspace/automations/room doors.ts): an Incoming Webhook call to one rule, and a
   // rule email's unsubscribe (false for a token the site never made).
   incomingHook(ruleId: string, call: HookCall): Promise<HookAnswer>;
@@ -97,6 +114,10 @@ type SiteRoomClient = {
   standingRefusal(grant: StandingGrant): Promise<PutAwayRefusal | null>;
   // A Sheet a linked chart reads changed (the index's source-changed door): the room tells every open session.
   sourceChanged(change: SourceChange): Promise<void>;
+  // Something the site shows from another app changed (the index's notice), for the rules that hear it.
+  shownChanged(change: ShownChange): Promise<void>;
+  // A step from another app's rule on this site: Publish a Site (site-room/automations/cross-app-door.ts).
+  automationStep(call: AutomationStepDoorCall): Promise<AutomationStepAnswer>;
   // A closed account's name off the site (site-anonymise.ts), and the guests merged into it (`guestIds`) as its
   // own: answers the rows changed.
   anonymise(personId: string, guestIds?: readonly string[]): Promise<number>;
@@ -119,6 +140,9 @@ export function siteRoom(env: Pick<Env, 'SITE_ROOM'>, siteId: string): SiteRoomC
     exportFile: (query) => room.exportFile(siteId, query),
     importFile: (file) => room.importFile(siteId, file),
     exportComments: () => room.exportComments(siteId),
+    recordVisits: (pages) => room.recordVisits(siteId, pages),
+    noteAnswer: (section) => room.noteAnswer(siteId, section),
+    exportTables: () => room.exportTables(siteId),
     hasTab: (tabId) => room.hasTab(siteId, tabId),
     addConnectedTab: (write) => room.addConnectedTab(siteId, write),
     removeConnectedTab: (connectionId) => room.removeConnectedTab(siteId, connectionId),
@@ -135,11 +159,14 @@ export function siteRoom(env: Pick<Env, 'SITE_ROOM'>, siteId: string): SiteRoomC
     communityListing: (code) => room.communityListing(siteId, code),
     joined: (personId, level) => room.joined(siteId, personId, level),
     accessRequested: (requester) => room.accessRequested(siteId, requester),
+    approvalGiven: (given) => room.approvalGiven(siteId, given),
     incomingHook: (ruleId, call) => room.incomingHook(siteId, ruleId, call),
     emailOptOut: (token) => room.emailOptOut(siteId, token),
     takeStanding: (standing) => room.takeStanding(siteId, standing),
     standingRefusal: (grant) => room.takeGrantStanding(grant),
     sourceChanged: (change) => room.sourceChanged(siteId, change),
+    shownChanged: (change) => room.shownChanged(siteId, change),
+    automationStep: (call) => room.automationStep(siteId, call),
     anonymise: (personId, guestIds = []) => room.anonymise(siteId, personId, guestIds),
     sharedTabCopy: (tabId) => room.sharedTabCopy(siteId, tabId),
     shareJoined: (tabId, member, seen) => room.shareJoined(siteId, tabId, member, seen),
@@ -155,6 +182,9 @@ type SiteRoomRpc = {
   exportFile(siteId: string, query: ExportQuery): Promise<ExportResult>;
   importFile(siteId: string, file: SiteFileImport): Promise<void>;
   exportComments(siteId: string): Promise<ExportCommentsResult>;
+  recordVisits(siteId: string, pages: unknown[]): Promise<void>;
+  noteAnswer(siteId: string, section: string): Promise<void>;
+  exportTables(siteId: string): Promise<ExportTablesResult>;
   hasTab(siteId: string, tabId: string): Promise<boolean>;
   addConnectedTab(siteId: string, write: ConnectedTabWrite): Promise<ConnectedTabOutcome>;
   removeConnectedTab(siteId: string, connectionId: string): Promise<DisconnectedTabOutcome>;
@@ -175,11 +205,14 @@ type SiteRoomRpc = {
   communityListing(siteId: string, code: string): Promise<CommunityListing | null>;
   joined(siteId: string, personId: string, level?: AccessLevel): Promise<void>;
   accessRequested(siteId: string, requester: AccessRequester): Promise<void>;
+  approvalGiven(siteId: string, given: ApprovalGiven): Promise<void>;
   incomingHook(siteId: string, ruleId: string, call: HookCall): Promise<HookAnswer>;
   emailOptOut(siteId: string, token: string): Promise<boolean>;
   takeStanding(siteId: string, standing: ItemStanding): Promise<void>;
   takeGrantStanding(grant: StandingGrant): Promise<PutAwayRefusal | null>;
   sourceChanged(siteId: string, change: SourceChange): Promise<void>;
+  shownChanged(siteId: string, change: ShownChange): Promise<void>;
+  automationStep(siteId: string, call: AutomationStepDoorCall): Promise<AutomationStepAnswer>;
   anonymise(siteId: string, personId: string, guestIds: readonly string[]): Promise<number>;
   sharedTabCopy(siteId: string, tabId: string): Promise<SharedTabCopy | null>;
   shareJoined(

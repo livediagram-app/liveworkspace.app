@@ -10,7 +10,6 @@ import type { CreateTeam, FindTeam } from '../teams/RefreshTeamsButton';
 import type { Destination, PickerFolder, PickerTeam } from '../dialogs/PlacementBrowser';
 import { FolderMoveReview, type MovePlaceName } from '../dialogs/FolderMoveReview';
 import { isolated, quoted } from '../quoted';
-import { SIDEBAR_LABELS } from '../views';
 import { useExplorer } from './context';
 import { MoveToFolderDialog } from './lazy-dialogs';
 
@@ -37,12 +36,12 @@ export function MoveFolderDialog({
   onFindTeam?: FindTeam;
   onClose: () => void;
 }) {
-  const { folders, teams, teamName, client, toast } = useExplorer();
+  const { folders, teams, teamName, spaceName: nameOfSpace, client, toast } = useExplorer();
   // Never into itself or below itself.
   const outside = (list: PickerFolder[]) =>
     list.filter((f) => !isWithin(folders.byId, f.id, folder.id));
   const spaceName = (teamId: string | null) =>
-    teamId ? (teamName(teamId) ?? 'the team') : SIDEBAR_LABELS.myWork;
+    teamId ? (teamName(teamId) ?? 'the team') : nameOfSpace(null);
   const nameOf = (dest: Destination): MovePlaceName => ({
     teamId: dest.teamId,
     space: spaceName(dest.teamId),

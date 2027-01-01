@@ -1,5 +1,6 @@
 // People's photos and the Image Gallery they are in, in front of the media service, which answers only an app's own server
 // (livepeople/docs/specs/006-person/records.md "Making a person").
+import { ownSpaceOf } from '@liveworkspace/api-schema/own-space';
 import {
   galleryDeleteAnswer,
   galleryListAnswer,
@@ -68,6 +69,8 @@ async function upload(ctx: RouteContext, personId: string): Promise<Response> {
   const sha = (request.headers.get('X-Image-Sha256') ?? '').toLowerCase();
   const sent = await media.upload({
     owner: into.owner,
+    // Their own picture from before their space was an ordinary one is found again.
+    viewer: personId,
     ...(allowance.itemOwner ? { itemOwner: allowance.itemOwner } : {}),
     bytes,
     contentType,
@@ -133,6 +136,7 @@ async function gallery(ctx: RouteContext, personId: string): Promise<Response> {
     person: personId,
     own: personId,
     team: url.searchParams.get('team'),
+    space: ownSpaceOf(ctx.teams),
     teams: teamsOf(ctx, personId),
   };
   const [, , imageId] = segments;

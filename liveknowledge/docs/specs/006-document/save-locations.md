@@ -95,7 +95,8 @@ lives.
 
 **Subfolder count.** A destination that holds more folders says so with a
 small badge beside its name, "1 Subfolder" / "3 Subfolders": the space cards
-on the overview (root folders of My Work or the team), the "save here" card
+on the overview (root folders of the person's
+[own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) or the team), the "save here" card
 at the top of a level, and any folder row that drills in. A folder with
 nothing inside shows no badge, so the badge itself is the "there's more in
 here" cue, not just a number. Both layouts show it; in a row it sits beside
@@ -107,11 +108,11 @@ and a chip naming where you are). Where there is not, it is a static heading
 in the same shape: **"Choose a Space"** on the space overview, **"Choose a
 Folder"** (with the space's name as the chip) at the root of a team-scoped
 surface's one team. **The overview is always the first screen wherever
-My Work is offered**, even when it is the only space: choosing where
+the person's own space is offered**, even when it is the only space: choosing where
 a document lives starts with choosing the space, deliberately, and that
 screen is where a "create a team" option belongs for someone who has no
-team yet. An earlier version dropped a lone My Work space straight into
-its folders, which left nowhere to put that option.
+team yet. An earlier version dropped someone with no team straight into
+that space's folders, which left nowhere to put that option.
 
 **It opens where its selection is.** The overview is the first screen while
 the selection is a space's root. When the selection is a **folder** (the folder a

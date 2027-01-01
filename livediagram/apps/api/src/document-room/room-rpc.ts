@@ -27,6 +27,7 @@ import { keepEnvOf } from './github/keep-env';
 import { drawDocument } from '../thumbnail';
 import {
   exportDocumentCopy,
+  importDocumentCopy,
   readDocumentHead,
   readDocumentMeta,
   type DocumentCopy,
@@ -40,13 +41,24 @@ import {
 import { writeGraphTab, type GraphTabOutcome, type GraphTabWrite } from './graph-tab';
 import { hasDocumentSchema } from './document-schema';
 import { writePlanTab, type PlanTabOutcome, type PlanTabWrite } from './plan-diagram-tab';
-import { documentShares, type ShareAnswer, type ShareMessage } from './tab-shares';
+import {
+  documentShares,
+  type ShareAnswer,
+  type ShareMessage,
+  type SharedTabCopy,
+} from './tab-shares';
 import { answerDocumentRequest, isDocumentCreate, type RouteIdentity } from './document-route';
 import { communityOf } from './room-community';
 import { closeAllIfTrashed } from '@liveworkspace/index-app/room/sessions/sockets';
 import type { AccessLevel } from '@livediagram/api-schema';
 import { getParticipant } from '../liveworkspace/profiles';
-import { SOMEONE, hearsEvent, queueEvent, roleOfLevel } from '@liveworkspace/automations/room';
+import {
+  SOMEONE,
+  hearsEvent,
+  queueApprovalGiven,
+  queueEvent,
+  roleOfLevel,
+} from '@liveworkspace/automations/room';
 import type { DocumentRoom } from './document-room';
 import { exportDocumentFile, importDocumentFile, type DocumentFileImport } from './document-file';
 import { exportDocumentComments } from './document-comments';
@@ -365,6 +377,20 @@ export function accessRequested(
   });
 }
 
+// Its approval request closed as approved (the index's `approval_given` notice): Approval Given, for the rules that
+// hear it. One never started has none, and is not started to say so.
+export function approvalGiven(
+  room: DocumentRoom,
+  documentId: string,
+  given: { approvalId: string; approverId: string; approverName: string | null },
+): void {
+  room.bindDocument(documentId);
+  if (!room.hasSchema()) return;
+  room.ensureSchema();
+  const env = room.requireEnv();
+  queueApprovalGiven(env, given);
+}
+
 // An action assigned or a comment's mentions (routes/team-notify-routes.ts checked the people and the canvas): the
 // emails go from here, off the caller's path, where their once-only claims are kept. A canvas never started has
 // nothing to name.
@@ -515,4 +541,36 @@ export function takeTitle(
 ): Promise<string | null> {
   room.bindDocument(documentId);
   return takeDocumentTitle(room.requireEnv(), documentId, title);
+}
+
+// A document joining this tab's holders: nothing while the canvas is kept in GitHub (github/keep-room.ts).
+export async function sharedTabCopy(
+  room: DocumentRoom,
+  documentId: string,
+  tabId: string,
+): Promise<SharedTabCopy | null> {
+  room.bindDocument(documentId);
+  if (room.keep.get()) return null;
+  return documentShares.copyOf(room.requireEnv(), documentId, tabId);
+}
+
+export async function shareJoined(
+  room: DocumentRoom,
+  documentId: string,
+  tabId: string,
+  member: string,
+  seenUpdatedAt: number,
+): Promise<boolean> {
+  room.bindDocument(documentId);
+  if (room.keep.get()) return false;
+  return documentShares.recordJoin(room.requireEnv(), documentId, tabId, member, seenUpdatedAt);
+}
+
+export async function importCopy(
+  room: DocumentRoom,
+  documentId: string,
+  copy: DocumentCopy,
+): Promise<void> {
+  room.bindDocument(documentId);
+  await importDocumentCopy(room.requireEnv(), documentId, copy);
 }

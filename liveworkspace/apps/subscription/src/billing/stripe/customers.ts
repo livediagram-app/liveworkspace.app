@@ -1,8 +1,9 @@
 // `stripe_customers` (migrations/0001_subscription.sql): each owner's first Stripe customer, and the one checkout an owner
 // may have open (subscription.md "Stripe", "Checkout"). Who pays as which customer is `subscription_payers`
-// (src/payers/store.ts): this one is read only for My Work's, always its owner's, and for a subscription from before that.
+// (src/payers/store.ts): this one is read only for a My Work's not converted yet, always its owner's, and for a subscription from before that.
 
 import type { PayerScope } from '@liveworkspace/subscription';
+import { heldSql } from '../../spaces';
 
 type StripeCustomerRow = {
   owner: PayerScope;
@@ -18,7 +19,8 @@ export function readStripeCustomer(
 ): Promise<StripeCustomerRow | null> {
   return db
     .prepare(
-      'SELECT owner, customer, open_checkout, open_checkout_expires, open_checkout_by FROM stripe_customers WHERE owner = ?',
+      `SELECT owner, customer, open_checkout, open_checkout_expires, open_checkout_by FROM stripe_customers
+       WHERE owner = ${heldSql('?1')}`,
     )
     .bind(owner)
     .first<StripeCustomerRow>();
@@ -33,7 +35,7 @@ export function rememberCustomer(
 ): D1PreparedStatement {
   return db
     .prepare(
-      `INSERT INTO stripe_customers (owner, customer, updated_at) VALUES (?, ?, ?)
+      `INSERT INTO stripe_customers (owner, customer, updated_at) VALUES (${heldSql('?1')}, ?2, ?3)
        ON CONFLICT (owner) DO UPDATE SET customer = COALESCE(stripe_customers.customer, excluded.customer),
          updated_at = excluded.updated_at`,
     )
@@ -56,7 +58,7 @@ export async function rememberOpenCheckout(
   const kept = await db
     .prepare(
       `INSERT INTO stripe_customers (owner, open_checkout, open_checkout_expires, open_checkout_by, updated_at)
-       VALUES (?1, ?2, ?3, ?4, ?5)
+       VALUES (${heldSql('?1')}, ?2, ?3, ?4, ?5)
        ON CONFLICT (owner) DO UPDATE SET open_checkout = excluded.open_checkout,
          open_checkout_expires = excluded.open_checkout_expires, open_checkout_by = excluded.open_checkout_by,
          updated_at = excluded.updated_at
@@ -75,7 +77,8 @@ export function clearOpenCheckout(
 ): D1PreparedStatement {
   return db
     .prepare(
-      'UPDATE stripe_customers SET open_checkout = NULL, open_checkout_expires = NULL, open_checkout_by = NULL, updated_at = ? WHERE owner = ?',
+      `UPDATE stripe_customers SET open_checkout = NULL, open_checkout_expires = NULL, open_checkout_by = NULL,
+         updated_at = ?2 WHERE owner = ${heldSql('?1')}`,
     )
-    .bind(now, owner);
+    .bind(owner, now);
 }

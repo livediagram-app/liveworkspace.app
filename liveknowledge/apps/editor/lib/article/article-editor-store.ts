@@ -41,7 +41,8 @@ export type ArticleEditorHandle = {
     to: number,
     cell?: { row: string; col: string },
   ) => { x: number; y: number; w: number; h: number } | null;
-  // A zone put into the writing at the block boundary nearest a canvas point, after the top-level
+  // A zone put into the writing at the block boundary nearest a canvas point (`underTitle`: never above the title it
+  // opens with), after the top-level
   // block with an id (`after`: what a send made, embedded under its words; null with no such block),
   // or after the block the caret is in, the writing so far taken as written: its blocks, the zone's
   // id, and where it landed (its page by index among the article's pages, and its spot from that
@@ -56,7 +57,7 @@ export type ArticleEditorHandle = {
       // Room above for its object's tools (ArticleZoneBlock.roomAbove).
       roomAbove?: true;
     },
-    near: { x: number; y: number } | { after: string } | null,
+    near: { x: number; y: number; underTitle?: true } | { after: string } | null,
   ) => {
     id: string;
     blocks: import('@liveknowledge/document').ArticleBlock[];
@@ -69,6 +70,15 @@ export type ArticleEditorHandle = {
     // How much further down the writing's last line ends than before the insert, canvas px.
     grown: number;
   } | null;
+  // Elements copied from a canvas put in the writing where its caret is, as a drawing or an object of their own (or
+  // refused, saying why). False when this writing is only read: nothing was taken.
+  pasteCanvas: (elements: readonly import('@liveknowledge/document').Element[]) => boolean;
+  // The writing as it stands, taken as written (takeBlocks), and where every zone of it lies: its page by index
+  // among the article's pages, and its spot from that page's corner. For an edit made of what a paste put in.
+  placedZones: () => {
+    blocks: import('@liveknowledge/document').ArticleBlock[];
+    places: { id: string; index: number; x: number; y: number }[];
+  };
   // Each of the article's pages' block ids, in order, as laid out now (a block starting on a page
   // is that page's).
   blocksByPage: () => string[][];

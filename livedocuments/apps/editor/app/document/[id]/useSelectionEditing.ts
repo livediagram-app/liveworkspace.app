@@ -1,3 +1,4 @@
+import { tablePatchNow } from '@liveworkspace/element-model/table-change';
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { useRef, type Dispatch, type SetStateAction } from 'react';
 import { isUntitledName } from '@livedocuments/api-schema';
@@ -11,6 +12,7 @@ import {
   type Element,
   type Tab,
   type TextRun,
+  type TableElement,
   type TablePatch,
   withTablePatch,
   growTextToLabel,
@@ -151,9 +153,13 @@ export function useSelectionEditing(opts: {
   // and clobbered one another (only the last landed), losing the reorder
   // and dropping pinned widths / styles. One patch, one commit, no drift.
   const commitTable = (elementId: string, patch: TablePatch) => {
+    // Made from the table as it was last drawn; a collaborator's edit may have landed since (tablePatchNow).
+    const drawn = activeTab.elements.find((e) => e.id === elementId && e.type === 'table');
+    const patchNow = (el: TableElement) =>
+      tablePatchNow(el, drawn as TableElement | undefined, patch);
     commit((els) =>
       els.map((el) =>
-        el.id === elementId && el.type === 'table' ? withTablePatch(el, patch) : el,
+        el.id === elementId && el.type === 'table' ? withTablePatch(el, patchNow(el)) : el,
       ),
     );
   };

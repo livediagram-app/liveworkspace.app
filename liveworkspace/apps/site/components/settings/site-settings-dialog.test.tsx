@@ -379,7 +379,7 @@ describe('the Settings panel, on All', () => {
     // The old pointer to an app's Settings is gone: the real control is here.
     expect(document.querySelector('[data-settings-cell="closeAccount"]')).toBeNull();
     expect(cell()!.textContent).toContain(
-      'Permanently deletes your liveworkspace account and everything you own in every liveworkspace app.',
+      'Permanently deletes your liveworkspace account and everything that is only yours. A space with other people in it carries on without you.',
     );
     expect(cell()!.querySelector('a')).toBeNull();
     const before = fetchMock.mock.calls.length;
@@ -393,7 +393,9 @@ describe('the Settings panel, on All', () => {
     await until(dialog);
     // Nothing is asked until the person goes through it; it names no app and nothing Offline.
     expect(fetchMock.mock.calls.length).toBe(before);
-    expect(dialog()!.textContent).toContain('everything you own in every liveworkspace app');
+    expect(dialog()!.textContent).toContain(
+      'everything that is only yours in every liveworkspace app',
+    );
     expect(dialog()!.textContent).not.toContain('not just');
     expect(dialog()!.textContent).not.toContain('Offline');
     expect(buttonNamed(dialog(), 'Send Code')!.disabled).toBe(true);

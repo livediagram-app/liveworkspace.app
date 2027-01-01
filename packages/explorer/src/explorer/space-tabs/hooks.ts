@@ -3,7 +3,7 @@
 // Where a space's tabs go (liveworkspace/docs/specs/004-index/one-explorer.md "A space's tabs"): the hooks the space's
 // page and the team page read up front, apart from the tab bar (SpaceTabs), which loads from its own chunk.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useArchiveCount } from '../../data/archive-count';
 import { useTrashCount } from '../../data/trash-count';
 import { viewList } from '../../data/viewLists';
@@ -81,20 +81,32 @@ export function useSpaceTabNav(space: TrashSpace): (tab: SpaceTab) => boolean {
   };
 }
 
+/** How many items a space's Files root holds, read from the index: 'none' when it can't say. */
+async function readRootCount(
+  list: NonNullable<ReturnType<typeof viewList>>,
+  signal: AbortSignal,
+): Promise<number | 'none'> {
+  const { items, nextCursor, counts } = await list.load(null, signal);
+  // A root longer than one page: the index's count of it whole (Work Tracker 1899), none past its cap.
+  if (nextCursor === null) return items.filter(list.belongs).length;
+  return counts && !counts.more ? counts.total : 'none';
+}
+
 /** The Files tab's count on a space's page (one-explorer.md "A space's tabs", Work Tracker 1991), as the tab draws it:
  *  a number (the badge), null while a read that will count it is out (the badge's room kept, unseen, so the count
  *  lands without moving the tabs), or undefined when there is none to show (no badge and no room: a root past the
  *  index's count cap, a read that failed). `note` is what the page knows (space.ts FilesCountNote): a count the list
  *  just read or one kept for the page, 'none', null while the open Files list reads the root, or nothing, when the
  *  space's root is read once here to count it (another tab, a folder, a filter set on Files), so the tabs read the same
- *  however the page was reached. The Dashboard asks once its own read has settled, so it reads first. Offline counts
+ *  however the page was reached. Coming back to the page counts again, the kept count staying until the answer lands
+ *  ("Coming back to the page"); the open Files list reads itself again and says. The Dashboard asks once its own read has settled, so it reads first. Offline counts
  *  its root from this browser's own list, with no read. */
 export function useFilesCount(
   space: TrashSpace,
   tab: SpaceTab,
   note: FilesCountNote,
 ): number | null | undefined {
-  const { client, folders, epoch, app } = useExplorer();
+  const { client, folders, epoch, app, view, returns } = useExplorer();
   const offline = 'offline' in space;
   const team = offline ? undefined : (space.team ?? null);
   const key = `${team ?? ''}:${epoch}`;
@@ -122,14 +134,8 @@ export function useFilesCount(
     const list = viewList(client, filesViewOf({ team: team ?? null }));
     if (!list) return;
     const controller = new AbortController();
-    list
-      .load(null, controller.signal)
-      .then(({ items, nextCursor, counts }) => {
-        // A root longer than one page: the index's count of it whole (Work Tracker 1899), none past its cap.
-        if (nextCursor === null) setRead({ key, items: items.filter(list.belongs).length });
-        else if (counts && !counts.more) setRead({ key, items: counts.total });
-        else setRead({ key, items: 'none' });
-      })
+    readRootCount(list, controller.signal)
+      .then((items) => setRead({ key, items }))
       .catch(() => {
         // A count is a nicety: the tab goes without one, and without its room. Not kept: the next page asks again.
         if (!controller.signal.aborted) setRead({ key, items: 'failed' });
@@ -137,7 +143,40 @@ export function useFilesCount(
     return () => controller.abort();
     // oxlint-disable-next-line react/exhaustive-deps -- `key` stands for `team` and `epoch`
   }, [ask, client, key]);
+
+  // A return the count has not caught up with: what was synced or moved since, in an app's own tab, isn't in it.
+  const listed = tab === 'files' && !inFolderView(view);
+  const counted = useRef(returns);
+  const rootFolders = useRef(0);
+  useEffect(() => {
+    rootFolders.current = folders.childrenOf(null, team ?? null).length;
+  });
+  const [recount, setRecount] = useState<{ key: string; count: number } | null>(null);
+  const again = typeof note === 'number' && !listed && !offline;
+  useEffect(() => {
+    if (listed) counted.current = returns;
+    if (!again || counted.current === returns) return;
+    const list = viewList(client, filesViewOf({ team: team ?? null }));
+    if (!list) return;
+    const controller = new AbortController();
+    readRootCount(list, controller.signal)
+      .then((items) => {
+        counted.current = returns;
+        if (items === 'none') return;
+        const count = items + rootFolders.current;
+        filesCountOf(client, { team: team ?? null }, count);
+        setRecount({ key, count });
+      })
+      .catch(() => {
+        // The kept count stays; the next return asks again.
+      });
+    return () => controller.abort();
+  }, [again, listed, returns, client, team, key]);
+  // Read from the store, which a delete or a restore since has moved too.
+  const kept = again && recount?.key === key ? filesCountOf(client, space, undefined) : null;
+
   if (offline) return local;
+  if (typeof kept === 'number') return kept;
   if (typeof note === 'number') return note;
   if (note === 'none') return undefined;
   if (!ask || read?.key !== key) return null;

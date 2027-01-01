@@ -493,7 +493,7 @@ describe('ShareDialog', () => {
     });
     await waitFor(() =>
       expect(screen.getByRole('status').textContent).toContain(
-        'Team: every member of the team can open this plan.',
+        'Team: everyone in its space can open this plan.',
       ),
     );
   });
@@ -663,7 +663,7 @@ describe('share helpers', () => {
       'Shared: anyone holding one of the 3 passes can get in.',
     );
     expect(shareStatusText({ passes: 1, password: true, team: true, word: 'plan' })).toBe(
-      'Shared: every member of the team can open this plan, and anyone holding the pass can get in, with the password.',
+      'Shared: everyone in its space can open this plan, and anyone holding the pass can get in, with the password.',
     );
     expect(
       shareStatusText({

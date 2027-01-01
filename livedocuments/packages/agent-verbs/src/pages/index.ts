@@ -9,5 +9,5 @@ export {
   type PagesDone,
   type PagesRefused,
 } from './pages-calls';
-export { SAVED_DESIGNS_PATH, savedDesigns, withSavedDesigns } from './saved-designs';
+export { SAVED_DESIGNS_PATH, savedDesigns, whoseDesign, withSavedDesigns } from './saved-designs';
 export { NO_LOOK, styleTabs, type TabLook, type TabsRestyled } from './style-tabs';

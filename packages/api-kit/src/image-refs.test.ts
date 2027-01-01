@@ -158,6 +158,7 @@ describe("a tab-scoped writer's placements", () => {
         return owners({ [B]: 'someone', [C]: 'me' })(ids);
       },
       writer: async () => 'me',
+      teams: null,
     });
     expect([...drop]).toEqual([B]);
     expect(asked).toEqual([[B, C]]);
@@ -169,6 +170,7 @@ describe("a tab-scoped writer's placements", () => {
           throw new Error('not asked');
         },
         writer: async () => 'me',
+        teams: null,
       }),
     ).toEqual(new Set());
     // An unknown id, or a writer the service cannot name, places nothing new.
@@ -178,8 +180,33 @@ describe("a tab-scoped writer's placements", () => {
         stored: null,
         ownersOf: owners({}),
         writer: async () => '',
+        teams: null,
       })),
     ]).toEqual([B]);
+  });
+
+  it('takes a picture in the writer’s own space for theirs, and none of a space they were taken out of', async () => {
+    const dropped = async (owner: string, teams: { id: string; own?: true }[] | null) =>
+      (
+        await foreignImageIds({
+          body: { elements: [img('e2', B)] },
+          stored: null,
+          ownersOf: owners({ [B]: owner }),
+          writer: async () => 'user_ada',
+          teams,
+        })
+      ).size;
+    const made = 'team:my_user_ada';
+    for (const teams of [null, [{ id: 'my_user_ada', own: true as const }]]) {
+      expect(await dropped('user_ada', teams)).toBe(0);
+      expect(await dropped(made, teams)).toBe(0);
+      expect(await dropped('team:my_user_bea', teams)).toBe(1);
+      expect(await dropped('team:t1', teams)).toBe(1);
+    }
+    const moved = [{ id: 'new', own: true as const }];
+    expect(await dropped(made, moved)).toBe(1);
+    expect(await dropped('team:new', moved)).toBe(0);
+    expect(await dropped('user_ada', moved)).toBe(0);
   });
 
   it('takes the dropped ids out of elements, shapes, originals, pages and the cover', () => {

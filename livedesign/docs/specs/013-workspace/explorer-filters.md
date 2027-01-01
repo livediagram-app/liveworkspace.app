@@ -18,8 +18,9 @@ One string means the lens fits a URL as it is, and a saved view later is that st
 
 Two different things narrow a list, and they never mix:
 
-- The **scope** is where you are: a folder, a team, My Work. It is the **breadcrumb**, never a chip and never a
-  token. A scoped view lists what lives in its scope.
+- The **scope** is where you are: a folder, a team, the person's
+  [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md). It is the **breadcrumb**, never a chip
+  and never a token. A scoped view lists what lives in its scope.
 - The **lens** narrows whatever the current view lists.
 
 An **aggregate view** lists designs from every place at once: **Recent**, **Search results** and
@@ -30,13 +31,13 @@ An **aggregate view** lists designs from every place at once: **Recent**, **Sear
 
 | View                                                     | Route                                                      | Lens      |
 | -------------------------------------------------------- | ---------------------------------------------------------- | --------- |
-| My Work, and each of its folders                         | `/explorer/all`, `/explorer/folder?id=<id>`                | Scoped    |
+| The person's own space, and each of its folders          | `/explorer/all`, `/explorer/folder?id=<id>`                | Scoped    |
 | A team, at its root or in one of its folders             | `/explorer/team?id=<id>`                                   | Scoped    |
 | Offline                                                  | `/explorer/offline`                                        | Scoped    |
 | Recent, Search results, Shared With Me                   | `/explorer/recent`, `/explorer/search`, `/explorer/shared` | Aggregate |
 | Home, Inbox, Timeline, the Library pages, Trash, Invites | Their own                                                  | None      |
 
-- **Search results** (`/explorer/search`) lists every design the reader can open: their own (My Work and this
+- **Search results** (`/explorer/search`) lists every design the reader can open: their own (their own space and this
   browser), every team's they have joined, and Shared With Me, newest first, with no cap. It has no sidebar row; its
   page title is **Search results**.
 - A view that lists no designs has no lens of its own; the Search panel's **All Results** opens Search results with
@@ -78,14 +79,14 @@ the chips' code is in, their part of the row keeps its height, so nothing moves 
 
 Each dimension is a closed list of values. The interface says what a value means; it never calls an editor mode a "type".
 
-| Dimension | Key        | Chip label  | Values and their labels                                                                          |
-| --------- | ---------- | ----------- | ------------------------------------------------------------------------------------------------ |
-| Text      | (none)     | (the field) | Free words                                                                                       |
-| Opens in  | `opens-in` | Opens in    | `pages` Pages: the editor mode the design was created to open in                                 |
-| Made by   | `made-by`  | Made by AI  | `ai` Made by AI: the design's `source` is an AI tool through the MCP server (not the CLI)        |
-| Edited    | `edited`   | Edited      | `today` Today, `7d` Last 7 days, `30d` Last 30 days, `12m` Last 12 months, `this-year` This year |
-| People    | `people`   | People      | `me` Me, `others` Others: the owner of a design; the actor of a Timeline event                   |
-| Space     | `space`    | Space       | `mine` My Work, `shared` Shared With Me, `team:<id>` the team's name. Aggregate views only       |
+| Dimension | Key        | Chip label  | Values and their labels                                                                                                                                       |
+| --------- | ---------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Text      | (none)     | (the field) | Free words                                                                                                                                                    |
+| Opens in  | `opens-in` | Opens in    | `pages` Pages: the editor mode the design was created to open in                                                                                              |
+| Made by   | `made-by`  | Made by AI  | `ai` Made by AI: the design's `source` is an AI tool through the MCP server (not the CLI)                                                                     |
+| Edited    | `edited`   | Edited      | `today` Today, `7d` Last 7 days, `30d` Last 30 days, `12m` Last 12 months, `this-year` This year                                                              |
+| People    | `people`   | People      | `me` Me, `others` Others: the owner of a design; the actor of a Timeline event                                                                                |
+| Space     | `space`    | Space       | `mine` the person's own space by its name ("Ada’s Space", or My Work for a guest), `shared` Shared With Me, `team:<id>` the team's name. Aggregate views only |
 
 - **Opens in** reads the creation intent recorded on the design (Default folders: `opensIn` on the design summary), one value per editor mode (`EDITOR_MODES`). A design whose recorded value is unknown (made before the intent was recorded) matches no value; it shows whenever the dimension is not set.
 - **Made by AI is a filter, not a place.** AI-made designs are no bucket of their own: they live at the root of
@@ -97,7 +98,7 @@ Each dimension is a closed list of values. The interface says what a value means
   1 January. A save in the future (a skewed clock) counts as edited.
 - **People** on a design is its owner: `me` when the reader owns it, `others` otherwise. Every row of Shared With Me
   is `others`.
-- **Space** on a design is `mine` for one in My Work or in this browser ([Offline Mode](../006-design/offline-mode.md),
+- **Space** on a design is `mine` for one in the reader's own space or in this browser ([Offline Mode](../006-design/offline-mode.md),
   the designs the sidebar marks "Offline"), `team:<id>` for one in a team, `shared` for a row of Shared With Me. A
   token names a team by id; every label shows the team's **name**, never the id.
 - A row that cannot answer a dimension (a Shared With Me row carries no provenance or mode) matches no
@@ -141,8 +142,8 @@ The string is words separated by whitespace.
   is **pending**: neither applied nor text, and not reported until the caret leaves it.
 
 The **canonical** string writes **one token per dimension, its values as a comma list**: the tokens in dimension order
-(Opens in, Made by, Edited, People, Space), each list in its dimension's value order (teams after My
-designs and Shared With Me, by id), then the text words, single spaces between. Parsing accepts both spellings;
+(Opens in, Made by, Edited, People, Space), each list in its dimension's value order (teams after the own
+space and Shared With Me, by id), then the text words, single spaces between. Parsing accepts both spellings;
 writing produces only this one. Writing a chip edits the string in place: the dimension's tokens merge into one,
 written where the first stood, or added after the last token; clearing a chip removes every token of its dimension.
 
@@ -152,8 +153,8 @@ The lens has no field of its own (Work Tracker 1574). The header's search box an
 one Search panel ([site.md "Search"](../../../../liveworkspace/docs/specs/010-site/site.md#the-explorer-explorer)):
 they search nothing inline. Words and tokens typed in the panel reach a list through its **More** group:
 
-- **Filter This List by "<words>"**, on a list that takes a lens (My Work, a folder, a team, Recent, Shared With Me,
-  Offline, Search results): the list on screen with `?q=<words>`, read by the same grammar, so
+- **Filter This List by "<words>"**, on a list that takes a lens (the person's own space, a folder, a team, Recent,
+  Shared With Me, Offline, Search results): the list on screen with `?q=<words>`, read by the same grammar, so
   `made-by:ai edited:7d` lights those chips. A token the view cannot apply (Space on a scoped view) is muted on its
   chip and says why.
 - **All Results for "<words>"**, everywhere: Search results with `?q=<words>`.

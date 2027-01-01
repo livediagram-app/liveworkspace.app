@@ -15,7 +15,8 @@ export const BG_OVERLAY_MAX = 90;
 /** Where a background video plays: a page 640 px wide or more, for a visitor who has not asked for less motion. */
 export const BG_VIDEO_MEDIA = `(min-width: ${BREAKPOINT_MAX_WIDTH.phone + 1}px) and (prefers-reduced-motion: no-preference)`;
 
-const FOCUS_POSITION: Readonly<Record<NonNullable<NodeProps['bgFocus']>, string>> = {
+/** Each point a picture may be kept to, as CSS `object-position`. */
+export const FOCUS_POSITION: Readonly<Record<NonNullable<NodeProps['bgFocus']>, string>> = {
   'top-left': '0% 0%',
   top: '50% 0%',
   'top-right': '100% 0%',

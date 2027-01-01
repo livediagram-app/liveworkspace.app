@@ -243,7 +243,7 @@ function read(key: string, source: SectionSource): void {
       (err: unknown) => {
         if (entries.get(key)?.run !== run) return;
         const message =
-          err instanceof ConnectedError ? err.message : "Couldn't read it. Try again.";
+          err instanceof ConnectedError ? err.message : 'Couldn’t read it. Try again.';
         entries.set(key, { state: { error: message }, at: Date.now(), run });
         emit();
       },

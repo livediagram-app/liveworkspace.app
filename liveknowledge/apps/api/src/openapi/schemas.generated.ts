@@ -15314,6 +15314,22 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "height": {
         "type": "number"
+      },
+      "loose": {
+        "const": true,
+        "type": "boolean"
+      },
+      "made": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "taken": {
+        "items": {
+          "$ref": "#/components/schemas/TakenElement"
+        },
+        "type": "array"
       }
     },
     "required": [
@@ -15831,6 +15847,26 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "required": [
       "tag",
       "color"
+    ],
+    "type": "object"
+  },
+  "TakenElement": {
+    "additionalProperties": false,
+    "description": "An element the page had before the draft and lost while it was edited, as the saved page had it; `after` names the element it stood on top of (null: under everything), so it goes back at its own depth.",
+    "properties": {
+      "after": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "element": {
+        "$ref": "#/components/schemas/Element"
+      }
+    },
+    "required": [
+      "element",
+      "after"
     ],
     "type": "object"
   },

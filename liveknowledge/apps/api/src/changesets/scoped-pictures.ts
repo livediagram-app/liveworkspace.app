@@ -2,6 +2,7 @@
 // writer places only its own pictures"): those its tab already shows and the writer's own uploads, as a scoped save.
 import type { Tab } from '@liveknowledge/document';
 import { foreignImageIds, foreignImageRefusal } from '@liveworkspace/api-kit/image-refs';
+import type { GalleryTeamClaim } from '@liveworkspace/media';
 import { imageOwners } from '../db/image-grants';
 import { mediaOwner } from '../media';
 import type { DocumentEnv } from '../types';
@@ -11,6 +12,8 @@ import { changesetLog } from '@liveworkspace/api-kit/changeset-log';
 export async function scopedPictureRefusal(
   env: DocumentEnv,
   writer: string,
+  // The writer's teams, as their token names them: which space is their own.
+  teams: readonly GalleryTeamClaim[] | null,
   stored: Tab,
   next: Tab,
 ): Promise<ReturnType<typeof foreignImageRefusal> | null> {
@@ -19,6 +22,7 @@ export async function scopedPictureRefusal(
     stored,
     ownersOf: (ids) => imageOwners(env, ids),
     writer: () => mediaOwner(writer),
+    teams,
   });
   if (foreign.size === 0) return null;
   changesetLog('info', '[changeset] foreign-picture', { tabId: stored.id, pictures: foreign.size });

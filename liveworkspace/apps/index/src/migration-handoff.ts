@@ -7,11 +7,12 @@
 import { APP_KINDS, type App } from '@liveworkspace/index-client';
 import type { HandoffRequest, MigrationRoomPayload } from '@liveworkspace/migration/contract';
 import { callApp } from './app-calls';
-import { handoffPersonOf, personalScope } from './auth';
+import { handoffPersonOf } from './auth';
 import { isId } from './codec';
 import { HANDOFF_APP_TIMEOUT_MS, HANDOFF_MAX_BYTES } from './config';
 import { sendDriveSignals } from './drive';
 import { myWorkId } from './my-work';
+import { ownPlace } from './new-file-place';
 import type { Env } from './env';
 import { readTitle } from './folders';
 import { badRequest, conflict, fail, forbidden, json, notFound, unauthorized } from './http';
@@ -83,13 +84,18 @@ export async function handleMigrationHandoff(
 
   // Made as POST /items makes one: the person's, at the top of their own space, in no team.
   const now = Date.now();
+  const place = await ownPlace(env, {
+    id: person,
+    kind: person.startsWith('guest_') ? 'guest' : 'account',
+    teams: [],
+  });
   const row: ItemRow = {
     id,
     app: target,
     kind: APP_KINDS[target],
-    owner_id: person,
-    team_id: null,
-    scope: personalScope(person),
+    owner_id: place.ownerId,
+    team_id: place.teamId,
+    scope: place.scope,
     folder_id: null,
     title,
     source: 'import',
@@ -114,7 +120,7 @@ export async function handleMigrationHandoff(
   const door: MigrationRoomPayload = {
     ...(payload as unknown as MigrationRoomPayload),
     ownerId: person,
-    teamId: null,
+    teamId: place.teamId,
   };
   const outcome = await callApp(
     env,
@@ -131,7 +137,7 @@ export async function handleMigrationHandoff(
     return fail(502, 'migration_failed');
   }
   // The person's own tree grew: My Work's Drive sync, if any, catches up (a guest has none).
-  if (env.DRIVE) waitUntil(sendDriveSignals(env, [myWorkId(person)]));
+  if (env.DRIVE) waitUntil(sendDriveSignals(env, [place.teamId ?? myWorkId(person)]));
   console.info('[index] migration handoff', {
     app: target,
     person: person.startsWith('guest_') ? 'guest' : 'account',

@@ -224,9 +224,14 @@ pointing at the button that opened it, on the edge facing the dock, over its but
     dock starts 12 px in, the margin its right edge keeps, rather than clearing a card that is not there), and when it scrolls sideways its tools
     stay clear of the menu card rather than sliding under it; from 1024 px wide it is centred with
     the same clearance on both sides, but only where centred it folds no more of the bar (see
-    [When the bar is too wide](#when-the-bar-is-too-wide)) than beside the card: centring costs the
+    [When the bar is too wide](#when-the-bar-is-too-wide)) than beside the card, and only where the folded bar
+    fits centred (the narrowest pane of a split view leaves it too little): centring costs the
     card's clearance on the right, so at a large toolbar UI scale the dock stays beside the card
-    rather than fold tools to sit in the middle;
+    rather than fold tools to sit in the middle; where even the folded bar does not fit beside the card (a
+    narrow split view pane at a large toolbar UI scale), the card steps down for it as it does for the strip
+    ([The tab's name](../007-editor/toolbar-layout.md#the-tabs-name)), the mode's name going first and then the
+    logo's wordmark, so every button left on the bar always shows whole (where even that is not room enough, the bar
+    gives up more, [When the bar is too wide](#when-the-bar-is-too-wide));
   - with no header bar (experiment), it keeps clear of the corner card at the top right (Share and the account,
     `EditorCornerActions`) as well: its right edge stops 16 px short of the card, and centred, it keeps the wider of
     the two clearances on both sides, so a narrow window folds tools into More Tools rather than run the bar under
@@ -331,18 +336,27 @@ only as far as it must, in this order:
 2. Then the **least-used drawing tools** fold into a **More Tools** button (an ellipsis) at the
    end of the drawing tools, in this order: **Path tool**, **Fill**, **Marker 3**, **Eraser**,
    **Marker 2**, **Text**, and last of all **Marker 1**, only where nothing else is left to fold
-   (a large toolbar UI scale in a narrow window). Select, Shapes and Settings never fold. A group
+   (a large toolbar UI scale in a narrow window). Select never folds, and Shapes and Settings only in step 4. A group
    of tools that folds whole takes its hairline with it.
+3. Then **the two hairlines** between the groups go, only where the fully folded bar is still wider than its
+   room beside the corner card (a guest's, with the account menu's chevron beside Sign In, in the narrowest split view
+   pane at the largest toolbar UI scale). They come back as soon as the bar fits with them.
+4. **Last, Settings** folds into More Tools, and after it **Shapes**, each only where the bar without hairlines is still
+   wider than its room: signed in on a synced canvas the corner card holds Call as well as Share and the account, which
+   in the narrowest right pane at the largest toolbar UI scale leaves about 145 px (dock px) for a bar that needs 160;
+   an approval's badge in the card takes another 40. The corner card is every editor's, so it keeps its width and the
+   bar gives way. With Settings folded, the hairline before Shapes stays where there is room for it.
 
 With the default bar and tab name, at the default toolbar UI scale, that is: from about 795 px
 nothing folds; at 768 and 744 only the pin leaves; at 720 the Path tool and Fill fold too; at 660
 Marker 3 as well, and at 640 the Eraser. A longer tab name or a larger UI scale folds a little sooner; a wider window
 unfolds again at once. The room is measured, not a set of breakpoints, so a bar with seven pins
 on a wide window folds its pins the same way. At the largest toolbar UI scale (161%) the fully
-folded bar (Select, More Tools, Shapes, Settings) is about 280 px wide and fits from 640 px, so
+folded bar (Select, More Tools, Shapes, Settings) is about 280 px wide, 258 px without its hairlines, and fits from
+640 px, so
 nothing scrolls anywhere from 640 px up at any scale. Should a future setting make even that bar
-wider than its room, it scrolls sideways inside its card, as on a phone, rather than fold Select,
-Shapes or Settings.
+wider than its room with all four steps taken, it scrolls sideways inside its card, as on a phone, rather than fold
+Select.
 
 - **More Tools** opens on a press only (like Settings), on the board side, titled "More Tools":
   the folded tools as one row of tiles, in bar order, each with its icon, its name as tooltip and
@@ -351,6 +365,8 @@ Shapes or Settings.
   width, Fill's colours, the Eraser's mode) in its place, pointing at More Tools.
 - More Tools shows **pressed** while a folded tool is in hand, so the bar always says a tool is
   held. Every key still works, folded or not.
+- **Shapes and Settings in More Tools** stand on a row of their own under the folded tools, each its icon and its name.
+  A press opens that button's flyout in the menu's place, pointing at More Tools; S opens Shapes there too.
 
 ## Pens
 

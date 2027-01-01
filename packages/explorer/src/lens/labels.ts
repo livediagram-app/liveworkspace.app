@@ -1,6 +1,7 @@
 // What a value is called: the catalogue's labels, a template's from the host, and a team's name in place of its
 // id. One place, so chips, pills and suggestions agree.
 
+import { ownSpaceName } from '@liveworkspace/ui/own-space';
 import {
   FIXED_VALUES,
   SPACE_FIXED_VALUES,
@@ -34,6 +35,7 @@ export function valueLabel(
   if (dimension === 'template' || dimension === 'mode') {
     return hostOptions(dimension, context).find((t) => t.value === value)?.label ?? value;
   }
+  if (dimension === 'space' && value === 'mine') return ownSpaceName();
   const labels: Readonly<Record<string, string>> = VALUE_LABELS[dimension];
   return labels[value] ?? value;
 }

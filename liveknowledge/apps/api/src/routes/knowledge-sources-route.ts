@@ -4,6 +4,8 @@
 // Reading is every role's, as AI Settings is; changing is an Editor's. A change owes the room a look at its set of
 // sources (knowledge/source-work.ts), and a folder change a summary push, so the index knows which folder this
 // knowledgebase reads (`knowledgeFolder`, liveworkspace/docs/specs/004-index/knowledge-sources.md "Keeping in step").
+import { withSpaceTold } from '@liveworkspace/api-kit/redact-item';
+import { isGuestSpace } from '@liveworkspace/api-schema/own-space';
 import type { KnowledgeSourceRow, KnowledgeSources } from '@liveknowledge/api-schema';
 import { mayReadSources } from '../knowledge/ask-source-read';
 import { rowsOf, runAll, sqlOf } from '../knowledge/knowledge-db';
@@ -44,7 +46,7 @@ async function readKnowledgeSources(
   );
   return {
     ...settings,
-    teamId: route.document.teamId ?? null,
+    teamId: withSpaceTold(route.document, route.ctx.resolveOwner(), route.ctx.teams).teamId ?? null,
     items: rows
       .filter((row) => folderSeen || row.origin !== 'folder')
       .map(({ readAt, ...row }) => ({ ...row, ...(readAt ? { readAt } : {}) })),
@@ -59,7 +61,7 @@ export async function handleSourcesRoute(route: KnowledgeRoute): Promise<Respons
   if (grant.role !== 'edit') return forbidden();
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   // A folder is a team's: a personal knowledgebase keeps none.
-  if (body && body.folderId && !document.teamId)
+  if (body && body.folderId && (!document.teamId || isGuestSpace(document.teamId)))
     return json(
       { error: 'not_a_team', message: 'Only a team knowledgebase reads a team folder.' },
       { status: 400 },

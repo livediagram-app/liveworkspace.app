@@ -266,9 +266,9 @@ describe('POST /api/text-actions', () => {
     replies = ['Fine <a1>the report</a1>'];
     expect((await call({}, { extra: pro })).status).toBe(200);
     expect(service.to('spend').map((s) => [s.owner, s.meter, s.amount])).toEqual([
-      ['p:user_owner', 'aiCredits', 1],
+      ['t:my_user_owner', 'aiCredits', 1],
     ]);
-    service.spent.set('p:user_owner:aiCredits', 50);
+    service.spent.set('t:my_user_owner:aiCredits', 50);
     replies = ['Fine <a1>the report</a1>'];
     const used = await call({}, { extra: pro });
     expect(used.status).toBe(429);

@@ -10,6 +10,7 @@ import {
   type UnavailableStep,
 } from '@liveworkspace/automations/item';
 import { SITE_TRIGGERS } from './triggers';
+import { WEBSITE_ACTIONS, WEBSITE_CONDITIONS, WEBSITE_REFS, WEBSITE_VALUES } from './website';
 
 // The fork's Add a Tab from a Template, which a rule saved before livesites had one tab may still hold: it loads and
 // shows as not available, is skipped when the rule runs, and is refused when the rule is saved again
@@ -17,14 +18,20 @@ import { SITE_TRIGGERS } from './triggers';
 export const ADD_TAB_UNAVAILABLE: UnavailableStep = {
   kind: 'add_tab',
   name: 'Add a Tab from a Template',
-  reason: "A site has one page tree in one tab, so a rule can't add a tab. Remove this step.",
+  reason: 'A site has one page tree in one tab, so a rule can’t add a tab. Remove this step.',
 };
 
 export const KINDS: ItemKinds = defineItemKinds({
   itemWord: 'site',
   collab: true,
   tabTemplates: false,
+  // Show or Hide a Section is undone by its opposite, so an On a Date may have an end.
+  dateEnds: true,
   triggers: SITE_TRIGGERS,
+  conditions: WEBSITE_CONDITIONS,
+  actions: WEBSITE_ACTIONS,
+  values: WEBSITE_VALUES,
+  ownRefs: WEBSITE_REFS,
   unavailableSteps: [ADD_TAB_UNAVAILABLE],
 });
 
