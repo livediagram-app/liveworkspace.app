@@ -61,6 +61,16 @@ describe('useMenuCardRoom', () => {
     expect(screen.getByTestId('card').textContent).toBe('none');
   });
 
+  // Work Tracker 2181: livediagram's Draw dock stands where the strip would.
+  it('leaves the least a toolbar in the strip’s place asks for', () => {
+    const reserve = document.createElement('div');
+    reserve.setAttribute('data-strip-reserve', '');
+    vi.spyOn(reserve, 'getBoundingClientRect').mockReturnValue(new DOMRect(300, 12, 174, 0));
+    document.body.append(reserve);
+    render(<Probe />);
+    expect(screen.getByTestId('card').textContent).toBe(String(300 - 8 - 12));
+  });
+
   it('follows the strip as it moves, the card staying put', () => {
     mountStrip(new DOMRect(331, 12, 425, 46));
     render(<Probe />);

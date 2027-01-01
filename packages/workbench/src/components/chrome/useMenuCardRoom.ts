@@ -8,7 +8,12 @@ import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { watchEditorViewport } from '../../lib/editor-viewport';
 import { STRIP_MENU_GAP_PX } from '../canvas/menu-join';
 import type { MenuCardForm } from './menu-card-form';
-import { usePaletteStripBox } from './PaletteTray';
+import { STRIP_CARD, useToolbarBox } from './PaletteTray';
+
+// What stands in the card's row: the strip, or, in a mode with a toolbar of its own in the strip's place (livediagram's
+// Draw dock), the least that toolbar needs, which it lays out as an invisible box. The toolbar itself goes by the card's
+// width, so measuring that would chase its own tail.
+const STRIP_OR_RESERVE = `${STRIP_CARD}, [data-strip-reserve]`;
 
 /** The card's room, in screen px, or null where nothing limits it (no strip in the card's row, or `enabled` off). */
 export function useMenuCardRoom(
@@ -16,7 +21,7 @@ export function useMenuCardRoom(
   enabled: boolean,
 ): number | null {
   // Follows the strip as it resizes or moves (watchMove), the crowded flip included.
-  const strip = usePaletteStripBox(enabled);
+  const strip = useToolbarBox(STRIP_OR_RESERVE, enabled);
   const [cardBox, setCardBox] = useState<{ left: number; bottom: number } | null>(null);
   // Where the card stands, measured again whenever the strip does (a split moving the editor moves both).
   useLayoutEffect(() => {

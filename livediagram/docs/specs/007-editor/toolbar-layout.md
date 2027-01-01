@@ -466,6 +466,10 @@ so a new page load starts on the mode's landing.
   - **Bare** below that: the logo's wordmark goes too, leaving its mark (Work Tracker 2181). The menu button keeps its
     height and its name at every width, never capped or cut.
 
+  In Draw mode the dock stands in the strip's place and the box steps down for it the same way, but only for the least
+  it needs, every tool folded (`data-strip-reserve`, laid out by the dock from the corner card alone): the dock starts
+  where the box ends, so going by the dock's own place would chase its own tail.
+
   The strip decides where it goes from the box as it stands whole (`menuNaturalRight`, its width kept while the
   box is compact), so a compact form never un-crowds the strip and pulls it back over the box. Only Quick Pick counts
   on the mode switch's name going: its tools fold against the room beside the box with the switch down to its icon

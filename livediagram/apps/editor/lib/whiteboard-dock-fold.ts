@@ -124,6 +124,12 @@ export function fitDock({
   return { pins: 0, folded };
 }
 
+/** The bar's width with everything folded that can be, in dock px: the least it is ever drawn whole in. */
+export function leastDockWidth(args: Omit<Parameters<typeof fitDock>[0], 'room'>): number {
+  const { pins, folded } = fitDock({ ...args, room: 0 });
+  return dockBarWidth(args.pens, pins, folded, args.canDrag && pins === args.pins);
+}
+
 const isPen = (tool: FoldableTool): tool is WhiteboardPenId =>
   tool === 'main' || tool === 'second' || tool === 'third';
 

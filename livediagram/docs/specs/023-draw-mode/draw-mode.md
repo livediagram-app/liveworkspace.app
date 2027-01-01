@@ -227,7 +227,10 @@ pointing at the button that opened it, on the edge facing the dock, over its but
     [When the bar is too wide](#when-the-bar-is-too-wide)) than beside the card, and only where the folded bar
     fits centred (the narrowest pane of a split view leaves it too little): centring costs the
     card's clearance on the right, so at a large toolbar UI scale the dock stays beside the card
-    rather than fold tools to sit in the middle;
+    rather than fold tools to sit in the middle; where even the folded bar does not fit beside the card (a
+    narrow split view pane at a large toolbar UI scale), the card steps down for it as it does for the strip
+    ([The tab's name](../007-editor/toolbar-layout.md#the-tabs-name)), the mode's name going first and then the
+    logo's wordmark, so Select, More Tools, Shapes and Settings always show whole;
   - with no header bar (experiment), it keeps clear of the corner card at the top right (Share and the account,
     `EditorCornerActions`) as well: its right edge stops 16 px short of the card, and centred, it keeps the wider of
     the two clearances on both sides, so a narrow window folds tools into More Tools rather than run the bar under

@@ -7,6 +7,7 @@ import {
   dockBarWidth,
   drawingRuns,
   fitDock,
+  leastDockWidth,
   placeTopDock,
   foldedInBarOrder,
   type FoldableTool,
@@ -182,5 +183,17 @@ describe('placeTopDock', () => {
     const placed = placeTopDock(narrow);
     expect(placed.centred).toBe(false);
     expect(placed.fit.folded).toEqual(everything);
+  });
+});
+
+describe('leastDockWidth', () => {
+  it('is the bar with every pin off it and every tool folded', () => {
+    const least = leastDockWidth({ pens: PENS, pins: 3, canDrag: true });
+    expect(least).toBe(dockBarWidth(PENS, 0, new Set(DOCK_FOLD_ORDER)));
+  });
+
+  it('counts the separator shapes are dragged to where there is no pin to take off', () => {
+    const least = leastDockWidth({ pens: PENS, pins: 0, canDrag: true });
+    expect(least).toBe(dockBarWidth(PENS, 0, new Set(DOCK_FOLD_ORDER), true));
   });
 });
