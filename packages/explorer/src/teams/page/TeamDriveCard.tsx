@@ -49,6 +49,7 @@ import {
 } from '@liveworkspace/drive/client';
 import { useDriveReread, useDriveSync } from '../../drive/drive-context';
 import { SKELETON } from '../../ui/classes';
+import { focusLost } from '../../ui/useFocusAfterRemoval';
 import { CircleCheckIcon, TriangleAlertIcon } from '../../ui/icons';
 import { CARD_BUTTON, CARD_EDGE, CARD_TEXT, PictureCard } from '../../ui/picture-ground';
 import { useSpaceFree } from '../plan-badge';
@@ -278,6 +279,24 @@ export function TeamDriveCard({
   const renameId = useId();
   const hintId = useId();
   const renameField = useRef<HTMLInputElement>(null);
+  // A press that takes its own buttons away (Disconnect, Save, Cancel) hands the keyboard to what took their place.
+  const handOver = useRef<'connect' | 'rename' | null>(null);
+  useEffect(() => {
+    const to = handOver.current;
+    if (to === null) return;
+    handOver.current = null;
+    if (!focusLost()) return;
+    const next = document.querySelector<HTMLElement>(
+      to === 'connect'
+        ? '[data-team-drive="not-connected"] button[type="submit"]'
+        : '[data-team-drive-rename]',
+    );
+    next?.focus();
+  });
+  const endRename = () => {
+    handOver.current = 'rename';
+    setRenaming(false);
+  };
 
   // Only the newest read lands: an older one answering late would undo a newer answer (a Disconnect's, say).
   const turn = useRef(0);
@@ -423,12 +442,13 @@ export function TeamDriveCard({
     setDoing(null);
     // Disconnected: a space on Free is offered the upgrade, never Connect. The connection's own `included`
     // says so even when another pause won over the plan's (drive.md "Two reasons at once").
-    if (result.ok || result.error === 'not_connected')
+    if (result.ok || result.error === 'not_connected') {
+      handOver.current = 'connect';
       setRow({
         kind: 'not_connected',
         included: !needsPro && (row.kind !== 'connected' || row.connection.included),
       });
-    else setError(teamDriveError(result.error));
+    } else setError(teamDriveError(result.error));
   };
 
   const rename = async () => {
@@ -441,7 +461,7 @@ export function TeamDriveCard({
     settled();
     setDoing(null);
     if (result.ok) {
-      setRenaming(false);
+      endRename();
       setRow(teamDriveRowOf(result.data));
     } else setError(teamDriveError(result.error));
   };
@@ -611,7 +631,7 @@ export function TeamDriveCard({
                 invalid={readTeamFolderName(newName) === null}
                 onChange={(e) => setNewName(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Escape' && !isComposingKey(e)) setRenaming(false);
+                  if (e.key === 'Escape' && !isComposingKey(e)) endRename();
                 }}
               />
               <div className="mt-1 flex flex-wrap gap-2">
@@ -629,7 +649,7 @@ export function TeamDriveCard({
                   variant="secondary"
                   className={`${ROW_BUTTON} ${CARD_EDGE}`}
                   disabled={busy}
-                  onClick={() => setRenaming(false)}
+                  onClick={endRename}
                 >
                   Cancel
                 </Button>
@@ -664,6 +684,7 @@ export function TeamDriveCard({
               {phase === 'connected' ? (
                 <Button
                   variant="secondary"
+                  data-team-drive-rename=""
                   className={`${ROW_BUTTON} ${CARD_EDGE}`}
                   disabled={busy}
                   onClick={() => {

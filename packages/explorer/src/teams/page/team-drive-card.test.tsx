@@ -443,6 +443,33 @@ describe('the card’s states', () => {
     expect(await screen.findByText('Last synced 2 min ago')).toBeTruthy();
   });
 
+  it('hands the keyboard to what takes the place of Disconnect, Cancel and Save', async () => {
+    const client = teamClient(ok(CONNECTED));
+    const el = card(client);
+    const press = (name: string) => {
+      const button = screen.getByRole('button', { name });
+      button.focus();
+      fireEvent.click(button);
+    };
+    await screen.findByRole('button', { name: 'Rename Folder' });
+    press('Rename Folder');
+    press('Cancel');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rename Folder' }));
+    press('Rename Folder');
+    press('Save');
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rename Folder' })),
+    );
+    press('Disconnect');
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Disconnect' }),
+    );
+    await waitFor(() => expect(el()!.getAttribute('data-team-drive')).toBe('not-connected'));
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Connect Google Drive' }),
+    );
+  });
+
   it('disconnects after asking, whoever connected it', async () => {
     const client = teamClient(ok(CONNECTED));
     const el = card(client);
