@@ -186,6 +186,28 @@ describe('placeTopDock', () => {
   });
 });
 
+// Work Tracker 2199: a guest's corner card is wider by its menu's chevron, which left the narrowest right pane of a
+// split view, at the largest toolbar scale, 165 dock px for a bar whose fully folded form is 174.
+describe('the last step, the hairlines between the groups', () => {
+  const everything = new Set(DOCK_FOLD_ORDER);
+  const folded = dockBarWidth(PENS, 0, everything);
+
+  it('keeps them wherever the fully folded bar fits', () => {
+    expect(fitDock({ room: folded, pens: PENS, pins: 1, canDrag: false }).bare).toBeFalsy();
+  });
+
+  it('drops them where it does not, and fits the guest’s room', () => {
+    const fit = fitDock({ room: 165, pens: PENS, pins: 1, canDrag: false });
+    expect(fit).toEqual({ pins: 0, folded: everything, bare: true });
+    expect(dockBarWidth(PENS, 0, everything, false, true)).toBeLessThanOrEqual(165);
+    expect(folded).toBeGreaterThan(165);
+  });
+
+  it('still asks the menu card for the room with them, so the card steps down first', () => {
+    expect(leastDockWidth({ pens: PENS, pins: 1, canDrag: false })).toBe(folded);
+  });
+});
+
 describe('leastDockWidth', () => {
   it('is the bar with every pin off it and every tool folded', () => {
     const least = leastDockWidth({ pens: PENS, pins: 3, canDrag: true });
