@@ -6,6 +6,10 @@ import {
   ITEMS_MAX,
   ITEM_TITLE_MAX,
 } from '@liveplanner/items';
+import {
+  FORM_PARAGRAPH_MAX,
+  FORM_SHORT_ANSWER_MAX,
+} from '@liveworkspace/model-core/form-answer-limits';
 
 export const FORM_HEADING_MAX = 80;
 export const FORM_DESCRIPTION_MAX = 1000;
@@ -16,9 +20,9 @@ export const PLACEHOLDER_MAX = 80;
 // An option is shared with the Choice field a question maps to, so it keeps that field's limits.
 export const OPTION_MAX = CUSTOM_CHOICE_OPTION_MAX;
 export const OPTIONS_MAX = CUSTOM_CHOICE_OPTIONS_MAX;
-export const SHORT_ANSWER_MAX = Math.min(200, ITEM_TITLE_MAX);
+export const SHORT_ANSWER_MAX = Math.min(FORM_SHORT_ANSWER_MAX, ITEM_TITLE_MAX);
 // A Paragraph is kept as Long Text, up to 2,000 characters (docs/specs/026-plan/item-types.md).
-export const PARAGRAPH_MAX = 2000;
+export const PARAGRAPH_MAX = FORM_PARAGRAPH_MAX;
 export const OTHER_MAX = SHORT_ANSWER_MAX;
 export const SCALE_LABEL_MAX = 40;
 export const RATING_SCALE_MIN = 3;

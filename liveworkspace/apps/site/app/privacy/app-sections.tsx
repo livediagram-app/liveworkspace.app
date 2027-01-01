@@ -138,10 +138,11 @@ export const APP_SECTIONS: LegalSection[] = [
         </p>
         <ul>
           <li>
-            <strong>Visitors to a published site.</strong> A published site sets no cookies, runs no
-            tracking, and loads its fonts from its own address, not a third party. Our servers log
-            an error with the site it happened on, never the visitor&rsquo;s address. What a
-            site&rsquo;s owner puts on it from elsewhere is covered next.
+            <strong>Visitors to a published site.</strong> A published site sets no cookies (sending
+            a form sets one short-lived cookie, below), runs no tracking, and loads its fonts from
+            its own address, not a third party. Our servers log an error with the site it happened
+            on, never the visitor&rsquo;s address. What a site&rsquo;s owner puts on it from
+            elsewhere is covered next.
           </li>
           <li>
             <strong>Counting visits.</strong> As our server sends a page of a published site, it
@@ -189,6 +190,12 @@ export const APP_SECTIONS: LegalSection[] = [
             handles any form, and is seen by the people who can open the sheet. A Contact
             form&rsquo;s answers go to a plan or to the owner&rsquo;s email, and the site keeps only
             how many it has sent.
+          </li>
+          <li>
+            <strong>Sending a form.</strong> While we check that a person sent it, we keep what a
+            visitor wrote for up to 10 minutes, then delete it, or as soon as it is sent. If it
+            can&rsquo;t be sent, we show it back to them so they can try again or copy it. One
+            cookie, on that page only and gone within 10 minutes, makes sure nobody else can see it.
           </li>
           <li>
             <strong>Reports.</strong> Reporting a site sends the reason, an optional note and, only

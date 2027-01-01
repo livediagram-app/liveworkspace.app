@@ -170,8 +170,18 @@ describe('a build with connected content', () => {
       expect.arrayContaining(['journal/feed.xml', 'help/search.json', '_host/forms.json']),
     );
     expect(JSON.parse(files.find((f) => f.path === '_host/forms.json')!.body)).toEqual({
-      forms: { [FORM_CODE]: { multi: [], numbers: [], ticks: ['q_terms'] } },
+      forms: {
+        [FORM_CODE]: { multi: [], numbers: [], ticks: ['q_terms'], fields: expect.any(Array) },
+      },
     });
+    // Each question's words, for giving a visitor back what they wrote; a content block asks nothing.
+    const { fields } = (
+      JSON.parse(files.find((f) => f.path === '_host/forms.json')!.body) as {
+        forms: Record<string, { fields: { id: string; label: string; type: string }[] }>;
+      }
+    ).forms[FORM_CODE]!;
+    expect(fields).toContainEqual({ id: 'q_terms', label: expect.any(String), type: 'checkbox' });
+    expect(fields.map((f) => f.type)).not.toContain('content');
     expect(Object.keys(manifest.connected ?? {}).sort()).toEqual(['sd', 'sf', 'sg', 'sn']);
     const sitemap = files.find((f) => f.path === 'sitemap.xml')!.body;
     expect(sitemap).toContain('/journal/meet-the-new-oven</loc>');

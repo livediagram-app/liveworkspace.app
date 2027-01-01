@@ -100,7 +100,7 @@ describe('POST /_contact/<section id>', () => {
     expect(to.origin).toBe('https://www.livesites.app');
     expect(to.pathname).toMatch(/^\/live\/_check\/[A-Za-z0-9_-]{22}$/);
     // Nothing of the answers in the address; all of them kept, with the way back.
-    expect(to.search).toBe('');
+    expect(to.search).toMatch(/^\?k=[A-Za-z0-9_-]{22}$/);
     const kept = JSON.parse(kv[`check:${to.pathname.slice(13)}`] as string) as { body: string };
     expect(kept).toMatchObject({
       kind: 'contact',
@@ -119,9 +119,9 @@ describe('POST /_contact/<section id>', () => {
       ok: false,
       message: expect.stringMatching(/by a person/),
     });
-    expect((await post(untoken)).headers.get('Location')).toBe(
-      '/live/bakery/contact#form-error-sec_1',
-    );
+    const noKey = await post(untoken);
+    expect(noKey.status).toBe(403);
+    expect(await noKey.text()).toContain('Two loaves please');
   });
 
   it('sends a plain post back to the page the form script named', async () => {
@@ -155,15 +155,15 @@ describe('POST /_contact/<section id>', () => {
     expect(api).not.toHaveBeenCalled();
   });
 
-  it("says the api's refusal in words, back at the form's error", async () => {
+  it("says the api's refusal in words, and gives the message back", async () => {
     api.mockResolvedValueOnce(new Response(null, { status: 429 }));
     const res = await post(filled, { json: true });
     expect(res.status).toBe(429);
     expect((await res.json<{ message: string }>()).message).toMatch(/Too many messages/);
     api.mockResolvedValueOnce(new Response(null, { status: 502 }));
-    expect((await post(filled)).headers.get('Location')).toBe(
-      '/live/bakery/contact#form-error-sec_1',
-    );
+    const failed = await post(filled);
+    expect(failed.status).toBe(502);
+    expect(await failed.text()).toContain('Two loaves please');
   });
 });
 

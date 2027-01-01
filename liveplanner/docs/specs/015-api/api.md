@@ -433,7 +433,9 @@ the media or the Drive key. Each is one RPC to the plan's object.
 A published livesites Contact form's card (livesites's hosting spec,
 "Contact answers") comes through `POST /api/internal/site-contact`, answered before the caller is resolved and opened by
 livesites's key alone (`LIVEPLANNER_KEY_LIVESITES`; a wrong key is 401). Body `{ owner, planId, typeId, status, title,
-description, replyTo?, siteId, siteName }`. `owner` is the person who chose the plan for the form (livesites's
+description, replyTo?, siteId, siteName, sendId? }`. `sendId` (up to 64 characters) names the message: sent again under the
+same one (its answer was lost), it is the card already made, 201, told by the card's own id (a hash of the site and the
+`sendId`) before its type and column are judged. `owner` is the person who chose the plan for the form (livesites's
 `sendTo.chosenBy`, else the site's owner; livesites's section library, "Who chose the plan"), who must still edit the
 whole plan (the index's delegate grant for them: edit, no tab, not in the Trash), else 403 `not_editor`, and livesites
 emails the message to the site's owner instead. The grant is asked with the teams accounts has them in at that moment

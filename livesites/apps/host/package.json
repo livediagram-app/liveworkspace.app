@@ -14,7 +14,9 @@
     "clean": "rm -rf dist .wrangler node_modules .turbo"
   },
   "dependencies": {
-    "@livesites/api-schema": "workspace:*"
+    "@livesites/api-schema": "workspace:*",
+    "@liveworkspace/automations": "workspace:^",
+    "@liveworkspace/model-core": "workspace:^"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261214.1",

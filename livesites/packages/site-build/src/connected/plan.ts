@@ -31,8 +31,14 @@ export type DrawTarget = {
 export type ExtraFile = { path: string; contentType: string; body: string };
 
 /** What the host needs of a form to pass its answers on (`_host/forms.json`, hosting.md "Form answers"): which
- *  questions take several answers, a number, or a tick. Never served. */
-export type HostForm = { multi: string[]; numbers: string[]; ticks: string[] };
+ *  questions take several answers, a number, or a tick, and each question's words and type, for giving a visitor back
+ *  what they wrote when it can't be sent. Never served. */
+export type HostForm = {
+  multi: string[];
+  numbers: string[];
+  ticks: string[];
+  fields: { id: string; label: string; type: string }[];
+};
 
 const join = (base: string, slug: string) => `${base === '/' ? '' : base}/${slug}`;
 
@@ -280,6 +286,9 @@ export async function connectedPlan(
         multi: ids(['multi']),
         numbers: ids(['number', 'rating']),
         ticks: ids(['checkbox']),
+        fields: content.fields
+          .filter((f) => f.type !== 'content')
+          .map(({ id, label, type }) => ({ id, label, type })),
       };
     }
   }

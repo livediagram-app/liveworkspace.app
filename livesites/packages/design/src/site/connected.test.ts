@@ -1,5 +1,6 @@
 // Connected sections in the model and the renderer (docs/specs/050-connected-content/blueprints/model-and-render.md).
 import { fixtureReader } from '@liveworkspace/connected-content';
+import { FORM_SHORT_ANSWER_MAX } from '@liveworkspace/model-core/form-answer-limits';
 import { describe, expect, it } from 'vitest';
 import {
   ARTICLES_SHOWS,
@@ -418,6 +419,12 @@ describe('drawing', () => {
     );
     expect(html).toContain('type="email" name="q.q_email" autocomplete="email" required');
     expect(html).toContain('id="form-sent-sf"');
+    // A written answer's box stops at liveplanner's own limit (@liveworkspace/model-core/form-answer-limits).
+    expect([...html.matchAll(/maxlength="(\d+)"/g)].map((m) => Number(m[1])).sort()).toEqual(
+      expect.arrayContaining([FORM_SHORT_ANSWER_MAX]),
+    );
+    expect(html).not.toContain('maxlength="500"');
+    expect(html).not.toContain('maxlength="10000"');
     expect(html).toContain('<select id="f-sf-q_level"');
     const editor = renderSitePage(s, 'contact', { editor: true, connected: { sf: content } }).html;
     expect(editor).not.toContain('action=');
