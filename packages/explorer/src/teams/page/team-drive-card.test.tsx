@@ -12,7 +12,13 @@ import { createFakeIndex, makeItem } from '../../test/fakeClient';
 import type { ExplorerView } from '../../views';
 import { Explorer } from '../../explorer/Explorer';
 import type { ExplorerDriveHost, TeamDriveClient } from '../../drive/useDriveMarks';
-import { setProForTests } from '@liveworkspace/subscription-ui/testing';
+import {
+  meResponse,
+  serviceFetch,
+  setProForTests,
+  team,
+} from '@liveworkspace/subscription-ui/testing';
+import { withPro } from '@liveworkspace/subscription-ui/testing/who';
 import { TeamDriveCard } from './TeamDriveCard';
 
 const ok = <T,>(data: T): DriveResult<T> => ({ ok: true, data });
@@ -79,6 +85,10 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const ground = () =>
+  document.querySelector('[data-team-drive] [data-picture]')?.getAttribute('data-picture');
+const arrow = () => document.querySelector('[data-drive-arrow]')?.getAttribute('data-drive-arrow');
+
 function card(client: TeamDriveClient, { admin = true, teamId = 't1' } = {}) {
   render(
     <TeamDriveCard
@@ -90,6 +100,56 @@ function card(client: TeamDriveClient, { admin = true, teamId = 't1' } = {}) {
   );
   return () => document.querySelector<HTMLElement>('[data-team-drive]');
 }
+
+describe('what the page already knows while the card asks', () => {
+  const waiting = () => {
+    const client = teamClient();
+    client.checkTeam.mockImplementation(() => new Promise(() => {}));
+    client.teamConnection.mockImplementation(() => new Promise(() => {}));
+    return client;
+  };
+
+  it('stands as the setup card, nothing to press, when nothing is known', () => {
+    const el = card(waiting());
+    expect(el()!.getAttribute('data-team-drive')).toBe('not-connected');
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Connect Google Drive' }).disabled,
+    ).toBe(true);
+    expect([ground(), arrow()]).toEqual(['quiet', 'flowing']);
+  });
+
+  it('stands on the offer where the space is on Free, and keeps the same box when the answer lands', async () => {
+    setProForTests(true);
+    try {
+      const client = teamClient();
+      let answer!: (a: DriveResult<DriveTeamConnectionAnswer>) => void;
+      client.checkTeam.mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+      const { fetcher } = serviceFetch({
+        me: meResponse({ teams: [team('t:t1', 'Design', 'admin')] }),
+      });
+      render(
+        withPro(
+          <TeamDriveCard
+            teamId="t1"
+            teamName="Design"
+            admin
+            host={{ ...driveHost(client), team: client }}
+          />,
+          fetcher,
+        ),
+      );
+      await waitFor(() => expect(ground()).toBe('offer'));
+      const box = document.querySelector('[data-team-drive]')!;
+      expect(box.getAttribute('data-team-drive')).toBe('checking');
+      expect(within(box as HTMLElement).queryByRole('button')).toBeNull();
+      await act(async () => answer(ok({ connected: false, included: false })));
+      expect(await screen.findByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
+      expect(document.querySelector('[data-team-drive]')).toBe(box);
+    } finally {
+      setProForTests(false);
+    }
+  });
+});
 
 describe('the card’s states', () => {
   it('offers the folder name and Connect when not connected, and leaves for Google with the team', async () => {
@@ -137,6 +197,7 @@ describe('the card’s states', () => {
     expect(screen.getByRole('button', { name: 'Rename Folder' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Disconnect' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Reconnect' })).toBeNull();
+    expect([ground(), arrow()]).toEqual(['calm', 'flowing']);
   });
 
   it('says by you to the admin who connected it, and copying while a first copy runs', async () => {
@@ -176,10 +237,16 @@ describe('the card’s states', () => {
 
     it('keeps the card, with the Pro badge and Upgrade to Pro, and never the connect flow', async () => {
       const el = card(teamClient(ok({ connected: false, included: false })));
-      expect(await screen.findByText(/Google Drive sync comes with Pro\./)).toBeTruthy();
+      expect(
+        await screen.findByText(
+          'Copy this space’s files and folders into one Google Drive folder.',
+        ),
+      ).toBeTruthy();
+      // On Upgrade to Pro's own ground, its picture hidden from a screen reader.
+      expect(ground()).toBe('offer');
+      expect(el()!.querySelector('[data-picture]')!.getAttribute('aria-hidden')).toBe('true');
       expect(el()!.getAttribute('data-team-drive')).toBe('pro');
       expect(screen.getByRole('img', { name: 'Part of Pro' })).toBeTruthy();
-      expect(screen.getAllByText('Pro').length).toBeGreaterThan(0);
       expect(screen.queryByRole('textbox', { name: 'Folder name' })).toBeNull();
       expect(screen.queryByRole('button', { name: 'Connect Google Drive' })).toBeNull();
       // No upgrade dialog mounted here: Upgrade to Pro goes to the pricing page.
@@ -207,7 +274,8 @@ describe('the card’s states', () => {
       expect(el()!.getAttribute('data-team-drive')).toBe('paused');
       expect(screen.getAllByText('Paused').length).toBeGreaterThan(0);
       expect(screen.getByRole('link', { name: /Design \(liveworkspace\)/ })).toBeTruthy();
-      expect(screen.getByRole('img', { name: 'Part of Pro' })).toBeTruthy();
+      expect(ground()).toBe('offer');
+      expect(arrow()).toBe('stopped');
       expect(screen.getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
       expect(screen.getByRole('button', { name: 'Disconnect' })).toBeTruthy();
       expect(screen.queryByRole('button', { name: 'Reconnect' })).toBeNull();

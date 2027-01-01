@@ -1,13 +1,14 @@
 'use client';
 
 // A space's Google Drive card, on its page's People tab, My Work's included (liveworkspace/docs/specs/005-drive/drive.md
-// "The space's card"): one connection for the whole space. Not connected, it offers its admins the folder's name and
+// "The space's card"): one connection for the whole space, under a picture of files on their way into a Drive folder
+// whose ground says how the sync stands. Not connected, it offers its admins the folder's name and
 // Connect (saying so when the last sync stopped because whoever connected it left); set up, every admin sees who
 // connected it, the folder, and its sync, with Pause, Rename Folder and Disconnect; paused, why, with Resume for an
 // admin's pause and Reconnect for the admin whose grant Google refused. A member sees whose Drive the files are copied
-// to, and nothing to press. It is part of Pro ("Pro"): a space on Free sees the card with the outline Pro badge and
-// Upgrade to Pro in place of Connect, and a sync whose space went back to Free is paused, with Upgrade to Pro and
-// Disconnect. Its own chunk: only a People tab draws it.
+// to, and nothing to press. It is part of Pro ("Pro"): a space on Free sees the card on Upgrade to Pro's own
+// ground, with the outline Pro badge and Upgrade to Pro in place of Connect, and a sync whose space went back to Free is
+// paused, with Upgrade to Pro and Disconnect. In the People tab's chunk: nothing else draws it.
 import { isOwnSpace, spacesHere } from '@liveworkspace/ui/own-space';
 import {
   useCallback,
@@ -18,12 +19,11 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { lucideTriangleAlert } from '@liveworkspace/icons/lucide';
 import {
   Button,
   ConfirmDialog,
   isComposingKey,
-  lucideGlyph,
+  Spinner,
   TextInput,
   usePageRestore,
 } from '@liveworkspace/ui';
@@ -47,8 +47,12 @@ import {
   DRIVE_OUTCOME_PARAM,
   teamDriveReturn,
 } from '@liveworkspace/drive/client';
-import { useDriveReread } from '../../drive/drive-context';
-import { DriveCloud } from '../../drive/DriveMarkView';
+import { useDriveReread, useDriveSync } from '../../drive/drive-context';
+import { SKELETON } from '../../ui/classes';
+import { CircleCheckIcon, TriangleAlertIcon } from '../../ui/icons';
+import { CARD_BUTTON, CARD_EDGE, CARD_TEXT, PictureCard } from '../../ui/picture-ground';
+import { useSpaceFree } from '../plan-badge';
+import { DriveFlowArt } from './people-art';
 import type { ExplorerDriveHost, TeamDriveClient } from '../../drive/useDriveMarks';
 import {
   canReconnect,
@@ -57,7 +61,10 @@ import {
   teamDriveBusy,
   teamDriveCopy,
   teamDriveError,
+  teamDriveExpected,
+  teamDriveMood,
   teamDriveNeedsPro,
+  teamDrivePicture,
   teamDriveRowOf,
   teamDriveSeen,
   teamDriveStatusOptions,
@@ -67,6 +74,8 @@ import {
   TEAM_DRIVE_STOPPED,
   TEAM_DRIVE_UNREAD,
   type MemberDriveConnection,
+  type TeamDriveMood,
+  type TeamDrivePicture,
   type TeamDriveRow,
   type TeamDriveStatus,
 } from '../../drive/team-drive-copy';
@@ -77,13 +86,89 @@ const REFRESH_MS = 5_000;
 const ARRIVAL_READS = 6;
 const SINCE_TICK_MS = 30_000;
 
-const WarningGlyph = lucideGlyph(lucideTriangleAlert, 12);
-
-const SIDE_CARD =
-  'flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800';
-const CARD_TITLE = 'm-0 text-[15px] font-semibold text-slate-900 dark:text-slate-100';
-const CARD_TEXT = 'm-0 text-[13px] leading-normal text-slate-600 dark:text-slate-300';
 const LABEL = 'text-[13px] font-medium text-slate-700 dark:text-slate-200';
+// A button among others: its own width, so three stand in a row.
+const ROW_BUTTON = 'h-9 whitespace-nowrap px-2.5! text-[13px]! max-sm:h-11';
+
+const MOODS: Record<TeamDriveMood, string> = {
+  warn: 'text-amber-800 dark:text-amber-200',
+  live: 'text-indigo-700 dark:text-indigo-300',
+  good: 'text-emerald-700 dark:text-emerald-300',
+  plain: 'text-slate-600 dark:text-slate-300',
+};
+const MOOD_GLYPHS: Record<TeamDriveMood, ReactNode> = {
+  warn: <TriangleAlertIcon size={13} />,
+  live: <Spinner size={12} />,
+  good: <CircleCheckIcon size={13} />,
+  plain: null,
+};
+
+function StatusWords({
+  status,
+  shown = true,
+  className = '',
+}: {
+  status: TeamDriveStatus;
+  /** False for one that only holds its width: its glyph is a gap, so no spinner turns unseen. */
+  shown?: boolean;
+  className?: string;
+}) {
+  const mood = teamDriveMood(status);
+  const glyph = MOOD_GLYPHS[mood];
+  return (
+    <span
+      aria-hidden={shown ? undefined : true}
+      className={`inline-flex items-center gap-1.5 ${MOODS[mood]} ${
+        shown ? '' : glyph ? 'invisible pl-[19px]' : 'invisible'
+      } ${className}`}
+    >
+      {shown ? glyph : null}
+      {status.text}
+    </span>
+  );
+}
+
+function DriveBox({
+  picture,
+  status,
+  phase,
+  children,
+}: {
+  picture: TeamDrivePicture;
+  status: ReactNode;
+  phase: string;
+  children: ReactNode;
+}) {
+  const { tone, stopped } = picture;
+  const offer = tone === 'offer';
+  return (
+    <PictureCard
+      id="team-drive"
+      title="Google Drive"
+      tone={tone}
+      artClass={offer ? 'h-[138px]' : 'h-28'}
+      art={
+        <DriveFlowArt
+          stopped={stopped}
+          large={offer}
+          ink={
+            offer
+              ? 'text-white/70'
+              : stopped
+                ? 'text-amber-500'
+                : 'text-indigo-400 dark:text-indigo-300'
+          }
+        />
+      }
+      data-team-drive={phase}
+      status={status}
+      // The ⋯ menu's Google Drive Sync rings the card (ring-arrived.ts): it may scroll to it.
+      tabIndex={-1}
+    >
+      {children}
+    </PictureCard>
+  );
+}
 
 // The status at the top right, as wide as the widest of its phase (nothing moves within a phase).
 function Status({ options, current }: { options: TeamDriveStatus[]; current: TeamDriveStatus }) {
@@ -94,25 +179,16 @@ function Status({ options, current }: { options: TeamDriveStatus[]; current: Tea
     <span
       data-team-drive-status
       aria-live="polite"
-      className="ml-auto grid shrink-0 text-xs tabular-nums"
+      className="ml-auto grid text-xs font-medium tabular-nums"
     >
-      {all.map((option) => {
-        const shown = option.text === current.text;
-        return (
-          <span
-            key={option.text}
-            aria-hidden={shown ? undefined : true}
-            className={`inline-flex items-center gap-1 justify-self-end whitespace-nowrap [grid-area:1/1] ${
-              option.warn
-                ? 'text-amber-700 dark:text-amber-300'
-                : 'text-slate-500 dark:text-slate-400'
-            } ${shown ? '' : 'invisible'}`}
-          >
-            {option.warn ? <WarningGlyph /> : null}
-            {option.text}
-          </span>
-        );
-      })}
+      {all.map((option) => (
+        <StatusWords
+          key={option.text}
+          status={option}
+          shown={option.text === current.text}
+          className="justify-self-end [grid-area:1/1]"
+        />
+      ))}
     </span>
   );
 }
@@ -165,6 +241,7 @@ export function TeamDriveCard({
   teamId,
   teamName,
   admin,
+  planOf = teamId,
   roster = '',
   host,
 }: {
@@ -172,6 +249,8 @@ export function TeamDriveCard({
   teamName: string;
   /** Whether the viewer runs the space: a member is only told whose Drive its files are copied to. */
   admin: boolean;
+  /** Whose plan the space is on: itself, or null for the person's own. */
+  planOf?: string | null;
   /** Who is in the space, and as what: a change there may have stopped or paused the sync. */
   roster?: string;
   host: ExplorerDriveHost & { team: TeamDriveClient };
@@ -271,7 +350,21 @@ export function TeamDriveCard({
 
   const connection = row.kind === 'connected' ? row.connection : null;
   const now = useSinceNow(connection?.lastSyncedAt ?? null);
+  // What the page's own marks say of the space's sync, and its plan, while the card's first read is out.
+  const marked = useDriveSync()?.spaces.get(teamId) ?? null;
+  const free = useSpaceFree(planOf);
   if (row.kind === 'off') return null;
+  if (row.kind === 'checking' && !admin)
+    return marked ? (
+      <MemberCard
+        connection={{
+          view: 'member',
+          connected: true,
+          paused: marked.paused,
+          connectedBy: marked.connectedBy,
+        }}
+      />
+    ) : null;
   // A member's card waits for the answer: with no sync there is nothing to tell them.
   if (row.kind === 'member')
     return row.connection ? <MemberCard connection={row.connection} /> : null;
@@ -293,7 +386,11 @@ export function TeamDriveCard({
     });
   };
   const upgradeButton = (
-    <Button variant="primary" size="sm" onClick={upgradeTeam}>
+    <Button
+      variant="primary"
+      onClick={upgradeTeam}
+      className={phase === 'pro' ? CARD_BUTTON : ROW_BUTTON}
+    >
       {UPGRADE_LABEL}
     </Button>
   );
@@ -367,25 +464,42 @@ export function TeamDriveCard({
     await read(true);
     setRetrying(false);
   };
-  return (
-    <section
-      aria-labelledby="team-drive"
-      className={SIDE_CARD}
-      data-team-drive={phase}
-      // The ⋯ menu's Google Drive Sync rings the card (ring-arrived.ts): it may scroll to it.
-      tabIndex={-1}
+  const expected = teamDriveExpected(marked !== null, free);
+  if (row.kind === 'checking' && !connect.returned && !connecting && expected !== 'setup')
+    return checkingBox(expected, status);
+  const offline = row.kind === 'connected' && problem !== null && status.warn && phase !== 'paused';
+  const problemLine = problem ? (
+    <p
+      data-team-drive-problem
+      role={problem.failed ? 'alert' : 'status'}
+      className={`m-0 text-pretty text-[13px] leading-normal ${
+        problem.failed
+          ? 'text-rose-700 dark:text-rose-300'
+          : problem.calm || phase === 'not-connected'
+            ? 'text-slate-600 dark:text-slate-300'
+            : 'text-amber-900 dark:text-amber-200'
+      }`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <CardTitle
-          badge={needsPro ? <ProBadge form="outline" size="sm" className="ml-0.5" /> : null}
-        />
-        <Status options={teamDriveStatusOptions(phase)} current={status} />
-      </div>
-
+      {problem.text}
+    </p>
+  ) : null;
+  return (
+    <DriveBox
+      phase={phase}
+      picture={teamDrivePicture(row, offline)}
+      status={
+        phase === 'pro' ? (
+          <ProBadge form="outline" size="sm" />
+        ) : (
+          <Status options={teamDriveStatusOptions(phase)} current={status} />
+        )
+      }
+    >
       {phase === 'pro' ? (
         <>
           <p className={CARD_TEXT}>{TEAM_DRIVE_PRO_INTRO}</p>
-          <div className="flex max-sm:flex-col [&>*]:max-sm:w-full">{upgradeButton}</div>
+          {problemLine}
+          {upgradeButton}
         </>
       ) : row.kind === 'unreachable' ? (
         // What it is isn't known, so Connect, which could start a second sync, is never offered.
@@ -395,10 +509,9 @@ export function TeamDriveCard({
           </p>
           <Button
             variant="secondary"
-            size="sm"
             busy={retrying}
             onClick={() => void retry()}
-            className="self-start max-sm:w-full max-sm:self-stretch"
+            className={`self-start ${ROW_BUTTON} ${CARD_EDGE}`}
           >
             Try Again
           </Button>
@@ -428,56 +541,55 @@ export function TeamDriveCard({
               maxLength={DRIVE_TEAM_FOLDER_NAME_MAX}
               autoComplete="off"
               invalid={folderName === null}
+              className={CARD_EDGE}
               hintId={hintId}
               disabled={connecting || row.kind === 'checking'}
               onChange={(e) => setFolder(e.target.value)}
             />
-            <p id={hintId} className="m-0 text-xs text-slate-500 dark:text-slate-400">
+            <p
+              id={hintId}
+              className="m-0 text-pretty text-xs leading-normal text-slate-500 dark:text-slate-400"
+            >
               {folderName === null
                 ? 'Give the folder a name.'
                 : 'Made in your Google Drive. You can move it anywhere there afterwards.'}
             </p>
+            {problemLine}
             <Button
               type="submit"
               variant="primary"
-              size="sm"
               busy={connecting || connect.returned}
               disabled={folderName === null || row.kind === 'checking'}
-              className="self-start max-sm:w-full max-sm:self-stretch"
+              className={`mt-1 ${CARD_BUTTON}`}
             >
+              {connecting || connect.returned ? <Spinner /> : null}
               Connect Google Drive
             </Button>
           </form>
         </>
       ) : connection ? (
         <>
-          <dl className="m-0 flex flex-col gap-1.5">
-            <div>
-              <dt className="sr-only">Connected by</dt>
-              <dd className={`${CARD_TEXT} font-medium text-slate-800 dark:text-slate-100`}>
-                {connectedByText(connection)}
-              </dd>
-            </div>
-            <div className="min-w-0">
-              <dt className="sr-only">Folder</dt>
-              <dd className={`${CARD_TEXT} min-w-0`}>
-                {connection.rootFolderUrl && connection.rootFolderName ? (
-                  <a
-                    href={connection.rootFolderUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="relative touch-target-y break-words font-medium text-slate-800 underline underline-offset-2 dark:text-slate-100"
-                  >
-                    “{connection.rootFolderName}”
-                    <span className="sr-only"> in Google Drive (opens in a new tab)</span>
-                  </a>
-                ) : (
-                  <span>“{connection.rootFolderName ?? folder}”</span>
-                )}{' '}
-                in Google Drive
-              </dd>
-            </div>
-          </dl>
+          {renaming ? null : (
+            <p className={`${CARD_TEXT} break-words`}>
+              <span>{connectedByText(connection)}</span>, in{' '}
+              {connection.rootFolderUrl && connection.rootFolderName ? (
+                <a
+                  href={connection.rootFolderUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="relative touch-target-y font-semibold text-slate-900 underline underline-offset-2 dark:text-slate-50"
+                >
+                  <bdi>{connection.rootFolderName}</bdi>
+                  <span className="sr-only"> in Google Drive (opens in a new tab)</span>
+                </a>
+              ) : (
+                <bdi className="font-semibold text-slate-900 dark:text-slate-50">
+                  {connection.rootFolderName ?? folder}
+                </bdi>
+              )}
+            </p>
+          )}
+          {problemLine}
           {renaming ? (
             <form
               className="flex flex-col gap-2"
@@ -495,17 +607,18 @@ export function TeamDriveCard({
                 value={newName}
                 maxLength={DRIVE_TEAM_FOLDER_NAME_MAX}
                 autoComplete="off"
+                className={CARD_EDGE}
                 invalid={readTeamFolderName(newName) === null}
                 onChange={(e) => setNewName(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Escape' && !isComposingKey(e)) setRenaming(false);
                 }}
               />
-              <div className="flex gap-2 max-sm:flex-col">
+              <div className="mt-1 flex flex-wrap gap-2">
                 <Button
                   type="submit"
                   variant="primary"
-                  size="sm"
+                  className={ROW_BUTTON}
                   busy={doing === 'rename'}
                   disabled={readTeamFolderName(newName) === null}
                 >
@@ -514,7 +627,7 @@ export function TeamDriveCard({
                 <Button
                   type="button"
                   variant="secondary"
-                  size="sm"
+                  className={`${ROW_BUTTON} ${CARD_EDGE}`}
                   disabled={busy}
                   onClick={() => setRenaming(false)}
                 >
@@ -523,12 +636,12 @@ export function TeamDriveCard({
               </div>
             </form>
           ) : (
-            <div className="flex flex-wrap gap-2 max-sm:flex-col">
+            <div className="flex flex-wrap gap-2">
               {phase === 'paused' && needsPro ? upgradeButton : null}
               {phase === 'paused' && canReconnect(connection) ? (
                 <Button
                   variant="primary"
-                  size="sm"
+                  className={ROW_BUTTON}
                   busy={connecting}
                   onClick={() =>
                     startConnect(connection.rootFolderName ?? driveTeamFolderName(teamName))
@@ -540,7 +653,7 @@ export function TeamDriveCard({
               {phase === 'connected' || connection.reason === 'admin' ? (
                 <Button
                   variant={phase === 'connected' ? 'secondary' : 'primary'}
-                  size="sm"
+                  className={`${ROW_BUTTON} ${phase === 'connected' ? CARD_EDGE : ''}`}
                   busy={doing === 'pause'}
                   disabled={busy && doing !== 'pause'}
                   onClick={() => void pause(phase === 'connected')}
@@ -551,7 +664,7 @@ export function TeamDriveCard({
               {phase === 'connected' ? (
                 <Button
                   variant="secondary"
-                  size="sm"
+                  className={`${ROW_BUTTON} ${CARD_EDGE}`}
                   disabled={busy}
                   onClick={() => {
                     setNewName(connection.rootFolderName ?? '');
@@ -566,7 +679,7 @@ export function TeamDriveCard({
               <Button
                 // Reversible, and the Drive files stay: a neutral action, with a neutral confirmation.
                 variant="secondary"
-                size="sm"
+                className={`${ROW_BUTTON} ${CARD_EDGE}`}
                 busy={doing === 'disconnect'}
                 disabled={busy && doing !== 'disconnect'}
                 onClick={() => setConfirming(true)}
@@ -578,22 +691,6 @@ export function TeamDriveCard({
         </>
       ) : null}
 
-      {problem ? (
-        <p
-          data-team-drive-problem
-          role={problem.failed ? 'alert' : 'status'}
-          className={`m-0 border-t border-slate-100 pt-2 text-xs leading-normal dark:border-slate-700 ${
-            problem.failed
-              ? 'text-rose-700 dark:text-rose-300'
-              : problem.calm
-                ? 'text-slate-600 dark:text-slate-300'
-                : 'text-amber-800 dark:text-amber-200'
-          }`}
-        >
-          {problem.text}
-        </p>
-      ) : null}
-
       <ConfirmDialog
         open={confirming}
         title={`Disconnect Google Drive for ${teamName}?`}
@@ -602,41 +699,54 @@ export function TeamDriveCard({
         onConfirm={() => void disconnect()}
         onCancel={() => setConfirming(false)}
       />
-    </section>
+    </DriveBox>
+  );
+}
+
+/** The card while its first read is out, at the height of what the page already knows it will most likely be. No component
+ *  of its own: the box stays the same one when the answer lands, with the ring round it where People opened at it. */
+function checkingBox(expected: 'synced' | 'pro', status: TeamDriveStatus) {
+  const pro = expected === 'pro';
+  return (
+    <DriveBox
+      phase="checking"
+      picture={pro ? { tone: 'offer', stopped: false } : { tone: 'calm', stopped: false }}
+      status={
+        <span data-team-drive-status aria-live="polite" className="ml-auto text-xs font-medium">
+          <StatusWords status={status} />
+        </span>
+      }
+    >
+      {pro ? (
+        <p className={CARD_TEXT}>{TEAM_DRIVE_PRO_INTRO}</p>
+      ) : (
+        <span aria-hidden className={`h-[39px] w-full ${SKELETON}`} />
+      )}
+      <span aria-hidden className={`h-9 w-full max-sm:h-11 ${SKELETON}`} />
+    </DriveBox>
   );
 }
 
 /** A member's card: that the space's files are copied to someone's Google Drive, and whose. */
 function MemberCard({ connection }: { connection: MemberDriveConnection }) {
   return (
-    <section
-      aria-labelledby="team-drive"
-      className={SIDE_CARD}
-      data-team-drive="member"
-      tabIndex={-1}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <CardTitle />
-        <span data-team-drive-status className="ml-auto text-xs text-slate-500 dark:text-slate-400">
-          {connection.paused ? 'Paused' : 'On'}
+    <DriveBox
+      phase="member"
+      picture={teamDrivePicture({ kind: 'member', connection }, false)}
+      status={
+        <span data-team-drive-status className="ml-auto text-xs font-medium">
+          {connection.paused ? (
+            <StatusWords status={{ text: 'Paused', warn: false }} />
+          ) : (
+            <span className={`inline-flex items-center gap-1.5 ${MOODS.good}`}>
+              {MOOD_GLYPHS.good}
+              On
+            </span>
+          )}
         </span>
-      </div>
-      <p className={CARD_TEXT}>{memberDriveText(connection)}</p>
-    </section>
-  );
-}
-
-function CardTitle({ badge }: { badge?: ReactNode }) {
-  return (
-    <h2
-      id="team-drive"
-      className={`${CARD_TITLE} inline-flex shrink-0 items-center gap-2 whitespace-nowrap`}
+      }
     >
-      <span aria-hidden className="text-slate-500 dark:text-slate-400">
-        <DriveCloud state="synced" size={16} />
-      </span>
-      Google Drive
-      {badge}
-    </h2>
+      <p className={CARD_TEXT}>{memberDriveText(connection)}</p>
+    </DriveBox>
   );
 }
