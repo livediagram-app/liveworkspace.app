@@ -428,7 +428,7 @@ unchanged at 212.4 KiB. `app/first-load-lazy.test.ts` and `panes-lazy-load.test.
 to 391.1 KiB (27 scripts), over its budget, in small pieces: its names, colours, tile and its drawing behind Home's hero. Home
 opens in no app, on the dots, and drew none of the eight drawings it carried. They are now `hero/AppBackdrop.tsx`
 (`packages/explorer`), a `lazyPanel` the dots stand in for, fetched on idle too. `first-load-lazy.test.ts` keeps it out of a
-static import. MEASURED The budget stays at 390 KiB.
+static import. Measured the same way: 388.0 KiB, 26 scripts. The budget stays at 390 KiB.
 
 **Closing a toast stays inside the budget (2026-11-20, #2058).** Closing a toast now dismisses it (it fades in place
 and leaves the notification list) and a popover risen from the bottom chrome is a toast floor. The toast provider,
