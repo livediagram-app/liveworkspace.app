@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { settled } from '@liveworkspace/e2e-kit/settled';
 import { expect, expectNoPageErrors, pageOwnerHeaders, serverNewUrl, test } from './fixtures';
 import { ensureEditing } from './knowledgebase';
 
@@ -417,7 +418,7 @@ test('a drawing pasted after a wrapped one starts under it, never over it', asyn
 
 // The same paste on a phone, which draws a drawing smaller and elsewhere than it is stored: its shapes were stored far
 // below the new drawing, some 2.6 times their size, over the writing there.
-for (const y of [-400, 700])
+for (const y of [550, 700])
   test(`shapes pasted on a phone with no caret are in the new drawing for good, from y ${y}`, async ({
     page,
     pageErrors,
@@ -454,6 +455,9 @@ for (const y of [-400, 700])
       }, own);
     const own2 = ['Own One: own', 'Own Two: own'];
     await expect.poll(held).toEqual(own2);
+    // The page scrolls to the drawing it was given, and the heights below are measured from there.
+    await expect(zones.first()).toBeInViewport();
+    await settled(zones.first(), { inView: false });
     await page.evaluate(() => {
       getSelection()?.removeAllRanges();
       (document.activeElement as HTMLElement | null)?.blur();
