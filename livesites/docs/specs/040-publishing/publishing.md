@@ -119,7 +119,18 @@ subdomains, for now (Thomas, 2026-12-29: "can we not use subdomains for now and 
 **Unpublish** takes the site off every address at once: the address answers "This site isn't published" and search
 engines are told it is gone (`410`). The confirmation says so in those words, and that the address is kept for the
 site for 30 days so publishing again brings it back. The builds are kept, so publishing again can Roll Back.
-After 30 days unpublished, the address is released and the builds are deleted.
+After 30 days unpublished, the address is released and the published files are deleted: every build, and the copies of
+pictures, videos and captions made for them. The site itself stays as it was in the editor, with its own pictures,
+content and version history. Its publish history keeps its lines, without Roll Back, and publishing again builds
+everything afresh, at an address chosen then.
+
+- The api's daily run deletes them, oldest first, a fixed number of sites a day, so files go within days of their
+  thirtieth, not to the hour.
+- Only a site that is **unpublished** loses files. One live, on hold or taken down keeps them, and a hold or takedown
+  undone on an unpublished site starts a new 30 days.
+- A site published, rolled back or restored before its files are claimed for deletion keeps them all. A publish that
+  starts while they are being deleted waits for that to end, then goes live whole.
+- A site unpublished before this rule was kept has 30 days from when the rule began.
 
 A site **deleted for good** (emptied from Trash, or its owner's account closed) is unpublished the same way at once,
 by the api's purge (`publish/forget-site.ts`): its custom domain is removed at Cloudflare and freed, and every file
@@ -138,7 +149,7 @@ trashed**.
 **Restore** from the Trash puts back what the Trash took: a site that was live when trashed is live again on its last
 build at once, with no new publish, at the same address (its custom domain too). One that was unpublished, never
 published, held or taken down stays as it was. If its free address was released meanwhile (30 days unpublished), the
-site stays unpublished and its owner publishes it again with a name. Emptying the Trash deletes it for good (above).
+site stays unpublished and its owner publishes it again with a name. The same holds once its files are deleted. Emptying the Trash deletes it for good (above).
 
 ### Changes to publish
 

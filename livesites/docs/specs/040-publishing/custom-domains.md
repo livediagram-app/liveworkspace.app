@@ -126,8 +126,10 @@ www.example.com the main address").
 **Remove Domain** (owner) deletes the custom hostname at Cloudflare and frees the domain; the free address becomes
 primary again at once (it stops redirecting), and canonical links follow at the next publish. A site that is
 unpublished keeps its domain, and so does one in the Trash, which serves "This site isn't published" there as at its
-free address ([Publishing](publishing.md) "A site in the Trash"); one that is deleted or taken down has its domain
-removed with it. A domain that never went Live is released after 7 days (above).
+free address ([Publishing](publishing.md) "A site in the Trash"), and so does one on hold; one that is deleted or taken
+down has its domain removed with it. There the domain is freed at once even when Cloudflare can't be reached, and the
+daily run deletes the hostname left behind, unless a site has added it again by then. A takedown that is undone does not
+bring the domain back: the owner adds it again ([Abuse](abuse.md) "Takedown"). A domain that never went Live is released after 7 days (above).
 
 ## Setting it up (owner only)
 
