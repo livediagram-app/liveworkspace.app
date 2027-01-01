@@ -494,6 +494,7 @@ the history entry, and a newer list read cancels the older one.
 - The hooks' optimistic paths are tested against an in-memory fake index (`src/test/fakeClient.ts`).
 - `welcome/first-run.test.tsx` covers Home's first run: the starts, the template search, the way back, and each start's name and description shown whole (no `truncate` or `line-clamp`).
 - `HomeHero.test.tsx` covers the hero: greeting, pills, what the app makes, Help and close, and its count asked beside Home's items read.
+- `hero/work-kind-names.test.tsx` holds every tile name to the narrowest tile, so none breaks mid-word.
 - `hero/WorkKinds.test.tsx` covers what the hero pictures: each app's kinds, one per app under All, the ticked apps' shares (one app, two, three, five, liveknowledge alone and with another), the same structure for every app, the template links, and the brand colours.
 - `explorer/home/` holds the dashboard's tests: `homeDashboard`'s each-item-once rule and its CPU-time guard, Continue and Pinned (pin, unpin, the full dialog, reorder), the widgets, Edit Layout and the saved layout.
 - `data/homeReads.test.tsx` counts Home's requests (one items read, one Shared page) and holds the folding: one request a tick, cancelled only when every asker lets go, and the old reads from an index that answers no fold.

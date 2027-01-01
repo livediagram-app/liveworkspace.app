@@ -17,7 +17,7 @@ const ADVANCE: Record<string, number> = Object.fromEntries(
     'a57 b62 c58 d62 e59 f39 g63 h61 i26 j26 k57 l26 m90 n61 o61 p62 q62 r40 s55 t35 u61 v59 w84 x57 y59 z57 -47'
   )
     .split(' ')
-    .map((pair) => [pair[0]!, Number(pair.slice(1)) / 100]),
+    .map((pair) => [pair[0], Number(pair.slice(1)) / 100]),
 );
 const em = (text: string) =>
   [...text].reduce((sum, letter) => {

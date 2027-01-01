@@ -306,8 +306,9 @@ describe('WorkKinds', () => {
     // Every tile is the same tile as an app's own; only the grid, and on a phone the name's size, differ.
     const tileClass = (root: HTMLElement) => root.querySelector('[data-work-kind]')!.className;
     expect(tileClass(all)).toBe(tileClass(one));
-    expect(all.querySelector('[data-work-kind] span')!.className).toContain('text-[11px]');
-    expect(one.querySelector('[data-work-kind] span')!.className).toContain('text-xs');
+    // Small names in a narrow hero in either; All's small again beside the hero's words.
+    expect(all.querySelector('[data-work-kind] span')!.className).toContain('@4xl:text-[11px]');
+    expect(one.querySelector('[data-work-kind] span')!.className).not.toContain('@4xl:text-');
   });
 
   it('shows one per app in no app, each in that app’s colours and named by its kind', () => {
