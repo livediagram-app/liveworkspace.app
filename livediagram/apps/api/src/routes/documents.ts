@@ -3,22 +3,16 @@
 // index's (liveworkspace/docs/specs/004-index/one-explorer.md); the doors an API client still calls for those are answered from it
 // (document-index-routes.ts).
 
+import {
+  createItemDoors,
+  createItemStart,
+  createItemTabs,
+} from '@liveworkspace/api-core/routes/item-doors';
 import { withSpaceTold } from '@liveworkspace/api-kit/redact-item';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import type { Tab } from '@livediagram/document';
 import { isValidTab, migrateIncomingTab, parseSlides } from '@livediagram/document';
-import {
-  createItemGrant,
-  dropRefusedCreate,
-  itemSourceOf,
-  itemTabsOf,
-  itemTabsRequest,
-  itemTabsResponse,
-  ITEM_GRANT_HEADER,
-  type ItemCreateRequest,
-  forgetPutAwayGrant,
-  itemAgentOf,
-} from '@liveworkspace/index-app';
+import { itemTabsRequest } from '@liveworkspace/index-app';
 import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import {
   MAX_DECK_LEN,
@@ -74,7 +68,7 @@ import {
 import { identityOf } from '../document-room/document-route';
 import { readSpaceCommunityState } from '../document-room/community-post';
 import { documentRoom } from '../document-client';
-import { indexFor, indexService, linkCodeOf } from '../index-service';
+import { indexFor, indexService } from '../index-service';
 import { handleDocumentIndexRoutes, handleDocumentList } from './document-index-routes';
 import { resolveDocumentGrant } from './document-grant';
 import {
@@ -89,184 +83,55 @@ import {
   readBody,
 } from './context';
 
-function isDocumentContext(ctx: RouteContext): ctx is DocumentRouteContext {
-  return 'DOCUMENT_DB' in ctx.env;
-}
-
-// The longest document id the worker names a Durable Object by. Ids are UUIDs; this only stops a hostile create from
-// naming objects with megabyte ids.
-const MAX_DOCUMENT_ID = 200;
-
 function intentRejected(): Response {
   return json({ error: INTENT_INVALID }, { status: 400 });
 }
 
-// /api/documents in the worker. The list and the index's doors (delete, copy, share) are answered from the index;
-// the realtime room's ticket and upgrade here; everything else about one canvas, a create included, runs inside that
-// canvas's Durable Object (docs/specs/015-api/api.md "Storage"), with the caller's identity and the index's grant as
-// settled here.
-export async function handleDocuments(ctx: RouteContext): Promise<Response> {
-  const { request, segments } = ctx;
-  if (segments[1] !== 'documents') return notFound();
-  if (isDocumentContext(ctx)) return handleDocumentRequest(ctx);
-  if (segments.length === 2 && request.method === 'GET') return handleDocumentList(ctx);
-  const indexResp = await handleDocumentIndexRoutes(ctx);
-  if (indexResp) return indexResp;
-  const roomResp = await handleDocumentRoomRoutes(ctx);
-  if (roomResp) return roomResp;
-  return forwardToDocument(ctx);
-}
+// /api/documents in the worker: @liveworkspace/api-core's (routes/item-doors.ts), which settles who asks and hands the
+// request to the document's own Durable Object.
+export const handleDocuments = createItemDoors({
+  collection: 'documents',
+  noun: 'document',
+  responses: { json, badRequest, notFound },
+  isInItem: (ctx: RouteContext): ctx is DocumentRouteContext => 'DOCUMENT_DB' in ctx.env,
+  answerInItem: (ctx: DocumentRouteContext) => handleDocumentRequest(ctx),
+  handleList: (ctx) => handleDocumentList(ctx),
+  doors: [(ctx) => handleDocumentIndexRoutes(ctx), (ctx) => handleDocumentRoomRoutes(ctx)],
+  requireOwner,
+  readBody,
+  indexService,
+  indexFor,
+  grantCallerOf,
+  resolveGrant: resolveDocumentGrant,
+  agentHeaders: AGENT_HEADERS,
+  route: (ctx, documentId) => documentRoom(ctx.env, documentId).route(ctx.request, identityOf(ctx)),
+  renamesAtIndex: (ctx) => !!(ctx.token || ctx.workbench),
+  intentOf: (body) => {
+    const given = body.intent === undefined ? null : readCreationIntent(body.intent);
+    if (given && !given.ok) return intentRejected();
+    return given ? indexIntentOf(given.intent) : seedIntentOf(body.tabs);
+  },
+});
 
-// Hand a request about one canvas to its Durable Object, with the index's grant on it. A create names its canvas in
-// the body, read here from a copy so the request goes on whole.
-async function forwardToDocument(ctx: RouteContext): Promise<Response> {
-  const { request, segments } = ctx;
-  let documentId = segments[2] ?? '';
-  let grant: Awaited<ReturnType<typeof resolveDocumentGrant>>;
-  // Whether the index made the item for this create, to purge it when the room refuses the create.
-  let madeNow = false;
-  let renamedTo: string | null = null;
-  // Where the index filed an API client's create, for its answer.
-  let filed: { folderId: string | null; teamId: string | null } | null = null;
-  // An API client's create that is a use of the canvas (docs/specs/015-api/api.md "Marking a document used").
-  let marksUse = false;
-  if (segments.length === 2) {
-    if (request.method !== 'POST') return notFound();
-    const read = await readBody({ ...ctx, request: request.clone() });
-    if (read instanceof Response) return read;
-    const owner = requireOwner(ctx);
-    if (owner instanceof Response) return owner;
-    const { id: named, name } = read;
-    if (typeof named !== 'string' || !named || typeof name !== 'string') {
-      return badRequest('missing id/name');
-    }
-    documentId = named;
-    if (documentId.length > MAX_DOCUMENT_ID) return notFound();
-    if (request.headers.get(ITEM_GRANT_HEADER)) {
-      grant = await resolveDocumentGrant(ctx, documentId);
-    } else {
-      const create = createRequestOf(read);
-      if (create instanceof Response) return create;
-      const made = await createItemGrant(
-        indexService,
-        ctx.env,
-        request,
-        grantCallerOf(ctx),
-        documentId,
-        // The agent an API client's create was made by, for History (Work Tracker 1381).
-        { ...create, agent: itemAgentOf(request, ctx.token, AGENT_HEADERS) ?? undefined },
-        (body, status) => json(body, { status }),
-      );
-      if (made instanceof Response) return made;
-      grant = made?.grant ?? null;
-      // The index made the item now: a making (an id it already held is a re-commit, which is none).
-      madeNow = Boolean(made?.item);
-      if (made?.item) {
-        filed = { folderId: made.item.folderId, teamId: made.item.teamId };
-        const making = readMarkUsed(read.markUsed);
-        marksUse = making.ok && making.markUsed;
-      }
-    }
-  } else {
-    if (!documentId || documentId.length > MAX_DOCUMENT_ID) return notFound();
-    grant = await resolveDocumentGrant(ctx, documentId);
-    // An API client's rename is the index's title too; the editor renames there itself.
-    if (segments.length === 3 && request.method === 'PUT' && (ctx.token || ctx.workbench)) {
-      const body = await readBody({ ...ctx, request: request.clone() });
-      if (!(body instanceof Response) && typeof body.name === 'string') renamedTo = body.name;
-    }
-  }
-  if (grant instanceof Response) return grant;
-  const res = await documentRoom(ctx.env, documentId).route(request, identityOf({ ...ctx, grant }));
-  if (madeNow)
-    await dropRefusedCreate(indexService, ctx.env, grantCallerOf(ctx), documentId, res.status);
-  // A grant the room refused as put away is dropped, so the next call asks the index (Work Tracker 1323).
-  forgetPutAwayGrant(indexService, request, grantCallerOf(ctx), documentId, res);
-  // Making it is a use for the caller, recorded at the index beside the create as the editor records its own; never
-  // waited on. The room's 400 for a markUsed that is not a boolean made nothing, so it records nothing.
-  if (marksUse && res.status === 201) {
-    const client = indexFor(ctx.env, grantCallerOf(ctx));
-    if (client)
-      ctx.waitUntil?.(
-        client.recordOpen(documentId, null).catch((err: unknown) => {
-          console.warn('[documents] use not recorded', { documentId, error: String(err) });
-        }),
-      );
-  }
-  if (renamedTo !== null && res.ok) {
-    const title = capStoredName(renamedTo, null, 'document');
-    const client = indexFor(ctx.env, grantCallerOf(ctx));
-    if (title && client)
-      ctx.waitUntil?.(
-        client.updateItem(documentId, { title }).catch((err: unknown) => {
-          console.warn('[index] rename failed', { documentId, error: String(err) });
-        }),
-      );
-  }
-  // An API client's create answers where the index filed it (the MCP names the folder it landed in).
-  if (filed && res.status === 201) {
-    const answer = await res.json<{ document?: DocumentDTO | null }>();
-    if (answer.document) answer.document = { ...answer.document, ...filed };
-    return json(answer, { status: 201 });
-  }
-  return res;
-}
+// A document the index knows that nothing has started yet starts on its first read, as the owner the grant names.
+const startedDocument = createItemStart<DocumentRouteContext, DocumentDTO>({
+  collection: 'documents',
+  idKey: 'documentId',
+  getItem: (...args) => getDocument(...args),
+  init: (env, documentId, started) => initDocument(env, documentId, { ...started, source: null }),
+  startsAsLinkPerson: true,
+  notifyMilestone: (...args) => notifyMilestone(...args),
+});
 
-// What an API client's create (POST /api/documents without a grant) asks the index for: the canvas's title, where it
-// is filed (a folder or team named, else the index's default for its intent), its intent and provenance. A malformed
-// intent refuses the create before the index makes anything.
-function createRequestOf(body: Record<string, unknown>): ItemCreateRequest | Response {
-  const intent = body.intent === undefined ? null : readCreationIntent(body.intent);
-  if (intent && !intent.ok) return intentRejected();
-  const title =
-    capStoredName(typeof body.name === 'string' ? body.name : '', null, 'document') || undefined;
-  return {
-    ...(title ? { title } : {}),
-    // Left out, the index files it by its intent's default folder; a folder or team named is where it goes.
-    ...(typeof body.folderId === 'string' || body.folderId === null
-      ? { folderId: body.folderId }
-      : {}),
-    // Null is the caller's own space, on purpose; left out, it is their default space.
-    ...(typeof body.teamId === 'string' || body.teamId === null ? { teamId: body.teamId } : {}),
-    intent: intent ? indexIntentOf(intent.intent) : seedIntentOf(body.tabs),
-    source: itemSourceOf(body.source),
-  };
-}
-
-// A canvas the index knows (the caller holds its grant) that nothing has started yet (an item made in the Explorer
-// and opened before its content was written) starts on its first read, as its grant's owner's. Null when there is
-// no grant to start it with, or the grant is a link visitor's on a canvas never started.
-async function startedDocument(ctx: DocumentRouteContext, id: string): Promise<DocumentDTO | null> {
-  const found = await getDocument(ctx.env, id);
-  if (found) return found;
-  const grant = ctx.grant;
-  if (!grant || grant.item !== id) return null;
-  const ownerId = grant.owner ?? (linkCodeOf(grant.sub) ? null : grant.sub);
-  if (!ownerId) return null;
-  const now = Date.now();
-  await initDocument(ctx.env, id, {
-    name: 'Untitled',
-    ownerId,
-    teamId: grant.team,
-    source: null,
-    savedAt: now,
-    createdAt: now,
-  });
-  console.info('[documents] started on open', { documentId: id });
-  if (ownerId === grant.sub) ctx.waitUntil?.(notifyMilestone(ctx.env, ownerId));
-  return getDocument(ctx.env, id);
-}
-
-// /api/documents/<id>/tabs: the canvas's tabs alone, `{ tabs: [{ id, name, kind }] }` (@liveworkspace/index-app
-// tabs.ts), for the Share dialog's tab picker on liveworkspace.app, which would otherwise read the whole canvas.
-// Gated like a read: a miss is 404; a tab's share link sees its own tab alone.
-async function documentTabs(ctx: DocumentRouteContext, id: string): Promise<Response> {
-  const grant = await gateGrant(ctx, id);
-  if (!grant) return notFound();
-  const rows = await readDocumentTabs(ctx.env, id);
-  if (rows.length === 0 && !(await readDocumentMeta(ctx.env, id))) return notFound();
-  return itemTabsResponse(itemTabsOf(rows, grant.tabScope), CORS_HEADERS);
-}
+// The document's tabs alone, for the Share dialog's tab picker on liveworkspace.app.
+const documentTabs = createItemTabs<DocumentRouteContext>({
+  gateGrant,
+  passes: {},
+  readTabs: (...args) => readDocumentTabs(...args),
+  isStarted: async (env, documentId) => (await readDocumentMeta(env, documentId)) !== null,
+  notFound,
+  corsHeaders: CORS_HEADERS,
+});
 
 // Everything about one canvas, inside its Durable Object (document-room/document-route.ts).
 export async function handleDocumentRequest(ctx: DocumentRouteContext): Promise<Response> {
