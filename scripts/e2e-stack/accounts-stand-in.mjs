@@ -239,6 +239,16 @@ export function createAccountsStandIn({
       }
       return sendJson(res, 200, { counts });
     }
+    // A team's people (accounts' `teams/members`). No profiles here, so a name is null, as before someone sets one.
+    if (route === '/teams/members') {
+      const team = accountsRecords.teams.get(body.teamId);
+      if (!team || team.deleted) return sendJson(res, 404, { error: 'not_found' });
+      const members = [...accountsRecords.members.values()]
+        .filter((m) => m.teamId === team.id && ['invited', 'joined'].includes(m.status))
+        .map(({ id, userId, email, role, status }) => ({ id, userId, email, role, status }))
+        .map((m) => ({ ...m, name: null, color: null }));
+      return sendJson(res, 200, { team: { id: team.id, name: team.name }, members });
+    }
     // The stand-in keeps no addresses: nobody is emailed.
     if (route === '/emails') return sendJson(res, 200, { emails: {} });
     if (route === '/activity') return sendJson(res, 200, { ok: true });

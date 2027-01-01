@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.livediagram-app/liveworkspace",
   "title": "liveworkspace",
-  "description": "Your liveworkspace diagrams, docs, plans, designs, knowledgebases and sites, through one connection.",
+  "description": "Your liveworkspace diagrams, docs, plans, designs, knowledgebases, sites and people, one connection.",
   "version": "0.2.0",
   "websiteUrl": "https://www.liveworkspace.app",
   "repository": {

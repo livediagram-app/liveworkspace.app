@@ -5,6 +5,7 @@
 // has synced it. The place is one the person chose, or the account folder named like the item's local one. That folder
 // is looked for once the account's folders are in, so a quick press on a slow connection still finds it.
 import { ConfirmDialog } from '@liveworkspace/ui';
+import { showsATeam, teamWillSee } from '../../dialogs/shows-a-team';
 import { quoted } from '../../quoted';
 import { syncIntoPlace, useOfferedPlace, type SyncPlace } from '../../sync-into-place';
 import { noteSyncPlace, setThisBrowserArchived } from '../../this-browser';
@@ -33,14 +34,18 @@ export function SyncLocalDialog({ dialog }: { dialog: SyncTarget }) {
       : place.teamId
         ? (ctx.teamName(place.teamId) ?? 'the team')
         : ctx.spaceName(null);
+    // A person's file is told who will read it there.
+    const shown = showsATeam({ app: ctx.app, teamId: null }, { teamId: place.teamId ?? null })
+      ? ` ${teamWillSee(item.title || 'Untitled', name, null)}`
+      : '';
     const said = unread
       ? `${kept} Your folders couldn’t be loaded, so it can’t be matched to one.`
       : kept;
     if (sync)
-      return `${said} To go into ${name} it moves to your account first, and then it’s on every device you sign in on.`;
+      return `${said} To go into ${name} it moves to your account first, and then it’s on every device you sign in on.${shown}`;
     return place.folderId || place.teamId
-      ? `${said} To go into ${name} it moves to your account first: it opens in the editor to sync, and it goes into ${name} the next time you’re here.`
-      : `${said} It opens in the editor to sync, and goes into ${name} in your account.`;
+      ? `${said} To go into ${name} it moves to your account first: it opens in the editor to sync, and it goes into ${name} the next time you’re here.${shown}`
+      : `${said} It opens in the editor to sync, and goes into ${name} in your account.${shown}`;
   };
 
   const go = (place: SyncPlace) => {

@@ -173,6 +173,10 @@ async function createItem(ctx: CoreContext, args: Record<string, unknown>): Prom
   const theme = typeof args.theme === 'string' && args.theme ? args.theme : undefined;
   // What this kind does not take is refused by name, as style_item refuses it, not dropped: the item came out
   // without the look asked for.
+  if (spec.kind === 'person' && (theme || args.style || args.font))
+    return refused(
+      'A person is made without a theme, style or font: leave them out, then change their colour or backdrop with style_person.',
+    );
   const hasLook = spec.kind === 'doc' || spec.kind === 'diagram';
   const lookAsked = (['style', 'font'] as const).filter(
     (k) => typeof args[k] === 'string' && args[k],
@@ -200,16 +204,19 @@ async function createItem(ctx: CoreContext, args: Record<string, unknown>): Prom
     ...(typeof args.space === 'string' && args.space ? { space: args.space } : {}),
   };
   const appArgs: Record<string, unknown> =
-    spec.kind === 'knowledgebase'
-      ? { name: args.name, ...(template ? { template } : {}), ...place }
-      : {
-          name: args.name,
-          // An app makes nothing without a tab: a blank one when no template is named.
-          tabs: [template ? { template } : { elements: [] }],
-          ...(theme ? { theme } : {}),
-          ...look,
-          ...place,
-        };
+    spec.kind === 'person'
+      ? // What someone starts with is a rhythm and a few reminders (list_person_starters), not a tab.
+        { name: args.name, ...(template ? { starter: template } : {}), ...place }
+      : spec.kind === 'knowledgebase'
+        ? { name: args.name, ...(template ? { template } : {}), ...place }
+        : {
+            name: args.name,
+            // An app makes nothing without a tab: a blank one when no template is named.
+            tabs: [template ? { template } : { elements: [] }],
+            ...(theme ? { theme } : {}),
+            ...look,
+            ...place,
+          };
   const result = await ctx.call(spec, spec.core.create, appArgs);
   if (result.isError) return inCoreWords(ctx, spec, result);
   return withRef(spec, result);
@@ -414,7 +421,7 @@ async function inCoreWords(
   });
   if (!catalogue) return result;
   const here = new Map([...catalogue.toApp].map(([name, own]) => [own, name]));
-  const core: [string, string][] = [
+  const core: [string | null, string][] = [
     [spec.core.find, 'find_items'],
     [spec.core.listTrash, 'find_items'],
     [spec.core.create, 'create_item'],
@@ -426,6 +433,7 @@ async function inCoreWords(
   ];
   const renames = new Map<string, string>();
   for (const [own, verb] of core) {
+    if (own === null) continue;
     renames.set(own, verb);
     const name = here.get(own);
     if (name) renames.set(name, verb);
@@ -504,6 +512,10 @@ function styleCall(
     Promise.resolve({ content: [{ type: 'text' as const, text }], isError: true });
   if (Object.keys(given).length === 0)
     return refuse('Give at least one of theme, font, finish and style.');
+  if (!spec.core.style)
+    return refuse(
+      'A person has a colour and a backdrop, not a theme: change them with style_person (change_with_app_tool).',
+    );
   if (given.style !== undefined && spec.kind !== 'doc' && spec.kind !== 'diagram')
     return refuse(
       '"style" (a whole look) is a doc’s or a diagram’s: give a theme, font or finish instead.',
@@ -529,6 +541,8 @@ function coreCall(
 ): Promise<ToolResult> {
   const idArg = { [spec.idParam]: id };
   if (name === 'read_item') {
+    if (typeof args.tabId === 'string' && spec.kind === 'person')
+      return Promise.resolve(refused('A person has no tabs: leave "tabId" out.'));
     // A knowledgebase's read is its page tree: a page asked for by its tabId is read_knowledge_page's, refused here
     // rather than answered with the whole tree.
     if (typeof args.tabId === 'string' && spec.kind === 'knowledgebase')
@@ -542,12 +556,20 @@ function coreCall(
       ...(typeof args.tabId === 'string' ? { tabId: args.tabId } : {}),
     });
   }
-  if (name === 'share_item')
+  if (name === 'share_item') {
+    // Everything in the item becomes readable by whoever has the link, so its app leaves that to a human.
+    if (!spec.core.share)
+      return Promise.resolve(
+        refused(
+          `Only a human shares a ${spec.itemNoun}: ask the person you work for to do it in ${spec.app}.`,
+        ),
+      );
     return ctx.call(spec, spec.core.share, {
       ...idArg,
       ...(typeof args.role === 'string' ? { role: args.role } : {}),
       ...(typeof args.expiry === 'string' ? { expiry: args.expiry } : {}),
     });
+  }
   if (name === 'rename_item')
     return ctx.call(spec, spec.core.rename, { ...idArg, name: args.name });
   if (name === 'trash_item') return ctx.call(spec, spec.core.trash, idArg);

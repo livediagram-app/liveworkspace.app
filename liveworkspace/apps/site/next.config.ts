@@ -48,6 +48,8 @@ const nextConfig: NextConfig = {
     '@livehuddle/api-schema',
     '@liveknowledge/api-schema',
     '@livesites/api-schema',
+    '@livemanage/api-schema',
+    '@livemanage/ui',
     '@liveworkspace/account-menu',
     '@liveworkspace/auth-client',
     '@liveworkspace/comparisons',

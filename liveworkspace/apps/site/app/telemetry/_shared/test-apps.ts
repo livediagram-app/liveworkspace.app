@@ -5,6 +5,7 @@ import { TELEMETRY_CATEGORIES as LIVEDIAGRAM_CATEGORIES } from '@livediagram/api
 import { TELEMETRY_CATEGORIES as LIVEDOCUMENTS_CATEGORIES } from '@livedocuments/api-schema';
 import { TELEMETRY_CATEGORIES as LIVEHUDDLE_CATEGORIES } from '@livehuddle/api-schema';
 import { TELEMETRY_CATEGORIES as LIVEKNOWLEDGE_CATEGORIES } from '@liveknowledge/api-schema';
+import { TELEMETRY_CATEGORIES as LIVEMANAGE_CATEGORIES } from '@livemanage/api-schema';
 import { TELEMETRY_CATEGORIES as LIVEPLANNER_CATEGORIES } from '@liveplanner/api-schema';
 import { TELEMETRY_CATEGORIES as LIVESITES_CATEGORIES } from '@livesites/api-schema';
 import { LIVEDESIGN } from '../livedesign/config';
@@ -17,6 +18,8 @@ import { LIVEHUDDLE } from '../livehuddle/config';
 import * as LIVEHUDDLE_CATALOGUE from '../livehuddle/metric-catalogue';
 import { LIVEKNOWLEDGE } from '../liveknowledge/config';
 import * as LIVEKNOWLEDGE_CATALOGUE from '../liveknowledge/metric-catalogue';
+import { LIVEMANAGE } from '../livemanage/config';
+import * as LIVEMANAGE_CATALOGUE from '../livemanage/metric-catalogue';
 import { LIVEPLANNER } from '../liveplanner/config';
 import * as LIVEPLANNER_CATALOGUE from '../liveplanner/metric-catalogue';
 import { LIVESITES } from '../livesites/config';
@@ -77,6 +80,12 @@ export const TEST_APPS: TestApp[] = [
     config: LIVESITES,
     categories: charted(LIVESITES_CATEGORIES),
     catalogue: LIVESITES_CATALOGUE,
+  },
+  {
+    name: 'livemanage',
+    config: LIVEMANAGE,
+    categories: charted(LIVEMANAGE_CATEGORIES),
+    catalogue: LIVEMANAGE_CATALOGUE,
   },
 ];
 

@@ -23,5 +23,8 @@ describe('the app the art is drawn for', () => {
     vi.stubEnv('HELP_ART_APP', 'liveplanner');
     expect(stickyOnly()).toBe(false);
     expect(appSamples().work).not.toContain('Data model');
+    vi.stubEnv('HELP_ART_APP', 'livemanage');
+    expect(artApp()).toBe('livemanage');
+    expect(appSamples().work).not.toContain('Data model');
   });
 });

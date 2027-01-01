@@ -1,0 +1,33 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'A Catchup Is Not Counting',
+  description:
+    'Why a catchup is missing from the next date, the Year or a chart: it is still a draft, or its day is not the one you meant.',
+  path: '/help/troubleshooting/catchup-not-counting/',
+});
+
+<ArticleLayout path="troubleshooting/catchup-not-counting" title="A Catchup Is Not Counting" description="If a catchup is missing from the mood line, your rhythm, a theme count or a review, it is a draft, has no feeling set, or has another date." categoryTitle="Troubleshooting" categorySlug="troubleshooting">
+
+## It Is Still a Draft
+
+This is nearly always why. A [draft](/help/catchups/catchup-drafts/) counts towards nothing. Open it and press **Finish Catchup**.
+
+## No Feeling Is Set
+
+A finished catchup with no [feeling](/help/catchups/catchup-sentiment/) counts towards your rhythm and themes, but it is not on the mood line.
+
+## The Date Is Wrong
+
+Everything goes by the date **on** the catchup, not the day you wrote it. Check the year too, in January.
+
+## It Is Outside the Review's Period
+
+A [review](/help/reviews/review-evidence/) pulls in records from its first day to its last, both included. Change the period or the date.
+
+## It Is a Meeting, Not a Catchup
+
+A [meeting](/help/people/meetings-and-comments/) does not count towards your rhythm or the mood line. If it was a one-to-one, log it as a catchup.
+
+</ArticleLayout>
