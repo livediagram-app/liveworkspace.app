@@ -11,10 +11,10 @@ export const APP_SECTIONS: LegalSection[] = [
         <p>
           When you import a photo of sticky notes, signed in or not, the notes are found in your
           browser, and crops of them are sent through our API to built-in AI (
-          <strong>Cloudflare</strong> Workers AI) to read the handwriting, or, if an AI key of the
-          space it is in applies, to that key&rsquo;s provider. We do not store the crops. If they
-          are read on your device instead (your choice, AI turned off, or built-in AI&rsquo;s limit
-          used up), nothing is sent: your browser downloads the reading model from{' '}
+          <strong>Cloudflare</strong> Workers AI) to read the handwriting, or, if the space has its
+          own AI key, to that key&rsquo;s provider. We do not store the crops. If they are read on
+          your device instead (your choice, AI turned off, or built-in AI&rsquo;s limit used up),
+          nothing is sent: your browser downloads the reading model from{' '}
           <strong>Hugging Face</strong> and the program that runs it from <strong>jsDelivr</strong>,
           which each see your IP address.
         </p>

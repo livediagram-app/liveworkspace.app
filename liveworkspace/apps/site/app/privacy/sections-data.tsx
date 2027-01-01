@@ -261,7 +261,8 @@ export const DATA_SECTIONS: LegalSection[] = [
             the display name, colour and picture to credit you with, are stored with it so you can
             manage it, but never shown while it is anonymous: the post appears as Anonymous, or, if
             you turn that off, with your display name and picture. Removing the post, or deleting
-            the document or your account, deletes it.
+            the document or your account, deletes it. One hidden after reports can&rsquo;t be
+            removed: it stays hidden, and is deleted with your account.
           </li>
           <li>
             <strong>Likes and reports</strong> are stored against a random key your browser keeps
@@ -286,8 +287,8 @@ export const DATA_SECTIONS: LegalSection[] = [
           <li>
             <strong>Posts are public.</strong> Anyone can find, view and copy a shared document, and
             it shows the document&rsquo;s latest version, including its document and tab names,
-            until you remove it. Comments are never shown with it. Copies people made before you
-            removed it remain theirs.
+            until you remove it or it is hidden after reports. Comments are never shown with it.
+            Copies people made before you removed it remain theirs.
           </li>
         </ul>
       </>
@@ -310,8 +311,8 @@ export const DATA_SECTIONS: LegalSection[] = [
           <li>
             <strong>Built-in AI</strong> is included with every app, within limits. It runs on
             Cloudflare Workers AI, in our own Cloudflare account, so what you ask about is answered
-            by Cloudflare for us and goes to no one else. liveplanner&rsquo;s can pass through
-            Cloudflare&rsquo;s AI Gateway on the way, which is Cloudflare too.
+            by Cloudflare for us and goes to no one else. Questions asked in liveplanner can go
+            through Cloudflare&rsquo;s AI Gateway on the way, which is also Cloudflare&rsquo;s.
           </li>
           <li>
             <strong>A space&rsquo;s AI key.</strong> A space&rsquo;s admins can save an Anthropic
@@ -466,8 +467,8 @@ export const DATA_SECTIONS: LegalSection[] = [
           To learn which features actually help, the apps, the help centre and liveworkspace.app
           record anonymous, first-party product events, such as &ldquo;a document was
           created&rdquo;. Each event is a few fixed labels (a category, an action and an optional
-          type) and the app it came from (the Explorer&rsquo;s count for the app it shows, or for
-          liveworkspace.app). Events never include anything that identifies you or your work: no
+          type) and the app it came from (one from the Explorer names the app you were looking at,
+          or liveworkspace.app). Events never include anything that identifies you or your work: no
           names, no content, no account id, no IP address. Page views are counted the same way, with
           ids and anything after a <code>?</code> or <code>#</code> removed in your browser first,
           as are errors (only a generic kind) and timings (only the range they fell in).

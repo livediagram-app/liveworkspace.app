@@ -134,8 +134,9 @@ export const HANDLING_SECTIONS: LegalSection[] = [
           You can turn off every notification, tip and milestone email in each app&rsquo;s Settings,
           or from the link at the bottom of each one. We send no advertising, and share your address
           only with our email provider, Cloudflare, to deliver these. People who use an app without
-          an account are never emailed, apart from team invitations and what follows from them, and
-          an automation&rsquo;s email to an address someone typed in.
+          an account are emailed only about a team invitation and what follows from it, by an
+          automation someone gave their address to, or in reply, if they left an address with
+          feedback or a report.
         </p>
       </>
     ),
@@ -207,10 +208,10 @@ export const HANDLING_SECTIONS: LegalSection[] = [
         to 2 GB and 10,000 items: its documents, a picture of each tab (the first 20 of each
         document), the comments you wrote in them, your profile and the images you uploaded. What is
         in the Trash, in Offline Mode or in a walkthrough is not in it. The admins of a space other
-        people are in can do the same for what is in that space (for one still called My Work, only
-        you can). The file is built on our servers and kept in Cloudflare object storage until its
-        link lapses, 3 days after it is ready, when it is deleted. The link only works while you are
-        signed in as the account it was made for.
+        people are in can do the same for what is in that space (nobody else can for your own space
+        while it is still called My Work). The file is built on our servers and kept in Cloudflare
+        object storage until its link lapses, 3 days after it is ready, when it is deleted. The link
+        only works while you are signed in as the account it was made for.
       </p>
     ),
   },
@@ -370,12 +371,12 @@ export const HANDLING_SECTIONS: LegalSection[] = [
         <p>
           Other things are kept only as long as they are useful: anonymous product events for 60
           days, changes made by connected AI tools for 30 days, so they can be undone, Timeline
-          entries for 30 days, Inbox updates for 14, Forum reports and reports about a published
-          site for 90 and a space&rsquo;s log for 365. A guest&rsquo;s documents have no account to
-          delete: remove them in the Explorer, or ask us. A guest id that no app has been handed for
-          400 days can&rsquo;t be used again, so its preferences, display name and colour are then
-          deleted, and so is every document in its space, the Trash included, as a closed
-          account&rsquo;s are.
+          entries for 30 days, most Inbox updates for 14 (an automation&rsquo;s messages stay with
+          the item), Forum reports and reports about a published site for 90 and a space&rsquo;s log
+          for 365. A guest&rsquo;s documents have no account to delete: remove them in the Explorer,
+          or ask us. A guest id that no app has been handed for 400 days can&rsquo;t be used again,
+          so its preferences, display name and colour are then deleted, and so is every document in
+          its space, the Trash included, as a closed account&rsquo;s are.
         </p>
         <p>
           Our databases are run by Cloudflare, which keeps rolling backups of them so they can be

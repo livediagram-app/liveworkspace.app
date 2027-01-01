@@ -60,7 +60,7 @@ feature that needs one:
 
 <ForApps app="livediagram,livedesign,livehuddle,livesites">
 
-- **[Google Drive](/help/account-and-data/google-drive/)**, if an admin connects it for a space, gets a copy of everything in that space in that admin's own Drive, and everyone in the space can see whose it is. It is written by liveworkspace's Drive service (it holds the Google grant, sealed, and never hands it to a browser), and stops when that person leaves the space.
+- **[Google Drive](/help/account-and-data/google-drive/)**, if an admin connects it for a space, gets a copy of everything in that space, except what is archived, in the Trash or Offline, in that admin's own Drive, and everyone in the space can see whose it is. It is written by liveworkspace's Drive service (it holds the Google grant, sealed, and never hands it to a browser), and stops when that person leaves the space.
 
 </ForApps>
 
@@ -120,7 +120,7 @@ AI features run only when you use them, and only on what that feature needs. You
 
 ## What Is Stored, and Who Can Read It
 
-A <Noun /> is owned by an identity. That identity is either a signed-in account or, for guests, a guest identity that liveworkspace gives your browser, which is the same in every liveworkspace app. Only the owner, people holding a valid [share link](/help/collaboration/sharing/), and the members of the [team](/help/collaboration/teams/) whose library the <Noun /> is in can read a <Noun />. Opening a <Noun /> you cannot access returns a plain "not found", so its contents and name are never revealed.
+A <Noun /> is owned by an identity. That identity is either a signed-in account or, for guests, a guest identity that liveworkspace gives your browser, which is the same in every liveworkspace app. Only the owner, people holding a valid [share link](/help/collaboration/sharing/), and the members of the [team](/help/collaboration/teams/) whose library the <Noun /> is in can read a <Noun />, unless you make it public by publishing it or sharing it to the Community. Opening a <Noun /> you cannot access returns a plain "not found", so its contents and name are never revealed.
 
 <ForApps app="livediagram">
 

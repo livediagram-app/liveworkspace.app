@@ -56,9 +56,10 @@ export const CLOSING_SECTIONS: LegalSection[] = [
           <li>
             Any admin of the space can pause or disconnect the sync. Disconnecting deletes what we
             stored, the token included, and so does leaving the space, apart from the folder&rsquo;s
-            name and why the sync stopped, which the space&rsquo;s admins see until it is connected
-            again. Deleting your account also revokes our access at Google; you can do that yourself
-            at any time in your Google Account. Your files stay in your Drive.
+            name and why the sync stopped, which the space&rsquo;s admins see, and a one-way code
+            for the person who left. Those stay until it is connected again. Deleting your account
+            also revokes our access at Google; you can do that yourself at any time in your Google
+            Account. Your files stay in your Drive.
           </li>
         </ul>
         <p>
