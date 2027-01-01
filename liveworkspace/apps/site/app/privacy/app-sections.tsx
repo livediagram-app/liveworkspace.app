@@ -197,7 +197,17 @@ export const APP_SECTIONS: LegalSection[] = [
           <li>
             <strong>What we keep for it.</strong> Its address, and an earlier one for the 30 days it
             forwards; whether it is live; the files, pictures and videos of its last 10 published
-            versions; and, for each time it was published, when and by whom.
+            versions, and of the last 3 a timed change made; a private copy of the site as it was,
+            beside each; and, for each time it was published, when and by whom.
+          </li>
+          <li>
+            <strong>Timed changes.</strong> If you set a notice or a change for a date, we keep what
+            it changes and what was there before for as long as its rule is there. It goes live and
+            comes down by itself, and we email the site&rsquo;s owner if that fails. Words that
+            reach a rule from outside the site wait for a person&rsquo;s yes: we show them to the
+            people who can give it, in an email, a phone notification and the app, and they can be
+            put live only by one of them. They stop waiting after 7 days. We keep the last 50, with
+            who answered, until the site is deleted.
           </li>
           <li>
             <strong>Its own domain.</strong> If you connect a domain, we keep its name, the records
