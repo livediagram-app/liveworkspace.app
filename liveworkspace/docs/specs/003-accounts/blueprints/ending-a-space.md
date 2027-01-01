@@ -109,12 +109,13 @@ puts a file. The list of spaces to choose between, and who sees into each, is `@
 
 ## Tests
 
-| Test                                             | Pins                                                                                                  |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `apps/accounts/src/teams/ending.test.ts`         | the last-space rule and every role; overlapping leaves, removals, deletions, closings and conversions |
-| `apps/accounts/src/teams/default-space.test.ts`  | the default, who is asked, their own before the longest-standing                                      |
-| `apps/index/src/space-end.test.ts`               | the count, the ticket, both choices, a stop at every step, nobody else's file touched                 |
-| `apps/index/src/new-file-place.test.ts`          | every way in with nothing named                                                                       |
-| `apps/accounts/test/own-space/ending.test.ts`    | the whole of it over the real accounts, index, media and subscription, stopped at each step           |
-| `packages/explorer/src/teams/ending/*.test.tsx`  | the dialogs' words, states and keyboard; no space of their own; New on a space's page                 |
-| `packages/explorer/src/default-space/*.test.tsx` | the question asked as a file is made                                                                  |
+| Test                                             | Pins                                                                                                   |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `apps/accounts/src/teams/ending.test.ts`         | the last-space rule and every role; overlapping leaves, removals, deletions, closings and conversions  |
+| `apps/accounts/src/teams/default-space.test.ts`  | the default, who is asked, their own before the longest-standing                                       |
+| `apps/index/src/space-end.test.ts`               | the count, the ticket, both choices, a stop at every step, nobody else's file touched                  |
+| `apps/index/src/new-file-place.test.ts`          | every way in with nothing named                                                                        |
+| `apps/accounts/test/own-space/ending.test.ts`    | the whole of it over the real accounts, index, media and subscription, stopped at each step            |
+| `apps/accounts/test/own-space/stories.test.ts`   | whole stories over the real services: whose each file is after, who opens it, and that none is missing |
+| `packages/explorer/src/teams/ending/*.test.tsx`  | the dialogs' words, states and keyboard; no space of their own; New on a space's page                  |
+| `packages/explorer/src/default-space/*.test.tsx` | the question asked as a file is made                                                                   |
