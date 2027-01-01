@@ -141,3 +141,57 @@ for (const scale of [1, 1.25, 1.4]) {
     });
   }
 }
+
+// Work Tracker 2181: Draw's dock stands in the strip's place. At the narrowest right pane and the largest toolbar
+// scale, its fully folded bar is whole: each button is what a press on it reaches.
+test("nothing covers Draw's dock at 140% in the narrowest right pane", async ({
+  page,
+  pageErrors,
+}) => {
+  test.slow();
+  await page.addInitScript(() => {
+    const key = 'livediagram:user-preferences:v1';
+    const prefs = JSON.parse(localStorage.getItem(key) ?? '{}') as Record<string, unknown>;
+    localStorage.setItem(key, JSON.stringify({ ...prefs, uiScaleToolbar: 1.4 }));
+  });
+  await openPair(page, 'right');
+  await open(page);
+  const divider = page.getByRole('separator', { name: 'Resize Side by Side' });
+  const narrowest = async (width: number) => {
+    await size(page, width);
+    await expect
+      .poll(async () => {
+        await divider.press('End');
+        await page.mouse.move(width - 200, 500);
+        return (await page.locator('[data-editor-viewport="pane"]').boundingBox())?.width;
+      })
+      .toBe(640);
+  };
+  await narrowest(1400);
+  await menuBox(page).locator('button').nth(1).click();
+  await page
+    .getByRole('menuitem', { name: /^Draw/ })
+    .or(page.getByRole('menuitemradio', { name: /^Draw/ }))
+    .click();
+  const dock = page.locator('[data-whiteboard-dock]');
+  for (const width of [1400, 1450, 1600]) {
+    await narrowest(width);
+    for (const name of ['Select', 'More Tools', 'Shapes', 'Settings']) {
+      const button = dock.getByRole('button', { name, exact: true });
+      // Its two ends and its middle: a button cut in half still answers at one of them.
+      await expect
+        .poll(
+          () =>
+            button.evaluate((el) => {
+              const r = el.getBoundingClientRect();
+              return [r.left + 2, r.x + r.width / 2, r.right - 2].every((x) =>
+                el.contains(document.elementFromPoint(x, r.y + r.height / 2)),
+              );
+            }),
+          { message: `${name} at ${width}px` },
+        )
+        .toBe(true);
+    }
+  }
+  expectNoPageErrors(pageErrors);
+});
