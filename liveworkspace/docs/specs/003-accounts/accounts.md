@@ -613,12 +613,13 @@ so the guest sees their own work, and the app's next renewal finds the same gues
    someone is signed in to (its signed-in hint) presents none, nor does one that holds none: the form is then empty.
 3. The `POST` takes the token exactly as [a renewal's](#renewing-without-the-cookie) does: the same checks of the
    client, `redirect_uri` and `resource`, the same `Origin`, the same signature, audience, expiry and 180 day limit,
-   and the same two minute `lw_guest_proof` cookie, carried by a `303` to the same address by `GET`.
+   and the same two minute `lw_guest_proof` cookie, carried by a `303` to the same address by `GET`. Both
+   redirects name this site by path alone, so they also hold behind a local proxy on another port.
 4. The `GET` changes who the browser is only when nobody is signed in here, `lw_guest` names no guest, and the proof
    (checked again) does: it then sets `lw_guest` to the proven guest. It clears the proof whichever way it went, makes
    no guest, hands out no token, and always goes to this deployment's own `/explorer?from=<app>`, an address fixed here.
-5. Back on the Explorer, the page returns to the address it kept, when that was another one, and asks for its token as
-   it always has. A guest with no work anywhere gets a new guest here, and the normal empty Explorer. The app is asked
+5. Back on the Explorer, the page returns to the address it kept, when that was another one (a part after `#` alone is put
+   back in place, since going there would load nothing), and asks for its token as it always has. A guest with no work anywhere gets a new guest here, and the normal empty Explorer. The app is asked
    once per opening, so an app with no answer never makes a loop; with `sessionStorage` blocked, or in a frame, it isn't
    asked at all.
 

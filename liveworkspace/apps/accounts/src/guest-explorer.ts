@@ -9,7 +9,13 @@ import type { Auth } from './auth.ts';
 import type { Env } from './env.ts';
 import { GUEST_PROOF_COOKIE, guestProofCookie, readGuestProof } from './guest-proof.ts';
 import { noteGuestSeen } from './guest-sweep.ts';
-import { browserGuestCookies, checkClient, guestOfRequest, takeProof } from './guests.ts';
+import {
+  browserGuestCookies,
+  checkClient,
+  guestOfRequest,
+  locationFrom,
+  takeProof,
+} from './guests.ts';
 import { readSession } from './session-read.ts';
 
 export const GUEST_EXPLORER_PATH = '/guest/explorer';
@@ -30,7 +36,10 @@ export async function guestToExplorer(request: Request, env: Env, auth: Auth): P
   if (checked instanceof Response) return checked;
   const site = appOfAnyOrigin(new URL(checked.redirectUri).origin);
   const headers = new Headers({
-    location: explorerUrl(site ? appOfSite(site) : null, '', '', '', env.BASE_URL),
+    location: locationFrom(
+      request,
+      explorerUrl(site ? appOfSite(site) : null, '', '', '', env.BASE_URL),
+    ),
     'cache-control': 'no-store',
     'referrer-policy': 'no-referrer',
   });

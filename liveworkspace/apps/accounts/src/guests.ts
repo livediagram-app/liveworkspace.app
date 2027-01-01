@@ -216,6 +216,13 @@ export async function guestRenewal(request: Request, env: Env, auth: Auth): Prom
   return checked instanceof Response ? checked : takeProof(request, env, auth, checked);
 }
 
+/** A redirect's `Location` for an address of this site: the path alone when the request came to the same origin, as
+ *  wrangler's local proxy (`--local-upstream`) rewrites a full one to the Worker's own port. */
+export function locationFrom(request: Request, address: string): string {
+  const url = new URL(address);
+  return url.origin === new URL(request.url).origin ? `${url.pathname}${url.search}` : address;
+}
+
 /** The form's `guest_token`, taken as proof only from the app's own origin and only when readGuestProof passes: it
  *  then rides in the proof cookie. Either way a 303 to the request's own address by GET. */
 export async function takeProof(
@@ -227,7 +234,7 @@ export async function takeProof(
   const form = await request.formData().catch(() => null);
   const token = form?.get('guest_token');
   const headers = new Headers({
-    location: request.url,
+    location: locationFrom(request, request.url),
     'cache-control': 'no-store',
     'referrer-policy': 'no-referrer',
   });

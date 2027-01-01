@@ -100,7 +100,9 @@ function keep(response: Response): Response {
   return response;
 }
 const get = (url: string) =>
-  new Request(url, { headers: { cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') } });
+  new Request(new URL(url, BASE), {
+    headers: { cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') },
+  });
 
 const forgotten = () => jar.delete(GUEST_COOKIE) && jar.delete(GUEST_NEW_COOKIE);
 
@@ -200,7 +202,7 @@ describe('opening the Explorer from an app with the cookie gone', () => {
     expect(jar.size).toBe(0);
 
     const { location, hops } = await prove(held);
-    expect(location).toBe(`${BASE}/explorer?from=liveplanner`);
+    expect(location).toBe('/explorer?from=liveplanner');
     // Nothing that names or proves the guest is in an address.
     for (const hop of hops) {
       expect(hop).not.toContain(String(guest));
@@ -213,7 +215,7 @@ describe('opening the Explorer from an app with the cookie gone', () => {
   });
 
   it('makes nobody when the app has no guest, and the Explorer then makes a new one', async () => {
-    expect((await prove('')).location).toBe(`${BASE}/explorer?from=liveplanner`);
+    expect((await prove('')).location).toBe('/explorer?from=liveplanner');
     expect(jar.size).toBe(0);
     const made = await explorer();
     expect(made.sub).toMatch(/^guest_/);
@@ -302,7 +304,7 @@ describe('a proof that is not one', () => {
       );
     const extra = { return_to: 'https://evil.example', state: 'x' };
     expect((await at({ ...clientOf(APP), ...extra })).headers.get('location')).toBe(
-      `${BASE}/explorer?from=liveplanner`,
+      '/explorer?from=liveplanner',
     );
     for (const wrong of [
       { client_id: 'nobody' },
@@ -314,6 +316,15 @@ describe('a proof that is not one', () => {
       const posted = post('/guest/explorer', query, await sign({ sub: GUEST_B }), APP);
       expect((await guestToExplorerProof(posted, env, auth)).status).toBe(400);
     }
+  });
+
+  it("names the site's own address when the request came to another origin", async () => {
+    const asked = new Request(
+      `${APP}/api/auth/guest/explorer?${new URLSearchParams(clientOf(APP))}`,
+    );
+    expect((await guestToExplorer(asked, env, auth)).headers.get('location')).toBe(
+      `${BASE}/explorer?from=liveplanner`,
+    );
   });
 
   it('still reaches the Explorer when the session cannot be read', async () => {
@@ -331,7 +342,7 @@ describe('a proof that is not one', () => {
       api: { ...auth.api, getSession: () => Promise.reject(new Error('down')) },
     } as unknown as Auth;
     const back = keep(await guestToExplorer(get(posted.headers.get('location')!), env, broken));
-    expect(back.headers.get('location')).toBe(`${BASE}/explorer?from=liveplanner`);
+    expect(back.headers.get('location')).toBe('/explorer?from=liveplanner');
     expect(jar.has(GUEST_COOKIE)).toBe(false);
   });
 });
