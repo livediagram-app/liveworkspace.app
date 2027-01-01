@@ -72,8 +72,13 @@ runs. A My Work not converted yet with others in it fails the batch, and is conv
 
 ## media
 
-`op: 'end'` with `spaceId` and `to`: the person's Library items and the pictures of the space's gallery move to `to`, marked
-`private_to` them; with `to` null what only they saw is let go, for the daily run to take once nothing places it.
+`op: 'end'` with `spaceId` and `to`:
+
+- First, each row `private_to` somebody else goes to that person's own gallery and Library, and stays theirs alone.
+- The person's Library items and the pictures of the space's gallery move to `to`, `private_to` them. A row already private
+  keeps its person (`COALESCE`).
+- With `to` null, what only they saw is marked `private_to = 'deleted'`, which is nobody's id: it is in no list, no lookup by
+  hash and no answer about who owns it, and the deleted teams' daily run takes it once nothing places it.
 
 ## The page
 

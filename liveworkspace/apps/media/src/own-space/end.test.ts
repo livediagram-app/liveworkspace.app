@@ -2,6 +2,9 @@
 // go"): its pictures and saved shapes follow what they chose for their files.
 import { beforeEach, describe, expect, it } from 'vitest';
 import worker from '../index';
+import { sweepDeletedTeams } from '../library/deleted-teams';
+import { personOf } from '../picture-moves/settle';
+import { NOBODY } from './gallery';
 import { ADA, BEA, OWN, ownWorld, SPACE, type OwnWorld } from './testing';
 
 let w: OwnWorld;
@@ -62,16 +65,66 @@ describe('the end of their own space', () => {
     expect(w.row(mine)).toMatchObject({ owner: OWN });
   });
 
-  it('lets go what only they saw when their files were deleted for good', async () => {
+  it('keeps what is private to somebody else theirs, and sends it home to them', async () => {
+    const beas = w.picture(OWN, []);
+    const left = w.picture(`left:${OWN}`, []);
+    const cys = w.picture(OWN, []);
+    mark(beas, BEA);
+    mark(left, BEA);
+    mark(cys, 'user_cy');
+    shape('beas', BEA);
+    shape('cys', 'user_cy');
+    // Bea has a space of the new kind; Cy's is in the old form.
+    await w.own('convert', 'my_user_bea', BEA);
+    for (let i = 0; i < 2; i++) expect(await ends('works')).toBe(200);
+    expect(w.row(beas)).toMatchObject({ owner: 'team:my_user_bea', private_to: BEA });
+    expect(w.row(left)).toMatchObject({ owner: 'left:team:my_user_bea', private_to: BEA });
+    expect(w.row(cys)).toMatchObject({ owner: 'user_cy', private_to: null });
+    expect(shapes()).toEqual([
+      { id: 'beas', scope_id: 'my_user_bea', private_to: BEA },
+      { id: 'cys', scope_id: 'user_cy', private_to: null },
+    ]);
+    expect(await w.sees(BEA)).toEqual([beas]);
+    expect(await w.sees('user_cy')).toEqual([cys]);
+    expect(await w.sees('team:works', ADA)).toEqual([]);
+    expect((await w.saved(BEA, [])).items.map((i) => i.id)).toEqual(['beas']);
+    expect((await w.saved('user_cy', [])).items.map((i) => i.id)).toEqual(['cys']);
+  });
+
+  it('shows nobody what only they saw once their files were deleted for good, until the daily run takes it', async () => {
     const mine = w.picture(OWN, []);
     const beas = w.picture(OWN, []);
     mark(mine, ADA);
     mark(beas, BEA);
     shape('hers', ADA);
     expect(await ends(null)).toBe(200);
-    expect(w.row(mine)).toMatchObject({ owner: OWN, private_to: null });
-    expect(w.row(beas)).toMatchObject({ private_to: BEA });
-    expect(shapes()).toEqual([{ id: 'hers', scope_id: SPACE, private_to: null }]);
+    // Bea was in it, and her token still says so.
+    const claims = [{ id: SPACE, name: 'Ada', role: 'admin' as const }];
+    for (const who of [ADA, BEA]) {
+      expect(await w.sees(OWN, who)).not.toContain(mine);
+      expect((await w.saved(who, claims)).items).toEqual([]);
+    }
+    expect(await w.sees(ADA)).toEqual([]);
+    expect([OWN, ADA, BEA]).not.toContain(await w.owns(mine));
+    expect(w.row(beas)).toMatchObject({ owner: BEA });
+    w.sql.exec('UPDATE images SET created_at = 1');
+    w.sql.exec('UPDATE team_gallery_backfill SET started_at = 0');
+    const env = {
+      ...w.env,
+      ACCOUNTS: { fetch: async () => Response.json({ deleted: [SPACE] }) } as unknown as Fetcher,
+      ACCOUNTS_KEY_MEDIA: 'key',
+    };
+    expect(await sweepDeletedTeams(env)).toMatchObject({ items: 1, pictures: 1 });
+    expect(w.row(mine)).toBeUndefined();
+    expect(w.row(beas)).toMatchObject({ owner: BEA });
+    expect(shapes()).toEqual([]);
+  });
+
+  it('still counts a placed one as its person’s for the files it follows', () => {
+    const image = { owner: OWN, private_to: NOBODY };
+    expect(personOf(image)).toBe(ADA);
+    expect(personOf({ owner: 'team:works', private_to: NOBODY })).toBeNull();
+    expect(personOf({ owner: 'team:works', private_to: BEA })).toBe(BEA);
   });
 
   it('refuses a space it can’t read, and does nothing for a guest', async () => {

@@ -9,6 +9,7 @@
 import { teamMediaOwner } from '@liveworkspace/media';
 import type { Env } from '../env';
 import { deleteUnplacedRows } from '../images';
+import { NOBODY } from '../own-space/gallery';
 import { deleteRows } from './store';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -87,14 +88,15 @@ async function askAccounts(
 
 // One deleted team's Library items, with their picture references, then the pictures of its gallery nothing places,
 // rows and bytes. What only one person saw there is not the team's to lose: they may still have an account (one that
-// closes takes its own, own-space/forget.ts).
+// closes takes its own, own-space/forget.ts). What its person deleted for good (`NOBODY`) goes with the rest.
 async function deleteTeamLibrary(
   env: Env,
   bucket: R2Bucket | undefined,
   teamId: string,
 ): Promise<{ items: number; pictures: number }> {
   const { results } = await env.MEDIA_DB.prepare(
-    `SELECT id FROM library_items WHERE scope = 'team' AND scope_id = ? AND private_to IS NULL`,
+    `SELECT id FROM library_items WHERE scope = 'team' AND scope_id = ?
+      AND (private_to IS NULL OR private_to = '${NOBODY}')`,
   )
     .bind(teamId)
     .all<{ id: string }>();

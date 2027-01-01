@@ -52,7 +52,10 @@ rest is [A deleted team](../004-index/one-explorer-contracts.md#a-deleted-team).
   time they press, nothing is deleted and the dialog says the new number (`409 files_changed { files }`). A file that
   arrives in the moment after goes home to its maker instead.
 - The count is every file they made there: live, archived and in the Trash.
-- Pictures and saved shapes that no file uses go with the space, or move with the files, still for only them to see.
+- Pictures and saved shapes that no file uses go with the space, or move with the files, still for only them to see. Deleted
+  for good, nobody sees them again, whatever their token says, and the daily run takes them.
+- **What is private to somebody else stays theirs.** Pictures and shapes only another person sees in that space go to that
+  person's own, for only them to see, whichever was chosen.
 - Whoever leaves a space other people are in leaves their files in it, as in any space.
 
 **No file is lost on the way.** The space's end and the choice are written together, and what happens to the files follows
