@@ -6,6 +6,7 @@ import { useId, useState } from 'react';
 import { Button } from '@livesites/ui';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import type { PartValue } from '@livesites/design/site';
 import type { Covered } from './covered';
 import { coveredHeroArt } from './TimedHeroArt';
@@ -77,6 +78,7 @@ export function CoveredDialog({
           </>
         }
         onClose={onClose}
+        help={<HelpArticleLink article="timedChanges" variant="header" />}
       />
       <form
         className="flex min-h-0 flex-col gap-4 overflow-y-auto p-5"

@@ -4,6 +4,7 @@
 import { useId, useState } from 'react';
 import { Button, TextArea } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { SHOW_NOTICE, wordsFromOutside } from '@livesites/design/automations';
 import { NOTICE_WORDS_MAX } from '@livesites/design/site';
@@ -46,6 +47,7 @@ export function NoticeCard({
         title={change.name}
         subtitle="A notice across the top of every page."
         onClose={onClose}
+        help={<HelpArticleLink article="timedChanges" variant="header" />}
       />
       <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-5">
         <TimedCard change={change} leaves={['history']} />
