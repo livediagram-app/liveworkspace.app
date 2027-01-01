@@ -42,6 +42,8 @@ import { handlePlacementDefaults, handleRecentHidden } from './personal';
 import { handleHomeLayout, handlePins } from './pins';
 import { handleSpaceDash } from './space-dash';
 import { handleSpaceCourses } from './space-courses';
+import { backfillMakers } from './makers';
+import { budgetOf } from './budget';
 import { sweep } from './purge';
 import { handleItemTeams } from './item-teams';
 import { handleItemMoves, tellPictures } from './picture-moves';
@@ -424,6 +426,11 @@ const worker = {
     if (event.cron === FREQUENT_CRON) {
       await step('purges', async () => {
         console.info('[index] purges', JSON.stringify(await continuePurges(env)));
+      });
+      // Who made the files from before that was kept, once a space (makers.ts): before the event log forgets.
+      await step('makers', async () => {
+        const { spaces, left } = await backfillMakers(env, budgetOf({ ms: 10_000, calls: 100 }));
+        if (spaces > 0 || left) console.info('[index] makers settled', { spaces, left });
       });
       // Deleted teams' work, to whoever made it (deleted-teams.ts): after the purges, which take a closed account's own.
       await step('deleted teams', async () => {

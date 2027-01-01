@@ -23,6 +23,7 @@ import { signingKey, mintGrant } from '../grants';
 import { readObject, badRequest, forbidden, notFound, fail, conflict, json } from '../http';
 import { type ItemRow, type Access, decorate, memberAccess } from '../rows';
 import { eventStatements } from '../events';
+import { isAccount } from '../makers';
 import { drainTombstonesSoon } from '../purge';
 import { DEFAULT_TITLE } from './shared';
 
@@ -199,7 +200,7 @@ export async function insertItem(
   const insert = db
     .prepare(
       `INSERT INTO items (id, app, kind, owner_id, team_id, scope, folder_id, title, source, intent, summary,
-       created_at, updated_at) SELECT ?, ?, ?, ?, ?, ?, ${FOLDER_IN}, ?, ?, ?, ?, ?, ?
+       created_at, updated_at, made_by) SELECT ?, ?, ?, ?, ?, ?, ${FOLDER_IN}, ?, ?, ?, ?, ?, ?, ?
        WHERE NOT EXISTS (SELECT 1 FROM purge_tombstones WHERE item_id = ?)
        RETURNING folder_id`,
     )
@@ -218,6 +219,8 @@ export async function insertItem(
       row.summary,
       row.created_at,
       row.updated_at,
+      // Kept for as long as the file is, where the row's owner is somebody else (makers.ts).
+      row.team_id === null && actorId !== row.owner_id && isAccount(actorId) ? actorId : null,
       row.id,
     );
   const [made] = await db.batch<{ folder_id: string | null }>([

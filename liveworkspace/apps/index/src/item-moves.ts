@@ -10,6 +10,7 @@ import type { Env } from './env';
 import { inTeamNow } from './fresh-teams';
 import { forbidden } from './http';
 import { keepMadeSpaces } from './item-call-sweep';
+import { isAccount } from './makers';
 
 import type { Place } from './own-spaces';
 import type { ItemRow } from './rows';
@@ -44,6 +45,19 @@ export function placedAfterMove(
 ): Place {
   if (place.teamId === null) return place;
   return { ...place, ownerId: toOwn || row.team_id === null ? personId : row.owner_id };
+}
+
+/** Who made the file, where `place` holds it as somebody else's (makers.ts); null where its owner says it. What its owner takes
+ *  into their own space is theirs. What somebody else brings there is whoever's it was, or theirs when it comes from a My
+ *  Work. */
+export function makerAfterMove(
+  personId: string,
+  row: Pick<ItemRow, 'owner_id' | 'team_id'>,
+  place: Place,
+): string | null {
+  if (place.teamId !== null || personId === place.ownerId) return null;
+  const maker = row.team_id === null ? personId : row.owner_id;
+  return maker !== place.ownerId && isAccount(maker) ? maker : null;
 }
 
 /** A file's move, as what follows it reads it. */

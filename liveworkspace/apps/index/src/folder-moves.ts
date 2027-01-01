@@ -37,10 +37,12 @@ import { getFolderRow, toFolder, type FolderRow } from './folders';
 import { badRequest, conflict, json, notFound } from './http';
 import {
   afterMovedToTeam,
+  makerAfterMove,
   mayMoveBetween,
   movedItemStatements,
   placedAfterMove,
 } from './item-moves';
+import { MADE_BY_HELD, MADE_BY_LEFT } from './makers';
 import { spaceSeenBy } from './my-work';
 import { haveOwnSpace, placeOf, settleOwnSpace, type Place } from './own-spaces';
 import { tellPictures } from './picture-moves';
@@ -247,20 +249,29 @@ function chunks<T>(all: readonly T[]): T[][] {
   return out;
 }
 
-// Puts rows in their new space, each its new owner's: `table` is `items` or `folders`.
+// Puts rows in their new space, each its new owner's: `table` is `items` or `folders`. A file's `madeBy` is who made it where
+// its owner doesn't say so (makers.ts); undefined for one put back where it was, which keeps what it said there.
 const placeRows = (
   db: D1Database,
   table: 'items' | 'folders',
-  rows: readonly { id: string; ownerId: string }[],
+  rows: readonly { id: string; ownerId: string; madeBy?: string | null }[],
   place: Place,
 ): D1PreparedStatement[] =>
   chunks(rows).map((some) =>
     db
       .prepare(
-        `UPDATE ${table} SET owner_id = json_extract(m.value, '$[1]'), team_id = ?2, scope = ?3
+        `UPDATE ${table} SET ${
+          table === 'folders' || some[0]!.madeBy === undefined
+            ? ''
+            : `made_by = ${place.teamId === null ? MADE_BY_HELD("json_extract(m.value, '$[2]')") : MADE_BY_LEFT},`
+        } owner_id = json_extract(m.value, '$[1]'), team_id = ?2, scope = ?3
          FROM json_each(?1) m WHERE ${table}.id = json_extract(m.value, '$[0]')`,
       )
-      .bind(JSON.stringify(some.map((r) => [r.id, r.ownerId])), place.teamId, place.scope),
+      .bind(
+        JSON.stringify(some.map((r) => [r.id, r.ownerId, r.madeBy ?? null])),
+        place.teamId,
+        place.scope,
+      ),
   );
 
 /** Whose each file was before the move `moveId`, which `person` made out of the space `to` within the hour; null when a
@@ -364,6 +375,7 @@ export async function moveFolder(
       id: f.id,
       fromOwnerId: f.owner_id,
       ownerId: before?.get(f.id) ?? placedAfterMove(person.id, f, place, to === null).ownerId,
+      madeBy: before ? undefined : makerAfterMove(person.id, f, place),
     }));
     const folderNames = new Map(tree.folders.map((f) => [f.id, f.name]));
     if (input.name !== undefined) folderNames.set(root.id, input.name);

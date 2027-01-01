@@ -12,11 +12,13 @@ import type { RouteContext } from '../context';
 import { FOLDER_THERE, getFolderRow, readTitle } from '../folders';
 import {
   afterMovedToTeam,
+  makerAfterMove,
   mayMoveBetween,
   movedItemStatements,
   placedAfterMove,
 } from '../item-moves';
 import { mintGrant } from '../grants';
+import { MADE_BY_HELD, MADE_BY_LEFT } from '../makers';
 import {
   notFound,
   json,
@@ -177,6 +179,8 @@ async function tryUpdate(
   const from = spaceSeenBy(row, person);
   let ownerId = row.owner_id;
   let folderId = row.folder_id;
+  // Into another space: who made it, by the same rules (makers.ts).
+  let madeBy: { sql: string; args: (string | null)[] } | null = null;
   // An archived item is in no folder: naming one (null: the top) or a space brings it back (blueprints/archive.md
   // "Bringing one back"); a rename alone leaves it archived.
   const target = person && toTeam === ownSpaceOf(person) ? null : (toTeam ?? null);
@@ -186,6 +190,10 @@ async function tryUpdate(
     if (target === null) await haveOwnSpace(env, person);
     const place = await placeOf(env, person, target);
     ({ ownerId, teamId } = placedAfterMove(person.id, row, place, target === null));
+    madeBy =
+      teamId === null
+        ? { sql: MADE_BY_HELD('?'), args: [makerAfterMove(person.id, row, place)] }
+        : { sql: MADE_BY_LEFT, args: [] };
     // Its folder was in the old scope.
     folderId = null;
   }
@@ -252,6 +260,7 @@ async function tryUpdate(
     ...(moving
       ? ['owner_id = ?', 'team_id = ?', 'scope = ?', 'folder_id = ?', 'archived_at = ?']
       : []),
+    ...(madeBy ? [`made_by = ${madeBy.sql}`] : []),
   ];
   let stored: Placed = row;
   if (sets.length > 0) {
@@ -264,6 +273,7 @@ async function tryUpdate(
         .bind(
           ...(renamed ? [title, now] : []),
           ...(moving ? [ownerId, teamId, scope, folderId, archivedAt] : []),
+          ...(madeBy?.args ?? []),
           id,
           ...(moving ? [row.scope] : []),
           ...(filing ? [folderId, scope] : []),
