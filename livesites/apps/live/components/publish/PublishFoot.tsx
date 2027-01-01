@@ -98,7 +98,8 @@ export function PublishFoot({
         <div className="pb-3.5">
           <p className="text-sm leading-snug text-slate-700 dark:text-slate-200">
             Unpublish this site? {host} shows “This site isn’t published” within a minute, and its
-            address stays yours for 30 days. Publishing again brings it back.
+            address stays yours for 30 days. Publishing again brings it back. After 30 days its
+            published versions are deleted; the site stays here to edit.
           </p>
           {action.error && action.error.key === 'unpublish' ? (
             <ActionError message={action.error.message} className="pt-2" />

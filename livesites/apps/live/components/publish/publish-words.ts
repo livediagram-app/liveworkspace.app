@@ -335,7 +335,9 @@ export function overviewWords(
       return {
         chip: 'Unpublished',
         tone,
-        line: 'Off the web. Its address is kept for 30 days.',
+        line: status.address
+          ? 'Off the web. Its address is kept for 30 days.'
+          : 'Off the web. Its address was released after 30 days.',
       };
     case 'suspended':
       return {
