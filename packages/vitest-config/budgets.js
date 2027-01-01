@@ -3,14 +3,15 @@
  * `vitest-budgets`: run a workspace's speed budgets without coverage (docs/ci.md "Speed budgets").
  *
  * A coverage run makes `cpuBudgetMs` unbounded (cpu-time.js), because instrumentation sets the pace there, so
- * this reruns every test file that imports `@liveworkspace/vitest-config/cpu-time`, plain, where each budget
- * holds. Arguments pass through to `vitest run` (a CI editor shard adds `--shard=n/3`). A workspace with no such
+ * this reruns every test file that imports `@liveworkspace/vitest-config/cpu-time`, itself or through a shared suite
+ * it calls (budget-imports.js), plain, where each budget holds. Arguments pass through to `vitest run` (a CI editor shard adds `--shard=n/3`). A workspace with no such
  * file runs nothing.
  */
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BUDGET_IMPORT, budgetImports } from './budget-imports.js';
 
 /** Folders that never hold a workspace's own tests. */
 const SKIP = new Set([
@@ -28,18 +29,17 @@ const SKIP = new Set([
 /** A test file name, as the shared config includes them. */
 const TEST_FILE = /\.(test|spec)\.(ts|tsx|js|mjs)$/;
 
-/** The import every speed budget makes. */
-const BUDGET_IMPORT = '@liveworkspace/vitest-config/cpu-time';
-
 /**
- * The test files under `root` that import the CPU-time helpers, relative to `root` and sorted, so a shard
- * always gets the same share. The import is a plain text check: a file that names it holds a budget.
+ * The test files under `root` that hold a speed budget, relative to `root` and sorted, so a shard always gets the
+ * same share, each with the files its budgets are written in. A test file that names the CPU-time helpers anywhere
+ * holds one; so does a file whose imports lead to a suite that imports them.
  *
  * @param {string} root
- * @returns {string[]}
+ * @param {ReturnType<typeof budgetImports>} [imports] shared by a caller that asks about several workspaces
+ * @returns {{ file: string, budgets: string[] }[]}
  */
-export function budgetFiles(root) {
-  /** @type {string[]} */
+export function budgetPicks(root, imports = budgetImports()) {
+  /** @type {{ file: string, budgets: string[] }[]} */
   const found = [];
   const walk = (dir) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -47,12 +47,24 @@ export function budgetFiles(root) {
         if (!SKIP.has(entry.name) && !entry.name.startsWith('.')) walk(join(dir, entry.name));
       } else if (TEST_FILE.test(entry.name)) {
         const path = join(dir, entry.name);
-        if (readFileSync(path, 'utf8').includes(BUDGET_IMPORT)) found.push(relative(root, path));
+        const budgets = imports.reached(path);
+        if (budgets.length > 0 || readFileSync(path, 'utf8').includes(BUDGET_IMPORT))
+          found.push({ file: relative(root, path), budgets });
       }
     }
   };
   walk(root);
-  return found.sort();
+  return found.sort((a, b) => Number(a.file > b.file) - Number(a.file < b.file));
+}
+
+/**
+ * `budgetPicks`' files alone: what the plain rerun runs.
+ *
+ * @param {string} root
+ * @returns {string[]}
+ */
+export function budgetFiles(root) {
+  return budgetPicks(root).map((pick) => pick.file);
 }
 
 /* c8 ignore start -- the command itself: spawns vitest, exercised by every workspace's test:coverage. */
