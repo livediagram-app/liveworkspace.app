@@ -152,7 +152,7 @@ const section = draw(
     ...[316, 440, 560].map((y) => rect(962, y, 32, 60, SKY, { stroke: INK, 'stroke-width': 2 })),
     earth(640),
     rect(210, 640, 780, 26, INK),
-    // What a section carries: its levels and its mark.
+    // What a section carries: its levels.
     ...[
       [300, '+9.6'],
       [406, '+6.2'],
@@ -163,8 +163,6 @@ const section = draw(
         line(1020, y as number, 1068, y as number, INK, 1.5) +
         words(1030, (y as number) - 8, s as string, 17, GREY),
     ),
-    circle(1120, 84, 27, 'none', { stroke: INK, 'stroke-width': 2.5 }),
-    path('M1120 57A27 27 0 0 1 1120 111Z', INK),
     caption('014 · Section A–A · 1:200'),
   ].join(''),
 );
@@ -441,9 +439,6 @@ const housingDetail = draw(
           ),
         ),
     ),
-    words(90, 760, 'Bricks laid on edge over every opening, by hand', 23, '#FFFFFF', {
-      'font-weight': 600,
-    }),
   ].join(''),
   BRICK,
 );
@@ -489,12 +484,13 @@ const school = draw(
     person(388, 656, 1.08),
     person(880, 656, 1.1, GREY),
     rect(0, 650, 1200, 150, '#C6C3B6') + rect(0, 650, 1200, 6, INK),
+    // Hopscotch, clear of the bottom a wider box crops off.
     group(
-      rect(240, 700, 70, 44, 'none') +
-        rect(310, 700, 70, 44, 'none') +
-        rect(380, 678, 70, 44, 'none') +
-        rect(380, 722, 70, 44, 'none') +
-        rect(450, 700, 70, 44, 'none'),
+      rect(240, 682, 70, 28, 'none') +
+        rect(310, 682, 70, 28, 'none') +
+        rect(380, 668, 70, 28, 'none') +
+        rect(380, 696, 70, 28, 'none') +
+        rect(450, 682, 70, 28, 'none'),
       { stroke: '#FFFFFF', 'stroke-width': 5 },
     ),
   ].join(''),
