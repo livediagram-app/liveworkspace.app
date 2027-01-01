@@ -666,6 +666,7 @@
     "./lib/auth-config": "./src/lib/auth-config.ts",
     "./lib/back-out": "./src/lib/back-out.ts",
     "./lib/badge-anchor": "./src/lib/badge-anchor.ts",
+    "./lib/below-toolbar": "./src/lib/below-toolbar.ts",
     "./lib/blob-data-url": "./src/lib/blob-data-url.ts",
     "./lib/image-file-type": "./src/lib/image-file-type.ts",
     "./lib/canvas-pointer": "./src/lib/canvas-pointer.ts",

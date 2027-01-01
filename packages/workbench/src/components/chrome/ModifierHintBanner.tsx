@@ -3,7 +3,9 @@
 import { memo, useCallback, type ComponentProps, type ReactNode } from 'react';
 import { useSelectionOf } from '../../hooks/canvas/useSelectionStore';
 import { useShiftHeld } from '../../hooks/ui/useShiftHeld';
+import { belowToolbarStyle } from '../../lib/below-toolbar';
 import type { Selection } from '../../lib/selection-store';
+import { useUiScale } from '../providers/ui-scale';
 import { PaletteTray, usePaletteStripBox } from './PaletteTray';
 import { TopCenterBanner } from './TopCenter';
 
@@ -102,6 +104,7 @@ export function ModifierHintPill({
   children: ReactNode;
 }) {
   const strip = usePaletteStripBox();
+  const toolbarScale = useUiScale('toolbar');
   if (strip) {
     return (
       <PaletteTray box={strip} lead={<kbd className={KEY_CHIP}>{modifier}</kbd>}>
@@ -110,7 +113,10 @@ export function ModifierHintPill({
     );
   }
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-16 z-[var(--z-modal)] flex justify-center px-3">
+    <div
+      style={belowToolbarStyle(64, toolbarScale)}
+      className="pointer-events-none fixed inset-x-0 top-16 z-[var(--z-modal)] flex justify-center px-3"
+    >
       <TopCenterBanner
         tone="neutral"
         shape="card"
