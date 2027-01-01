@@ -217,16 +217,19 @@ export const APP_SECTIONS: LegalSection[] = [
           </li>
           <li>
             <strong>Unpublishing and deleting.</strong> When you unpublish a site or move it to the
-            Trash, it goes offline, and its address is kept for it for 30 days. Its published
-            versions are kept with it, so you can publish again. When it is deleted for good, its
-            published files, its domain and its visitor numbers are deleted with it. We keep a short
-            record that it existed: its id, its owner&rsquo;s account id, and any hold or takedown
-            and why.
+            Trash, it goes offline, and its address is kept for it for 30 days, so you can publish
+            again. Its published versions are kept too, and deleted once it has been offline for 30
+            days, usually within a few days of that. The site itself stays in your account to edit
+            and publish again. When it is deleted for good, its published files, its domain and its
+            visitor numbers are deleted with it. We keep a short record that it existed: its id, its
+            owner&rsquo;s account id, and any hold or takedown and why.
           </li>
           <li>
-            <strong>If we take it down.</strong> Nobody can visit it, and it can&rsquo;t be
-            published again unless we restore it. You can still open and edit it, and nothing in it
-            is deleted.
+            <strong>If we put it on hold or take it down.</strong> We email its owner when we do,
+            and when it is over, with the kind of reason and never who reported it. Nobody can visit
+            it meanwhile, and you can still open and edit it. If we take it down, it can&rsquo;t be
+            published again unless we restore it, and a domain you connected is disconnected from
+            it. Nothing in the site is deleted.
           </li>
         </ul>
       </>
@@ -264,7 +267,7 @@ export const APP_SECTIONS: LegalSection[] = [
             opened to another, so nobody is followed from page to page. To leave out known bots we
             read the browser&rsquo;s name as the page is asked for, and don&rsquo;t keep it. The
             people who can edit the site see the totals. Totals more than 400 days old are deleted
-            as new visits are counted, and all of them when the site is deleted.
+            each day, and all of them when the site is deleted.
           </li>
           <li>
             <strong>Forms.</strong> A form placed on a site is a liveplanner form: what a visitor
@@ -316,8 +319,8 @@ export const APP_SECTIONS: LegalSection[] = [
             <strong>Reports.</strong> Reporting a site sends the reason, an optional note and, only
             if you give it, an email address for a reply. We keep them for 90 days with a one-way
             hash of the reporter&rsquo;s network, never their IP address, to count reports fairly,
-            and then delete them the next time a site is reported. They stay that long even if the
-            site is deleted. The site&rsquo;s owner is not told who reported it.
+            and delete them within a day after that. They stay that long even if the site is
+            deleted. The site&rsquo;s owner is not told who reported it.
           </li>
         </ul>
       </>

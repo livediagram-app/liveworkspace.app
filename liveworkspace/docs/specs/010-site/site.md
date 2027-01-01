@@ -423,7 +423,10 @@ domain, its visitors, forms, reports, unpublishing, deletion and takedown, what 
 visitors' data: the site's owner for what the site says, asks for and embeds, the platform for the checks, counts and reports it
 runs), livediagram's GitHub App, livehuddle's Attendance, liveknowledge's courses, reading and questions, Send Feedback, access
 requests and approvals, the emails and browser storage left out, what expired sign-in data is kept for, and the AI features and
-credits. A custom domain is written as a condition ("if you connect a domain"), true with `CUSTOM_DOMAINS` on or off. The operator's legal name, address, ICO registration and the governing law are left out until the owner adds them. They, and the vendor settings the policy relies on (AI Gateway logging,
+credits. A custom domain is written as a condition ("if you connect a domain"), true with `CUSTOM_DOMAINS` on or off. Both say what the
+code now does with a published site (livesites/docs/specs/040-publishing): its owner is emailed about a hold, a takedown and the
+outcome, a takedown disconnects its domain, its published versions go 30 days after it is unpublished, and old reports and visit
+totals go each day. The operator's legal name, address, ICO registration and the governing law are left out until the owner adds them. They, and the vendor settings the policy relies on (AI Gateway logging,
 the providers' transfer terms) are the owner's to confirm, never guessed here. Pro stays
 out of both pages while it is off: the terms' availability sentence and Paid Plans, and the privacy policy's Stripe
 line and Paying for Pro, read `proOn()`. The products' landing-page privacy promises are one shared builder,
