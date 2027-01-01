@@ -74,7 +74,8 @@ export function LeaveSpaceDialog({
         ) : null}
       </div>
       <DialogFooter>
-        <Button variant="secondary" onClick={onClose} disabled={busy}>
+        {/* Focus starts here, so an Enter carried over from the menu leaves nothing. */}
+        <Button variant="secondary" onClick={onClose} disabled={busy} autoFocus>
           Cancel
         </Button>
         <Button variant="primary" busy={busy} disabled={!myTeams} onClick={() => void send()}>

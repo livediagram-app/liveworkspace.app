@@ -246,7 +246,7 @@ function setupRow(href: string): SettingsRow {
 // "Settings", "Your Account"): the editors' row in its own Danger Zone, as theirs is, its button opening the host's
 // own dialog, which asks for the typed email and the emailed code as it does in the editor.
 const DELETE_ACCOUNT_DESCRIPTION =
-  'Permanently deletes your liveworkspace account and everything you own in every liveworkspace app.';
+  'Permanently deletes your liveworkspace account and everything that is only yours. A space with other people in it carries on without you.';
 
 function deleteAccountRow(open: () => void): SettingsRow {
   const row = {

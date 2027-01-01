@@ -82,7 +82,9 @@ function typeCode(code: string) {
 describe('DeleteAccountDialog', () => {
   it('says what goes, in every app, before anything else', () => {
     open();
-    expect(screen.getByText(/everything you own in every liveworkspace app/)).toBeTruthy();
+    expect(
+      screen.getByText(/everything that is only yours in every liveworkspace app/),
+    ).toBeTruthy();
     expect(screen.getByText(/not just livediagram/)).toBeTruthy();
     expect(screen.getByText(/Canvases kept Offline stay on this device/)).toBeTruthy();
     // Every app's work goes, so every app is named: the five that share the account today.
@@ -285,7 +287,9 @@ describe('DeleteAccountDialog', () => {
     session.fail = true;
     const { onDeleted } = open({ platform: true });
     const description = document.getElementById('delete-account-description')!.textContent;
-    expect(description).toMatch(/everything you own in every liveworkspace app:/);
+    expect(description).toMatch(
+      /everything that is only yours in every liveworkspace app. A space/,
+    );
     expect(description).not.toMatch(/not just/);
     expect(description).not.toMatch(/Offline/);
     expect(description).toMatch(/This can’t be undone\.$/);

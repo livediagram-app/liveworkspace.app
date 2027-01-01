@@ -30,7 +30,8 @@ import {
 import { useToast } from '../ui/Toasts';
 import { defaultChoice, spaceChoices } from '@liveworkspace/ui/space-choice';
 import { useTeams } from './context';
-import { LAST_SPACE } from './ending/words';
+import { teamChanges } from '../data/teamChanges';
+import { LAST_SPACE, ALREADY_DELETED } from './ending/words';
 import { InviteLinkDialog } from './InviteLinkDialog';
 import { deleteCopy, lastAdmin, memberName, removalCopy, removalOf, type SpaceWord } from './rules';
 import { TeamFormDialog } from './TeamFormDialog';
@@ -207,6 +208,16 @@ export function useTeamActions({
   // Named by its team, so the refusal still says where it happened in the notification list.
   const fail = (error: string) => toast.error(`${team.name}: ${teamErrorMessage(error)}`);
 
+  function alreadyDeleted(result: TeamResult<unknown>) {
+    setAsking(null);
+    // Out of the sidebar at once, and the list read again.
+    teamChanges.gone(team.id);
+    teams.teamsChanged();
+    toast.show(ALREADY_DELETED);
+    onGone();
+    return result;
+  }
+
   async function changeRole(member: TeamMember, role: TeamRole) {
     if (!teams.host) return;
     const result = await teams.host.setRole(team.id, member.id, role);
@@ -222,6 +233,8 @@ export function useTeamActions({
   ): Promise<TeamResult<unknown>> {
     if (!ending) setAsking(null);
     const result = await teams.removeMember(team.id, member.id, ending);
+    // Somebody deleted it while they were leaving: there is no page to stay on.
+    if (!result.ok && self && result.error === 'not_found') return alreadyDeleted(result);
     if (!result.ok && ending) return result;
     setAsking(null);
     if (!result.ok) {
@@ -251,6 +264,7 @@ export function useTeamActions({
   async function deleteTeam(ending?: SpaceEnding): Promise<TeamResult<unknown>> {
     if (!ending) setAsking(null);
     const result = await teams.remove(team.id, ending);
+    if (!result.ok && result.error === 'not_found') return alreadyDeleted(result);
     if (!result.ok) {
       if (!ending) fail(result.error);
       return result;
@@ -323,6 +337,7 @@ export function useTeamActions({
           title={removeWords.title}
           message={removeWords.message}
           confirmLabel={removeWords.confirm}
+          focusCancel={removing.self}
           onCancel={() => setAsking(null)}
           onConfirm={() => void remove(removing.member, removing.self)}
         />

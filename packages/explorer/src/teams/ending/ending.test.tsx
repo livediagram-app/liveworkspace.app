@@ -197,7 +197,7 @@ describe('deleting the reader’s own space', () => {
 
   it('can go back to moving, and asks nothing about files when they made none', async () => {
     const { host, calls } = hostOf();
-    open(host, { kind: 'people' }, async () => ({ mine: 1, others: 0 }));
+    open(host, { kind: 'people' }, async () => ({ mine: 2, others: 0 }));
     const dialog = await askDelete();
     fireEvent.click(await within(dialog).findByRole('radio', { name: /Delete Them for Good/ }));
     fireEvent.click(within(dialog).getByRole('radio', { name: /Move Them/ }));
@@ -304,6 +304,85 @@ describe('the last space somebody has', () => {
     await fromMenu(NAME, 'Delete Space');
     expect(within(await screen.findByRole('dialog')).getAllByRole('button')).toHaveLength(1);
     expect(calls.remove).not.toHaveBeenCalled();
+  });
+});
+
+describe('what the dialogs say and hold', () => {
+  const load = async (mine: number, list: Partial<MyTeams> = {}) => {
+    open(hostOf(list).host, { kind: 'people' }, async () => ({ mine, others: 0 }));
+    const dialog = await askDelete();
+    await within(dialog).findByRole('radio', { name: /^Move (It|Them)/ });
+    return dialog;
+  };
+  const who = (dialog: HTMLElement, label: string) =>
+    document.getElementById(
+      within(dialog).getByLabelText(label).getAttribute('aria-describedby')!,
+    )!;
+
+  it('speaks of one file as one', async () => {
+    const dialog = await load(1);
+    expect(within(dialog).getByRole('radio', { name: /^Move It(?!e)/ })).toBeTruthy();
+    expect(within(dialog).getByRole('radio', { name: /^Delete It for Good/ })).toBeTruthy();
+    expect(within(dialog).getByLabelText('Move File To')).toBeTruthy();
+    expect(dialog.textContent).toContain('with its folder');
+  });
+
+  it('says who sees a space once when files and new files go to the same one', async () => {
+    const dialog = await load(3);
+    expect(who(dialog, 'Move Files To').className).not.toContain('sr-only');
+    expect(who(dialog, 'New Files Go To').className).toContain('sr-only');
+    fireEvent.change(within(dialog).getByLabelText('New Files Go To'), {
+      target: { value: 'works' },
+    });
+    expect(who(dialog, 'New Files Go To').className).not.toContain('sr-only');
+  });
+
+  it('gives a long space name whole under its picker, for a phone', async () => {
+    const name = 'The Northern Lights Research Collective';
+    const dialog = await load(3, { teams: [{ id: 'long', name, memberCount: 1 }] });
+    expect(dialog.querySelector('[data-ending="full-name"]')?.textContent).toBe(name);
+  });
+
+  it('starts leaving with focus on Cancel', async () => {
+    open(hostOf().host);
+    fireEvent.click(await screen.findByRole('button', { name: 'Leave Space' }));
+    const dialog = await screen.findByRole('dialog', { name: `Leave ${NAME}?` });
+    await waitFor(() => expect(document.activeElement).toBe(button(dialog, 'Cancel')));
+  });
+
+  it('starts the plain leave question on Cancel too', async () => {
+    open(hostOf({ defaultSpace: { id: 'spare', ask: false } }).host, {
+      kind: 'team',
+      id: 'works',
+      tab: 'people',
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Leave Team' }));
+    const dialog = await screen.findByRole('dialog');
+    await waitFor(() => expect(document.activeElement).toBe(button(dialog, 'Cancel')));
+  });
+
+  it('tells whoever loses to another’s delete that it has already been deleted', async () => {
+    const { host, calls } = hostOf();
+    calls.removeMember.mockResolvedValue({ ok: false, error: 'not_found' });
+    const { onNavigate } = open(host);
+    fireEvent.click(await screen.findByRole('button', { name: 'Leave Space' }));
+    const dialog = await screen.findByRole('dialog', { name: `Leave ${NAME}?` });
+    fireEvent.click(button(dialog, 'Leave Space'));
+    expect(await screen.findByText('This space has already been deleted.')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(onNavigate).toHaveBeenCalled();
+    // The list is read again, so the space leaves the sidebar.
+    await waitFor(() => expect(calls.onTeamsChanged).toHaveBeenCalled());
+  });
+
+  it('says the same to whoever deletes second', async () => {
+    const { host, calls } = hostOf();
+    calls.remove.mockResolvedValue({ ok: false, error: 'not_found' });
+    open(host);
+    const dialog = await askDelete();
+    await within(dialog).findByRole('radio', { name: /Move Them/ });
+    fireEvent.click(button(dialog, 'Delete Space'));
+    expect(await screen.findByText('This space has already been deleted.')).toBeTruthy();
   });
 });
 

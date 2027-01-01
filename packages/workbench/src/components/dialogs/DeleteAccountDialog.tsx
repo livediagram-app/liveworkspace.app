@@ -255,8 +255,11 @@ export function DeleteAccountDialog({
             >
               <p>
                 This permanently deletes your liveworkspace account and{' '}
-                <strong className={strong}>everything you own in every liveworkspace app</strong>
-                {appName ? `, not just ${appName}` : ''}:
+                <strong className={strong}>
+                  everything that is only yours in every liveworkspace app
+                </strong>
+                {appName ? `, not just ${appName}` : ''}. A space with other people in it carries on
+                without you. What goes:
               </p>
               <ul className="list-disc space-y-1 pl-5">
                 <li>

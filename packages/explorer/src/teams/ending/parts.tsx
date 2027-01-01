@@ -18,6 +18,9 @@ import type { MyTeams } from '../../data/teams';
 export const BODY =
   'flex flex-col gap-4 border-b border-slate-100 px-6 py-4 text-sm leading-relaxed text-slate-600 dark:border-slate-800 dark:text-slate-300';
 
+// About what a select holds on a 390 px phone.
+const LONG_NAME = 24;
+
 /** The person's other spaces, and whether the one going is where their new files go. */
 export function useOtherSpaces(mine: MyTeams | null, going: string) {
   const others = mine ? spaceChoices(mine, going) : [];
@@ -35,6 +38,7 @@ export function SpaceSelect({
   onChange,
   disabled,
   data,
+  saidAbove = false,
 }: {
   label: string;
   choices: readonly SpaceChoice[];
@@ -42,6 +46,8 @@ export function SpaceSelect({
   onChange: (id: string) => void;
   disabled?: boolean;
   data: string;
+  /** Who sees the chosen space is already on screen: it is still read out here. */
+  saidAbove?: boolean;
 }) {
   const id = useId();
   const chosen = choices.find((c) => c.id === value);
@@ -65,9 +71,15 @@ export function SpaceSelect({
           </option>
         ))}
       </Select>
+      {/* A phone's select cuts a long name short, so it is given whole under it. */}
+      {chosen && chosen.name.length > LONG_NAME && !saidAbove ? (
+        <p className="m-0 text-xs break-words sm:hidden" data-ending="full-name">
+          <bdi>{chosen.name}</bdi>
+        </p>
+      ) : null}
       <p
         id={`${id}-who`}
-        className={`m-0 text-xs ${
+        className={`${saidAbove ? 'sr-only ' : ''}m-0 text-xs ${
           chosen && !isPrivateChoice(chosen)
             ? 'text-amber-800 dark:text-amber-300'
             : 'text-slate-600 dark:text-slate-400'

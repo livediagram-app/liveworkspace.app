@@ -47,6 +47,11 @@ rest is [A deleted team](../004-index/one-explorer-contracts.md#a-deleted-team).
 | **Move Them** (selected) | To another space they are in, which they pick. Folders, the Trash and the space's Archive go along                         |
 | **Delete Them for Good** | Gone at once, not to the Trash. The dialog says how many, that it can't be undone, and asks for a tick before it lets them |
 
+- With one file the choices read **Move It** and **Delete It for Good**. Who sees a space is said once when the files and
+  new files go to the same one. A long space name is given whole under its picker on a phone.
+- Both dialogs, delete and leave, start with focus on **Cancel**.
+- Whoever loses to another's delete, leaving or deleting, reads "This space has already been deleted." and is taken off
+  its page.
 - Files others made there go back to them either way. The dialog says how many.
 - **What only they see is never moved.** Files archived before spaces had an Archive are their owner's alone. In the space
   the rest goes to, others could open them, so they stay as they are, and the person is given a space of their own for them
@@ -70,6 +75,8 @@ turns up in the old space after that goes home, and nothing is moved or deleted 
 on holding them under the space, for nobody else to open.
 
 ## Closing an account
+
+The page says so: everything that is only yours is deleted, and a space with other people in it carries on without you.
 
 A space other people are in carries on (owner). If the person closing was its only admin, whoever has been in it longest
 becomes one, and that holds when several people go at once. One nobody else is in goes with the account. A My Work not

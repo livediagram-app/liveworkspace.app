@@ -61,6 +61,7 @@ export function DeleteSpaceDialog({
   const target = others.some((o) => o.id === to) ? to : safestChoice(others);
   const asks = own && count.mine > 0;
   const forGood = asks && choice === 'delete';
+  const one = count.mine === 1;
   const ready =
     load.state === 'ready' && myTeams !== null && others.length > 0 && (!forGood || agreed);
 
@@ -137,12 +138,16 @@ export function DeleteSpaceDialog({
                 <Option
                   checked={choice === 'move'}
                   onSelect={() => setChoice('move')}
-                  label="Move Them"
-                  line="To another of your spaces, with their folders, Trash and Archive."
+                  label={one ? 'Move It' : 'Move Them'}
+                  line={
+                    one
+                      ? 'To another of your spaces, with its folder. It stays in the Trash or Archive if it’s there.'
+                      : 'To another of your spaces, with their folders, Trash and Archive.'
+                  }
                   data="move"
                 >
                   <SpaceSelect
-                    label="Move Files To"
+                    label={one ? 'Move File To' : 'Move Files To'}
                     choices={others}
                     value={target}
                     onChange={setTo}
@@ -153,9 +158,9 @@ export function DeleteSpaceDialog({
                 <Option
                   checked={choice === 'delete'}
                   onSelect={() => setChoice('delete')}
-                  label="Delete Them for Good"
+                  label={one ? 'Delete It for Good' : 'Delete Them for Good'}
                   line={
-                    count.mine === 1
+                    one
                       ? 'The one file, even if it’s in its Trash or Archive. It doesn’t go to the Trash, and this can’t be undone.'
                       : `All ${files(count.mine)}, any in its Trash and Archive included. They don’t go to the Trash, and this can’t be undone.`
                   }
@@ -186,6 +191,8 @@ export function DeleteSpaceDialog({
                 onChange={setNextDefault}
                 disabled={busy}
                 data="default"
+                // Who sees it is already said just above, when the files are moving to the same space.
+                saidAbove={asks && !forGood && nextDefault === target}
               />
             ) : null}
           </>
@@ -197,7 +204,7 @@ export function DeleteSpaceDialog({
         ) : null}
       </div>
       <DialogFooter>
-        <Button variant="secondary" onClick={onClose} disabled={busy}>
+        <Button variant="secondary" onClick={onClose} disabled={busy} autoFocus>
           Cancel
         </Button>
         <Button variant="primary" busy={busy} disabled={!ready} onClick={() => void send()}>

@@ -13,4 +13,5 @@ export function othersWords(n: number): string | null {
 }
 
 export const LAST_SPACE = 'It’s the only space you have. Make or join another first.';
+export const ALREADY_DELETED = 'This space has already been deleted.';
 export const PLAN_ENDS = 'Any paid plan of its own ends straight away.';
