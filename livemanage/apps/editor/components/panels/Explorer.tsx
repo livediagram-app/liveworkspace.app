@@ -9,6 +9,7 @@ import {
   explorerPath,
   useOpenItem,
   useThisBrowserList,
+  type OrganiseTelemetry,
   type ThisBrowserHost,
 } from '@liveworkspace/explorer';
 import { thisBrowserNewHref } from '@liveworkspace/explorer/this-browser';
@@ -58,7 +59,14 @@ function under(button: HTMLElement) {
   return { left: from, top: bottom, arrowOffset: Math.max(14, left + width / 2 - from) };
 }
 
-export function Explorer({ anchor, onClose }: { anchor: HTMLElement; onClose: () => void }) {
+type Props = {
+  anchor: HTMLElement;
+  /** A move into, between or out of teams saved, perhaps after this closed. */
+  onMoved: () => void;
+  onClose: () => void;
+};
+
+export function Explorer({ anchor, onMoved, onClose }: Props) {
   const { person, as, offline, change } = usePersonPage();
   const sheet = useIsMobileViewport();
   const signedIn = as.who.id !== '';
@@ -72,6 +80,10 @@ export function Explorer({ anchor, onClose }: { anchor: HTMLElement; onClose: ()
     open: true,
   });
   const items = useThisBrowserList('livemanage');
+  const organised: OrganiseTelemetry = (event, ...rest) => {
+    trackOrganise(event, ...rest);
+    if (event.startsWith('Team·')) onMoved();
+  };
   const inbox = useMemo(() => explorerInboxHost(viewer), [viewer]);
   const thisBrowser: ThisBrowserHost = {
     items,
@@ -138,7 +150,7 @@ export function Explorer({ anchor, onClose }: { anchor: HTMLElement; onClose: ()
         itemMenu={itemMenu}
         {...explorerLibrary}
         teamsHost={signedIn ? explorerTeamsHost : null}
-        onOrganise={trackOrganise}
+        onOrganise={organised}
         layout={sheet ? 'sheet' : 'side'}
         open
         notice={

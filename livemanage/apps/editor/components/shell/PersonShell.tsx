@@ -69,8 +69,9 @@ const VIEW_WORDS: Readonly<Record<View, string>> = {
 };
 
 /** Who can open them. The index is asked again as the Explorer or a dialog closes, since either can move someone into a
- *  team, and the file's own answer may be a minute behind. Where the two differ, the wider one is said. */
-function useWhoCanOpen(moving: boolean) {
+ *  team, and again as a move saves (`moves`), which may be after the Explorer closed. The file's own answer may be a
+ *  minute behind. Where the two differ, the wider one is said. */
+function useWhoCanOpen(moving: boolean, moves: number) {
   const { person, as, offline, draft, over } = usePersonPage();
   const unlisted = offline || !!draft;
   const [shareable, setShareable] = useState(!!as.shareCode);
@@ -85,6 +86,7 @@ function useWhoCanOpen(moving: boolean) {
   const item = useOpenItem(indexClient, person.id, as.shareCode ?? null, password, {
     offline: unlisted,
     open: !moving && !over,
+    changes: moves,
   });
   return { shareable, teamId: item?.teamId ?? person.teamId };
 }
@@ -129,7 +131,9 @@ export function PersonShell({ children }: { children: ReactNode }) {
   const { person, as, offline, draft, view, setView, open, over } = usePersonPage();
   const can = useCan();
   const [explorer, setExplorer] = useState<HTMLElement | null>(null);
-  const { shareable, teamId } = useWhoCanOpen(explorer !== null);
+  const [moves, setMoves] = useState(0);
+  const moved = useCallback(() => setMoves((n) => n + 1), []);
+  const { shareable, teamId } = useWhoCanOpen(explorer !== null, moves);
   const phone = useIsMobileViewport();
   useAiSourceScope({
     itemId: offline || draft ? null : person.id,
@@ -333,7 +337,9 @@ export function PersonShell({ children }: { children: ReactNode }) {
         </div>
         {draft ? null : <ItemTools />}
         {inbox.notices}
-        {explorer ? <Explorer anchor={explorer} onClose={() => setExplorer(null)} /> : null}
+        {explorer ? (
+          <Explorer anchor={explorer} onMoved={moved} onClose={() => setExplorer(null)} />
+        ) : null}
         {searching && !over ? (
           <SearchPanel commands={commands} onClose={() => setSearching(false)} />
         ) : null}

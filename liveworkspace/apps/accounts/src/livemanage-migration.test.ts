@@ -125,7 +125,7 @@ describe('livemanage in accounts', () => {
     const brand = emailBrand(env, 'livemanage.app');
     expect(brand).not.toEqual(emailBrand(env, null));
     expect(brand).toMatchObject({
-      word: 'people',
+      word: 'manage',
       home: 'https://www.livemanage.app',
       logo: 'https://www.livemanage.app/email/livemanage-mark-64.png',
     });

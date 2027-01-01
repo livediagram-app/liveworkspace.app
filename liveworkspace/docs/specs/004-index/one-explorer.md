@@ -2453,7 +2453,8 @@ Offline's list instead: its title, the app's picture of a local item (`LocalPrev
 and "Updated <relative time>". Its name renames it through the editor's own rename (the app's offline store, which
 writes Offline's list), and its ⋯ menu and right-click are Offline's (**Open**, **Rename**, which opens the same name field, **Sync <Kind>**
 signed in, **Delete <Kind>** asked first, for good; Thomas, 2026-12-29: "I can't rename my site in the ... menu"). Nothing about it is sent to the index. The editors read the index's copy
-through the package's `useOpenItem`.
+through the package's `useOpenItem`, which reads again when its host says the item changed: a move can save after the panel
+has closed, or be undone from its message.
 
 - **Which card.** The editor says whether the open item is kept only in this browser (its own offline check, the
   same that draws its header's Offline badge). While it is, the card is Offline's, whatever the index
