@@ -155,7 +155,7 @@ export function HeroDialogHeader({
             aria-label={backLabel ?? 'Back'}
             onClick={onBack}
             data-dialog-hero-back=""
-            className="group flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[11px] bg-[var(--hero-wash)] text-[var(--hero-ink)] shadow-[inset_0_0_0_1px_var(--hero-line)] transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--hero-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            className="group flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[11px] bg-[var(--hero-wash)] text-[var(--hero-ink)] shadow-[inset_0_0_0_1px_var(--hero-line)] transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--hero-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400"
           >
             <svg
               width="18"
