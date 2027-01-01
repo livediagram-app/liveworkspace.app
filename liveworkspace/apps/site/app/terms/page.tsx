@@ -80,7 +80,8 @@ const SECTIONS: LegalSection[] = [
           You can use every app without an account. If you create one, it signs you in to all of
           them. You are responsible for what happens under your account and for keeping access to
           your email address secure, since that is how you sign in. Closing your liveworkspace
-          account from any app that uses it closes it for all of them.
+          account from any app that uses it closes it for all of them. A space other people are in
+          carries on without you.
         </p>
       </>
     ),
@@ -112,6 +113,12 @@ const SECTIONS: LegalSection[] = [
           Nobody owns a space: its admins run it, and can remove anyone from it, the person it was
           made for included. If your own space is still called My Work, it stays yours, and nobody
           can remove you from it, until your account changes over.
+        </p>
+        <p>
+          An admin can delete a space for everyone in it. Files in it go back to whoever made them.
+          Someone deleting their own space chooses whether the files they made there move to another
+          space or are deleted for good, which can&rsquo;t be undone. Everyone always has at least
+          one space, so you can&rsquo;t delete or leave your last.
         </p>
       </>
     ),

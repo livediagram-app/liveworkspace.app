@@ -11,7 +11,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="explorer/folders/default-folders" title="Default Folders" description="Choose where new work lands when you create it without picking a place." categoryTitle="Explorer" categorySlug="explorer" parentArticle={{ title: 'Folders', slug: 'folders' }} subArticles={getSubArticles('folders').filter((a) => a.slug !== 'default-folders')}>
 
-A **default folder** is where your new <Noun plural /> go when you create one without choosing a place. With none set, they land at the top of [your own space](/help/explorer/personal-space/). Your defaults are your own: teammates choose theirs. The liveworkspace index keeps them for your account or guest identity, so they follow you to any browser, and it files each new <Noun /> by them.
+A **default folder** is where your new <Noun plural /> go when you create one without choosing a place. With none set, they go to your [default space](#default-space), which is [your own space](/help/explorer/personal-space/) until you choose another. Your defaults are your own: teammates choose theirs. The liveworkspace index keeps them for your account or guest identity, so they follow you to any browser, and it files each new <Noun /> by them.
 
 ## Setting a default from a folder
 
@@ -53,9 +53,10 @@ A default folder shows a small mark after its name, in the sidebar, the Explorer
 
 ## When You Create Something
 
-**New <Noun capital />** never asks where a <Noun /> goes: it is filed in your default folder, or in your own space when you have none.<ForApps app="livediagram"> A canvas is filed in the default folder for the mode it opens in (**Diagrams**, **Drawings** or **Workshops**), or in your own space when that has none.</ForApps>
+**New <Noun capital />** never asks where a <Noun /> goes: it is filed in your default folder, or in your default space when you have none.<ForApps app="livediagram"> A canvas is filed in the default folder for the mode it opens in (**Diagrams**, **Drawings** or **Workshops**), or in your default space when that has none.</ForApps>
 
 - Starting from inside a folder or a team keeps you there: that folder wins over your defaults.
+- **New** on a space's own page makes it in that space.
 - To file one <Noun /> somewhere else, use **Change Folder** on it afterwards.
 - As a guest it works the same way, and your folders and defaults move to your account when you sign in.<ForApps app="livedesign"> While you try things out as a guest, new designs are saved in this browser instead ([Offline Mode](/help/privacy-and-security/offline-mode/)), so they have no folder until you move them to your account.</ForApps><ForApps app="livesites"> While you try things out as a guest, new sites are saved in this browser instead ([Offline Mode](/help/privacy-and-security/offline-mode/)), so they have no folder until you move them to your account.</ForApps>
 
@@ -65,6 +66,14 @@ A default folder shows a small mark after its name, in the sidebar, the Explorer
   you just made, and the <Noun /> goes to your **<Per livediagram="Workshops" liveplanner="Kanban plans" />**
   default folder, with a note saying where. A <Noun /> you made inside a folder stays there.
 </AppNote>
+
+## Default Space
+
+Your **default space** is where new files go in every app when you don't choose a place and no default folder takes them: new files, templates, [kits](/help/explorer/start-a-project/), copies you make from a link, and what the API, the CLI and a connected AI tool make for you. It is your own space to begin with.
+
+To change it, open **Settings**, choose **Profile**, and pick a space under **Default Space**. Under each space it says who sees what is in it: in a shared space, everyone in it can open your new files.
+
+If you delete or leave your default space, you pick another as you do it. If someone else takes you out of it, you are asked the next time you make something. Until you pick, the API, the CLI and AI tools use the space you have been in longest.
 
 ## In Settings
 
