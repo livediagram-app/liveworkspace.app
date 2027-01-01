@@ -31,8 +31,10 @@ const HELP_DEV = process.env.HELP_DEV_ORIGIN ?? 'http://localhost:3020';
 // liveworkspace.app serves them at the same path. Locally the dev server serves the prefix itself.
 const ASSET_PREFIX = '/_liveworkspace';
 
+const shared: NextConfig = liveworkspaceNextConfig({ exportInDev: false });
+
 const nextConfig: NextConfig = {
-  ...liveworkspaceNextConfig({ exportInDev: false }),
+  ...shared,
   assetPrefix: ASSET_PREFIX,
   transpilePackages: [
     '@livediagram/ui',
@@ -62,6 +64,9 @@ const nextConfig: NextConfig = {
   ...(process.env.NODE_ENV === 'production'
     ? {}
     : {
+        // A file goes through the dev server whole (50 MB, @liveworkspace/files FILE_BYTES_MAX), where Next would cut it
+        // at 10 MB. In production the media Worker is asked directly.
+        experimental: { ...shared.experimental, proxyClientMaxBodySize: '51mb' },
         async rewrites() {
           // The help centre goes before the site's own files, as its route does in production. Its pages end in a slash
           // (it redirects /help/x to /help/x/) and the site drops one (/help/x/ to /help/x), so a page is forwarded
@@ -71,6 +76,9 @@ const nextConfig: NextConfig = {
             { source: '/help', destination: `${HELP_DEV}/help/` },
             { source: '/help/:path(.*\\.[^/]+)', destination: `${HELP_DEV}/help/:path` },
             { source: '/help/:path*', destination: `${HELP_DEV}/help/:path*/` },
+            // A file's address, answered by the one page that reads it, as the Worker does in production.
+            { source: '/file/share/:code', destination: '/file/share' },
+            { source: '/file/:id((?!share$)[^/]+)', destination: '/explorer/file' },
           ];
           const afterFiles = [
             { source: '/api/auth/:path*', destination: `${ACCOUNTS_DEV}/api/auth/:path*` },

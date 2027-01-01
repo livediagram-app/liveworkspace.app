@@ -39,6 +39,8 @@ describe('the Markdown pages', () => {
     pages.add('/pricing');
     pages.add('/blog');
     pages.add('/blog/*');
+    // A file's address, which the Worker answers with its one page (file-address.ts), never in the sitemap.
+    pages.add('/file/*');
     const lists = runWorkerFirst();
     expect(lists).toHaveLength(2);
     for (const list of lists) expect(new Set(list)).toEqual(pages);
