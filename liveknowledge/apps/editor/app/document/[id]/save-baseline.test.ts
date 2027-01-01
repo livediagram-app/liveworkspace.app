@@ -10,6 +10,7 @@ import {
   foldRemoteOpIntoBaseline,
   openSaveWindow,
   tabsChangedByPeersSince,
+  withOpsSince,
   type SaveBaselineRefs,
 } from './save-baseline';
 import { tabBroadcastOps } from './tab-broadcast-ops';
@@ -123,5 +124,43 @@ describe('tabsChangedByPeersSince', () => {
     ]);
     // Ops from before the mark are what the snapshot already had.
     expect(tabsChangedByPeersSince(journal, journal.next, new Set(['t1', 't2']))).toEqual([]);
+  });
+});
+
+// docs/specs/012-collaboration/resync-without-reload.md: a copy read while ops arrived may be older than they are.
+describe('withOpsSince', () => {
+  it("puts on the copy only its own tab's changes since the mark", () => {
+    const entries = [
+      { n: 1, op: peerMoves('a', 1) },
+      { n: 2, op: { ...peerMoves('a', 2), tabId: 'other' } as RoomOp },
+      { n: 3, op: peerMoves('b', 3) },
+      { n: 4, op: { kind: 'tab', tab: { ...tab([el('a', { x: 9 })]), id: 'other' } } as RoomOp },
+      { n: 5, op: { kind: 'document-meta', name: 'New' } as RoomOp },
+    ];
+    const read = tab([el('a'), el('b')]);
+    const saved = tab([el('a'), el('b', { x: 3 })]);
+    expect(withOpsSince(entries as never, 1, read, saved).elements).toEqual(saved.elements);
+    expect(withOpsSince(entries as never, 5, read, saved)).toBe(read);
+  });
+
+  it('puts a paragraph someone wrote since on the copy, and keeps one saved here later', () => {
+    const para = (id: string, text: string) => ({ id, type: 'paragraph', runs: [{ text }] });
+    const flow = (one: string, two: string) => ({
+      articles: { f: { blocks: [para('p1', one), para('p2', two)] } },
+    });
+    const wrote = (ops: unknown) =>
+      [{ n: 2, op: { kind: 'article', tabId: 't1', flow: 'f', ops } }] as never;
+    const read = { ...tab([]), ...flow('one', 'two') } as Tab;
+    const saved = { ...tab([]), ...flow('theirs', 'mine, later') } as Tab;
+    const set = (b: object) => ({ kind: 'put', block: b });
+    const out = withOpsSince(
+      wrote([set(para('p1', 'theirs')), set(para('p2', 'theirs'))]),
+      1,
+      read,
+      saved,
+    );
+    expect(out.articles).toEqual(saved.articles);
+    // Ops nobody can read leave the copy as it is.
+    expect(withOpsSince(wrote('no'), 1, read, saved).articles).toEqual(read.articles);
   });
 });

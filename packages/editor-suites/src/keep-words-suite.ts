@@ -440,6 +440,16 @@ export function describeKeepWords(b: KeepWordsBindings): void {
     }
   });
 
+  it('keeps an element added here when an op names it before its save has landed', () => {
+    const { a } = together(table([['a', '', '']]));
+    const made = { ...table([['mine', '', '']]), id: 'new' } as TestElement;
+    a.change((els) => [...els, made]);
+    a.startSave();
+    const other = { ...made, cells: [['theirs', '', '']] };
+    a.receive({ kind: 'el', tabId: T, op: { kind: 'update', element: other } } as Op);
+    expect(a.el('new')!.cells).toEqual([['mine', '', '']]);
+  });
+
   it('costs little when an edit arrives in a table of 200 cells with one typed here', () => {
     const cells = Array.from({ length: 20 }, (_, r) =>
       Array.from({ length: 10 }, (_, c) => `cell ${r} ${c}`),

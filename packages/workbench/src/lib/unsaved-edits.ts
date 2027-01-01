@@ -284,7 +284,7 @@ export function createUnsavedEdits<T extends TabOf<E>, E extends El>(
     apply: (tabs: T[]) => T[],
     side: Side,
   ): T {
-    const keys = [...Object.keys((op.patch ?? {})), ...((op.clear ?? []) as string[])];
+    const keys = [...Object.keys(op.patch ?? {}), ...((op.clear ?? []) as string[])];
     return keys.reduce((tab, key) => {
       if (whole.includes(key)) return mergedField(mine, tab, was, key, apply, side);
       const [m, n, w] = [mine, now, was].map((t) => (t as Bag)[key]);

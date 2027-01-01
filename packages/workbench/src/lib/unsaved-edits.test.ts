@@ -174,6 +174,24 @@ describe('afterOp: a peer’s op', () => {
     expect(other[0]!.elements[0]).toBe(element);
   });
 
+  it('leaves the other tabs as they are', () => {
+    const was = tab([el('a')]);
+    const other = { ...tab([]), id: 'other' };
+    const element = el('a', { label: 'theirs' });
+    const op = { kind: 'el', tabId: 't', op: { kind: 'update', element } };
+    const put = (tabs: Tab[]) => tabs.map((t) => (t.id === 't' ? tab([element]) : t));
+    const out = edits.afterOp([tab([el('a', { x: 5 })]), other], put, op as never, [was, other]);
+    expect(out[0]!.elements[0]).toMatchObject({ x: 5, label: 'theirs' });
+    expect(out[1]).toBe(other);
+  });
+
+  it('leaves the edits here alone when an op names no element', () => {
+    const was = tab([el('a')]);
+    const mine = [tab([el('a', { x: 5 })])];
+    const op = { kind: 'el', tabId: 't', op: { kind: 'remove' } };
+    expect(edits.afterOp(mine, (t) => t, op as never, [was])).toBe(mine);
+  });
+
   it('says when what was changed here is deleted there', () => {
     const by = side('mine');
     const remove = (tabs: Tab[]) =>
@@ -222,7 +240,7 @@ describe('afterOp: a peer’s op', () => {
     const by = side('mine');
     const meta = (tabs: Tab[]) =>
       tabs.map(({ font: _font, ...t }) => ({
-        ...(t),
+        ...t,
         name: 'Theirs',
         sum: 5,
         things: { a: '9' },

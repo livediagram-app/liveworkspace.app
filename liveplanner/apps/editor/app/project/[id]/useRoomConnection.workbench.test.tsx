@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { awaySince } from '@liveworkspace/workbench/lib/away-edits';
 import type { RoomHandlers } from '@/lib/api-client';
 
 // The room under a workbench session (docs/specs/013-workspace/blueprints/workbench-embeds.md "The
@@ -114,5 +115,40 @@ describe('useRoomConnection under a workbench session', () => {
     room.handlers!.onAccessChanged!();
 
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+});
+
+// docs/specs/012-collaboration/resync-without-reload.md "Joining" and "Work done while disconnected".
+describe('useRoomConnection as the room opens and drops', () => {
+  const SETTERS = Object.fromEntries(
+    [
+      'markSeen',
+      'onRoomJoined',
+      'setFollowerIds',
+      'setLiveAgents',
+      'setLivePresence',
+      'setRemoteAvatars',
+      'setRemoteCursors',
+      'setRemoteSelections',
+      'setRemoteTabFocus',
+      'setRemoteViewports',
+    ].map((name) => [name, vi.fn()]),
+  );
+  const roster = [{ id: 'p0', key: 'k', name: 'Bo', color: '#000' }];
+
+  it('reads what changed before it joined once, and knows the edits made after a drop', async () => {
+    const resyncFromServer = vi.fn(async () => undefined);
+    const { unmount } = mount(undefined, { ...SETTERS, resyncFromServer } as never);
+    await waitFor(() => expect(room.handlers).not.toBeNull());
+    // A room never joined cannot have left an edit behind.
+    room.handlers!.onClose!();
+    expect(awaySince()).toBe(0);
+    room.handlers!.onPresence(roster as never, []);
+    room.handlers!.onPresence(roster as never, []);
+    expect(resyncFromServer.mock.calls).toEqual([[{ joined: true }]]);
+    room.handlers!.onClose!();
+    expect(awaySince()).toBeGreaterThan(0);
+    unmount();
+    expect(awaySince()).toBe(0);
   });
 });

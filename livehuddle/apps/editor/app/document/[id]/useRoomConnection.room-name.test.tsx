@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { awaySince } from '@liveworkspace/workbench/lib/away-edits';
 import type { RoomHandlers } from '@/lib/api-client';
 import { createRoomNameSync } from './room-name-sync';
 
@@ -22,7 +23,8 @@ async function mount(localName: string) {
   const self = { id: 'guest_1', name: localName, color: '#0ea5e9', status: 'online' as const };
   const sync = createRoomNameSync();
   const adoptRoomName = vi.fn();
-  renderHook(() =>
+  const resyncFromServer = vi.fn();
+  const { unmount } = renderHook(() =>
     useRoomConnection({
       hydrated: true,
       documentId: 'doc-1',
@@ -40,7 +42,7 @@ async function mount(localName: string) {
       },
       sessionShareCodeRef: { current: null },
       roomRef: { current: null },
-      resyncFromServer: vi.fn(),
+      resyncFromServer,
       markSeen: vi.fn(),
       loadedTabIdsRef: { current: new Set<string>() },
       roomNameSync: sync,
@@ -57,7 +59,7 @@ async function mount(localName: string) {
     } as unknown as Parameters<typeof useRoomConnection>[0]),
   );
   await waitFor(() => expect(room.handlers).not.toBeNull());
-  return { sync, adoptRoomName };
+  return { sync, adoptRoomName, resyncFromServer, unmount };
 }
 
 const roster = (...people: { key: string; name: string }[]) =>
@@ -88,5 +90,22 @@ describe('useRoomConnection and our presence name', () => {
     room.handlers!.onCollabKey!('k-me');
     room.handlers!.onPresence(roster({ key: 'k-peer', name: 'Bo' }), []);
     expect(adoptRoomName).not.toHaveBeenCalled();
+  });
+});
+
+// docs/specs/012-collaboration/resync-without-reload.md "Joining" and "Work done while disconnected".
+describe('useRoomConnection as the room opens and drops', () => {
+  it('reads what changed before it joined once, and knows the edits made after a drop', async () => {
+    const { resyncFromServer, unmount } = await mount('Me');
+    // A room never joined cannot have left an edit behind.
+    room.handlers!.onClose!();
+    expect(awaySince()).toBe(0);
+    room.handlers!.onPresence(roster({ key: 'k', name: 'Bo' }), []);
+    room.handlers!.onPresence(roster({ key: 'k', name: 'Bo' }), []);
+    expect(resyncFromServer.mock.calls).toEqual([[{ joined: true }]]);
+    room.handlers!.onClose!();
+    expect(awaySince()).toBeGreaterThan(0);
+    unmount();
+    expect(awaySince()).toBe(0);
   });
 });
