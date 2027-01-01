@@ -57,6 +57,9 @@ yet, numbers that could not be read (with Try Again), and a guest asked to sign 
 
 ## Needs You
 
+The all clear speaks only for what was looked at. For a guest Editor, or when the links or answers could not be asked
+for, it says nothing of links or answers, and why. A page removed since publishing keeps its name in What Has Changed.
+
 | Problem                                                    | Its button     | Opens                                                       |
 | ---------------------------------------------------------- | -------------- | ----------------------------------------------------------- |
 | A link to a page the site doesn't have                     | Show Me        | The link, selected on its page                              |

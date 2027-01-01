@@ -167,6 +167,8 @@ export type PageWeight = {
 export type Fingerprints = {
   /** Per page id: its route, title, SEO and sections. */
   pages: Record<string, string>;
+  /** Per page id: what it was called, so a page since removed can still be named; absent from an older build. */
+  pageNames?: Record<string, string>;
   header: string;
   footer: string;
   theme: string;

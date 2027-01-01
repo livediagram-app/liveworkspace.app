@@ -49,7 +49,7 @@ export function DashCard({
       // Focused by its jump link, so the keyboard carries on from here.
       tabIndex={-1}
       {...(label ? { 'aria-label': label } : { 'aria-labelledby': `${id}-title` })}
-      className={`relative isolate scroll-mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white outline-none before:pointer-events-none before:absolute before:-right-24 before:-top-24 before:-z-10 before:size-72 before:rounded-full before:bg-radial before:to-transparent before:to-70% focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-800 dark:bg-slate-900 ${TINT[tint]} ${className}`}
+      className={`relative isolate scroll-mt-[76px] overflow-hidden rounded-2xl border border-slate-200 bg-white outline-none before:pointer-events-none before:absolute before:-right-24 before:-top-24 before:-z-10 before:size-72 before:rounded-full before:bg-radial before:to-transparent before:to-70% focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-800 dark:bg-slate-900 ${TINT[tint]} ${className}`}
     >
       {children}
     </section>

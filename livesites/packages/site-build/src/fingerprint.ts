@@ -38,6 +38,7 @@ export function fingerprints(site: Site): Fingerprints {
     pages[page.id] = fnv1a(stableJson({ page, sections: sectionsOf(site, page.id) }));
   return {
     pages,
+    pageNames: Object.fromEntries(site.pages.map((p) => [p.id, p.title.trim() || p.route])),
     header: fnv1a(stableJson(sectionsOf(site, SITE_HEADER))),
     footer: fnv1a(stableJson(sectionsOf(site, SITE_FOOTER))),
     theme: fnv1a(stableJson(site.theme)),
@@ -101,7 +102,12 @@ export function changeList(
   }
   for (const id of Object.keys(live.pages))
     if (now.pages[id] === undefined)
-      out.push({ kind: 'page', pageId: id, title: null, change: 'removed' });
+      out.push({
+        kind: 'page',
+        pageId: id,
+        title: live.pageNames?.[id] ?? null,
+        change: 'removed',
+      });
   if (live.theme !== now.theme) {
     const { themeParts: was } = live;
     const parts = was

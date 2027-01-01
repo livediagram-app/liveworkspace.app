@@ -201,6 +201,26 @@ describe('Needs You', () => {
     expect(within(clear as HTMLElement).getByRole('button', { name: 'Copy Link' })).toBeTruthy();
   });
 
+  it('calls nothing clear that a guest’s dashboard never looked at', async () => {
+    const { container } = await show(
+      liveStatus({ changes: 0, can: { publish: false, manage: false, signedIn: false } }),
+    );
+    const clear = container.querySelector('[data-all-clear]')!;
+    expect(clear.textContent).toContain('Sign in to check its links and see new answers.');
+    expect(clear.textContent).not.toContain('every link works');
+    expect(clear.textContent).not.toContain('every answer has been seen');
+  });
+
+  it('leaves room above a jumped-to card for the corner card, and pictures the site on a phone', async () => {
+    const { container } = await show(liveStatus({ changes: 0 }));
+    for (const c of container.querySelectorAll('[data-dash-card]'))
+      expect(c.className).toContain('scroll-mt-[76px]');
+    const picture = card('publishing').getAllByText(
+      (_, e) => e?.hasAttribute('data-picture') === true,
+    )[0]!;
+    expect(picture.closest('.phone\\:hidden')).toBeNull();
+  });
+
   it('opens the Social Picture window for a site with none', async () => {
     delete ctx.site!.settings.socialImage;
     await show(liveStatus({ changes: 0 }));

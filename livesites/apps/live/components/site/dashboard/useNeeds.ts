@@ -9,7 +9,12 @@ import { useSite } from '../useSite';
 import { newAnswers, siteProblems, type NeedsItem } from './dashboard-problems';
 import { useDashboard } from './dashboard-store';
 
-export function useNeeds(): { items: readonly NeedsItem[]; checking: boolean } {
+export function useNeeds(): {
+  items: readonly NeedsItem[];
+  checking: boolean;
+  /** Why the answers and links were never looked at, so no all clear speaks for them; null when they were. */
+  unchecked: 'guest' | 'failed' | null;
+} {
   const { site } = useSite();
   const status = usePublishStatus();
   const unreached = useContactReach(site);
@@ -28,5 +33,6 @@ export function useNeeds(): { items: readonly NeedsItem[]; checking: boolean } {
         : [],
     [site, status, dead, answers, unreached],
   );
-  return { items, checking: signedIn && !asked };
+  const unchecked = !signedIn ? 'guest' : answers === null || dead === null ? 'failed' : null;
+  return { items, checking: signedIn && !asked, unchecked };
 }

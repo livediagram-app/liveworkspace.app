@@ -83,7 +83,7 @@ export function LiveCard({
     >
       <div className="grid gap-x-7 gap-y-6 @2xl:grid-cols-[240px_minmax(0,1fr)] @4xl:grid-cols-[240px_minmax(0,1fr)_280px]">
         {home ? (
-          <div className="phone:hidden">
+          <div>
             <BrowserPicture
               site={site}
               pageId={home.id}

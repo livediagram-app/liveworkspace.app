@@ -34,7 +34,20 @@ describe('the changes, named', () => {
     const list = changeList(live, now, site.pages);
     expect(list).toHaveLength(countChanges(live, now));
     expect(list).toContainEqual({ kind: 'page', pageId: 'new', title: '/about', change: 'added' });
-    expect(list).toContainEqual({ kind: 'page', pageId: gone.id, title: null, change: 'removed' });
+    expect(list).toContainEqual({
+      kind: 'page',
+      pageId: gone.id,
+      title: gone.title,
+      change: 'removed',
+    });
+    // A build from before names were kept says only that a page went.
+    const { pageNames: _, ...older } = live;
+    expect(changeList(older, now, site.pages)).toContainEqual({
+      kind: 'page',
+      pageId: gone.id,
+      title: null,
+      change: 'removed',
+    });
     expect(list).toContainEqual({ kind: 'theme', parts: ['colours'] });
     expect(list).toContainEqual({ kind: 'settings' });
   });

@@ -137,6 +137,7 @@ export function SiteDashboard() {
           status={status}
           items={needs.items}
           checking={needs.checking}
+          unchecked={needs.unchecked}
           answersLine={answersSoFar(answers?.forms ?? [])}
           onAct={act}
         />

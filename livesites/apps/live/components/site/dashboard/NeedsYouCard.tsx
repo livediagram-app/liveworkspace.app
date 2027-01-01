@@ -45,6 +45,7 @@ export function NeedsYouCard({
   status,
   items,
   checking,
+  unchecked,
   answersLine,
   onAct,
 }: {
@@ -53,6 +54,7 @@ export function NeedsYouCard({
   items: readonly NeedsItem[];
   /** The answers and links are still being asked for: nothing is called clear yet. */
   checking: boolean;
+  unchecked: 'guest' | 'failed' | null;
   /** "38 answers so far, all seen.", or null with none. */
   answersLine: string | null;
   onAct: (item: NeedsItem, from: HTMLElement) => void;
@@ -124,19 +126,36 @@ export function NeedsYouCard({
           ))}
         </div>
       ) : (
-        <AllClear site={site} status={status} answersLine={answersLine} />
+        <AllClear site={site} status={status} unchecked={unchecked} answersLine={answersLine} />
       )}
     </DashCard>
   );
 }
 
+/** Only what was looked at is called clear. */
+function allClearWords(live: boolean, upToDate: boolean, unchecked: 'guest' | 'failed' | null) {
+  const state = `Your site is live${upToDate ? ' and up to date' : ''}`;
+  if (unchecked) {
+    const rest =
+      unchecked === 'guest'
+        ? 'Sign in to check its links and see new answers.'
+        : 'Its links and new answers couldn’t be checked just now.';
+    return `${live ? `${state}. ` : ''}Every page has its title and picture. ${rest}`;
+  }
+  return live
+    ? `${state}, and every link works. Every page has its title and picture, and every answer has been seen.`
+    : 'Every link works, and every page has its title and picture. Answers from your forms show here once you publish.';
+}
+
 function AllClear({
   site,
   status,
+  unchecked,
   answersLine,
 }: {
   site: Site;
   status: PublishStatus;
+  unchecked: 'guest' | 'failed' | null;
   answersLine: string | null;
 }) {
   const home = site.pages.find((p) => p.route === '/') ?? site.pages[0];
@@ -166,9 +185,7 @@ function AllClear({
           {live ? 'Nothing needs you' : 'Ready when you are'}
         </p>
         <p className="mt-1 max-w-[46ch] text-sm leading-relaxed text-pretty text-slate-600 dark:text-slate-300">
-          {live
-            ? `Your site is live${upToDate ? ' and up to date' : ''}, and every link works. Every page has its title and picture, and every answer has been seen.`
-            : 'Every link works, and every page has its title and picture. Answers from your forms show here once you publish.'}
+          {allClearWords(live, upToDate, unchecked)}
         </p>
         {live && answersLine ? (
           <p className="mt-1 text-[13px] text-slate-600 dark:text-slate-400">{answersLine}</p>
