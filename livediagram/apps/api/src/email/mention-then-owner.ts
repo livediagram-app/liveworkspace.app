@@ -9,7 +9,8 @@ import { notifyMentioned, notifyNewComment } from './notifications';
 
 // The mention emails, then the owner's one email for the comment (email/comment-emails.ts): the comment's own
 // path held the owner's new-comment email back because this mention covers it, so when the owner was mentioned and
-// their mention email did not go (a refused claim, the author over the hourly cap), the new-comment email goes here.
+// their mention email did not go (a refused claim, the author over the hourly cap, a failed send), the new-comment
+// email goes here.
 // With the owner's notifyMentions off the comment's path already sent it, and its throttle keeps this a no-op.
 export async function mentionThenOwner(
   env: DocumentEnv,

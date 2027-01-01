@@ -321,6 +321,17 @@ describe('notifyMentioned', () => {
     ]);
   });
 
+  it('leaves out a person whose email failed to send, so the caller can fall back', async () => {
+    const { notifier, sent } = setup({
+      reachable: { user_priya: 'priya@x.com' },
+      unsendable: ['priya@x.com'],
+    });
+    expect(await notifier.notifyMentioned(on, { ...input, recipients: [priya, invited] })).toEqual([
+      invited.id,
+    ]);
+    expect(sent.map((e) => e.to)).toEqual(['invited@x.com']);
+  });
+
   it('does nothing when email is off, for no one, or when the recipient opted out', async () => {
     const { notifier, sent } = setup();
     expect(await notifier.notifyMentioned(off, input)).toEqual([]);

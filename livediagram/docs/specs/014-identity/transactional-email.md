@@ -42,8 +42,8 @@ once a minute a document, `reportOwnerActivity` from `@liveworkspace/index-app`)
    the owner, the canvas is a team's and the owner's `notifyMentions` is on,
    the mention email (5, which quotes it) is the owner's one email and this
    one is not sent. With `notifyMentions` off this one still goes. And when the
-   mention email to the owner is then refused (a duplicate claim, or the
-   author over the hourly cap), the mention route sends this one in its place,
+   mention email to the owner then does not go (a duplicate claim, the
+   author over the hourly cap, or a failed send), the mention route sends this one in its place,
    so the owner is never left with neither
    ([Comment mentions](../012-collaboration/comment-mentions.md) "The email").
 4. **Action assigned** (opt-out `notifyActionAssigned`): a teammate assigned

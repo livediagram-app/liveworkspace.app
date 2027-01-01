@@ -448,9 +448,9 @@ export function createNotifier<E, M extends NotifierEmail = NotifierEmail>(
         input.commentText,
         null,
       );
-      const sent = pending.filter((_, i) => allowed[i]);
-      await Promise.all(sent.map(({ to }) => deps.send(env, { ...email, to })));
-      return sent.map(({ id }) => id);
+      const claimed = pending.filter((_, i) => allowed[i]);
+      const went = await Promise.all(claimed.map(({ to }) => deps.send(env, { ...email, to })));
+      return claimed.flatMap(({ id }, i) => (went[i]!.sent ? [id] : []));
     },
 
     // Someone asked these people to approve an item (the index's `approval_requested` notice). Each approver who has

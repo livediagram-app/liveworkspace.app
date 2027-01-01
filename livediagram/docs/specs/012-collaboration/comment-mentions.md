@@ -117,7 +117,7 @@ The server decides everything that matters:
   path. That path holds it back when the owner is mentioned in every new comment, the canvas is a team's and the
   owner's `notifyMentions` is on (`apps/api/src/email/comment-emails.ts`). The
   mention route then sends it after all if the owner was among the recipients but their mention email did not go
-  (refused claim, hourly cap): `notifyMentioned` answers whom it emailed.
+  (refused claim, hourly cap, a failed send): `notifyMentioned` answers whom it emailed.
   The rule is every app's, written once in `@liveworkspace/api-core` (`comment-emails`). What differs here is bound:
   the mention email is the editor's own request, later than the comment, so the comment's path asks whether it will
   reach the owner where the other apps, which send both from one place, wait to see that it did.
