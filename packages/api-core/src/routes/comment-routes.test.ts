@@ -66,8 +66,7 @@ function kit(elements: El[], over: Partial<Bindings> = {}) {
   const tab: Tab = { id: 't1', rev: 1, orderIndex: 0, elements };
   const stale = new Error('stale');
   const relayed: Delta[] = [];
-  const emailOwner = vi.fn<Bindings['emailOwner']>(async () => {});
-  const emailMentioned = vi.fn<NonNullable<Bindings['emailMentioned']>>(async () => {});
+  const emailComment = vi.fn<Bindings['emailComment']>(async () => {});
   const push = vi.fn<Bindings['push']>(async () => {});
   const writeOver = vi.fn<Bindings['writeOver']>(async (_ctx, _id, next) => {
     tab.elements = next.elements;
@@ -140,9 +139,7 @@ function kit(elements: El[], over: Partial<Bindings> = {}) {
     threadAt: (el) => el.thread,
     fullError: 'thread_full',
     hosts: null,
-    emailEnabled: () => true,
-    emailOwner,
-    emailMentioned,
+    emailComment,
     mentionedAt: (tabId) => tabId,
     push,
     edits: true,
@@ -189,8 +186,7 @@ function kit(elements: El[], over: Partial<Bindings> = {}) {
     relayed,
     stale,
     writeOver,
-    emailOwner,
-    emailMentioned,
+    emailComment,
     push,
   };
 }
@@ -242,7 +238,7 @@ describe('who may write', () => {
 
 describe('add', () => {
   it('stamps the author, writes at the revision read and tells the room without their id', async () => {
-    const { call, tab, relayed, writeOver, push, emailOwner } = kit([box('a')]);
+    const { call, tab, relayed, writeOver, push, emailComment } = kit([box('a')]);
     const res = await call('POST', '', {
       body: { elementId: 'a', text: ' hi ' },
       owner: 'user_ana',
@@ -263,7 +259,7 @@ describe('add', () => {
     ]);
     const { authorId: _a, ...seen } = made;
     expect(relayed).toEqual([{ kind: 'comment-add', comment: seen }]);
-    expect(emailOwner).toHaveBeenCalledTimes(1);
+    expect(emailComment).toHaveBeenCalledTimes(1);
     expect(push.mock.calls[0]![2]).toMatchObject({
       tabId: 't1',
       authorId: 'user_ana',
@@ -320,13 +316,13 @@ describe('add', () => {
   });
 
   it('answers 409 on a full thread, telling nobody', async () => {
-    const { call, saw, emailOwner, relayed } = kit([box('a', [comment('c1'), comment('c2')])]);
+    const { call, saw, emailComment, relayed } = kit([box('a', [comment('c1'), comment('c2')])]);
     const body = { elementId: 'a', text: 'hi' };
     expect(await saw(await call('POST', '', { body, owner: 'guest' }))).toEqual([
       409,
       'thread_full',
     ]);
-    expect([emailOwner.mock.calls.length, relayed.length]).toEqual([0, 0]);
+    expect([emailComment.mock.calls.length, relayed.length]).toEqual([0, 0]);
   });
 
   it('takes the product’s own fields, or its refusal', async () => {
@@ -400,35 +396,28 @@ describe('a thread that sits somewhere on its element', () => {
 
 describe('who hears of a comment', () => {
   const mentions = [{ handle: 'Ana', name: 'Ana', userId: 'user_ana' }];
-  const add = async (over: Partial<Bindings>, who: { owner?: string; token?: string } = {}) => {
-    const k = kit([box('a')], over);
+  const add = async (who: { owner?: string; token?: string }) => {
+    const k = kit([box('a')]);
     await k.call('POST', '', { body: { elementId: 'a', text: 'hi @Ana', mentions }, ...who });
     return k;
   };
 
-  it('emails the owner of another’s comment, and the teammates it mentions', async () => {
-    const theirs = await add({}, { owner: 'user_ana' });
-    expect(theirs.emailOwner).toHaveBeenCalledTimes(1);
-    expect(theirs.emailMentioned.mock.calls[0]!.slice(1, 3)).toEqual([
-      { id: 'D', ownerId: OWNER, teamId: 'team' },
-      'user_ana',
+  // Who then gets which email is `../comment-emails`, tested there.
+  it('hands its emails the comment as stored, who wrote it and where, and whether an agent did', async () => {
+    const { emailComment, tab, push } = await add({ owner: 'user_ana' });
+    expect(emailComment.mock.calls.map(([, posted]) => posted)).toEqual([
+      {
+        item: { id: 'D', ownerId: OWNER, teamId: 'team' },
+        authorId: 'user_ana',
+        comment: tab.elements[0]!.thread!.comments[0],
+        agent: false,
+        at: 't1',
+      },
     ]);
-    expect(theirs.emailMentioned.mock.calls[0]![4]).toBe('t1');
-    expect((await add({})).emailOwner).not.toHaveBeenCalled();
-  });
-
-  it('emails nobody with email off, no team, no mention or a token', async () => {
-    const off = await add({ emailEnabled: () => false }, { owner: 'user_ana' });
-    expect(off.emailOwner).not.toHaveBeenCalled();
-    expect(off.push).toHaveBeenCalledTimes(1);
-    const alone = async (_env: Env, id: string) => ({ id, ownerId: OWNER, teamId: null });
-    expect((await add({ getItem: alone })).emailMentioned).not.toHaveBeenCalled();
-    expect((await add({}, { token: 'tok' })).emailMentioned).not.toHaveBeenCalled();
-    const plain = kit([box('a')]);
-    await plain.call('POST', '', { body: { elementId: 'a', text: 'hi' } });
-    expect(plain.emailMentioned).not.toHaveBeenCalled();
-    const none = await add({ emailMentioned: null }, { owner: 'user_ana' });
-    expect(none.emailOwner).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenCalledTimes(1);
+    const agents = await add({ token: 'tok' });
+    expect(agents.emailComment.mock.calls[0]![1]).toMatchObject({ agent: true });
+    expect(agents.push).not.toHaveBeenCalled();
   });
 });
 
@@ -531,6 +520,13 @@ describe('react', () => {
     });
     expect([mine!.by, mine!.person]).not.toContain('k');
     expect(JSON.stringify(relayed)).not.toContain(OWNER);
+  });
+
+  it.each(['', '   '])('reacts as Anonymous under a profile name of %j', async (name) => {
+    const getParticipant = async () => ({ name, color: '#222' });
+    const { call, relayed } = kit([box('a', [comment('c1')])], { getParticipant });
+    await call(...react({ emoji: 'heart', on: true }));
+    expect(relayed).toMatchObject([{ name: 'Anonymous' }]);
   });
 
   it('refuses a token, a bad body and a resolved thread, and takes one back', async () => {

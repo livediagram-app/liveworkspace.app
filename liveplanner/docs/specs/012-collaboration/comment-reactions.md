@@ -89,6 +89,9 @@ are not drawn.
   session. It is never the frame's: a claimed `person` is taken out, and a session with no identity stamps none. It
   is what lets a closed account's reactions read **Deleted account**, and the reaction stores it as
   `CommentReaction.person`. A closed account's anonymising (`anonymisePlan`) finds it on the canvas comments of every tab of the plan as well as on its cards' threads. It finds the reactions of the guests merged into the account (the purge door's `guests`) the same way, by each guest's `person` (Work Tracker 1241).
+- **A reaction always has a name.** Someone whose profile name is empty, or only spaces, reacts as **Anonymous**, the
+  name their comments carry. A blank name is replaced where a reaction is stored (`withReaction`, `cleanReactions`), so
+  every way in keeps it, and one stored blank before reads Anonymous too (`reactionGroups`).
 - The room stamps the delta's `name` and `by` from the sender's presence, as it stamps a posted comment's author,
   so nobody reacts in someone else's name: the key is the one the server pinned on the session, whatever the
   frame or its `hello` claimed. A Participant's reaction is a participation delta: the room relays it

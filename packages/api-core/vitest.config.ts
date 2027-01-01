@@ -11,6 +11,8 @@ export default defineProject({
         'src/person-identity.ts': WHOLE,
         // A gap here lets a save relabel or reword somebody else's comment, or shows a reader other people's ids.
         'src/comments.ts': WHOLE,
+        // A gap here leaves an item's owner with no email for a comment, or with two.
+        'src/comment-emails.ts': WHOLE,
         // A gap here lets a changeset past the checks its product binds: whose tab, what is held, which revision.
         'src/changesets/request.ts': WHOLE,
         'src/changesets/submit.ts': WHOLE,

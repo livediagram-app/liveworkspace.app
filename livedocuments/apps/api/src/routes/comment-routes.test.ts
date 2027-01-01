@@ -168,6 +168,17 @@ describe('react', () => {
     expect((await threadOf('a'))!.comments[0]!.reactions).toBeUndefined();
   });
 
+  it.each(['', '   '])(
+    'stores a reaction as Anonymous under a profile name of %j',
+    async (name) => {
+      setTestProfile('guest', name, '#3b82f6');
+      seed([shape('a', { commentThread: { resolved: false, comments: [comment('c1')] } })]);
+      const as = { owner: 'guest', code: 'VIEW' };
+      expect((await react({ emoji: 'eyes', on: true }, as)).status).toBe(204);
+      expect((await threadOf('a'))!.comments[0]!.reactions).toMatchObject([{ name: 'Anonymous' }]);
+    },
+  );
+
   it('refuses a bad body, an unknown comment, a GET, an agent and a Viewer', async () => {
     seed([shape('a', { commentThread: { resolved: false, comments: [comment('c1')] } })]);
     expect((await react({ emoji: 'rocket', on: true, key: 'k' })).status).toBe(400);

@@ -47,7 +47,15 @@ type Env = { email: boolean };
 type Sent = NotifierEmail & { to: string };
 
 // One app's notifier over fakes: who is reachable, the item's claims, the sender's allowance, and plain templates.
-function setup(opts: { reachable?: Record<string, string>; allow?: number; made?: number } = {}) {
+function setup(
+  opts: {
+    reachable?: Record<string, string>;
+    allow?: number;
+    made?: number;
+    /** Addresses a send fails for. */
+    unsendable?: string[];
+  } = {},
+) {
   const reachable = opts.reachable ?? {};
   const store = claimsDb();
   const sent: Sent[] = [];
@@ -59,7 +67,11 @@ function setup(opts: { reachable?: Record<string, string>; allow?: number; made?
   };
   const deps: NotifierDeps<Env> = {
     enabled: (env) => env.email,
-    send: async (_env, email) => void sent.push(email),
+    send: async (_env, email) => {
+      if (opts.unsendable?.includes(email.to)) return { sent: false };
+      sent.push(email);
+      return { sent: true };
+    },
     isAccount: (id) => id.startsWith('user_'),
     recipients: vi.fn(
       async (_env: Env, ids: readonly string[]) =>
@@ -257,6 +269,25 @@ describe('notifyMentions', () => {
     expect(sent[0]!.html).toBe('comment c1 tab-1/section-thread-a');
   });
 
+  // The caller holds an owner's new-comment email back on this answer, so it must never name an email that did not go.
+  it('answers only the emails that went: not a failed send, a refused claim or the cap', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const reachable = { user_priya: 'priya@x.com' };
+    const went = [
+      { commentId: 'c1', userId: 'user_priya' },
+      { commentId: 'c1', userId: null },
+    ];
+    const { notifier } = setup({ reachable });
+    expect(await notifier.notifyMentions(on, input)).toEqual(went);
+    expect(await notifier.notifyMentions(on, input)).toEqual([]);
+    const failing = setup({ reachable, unsendable: ['priya@x.com'] });
+    expect(await failing.notifier.notifyMentions(on, input)).toEqual([went[1]]);
+    const capped = setup({ reachable, allow: 1 });
+    expect(await capped.notifier.notifyMentions(on, input)).toEqual([went[0]]);
+    expect(await setup().notifier.notifyMentions(on, input)).toEqual([went[1]]);
+    expect(await notifier.notifyMentions(off, input)).toEqual([]);
+  });
+
   it('reaches no one from an author outside the team, or on an item with no team', async () => {
     const { notifier, sent } = setup({ reachable: { user_priya: 'priya@x.com' } });
     await notifier.notifyMentions(on, { ...input, authorId: 'user_stranger' });
@@ -288,6 +319,17 @@ describe('notifyMentioned', () => {
       ['priya@x.com', 'Sam mentioned you in Roadmap'],
       ['invited@x.com', 'Sam mentioned you in Roadmap'],
     ]);
+  });
+
+  it('leaves out a person whose email failed to send, so the caller can fall back', async () => {
+    const { notifier, sent } = setup({
+      reachable: { user_priya: 'priya@x.com' },
+      unsendable: ['priya@x.com'],
+    });
+    expect(await notifier.notifyMentioned(on, { ...input, recipients: [priya, invited] })).toEqual([
+      invited.id,
+    ]);
+    expect(sent.map((e) => e.to)).toEqual(['invited@x.com']);
   });
 
   it('does nothing when email is off, for no one, or when the recipient opted out', async () => {

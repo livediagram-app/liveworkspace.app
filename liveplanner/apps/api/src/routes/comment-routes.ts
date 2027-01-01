@@ -15,8 +15,7 @@ import { getParticipant } from '../person/profiles';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import { findCommentHost, removeComment, threadsOfTab } from '../comments';
 import { getProject, getTab, isTabRevStale, tabIdsWithComments, upsertTabAtRev } from '../db';
-import { emailEnabled } from '../email/client';
-import { notifyMentions, notifyNewComment } from '../email/notifications';
+import { emailComments } from '../email/comment-emails';
 import { storeTab } from '../limits';
 import * as answers from '../responses';
 import { relayElementDelta } from '../room-client';
@@ -123,27 +122,12 @@ export const { handleCommentRoutes, newComment, afterCommentPosted } = createCom
   // The Sheet already holds as many cell threads as it may.
   fullError: 'too_many_threads',
   hosts: null,
-  emailEnabled,
-  emailOwner: (env, project, comment) =>
-    notifyNewComment(
-      env,
-      {
-        id: project.id,
-        ownerId: project.ownerId,
-        name: project.name,
-        teamId: project.teamId ?? null,
-      },
-      comment.authorName,
-      comment.ai === true,
-    ),
-  // A card's comment names it (`<card>/<thread>` for a thread's), so the button opens that thread.
-  emailMentioned: (ctx, project, authorId, comment, itemId) =>
-    notifyMentions(ctx.env, {
-      plan: { id: project.id, name: project.name, teamId: project.teamId },
-      authorId,
+  emailComment: (ctx, { comment, ...posted }) =>
+    emailComments(ctx.env, {
+      ...posted,
+      authorName: comment.authorName,
       authorFallbackName: ctx.accountEmail,
-      comments: [comment],
-      ...(itemId ? { itemId } : {}),
+      comments: () => [comment],
     }),
   mentionedAt: () => undefined,
   push: (env, project, posted) => pushNewComments(env, { plan: pushItemOf(project), ...posted }),

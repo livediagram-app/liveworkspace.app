@@ -11,8 +11,7 @@ import { getParticipant } from '../liveworkspace/profiles';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import { findCommentHost, removeComment, threadsOfTab } from '../comments';
 import { getDocument, getTab, isTabRevStale, tabIdsWithComments, upsertTabAtRev } from '../db';
-import { emailEnabled } from '../email/client';
-import { notifyNewComment } from '../email/notifications';
+import { emailComments } from '../email/comment-emails';
 import { storeTab } from '../limits';
 import * as answers from '../responses';
 import { relayElementDelta } from '../room-client';
@@ -39,7 +38,7 @@ export const { handleCommentRoutes, writeTab } = createCommentRoutes<
   Element,
   TabDTO,
   object,
-  null,
+  undefined,
   CommentEdit
 >({
   idKey: 'documentId',
@@ -76,19 +75,14 @@ export const { handleCommentRoutes, writeTab } = createCommentRoutes<
   threadAt: (el) => (el as { commentThread?: CommentThread }).commentThread,
   fullError: 'thread_full',
   hosts: null,
-  emailEnabled,
-  emailOwner: (env, document, comment) =>
-    notifyNewComment(
-      env,
-      { id: document.id, ownerId: document.ownerId, name: document.name, teamId: document.teamId },
-      comment.authorName,
-      comment.ai === true,
-      // A comment that @-mentions the owner leaves them the mention email alone (email/comment-owner-email.ts).
-      [comment],
-    ),
-  // No email here: History hears of a mention from the canvas's threads (document-room/document-outbox.ts).
-  emailMentioned: null,
-  mentionedAt: () => null,
+  // The owner's email alone: the editor asks for the mention emails itself (email/comment-emails.ts).
+  emailComment: (ctx, { comment, ...posted }) =>
+    emailComments(ctx.env, {
+      ...posted,
+      authorName: comment.authorName,
+      comments: () => [comment],
+    }),
+  mentionedAt: () => undefined,
   push: (env, document, posted) =>
     pushNewComments(env, { document: pushItemOf(document), ...posted }),
   edits: true,

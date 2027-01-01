@@ -7,7 +7,7 @@ vi.mock('./notifications', () => ({ notifyMentioned: vi.fn(), notifyNewComment: 
 import { mentionThenOwner } from './mention-then-owner';
 import { notifyMentioned, notifyNewComment } from './notifications';
 
-// One comment, one email for the owner (comment-owner-email.ts): the comment's path held the owner email back for a
+// One comment, one email for the owner (comment-emails.ts): the comment's path held the owner email back for a
 // mention of the owner, so when that mention email does not go (a refused claim, the hourly cap), it goes here.
 const env = {} as DocumentEnv;
 const document = { id: 'd1', name: 'Roadmap', ownerId: 'user_owner', teamId: 'team-1' };
