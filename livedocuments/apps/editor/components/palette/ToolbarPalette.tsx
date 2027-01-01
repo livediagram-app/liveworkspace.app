@@ -39,6 +39,8 @@ import { useBarFold } from '@liveworkspace/workbench/components/palette/useBarFo
 import { useBarLabels } from '@liveworkspace/workbench/components/palette/useBarLabels';
 import {
   crowdedPaddingRight,
+  stripGapAlign,
+  STRIP_RAIL_GIVES,
   useStripCrowding,
 } from '@liveworkspace/workbench/components/palette/useStripCrowded';
 import { barCategoriesFor } from './bar-categories';
@@ -117,8 +119,22 @@ function StripRow({ leading, children }: { leading?: ReactNode; children: ReactN
 // parity (see SnapWidth). Beside the menu card (a phone), or an article's
 // formatting crowded clear of it, it may shrink to the room, its rail
 // scrolling, so it is not snapped there.
-function CardWidth({ swipe, children }: { swipe: boolean; children: ReactNode }) {
-  if (swipe) return <div className="flex min-w-0 max-w-full">{children}</div>;
+function CardWidth({
+  swipe,
+  least,
+  children,
+}: {
+  swipe: boolean;
+  // The narrowest it may shrink, in the strip's own px (useStripCrowding's `least`).
+  least?: number | undefined;
+  children: ReactNode;
+}) {
+  if (swipe)
+    return (
+      <div className="flex min-w-0 max-w-full" style={{ minWidth: least }}>
+        {children}
+      </div>
+    );
   return <SnapWidth matchParentParity>{children}</SnapWidth>;
 }
 
@@ -240,7 +256,7 @@ export function ToolbarPalette(props: Props) {
   // Too wide to centre between the menu card's sides (a tablet): the strip sits at the right instead. An article's
   // docked formatting, wider still than the room beside the card (a narrow window, a side by side pane), starts
   // clear of the card and its controls scroll, as on a phone's row, rather than running under the card.
-  const { crowded, clear, clearRight } = useStripCrowding(cardRef, leading == null);
+  const { crowded, clear, clearRight, least } = useStripCrowding(cardRef, leading == null);
   // Experiment (no header bar): centred in the gap between the menu box (or the Contents sidebar it heads) and the
   // corner card, as livediagram's is.
   const between = leading == null;
@@ -296,8 +312,9 @@ export function ToolbarPalette(props: Props) {
       // centred; `top` is restated so the strip keeps its 12px from the top.
       style={{
         ...(scale === 1 ? {} : { ...uiScaleStyle(scale), top: toSurfacePx(12, scale) }),
-        // An article's docked formatting, wider than the gap, fills it and scrolls (dockGivesWay).
-        alignItems: dockGivesWay ? 'flex-end' : 'center',
+        // Wider than the gap: an article's docked formatting fills it and scrolls (dockGivesWay); any other strip
+        // ends at its right (stripGapAlign).
+        alignItems: stripGapAlign(between && crowded),
         ...(between
           ? {
               paddingLeft: toSurfacePx(Math.max(clear, besideWidth ?? 0, 12), scale),
@@ -323,12 +340,17 @@ export function ToolbarPalette(props: Props) {
           <PaletteTintProvider tint={themeTint}>
             {/* Whole-pixel wide where centred (see CardWidth). */}
             <StripRow leading={leading}>
-              <CardWidth swipe={giveWay}>
+              <CardWidth
+                swipe={giveWay}
+                // Never under its own controls and one of the scrolling ones, however short the gap.
+                least={dockGivesWay ? toSurfacePx(least, scale) : undefined}
+              >
                 {/* The tour's Palette anchor (docs/specs/007-editor/pages-tour.md) is the card, not the
                     full-width row around it, so the ring frames the strip. */}
                 <div
                   ref={cardRef}
                   data-tour-id="palette"
+                  {...(articleDock ? { [STRIP_RAIL_GIVES]: '' } : {})}
                   // Chrome, not canvas: a paste, a drop or a drag ghost over the strip treats it like
                   // any panel (@liveworkspace/workbench/lib/canvas-pointer.ts, PaletteDragGhost, usePaletteDrop).
                   data-floating-panel=""
