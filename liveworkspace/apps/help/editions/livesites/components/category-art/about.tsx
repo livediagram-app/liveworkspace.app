@@ -13,7 +13,7 @@ export function AboutArt() {
         <SitePage x={160} y={76} w={50} h={96} at="phone" />
       </Window>
       <Window x={236} y={52} w={148} h={130}>
-        <AddressBar x={244} y={27 + 52} w={132} address="livesites.app/live/harbour" />
+        <AddressBar x={244} y={27 + 52} w={132} address="livesites.app/live/harbourandhearth" />
         <SitePage x={246} y={102} w={128} h={72} at="desktop" />
       </Window>
       <path

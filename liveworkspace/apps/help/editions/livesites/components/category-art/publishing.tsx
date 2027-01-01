@@ -33,7 +33,7 @@ export function PublishingArt() {
         strokeLinecap="round"
       />
       <Window x={196} y={40} w={186} h={140}>
-        <AddressBar x={204} y={66} w={170} address="livesites.app/live/harbour" />
+        <AddressBar x={204} y={66} w={170} address="livesites.app/live/harbourandhearth" />
         <SitePage x={206} y={88} w={166} h={84} at="desktop" />
       </Window>
     </Stage>
