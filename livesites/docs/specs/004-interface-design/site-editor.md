@@ -45,6 +45,12 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
   under the pointer selected as in any text field (Enter on a selected node selects all its words instead); a double
   press on anything else selects the deepest part under the pointer. Enter (Shift+Enter for a new line in a
   paragraph) or a press elsewhere keeps the words, Escape puts them back. Words are the page's at every breakpoint.
+- Words are kept as they were typed, whatever capitals their style shows them in. The small line above a heading shows
+  in capitals: "r1 away" typed there still shows as "R1 AWAY", is saved as "r1 away", and reads that way again if the
+  style later changes. Line breaks and blank lines are kept (at most one blank line in a row). Opening words and
+  leaving without typing changes nothing, and Escape puts back the words as they were, in their own capitals, with
+  what is drawn among them (a link's logo, a Rise heading's moving words). While they are typed into, words select as
+  in any text field: Mod+A takes all of them, and a drag the ones it passes.
 - The page's header and footer are the site's: drawn on every page, edited once.
 - **Page transitions on the canvas** (Thomas, 2026-12-29: "the new page style transitions should also take effect in
   the editor when changing page"): changing page in the editor (the Pages sidebar, its rail, the phone's Pages sheet,
