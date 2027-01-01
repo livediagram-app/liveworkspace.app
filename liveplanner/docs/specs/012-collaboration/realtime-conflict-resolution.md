@@ -381,7 +381,7 @@ If same-element field-level merge ever becomes a real need, revisit it then,
 verified end-to-end and turned on properly, not carried as dormant code.
 
 Each editor does keep its own unsaved edit beside a peer's, field by field and a table cell by cell, as the peer's
-arrives ([Two people, one element](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md)). That takes no library, no shared document state and no second sync path.
+arrives ([Two people, one element](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md)). That takes no library, no shared project state and no second sync path.
 
 ## Implementation map
 
