@@ -119,7 +119,7 @@ tab = "doc_3h9x2a/0b34"                      # <document>/<tab>
 env = "staging"                              # optional: the wrangler.toml environment
 ```
 
- The editor's [Import](/help/tabs/import-tabs/#import-formats) draws one file the same way, and its **Update From Files** does what `--update` does.
+The editor's [Import](/help/tabs/import-tabs/#import-formats) draws one file the same way, and its **Update From Files** does what `--update` does.
 
 ## Diagram Changes in Pull Requests
 
@@ -149,6 +149,10 @@ jobs:
           fetch-depth: 0
       - uses: livediagram-app/liveworkspace.app/livediagram/apps/cli/github-action@main
 ```
+
+Some changes don't show in a picture: a note, a link, an assigned action, a lock or an animation. The comment says those in words, under the tab's pictures, with the old words and then the new ones. For example: **Subscription Worker**, note: image storage limit, now file storage limit.
+
+If nothing on a tab looks different, the comment shows one picture instead of two and lists what changed below it. A tab with both kinds of change keeps its two pictures and lists only what they don't show. The list covers shapes on hidden layers and the tab's own settings too, and stops at ten lines, saying how many more changes there are.
 
 The pictures are kept on a `livediagram-previews` branch of your repository, so only people who can read the repository can see them. When a pull request closes, the Action removes its folder from that branch, so the branch doesn't keep growing. GitHub runs no workflow for a pull request that has merge conflicts, so one closed in that state keeps its folder until another pull request closes: that run also removes the folders of pull requests GitHub says are closed, and never an open one's. Leave `closed` out of `types` to keep all the pictures. The comment draws up to ten tabs and lists the rest, and it has an **Open in livediagram** link for each canvas. A pull request from a fork can't comment, so its pictures are attached to the workflow run instead.
 
