@@ -49,6 +49,7 @@ import {
 } from './dashboard';
 import type { HomeDashHost } from './dash-host';
 import { editorWords, type LiveInfo } from './live-info';
+import { HomeLayoutBar } from './HomeLayoutBar';
 import { LayoutBar } from './LayoutBar';
 import { useFlip, usePointerDrag, type DragPoint } from './motion';
 import { dropPlace, widgetName, widgetShown, withHidden } from './widget-layout';
@@ -483,7 +484,7 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
       </Suspense>
     ) : undefined;
     const grow = stretch ? 'flex-1' : '';
-    // Its place in the first load's fan: after the top row and the layout bar, row by row across the two columns
+    // Its place in the first load's fan: after the layout bar and the top row, row by row across the two columns
     // (main, then side), or down the one.
     const fanAt = two
       ? 2 + row * 2 + (column === 'main' ? 0 : 1)
@@ -653,12 +654,7 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
     return name === 'main' ? 'col-span-7' : 'col-span-5';
   };
   const topRow = top ? (
-    <div
-      key="top"
-      data-home-top=""
-      className={`grid grid-cols-12 gap-5 ${FAN_PIECE}`}
-      style={fanIndex(0)}
-    >
+    <div data-home-top="" className={`grid grid-cols-12 gap-5 ${FAN_PIECE}`} style={fanIndex(1)}>
       {(['main', 'side'] as const).map((name) =>
         name === 'main' && alone ? null : (
           <div
@@ -672,9 +668,9 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
       )}
     </div>
   ) : null;
+  const Bar = host ? LayoutBar : HomeLayoutBar;
   const bar = canArrange ? (
-    <LayoutBar
-      key="bar"
+    <Bar
       editing={editing}
       ready={layoutState.ready}
       isDefault={layoutState.isDefault}
@@ -688,7 +684,7 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
       onCancel={cancelEdit}
       onDone={doneEdit}
       className={`flex ${FAN_PIECE}`}
-      style={fanIndex(1)}
+      style={fanIndex(0)}
       marker="data-home-layout-bar"
     />
   ) : null;
@@ -706,8 +702,9 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
         <HomeFailed message="Couldn’t load Home." onRetry={retry} />
       ) : (
         <div ref={grid} className="flex flex-col gap-5">
-          {/* The bar stands under the top row, and over everything while arranging, so it holds still as they move. */}
-          {editing ? [bar, topRow] : [topRow, bar]}
+          {/* Edit Layout covers every widget, Continue and Pinned included, so it stands over them all. */}
+          {bar}
+          {topRow}
           {adding ? (
             <Suspense fallback={null}>
               <AddWidgetDialog
