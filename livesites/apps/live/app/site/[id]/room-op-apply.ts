@@ -248,10 +248,11 @@ export function remoteTabOp(
   const take = (prev: Tab[]) =>
     keepUnsavedEdits(prev, applyRoomOpToTabs(prev, op), savedBefore, op.tabId);
   const theirs = [{ ...op.tab, id: op.tabId }];
+  const tabs = peerElements.wholeTabs(take, savedBefore, theirs);
   return Object.assign(take, {
     onSnapshot: (prev: Tab[], leave: LeaveAsIs) =>
       sitesUnderSnapshot(
-        peerElements.underSnapshot(take(prev), prev, savedBefore, theirs, leave),
+        tabs.onSnapshot(prev, leave),
         prev,
         savedBefore,
         // The peer's site as it lands over what everyone had.

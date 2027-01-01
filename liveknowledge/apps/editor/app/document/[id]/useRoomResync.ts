@@ -1,5 +1,4 @@
 import { knowledgeSettingsStore } from '@/lib/knowledge-settings/knowledge-settings-store';
-import type { LeaveAsIs } from '@liveworkspace/workbench/lib/remote-op-log';
 import { peerElements } from './room-op-apply';
 import {
   useCallback,
@@ -196,18 +195,7 @@ export function useRoomResync(opts: {
         });
       // An undo snapshot keeps its own edits the same way, but for what others changed in an element meanwhile, which is
       // theirs (liveworkspace/docs/specs/011-workbench/undo-with-others.md).
-      applyRemoteOp(
-        Object.assign(taken, {
-          onSnapshot: (prev: Tab[], leave: LeaveAsIs) =>
-            peerElements.underSnapshot(
-              taken(prev),
-              prev,
-              [...savedBefore.values()],
-              [...byId.values()],
-              leave,
-            ),
-        }),
-      );
+      applyRemoteOp(peerElements.wholeTabs(taken, [...savedBefore.values()], [...byId.values()]));
       // The name as a peer's `document-meta` op sets it, except a rename here not saved yet, which
       // stays on screen while the baseline moves (so the autosave still writes it).
       if (list && list.name !== lastSavedNameRef.current) {

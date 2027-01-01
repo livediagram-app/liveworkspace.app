@@ -70,7 +70,7 @@ export function historyCommit(h: History, mapTabs: (tabs: Tab[]) => Tab[]): Hist
   if (sameTabs(h.present, present)) return h;
   return {
     ...h,
-    ...stacksAfterStep(h, HISTORY_LIMIT),
+    ...stacksAfterStep(h, HISTORY_LIMIT, present),
     present,
   };
 }

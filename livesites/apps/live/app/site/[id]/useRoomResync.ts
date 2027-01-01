@@ -201,14 +201,13 @@ export function useRoomResync(opts: {
       const [base, theirs] = [[...savedBefore.values()], [...byId.values()]];
       // An undo snapshot keeps its own edits the same way, but for what others changed in an element meanwhile, which is
       // theirs (liveworkspace/docs/specs/011-workbench/undo-with-others.md).
+      const tabs = peerElements.wholeTabs(taken, base, theirs);
       applyRemoteOp(
         Object.assign(taken, {
-          onSnapshot: (prev: Tab[], leave: LeaveAsIs) => {
-            const under = peerElements.underSnapshot(taken(prev), prev, base, theirs, leave);
-            return sitesUnderSnapshot(under, prev, base, theirs, (what, mine) =>
+          onSnapshot: (prev: Tab[], leave: LeaveAsIs) =>
+            sitesUnderSnapshot(tabs.onSnapshot(prev, leave), prev, base, theirs, (what, mine) =>
               leave(theirs, what, mine),
-            );
-          },
+            ),
         }),
       );
       // The name as a peer's `site-meta` op sets it, except a rename here not saved yet, which

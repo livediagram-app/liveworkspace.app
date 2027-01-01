@@ -17,9 +17,14 @@
 // then know that a step could not be taken back, and the editor says so once (liveworkspace/docs/specs/011-workbench/
 // undo-with-others.md "Saying why").
 //
+// Each new state of the tabs, a step's, a tick's or an op's, also tells which row and column of a canvas table is which
+// (follow-tables.ts), so an op finds its cells in a snapshot of any age.
+//
 // Generic over the snapshot (an editor's tab list); each editor's history module builds its transitions on these.
 
+import { HeldPart } from '@liveworkspace/element-model/table-change';
 import { sameJsonValue } from '@liveworkspace/model-core/same-json-value';
+import { followTables } from './follow-tables';
 
 /** Most ops the log holds (safe range 50 to ~5,000). A restore replays at most this many. Past it, the snapshots
  *  still missing the oldest half take it and it is dropped: about one eager pass over the history every
@@ -75,9 +80,10 @@ export type RebasingHistory<S> = {
 type Stacks<S> = Pick<RebasingHistory<S>, 'past' | 'future' | 'pastAt' | 'futureAt' | 'remote'>;
 type Stepped<S> = Stacks<S> & Pick<RebasingHistory<S>, 'met' | 'leftAsIs'>;
 
-// What each restored or caught-up snapshot had given up, kept beside it: a snapshot the log's limit brought up to date
-// long before it is restored still says so then. Only a changed snapshot, always a new object, is ever put in.
-const givenUpBy = new WeakMap<object, GivenUp>();
+// What a snapshot brought up to date before it is restored (the log's limit) had given up, kept beside it with the
+// position it was brought to, so it still says so then. Pushed again later it is a new step, at a later position, that
+// gave up nothing yet.
+const givenUpBy = new WeakMap<object, { at: number; given: GivenUp }>();
 
 const headOf = <S>(log: RemoteOpLog<S> | undefined): number =>
   log ? log.start + log.ops.length : 0;
@@ -91,14 +97,14 @@ const sameRun = <S>(a: RemoteOpRun<S>, b: RemoteOpRun<S> | undefined): boolean =
   b !== undefined && a.key === b.key && a.applyAll === b.applyAll;
 
 // `snapshot`, taken at log position `at`, with the ops from there up to position `to` applied in order: one call per
-// run of ops that go together, one per op otherwise.
+// run of ops that go together, one per op otherwise. With what it gave up to them.
 function caughtUp<S>(
   log: RemoteOpLog<S> | undefined,
   snapshot: S,
   at: number,
   to = headOf(log),
-): S {
-  if (!log) return snapshot;
+): { state: S; given?: GivenUp } {
+  if (!log) return { state: snapshot };
   const { ops } = log;
   const end = to - log.start;
   let state = snapshot;
@@ -121,25 +127,32 @@ function caughtUp<S>(
     i = j;
   }
   const before = givenUpBy.get(snapshot as object);
-  if (state !== snapshot && (before || given.size > 0))
-    givenUpBy.set(state as object, new Map([...(before ?? []), ...given]));
+  return { state, given: new Map([...(before?.at === at ? before.given : []), ...given]) };
+}
+
+// The same for a snapshot that stays in its stack, what it gave up kept beside it.
+function broughtUp<S>(log: RemoteOpLog<S> | undefined, snapshot: S, at: number, to: number): S {
+  const { state, given } = caughtUp(log, snapshot, at, to);
+  if (given?.size) givenUpBy.set(state as object, { at: to, given });
   return state;
 }
 
-// What a step to `snapshot` leaves as someone else has it: each part it gave up, but for those the snapshot stepped to
+const sameHeld = (a: unknown, b: unknown): boolean =>
+  a instanceof HeldPart ? a.covers(b) : sameJsonValue(a, b);
+
+// What a step to a snapshot leaves as someone else has it: each part it gave up (`given`), but for those the snapshot stepped to
 // before it gave up holding the same, which another step changed. With what to hold the next step against.
 function leftBy(
-  snapshot: unknown,
+  given: GivenUp | undefined,
   met: GivenUp | undefined,
 ): { met: GivenUp | undefined; any: boolean } {
-  const given = givenUpBy.get(snapshot as object);
   if (!given) return { any: false, met };
   let any = false;
   const next = new Map(met);
   for (const [change, parts] of given) {
     const known = met?.get(change);
     for (const [what, mine] of parts)
-      if (!known?.has(what) || !sameJsonValue(known.get(what), mine)) any = true;
+      if (!known?.has(what) || !sameHeld(known.get(what), mine)) any = true;
     next.set(change, new Map([...(known ?? []), ...parts]));
   }
   return { any, met: next };
@@ -172,7 +185,7 @@ function retiredTo<S>(stacks: Stacks<S>, to: number): Stacks<S> {
         outSnapshots = snapshots.slice();
         outAt = at.slice();
       }
-      outSnapshots[i] = caughtUp(remote, snapshots[i]!, position, to);
+      outSnapshots[i] = broughtUp(remote, snapshots[i]!, position, to);
       outAt[i] = to;
     });
     return [outSnapshots, outAt];
@@ -195,6 +208,7 @@ export function withRemoteOp<S, H extends RebasingHistory<S>>(
   apply: RemoteOp<S>,
 ): H {
   const present = apply(h.present);
+  followTables(h.present, present);
   if (h.past.length === 0 && h.future.length === 0)
     return present === h.present ? h : { ...h, present };
   const head = headOf(h.remote);
@@ -211,8 +225,14 @@ export function withRemoteOp<S, H extends RebasingHistory<S>>(
   return { ...h, ...stacks, present };
 }
 
-/** The stacks after a new step: the present pushed onto the past (capped at `limit`), the redo side cleared. */
-export function stacksAfterStep<S>(h: RebasingHistory<S>, limit: number): Stacks<S> {
+/** The stacks after a new step to `next` (the present itself for a checkpoint): the present pushed onto the past (capped
+ *  at `limit`), the redo side cleared. */
+export function stacksAfterStep<S>(
+  h: RebasingHistory<S>,
+  limit: number,
+  next: S = h.present,
+): Stacks<S> {
+  followTables(h.present, next);
   const head = headOf(h.remote);
   return settled({
     past: [...h.past, h.present].slice(-limit),
@@ -246,8 +266,8 @@ export function stepBack<S>(
   const pastAt = positions(h.pastAt, h.past.length, head);
   const futureAt = positions(h.futureAt, h.future.length, head);
   const last = h.past.length - 1;
-  const snapshot = caughtUp(h.remote, h.past[last]!, pastAt[last]!);
-  const left = leftBy(snapshot, h.met?.past);
+  const { state: snapshot, given } = caughtUp(h.remote, h.past[last]!, pastAt[last]!);
+  const left = leftBy(given, h.met?.past);
   return {
     snapshot,
     stacks: {
@@ -272,8 +292,8 @@ export function stepForward<S>(
 ): { snapshot: S; stacks: Stepped<S> } {
   const head = headOf(h.remote);
   const futureAt = positions(h.futureAt, h.future.length, head);
-  const snapshot = caughtUp(h.remote, h.future[0]!, futureAt[0]!);
-  const left = leftBy(snapshot, h.met?.future);
+  const { state: snapshot, given } = caughtUp(h.remote, h.future[0]!, futureAt[0]!);
+  const left = leftBy(given, h.met?.future);
   return {
     snapshot,
     stacks: {
@@ -310,7 +330,7 @@ export function withSettled<S, H extends RebasingHistory<S>>(
     let next = present;
     let i = 0;
     for (; i < stack.length; i++) {
-      const snapshot = caughtUp(h.remote, stack[i]!, at[i]!);
+      const snapshot = broughtUp(h.remote, stack[i]!, at[i]!, head);
       const done = settle(snapshot);
       if (!same(done, next)) {
         kept.push(done);
@@ -346,7 +366,9 @@ export function withPresent<H extends { readonly present: unknown }>(
   h: H,
   present: H['present'],
 ): H {
-  return present === h.present ? h : { ...h, present };
+  if (present === h.present) return h;
+  followTables(h.present, present);
+  return { ...h, present };
 }
 
 /** Empty stacks and no log: a history starting over. */
@@ -371,7 +393,7 @@ export function rebasedSnapshot<S>(
   const head = headOf(h.remote);
   const stack = side === 'past' ? h.past : h.future;
   const at = positions(side === 'past' ? h.pastAt : h.futureAt, stack.length, head);
-  return caughtUp(h.remote, stack[index]!, at[index]!);
+  return caughtUp(h.remote, stack[index]!, at[index]!).state;
 }
 
 /** How many peer ops the history is holding for its snapshots. */

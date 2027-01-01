@@ -5,7 +5,6 @@ import {
   type RefObject,
   type SetStateAction,
 } from 'react';
-import type { LeaveAsIs } from '@liveworkspace/workbench/lib/remote-op-log';
 import { peerElements } from './room-op-apply';
 import type { Tab } from '@liveplanner/project';
 import { apiLoadProject, apiLoadShared, apiLoadTabRevisioned } from '@/lib/api-client';
@@ -196,16 +195,12 @@ export function useRoomResync(opts: {
         });
       const taken = take(rebaseSnapshot);
       applyRemoteOp(
-        Object.assign(take(rebaseLocalEdits), {
-          onSnapshot: (prev: Tab[], leave: LeaveAsIs) =>
-            peerElements.underSnapshot(
-              taken(prev),
-              prev,
-              [...savedBefore.values()],
-              [...byId.values()],
-              leave,
-            ),
-        }),
+        peerElements.wholeTabs(
+          take(rebaseLocalEdits),
+          [...savedBefore.values()],
+          [...byId.values()],
+          taken,
+        ),
       );
       // The name as a peer's `project-meta` op sets it, except a rename here not saved yet, which
       // stays on screen while the baseline moves (so the autosave still writes it).

@@ -10,10 +10,12 @@ import {
   withPeerChange,
   type PeerChange,
 } from '@liveworkspace/element-model/peer-change';
+import { GRID_FIELDS } from '@liveworkspace/element-model/table-change';
 import type { OpElement, RoomElementOp } from '@liveworkspace/element-model/element-ops';
 import { sameJsonValue } from '@liveworkspace/model-core/same-json-value';
 import { applyMergedElementOps, type ElementOpOf } from './merged-element-ops';
-import type { LeaveAsIs } from './remote-op-log';
+import { followTables } from './follow-tables';
+import type { LeaveAsIs, RemoteOp } from './remote-op-log';
 
 /** An element op, and for an update what it changed. */
 export type PeerElementOp<E extends OpElement> = ElementOpOf<E> & { change?: PeerChange<E> };
@@ -106,11 +108,14 @@ export function createPeerElementOps<E extends OpElement>(editor: {
       let changed = false;
       const elements = tab.elements.map((el) => {
         const [m, w, n] = [mineBy.get(el.id), wasBy.get(el.id), nowBy.get(el.id)];
-        if (!m || !w || !n || m === w || sameJsonValue(m, w)) return el;
+        // A table that says the same can still hold its rows in another order: two blank ones moved past each other.
+        if (!m || !w || !n || m === w || (m.type !== 'table' && sameJsonValue(m, w))) return el;
         const change = peerChange(w, merge(w, n), live);
         // What everyone writes was settled as the tab went under.
         const own = change && { ...change, steps: change.steps.filter((s) => !s.quiet) };
-        const next = own ? withPeerChange(el, own, (what, v) => leave(n, what, v)) : el;
+        const next = own
+          ? withPeerChange(ownTable(el, m, own), own, (what, v) => leave(n, what, v))
+          : el;
         changed ||= next !== el;
         return next;
       });
@@ -118,7 +123,38 @@ export function createPeerElementOps<E extends OpElement>(editor: {
     });
   }
 
-  return { changedBy, onSnapshot, underSnapshot };
+  /** A peer's whole tabs (`theirs`), or what a resync read, as the history logs them: `take` puts them on screen, what
+   *  was edited here and not saved yet back on top; a snapshot keeps its own edits the same way (`under`, `take` unless
+   *  given), but for what they changed since `base`, which is theirs. */
+  function wholeTabs<T extends Tab<E>>(
+    take: (tabs: T[]) => T[],
+    base: readonly T[],
+    theirs: readonly T[],
+    under: (tabs: T[]) => T[] = take,
+  ): RemoteOp<T[]> & { onSnapshot: (tabs: T[], leave: LeaveAsIs) => T[] } {
+    followTables(base, theirs);
+    return Object.assign((tabs: T[]) => take(tabs), {
+      onSnapshot: (tabs: T[], leave: LeaveAsIs) =>
+        underSnapshot(under(tabs), tabs, base, theirs, leave),
+    });
+  }
+
+  return { changedBy, onSnapshot, underSnapshot, wholeTabs };
+}
+
+// A table gone under a peer's tab, as the snapshot had it (`mine`) where their change is put on what it held: its grid,
+// whose fields went back one by one, the cells of one size and the looks of another, and the height their growth is
+// added to.
+function ownTable<E extends OpElement>(el: E, mine: E, change: PeerChange<E>): E {
+  if (el.type !== 'table' || mine.type !== 'table') return el;
+  const grew = change.steps.some((s) => s.taller !== undefined);
+  const out = { ...el } as Record<string, unknown>;
+  for (const f of [...GRID_FIELDS, ...(grew ? ['height'] : [])]) {
+    const own = (mine as Record<string, unknown>)[f];
+    if (own === undefined) delete out[f];
+    else out[f] = own;
+  }
+  return out as E;
 }
 
 /** One editor's: what createPeerElementOps gives it. */

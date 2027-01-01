@@ -430,3 +430,32 @@ describe('withSettled', () => {
     expect(withSettled(h, (s) => s, Object.is)).toBe(h);
   });
 });
+
+describe('a snapshot that gave something up, once it is a step again', () => {
+  it('says so at its own step and not when a redo comes back to it', () => {
+    type S = { mine: string };
+    const op: RemoteOp<S> = Object.assign(() => ({ mine: 'theirs' }), {
+      onSnapshot: (state: S, leave: LeaveAsIs) => {
+        leave(op, 'mine', state.mine);
+        return { mine: 'theirs' };
+      },
+    });
+    const step = (h: RebasingHistory<S>, mine: string) => ({
+      ...h,
+      ...stacksAfterStep(h, 9),
+      present: { mine },
+    });
+    let h: RebasingHistory<S> = { past: [], present: { mine: 'one' }, future: [] };
+    h = step(step(h, 'two'), 'three');
+    h = withRemoteOp(h, op);
+    const back = () => {
+      const { snapshot, stacks } = stepBack(h, 9, true);
+      h = { ...h, ...stacks, present: snapshot };
+    };
+    back();
+    expect(h.leftAsIs).toBeDefined();
+    back();
+    const { stacks } = stepForward(h, 9);
+    expect(stacks.leftAsIs).toBeUndefined();
+  });
+});

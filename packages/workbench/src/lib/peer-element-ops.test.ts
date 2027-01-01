@@ -122,3 +122,51 @@ describe('underSnapshot', () => {
     expect(ops.underSnapshot([t], [t], [was], [was], none)[0]).toBe(t);
   });
 });
+
+describe('wholeTabs', () => {
+  const table = (cells: string[][], more: object = {}) => ({
+    ...el('t'),
+    type: 'table',
+    cells,
+    ...more,
+  });
+  const tab = (element: El) => ({ id: 'tab', elements: [element] });
+  // A tab as it goes under: each field the snapshot changed since `was` back whole.
+  const over = (was: El, theirs: El) => (tabs: { id: string; elements: El[] }[]) =>
+    tabs.map((t) => ({
+      ...t,
+      elements: t.elements.map((mine) => ({
+        ...theirs,
+        ...Object.fromEntries(
+          Object.entries(mine).filter(([f, v]) => JSON.stringify(v) !== JSON.stringify(was[f])),
+        ),
+      })),
+    }));
+  const under = (mine: El, was: El, theirs: El) => {
+    const op = ops.wholeTabs(over(was, theirs), [tab(was)], [tab(theirs)]);
+    return op.onSnapshot([tab(mine)], () => {})[0]!.elements[0]!;
+  };
+
+  it('puts a row they added into a table whose looks alone I changed, once', () => {
+    const was = table([['a'], ['b']], { cellStyles: [[{ bold: true }], [null]] });
+    const mine = table([['a'], ['b']], { cellStyles: [[null], [null]] });
+    const theirs = table([['a'], ['n'], ['b']], { cellStyles: [[{ bold: true }], [null], [null]] });
+    expect(under(mine, was, theirs)).toMatchObject({
+      cells: [['a'], ['n'], ['b']],
+      cellStyles: [[null], [null], [null]],
+    });
+    expect(under(table([['a'], ['b']]), was, theirs)).toMatchObject({ cells: theirs.cells });
+  });
+
+  it('adds what their words grew a table by once', () => {
+    const was = table([['mine']], { height: 50 });
+    const theirs = table([['mine', 'theirs']], { height: 80 });
+    expect(under(table([['']], { height: 50 }), was, theirs).height).toBe(80);
+    expect(under(table([['']], { height: 40 }), was, theirs).height).toBe(70);
+  });
+
+  it('shows on screen what it was given to show', () => {
+    const t = tab(el('a'));
+    expect(ops.wholeTabs(() => [t], [], [])([])).toEqual([t]);
+  });
+});

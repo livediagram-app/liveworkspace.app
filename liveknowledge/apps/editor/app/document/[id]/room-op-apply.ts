@@ -258,10 +258,7 @@ export function remoteTabOp(
   const take = (prev: Tab[]) =>
     keepUnsavedEdits(prev, applyRoomOpToTabs(prev, op), savedBefore, op.tabId);
   const theirs = [{ ...op.tab, id: op.tabId }];
-  return Object.assign(take, {
-    onSnapshot: (prev: Tab[], leave: LeaveAsIs) =>
-      peerElements.underSnapshot(take(prev), prev, savedBefore, theirs, leave),
-  });
+  return peerElements.wholeTabs(take, savedBefore, theirs);
 }
 
 // Replace one tab by id, keeping the array (and so the autosave's identity
