@@ -27,7 +27,7 @@ function write(leaving: Leaving): void {
 }
 
 export function markLeaving(leaving: Pick<Leaving, 'owner' | 'kind' | 'paid'>): void {
-  write({ ...leaving, id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}` });
+  write({ ...leaving, id: crypto.randomUUID() });
 }
 
 /** Whose subscription this browser left for, without forgetting it. */
