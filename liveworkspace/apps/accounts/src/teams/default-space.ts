@@ -21,10 +21,9 @@ type Row = {
   longest: string | null;
 };
 
-// The space made for someone as they signed up is as old as their account; any other, as their place in it.
+// The space they have been in longest: read only for someone with none of their own.
 const LONGEST = `(SELECT lm.teamId FROM team_member lm JOIN team lt ON lt.id = lm.teamId
-  WHERE lm.userId = ?1 AND lm.status = 'joined' AND lt.deletedAt IS NULL
-  ORDER BY CASE WHEN lm.teamId = 'my_' || ?1 THEN 0 ELSE lm.createdAt END, lm.id LIMIT 1)`;
+  WHERE lm.userId = ?1 AND lm.status = 'joined' AND lt.deletedAt IS NULL ORDER BY lm.createdAt, lm.id LIMIT 1)`;
 
 /** The default space of `personId` now, and their own, by its id: null while they have none. */
 export async function readDefaultSpace(
@@ -47,9 +46,9 @@ export async function readDefaultSpace(
   const named = (id: string) => (id === own ? null : id);
   if (row.chosen === null && hasOwn) return { id: null, ask: false, own };
   if (row.chosen !== null && row.chosenIn === 1) return { id: named(row.chosen), ask: false, own };
-  // Nothing they are in: what is reserved as their own, which nobody else reaches.
-  const longest = row.own === null ? null : (row.longest ?? null);
-  return { id: longest === null ? null : named(longest), ask: true, own };
+  // Until they pick again, a space of their own wins whenever they have one: the one they have been in longest may be
+  // shared. In no space at all, it is what is reserved as their own, which nobody else reaches.
+  return { id: hasOwn ? null : row.longest, ask: true, own };
 }
 
 /** Whether a page's word for a space means the person's own. */

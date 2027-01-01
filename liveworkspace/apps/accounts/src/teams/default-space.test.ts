@@ -75,7 +75,16 @@ describe('the default space', () => {
     expect(await readDefaultSpace(db, ADA)).toMatchObject({ id: null, ask: false });
   });
 
-  it('is asked for once they are out of it, and is the one they have been in longest until then', async () => {
+  it('is their own until they pick again, once they are out of it, however long they have been in another', async () => {
+    joined('older', 10);
+    joined('works', 30);
+    await db.batch(ownSpaceStatements(db, ADA, 'made-later', { now: 99, readyAt: 99 }));
+    await setDefaultSpace(db, ADA, 'works');
+    await out('works');
+    expect(await readDefaultSpace(db, ADA)).toEqual({ id: null, ask: true, own: 'made-later' });
+  });
+
+  it('is the one they have been in longest until they pick again, with no space of their own', async () => {
     joined('older', 10);
     joined('newer', 20);
     joined('works', 30);

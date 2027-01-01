@@ -112,7 +112,7 @@ puts a file. The list of spaces to choose between, and who sees into each, is `@
 | Test                                             | Pins                                                                                                  |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
 | `apps/accounts/src/teams/ending.test.ts`         | the last-space rule and every role; overlapping leaves, removals, deletions, closings and conversions |
-| `apps/accounts/src/teams/default-space.test.ts`  | the default, who is asked, the longest-standing space                                                 |
+| `apps/accounts/src/teams/default-space.test.ts`  | the default, who is asked, their own before the longest-standing                                      |
 | `apps/index/src/space-end.test.ts`               | the count, the ticket, both choices, a stop at every step, nobody else's file touched                 |
 | `apps/index/src/new-file-place.test.ts`          | every way in with nothing named                                                                       |
 | `apps/accounts/test/own-space/ending.test.ts`    | the whole of it over the real accounts, index, media and subscription, stopped at each step           |

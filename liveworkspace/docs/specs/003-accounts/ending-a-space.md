@@ -90,8 +90,8 @@ account stays open (`503 own_space_unavailable`). So it does while files of a sp
   another, so what they make while looking at their private space never lands in a shared one.
 - **Deleting or leaving it asks for another** in the same dialog. A space nobody else is in is offered first.
 - **Someone removed from it is asked when they next make something** in a browser. Until they answer, whatever can't ask
-  (the API, the CLI, an assistant) uses the space they have been in longest. The space made for them when they signed up is
-  as old as their account.
+  (the API, the CLI, an assistant) uses a space of their own whenever they have one. Only somebody with none gets the
+  space they have been in longest, which others may see into.
 - **When it can't be asked about**, a new file goes to the person's own space, never to a shared one.
 - `personal`, and `teamId: null`, go on meaning a person's own space. Someone with none is given their default.
 - **A file kept in one browser and synced later is never put where others see it.** It was its person's alone, and nobody is
