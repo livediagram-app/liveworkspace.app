@@ -1,7 +1,7 @@
 # Quick Pick
 
 Derived from [Toolbar layout](../toolbar-layout.md) "Quick Pick" (Work Tracker 1923; Remove From Quick Pick, Work
-Tracker 1986). The spec decides what Quick Pick
+Tracker 1986; folding into More, Work Tracker 2181). The spec decides what Quick Pick
 is; this records how it is built.
 
 ## Domain and naming
@@ -41,7 +41,20 @@ is; this records how it is built.
 - A press put down again: `tileHandler`'s cancel path runs before `noteTile`, and `pendingDraw` returns to null with no
   rise, so the held tile clears and nothing is recorded.
 
+- Folding (Work Tracker 2181): `splitPicks(picks, shown, pendingDraw)` parts the picks into what the strip shows and
+  what More lists. `shown` null shows all. Otherwise the first `shown`, except that an armed pick (`tileActive`) past
+  them takes the last shown place; with `shown` 0 nothing shows. What folds keeps the picks' order.
+- How many show: `useBarFolds(cardRef, { enabled, categoriesKey, scale })` returns `{ shown, quick }` (categories and
+  picks; null is all). It measures once, with everything drawn bare: each category button's end, the first one's start,
+  each `data-category-bar-quick` slot's end, and what trails the last button. `barFold` answers the categories from
+  `stripRoomBesideMenu`; only at 0 categories does `quickFold` answer the picks, from that room plus
+  `menuNameRoom(menu)`, the width the mode switch's name gives back.
+
 ## Interfaces and contracts
+
+- `CategoryBarButtons.moreTools?: readonly MoreTool[]` (`id`, `label`, `icon`, `shortcut`, `active`, `onChoose`): listed
+  first in More, which shows whenever there is one. `quickMoreTools` builds them from the folded picks with
+  `tileHandler`.
 
 - `lib/quick-pick.ts`: `QUICK_PICK_SLOTS`, `QUICK_PICK_REMOVED_MAX`, `QUICK_PICK_STARTERS`, `isQuickPickMode`,
   `rememberPick`, `forgetPick`, `quickPickIds`, `quickPickKey`, `quickPickRemovedKey`, `readQuickPicks`,
@@ -115,17 +128,19 @@ dark:bg-brand-500/[0.08] dark:ring-brand-500/20` (`QUICK_PICK_TRAY`), against th
 
 - `role="group"` `aria-label="Quick Pick"`, inside the bar's `role="toolbar"`. Each pick keeps its tile's name, hover
   card and `aria-pressed` when armed.
+- Folded, a pick is a `menuitem` in More named for its element, its key in `aria-keyshortcuts` and drawn at the row's
+  end (not on a touch screen). More is lit while a folded pick is armed.
 - Keyboard: Left and Right move among picks (Left from the first wraps to the last); Right from the last focuses the
   first `[data-category-bar-button]`. Reduced motion drops the fade.
 
 ## Web Experience
 
-- No layout shift: the slot count only changes when the offered set does, never with use; fonts and icons are the
+- No layout shift: the slot count only changes when the offered set or the strip's room does, never with use; fonts and icons are the
   palette's own, already loaded.
 
 ## Observability
 
-- `track('UI', 'Used', 'QuickPick')` on a press inside Quick Pick (capture phase). The site explains it
+- `track('UI', 'Used', 'QuickPick')` on a press inside Quick Pick (capture phase), or on a folded pick in More. The site explains it
   (`UI|Used|QuickPick`) and charts it in Palette Use.
 - `track('UI', 'Removed', 'QuickPick')` when Remove From Quick Pick is chosen; explained and charted beside it.
 
@@ -143,6 +158,9 @@ dark:bg-brand-500/[0.08] dark:ring-brand-500/20` (`QUICK_PICK_TRAY`), against th
   both modes' starters, no Quick Pick without a bar, press and drag place as the tile, use counted on landing not on
   press, put-down counts nothing, key-armed use, refresh without drop, cap and order, drag landing and drag let go,
   per-mode recents, keyboard walk.
+- `quick-pick-fold.test.tsx` (the split, the armed pick, More's rows), `useBarFold.test.tsx` and
+  `split-strip-place.test.tsx` in workbench (how many show, both ways), `e2e/split-toolbar.spec.ts` (nothing overlaps at
+  the narrowest divider).
 - `tile-handler.test.ts`, `palette-tile-drag.test.ts`: `noteTile` and `tileDragPayload`.
 
 ## Constants and configuration

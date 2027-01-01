@@ -87,13 +87,33 @@ under the pointer as a category is switched.
   (the editor's width less the top-left menu card, measured, on both sides); otherwise the glyphs alone
   (`useBarLabels`). Measured, not estimated: the menu card is wider with the named mode switch, and an
   estimate let a long bar run under it. **Too wide even bare**, as on a tablet (768px) where Diagram's glyphs
-  need about 425px of the 382px centring leaves, the strip sits at the right instead, 12px from the edge, clear of
-  the card (`useStripCrowded`, measured the same way); it centres again once there is room. A phone always shows the names (owner, 2026-11-09: "on mobile, show the labels on the palette categories, its okay, we can scroll"), and the bar swipes
+  need about 425px of the 382px centring leaves, the bar folds ("The strip's room"); it centres again once there is room. A phone always shows the names (owner, 2026-11-09: "on mobile, show the labels on the palette categories, its okay, we can scroll"), and the bar swipes
   sideways while the selection mode and Search stay put (the tile rail's rule, "On a phone"). A swiping rail (the bar,
   the tile rail) fades the edge with more beyond it over 20px (`scroll-edge-fade`, a scroll-driven
   mask where the browser has them), so a glyph cut by the edge reads as more to swipe to, not a stray sliver of an
   icon; an edge with nothing beyond it stays sharp. The row scrolls natively, by a swipe (or a trackpad), with no scroll
   buttons over its edges (owner, 2026-11-16: "go back to how it used to let the user scroll as normal").
+- **The strip's room.** The strip has the gap between the top-left menu box and the top-right corner card, 16px clear of
+  each. As the gap runs short, things give way in one order, and come back in the reverse order as it grows:
+  1. the corner card drops its names;
+  2. the bar drops its names;
+  3. the categories fold, from the last, behind **More** (a ⋯ button at the bar's end, drawn as a category's);
+  4. the menu box's mode switch drops to its icon;
+  5. the Quick Pick tools fold, from the last, into the same More (Work Tracker 2181);
+  6. the menu box drops its wordmark, leaving the logo's mark.
+
+  The selection mode, More and Search never fold, so Search can always be reached. Nothing of the strip ever stands
+  under the corner card or past the editor's edge: a strip wider than the gap beside the whole menu box ends at the
+  gap's right and takes its room from the menu box, which steps down for it ("The tab's name"). Steps 3 and 5 are
+  measured once, from the whole strip drawn bare (`useBarFolds`): where each tool and each button ends is kept, and how
+  many show follows from the room alone, so folding never changes what it was measured from and never flickers.
+
+- **More's list** opens on a press, a resting mouse or Down Arrow. The folded Quick Pick tools come first, each with
+  its glyph, its name and its key; then, under a rule, the folded categories, each opening its flyout under More. A tool
+  chosen there does what its tile does. Every key keeps working while its tool is folded. The arrow keys walk the tools
+  still on the strip, then the shown categories, then More.
+- **The tool in use is never hidden.** A Quick Pick tool that is armed but would fold shows in place of the last one
+  that stays. With no tool left on the strip (a large toolbar scale in the narrowest pane), More is lit instead.
 - **The open category** is pressed (the brand tint) with a short brand bar under it.
 
 ### Quick Pick
@@ -152,7 +172,7 @@ category, in Diagram and Workshop (the modes with a bar), never on an event-stor
   category. The arrow keys walk the picks, Right from the last one moving on to the first category.
 - **Fit**: five picks take about 195px. The bar keeps its own rule (names fit or go, measured with the picks in): at
   1440px and wider Diagram's categories keep their names; at 1280px and narrower they show their glyphs alone, and
-  where even the glyphs do not fit the strip moves aside or folds as before. On a phone the picks lead the swiping bar, at the strip tile's phone width; the
+  where even the glyphs do not fit the categories fold, then the picks themselves, from the last ("The strip's room"). On a phone the picks lead the swiping bar, at the strip tile's phone width; the
   categories are one swipe on.
 
 ### Opening a flyout
@@ -443,10 +463,14 @@ so a new page load starts on the mode's landing.
   - **Whole** wherever the whole box fits.
   - **Icon** below that: the mode switch drops to its icon alone, as a phone draws it, its name in its tooltip
     and accessible name.
-  - **Bare** below that; the menu button keeps its size at every width, never capped or cut.
+  - **Bare** below that: the logo's wordmark goes too, leaving its mark (Work Tracker 2181). The menu button keeps its
+    height and its name at every width, never capped or cut.
 
   The strip decides where it goes from the box as it stands whole (`menuNaturalRight`, its width kept while the
-  box is compact), so a compact form never un-crowds the strip and pulls it back over the box.
+  box is compact), so a compact form never un-crowds the strip and pulls it back over the box. Only Quick Pick counts
+  on the mode switch's name going: its tools fold against the room beside the box with the switch down to its icon
+  (`menuNameRoom`, kept from the whole box as well, so it is the same in every form). A box whose compact form changes
+  width (a window crossing the width that drops the wordmark) is measured whole again.
 
 ## The Explorer and the other panels
 

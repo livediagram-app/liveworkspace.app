@@ -235,7 +235,8 @@ to add, and Export stays in its card. For someone who may edit it:
 **Import** (a model from the person's files, "Importing a file" below) and **Export** (the 3D Print
 export, "Exports" below) stand in a card of their own in the top-right corner's row, left of Share and the account
 (`ModelFileCard`, portalled into EditorCornerActions' `data-corner-beside`; the palette strip keeps clear of the whole
-row). A Participant or a Viewer has Export alone there.
+row). Their names go as the corner card's do, where the row has no room for them (Work Tracker 2181). A Participant or a
+Viewer has Export alone there.
 
 When the strip has no room for every tool even as glyphs, the categories past the second fold into **More**. On a phone
 the strip is the same as everywhere else: the 3D categories in place of the board's, named, swiping sideways as the
