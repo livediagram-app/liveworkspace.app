@@ -48,6 +48,8 @@ export async function layerPublish(
     parts: () => Promise<readonly TimedPart[] | null>;
     /** The parts this is about: with none of them on the published site, nothing is published. */
     about?: readonly TimedPart[];
+    /** Writes down that it is live, before the next publish has its turn. */
+    live: (laid: Laid) => Promise<void>;
   },
 ): Promise<Laid | null> {
   return inTurn(pc.siteId, async () => {
@@ -75,6 +77,8 @@ export async function layerPublish(
       },
       () => {},
     );
-    return { buildId, base: kept.site, gone: built.gone };
+    const laid: Laid = { buildId, base: kept.site, gone: built.gone };
+    await input.live(laid);
+    return laid;
   });
 }

@@ -22,7 +22,7 @@ import { PublishFailure, savedSite, withinHour, type PublishContext } from '../p
 import { NO_SITE_ACCESS, RULES_LIMIT, RuleSite } from '../rule-publish';
 import { siteItemUrl } from '../../site-room/automations/kit-outline';
 import { readSiteMeta } from '../../site-room/site-content';
-import { dropAsks, expireAsks, nextAskDue } from './asks';
+import { dropAsks, expireAsks, nextAskDue, saying, wentLive } from './asks';
 import { layerPublish, NO_COPY, NoCopy, NOT_LIVE, NotLive, takesChanges } from './layer-publish';
 import { downSaid, partsSaid, timeSaid } from './said';
 import { plainParts, roundAt } from './rule-read';
@@ -56,6 +56,10 @@ const NEVER_UP = 'Its end had passed before it could go up';
 export const UNREACHED = 'Couldn’t check that the rule’s author can still edit this site';
 /** The alarm looks again this long after a change it was told of, so a burst of them is one look. */
 const SOON_MS = 1_000;
+
+/** A record visitors still see something of: up, or due down and not yet. */
+const shows = (r: TimedRecord | null): TimedRecord | null =>
+  r?.phase === 'up' || r?.phase === 'lowering' ? r : null;
 
 /** Who did it, when a person rather than the rule did. */
 export type Hand = { id: string; name: string | null };
@@ -270,7 +274,7 @@ export class TimedChanges {
     });
     const record: TimedRecord = { ...made, paid: true, ...(at.yes ? { yes: true as const } : {}) };
     // What it had up stays up until the new words are.
-    return this.raise(record, held?.phase === 'up' ? held : null, at.hand);
+    return this.raise(record, shows(held), at.hand);
   }
 
   private async raise(
@@ -309,17 +313,20 @@ export class TimedChanges {
             .flatMap(layersOf),
           ...layersOf(record),
         ],
+        live: async (done) => {
+          await keepTimed(this.db, {
+            ...clear(withWas(up, done.base)),
+            gone: goneOf(record, done.gone),
+            upAt: before?.upAt ?? Date.now(),
+          });
+          if (record.yes) await wentLive(this.db, record.rule, record.parts);
+        },
       });
       if (laid?.buildId === '' && (await this.onlyInDraft(pc, record))) throw new NoCopy();
       if (!laid || laid.buildId === '') {
         await this.missed({ ...record, gone: record.parts.map(partKey) }, ALL_GONE, before);
         return { ok: false, text: ALL_GONE, pause: true };
       }
-      await keepTimed(this.db, {
-        ...clear(withWas(up, laid.base)),
-        gone: goneOf(record, laid.gone),
-        upAt: before?.upAt ?? Date.now(),
-      });
       this.changed();
       this.owe();
       const lost = laid.gone.length ? '. Part of it was deleted from the site, and was left' : '';
@@ -376,6 +383,13 @@ export class TimedChanges {
     const failedAt = record.failedAt ?? now;
     const next: TimedRecord = { ...record, failedAt, tries: (record.tries ?? 0) + 1, reason };
     const tryAt = now + TIMED_RETRY_MS;
+    // What it had up should be down already: that comes first, and these words are not kept to be tried after it.
+    if (before?.phase === 'lowering') {
+      await keepTimed(this.db, { ...before, due: tryAt });
+      this.changed();
+      this.owe();
+      return { ok: false, text: `${reason}. What it showed before is still to come down` };
+    }
     const over =
       tryAt > failedAt + TIMED_UP_FOR_MS || (record.until !== null && tryAt >= record.until);
     // New words for what is up already: the old ones stay, and come down on time.
@@ -457,8 +471,8 @@ export class TimedChanges {
           (await timedRecords(this.db))
             .filter((o) => o.rule !== r.rule && isUp(o, Date.now()))
             .flatMap(layersOf),
+        live: () => this.cameDown(going, Date.now()),
       });
-      await this.cameDown(going, Date.now());
       this.changed();
       this.owe();
       return { ok: true, text: downSaid(r.parts) };
@@ -498,6 +512,27 @@ export class TimedChanges {
     await keepTimed(this.db, { ...rest, phase: 'down', downAt: now, due: null });
   }
 
+  // The rule's record while it is trying to put up exactly these words, which a person said yes to.
+  private async yesFor(ruleId: string, parts: readonly TimedPart[]): Promise<TimedRecord | null> {
+    const r = await timedRecord(this.db, ruleId);
+    if (!r) return null;
+    const first = (r.phase === 'raising' || r.phase === 'waiting') && r.yes;
+    const words = r.pending?.yes ? r.pending.parts : first ? r.parts : null;
+    return words && saying(words) === saying(parts) ? r : null;
+  }
+
+  async trying(ruleId: string, parts: readonly TimedPart[]): Promise<boolean> {
+    return (await this.yesFor(ruleId, parts)) !== null;
+  }
+
+  /** A person took back their yes before it was up: it is not tried again, and what is up already stays. */
+  async callOff(ruleId: string, parts: readonly TimedPart[]): Promise<void> {
+    const r = await this.yesFor(ruleId, parts);
+    if (!r) return;
+    if (r.pending) await keepTimed(this.db, settled(r));
+    else await this.cameDown(r, Date.now());
+  }
+
   /** Put up by a person: one that missed its time or is still being tried, while its end is ahead. */
   async putUpNow(ruleId: string, hand: Hand): Promise<StepOutcome> {
     await ensurePublishSchema(this.db);
@@ -523,7 +558,7 @@ export class TimedChanges {
       paid: true,
       ...(held?.yes ? { yes: true as const } : {}),
     };
-    return this.raise(record, null, hand);
+    return this.raise(record, shows(held), hand);
   }
 
   // ---- The alarm ---------------------------------------------------------------------------------------------------------
@@ -534,8 +569,11 @@ export class TimedChanges {
     if (this.at === null || this.at > now) return;
     this.at = null;
     if (!this.env || !this.room.siteId || !this.room.schemaReady) return;
-    if (this.room.standing.putAway) return;
     try {
+      if (this.room.standing.putAway) {
+        await this.lowerDue(now);
+        return;
+      }
       const rules = new Map(this.room.automations.store.list().map((r) => [r.id, r]));
       const records = await timedRecords(this.db);
       if (records.length === 0 && ![...rules.values()].some(isTimedRule)) return;
@@ -549,6 +587,18 @@ export class TimedChanges {
       console.warn('[timed] sweep failed', { siteId: this.room.siteId, error: String(error) });
       this.at = now + TIMED_RETRY_MS;
     }
+  }
+
+  // Put away, its rules run nothing; but an archived site is still on the web, so what is due down comes down.
+  private async lowerDue(now: number): Promise<void> {
+    const endOf = (r: TimedRecord) =>
+      r.phase === 'up' ? r.until : r.phase === 'lowering' ? r.due : null;
+    for (const r of await timedRecords(this.db)) {
+      const end = endOf(r);
+      if (end !== null && end <= now) await this.lower(r.rule);
+    }
+    const ends = (await timedRecords(this.db)).map(endOf).filter((d): d is number => d !== null);
+    this.at = ends.length ? Math.max(Math.min(...ends), now + SOON_MS) : null;
   }
 
   private async look(r: TimedRecord, rule: ItemRule | null, now: number): Promise<void> {

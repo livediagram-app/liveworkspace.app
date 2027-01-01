@@ -279,10 +279,11 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       const by = ctx.verifiedUserId!;
       const byName = await nameOf(env, by);
       const buildId = body.buildId;
-      const back = await inTurn(siteId, async () =>
-        rollBack(pc, { buildId, by, byName, parts: (await env.TIMED?.partsFor([])) ?? [] }),
-      );
-      await env.TIMED?.rolledBack(back.gone);
+      await inTurn(siteId, async () => {
+        const parts = (await env.TIMED?.partsFor([])) ?? [];
+        const back = await rollBack(pc, { buildId, by, byName, parts });
+        await env.TIMED?.rolledBack(back.gone);
+      });
       return changed();
     }
 

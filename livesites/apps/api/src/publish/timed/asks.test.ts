@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stepFromOutside } from '@livesites/design/automations';
 import { ANA, BEN } from '../../site-room/automations/test-automation-world';
-import { closed, DAY, timedWorld, type Outside } from './timed-world';
+import { closed, DAY, MINUTE, timedWorld, type Outside } from './timed-world';
 
 vi.mock('../../accounts/notify', async (original) => ({
   ...(await original<typeof import('../../accounts/notify')>()),
@@ -138,6 +138,53 @@ describe('words from outside', () => {
     expect(await s.page()).not.toContain('Two');
     expect((await s.publish('POST', `/timed/asks/${next.id}`, { say: 'live' })).status).toBe(200);
     expect(await s.page()).toContain('Two');
+  });
+
+  it('are called off by a no after a yes that failed, and never go up', async () => {
+    const s = await timedWorld(outside);
+    await s.go();
+    const made = await s.rule({ trigger: WEBHOOK, steps: notice('{{webhook.note}}') });
+    await calls(s, made.id, 'One');
+    const [ask] = (await s.status()).asks!;
+    outside.fail = 'down';
+    const yes = await s.publish('POST', `/timed/asks/${ask!.id}`, { say: 'live' });
+    expect(yes.status).toBe(502);
+    await s.publish('POST', `/timed/asks/${ask!.id}`, { say: 'no' });
+    outside.fail = null;
+    await s.at(Date.now() + 60 * MINUTE);
+    expect(await s.page()).not.toContain('One');
+    expect((await s.status()).asks![0]).toMatchObject({ state: 'unused' });
+  });
+
+  it('called off over words that are up leave those up', async () => {
+    const s = await timedWorld(outside);
+    await s.go();
+    const made = await s.rule({ trigger: WEBHOOK, steps: notice('{{webhook.note}}') });
+    await calls(s, made.id, 'One');
+    await s.publish('POST', `/timed/asks/${(await s.status()).asks![0]!.id}`, { say: 'live' });
+    await calls(s, made.id, 'Two');
+    const two = (await s.status()).asks!.find((a) => a.state === 'waiting')!;
+    outside.fail = 'down';
+    await s.publish('POST', `/timed/asks/${two.id}`, { say: 'live' });
+    await s.publish('POST', `/timed/asks/${two.id}`, { say: 'no' });
+    outside.fail = null;
+    await s.at(Date.now() + 60 * MINUTE);
+    expect(await s.page()).toContain('One');
+    expect(await s.page()).not.toContain('Two');
+  });
+
+  it('stop waiting once a yes that failed goes up by itself', async () => {
+    const s = await timedWorld(outside);
+    await s.go();
+    const made = await s.rule({ trigger: WEBHOOK, steps: notice('{{webhook.note}}') });
+    await calls(s, made.id, 'One');
+    const [ask] = (await s.status()).asks!;
+    outside.fail = 'down';
+    await s.publish('POST', `/timed/asks/${ask!.id}`, { say: 'live' });
+    outside.fail = null;
+    await s.at(Date.now() + 21 * MINUTE);
+    expect(await s.page()).toContain('One');
+    expect((await s.status()).asks![0]).toMatchObject({ state: 'live' });
   });
 
   it('can’t be put live by an API token', async () => {

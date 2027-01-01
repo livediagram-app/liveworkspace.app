@@ -8,7 +8,7 @@ import type { SiteEnv } from '../../types';
 import { readCopy } from '../kept-copy';
 import { metaSet } from '../publish-schema';
 import type { PublishContext } from '../publish-service';
-import { answered, askKept } from './asks';
+import { answered, askKept, saidYes } from './asks';
 import { roundAfter } from './rule-read';
 import type { Hand, TimedChanges } from './timed-changes';
 
@@ -54,6 +54,8 @@ export async function handleTimedDoor(
     const { say } = await readOptionalBody(ctx.request);
     const hand = await d.hand();
     if (say === 'no') {
+      // A yes that failed is still being tried: this calls it off.
+      if (ask.state !== 'live') await timed.callOff(ask.rule, ask.parts);
       if (ask.state === 'waiting') await answered(env.SITE_DB, ask, 'unused', hand.name);
       return d.changed();
     }
@@ -67,6 +69,8 @@ export async function handleTimedDoor(
     if (!rule) return refuse(404, 'The rule these words came from is gone.');
     // Exactly what was read: the words kept with the question, never the rule's as they are now.
     const out = await timed.put(rule, { moment: ask.moment, parts: ask.parts, yes: true, hand });
+    if (!out.ok && (await timed.trying(ask.rule, ask.parts)))
+      await saidYes(env.SITE_DB, ask, hand.name);
     if (!out.ok && !out.skip) return refuse(502, `${out.text}.`, 'publish_failed');
     if (!out.ok) return refuse(409, out.text, 'not_published');
     await answered(env.SITE_DB, ask, 'live', hand.name);

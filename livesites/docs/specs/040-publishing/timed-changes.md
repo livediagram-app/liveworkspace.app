@@ -49,7 +49,8 @@ is, is [Publishing](publishing.md). The implementation detail is in the [bluepri
   takes the zone of the site's other timed changes, else its maker's.
 - **Going up late:** a publish that fails is tried again every 20 minutes for 24 hours, and never after its own end.
 - **Coming down has no cut-off.** It is tried every 20 minutes until it works, whatever the hour's publishes, the
-  month's runs or the rule's own state.
+  month's runs or the rule's own state. An archived site is still on the web, so what is up there still comes down on
+  its day, and nothing new goes up until the site is brought back.
 - **The owner is emailed** at the first failure, and each day after while something that should be down still shows.
 - **A rule turned off or deleted** while its change is up takes it down. One paused because its author lost access
   keeps its end: it still comes down on time. One edited while it is up shows the edit.
@@ -76,6 +77,7 @@ and address are not.
   words before visitors see them**, with what is live now and what it would become. **Put Live** or **Don't Use**.
 - **The yes is for those exact words.** If the rule runs again with others, the newest replaces the older and is asked
   afresh. One nobody answers is dropped after 7 days. One not used can still be put live.
+- **A yes whose publish failed** is tried again like any change. **Don't Use** before it is up calls that off.
 - A rule whose words are its author's own may ask first too.
 
 ## Who may do what

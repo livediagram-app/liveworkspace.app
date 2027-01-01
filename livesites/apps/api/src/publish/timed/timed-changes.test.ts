@@ -4,6 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DOC } from '../../site-room/automations/test-automation-world';
 import { fakeSubscription } from '@liveworkspace/subscription/testing';
+import { inTurn, publishRunning } from '../run-publish';
 import { closed, DAY, MINUTE, plainSite, timedWorld, type Outside } from './timed-world';
 
 vi.mock('../../accounts/notify', async (original) => ({
@@ -272,6 +273,45 @@ describe('failures', () => {
     expect(await s.page()).not.toContain('closed for Christmas');
   });
 
+  it('still comes down when its next time round fails to go up over it', async () => {
+    const s = await timedWorld(outside);
+    await s.go();
+    const made = await s.rule(closed());
+    await s.at(UP);
+    outside.fail = 'down';
+    await s.at(DOWN);
+    expect((await s.card())!.state).toBe('stuck');
+    const rule = s.room.automations.store.get(made.id)!;
+    const parts = [{ kind: 'notice' as const, notice: { words: 'Something newer' } }];
+    const out = await s.room.timed.put(rule, { moment: Date.now(), parts });
+    expect(out.ok).toBe(false);
+    expect((await s.card())!.state).toBe('stuck');
+    outside.fail = null;
+    await s.at(Date.now() + 21 * MINUTE);
+    expect(await s.page()).not.toContain('closed for Christmas');
+    expect(await s.page()).not.toContain('Something newer');
+    expect((await s.card())!.state).toBe('down');
+  });
+
+  it('is written down before the next publish has its turn', async () => {
+    const s = await timedWorld(outside);
+    await s.go();
+    const made = await s.rule(closed({ until: undefined }));
+    const rule = s.room.automations.store.get(made.id)!;
+    const parts = [{ kind: 'notice' as const, notice: { words: 'We’re closed' } }];
+    let seen: number | null = null;
+    const up = s.room.timed.put(rule, { moment: Date.now(), parts });
+    // Queued behind it the moment it starts.
+    for (let i = 0; i < 20_000 && !publishRunning(DOC); i += 1)
+      await (i % 50 ? Promise.resolve() : new Promise(setImmediate));
+    expect(publishRunning(DOC)).toBe(true);
+    const next = inTurn(DOC, async () => {
+      seen = (await s.room.timed.partsFor([])).length;
+    });
+    await Promise.all([up, next]);
+    expect(seen).toBe(1);
+  });
+
   it('comes down past the rules’ share and the site’s whole hour', async () => {
     const s = await timedWorld(outside);
     await s.go();
@@ -484,6 +524,39 @@ describe('a site that can’t take it yet', () => {
     await s.room.timedOwed(DOC);
     await s.at('2027-01-05T09:00:00Z');
     expect(await s.page()).not.toContain('closed for Christmas');
+  });
+});
+
+describe('an archived site', () => {
+  const archive = (s: Awaited<ReturnType<typeof timedWorld>>, archived: boolean) =>
+    s.room.takeStanding(DOC, { archived, trashed: false, at: Date.now() });
+
+  it('still comes down on its day, as the site is still live', async () => {
+    const s = await timedWorld(outside);
+    await s.go();
+    await s.rule(closed());
+    await s.at(UP);
+    await archive(s, true);
+    await s.room.timedOwed(DOC);
+    await s.at('2026-12-20T09:00:00Z');
+    expect(await s.page()).toContain('closed for Christmas');
+    outside.fail = 'down';
+    await s.at(DOWN);
+    expect(await s.page()).toContain('closed for Christmas');
+    outside.fail = null;
+    await s.at(Date.parse(DOWN) + 21 * MINUTE);
+    expect(await s.page()).not.toContain('closed for Christmas');
+  });
+
+  it('puts nothing up until it is brought back', async () => {
+    const s = await timedWorld(outside);
+    await s.go();
+    await s.rule(closed());
+    await archive(s, true);
+    await s.at(UP);
+    await s.at('2026-12-18T09:00:00Z');
+    expect(await s.page()).not.toContain('closed for Christmas');
+    expect(s.builds()).toHaveLength(1);
   });
 });
 

@@ -81,7 +81,12 @@ In the site's own Durable Object, steps of `publish-schema.ts`, so no D1 migrati
 - **Coming down** is the record's `until` and nothing else: no rule, run, month or hour limit is asked.
 - **A rule changed while it is up:** `look` compares `editedAt`; an edit is raised again with its new words while the old
   stay up, a rule off or gone is lowered.
-- **Never overwritten:** nothing but its own coming down may replace a record that is `up` or `lowering` (`holds`).
+- **Never overwritten:** a record that is `up` or `lowering` is replaced only once a publish without it is live. New
+  words that fail over one that is `lowering` are not kept: the old ones come down first.
+- **Written in its turn:** `layerPublish` runs `live` before it lets the next publish go, so no publish between the two
+  misses a change or brings one back.
+- **Put away:** in the Trash or archived nothing goes up. What is due down is still taken down (`lowerDue`), as an
+  archived site stays live; in the Trash that finds the site not live and waits.
 
 ## The steps
 
@@ -98,7 +103,8 @@ put up in one publish.
 
 `wordsFromOutside` is a list of what is **not** outside (`now` and its dates, `rule`, `item.name`, `item.url`, `site.address`),
 so a value added later asks until someone decides otherwise. `stepAsks` is worked out as the rule is saved and again
-as it runs. A yes calls `put` with the ask's own parts. Who is told: the owner and the team's joined people, by email
+as it runs. A yes calls `put` with the ask's own parts. If its publish fails the ask stays `waiting` while
+the keeper tries again: going up marks it `live`, and a no calls `callOff`. Who is told: the owner and the team's joined people, by email
 and by a push that holds none of the words.
 
 ## Doors

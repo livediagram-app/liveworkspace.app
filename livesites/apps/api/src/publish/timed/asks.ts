@@ -79,7 +79,7 @@ export const answered = (
   now = Date.now(),
 ): Promise<unknown> => write(db, { ...ask, state, saidAt: now, by });
 
-const saying = (parts: readonly TimedPart[]): string =>
+export const saying = (parts: readonly TimedPart[]): string =>
   JSON.stringify(parts.map((p) => (p.kind === 'notice' ? [p.notice] : [p.target, p.now])));
 
 /** Asks about a run's words, and tells everyone who can answer. The same words again are not asked twice. */
@@ -176,6 +176,22 @@ async function tellPeople(env: SiteEnv, siteId: string, ask: Ask): Promise<void>
     console.warn('[timed] nobody asked', { siteId, reason: String(err) });
   }
 }
+
+/** Words a person said yes to, live at last after their first publish failed: no longer waiting. */
+export async function wentLive(
+  db: D1Database,
+  rule: string,
+  parts: readonly TimedPart[],
+): Promise<void> {
+  const said = saying(parts);
+  for (const a of await asksKept(db, ASKS_KEPT_MAX))
+    if (a.rule === rule && a.state === 'waiting' && saying(a.parts) === said)
+      await answered(db, a, 'live', a.by ?? null);
+}
+
+/** Notes who said yes to words whose publish failed, so they are named once it goes up. */
+export const saidYes = (db: D1Database, ask: Ask, by: string | null): Promise<unknown> =>
+  write(db, { ...ask, state: 'waiting', by });
 
 /** Words nobody answered in a week are dropped. */
 export async function expireAsks(db: D1Database, now: number): Promise<void> {
