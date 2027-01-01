@@ -790,7 +790,7 @@
   {
     "name": "create_design",
     "title": "Create a design",
-    "description": "Create a new design of pages: a logo (a tab from the \"blank-logo\" template, then change_pages adds its artboards) or a wireframe of an app or a website (a tab from a \"blank-wireframe-\" template, one per device). A new tab's first page is centred on (0, 0): \"blank-logo\" an artboard 1024 x 1024 from (-512, -512), \"blank-wireframe-phone\" a phone screen 423 x 876 from (-211.5, -438), \"blank-wireframe-tablet\" a tablet screen 864 x 1224 from (-432, -612), \"blank-wireframe-laptop\" a laptop screen 1536 x 974 from (-768, -487), \"blank-wireframe-browser\" a browser window 1442 x 953 from (-721, -476.5), \"blank-wireframe-watch\" a watch face 246 x 362 from (-123, -181); a page's elements go inside its rectangle. Each tab holds pages; a tab may start from a \"template\" (a kind from list_templates: ready-made pages with sample text) or take \"elements\" for its first page (the format in brief on the \"tabs\" argument below). Pass one tab, or several to build a multi-tab design in one call. The server validates, lays out each tab per the layout arg, tags it as made by AI (the Explorer's Made by AI filter finds it), files it at the top of the user's own space (or in their default folder for what that design is made as, when they have set one), and returns the link, the folder, and an inline PNG of the first tab.",
+    "description": "Create a new design of pages: a logo (a tab from the \"blank-logo\" template, then change_pages adds its artboards) or a wireframe of an app or a website (a tab from a \"blank-wireframe-\" template, one per device). A new tab's first page is centred on (0, 0): \"blank-logo\" an artboard 1024 x 1024 from (-512, -512), \"blank-wireframe-phone\" a phone screen 423 x 876 from (-211.5, -438), \"blank-wireframe-tablet\" a tablet screen 864 x 1224 from (-432, -612), \"blank-wireframe-laptop\" a laptop screen 1536 x 974 from (-768, -487), \"blank-wireframe-browser\" a browser window 1442 x 953 from (-721, -476.5), \"blank-wireframe-watch\" a watch face 246 x 362 from (-123, -181); a page's elements go inside its rectangle. Each tab holds pages; a tab may start from a \"template\" (a kind from list_templates: ready-made pages with sample text) or take \"elements\" for its first page (the format in brief on the \"tabs\" argument below). Pass one tab, or several to build a multi-tab design in one call. The server validates, lays out each tab per the layout arg, tags it as made by AI (the Explorer's Made by AI filter finds it), files it in the folder or space named, else at the top of the user's own space (or in their default folder for what that design is made as, when they have set one), and returns the link, the folder, and an inline PNG of the first tab.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -846,6 +846,14 @@
           "description": "How the tab is drawn (docs/specs/008-canvas/finish.md): \"flexible\" (the default), \"professional\" (crisp corners, thin lines, no shadows), \"sketch\" (hand-drawn pencil lines, hatched fills, a handwriting font) or \"marker\" (bold felt-tip lines, coloured-in fills, marker lettering). An element can carry its own \"finish\" too.",
           "type": "string",
           "enum": ["flexible", "professional", "sketch", "marker"]
+        },
+        "folder": {
+          "description": "A folder to file it in: its name, path (\"Clients/Acme\") or id.",
+          "type": "string"
+        },
+        "space": {
+          "description": "The space: a team’s name or id, or \"personal\" for the user’s own. Alone: its top.",
+          "type": "string"
         },
         "markUsed": {
           "description": "Whether this design joins the user's Most Used and Recent on Home (their most used and recent designs) at once. Default true. Pass false when making many designs in one go, so a batch never pushes the user's own work out of reach.",

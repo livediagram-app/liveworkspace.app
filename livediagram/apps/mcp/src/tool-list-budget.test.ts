@@ -6,6 +6,7 @@
 // (docs/specs/024-agents/mcp-export-history-import.md), about 7.8 KB together; the list measured 130,405 with them,
 // 130,670 once import_document read draw.io too, 130,869 after the merge with #2425.
 // Raised to 132,200 when upload_image took an SVG and the size to draw it at (Work Tracker 2139: 132,099).
+// Raised to 132,500 for a create's `folder` and `space` (Work Tracker 2142: 132,411, their words already cut to a line each).
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -16,7 +17,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 132_200;
+export const TOOL_LIST_BUDGET_BYTES = 132_500;
 const SCHEMA_RESOURCE = 'livediagram://schema/elements';
 
 type Listed = {

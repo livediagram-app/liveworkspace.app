@@ -352,7 +352,7 @@
   {
     "name": "create_site",
     "title": "Create a site",
-    "description": "Create a website from a template, blank or from a description; a name alone is enough. With only \"name\" it has no pages yet, and change_site’s start begins it. Or start it in the same call: \"site\" with a template (an id from list_templates), blank: true, or describe: words AI drafts from. change_site then changes its pages, sections, words, pictures and theme. A site is made of pages and sections, never of drawn elements. It is tagged as made by AI and filed at the top of the user's own space, or in the default folder they set. Returns the link and the folder.",
+    "description": "Create a website from a template, blank or from a description; a name alone is enough. With only \"name\" it has no pages yet, and change_site’s start begins it. Or start it in the same call: \"site\" with a template (an id from list_templates), blank: true, or describe: words AI drafts from. change_site then changes its pages, sections, words, pictures and theme. A site is made of pages and sections, never of drawn elements. It is tagged as made by AI and filed in the folder or space named, else at the top of the user's own space, or in the default folder they set. Returns the link and the folder.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -408,6 +408,14 @@
           "description": "How the tab is drawn: flexible (the default), professional (crisp, thin lines), sketch (hand-drawn pencil) or marker (bold felt-tip).",
           "type": "string",
           "enum": ["flexible", "professional", "sketch", "marker"]
+        },
+        "folder": {
+          "description": "A folder to file it in: its name, path (\"Clients/Acme\") or id.",
+          "type": "string"
+        },
+        "space": {
+          "description": "The space: a team’s name or id, or \"personal\" for the user’s own. Alone: its top.",
+          "type": "string"
         },
         "markUsed": {
           "description": "Whether this site joins the user's Most Used and Recent on Home at once. Default true. Pass false when making many sites in one go, so they never push the user's own work out of reach.",
