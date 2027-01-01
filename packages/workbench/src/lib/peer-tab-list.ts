@@ -50,3 +50,17 @@ export function tabListChanges(
     removed: [...deletedIds],
   };
 }
+
+/** The tabs as a list op names them, in order, with what `extra` adds (liveknowledge: a page's `parent`). */
+export function tabListEntries<
+  T extends { id: string; name: string; folder?: string; folderColor?: string },
+>(tabs: readonly T[], extra?: (tab: T) => Record<string, unknown>) {
+  return tabs.map((t, i) => ({
+    ...extra?.(t),
+    id: t.id,
+    name: t.name,
+    orderIndex: i,
+    folder: t.folder,
+    folderColor: t.folderColor,
+  }));
+}

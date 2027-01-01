@@ -1,5 +1,6 @@
 // The room connector's contract (room.ts, which re-exports what callers use): the callbacks it calls, the options it
 // takes, the query string that admits a socket, and the bounds and timings it runs to.
+import type { SavedList } from '@liveworkspace/workbench/lib/held-changes';
 import {
   ROOM_FULL_MESSAGE,
   isMutationOpKind,
@@ -64,7 +65,13 @@ export type RoomHandlers = {
   // The room could not bridge our reconnect gap from its op log (docs/specs/012-collaboration/realtime-conflict-resolution.md,
   // Level 1): we're too far behind, or it restarted. The caller re-hydrates
   // from D1 (the same recovery the error boundary uses: a full reload).
-  onResync?: () => void;
+  onResync?: () => void | Promise<void>;
+  // A tab was saved or read again here while the room was gone, or the tab list was saved
+  // (docs/specs/012-collaboration/resync-without-reload.md "Work done while disconnected"): the tabs stored since the
+  // copies here are read again, with the item's own list.
+  onReadAgain?: () => Promise<void>;
+  // The item's name and tabs as the save baseline has them, for a list held while the room was gone.
+  savedList?: () => SavedList;
 };
 
 // connectRoom's options: the ticket that admits the socket, and how to mint a fresh one for a reconnect.
@@ -110,14 +117,8 @@ export const MAX_RECONNECT_ATTEMPTS = 6;
 // connections"): the room's own words, and that nothing is lost.
 export const ROOM_FULL_NOTICE = `${ROOM_FULL_MESSAGE}. Your changes still save, and you'll join live when there's space.`;
 
-// Ops held while the socket is down (docs/specs/012-collaboration/collab-race-hardening.md). A change made in that window
-// used to be dropped on the floor: the save still carried it to D1, but no
-// peer saw it until they reloaded, and a dot or an answer never reached the
-// room's ledger at all. Only what changes the document or a poll is held: a
-// cursor or a selection from a minute ago means nothing. Bounded, so a long
-// outage can't grow it without end; past the bound, newer ops are dropped
-// and the next save still carries the state to the canvas.
-export const OUTBOX_MAX = 500;
+// Which messages are held while the socket is down: only what changes the document, or a poll. A cursor or a selection
+// from a minute ago means nothing (@liveworkspace/workbench/lib/held-changes says how each is held).
 export function isOutboxOp(msg: RoomOutgoing): boolean {
   if (msg.kind !== 'op') return false;
   const kind = (msg.op as { kind?: unknown }).kind;

@@ -6,7 +6,13 @@ import {
   type RoomOutgoing,
 } from '@livedocuments/api-schema';
 import { openRoom, relayInSteps } from '@liveworkspace/workbench/lib/participant-relay';
-import { announceTabSave, opsWithinRelay } from '@liveworkspace/workbench/lib/api/tab-saved';
+import { watchForGap } from '@liveworkspace/workbench/lib/away-edits';
+import {
+  announceSaveAfterGap,
+  announceTabSave,
+  opsOfSave,
+  opsWithinRelay,
+} from '@liveworkspace/workbench/lib/api/tab-saved';
 import { tabBroadcastOps } from './tab-broadcast-ops';
 import { holdOwnRoomWrites, type OwnElementWrites } from './own-element-writes';
 
@@ -48,6 +54,7 @@ type PreparedTabSave = {
   release: (() => void) | null;
   changes: string | null;
   refetch?: boolean;
+  crossedGap?: () => boolean;
 };
 
 export function prepareTabSave(
@@ -58,8 +65,14 @@ export function prepareTabSave(
 ): PreparedTabSave {
   const { ops, refetch } = opsWithinRelay(tabBroadcastOps(before, tab, previous));
   const changes = tabSaveChangesHeader(before, tab, previous);
-  if (!writes) return { ops, release: null, changes, refetch };
-  return { ops, release: holdOwnRoomWrites(writes, ops, before), changes, refetch };
+  if (!writes) return { ops, release: null, changes, refetch, crossedGap: watchForGap() };
+  return {
+    ops,
+    release: holdOwnRoomWrites(writes, ops, before),
+    changes,
+    refetch,
+    crossedGap: watchForGap(),
+  };
 }
 
 export async function saveTabAndRelay<R>(
@@ -92,7 +105,14 @@ export async function saveTabAndRelay<R>(
     release?.();
     throw err;
   }
-  relay(rest, room(), release);
+  // The room was gone at the snapshot, or has been since: the ops were made over what was there before, so everyone reads
+  // what is stored instead (liveworkspace two-people-one-element.md "When only the live connection is down").
+  if (prepared.crossedGap?.()) {
+    release?.();
+    announceSaveAfterGap(tab.id, saved, room());
+    return saved;
+  }
+  relay(opsOfSave(rest, saved), room(), release);
   // A save that wrote a revision announces it (`tab-saved`, docs/specs/006-document/delta-saves.md "A peer's save moves
   // the base copy"): after its element ops on the same socket, and before the save settles.
   // A save whose ops were too large to relay asks every peer to read the tab again.

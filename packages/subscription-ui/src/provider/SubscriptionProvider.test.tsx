@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { SubscriptionProvider, SUBSCRIPTION_STALE_MS } from './SubscriptionProvider';
 import {
   useBilling,
@@ -21,7 +21,6 @@ import {
   tokenOf,
   withProvider,
 } from '../test/fixture';
-import { SUBSCRIBED_NOTICE_MS } from './SubscribedNotice';
 
 // subscription.md "The subscription Worker", "A person's browser": the page reads its own subscription once and
 // shares it, and reads it again when the person comes back from the checkout or the portal.
@@ -30,6 +29,12 @@ function Tier({ id }: { id: string }) {
   const load = useSubscription();
   return <p data-testid={id}>{load.status === 'ready' ? load.me.personal.tier : load.status}</p>;
 }
+
+// The working half is its own chunk. Loaded before the clock of the first test's wait starts: on a busy CI runner that
+// one load took longer than the second a wait allows.
+beforeAll(async () => {
+  await import('./SubscriptionDriver');
+}, 60_000);
 
 afterEach(() => {
   window.history.replaceState(null, '', '/');
@@ -248,10 +253,9 @@ describe('SubscriptionProvider', () => {
     markLeaving({ owner: ME, kind: 'checkout' });
     const { fetcher } = serviceFetch({ me: meResponse({ personal: personal('pro') }) });
     render(withProvider(<Tier id="a" />, fetcher));
-    const notice = await screen.findByText('You’re on Pro');
-    expect(notice.closest('[role="status"]')).not.toBeNull();
+    await screen.findByRole('dialog', { name: 'You’re on Pro' });
     expect(window.location.search).toBe('?tab=2');
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByText('You’re on Pro')).toBeNull();
   });
 
@@ -301,37 +305,6 @@ describe('SubscriptionProvider', () => {
     render(withProvider(<Tier id="a" />, serviceFetch({ me: paid }).fetcher));
     await waitFor(() => expect(screen.getByTestId('a').textContent).toBe('pro'));
     expect(screen.queryByText(/on Pro/)).toBeNull();
-  });
-
-  it('the announcement leaves on its own however often the page renders meanwhile', async () => {
-    window.history.replaceState(null, '', `/?${SUBSCRIBED_PARAM}=1`);
-    markLeaving({ owner: ME, kind: 'checkout' });
-    const { fetcher } = serviceFetch({ me: meResponse({ personal: personal('pro') }) });
-    // A host that hands new props on every render, as an editor's does.
-    const page = (tick: number) => (
-      <SubscriptionProvider getToken={tokenOf('tok')} fetch={fetcher} navigate={() => {}}>
-        <Tier id="a" />
-        <span>{tick}</span>
-      </SubscriptionProvider>
-    );
-    // The clock is ours from before the notice appears, and still runs so the read can answer.
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    const { rerender } = render(page(0));
-    await screen.findByText('You’re on Pro');
-    // The notice starts its clock in an effect. The read answered outside act, so React runs that effect from its own
-    // scheduler, on the faked timers: run what is due now, so the clock starts before the seconds are counted (on a
-    // slow machine it otherwise started inside the first second, and the notice stayed past the last one).
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(0);
-    });
-    // It rendered every second: each render used to start the clock again, and it never left.
-    for (let second = 1; second < SUBSCRIBED_NOTICE_MS / 1000; second += 1) {
-      act(() => void vi.advanceTimersByTime(1000));
-      rerender(page(second));
-    }
-    expect(screen.queryByText('You’re on Pro')).not.toBeNull();
-    act(() => void vi.advanceTimersByTime(1000));
-    expect(screen.queryByText('You’re on Pro')).toBeNull();
   });
 
   it('reads again when the tab is shown after leaving for billing, or once stale; not on every focus', async () => {
