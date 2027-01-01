@@ -43,13 +43,12 @@ Derived from [Site dashboard](../site-dashboard.md).
 
 ## Tables (the site's Durable Object, `_site_schema` step 25)
 
-| Table             | Key                 | Columns                                                                  |
-| ----------------- | ------------------- | ------------------------------------------------------------------------ |
-| `visit_pages`     | `(day, page)`       | `views`, `visits`                                                        |
-| `visit_referrers` | `(day, page, name)` | `visits`; `name` `''` is Other Websites                                  |
-| `answer_days`     | `(day, section)`    | `answers`                                                                |
-| `answers_seen`    | `(person, section)` | `seen`, out of every answer received                                     |
-| `answer_totals`   | `section`           | `answers` ever received, so dropping old days keeps the seen count right |
+| Table             | Key                 | Columns                                 |
+| ----------------- | ------------------- | --------------------------------------- |
+| `visit_pages`     | `(day, page)`       | `views`, `visits`                       |
+| `visit_referrers` | `(day, page, name)` | `visits`; `name` `''` is Other Websites |
+| `answers_seen`    | `(person, section)` | `seen`, out of every answer received    |
+| `answer_totals`   | `section`           | `answers` ever received                 |
 
 `day` is `YYYY-MM-DD`, UTC. Writing the first count of a day drops days older than `KEEP_DAYS`. `anonymise` and a closed
 account delete a person's `answers_seen`.

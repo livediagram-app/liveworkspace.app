@@ -196,8 +196,9 @@ export function handleInternalItems(
         canvasKnowledgeChunks,
       ),
       // Every comment thread in the site with its real authors, for the data export (site-room.ts
-      // `exportComments`). It has no boards or sheets, so the door's `csv` format is a 404.
+      // `exportComments`), and the published site's visits as its tables (`exportTables`).
       exportComments: (id) => siteRoom(env, id).exportComments(),
+      exportTables: (id) => siteRoom(env, id).exportTables(),
       // A new site from a Drive file, as its owner's (routes/internal-file.ts).
       import: (input) => importSiteFileFor(env, input),
       // A new item from one of this app's templates, a project kit's part (internal-template.ts).

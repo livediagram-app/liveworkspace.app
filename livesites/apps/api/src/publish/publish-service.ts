@@ -14,6 +14,7 @@ import {
 } from '@livesites/design/site';
 import {
   buildSite,
+  changeList,
   countChanges,
   fingerprints,
   nameFrom,
@@ -32,6 +33,7 @@ import type {
   DnsRecord,
   DomainStatus,
   PageSpeed,
+  PublishChange,
   PublishError,
   PublishEvent,
   PublishProblem,
@@ -274,6 +276,7 @@ export async function publishStatus(
   const history = rows.slice(0, HISTORY_SHOWN).map((r) => summaryOf(r, byId));
   const liveRow = reg?.buildId ? (byId.get(reg.buildId) ?? null) : null;
   let changes: number | null = null;
+  let changed: PublishChange[] | undefined;
   let skipped: string[] = [];
   let connected: Record<string, string> | undefined;
   if (liveRow) {
@@ -282,12 +285,18 @@ export async function publishStatus(
       skipped = manifest.skipped;
       connected = manifest.connected;
       if (current) {
-        changes = countChanges(manifest.fingerprints, fingerprints(current));
+        const now = fingerprints(current);
+        changes = countChanges(manifest.fingerprints, now);
+        changed = changeList(manifest.fingerprints, now, current.pages);
         const badge = badgeShown(pc, reg);
-        if (manifest.badge !== undefined && manifest.badge !== badge) changes += 1;
+        if (manifest.badge !== undefined && manifest.badge !== badge) {
+          changes += 1;
+          changed.push({ kind: 'badge' });
+        }
       }
     } catch {
       changes = null;
+      changed = undefined;
     }
   }
   const canHide = pc.pro !== false;
@@ -303,6 +312,7 @@ export async function publishStatus(
       : null,
     liveBuild: liveRow ? summaryOf(liveRow, byId) : null,
     changes,
+    ...(changed ? { changed } : {}),
     history,
     domain: domainOf(reg),
     customDomains: { available: input.customDomainsAvailable, included: pc.pro },

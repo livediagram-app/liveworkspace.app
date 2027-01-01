@@ -70,14 +70,14 @@ yet, numbers that could not be read (with Try Again), and a guest asked to sign 
 | A form's or a Contact form's new answers                   | Open Plan      | The plan they are kept in                                   |
 | New answers sent by email                                  | Mark as Seen   | Nothing: they are in the owner's email, and no copy is kept |
 
-- **Links to other websites** are asked for once a day at most, when the dashboard is opened: at most 40 of a site's
+- **Links to other websites** (`https` ones) are asked for once a day at most, when the dashboard is opened: at most 40 of a site's
   links, through the SSRF-safe fetch every outside address goes through. Only a website that isn't there (its name
   doesn't resolve) or a page that answers 404 or 410 is a problem. A site that is slow, refuses robots or fails for a
   moment is not.
 - **New answers.** A Form section's are liveplanner's own: how many the form holds and how many this person has not
   seen, as its Form tab says, asked with the person's own access. A form in a plan they can't open is left out.
-- **Contact answers** go to a plan or the owner's email and no copy is kept, so the site keeps only a number for each
-  form a day (never what was sent or who sent it) and how many each person has seen. Opening the plan, or Mark as Seen,
+- **Contact answers** go to a plan or the owner's email and no copy is kept, so the site keeps only one number for
+  each form (never what was sent or who sent it) and how many each person has seen. Opening the plan, or Mark as Seen,
   marks them seen.
 
 ## What is counted
@@ -117,7 +117,7 @@ Daily totals, in the site's own storage, and nothing else:
 
 - site, page, day: views and visits
 - site, page, day, referring website's name: visits
-- site, Contact form, day: answers received
+- site, Contact form: answers received, as one number
 
 **Never kept, and never written to a log**: a cookie, an IP address or network, a user agent, a country, a device, a time
 finer than the day, any identifier, or the address someone came from beyond its website's name.

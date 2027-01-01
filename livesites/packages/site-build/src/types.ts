@@ -170,6 +170,9 @@ export type Fingerprints = {
   header: string;
   footer: string;
   theme: string;
+  /** The Theme's parts (`colours`, `type`, `shape`, `motion`), so what changed of it can be said; absent from a build made
+   *  before they were kept. */
+  themeParts?: Record<string, string>;
   settings: string;
 };
 
