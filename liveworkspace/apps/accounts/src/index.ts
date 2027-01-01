@@ -37,6 +37,7 @@ import {
 import { guardRequest } from '@liveworkspace/api-kit/request-failure';
 import { withD1OutageWatch } from './d1-outage.ts';
 import { createApiRouteLabel } from '@liveworkspace/telemetry/error-tokens';
+import { GUEST_EXPLORER_PATH, guestToExplorer, guestToExplorerProof } from './guest-explorer.ts';
 import { sweepIdleGuests } from './guest-sweep.ts';
 import { sweepExpired } from './expired-sweep.ts';
 import {
@@ -96,6 +97,7 @@ const routeLabel = createApiRouteLabel(
   new Set(['auth', 'account']),
   new Set([
     'guest',
+    'explorer',
     'workspace-token',
     'end-session',
     'sign-in-options',
@@ -206,6 +208,13 @@ async function serve(incoming: Request, env: Env, ctx: ExecutionContext): Promis
       }
       return guestHandoff(request, env, getAuth(env));
     }
+    // The Explorer opened from an app without the guest cookie: the guest the app proved (guest-explorer.ts).
+    if (pathname === `${AUTH_BASE_PATH}${GUEST_EXPLORER_PATH}`) {
+      if (!(await env.GUEST_LIMITER.limit({ key: `ip:${networkOf(request, env)}` })).success) {
+        return Response.json({ error: 'rate_limited' }, { status: 429 });
+      }
+      return guestToExplorer(request, env, getAuth(env));
+    }
     // liveworkspace.app's own Explorer: a short-lived token for the session's account or the browser's guest.
     if (pathname === `${AUTH_BASE_PATH}${WORKSPACE_TOKEN_PATH}`) {
       return workspaceToken(request, env, getAuth(env));
@@ -243,11 +252,17 @@ async function serve(incoming: Request, env: Env, ctx: ExecutionContext): Promis
   }
 
   // Renewing a guest with the app's guest token as proof, when Safari cleared `lw_guest` (guests.ts guestRenewal).
-  if (request.method === 'POST' && pathname === `${AUTH_BASE_PATH}${GUEST_PATH}`) {
+  // Or proving it to the Explorer, opened from that app (guest-explorer.ts).
+  const provesGuest =
+    pathname === `${AUTH_BASE_PATH}${GUEST_PATH}` ||
+    pathname === `${AUTH_BASE_PATH}${GUEST_EXPLORER_PATH}`;
+  if (request.method === 'POST' && provesGuest) {
     if (!(await env.GUEST_LIMITER.limit({ key: `ip:${networkOf(request, env)}` })).success) {
       return Response.json({ error: 'rate_limited' }, { status: 429 });
     }
-    return guestRenewal(request, env, getAuth(env));
+    return pathname.endsWith(GUEST_EXPLORER_PATH)
+      ? guestToExplorerProof(request, env, getAuth(env))
+      : guestRenewal(request, env, getAuth(env));
   }
 
   if (request.method === 'POST' && pathname === CLIENTS_PATH) {
