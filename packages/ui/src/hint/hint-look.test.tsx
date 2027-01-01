@@ -2,7 +2,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { HELP_HINT } from '../help-hint';
 import { HoverCard } from '../HoverCard';
 import { Tooltip } from '../Tooltip';
@@ -252,6 +252,6 @@ describe('its cost', () => {
     });
     expect(hint()).toBeNull();
     // About 15 ms of CPU once warm; the room is for a cold, busy runner.
-    expect(ms).toBeLessThan(400);
+    expect(ms).toBeLessThan(cpuBudgetMs(400));
   });
 });
