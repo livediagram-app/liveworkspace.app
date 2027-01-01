@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { settled } from '@liveworkspace/e2e-kit/settled';
 import { expect, expectNoPageErrors, pageOwnerHeaders, serverNewUrl, test } from './fixtures';
 
 /** Two boxes copied from a canvas, pasted wherever the focus is: in the writing, or on the canvas with none there. */
@@ -316,6 +317,62 @@ test('a drawing pasted after a wrapped one starts under it, never over it', asyn
     .toBeGreaterThanOrEqual(0);
   expectNoPageErrors(pageErrors);
 });
+
+// The same paste on a phone, which shows the page as it is stored, only smaller: one answer at every width.
+for (const y of [550, 700])
+  test(`shapes pasted on a phone with no caret are in the new drawing for good, from y ${y}`, async ({
+    page,
+    pageErrors,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/new?template=article');
+    const editor = page.locator('.ProseMirror').first();
+    await editor.waitFor({ timeout: 30_000 });
+    await editor.locator('p.article-body').first().click();
+    await page.keyboard.press('End');
+    await pasteBoxes(page, ['Own One', 'Own Two'], { height: 300 });
+    const zones = editor.locator('.article-zone');
+    await expect(zones).toHaveCount(1);
+    const own = await zones.first().getAttribute('data-block-id');
+    /** Each shape, the drawing it stands wholly inside, and how wide it is. */
+    const held = () =>
+      page.evaluate((own) => {
+        const boxes = [...document.querySelectorAll<HTMLElement>('.ProseMirror > .article-zone')];
+        return [...document.querySelectorAll('[data-canvas-a11y-root] [data-element-id]')]
+          .filter((el) => el.textContent.trim())
+          .map((el) => {
+            const s = el.getBoundingClientRect();
+            const zone = boxes.find((b) => {
+              const z = b.getBoundingClientRect();
+              return (
+                s.left >= z.left && s.top >= z.top && s.right <= z.right && s.bottom <= z.bottom
+              );
+            });
+            const where = zone ? (zone.dataset.blockId === own ? 'own' : 'new') : 'loose';
+            return `${el.textContent.trim()}: ${where}`;
+          })
+          .sort();
+      }, own);
+    const own2 = ['Own One: own', 'Own Two: own'];
+    await expect.poll(held).toEqual(own2);
+    // The page scrolls to the drawing it was given, and the heights below are measured from there.
+    await expect(zones.first()).toBeInViewport();
+    await settled(zones.first(), { inView: false });
+    await page.evaluate(() => {
+      getSelection()?.removeAllRanges();
+      (document.activeElement as HTMLElement | null)?.blur();
+    });
+    await pasteBoxes(page, ['New One', 'New Two'], { x: -200, y });
+    const all = ['New One: new', 'New Two: new', ...own2];
+    await expect(zones).toHaveCount(2);
+    await expect.poll(held, 'as it is pasted').toEqual(all);
+    await page.reload();
+    await expect.poll(held, 'opened again').toEqual(all);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.reload();
+    await expect.poll(held, 'opened in a wide window').toEqual(all);
+    expectNoPageErrors(pageErrors);
+  });
 
 // article-pages.md "Holding a paragraph": on a page others may be on, the words wait for the room's answer and the rest
 // of the cut does not; it is one step all the same. Offline every hold is given at once, so this needs a shared page.
