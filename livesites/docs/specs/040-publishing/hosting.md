@@ -289,8 +289,8 @@ frame-ancestors 'none'`. An id that is unknown, used or out of time gets "This S
 
 A visitor whose form can't be sent never has to write it again. They get the host's **failed page**: "Your Message
 Wasn't Sent" ("Your Answers Weren't Sent" for a Form section), what went wrong in plain words, Try Again where trying
-can help, Back to the page, and **What You Wrote**, every answer under its question's words, as text to copy. The site's
-own page is never refilled: it is one cached copy for everyone, and a free address's can store nothing.
+can help, Back to the page, and **What You Wrote**, every answer under its question's words, as text to copy, a date in
+words (`Fri, 5 Mar 2027, 14:30`). The site's own page is never refilled: it is one cached copy for everyone, and a free address's can store nothing.
 
 **Where it is answered.**
 

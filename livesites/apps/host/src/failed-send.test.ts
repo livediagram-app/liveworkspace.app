@@ -41,6 +41,7 @@ const FILES: Record<string, Stored> = {
           { id: 'q_n', label: 'How many?', type: 'number' },
           { id: 'q_ok', label: 'Agree', type: 'checkbox' },
           { id: 'q_more', label: 'Anything else?', type: 'paragraph' },
+          { id: 'q_when', label: 'When?', type: 'datetime' },
         ],
       },
     },
@@ -591,5 +592,19 @@ it('answers a script in words, as before', async () => {
     status: 413,
     message: CONTACT_WORDS.large,
     errors: { f_msg: 'This is 12,000 characters. Keep it to 10,000.' },
+  });
+});
+
+describe('a date the visitor chose', () => {
+  it('is shown in words, and goes back to the form as it was posted', async () => {
+    const res = await post(`${CUSTOM}/_form/${CODE}`, {
+      ...FORM,
+      'q.q_when': '2027-03-05T14:30',
+      _back: '/contact',
+      _ts: String(Date.now()),
+    });
+    const html = await res.text();
+    expect(html).toContain('<dt>When?</dt><dd>Fri, 5 Mar 2027, 14:30</dd>');
+    expect(html).toContain('name="q.q_when" value="2027-03-05T14:30"');
   });
 });

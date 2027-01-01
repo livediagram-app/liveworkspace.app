@@ -14,3 +14,25 @@ export function momentIn(value: string, zone: string | null): string {
   const at = clockMoment(day, Number(hour) * 60 + Number(minute), zone);
   return `${new Date(at).toISOString().slice(0, 19)}Z[${zone}]`;
 }
+
+const DAY = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** A date box's answer in words, for the visitor who wrote it: `Fri, 5 Mar 2027, 14:30`, as the plan card says it.
+ *  Anything that isn't a day, or a day and a time, is shown as it is. */
+export function writtenDay(value: string): string {
+  const [, at, hour, minute] = LOCAL.exec(value) ?? [];
+  const day = at ?? value;
+  if (!isDay(day)) return value;
+  // Joined from its parts, because where the commas go differs between ICU versions.
+  const part = Object.fromEntries(
+    DAY.formatToParts(new Date(`${day}T00:00:00Z`)).map((p) => [p.type, p.value]),
+  );
+  const words = `${part.weekday}, ${part.day} ${part.month} ${part.year}`;
+  return hour ? `${words}, ${hour}:${minute}` : words;
+}

@@ -10,7 +10,7 @@ type Site = { siteId: string; buildId: string };
 /** How an answer is changed on the host's own page; null for one that can only be changed where it was asked. */
 type Input = 'line' | 'area' | 'email' | 'tel' | 'url' | 'decimal' | null;
 /** A form's question: its field's name in the post, its words, and how its answer is changed. */
-export type Field = { name: string; label: string; input: Input; tick?: true };
+export type Field = { name: string; label: string; input: Input; tick?: true; day?: true };
 /** One answer as it was written. */
 export type Row = Field & { values: string[] };
 
@@ -72,6 +72,7 @@ export async function fieldsOf(
       label: f.label,
       input: INPUTS[type] ?? null,
       ...(type === 'checkbox' ? { tick: true as const } : {}),
+      ...(type === 'date' || type === 'datetime' ? { day: true as const } : {}),
     };
   });
 }

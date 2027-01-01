@@ -3,6 +3,7 @@
 // answered from: the site's own address, before the answers are kept (give-back.ts), and the check page's on the
 // app's host, after (check.ts). It works with no script: the heading takes the focus with `autofocus`. Pure.
 import type { Row } from './fields';
+import { writtenDay } from './moment';
 import { esc, page } from './pages';
 
 /** Why a form wasn't sent. */
@@ -56,7 +57,8 @@ export type FailedPage = {
 /** Past this many characters a one-line answer is changed in a box that shows more of it. */
 const LINE_MAX = 80;
 
-const shown = (r: Row): string => (r.tick ? 'Yes' : r.values.join('\n'));
+const shown = (r: Row): string =>
+  r.tick ? 'Yes' : (r.day ? r.values.map(writtenDay) : r.values).join('\n');
 
 const hiddenHtml = (name: string, value: string) =>
   `<input type="hidden" name="${esc(name)}" value="${esc(value)}">`;

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { CHALLENGE_JS } from './challenge';
 import { contactAnswers, tooLong } from './contact';
 import { answersOf } from './forms';
-import { momentIn } from './moment';
+import { momentIn, writtenDay } from './moment';
 
 const shape = {
   multi: [],
@@ -44,6 +44,18 @@ describe('a date and time answer', () => {
       more: '2027-01-05T14:00',
     });
     expect(CHALLENGE_JS).toContain("z.name='_tz'");
+  });
+});
+
+describe('a date shown back to the visitor who wrote it', () => {
+  it.each([
+    ['2027-03-05T14:30', 'Fri, 5 Mar 2027, 14:30'],
+    ['2027-03-05', 'Fri, 5 Mar 2027'],
+    ['2027-02-31T14:00', '2027-02-31T14:00'],
+    ['2027-02-31', '2027-02-31'],
+    ['next Tuesday', 'next Tuesday'],
+  ])('%s reads %s', (value, words) => {
+    expect(writtenDay(value)).toBe(words);
   });
 });
 
