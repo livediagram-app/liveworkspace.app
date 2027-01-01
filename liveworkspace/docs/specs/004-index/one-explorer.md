@@ -1768,7 +1768,8 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   drop does). On the page, where Sync hands over to the editor, the Explorer notes the place in this browser
   (`liveworkspace:this-browser-sync-place:<app>`, the item's id and the folder's, for a day) and moves the item there
   the next time an Explorer on this address loads and finds it in the account; a note it can't use (the folder gone,
-  the item not synced within the day) is dropped and the item stays in My Work's root. **A folder whose last item
+  the item not synced within the day) is dropped and the item stays in My Work's root. liveworkspace.app's own Offline
+  list shows no folders, so an item synced from there goes to My Work's root. **A folder whose last item
   syncs is kept**, empty: folders are the person's own structure, and one that vanished on its own would surprise
   them. They delete it when they are done with it (the folder's ⋯, and a quiet Delete Folder link on its empty view).
 - **The store.** The folders live in the same localStorage list as the items (`liveworkspace:this-browser:<app>`),

@@ -65,7 +65,7 @@ export function SyncLocalDialog({ dialog }: { dialog: SyncTarget }) {
         ? (ctx.teamName(place.teamId) ?? 'the team')
         : ctx.spaceName(null);
     const said = unread
-      ? `${kept} Your folders couldn’t be loaded, so it can’t go into its own there.`
+      ? `${kept} Your folders couldn’t be loaded, so it can’t be matched to one.`
       : kept;
     if (sync)
       return `${said} To go into ${name} it moves to your account first, and then it’s on every device you sign in on.`;
