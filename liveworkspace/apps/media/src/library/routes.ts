@@ -50,6 +50,7 @@ import {
   rowElements,
   rowImages,
   rowToSummary,
+  withoutFilePictures,
   type LibraryRow,
 } from './store';
 
@@ -142,7 +143,7 @@ async function save(env: Env, bucket: R2Bucket, app: MediaApp, body: Body): Prom
   if (!Array.isArray(raw) || raw.length === 0 || raw.length > LIBRARY_ITEM_ELEMENTS_MAX) {
     return badRequest('invalid_elements');
   }
-  let elements: unknown[] = raw;
+  let elements = withoutFilePictures(raw);
   if (encoder.encode(JSON.stringify(elements)).length > LIBRARY_ITEM_BYTES_MAX) {
     return json({ error: 'item_too_large', limitBytes: LIBRARY_ITEM_BYTES_MAX }, { status: 413 });
   }
@@ -208,7 +209,8 @@ async function place(env: Env, bucket: R2Bucket, app: MediaApp, body: Body): Pro
     const library = await readLegacyLibrary(env, reader.owner, ref);
     const item = library?.items.find((i) => i.id === ref.itemId);
     if (!item) return notFound();
-    return json({ elements: item.elements, width: item.width, height: item.height });
+    const elements = Array.isArray(item.elements) ? withoutFilePictures(item.elements) : [];
+    return json({ elements, width: item.width, height: item.height });
   }
   const row = await getRow(env, id);
   if (!row || !sees(reader, row)) return notFound();

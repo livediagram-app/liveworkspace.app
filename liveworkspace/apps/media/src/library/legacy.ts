@@ -19,7 +19,7 @@ import {
 } from '@liveworkspace/media';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { appDoor, indexAppOf, type Env } from '../env';
-import type { NewRow } from './store';
+import { withoutFilePictures, type NewRow } from './store';
 
 // Only an account's libraries are read: a guest's media owner is a hash that never leaves its app, and a team has
 // none. An account id is `user_…` in every app.
@@ -128,7 +128,7 @@ export function legacyCopyRows(
   into: { scope: LibraryScope; scopeId: string },
 ): NewRow[] {
   return (library.items ?? []).map((item, i) => {
-    const elements = Array.isArray(item.elements) ? item.elements : [];
+    const elements = withoutFilePictures(Array.isArray(item.elements) ? item.elements : []);
     const preview = library.previews?.[item.id] ?? null;
     return {
       id: crypto.randomUUID(),
