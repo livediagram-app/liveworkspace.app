@@ -123,6 +123,8 @@ silently. The app hands off again on the first page load that needs it once it h
 still holds, the app presents that token in a form body (never a query string), so a guest whose cookie Safari
 cleared keeps their id; the cookie wins when both name a guest, and a chain of renewals by token alone ends 180 days
 after the cookie last vouched for the guest ([accounts.md](../003-accounts/accounts.md#renewing-without-the-cookie)).
+An Explorer opened from an app in a browser with no cookie asks that app to prove its guest the same way before it makes
+a new one ([accounts.md](../003-accounts/accounts.md#opening-the-explorer-without-the-cookie)).
 
 **Becoming an account.** When someone signs in or signs up on liveworkspace.app with an `lw_guest`
 cookie, accounts tells the index (`POST /internal/merge`, accounts' own key), which moves the guest's

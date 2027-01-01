@@ -14,6 +14,7 @@ import {
   GUEST_RENEWAL_COOKIE_MAX_AGE_SECONDS,
   guestRenewalCookie,
   guestRenewalPage,
+  guestTokenStorageKey,
   renewalToken,
 } from './guest-renewal';
 import { AUTH_NOT_READY, TOKEN_REQUEST_TIMEOUT_MS } from './oauth';
@@ -53,6 +54,7 @@ const tokenResponse = (idToken: string) =>
 const json = (body: unknown, init?: ResponseInit) => Response.json(body, init);
 function routes(over: Partial<Parameters<typeof createAppAuth>[0]> = {}) {
   return createAppAuth<AppAuthEnv>({
+    app: 'liveplanner',
     hintCookie: 'x_signed_in',
     pkceCookie: 'x_pkce',
     refreshCookie: 'x_refresh',
@@ -301,6 +303,60 @@ describe('GET /api/auth/guest renewing a token the page holds (accounts.md "Rene
       {},
     );
     expect(bare.headers.get('Location')).toMatch(/^\/auth\/guest#error=guest_not_configured/);
+  });
+});
+
+describe('GET /api/auth/explorer (accounts.md "Opening the Explorer without the cookie")', () => {
+  const path = '/api/auth/explorer';
+
+  // Runs the page's own script against what the app keeps, and answers what its form then sends.
+  async function sent(page: Response, stored: Record<string, string> | null) {
+    const html = await page.text();
+    const script = /<script nonce="[^"]+">(.*)<\/script>/.exec(html)![1]!;
+    const form = { elements: { guest_token: { value: '' } }, submit: vi.fn() };
+    const storage = {
+      getItem: (key: string) => {
+        if (!stored) throw new Error('blocked');
+        return stored[key] ?? null;
+      },
+    };
+    new Function('document', 'localStorage', script)({ getElementById: () => form }, storage);
+    expect(form.submit).toHaveBeenCalledTimes(1);
+    return form.elements.guest_token.value;
+  }
+
+  it("posts the app's own guest token to the accounts site, from storage and never an address", async () => {
+    const page = await call(routes(), `${path}?guest_token=planted&return_to=https://evil.example`);
+    expect(page.status).toBe(200);
+    expect(page.headers.get('Cache-Control')).toBe('no-store');
+    expect(page.headers.get('Referrer-Policy')).toBe('strict-origin');
+    expect(page.headers.get('X-Frame-Options')).toBe('DENY');
+    expect(page.headers.getSetCookie()).toEqual([]);
+    const html = await page.clone().text();
+    expect(html).not.toMatch(/planted|evil/);
+    const action = /action="([^"]+)"/.exec(html)![1]!.replaceAll('&amp;', '&');
+    const url = new URL(action);
+    expect(url.origin + url.pathname).toBe('https://accounts.example/api/auth/guest/explorer');
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      client_id: 'client',
+      redirect_uri: `${APP}/auth/guest`,
+      resource: 'https://app.example/api',
+    });
+    expect(await sent(page, { [guestTokenStorageKey('liveplanner')]: 'a.b.c' })).toBe('a.b.c');
+  });
+
+  it('goes on with nothing to prove when the app keeps none, or storage is blocked', async () => {
+    expect(await sent(await call(routes(), path), {})).toBe('');
+    expect(await sent(await call(routes(), path), null)).toBe('');
+  });
+
+  it('presents no guest for someone signed in to the app', async () => {
+    const page = await call(routes(), path, { headers: { Cookie: 'x_signed_in=1' } });
+    expect(await sent(page, { [guestTokenStorageKey('liveplanner')]: 'a.b.c' })).toBe('');
+  });
+
+  it('goes to the Explorer on a deployment with no accounts site', async () => {
+    expect((await call(routes(), path, {}, {})).headers.get('Location')).toBe('/explorer');
   });
 });
 

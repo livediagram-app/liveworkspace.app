@@ -1,12 +1,12 @@
 'use client';
 
 // The notice card (inbox-notices.md "How a notice looks"): a notice in the toast stack, bottom centre, where every toast
-// sits (toasts.md "One place for everything that pops up"), in the toast's stacked card: the kind's icon, who and what
+// sits (toasts.md "One place for everything that pops up"), in the toast's card, stacked: the kind's icon, who and what
 // as its title, the quote and the place under it at the card's full width, or a group's first three rows each a link
 // of their own and "and n more", and its one link on the foot row. Dismiss at its top right. It holds the notice slot
 // while it shows, takes no focus; Escape inside it dismisses; the pointer on it or focus in it holds it on screen.
 // Announced once, politely. The notice on opening a file is the count alone (inbox-notices.md "On opening a file"):
-// the Inbox icon, "You have 3 unread Inbox items" as its title, and Open Inbox at the newest unread row.
+// the Inbox icon, "You have 3 unread Inbox items" as its title, and Open Inbox at the newest unread row, on one row.
 
 import {
   useEffect,
@@ -17,7 +17,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Portal } from '@liveworkspace/ui';
-import { ToastCard, ToastNotice } from '@liveworkspace/ui/toast';
+import { TOAST_REACH_KEY, ToastCard, ToastNotice } from '@liveworkspace/ui/toast';
 import {
   ActionIcon,
   AtSignIcon,
@@ -92,6 +92,7 @@ export function InboxNotice({ notice, inboxHref, onDismiss, onFollow, onHold }: 
     : single
       ? noticeHeadline(single)
       : `${rows.length} New in Your Inbox`;
+  const openWords = single && !count ? linkWords(single) : 'Open Inbox';
   // Both cards: Dismiss, the hold while the pointer or focus is on it, Escape.
   const cardEvents = {
     onClose: onDismiss,
@@ -114,7 +115,7 @@ export function InboxNotice({ notice, inboxHref, onDismiss, onFollow, onHold }: 
       {/* Always there while mounted, so a screen reader hears each notice once as it fills. */}
       <Portal>
         <div role="status" aria-live="polite" className="sr-only">
-          {notice ? heading : ''}
+          {notice ? `${heading}. Press ${TOAST_REACH_KEY} to reach ${openWords}.` : ''}
         </div>
       </Portal>
       {notice && count ? (
@@ -129,7 +130,7 @@ export function InboxNotice({ notice, inboxHref, onDismiss, onFollow, onHold }: 
             aria-label={`Inbox notice: ${heading}`}
             icon={<InboxIcon size={16} />}
             title={heading}
-            actions={[{ label: 'Open Inbox', href: count.href, onSelect: onFollow, primary: true }]}
+            actions={[{ label: openWords, href: count.href, onSelect: onFollow, primary: true }]}
             {...cardEvents}
           />
         </ToastNotice>
@@ -177,7 +178,7 @@ export function InboxNotice({ notice, inboxHref, onDismiss, onFollow, onHold }: 
             }
             actions={[
               {
-                label: single ? linkWords(single) : 'Open Inbox',
+                label: openWords,
                 href: single ? single.href : inboxHref,
                 onSelect: onFollow,
                 primary: true,

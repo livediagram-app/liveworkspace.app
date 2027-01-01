@@ -71,7 +71,7 @@ import { useRootPlace } from './root-place';
 
 export function ItemsPane({ view }: { view: ItemsView }) {
   const ctx = useExplorer();
-  const { client, overlay, epoch, folders, words, onCreate, viewerId, only, apps } = ctx;
+  const { client, overlay, epoch, folders, words, onCreate, viewerId, only, apps, returns } = ctx;
   const [mode, setMode] = useViewMode();
   const phone = useIsPhone();
   // Details draws from its own chunk: a list that opens in it fetches the code while its items load.
@@ -102,6 +102,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     belongs: list?.belongs,
     cap: list?.cap,
     epoch,
+    fresh: returns,
     enabled: Boolean(list?.enabled),
   });
 

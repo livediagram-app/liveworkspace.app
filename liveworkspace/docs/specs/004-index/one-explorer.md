@@ -842,6 +842,20 @@ every item in the answer. The Inbox widget reads the Explorer's Inbox, which
 the sidebar's count already reads. Pins are read on their own (`GET /pins`) only where an item's menu needs them away
 from Home.
 
+##### Coming back to the page
+
+Files are made, synced and renamed in the apps, each in its own tab, while the Explorer stays open. So when the person
+comes back to it, what is on screen is read again, in every view: Home (its first run too), a space's Files and
+Dashboard, a folder, the Trash, Recent, Search and the rest, Home's Folder widgets, and the Files tab's count beside a
+space's other tabs. It is quiet: the count, the rows and the
+pages already scrolled to stay until the answer lands, and stay if the read fails. One return is one read of each list,
+and Home's is still one request; two returns within a second count as one (`useReturnCount`).
+
+Offline's list is read on the same return ([Offline on liveworkspace.app](#offline-on-liveworkspaceapp)), so a file
+synced since leaves Offline and shows in its space, never in neither. A new guest who left Home on its welcome, made
+something and synced it finds it there on coming back. The welcome never comes from an answer older than what this
+browser kept: once nothing is kept Offline any more, the question is asked again first.
+
 #### Offline on Home
 
 Where the Explorer knows this browser's Offline items (the editor's panel reads the app's store; liveworkspace.app the
@@ -1678,7 +1692,7 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   the people store; and the gallery's list and usage, the same two reads the Assets tab makes, through one cache kept
   for a minute (`library/gallery-cache.ts`), so Assets opened from the dashboard reads nothing again. The dashboard's
   answer is kept per space for the page's life (at most twelve), drawn at once when the space opens again, and read
-  again then, and when the page comes back to the front after 30 seconds away. Each picture's bytes load only as its
+  again then, and on [coming back to the page](#coming-back-to-the-page). Each picture's bytes load only as its
   tile nears the screen, four at a time across the page, as the Gallery's do.
 - **Keys and screen readers.** Each widget is a `section` named by its heading; every row and tile is one link or
   button named by what it opens ("Q3 Roadmap", "Logo.png, used in 9 files", "Ada Kowal, editing Q3 Roadmap");

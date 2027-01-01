@@ -70,9 +70,9 @@ describe('useSignInToast', () => {
     expect(message()).toBeNull();
     elapse(FIVE_MINUTES);
     expect(message()).not.toBeNull();
-    // A toast's usual width, in the green highlight look.
+    // A one-row toast, in the green highlight look.
     const card = screen.getByRole('status');
-    expect(card.className).toContain('sm:max-w-[36rem]');
+    expect(card.className).toContain('sm:max-w-[40rem]');
     expect(card.hasAttribute('data-toast-highlight')).toBe(true);
     const buttons = screen.getAllByRole('button').map((b) => b.textContent);
     expect(buttons).toContain('Sign In');

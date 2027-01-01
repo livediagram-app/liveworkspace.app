@@ -320,7 +320,9 @@ describe('renewing without the cookie (accounts.md "Renewing without the cookie"
       .filter(Boolean)
       .join('; ');
     return guestHandoff(
-      new Request(posted.headers.get('location')!, { headers: cookie ? { cookie } : {} }),
+      new Request(new URL(posted.headers.get('location')!, BASE), {
+        headers: cookie ? { cookie } : {},
+      }),
       env,
       auth,
     );
@@ -352,9 +354,7 @@ describe('renewing without the cookie (accounts.md "Renewing without the cookie"
     expect(firstClaims.oiat).toBe(firstClaims.iat);
 
     const posted = await renew(tokenOf(first));
-    expect(posted.headers.get('location')).toBe(
-      `${BASE}/api/auth/guest?${new URLSearchParams(QUERY)}`,
-    );
+    expect(posted.headers.get('location')).toBe(`/api/auth/guest?${new URLSearchParams(QUERY)}`);
     expect(posted.headers.get('cache-control')).toBe('no-store');
     expect(posted.headers.get('referrer-policy')).toBe('no-referrer');
     const proof = proofOf(posted)!;

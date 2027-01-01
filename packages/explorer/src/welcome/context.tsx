@@ -2,7 +2,7 @@
 
 // Whether Home is a first run (livediagram's useFirstRun, read from the index): one request for a single item the
 // person can open (the index's `search` view, which spans their own, their teams' and what is shared with them),
-// in any app, and only while Home shows and the host has a welcome. A failed read says nothing,
+// in any app, while Home shows and the host has a welcome, and again on each return to the page. A failed read says nothing,
 // so it is never taken for an empty account.
 //
 // The answer takes a moment and the hero's words depend on it, so until it lands the hero draws what this browser
@@ -62,12 +62,17 @@ export function WelcomeProvider({
   active: boolean;
   children: ReactNode;
 }) {
-  const { client, epoch, viewerId } = useExplorer();
+  const { client, epoch, viewerId, returns } = useExplorer();
   // Every app's items: the one scope the question is asked in.
   const scope = 'all';
   const key = `${viewerId ?? ''}:${scope}:${epoch}`;
   const [answer, setAnswer] = useState<{ key: string; empty: boolean } | null>(null);
-  const enabled = Boolean(welcome) && active;
+  // Something kept only in this browser (the host's Offline) is not a first run either.
+  const { live: local } = useThisBrowserItems();
+  const keptHere = local.length > 0;
+  const enabled = Boolean(welcome) && active && !keptHere;
+  // An answer from before the browser kept something is too old once it no longer does: what was kept may be synced.
+  if (keptHere && answer) setAnswer(null);
 
   useEffect(() => {
     if (!enabled) return;
@@ -80,18 +85,15 @@ export function WelcomeProvider({
         setAnswer({ key, empty });
       })
       .catch((e: unknown) => {
-        // Failed: not a first run, and the last answer stands.
-        if (!isAbort(e)) setAnswer({ key, empty: false });
+        // Failed: not a first run, unless the last answer, which stands, says it is.
+        if (!isAbort(e)) setAnswer((had) => (had?.key === key ? had : { key, empty: false }));
       });
     return () => controller.abort();
-  }, [enabled, client, viewerId, key]);
+  }, [enabled, client, viewerId, key, returns]);
 
-  // Something kept only in this browser (the host's Offline) is not a first run either.
-  const { live: local } = useThisBrowserItems();
-  const keptHere = local.length > 0;
   const known = answer?.key === key ? answer.empty : undefined;
-  const firstRun = enabled && !keptHere && known === true;
-  const heroFirstRun = enabled && !keptHere && (known ?? remembered(viewerId, scope) !== true);
+  const firstRun = enabled && known === true;
+  const heroFirstRun = enabled && (known ?? remembered(viewerId, scope) !== true);
 
   const onFirstRun = welcome?.onFirstRun;
   useEffect(() => {
