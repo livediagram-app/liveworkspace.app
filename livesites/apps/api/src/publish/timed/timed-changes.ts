@@ -2,26 +2,17 @@
 // its rules have up, putting it up and taking it down, trying again when a publish fails, and telling the owner. The
 // room holds one and its alarm runs `sweep`. Once a change is up it comes down by its own record, so a deleted or
 // paused rule, a used-up month or an engine that failed can never leave a closure notice on a site.
-import type { AutomationPerson } from '@liveworkspace/automations';
-import {
-  runsOfMonthUsed,
-  RUNS_USED,
-  type ItemMailer,
-  type StepOutcome,
-} from '@liveworkspace/automations/room';
+import { runsOfMonthUsed, RUNS_USED, type StepOutcome } from '@liveworkspace/automations/room';
 import { ITEM_TIME_EVENT, type ItemRule } from '@liveworkspace/automations/item';
-import { ANONYMISED_PERSON, ruleKeyOf } from '@liveworkspace/index-client';
-import { isTimedRule, timedPictures } from '@livesites/design/automations';
-import { partFits, partKey, readPart, sameValue, type Site, type TimedPart } from '@livesites/design/site';
+import { ruleKeyOf } from '@liveworkspace/index-client';
+import { isTimedRule } from '@livesites/design/automations';
+import { partFits, partKey, type Site, type TimedPart } from '@livesites/design/site';
 import type { BuildSummary } from '@livesites/api-schema/publish';
-import { grantOwnImages, servableImageIds } from '../../db';
 import type { SiteRoom } from '../../site-room/site-room';
 import type { SiteEnv } from '../../types';
-import { ensurePictures, fetchWebPicture, mediaIdOf } from '../pictures';
 import {
   HOUR_MS,
   RULE_PUBLISH_PER_HOUR,
-  TIMED_CHECK_BEFORE_MS,
   TIMED_MAIL_EVERY_MS,
   TIMED_RETRY_MS,
   TIMED_UP_FOR_MS,
@@ -29,15 +20,26 @@ import {
 import { ensurePublishSchema, metaGet, metaSet } from '../publish-schema';
 import { PublishFailure, savedSite, withinHour, type PublishContext } from '../publish-service';
 import { NO_SITE_ACCESS, RULES_LIMIT, RuleSite } from '../rule-publish';
-import { problemWords, UNFINISHED } from '../run-publish';
-import { kitMail } from '../../site-room/automations/kit-mail';
 import { siteItemUrl } from '../../site-room/automations/kit-outline';
-import { ownerOfSite } from '../../site-room/automations/site-owner';
 import { readSiteMeta } from '../../site-room/site-content';
 import { dropAsks, expireAsks, nextAskDue } from './asks';
 import { layerPublish, NO_COPY, NoCopy, NOT_LIVE, NotLive, takesChanges } from './layer-publish';
 import { downSaid, partsSaid, timeSaid } from './said';
-import { isYearly, plainParts, roundAfter, roundAt } from './rule-read';
+import { plainParts, roundAt } from './rule-read';
+import { allowPictures, keepRulePictures } from './rule-pictures';
+import { mailOwner } from './tell-owner';
+import {
+  author,
+  checkDue,
+  clear,
+  failureWords,
+  goneOf,
+  hasEnd,
+  NO_SITE,
+  settled,
+  withWas,
+  wordsOf,
+} from './timed-record';
 import {
   dropTimed,
   isUp,
@@ -54,9 +56,6 @@ const NEVER_UP = 'Its end had passed before it could go up';
 export const UNREACHED = 'Couldn’t check that the rule’s author can still edit this site';
 /** The alarm looks again this long after a change it was told of, so a burst of them is one look. */
 const SOON_MS = 1_000;
-
-const author = (rule: Pick<ItemRule, 'edited'>): AutomationPerson | null =>
-  rule.edited.by.id === ANONYMISED_PERSON ? null : rule.edited.by;
 
 /** Who did it, when a person rather than the rule did. */
 export type Hand = { id: string; name: string | null };
@@ -247,7 +246,7 @@ export class TimedChanges {
       byName: by?.name ?? null,
       editedAt: rule.edited.at,
       moment: at.moment,
-      until: roundOf(rule, at.moment)?.until ?? null,
+      until: roundAt(rule, at.moment)?.until ?? null,
       parts: at.parts,
     };
   }
@@ -296,7 +295,7 @@ export class TimedChanges {
     try {
       if (!hand) await this.withinRulesHour(pc);
       await withinHour(pc);
-      await this.allowPictures(pc, record);
+      await allowPictures(this.room.requireEnv(), pc, record);
       const up: TimedRecord = { ...record, phase: 'up', due: record.until };
       const laid = await layerPublish(pc, {
         by: hand?.id ?? record.by ?? '',
@@ -422,26 +421,6 @@ export class TimedChanges {
       throw new PublishFailure('publish_limited', RULES_LIMIT, 429);
   }
 
-  // A rule's picture is on no page, so nothing says the site may serve it: its author may put their own there, and
-  // one the site already serves is its own.
-  private async allowPictures(pc: PublishContext, record: Pick<TimedRecord, 'by' | 'parts'>) {
-    const ids = record.parts.flatMap((p) =>
-      p.kind === 'part' &&
-      p.target.field === 'picture' &&
-      p.now &&
-      typeof p.now === 'object' &&
-      'src' in p.now
-        ? [mediaIdOf(p.now.src, pc.ownOrigins)]
-        : [],
-    );
-    await allow(
-      this.room.requireEnv(),
-      pc,
-      ids.filter((id): id is string => !!id),
-      record.by,
-    );
-  }
-
   // ---- Coming down -------------------------------------------------------------------------------------------------------
 
   /** Takes a rule's change down: at its end, by hand, or because its rule was turned off or deleted. Nothing is spent
@@ -564,7 +543,7 @@ export class TimedChanges {
       for (const rule of rules.values()) if (isTimedRule(rule)) await this.begins(rule, now);
       await expireAsks(this.db, now);
       for (const rule of rules.values()) if (isTimedRule(rule)) await this.checks(rule, now);
-      await this.keepPictures([...rules.values()]);
+      await keepRulePictures(this.room, [...rules.values()]);
       await this.next(now);
     } catch (error) {
       console.warn('[timed] sweep failed', { siteId: this.room.siteId, error: String(error) });
@@ -698,7 +677,7 @@ export class TimedChanges {
     if ((await metaGet(this.db, key)) === String(next.from)) return;
     await metaSet(this.db, key, String(next.from));
     const parts = plainParts(rule, next.from, NO_SITE) ?? [];
-    await this.mail(rule.name, {
+    await mailOwner(this.room, rule.name, {
       subject: `“${rule.name}” goes up again on ${timeSaid(next.from, rule.timeZone)}`,
       body: `It goes up on your site by itself, as last year.\n\n${parts
         .map((p) => wordsOf(p))
@@ -707,28 +686,6 @@ export class TimedChanges {
           '\n',
         )}\n\nIs that still right? Open the site to change the words or turn it off. With nothing to change, there is nothing to do.`,
     });
-  }
-
-  // A rule's pictures are copied to the site as it is saved, so one deleted from the gallery since still goes up.
-  private async keepPictures(rules: readonly ItemRule[]): Promise<void> {
-    const wanted = rules.flatMap((r) =>
-      timedPictures(r).map((src) => ({ src, by: author(r)?.id ?? null })),
-    );
-    if (wanted.length === 0) return;
-    const pc = await new RuleSite(this.room.requireEnv(), this.room.siteId!, null).pc();
-    if (!pc) return;
-    for (const { src, by } of wanted) {
-      const id = mediaIdOf(src, pc.ownOrigins);
-      if (id) await allow(this.room.requireEnv(), pc, [id], by);
-      await ensurePictures(
-        pc.db,
-        pc.bucket,
-        pc.siteId,
-        [src],
-        { ...pc.pictures, web: (url) => fetchWebPicture(url, { fetch: (r) => pc.fetch(r) }) },
-        pc.ownOrigins,
-      );
-    }
   }
 
   // When the alarm looks next: the first thing due, the next check, the next unanswered words.
@@ -781,93 +738,6 @@ export class TimedChanges {
     if (!say.always && r.mailedAt !== undefined && now - r.mailedAt < TIMED_MAIL_EVERY_MS) return;
     const held = await timedRecord(this.db, r.rule);
     if (held) await keepTimed(this.db, { ...held, mailedAt: now });
-    await this.mail(r.name, say);
+    await mailOwner(this.room, r.name, say);
   }
-
-  private async mail(rule: string, say: { subject: string; body: string }): Promise<void> {
-    const env = this.room.requireEnv();
-    try {
-      const mail: ItemMailer | null = kitMail(env, this.room.siteId!);
-      const owner = mail && (await ownerOfSite(env, this.room.siteId!));
-      if (owner) await mail.sendToPerson(owner, { ...say, rule });
-    } catch (err) {
-      console.warn('[timed] owner not told', { siteId: this.room.siteId, reason: String(err) });
-    }
-  }
-}
-
-const NO_SITE = { name: '', url: '' };
-
-/** The time round `moment` starts, or null for a rule with no date. */
-const roundOf = (rule: ItemRule, moment: number) => roundAt(rule, moment);
-export const hasEnd = (rule: ItemRule, moment: number): boolean =>
-  (roundOf(rule, moment)?.until ?? null) !== null;
-
-/** When an every-year rule's words are next to be checked, and for which start: never before its first. */
-export function checkDue(rule: ItemRule, now: number): { at: number; from: number } | null {
-  if (!rule.enabled || !isYearly(rule)) return null;
-  const next = roundAfter(rule, now);
-  if (!next || !roundAt(rule, now)) return null;
-  return { at: next.from - TIMED_CHECK_BEFORE_MS, from: next.from };
-}
-
-const wordsOf = (p: TimedPart): string =>
-  p.kind === 'notice'
-    ? `“${p.notice.words}”`
-    : typeof p.now === 'string'
-      ? `${p.name ?? 'Words'}: “${p.now}”`
-      : (p.name ?? '');
-
-function failureWords(err: unknown): string {
-  if (!(err instanceof PublishFailure)) {
-    console.error('[timed] publish failed', { reason: String(err) });
-    return UNFINISHED;
-  }
-  return problemWords(err.extra.problems ?? [], err.message).replace(/\.$/, '');
-}
-
-// What is up, with nothing more to try: its own end is next.
-const settled = ({ pending: _p, ...r }: TimedRecord): TimedRecord => ({
-  ...clear(r),
-  due: r.phase === 'up' ? r.until : r.due,
-});
-
-const clear = ({
-  failedAt: _f,
-  tries: _t,
-  reason: _r,
-  waits: _w,
-  mailedAt: _m,
-  pending: _p,
-  ...rest
-}: TimedRecord): TimedRecord => rest;
-
-const goneOf = (r: TimedRecord, gone: readonly TimedPart[]): string[] => {
-  const keys = new Set(gone.map(partKey));
-  return r.parts.map(partKey).filter((k) => keys.has(k));
-};
-
-// What was there, from the copy it is laid over: to show and to compare, never written back.
-function withWas(r: TimedRecord, base: Site): TimedRecord {
-  return {
-    ...r,
-    parts: r.parts.map((p) => {
-      if (p.kind === 'notice') return p;
-      const was = readPart(base, p.target);
-      return was === undefined || sameValue(was, p.was) ? p : { ...p, was };
-    }),
-  };
-}
-
-// The pictures the site may publish, with these of `by`'s own among them.
-async function allow(
-  env: SiteEnv,
-  pc: PublishContext,
-  ids: string[],
-  by: string | null,
-): Promise<void> {
-  if (ids.length === 0) return;
-  if (by) await grantOwnImages(env, ids, by, Date.now());
-  const may = await servableImageIds(env, pc.siteId, ids);
-  pc.pictures = { ...pc.pictures, placed: new Set([...pc.pictures.placed, ...may]) };
 }

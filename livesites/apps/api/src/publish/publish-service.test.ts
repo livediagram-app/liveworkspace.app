@@ -5,13 +5,8 @@ import { setFavicon, setPageSocialPicture, type Site } from '@livesites/design/s
 import { sqliteD1 } from '../test-sqlite-d1';
 import { KEEP_BUILDS } from './constants';
 import { ensurePublishSchema } from './publish-schema';
-import {
-  PublishFailure,
-  publishSite,
-  publishStatus,
-  rollBack,
-  type PublishContext,
-} from './publish-service';
+import { PublishFailure, publishSite, rollBack, type PublishContext } from './publish-service';
+import { publishStatus } from './publish-status';
 import { fontsFetch, memoryBucket, pngHeader, testRegistry } from './testing';
 
 const CAN = { publish: true, manage: true, signedIn: true };

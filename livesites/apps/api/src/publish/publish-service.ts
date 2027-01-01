@@ -1,6 +1,7 @@
 // Publishing a site's site (docs/specs/040-publishing/publishing.md, blueprint publish-api.md "The publish, step by
 // step"): read the saved site, gather its pictures and fonts, build it, upload the files, point the live address at
-// them through the registry, prune old builds, and the status the Publish panel reads. Runs inside the site's
+// them through the registry, and prune old builds (publish-status.ts reads the
+// status back). Runs inside the site's
 // Durable Object; everything it reaches is passed in, so tests run it over node's SQLite, an in-memory bucket and the
 // registry's core.
 
@@ -17,10 +18,7 @@ import {
 } from '@livesites/design/site';
 import {
   buildSite,
-  changeList,
-  countChanges,
   fingerprints,
-  nameFrom,
   pictureAddresses,
   stillAddresses,
   videoFiles,
@@ -33,29 +31,17 @@ import {
 import { drawConcept } from '@livesites/design/concept-draw';
 import type {
   BuildSummary,
-  DnsRecord,
-  DomainStatus,
-  PageSpeed,
-  PublishChange,
   PublishError,
   PublishEvent,
   PublishProblem,
-  PublishStatus,
 } from '@livesites/api-schema/publish';
-import {
-  freeAddressBase,
-  freeAddressKey,
-  freeAddressOrigin,
-  freeAddressUrl,
-} from '@livesites/api-schema/publish';
+import { freeAddressKey, freeAddressOrigin, freeAddressUrl } from '@livesites/api-schema/publish';
 import type { IndexClient } from '@liveworkspace/index-client';
 import type { ConnectedReader } from '@liveworkspace/connected-content';
 import { readConnected, type ConnectedRead } from '../connected/publish-connected';
 import { shownSources, type ShownSources } from '../connected/source-check';
 import { keepCopy, keptMedia, mediaOfKept, readCopy, type KeptCopy } from './kept-copy';
 import {
-  DOMAIN_UNVERIFIED_RELEASE_MS,
-  HISTORY_SHOWN,
   HOUR_MS,
   KEEP_BUILDS,
   KEEP_TIMED_BUILDS,
@@ -69,7 +55,6 @@ import { ensureCaptions, readMedia } from './media';
 import { fetchWebFile } from './site-files';
 import { fileHrefFrom } from '../site-media/lookup';
 import { ensurePublishSchema, type BuildRow } from './publish-schema';
-import { rulesSaid } from './rules-said';
 import type { RegistryCore, RegistrySite } from './registry-core';
 
 // A Concept Graphic section's picture is drawn by the canvas export's renderer (section-library.md "Concept graphics").
@@ -176,73 +161,8 @@ export type StoredManifest = BuildManifest & {
   shown?: ShownSources;
   laid?: number;
 };
-
-function pageSpeedOf(manifest: BuildManifest): PageSpeed[] {
-  const pages = [...manifest.pages].sort((a, b) =>
-    a.route === '/' ? -1 : b.route === '/' ? 1 : 0,
-  );
-  return pages.map((p) => ({
-    route: p.route,
-    title: p.title,
-    bytes: p.htmlBytes + p.cssBytes + p.jsBytes + p.fontBytes,
-    imageCount: p.imageCount,
-    imageBytesPhone: p.imageBytesPhone,
-    lcpMs: p.vitals.lcpMs,
-    cls: p.vitals.cls,
-    inpMs: p.vitals.inpMs,
-    ratings: p.vitals.ratings,
-    fixes: p.fixes,
-  }));
-}
-
-/** What a rule's own publish did, for History (timed-changes.md "What people see"). */
-function timedOf(row: BuildRow): Pick<BuildSummary, 'timed'> {
-  if (!row.timed) return {};
-  try {
-    return { timed: JSON.parse(row.timed) as NonNullable<BuildSummary['timed']> };
-  } catch {
-    return {};
-  }
-}
-
-function summaryOf(row: BuildRow, builds: Map<string, BuildRow>): BuildSummary {
-  // A Roll Back has no files of its own unless something was laid over it: its speed is the build it went back to.
-  const source =
-    row.kind === 'rollback' && row.of_build && row.kept !== 1
-      ? (builds.get(row.of_build) ?? row)
-      : row;
-  let speed: PageSpeed[];
-  try {
-    speed = pageSpeedOf(JSON.parse(source.manifest) as BuildManifest);
-  } catch {
-    speed = [];
-  }
-  return {
-    id: row.id,
-    at: row.at,
-    by: row.by_name,
-    kind: row.kind,
-    ofBuild: row.of_build,
-    pages: row.pages,
-    bytes: row.bytes,
-    kept: source.kept === 1,
-    speed,
-    ...timedOf(row),
-  };
-}
-
-async function buildRows(db: D1Database, limit = 200): Promise<BuildRow[]> {
-  const { results } = await db
-    .prepare('SELECT * FROM publish_builds ORDER BY at DESC, rowid DESC LIMIT ?')
-    .bind(limit)
-    .all<BuildRow>();
-  return results;
-}
-
-// --- status --------------------------------------------------------------------------------------------------------
-
 /** A free name's internal key (free-address.ts): the registry's hostname and the host's KV key, never a URL. */
-function freeHost(pc: Pick<PublishContext, 'sitesDomain'>, name: string) {
+export function freeHost(pc: Pick<PublishContext, 'sitesDomain'>, name: string) {
   return freeAddressKey(name, pc.sitesDomain);
 }
 
@@ -255,100 +175,6 @@ export function urlOf(
   if (reg.name && (!reg.primary || reg.primary === free))
     return freeAddressUrl(pc.appOrigin, reg.name);
   return `https://${reg.primary ?? ''}`;
-}
-
-function domainOf(reg: RegistrySite | null): DomainStatus | null {
-  if (!reg?.domain) return null;
-  let records: DnsRecord[];
-  try {
-    records = reg.domain.records ? (JSON.parse(reg.domain.records) as DnsRecord[]) : [];
-  } catch {
-    records = [];
-  }
-  return {
-    hostname: reg.domain.hostname,
-    state: reg.domain.state,
-    detail: reg.domain.detail,
-    records,
-    checkedAt: reg.domain.checkedAt,
-    // Never Live yet: when the daily sweep releases it (custom-domains.md "A domain that never connects is released").
-    releasesAt:
-      reg.domain.verifiedAt === null && reg.domain.addedAt !== null
-        ? reg.domain.addedAt + DOMAIN_UNVERIFIED_RELEASE_MS
-        : null,
-  };
-}
-
-export type StatusInput = {
-  can: PublishStatus['can'];
-  customDomainsAvailable: boolean;
-  /** The site's name, for the suggestion when the site has none. */
-  siteName: string;
-};
-
-export async function publishStatus(
-  pc: PublishContext,
-  input: StatusInput,
-): Promise<PublishStatus> {
-  await ensurePublishSchema(pc.db);
-  const [reg, rows, current] = await Promise.all([
-    pc.registry.site(pc.siteId),
-    buildRows(pc.db),
-    savedSite(pc.db, pc.siteId),
-  ]);
-  const byId = new Map(rows.map((r) => [r.id, r]));
-  const history = rows.slice(0, HISTORY_SHOWN).map((r) => summaryOf(r, byId));
-  const liveRow = reg?.buildId ? (byId.get(reg.buildId) ?? null) : null;
-  let changes: number | null = null;
-  let changed: PublishChange[] | undefined;
-  let skipped: string[] = [];
-  let connected: Record<string, string> | undefined;
-  if (liveRow) {
-    try {
-      const manifest = JSON.parse(liveRow.manifest) as StoredManifest;
-      skipped = manifest.skipped;
-      connected = manifest.connected;
-      if (current) {
-        const now = fingerprints(current);
-        changes = countChanges(manifest.fingerprints, now);
-        changed = changeList(manifest.fingerprints, now, current.pages);
-        const badge = badgeShown(pc, reg);
-        if (manifest.badge !== undefined && manifest.badge !== badge) {
-          changes += 1;
-          changed.push({ kind: 'badge' });
-        }
-      }
-    } catch {
-      changes = null;
-      changed = undefined;
-    }
-  }
-  const canHide = pc.pro !== false;
-  return {
-    state: reg ? reg.state : 'never',
-    address: reg?.name
-      ? {
-          name: reg.name,
-          host: freeHost(pc, reg.name),
-          freeUrl: freeAddressUrl(pc.appOrigin, reg.name),
-          url: urlOf(pc, reg),
-        }
-      : null,
-    liveBuild: liveRow ? summaryOf(liveRow, byId) : null,
-    changes,
-    ...(changed ? { changed } : {}),
-    history,
-    domain: domainOf(reg),
-    customDomains: { available: input.customDomainsAvailable, included: pc.pro },
-    can: input.can,
-    badge: { shown: badgeShown(pc, reg), canHide },
-    suggestion: nameFrom(current?.settings.name || input.siteName || 'my site'),
-    sitesDomain: pc.sitesDomain,
-    freeAddressBase: freeAddressBase(pc.appOrigin),
-    skipped,
-    ...(connected ? { connected } : {}),
-    ...(await rulesSaid(pc.db)),
-  };
 }
 
 export function badgeShown(pc: Pick<PublishContext, 'pro'>, reg: RegistrySite | null): boolean {

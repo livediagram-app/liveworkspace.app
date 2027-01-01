@@ -38,13 +38,8 @@ import { DOMAIN_CHECK_FLOOR_MS } from './constants';
 import { readerFor } from '../connected/reader-env';
 import { indexFor } from '../index-service';
 import { cnameTargetOf, customDomainsOn, ourDomains, publishingOn } from './publish-env';
-import {
-  PublishFailure,
-  publishStatus,
-  rollBack,
-  savedSite,
-  type RegistryApi,
-} from './publish-service';
+import { PublishFailure, rollBack, savedSite, type RegistryApi } from './publish-service';
+import { publishStatus } from './publish-status';
 import { unreachablePlans } from './site-contact';
 import { samplePublishWarnings } from '@livesites/edit-operations';
 import { publishContextOf } from './publish-context';

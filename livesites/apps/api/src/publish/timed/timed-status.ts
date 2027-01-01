@@ -15,7 +15,7 @@ import type { SiteEnv } from '../../types';
 import { ASK_FOR_MS, TIMED_DOWN_SHOWN_MS, TIMED_UP_FOR_MS } from '../constants';
 import { asksKept } from './asks';
 import { isYearly, plainParts, roundAfter, roundAt, writtenParts } from './rule-read';
-import { checkDue } from './timed-changes';
+import { checkDue } from './timed-record';
 import { timedRecords, type TimedRecord } from './timed-store';
 import { metaGet } from '../publish-schema';
 

@@ -571,6 +571,22 @@ describe('runs', () => {
     expect(spent()).toHaveLength(1);
     expect((await s.card())!.state).toBe('down');
   });
+
+  it('never goes up with too few left, says why, and can be put up by hand later', async () => {
+    const { sub, extra } = pro();
+    const s = await timedWorld(outside, { extra });
+    await s.go();
+    await s.rule(closed());
+    // One run left, where it takes two.
+    sub.spent.set('t:my_user_ana:automationRuns', 249);
+    await s.at(UP);
+    expect(await s.page()).not.toContain('closed for Christmas');
+    expect(await s.card()).toMatchObject({
+      state: 'missed',
+      reason: expect.stringMatching(/runs/i),
+      canPutUp: true,
+    });
+  });
 });
 
 it('leaves a site with no timed change exactly as it was', async () => {

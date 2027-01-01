@@ -68,7 +68,7 @@ export function timedRunners(room: SiteRoom): {
     room.rulesPublished = true;
     if (isDateEnd(event)) return room.timed.lower(rule.id);
     const batch = batchOf(event, rule.id);
-    batch.parts.push(...partsOfStep(step, ctx.fill));
+    batch.parts.push(...partsOfStep(step, (words) => ctx.fill(words)));
     // Read from the step's own words, whatever the stored rule says of asking.
     batch.asks ||= stepAsks(step);
     if (moreComes(rule, step)) return { ok: true, text: 'Goes up with the next step' };

@@ -118,7 +118,7 @@ export async function timedWorld(
   const builds = () =>
     w.rows('SELECT id, kind, by_name, rule, timed, kept FROM publish_builds ORDER BY at, rowid');
   const rule = (over: Partial<ItemRuleBody>, who?: Who) =>
-    w.rule({ name: 'Closed for the Holidays', timeZone: 'Europe/London', ...over } as never, who);
+    w.rule({ name: 'Closed for the Holidays', timeZone: 'Europe/London', ...over }, who);
   const save = async (id: string, body: object) => {
     const held = w.room.automations.store.get(id)!;
     const { name, trigger, conditions, steps, chain, timeZone } = held;
