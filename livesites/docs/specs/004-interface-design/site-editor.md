@@ -358,6 +358,11 @@ Pages button. The logo that heads it carries the **Beta** badge beside it (`Beta
 landing page's header does (Thomas, 2026-12-29: 'Add a "BETA" badge next to the logo in the landing page and the
 editor').
 
+- **Pages and Dashboard**: for an Editor of a site saved to the cloud, a two-part switch at the sidebar's top, as
+  liveknowledge's Pages and Recent, in place of the word Pages. **Dashboard** puts the
+  [Site dashboard](../040-publishing/site-dashboard.md) where the page is and its jump links where the site map is; Pages
+  comes back to the same page and place. The rail shows the two as icons over its pages, and a phone has the switch in its
+  top row while the dashboard shows, with a Dashboard button beside Pages in the toolbar until then.
 - **A site map by route**: Home at the top with a house, then each page in the order of the site's pages, a page
   nested under the page whose route is its parent path (`/services/repairs` under `/services`; `siteMap`,
   `packages/design/src/site/site-map.ts`). A page with no parent page among the site's stands at the top level.
@@ -828,7 +833,7 @@ panel is retired: the bar's flyouts, More, the Add Section line's menu and Descr
 
 | Role        | May                                                                                 |
 | ----------- | ----------------------------------------------------------------------------------- |
-| Editor      | Everything here                                                                     |
+| Editor      | Everything here, the Dashboard included                                             |
 | Participant | Look at every page and breakpoint, select to read, comment on any section; no edits |
 | Viewer      | Look at every page and breakpoint, read every section's comments                    |
 
