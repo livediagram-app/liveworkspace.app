@@ -107,6 +107,8 @@ subdomains, for now (Thomas, 2026-12-29: "can we not use subdomains for now and 
 - The last **10** builds are kept whole. **Roll Back** on any of them points the site at it again in one write: no
   build runs, so it is instant. Roll Back is itself a history entry naming the publish it went back to ("Rolled back to 14 December, 10:42
   by Thomas"), with no page count or weight of its own.
+- A [timed change](timed-changes.md) that is up is carried by every publish and by a Roll Back. Its own builds are kept
+  apart (the last 3), so a year of notices never pushes out a person's.
 - A build older than the last 10 has its files deleted; its history line stays, without Roll Back.
 - A build's "Built with livesites" line is in its files, so an owner on Free can't Roll Back to one built without it
   on Pro: the server refuses ("That version hides "Built with livesites", which comes with Pro. Publish again to put

@@ -147,6 +147,7 @@ export function handleInternalItems(
         await publishStanding(env, id, standing.trashed).catch((err: unknown) =>
           console.warn('[publish] trash standing failed', { siteId: id, error: String(err) }),
         );
+        if (!standing.trashed) await siteRoom(env, id).timedOwed();
         if (standing.trashed) await tellTrashed(env, id, 'site-trashed');
         // Archived from anywhere (one-explorer.md "Archived from elsewhere while open"): every session ends with 4010,
         // and each editor leaves for the Explorer. A move or a restore (neither flag) closes nothing.

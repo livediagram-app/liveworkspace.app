@@ -294,6 +294,11 @@ const SECTIONS: LegalSection[] = [
           provider&rsquo;s, not ours, and may change or stop working.
         </p>
         <p>
+          <strong>Changes set for a date.</strong> A notice or a change you set for a date goes live
+          and comes down by itself, and what it says is yours as the rest of the site is. A publish
+          can fail or run late, so check the site when the date matters.
+        </p>
+        <p>
           <strong>Your visitors.</strong> You are responsible for what your site asks visitors for
           and what you do with their answers, and for telling them about it, and about the cookies
           of anything you embed, where the law asks you to. The{' '}

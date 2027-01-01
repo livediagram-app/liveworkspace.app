@@ -59,11 +59,11 @@ const sentence = (body: ItemRuleBody) => sentenceText(itemRuleSentence(stored(bo
 
 const ANA = { id: 'user_ana', name: 'Ana Costa', color: '#111' };
 describe('KINDS', () => {
-  it('is a site’s registry: its word and comment threads, no tab templates (one tab a site), and a section and a source as its own references', () => {
+  it('is a site’s registry: its word and comment threads, no tab templates (one tab a site), and a section, a source, a part and another rule as its own references', () => {
     expect(KINDS.itemWord).toBe('site');
     expect(KINDS.collab).toBe(true);
     expect(KINDS.tabTemplates).toBe(false);
-    expect(KINDS.ownRefs?.map((r) => r.field)).toEqual(['section', 'source']);
+    expect(KINDS.ownRefs?.map((r) => r.field)).toEqual(['section', 'source', 'node', 'change']);
     expect(AUTOMATIONS_TELEMETRY_CATEGORY).toBe('Document');
   });
 

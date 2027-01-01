@@ -22,6 +22,7 @@ import type { SiteRoom } from '../site-room';
 import { ensureSchema } from '../site-room-content';
 import { siteKit } from './site-kit';
 import { SiteSources } from './site-sources';
+import { TimedChanges } from '../../publish/timed/timed-changes';
 
 /** The room's engine. */
 export const newSiteAutomations = (room: SiteRoom): ItemEngine =>
@@ -51,4 +52,12 @@ export function newSiteSources(room: SiteRoom): SiteSources {
   const sources = new SiteSources(room);
   watchRules(room.automations, { rulesChanged: () => sources.owe() });
   return sources;
+}
+
+/** What the site's rules have up (docs/specs/040-publishing/timed-changes.md), looked at again after every rule write.
+ *  Made after the engine. */
+export function newTimedChanges(room: SiteRoom): TimedChanges {
+  const timed = new TimedChanges(room);
+  watchRules(room.automations, { rulesChanged: () => timed.owe() });
+  return timed;
 }

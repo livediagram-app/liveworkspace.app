@@ -227,7 +227,9 @@ The **Templates** tab, and the empty Rules list, show ready-made rules in groups
 <AppNote app="livesites">
   **Run the Website** comes first: **Publish Every Friday**, **Republish When an Article Changes**,
   **Publish When Approved**, **Tell Me When It's Live**, **Tell Slack When a Publish Fails**,
-  **Remind Me About Unpublished Changes** and **Put an Offer Up and Take It Down**.
+  **Remind Me About Unpublished Changes** and **Put an Offer Up and Take It Down**. **Closed for the
+  Holidays**, **Sale or Offer**, **Event Finished** and **Update From a Plan** change the live site
+  for a while, by themselves: see [Timed Changes](/help/publishing/timed-changes/).
 </AppNote>
 
 <AppNote app="livehuddle">
@@ -260,7 +262,7 @@ Press **New Rule**, then **Blank Rule**. The rule reads from top to bottom: **Wh
 Every app has these:
 
 - **Scheduled**: every day, every weekday, weekly on the days you pick, or monthly on a day, at a time on the quarter hour, in your time zone when you saved the rule.
-- **On a Date**: one day you pick, at a time, once.<ForApps app="livesites"> It can have an end, when the rule runs again and a section it showed is hidden.</ForApps>
+- **On a Date**: one day you pick, at a time, once or **Every Year**.<ForApps app="livesites"> It can have an end, when what the rule put up comes down.</ForApps>
 - **Run by Hand**: you start it with **Run Rule** (below).
 - **Incoming Webhook**: another tool starts it by calling the rule's own address ([below](#start-a-rule-from-another-tool)).
 
@@ -336,7 +338,7 @@ Verifying a page, changing its owner and Always in Context are never edits, so t
 
 - **Site Published**: the site goes live with new changes, published by a person or a rule.
 - **Publish Failed**: a check, a source or an error stopped a publish. The live site is as it was.
-- **Connected Content Changed**: something the site shows from another app was edited, then left for five minutes, so an hour of writing is one run. Pick one item, or hear anything the site shows. Only what the rule's author can open is heard.
+- **Connected Content Changed**: something the site shows from another app was edited, then left for five minutes, so an hour of writing is one run. Pick one item, or hear anything the site shows. It can wait for a card to move to a column you name, such as Sold Out. Only what the rule's author can open is heard.
 - **Changes Waiting**: changes have been left unpublished for 1 to 90 days, checked once a day at a time you pick.
 - **Agent Made Changes**: an AI agent or a script changes the <Noun />: its pages, sections or theme.
 - There is no **Component Changed** for a site. A section you save as a component is part of the site itself, so changing it is an edit to the site, which **Edited, Then Quiet** hears (and **Agent Made Changes**, when an agent makes it).
@@ -430,7 +432,12 @@ A failed step stops the run; the steps before it stay done.
 <AppNote app="livesites">
 
 - **Publish Site**: puts everything waiting live, as the **Publish** button does, with the same checks and limits. If someone connects something new that they can't open themselves, the rule stops and asks for one publish by hand first. See [Publishing by a Rule](/help/publishing/publish-your-site/#publishing-by-a-rule).
-- **Show or Hide a Section**: turns a section's **Visibility** on or off, on every device you want. Follow it with Publish Site for visitors to see it.
+- **Show or Hide a Section**: turns a section's **Visibility** on or off, on every device you want. Only that goes live, by itself; a rule made before this needs Publish Site after it.
+- **Show a Notice**: puts a bar of words across the top of every page, with a link if you want one.
+- **Change Part of a Page**: changes chosen words, a picture or a link on the live site. Press the part on the page to pick it.
+- **Put It Back**: takes down what this rule, or another one, put up.
+
+Those go live without your unpublished edits. See [Timed Changes](/help/publishing/timed-changes/).
 
 </AppNote>
 
@@ -467,7 +474,8 @@ Text a rule writes (a snapshot's name, an email, a message) can hold values fill
 
 <AppNote app="livesites">
   **Site Address** is the live site's address, **What Changed** names what a publish sent (or what is
-  waiting), and **Problems Found** says what stopped one. None of them holds anything a visitor typed.
+  waiting), and **Problems Found** says what stopped one. None of them holds anything a visitor typed. When a card
+  moves, its name and column are values too.
 </AppNote>
 
 <AppNote app="livehuddle">

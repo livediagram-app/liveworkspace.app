@@ -11,7 +11,8 @@ import { buildSiteFromTemplate, SITE_TEMPLATES } from '@livesites/templates/site
 import { sqliteD1 } from '../src/test-sqlite-d1';
 import { RegistryCore } from '../src/publish/registry-core';
 import { nodeRegistrySql, registryApiOf } from '../src/publish/testing';
-import { publishSite, publishStatus } from '../src/publish/publish-service';
+import { publishSite } from '../src/publish/publish-service';
+import { publishStatus } from '../src/publish/publish-status';
 import { fixturePicture, fixtureReader } from '@liveworkspace/connected-content';
 import { withConnectedSections } from './connected-fixture-site';
 

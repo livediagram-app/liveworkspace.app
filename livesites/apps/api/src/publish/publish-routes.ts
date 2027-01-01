@@ -38,18 +38,15 @@ import { DOMAIN_CHECK_FLOOR_MS } from './constants';
 import { readerFor } from '../connected/reader-env';
 import { indexFor } from '../index-service';
 import { cnameTargetOf, customDomainsOn, ourDomains, publishingOn } from './publish-env';
-import {
-  PublishFailure,
-  publishStatus,
-  rollBack,
-  savedSite,
-  type RegistryApi,
-} from './publish-service';
+import { PublishFailure, rollBack, savedSite, type RegistryApi } from './publish-service';
+import { publishStatus } from './publish-status';
 import { unreachablePlans } from './site-contact';
 import { samplePublishWarnings } from '@livesites/edit-operations';
 import { publishContextOf } from './publish-context';
-import { publishRunning, runPublish } from './run-publish';
+import { inTurn, publishRunning, runPublish } from './run-publish';
 import { statusFor } from './status-for';
+import { handleTimedDoor, isTimedDoor } from './timed/timed-routes';
+import { timedStatus } from './timed/timed-status';
 import { handleDashboardDoor, isDashboardDoor } from '../visits/dashboard-routes';
 
 const alreadyRunning = () =>
@@ -145,15 +142,17 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
     manage: access.manage,
     signedIn: access.signedIn,
   };
-  const status = async () =>
-    statusFor(
-      await publishStatus(pc, {
-        can,
-        customDomainsAvailable: saasOf(env) !== null,
-        siteName: meta.name,
-      }),
+  const status = async () => {
+    const now = await publishStatus(pc, {
+      can,
+      customDomainsAvailable: saasOf(env) !== null,
+      siteName: meta.name,
+    });
+    return statusFor(
+      { ...now, ...(await timedStatus(env, { live: now.state === 'live', edit: access.edit })) },
       access,
     );
+  };
 
   // A change made: every open editor reads the status again (publishing.md "An open editor keeps up").
   const changed = async () => {
@@ -201,7 +200,11 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       const by = ctx.verifiedUserId!;
       const byName = await nameOf(env, by);
       const streamed = (request.headers.get('accept') ?? '').includes(PUBLISH_EVENTS_TYPE);
-      const input = { name, by, byName };
+      // The covered parts whose own words show from now on (timed-changes.md "These Words Are Covered").
+      const mine = Array.isArray(body.mine)
+        ? body.mine.filter((k): k is string => typeof k === 'string').slice(0, 200)
+        : [];
+      const input = { name, by, byName, ...(mine.length ? { mine } : {}) };
       if (!streamed) {
         const done = await runPublish(env, pc, input, () => {});
         // Only an agent asks for one answer: the Publish panel streams, and shows its own notes. Sample text and
@@ -275,7 +278,12 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       if (publishRunning(siteId)) return alreadyRunning();
       const by = ctx.verifiedUserId!;
       const byName = await nameOf(env, by);
-      await rollBack(pc, { buildId: body.buildId, by, byName });
+      const buildId = body.buildId;
+      await inTurn(siteId, async () => {
+        const parts = (await env.TIMED?.partsFor([])) ?? [];
+        const back = await rollBack(pc, { buildId, by, byName, parts });
+        await env.TIMED?.rolledBack(back.gone);
+      });
       return changed();
     }
 
@@ -287,6 +295,20 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
         return refuse(409, { error: 'not_published', message: 'This site isn’t published.' });
       await registry.unpublish(siteId);
       return changed();
+    }
+
+    // Timed changes (timed-changes.md "Who may do what"): an Editor's, signed in, as publishing is.
+    if (isTimedDoor(rest)) {
+      const refused = needs('edit');
+      if (refused) return refused;
+      const person = ctx.verifiedUserId!;
+      return await handleTimedDoor(rest, method, {
+        ctx,
+        env,
+        pc,
+        hand: async () => ({ id: person, name: await nameOf(env, person) }),
+        changed,
+      });
     }
 
     if (rest === 'address' && method === 'GET') {

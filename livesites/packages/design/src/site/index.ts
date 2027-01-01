@@ -52,6 +52,8 @@ export * from './connected-css';
 export * from './concept-graphic';
 export * from './section-threads';
 export * from './section-shown';
+export * from './notice';
+export * from './timed-parts';
 export * from './built-in-images';
 export * from './logo-marks';
 export * from './render-logo';

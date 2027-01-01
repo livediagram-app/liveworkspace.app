@@ -2845,6 +2845,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           },
           "on": {
             "type": "string"
+          },
+          "yearly": {
+            "const": true,
+            "type": "boolean"
           }
         },
         "required": [

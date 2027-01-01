@@ -14,7 +14,7 @@ import { publishByRule, RuleSite } from '../../publish/rule-publish';
 import { ensureSchema } from '../site-room-content';
 import type { SiteRoom } from '../site-room';
 import { kitMail } from './kit-mail';
-import { ownerOfSite } from './site-publish-kit';
+import { ownerOfSite } from './site-owner';
 
 /** The index waits ten seconds for a door; a publish past this has started and is let finish. */
 export const PUBLISH_ANSWER_MS = 8_000;

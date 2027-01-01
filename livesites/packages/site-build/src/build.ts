@@ -5,7 +5,7 @@
 
 import { checkConnectedFields, checkFields, MAX_PAGE_HTML_BYTES } from './checks/pages';
 import { pageSheetFiles, siteLooks, socialCard, stylesheets, type Stylesheets } from './assets';
-import { hostContacts, SITE_LIMITS } from '@livesites/design/site';
+import { hostContacts, NOTICE_CSS, SITE_LIMITS } from '@livesites/design/site';
 import { connectedFiles } from './connected/files';
 import { connectedPlan, type DrawTarget } from './connected/plan';
 import { drawnProblems, drawPage, rolesOf, type DrawnPage } from './draw';
@@ -115,7 +115,10 @@ export async function buildSite(given: BuildInput): Promise<BuildResult> {
   const linkable = new Set([...routes, ...fileRoutes]);
   for (const d of drawn) problems.push(...drawnProblems(d, linkable, skipped));
 
-  const sheets = await stylesheets(input, drawn, [NOT_FOUND_CSS]);
+  const sheets = await stylesheets(input, drawn, [
+    NOT_FOUND_CSS,
+    ...(input.notice ? [NOTICE_CSS] : []),
+  ]);
   const looks = siteLooks(input);
   problems.push(...checkSitePictures(site, input.assets.images));
   const challenge = input.challenge ?? null;
