@@ -190,13 +190,13 @@ does; the add's route answers 201 too, as the OpenAPI manifest says. Resolve and
 
 Side effects, all in `waitUntil` (PR24, PR25):
 
-| Verb    | Room                                | Email                                                                                                                             |
-| ------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| add     | the change relayed as an `el-delta` | `afterCommentPosted`: `notifyNewComment` when the caller is not the owner; `notifyMentions` on a team document, never for a token |
-| reply   | as add                              | as add                                                                                                                            |
-| resolve | as add                              | none                                                                                                                              |
-| reopen  | as add                              | none                                                                                                                              |
-| delete  | as add                              | none                                                                                                                              |
+| Verb    | Room                                | Email                                                                                                                                                          |
+| ------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| add     | the change relayed as an `el-delta` | `emailComments`: `notifyMentions` on a team document, never for a token; `notifyNewComment` when the caller is not the owner and no mention email reached them |
+| reply   | as add                              | as add                                                                                                                                                         |
+| resolve | as add                              | none                                                                                                                                                           |
+| reopen  | as add                              | none                                                                                                                                                           |
+| delete  | as add                              | none                                                                                                                                                           |
 
 `DocumentCommentThread`:
 
