@@ -8,6 +8,10 @@
   "exports": {
     "./lib/presence-rows": "./src/lib/presence-rows.ts",
     "./hooks/collab/usePresenceBroadcast": "./src/hooks/collab/usePresenceBroadcast.ts",
+    "./lib/offline/local-opens": "./src/lib/offline/local-opens.ts",
+    "./lib/offline/sync-to-cloud": "./src/lib/offline/sync-to-cloud.ts",
+    "./lib/offline/take-offline": "./src/lib/offline/take-offline.ts",
+    "./lib/offline/offline-stats": "./src/lib/offline/offline-stats.ts",
     "./components/dialogs/settings/SettingsTokensRow": "./src/components/dialogs/settings/SettingsTokensRow.tsx",
     "./components/dialogs/settings/SettingsAccountRows": "./src/components/dialogs/settings/SettingsAccountRows.tsx",
     "./components/dialogs/settings/settings-model": "./src/components/dialogs/settings/settings-model.tsx",
