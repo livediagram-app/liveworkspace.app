@@ -201,6 +201,7 @@ The lines say what the option makes, or, where it matters more, where it lands:
 | New Subfolder                 | "Inside this folder" (a folder, or a team's folder)                                                                                                                                                                                                                                                                               |
 | New Folder at My Work         | "Keep files together"                                                                                                                                                                                                                                                                                                             |
 | New Folder in a team          | "A folder the whole team sees"                                                                                                                                                                                                                                                                                                    |
+| Upload Files                  | "Photos, PDFs or any other file" ([Files](#files))                                                                                                                                                                                                                                                                                |
 
 **An app with two ways to make** (`APP_CREATE_VARIANTS`, Work Tracker 1824): livehuddle's New is two rows, its app tile
 on each: **Create a Space** (its own line) and under it **Start a Meeting**, "A video call grid, no Space to build"
@@ -211,7 +212,7 @@ its one row.
 
 Where New offers every app (liveworkspace.app in no app, `createChoices`), each app's row keeps its app's line in every
 place, since six rows all saying "Saved to My Work" would no longer tell the apps apart; New Folder's line still says
-where. The order is the apps', then New Folder or New Subfolder, then a hairline, then New Project.
+where. The order is the apps', then New Folder or New Subfolder, then Upload Files, then a hairline, then New Project.
 
 Each row is a `menuitem` named by its name alone, its line its description (`aria-describedby`). The arrow keys, Home
 and End move through the rows (New Project included), as every `PortalMenu` does. Pointed at, a row takes a slate
@@ -738,14 +739,14 @@ the widgets in their categories, three across on a wide screen (two, then one, a
   | Your Work           | My Cards, Waiting on Me, Due Soon, Form Responses, Automations                         |
   | Files and Knowledge | Folder, Ask Knowledge, Recently Changed, Continue, Pinned, Most Used, Most Used Images |
   | People and Activity | Live Now, Activity, Calls, People                                                      |
-  | Sharing and Storage | Shared by Link, Trash, Image Storage, Upgrade to Pro                                   |
+  | Sharing and Storage | Shared by Link, Trash, File Storage, Upgrade to Pro                                    |
 
   A category with nothing offered in a place drops out.
 
 - **Which widgets each place offers.** **Home**: Continue, Pinned, My Cards (signed in, wherever the Explorer reads the Inbox), Waiting
   on Me, Due Soon, Form Responses, Automations, Folder, Ask Knowledge (where the page reaches liveknowledge), Recently
   Changed, Activity, Calls, Shared by Link and Trash. **My Work's Dashboard**: its own cards (Recently Changed,
-  Shared by Link, Most Used Images and Image Storage where it keeps images, Trash, Activity, Live Now, Waiting on Me,
+  Shared by Link, Most Used Images and File Storage where it keeps images, Trash, Activity, Live Now, Waiting on Me,
   Due Soon, Calls, Pinned, Form Responses, Automations, Most Used, and Upgrade to Pro on a Free space with Pro on),
   then Folder and Ask Knowledge. **A team's Dashboard**: the same, and People.
 - **A tile** is a button: a picture of what the widget shows (drawn in its category's colour on the pickers' stage,
@@ -1090,6 +1091,97 @@ what differs), and the frost's budget.
   folder's budget; the faces and the capsule are near-opaque fills.
 - **Not yet.** Selecting several cards at once, and a bar of what they can all do, is a separate feature: the
   Explorer has no selection model.
+
+#### Files
+
+Any file can be kept in any space and folder beside the work it belongs to
+([files.md](../006-media/files.md), Work Tracker 1709). It is an item of no app, so it wears **slate**, where every other
+colour means an app, and its **sign** (an image, a film, a sound, a PDF, a document, a sheet, slides, an archive, code, or a
+plain sheet) stands wherever an app's logo does, named by its word ("PDF", "Spreadsheet").
+
+- **Its picture** fills its card and its row as an item's preview does: a photo or a frame of a film as it is, a film's
+  with a play disc and how long it runs; a PDF's first page standing upright on slate; a sound's waves. A file with no
+  picture shows its sign over its extension. A picture is asked for only where the file has one (`summary.file.thumb`),
+  and by that version, so a rename never fetches it again.
+- **Everywhere an item is listed** a file is: cards, List, Details (its word under Type, its size under Size), a folder's
+  fan and badges, Recent, Shared With Me, Pinned, a space's Dashboard, Search, Archived and the Trash. **Opens in** has
+  **Files** after the apps (`opens-in:file`).
+- **Its menu** is an item's: Open, Open in New Tab, Share, Copy Link, Rename, Duplicate, Change Folder, Pin, Hide from
+  Recent, Archive and Delete. What only an app's item has (History, tabs, calls, sign-off, a kit) is not there. Rename selects the
+  name without its extension, which a file keeps. A copy, a rename or a move onto a taken name shows the name the index
+  answers with ("Plan (1).pdf").
+- **Share** offers Editor and Viewer, Viewer to start; there is no Community and no choosing tabs. Its links are
+  liveworkspace.app's whichever app's page made them (`/file/share/<code>`).
+
+##### Uploading
+
+**Upload Files**, "Photos, PDFs or any other file", is a row of every New and Create menu that stands where a folder or a
+space can take something new, after New Folder or New Subfolder, and of an empty folder's New. It opens the computer's own
+picker, several files at once. An app's panel has it as a button, the arrow alone, beside New. A guest's leads to signing in,
+since a file is kept by an account. Where nothing can be added, or the page does not know yet who is there, it is not drawn.
+
+Files go three at a time and the rest wait. One over the limit is refused before it is sent. A file tried again goes under
+the same id, so an answer lost on the way never leaves two. Each new file is in the list as soon as it is kept, with no
+reload, and its picture follows once the browser has drawn and sent it. The list is read again at most every 600 ms, however
+many land.
+
+##### Dropping files in
+
+Files dragged in from the computer are taken by what is under them, the innermost of two:
+
+- **a folder's card or row**, which opens and says "Add to Site Photos";
+- **the pane**, anywhere else in a folder or a space's list: a dashed edge, and a slate pill held in view that says "Add to
+  Mill Lane Extension". A panel takes them too, into what its New makes things in.
+
+A folder dropped gives the files straight inside it, without the ones a computer keeps for itself (`.DS_Store`, `Thumbs.db`).
+Folders inside it are left out, and a toast says so. Nothing lights up where the person cannot add: for a guest, or on Recent,
+Shared With Me, Search and the Trash. A file let go anywhere else on the page is refused, so the browser never leaves for it; in
+an app that holds for the panel, the rest of the page being the app's own. A picture dragged off a web page is no file of
+the computer's and is left alone.
+
+##### The uploads panel
+
+One small panel, in the bottom right corner, follows the person from folder to folder and, in an app, stays when the Explorer
+panel closes. It stands over the page's own bar at its foot. It is there from the first file until it is closed:
+
+- **Its head** says what is happening ("Uploading 6 Files", "To Site Photos · 2 of 6 done"), with one bar for all of them;
+  then how it ended ("6 Files Added", "3 Added, 1 Too Large"), green or rose. It has **Make Smaller** and **Close**.
+- **Each file** has its picture or its sign, its name, and a line: "Waiting", "24 of 38 MB" with a bar, its size once it
+  is in, "Renamed, as that name was taken", or why it is not ("212 MB. Files can be up to 50 MB.", "The connection
+  dropped"). One on its way or waiting has **Stop**; one that may work a second time has **Try Again**.
+- **Made smaller**, it is one line with the percent, and the page is free. It opens by itself when something goes wrong.
+- **Close while files are on their way** asks first: "Stop These Uploads?", Stop Uploads or Keep Going. Leaving the page
+  then warns as the browser does.
+- **File Storage full** adds a notice under the list: nothing already kept is lost, **Manage Files** opens the space's files,
+  and, with Pro on, **Upgrade to Pro** for whoever can take it or **Ask an Admin** for a member. With Pro off neither is drawn.
+- **On a phone** it is a sheet from the bottom over a dimmed page; a tap on the page makes it smaller.
+- A screen reader hears, politely, that they started and how they ended, never each step between.
+
+##### Opening a file
+
+A file opens in [the file viewer](../006-media/file-viewer.md) over the page. Next and previous walk the files of the list it
+was opened from, in the order on screen, as that list was then: renaming or moving one on the way sends nobody somewhere else.
+It can be shared, renamed, moved, copied as a link, opened in a tab and deleted there, each as its menu would; after a delete
+the next one shows, or the viewer closes after the last. A file looked at for 800 ms counts as opened, so Recent has it and
+one passed over does not. In an app's panel it opens over the app, and the page's address never changes; on a touch screen Back closes it, as it does any sheet there.
+
+##### A file's own address
+
+On liveworkspace.app a file has an address, `/file/<id>`. Opening one from a list adds it over the list's, so Back closes
+it; next and previous replace it. Opened directly, the viewer is over the Explorer at the file's folder, and closing it leaves the
+person there. A file that is deleted, or not theirs, says **File Not Found** and nothing of which it was.
+
+`/file/share/<code>` is its link's, for anyone with it, an account or not: the viewer over an empty page, to look and download.
+A password, a sign-in rule and a domain are asked as every share page asks them, and a link that is off says File Not
+Found. Both pages are kept from search engines (`noindex`) and send no other site their address (`no-referrer`). One static
+page serves each, through the site's Worker.
+
+##### Dragging a file into an app
+
+A file's card or row can be dragged out of the panel onto what the app has open, by anyone who can open the file
+([linked files](linked-files.md)). It is the browser's own drag, carrying `application/x-liveworkspace-file`
+(`packages/files/src/drag.ts`) besides the Explorer's own. While it is dragged the panel's dimming lifts, so the page under
+it is there to drop on.
 
 #### Days left in the Trash
 
@@ -1505,7 +1597,7 @@ the rows on the page, the counts staying every app's.
   read every space at once (`GET /space-dash?all=1`, one bounded read, contracts "[A space's
   dashboard](one-explorer-contracts.md#a-spaces-dashboard)"), their headings leading to Recent and the Trash. Folder
   and Ask Knowledge are offered everywhere too. **People** is for a space others can be in (the person's own once somebody is); the **Inbox**, **Live Now** and **My
-  Cards** are Home's only, as they belong to a person, not a space. Most Used Images and Image Storage stay a
+  Cards** are Home's only, as they belong to a person, not a space. Most Used Images and File Storage stay a
   space's, as no read spans every space's gallery.
 - **Edit Layout on a space's Dashboard**, as Home's ([Edit layout](#edit-layout)), from two columns (a pane 42rem and
   wider). From `lg` it sits at the right end of the space's tab bar, level with the tabs, in the slot the Files list's
@@ -1523,7 +1615,7 @@ the rows on the page, the counts staying every app's.
   column; **Reset** puts the default back; **Done**
   saves; **Cancel** or Escape drops the changes. Upgrade to Pro moves and goes like any other widget. Each widget's bar has a grip to drag it by, as on Home: it follows the pointer, the columns make room, and the move is announced. The grip is the only move control on Home and the space dashboards alike (owner, 2026-12-12: no arrow buttons); focused, its arrow keys move the widget (Up and Down in its column, Left and Right across), and Remove stays beside it.
 - **The default** is the Dashboard as it always was: My Work's Recently Changed and Shared by Link, Most Used Images
-  and Image Storage, Trash and Activity; a team's the same with Live Now at the top of its right column (owner, 2026-12-13), People over its Trash and Activity under Image
+  and File Storage, Trash and Activity; a team's the same with Live Now at the top of its right column (owner, 2026-12-13), People over its Trash and Activity under File
   Storage (under the Trash where the space keeps no images). While a space is on its default the phone stack keeps
   its order (Recently Changed, Trash, Shared by Link first, Activity last); an arranged one stacks in reading order.
 - **Each person's own.** Every person arranges their own view of My Work and of each team (owner, 2026-12-12). Kept
@@ -1551,8 +1643,8 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   design note): **Files** (the live items in the space, "+12 this week" for those made in the past seven days),
   **Changed This Week** (items changed in the past seven days, "5 today"), **People** (a team's: its joined members,
   "2 editing now" while anyone edited in the past five minutes, else how many are invited, else nothing) and
-  **Trash** (owner, 2026-12-11, Work Tracker 1687, design option 2 "Trash and Sharing Cards": the Image Storage stat
-  repeated the Image Storage card, so the Trash took its place). Trash counts what the space's Trash holds and says
+  **Trash** (owner, 2026-12-11, Work Tracker 1687, design option 2 "Trash and Sharing Cards": the File Storage stat
+  repeated the File Storage card, so the Trash took its place). Trash counts what the space's Trash holds and says
   when the next go, by the real rule (each item's own purge date, its space's owner's tier: 7 days on Free, 30 on
   Pro, [The Trash](#the-trash)): "3 leaving by 14 Dec" in amber while any are leaving soon (in the last quarter of
   their stay, at most a week, as the Trash's meters turn amber; the date the last of those goes), "20 go at the
@@ -1578,14 +1670,14 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
     badge ("9×", how many items place it), the heading saying how many items place any ("in 38 files"). A press opens
     Assets › Images at that picture (`/explorer/images?at=<id>`, a team's adding `&team=`): its tile is scrolled into
     view and ringed, as an item arrived from its editor is (`arrived-item.ts`). Pictures nothing places are left out. **Assets ›**.
-  - **Image Storage**: the total ("3.2 GB of 10 GB" with Pro on), then a bar split by format (PNG, JPEG, SVG, GIF,
-    WebP, the rest as Other), with a legend naming each and its size. Only the space's pictures count: the index
-    keeps no size for items, so the bar shows no apps. **Usage ›** while the Usage tab shows, else **Assets ›**.
+  - **File Storage**: the total ("3.2 GB of 10 GB" with Pro on), then a bar split by format (PNG, JPEG, SVG, GIF,
+    WebP, the rest as Other, then **Files**), with a legend naming each and its size. The space's pictures and the
+    files it keeps count, those in its Trash and Archive too; what is made in the apps takes none. **Usage ›** while the Usage tab shows, else **Assets ›**.
   - **Shared by Link** (Work Tracker 1687): what in the space is open to people outside it. The heading counts the
     items with a live share link ("9 files"); a bar split by each item's most open link (**Editor** orange,
     **Participant** sky, **Viewer** slate, **Public**, a Community post's link, the brand's 700, deeper than
     Participant's sky, of a piece with its pill's ink), with a legend counting each
-    as Image Storage's names its formats; then up to five of those items, the ones to look at first (an Editor or
+    as File Storage's names its formats; then up to five of those items, the ones to look at first (an Editor or
     Public link, or a link expiring within the week, "Expires in 3 days" in amber, today and tomorrow by the
     reader's calendar), then the last changed: the app's
     mark, the name and its level as a small pill (a globe for Public, a link glyph otherwise). A row opens the item,
@@ -1619,12 +1711,12 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   widgets are lit the same way (owner, 2026-12-12); a folder or knowledgebase widget takes an app from its id
   (liveknowledge for a knowledgebase), so it keeps its light.
 - **The layout.** From `lg` (64rem of pane): My Work's stats three across, then three columns (Recently
-  Changed over Shared by Link; Most Used Images over Image Storage; a team's People over Trash, My Work's Trash over
-  Activity; a team's Activity under Image Storage, or under its Trash when there are no images, so no gap opens
+  Changed over Shared by Link; Most Used Images over File Storage; a team's People over Trash, My Work's Trash over
+  Activity; a team's Activity under File Storage, or under its Trash when there are no images, so no gap opens
   above it). From 42rem: two columns. From 28rem (a tablet beside the
   sidebar): the stats two by two. Narrower, on a phone: the stats one row that scrolls sideways (snapping card by
   card, the next card cut by the edge), then the widgets stacked: Recently Changed, Trash, Shared by Link, Most Used
-  Images, Image Storage, People, Activity. 16px between everything; every card's heading sits on the same line as its
+  Images, File Storage, People, Activity. 16px between everything; every card's heading sits on the same line as its
   neighbours'.
 - **Upgrade to Pro** (owner, 2026-12-12, Work Tracker 1757: "Dashboard should have an upgrade to Pro if the space
   (team or my work) is on the free plan"): a card like the other widgets, at the top of the last column (owner,

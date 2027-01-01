@@ -183,5 +183,5 @@ sync](../005-drive/drive.md), byte for byte, and each goes through in a stream.
 
 ## Names kept as they were
 
-File Storage was Image Storage. The limit's key is still `imageStorageBytes`, the refusal still `gallery_full`, and the setting
+The limit was named for images before. Its key is still `imageStorageBytes`, the refusal still `gallery_full`, and the setting
 still `IMAGE_MAX_BYTES_PER_OWNER`: stored rows, API answers and pages already open read them.
