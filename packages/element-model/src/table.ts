@@ -4,6 +4,7 @@
 // least 1x1 at all times.
 
 import type { TextAlignX, TextSize } from '@liveworkspace/model-core/basics';
+import { keepTracks, upTo } from './table-tracks';
 
 // The size limits every product's validator holds a table to (its MAX_TABLE_ROWS, MAX_TABLE_COLS, MAX_TABLE_CELLS).
 export const TABLE_ROWS_MAX = 1_000;
@@ -72,6 +73,7 @@ export function setTableCell<T extends TableGrid>(t: T, r: number, c: number, te
   const cells = t.cells.map((rr, ri) =>
     ri === r ? rr.map((cc, ci) => (ci === c ? text : cc)) : rr,
   );
+  keepTracks(t.cells, cells);
   return { ...t, cells };
 }
 
@@ -94,6 +96,13 @@ export function addTableRow<T extends TableGrid>(t: T, at?: number): T {
   const blank = Array.from({ length: cols }, () => '');
   const idx = at ?? t.cells.length;
   const cells = [...t.cells.slice(0, idx), blank, ...t.cells.slice(idx)];
+  const rows = upTo(t.cells.length);
+  keepTracks(
+    t.cells,
+    cells,
+    [...rows.slice(0, idx), -1, ...rows.slice(idx)],
+    tableColCount(t) === 0 ? [-1] : undefined,
+  );
   const rowHeights = t.rowHeights
     ? [...t.rowHeights.slice(0, idx), null, ...t.rowHeights.slice(idx)]
     : t.rowHeights;
@@ -109,6 +118,11 @@ export function removeTableRow<T extends TableGrid>(t: T, at?: number): T {
   if (t.cells.length <= 1) return t;
   const idx = at ?? t.cells.length - 1;
   const cells = t.cells.filter((_, i) => i !== idx);
+  keepTracks(
+    t.cells,
+    cells,
+    upTo(t.cells.length).filter((i) => i !== idx),
+  );
   const rowHeights = t.rowHeights ? t.rowHeights.filter((_, i) => i !== idx) : t.rowHeights;
   const cellStyles = t.cellStyles ? t.cellStyles.filter((_, i) => i !== idx) : t.cellStyles;
   return { ...t, cells, rowHeights, cellStyles };
@@ -118,6 +132,8 @@ export function addTableColumn<T extends TableGrid>(t: T, at?: number): T {
   if (!canAddTableColumn(t)) return t;
   const idx = at ?? tableColCount(t);
   const cells = t.cells.map((row) => [...row.slice(0, idx), '', ...row.slice(idx)]);
+  const cols = upTo(tableColCount(t));
+  keepTracks(t.cells, cells, undefined, [...cols.slice(0, idx), -1, ...cols.slice(idx)]);
   const colWidths = t.colWidths
     ? [...t.colWidths.slice(0, idx), null, ...t.colWidths.slice(idx)]
     : t.colWidths;
@@ -131,6 +147,12 @@ export function removeTableColumn<T extends TableGrid>(t: T, at?: number): T {
   if (tableColCount(t) <= 1) return t;
   const idx = at ?? tableColCount(t) - 1;
   const cells = t.cells.map((row) => row.filter((_, i) => i !== idx));
+  keepTracks(
+    t.cells,
+    cells,
+    undefined,
+    upTo(tableColCount(t)).filter((i) => i !== idx),
+  );
   const colWidths = t.colWidths ? t.colWidths.filter((_, i) => i !== idx) : t.colWidths;
   const cellStyles = t.cellStyles
     ? t.cellStyles.map((row) => row.filter((_, i) => i !== idx))
@@ -171,6 +193,8 @@ export function pasteIntoTable<T extends TableGrid>(
       return pasted ?? t.cells[r]?.[c] ?? '';
     }),
   );
+  const grown = (have: number, n: number) => upTo(n).map((i) => (i < have ? i : -1));
+  keepTracks(t.cells, cells, grown(haveRows, rows), grown(haveCols, cols));
   return { ...t, cells };
 }
 
@@ -241,12 +265,20 @@ function moveInArray<T>(arr: T[], from: number, to: number, n: number, fill: () 
   return a;
 }
 
+// Where each of `n` rows or columns was before the one at `from` went to `to`.
+function movedPlaces(n: number, from: number, to: number): number[] {
+  const places = upTo(n);
+  places.splice(to, 0, ...places.splice(from, 1));
+  return places;
+}
+
 // Reorder a column / row to a new index, carrying its width/height +
 // cell styles along.
 export function moveTableColumn<T extends TableGrid>(t: T, from: number, to: number): T {
   const cols = tableColCount(t);
   if (from === to || from < 0 || from >= cols || to < 0 || to >= cols) return t;
   const cells = t.cells.map((row) => moveInArray(row, from, to, cols, () => ''));
+  keepTracks(t.cells, cells, undefined, movedPlaces(cols, from, to));
   const colWidths = t.colWidths
     ? moveInArray(t.colWidths, from, to, cols, () => null)
     : t.colWidths;
@@ -260,6 +292,7 @@ export function moveTableRow<T extends TableGrid>(t: T, from: number, to: number
   const rows = t.cells.length;
   if (from === to || from < 0 || from >= rows || to < 0 || to >= rows) return t;
   const cells = moveInArray(t.cells, from, to, rows, () => []);
+  keepTracks(t.cells, cells, movedPlaces(rows, from, to));
   const rowHeights = t.rowHeights
     ? moveInArray(t.rowHeights, from, to, rows, () => null)
     : t.rowHeights;

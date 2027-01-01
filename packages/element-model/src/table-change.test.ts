@@ -121,6 +121,26 @@ describe('withTableChange', () => {
     });
   });
 
+  it('tells of a row or column they removed that I had styled or sized', () => {
+    const tall = { ...grid('h', 'a'), rowHeights: [null, 40] };
+    expect(put(grid('h', 'a'), tall, grid('h')).left).toEqual(['row:1']);
+    expect(put(tall, grid('h', 'a'), grid('h')).left).toEqual(['row:1']);
+    const bold = { ...grid('h|k'), cellStyles: [[null, { bold: true }]] };
+    expect(put(grid('h|k'), bold, grid('h')).left).toEqual(['col:1']);
+    expect(put(grid('h', 'a'), grid('h', 'a'), grid('h')).left).toEqual([]);
+  });
+
+  it('puts the same words back in other rows as the other rows they are', () => {
+    // A blank row I moved past another, and a word of theirs in the second of them.
+    const mine = grid('', '', 'x');
+    const before = moveTableRow(mine as { cells: string[][] }, 0, 1);
+    const after = { cells: [[''], ['theirs'], ['x']] };
+    expect(put(mine, before, after).rows).toEqual(['theirs', '', 'x']);
+    expect(
+      text(withTableChange(mine, tableChange(before, grid('', '', 'x', ''))!, vi.fn())),
+    ).toEqual(['', '', 'x', '']);
+  });
+
   it('takes theirs whole when together nothing, or too much, would be left', () => {
     expect(put(grid('a'), grid('a', ''), grid(''))).toMatchObject({ rows: [''] });
     expect(put(grid('a'), grid('a', 'b'), grid('b'))).toMatchObject({
