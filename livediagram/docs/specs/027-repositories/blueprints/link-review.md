@@ -115,16 +115,19 @@ different SVG and, with nothing overlapping, the same pixels).
    the tab, an arrow with what its ends reach. The element at head is drawn as it is and with the field as it was at the
    base, then the element at the base as it is and with the field as head has it. A field is undrawn when both pairs are
    equal. An image id stands for its bytes. Fields that share a plain name (`note` and `noteRich`, `x` and `y`) are put
-   back together, so a label and its formatted runs never hide each other. With `same` nothing is drawn: every changed
-   field is listed.
+   back together, so a label and its formatted runs never hide each other. A new kind of element is tried whole, its
+   fields not fitting the old one's drawing. A move to another layer shows in the element's own drawing only when the two
+   differ in being hidden or faint, so it is listed otherwise, over what it overlaps too. With `same` nothing is drawn:
+   every changed field is listed.
 2. **The tab's settings** are tried the same way over the whole tab, `elements` left out. `orderIndex` is "place among the
    tabs", counted from 1.
 3. **Stored order.** The elements at both commits, in each order, trimmed of what starts and ends alike. Listed when
    `same`; otherwise when no two that swapped places overlap (`contentBounds`), or when more than `REVIEW_ORDER_MAX`
    moved, which is not worked out.
 4. **Added and removed** elements are listed when `same`, or when their layer is hidden.
-5. Lines in order: the tab's settings, the stacking order, then elements in head's stored order (changed and added),
-   then removed ones. A tab that is `same` and has no line (two elements with one id) gets "Other details changed".
+5. Lines in order: the tab's settings (`Tab <change>`), `Stacking order changed`, elements in head's stored order
+   (`**<name>**, <change>`, an added one `**<name>** added`), then removed ones. An added or removed element on a hidden
+   layer says so. A tab that is `same` and has no line (two elements with one id) gets "Other details changed".
 
 **Names.** `ELEMENT_FIELD_WORDS` is typed by `ELEMENT_FIELD_NAMES` and `TAB_FIELD_WORDS` by `Tab`, so a new stored field
 fails the build until it is given a plain name or `null`. `null`, and a field neither table knows, is "other details",
@@ -142,8 +145,8 @@ action by its name and person, a layer or parent by its name. Everything else ha
 | The same once spaces are folded           | `<field> changed, only in its spacing`                  |
 | No words, or the same words on both sides | `<field> changed`, or `added` or `removed` if one-sided |
 
-`wordsAround(old, new)` folds white space and drops control and direction characters, then, when either is longer than
-`REVIEW_DETAIL_CHARS`, drops what the two start and end with alike but for `REVIEW_DETAIL_CONTEXT` characters back to a
+`plainLine` folds white space and drops control and direction characters first. `wordsAround(old, new)`, when either is
+longer than `REVIEW_DETAIL_CHARS`, drops what the two start and end with alike but for `REVIEW_DETAIL_CONTEXT` characters back to a
 whole word, `…` for what is dropped, and cuts each at `REVIEW_DETAIL_CHARS` from where it then starts. It walks each text
 once, by character, never splitting an emoji's pair.
 
