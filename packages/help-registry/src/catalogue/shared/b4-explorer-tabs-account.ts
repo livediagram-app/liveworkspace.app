@@ -392,6 +392,26 @@ export const articles: Article[] = [
     ],
   },
   {
+    slug: 'uploaded-files',
+    title: 'Files You Upload',
+    description:
+      'Keep a PDF, a photo, a video or any other file in a space beside your work, and open, share and place it.',
+    keywords:
+      'upload import any file pdf viewer image photo picture video audio music spreadsheet word excel zip csv code drop drag attach attachment download export original storage size limit too big',
+    category: 'Explorer',
+    categorySlug: 'explorer',
+    group: 'Your Library',
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'livehuddle',
+      'liveknowledge',
+      'livesites',
+    ],
+  },
+  {
     slug: 'image-gallery',
     title: 'Image Gallery',
     description: 'Every image you have uploaded, with where each is used and how to delete them.',

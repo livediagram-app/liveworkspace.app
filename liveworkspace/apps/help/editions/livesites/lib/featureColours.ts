@@ -168,6 +168,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'shared-with-you': '#10b981',
   'personal-space': '#f59e0b',
   'team-spaces': '#a855f7',
+  'uploaded-files': '#64748b',
   'image-gallery': '#ec4899',
   'tab-folders': '#3b82f6',
   'linking-tabs': '#10b981',
