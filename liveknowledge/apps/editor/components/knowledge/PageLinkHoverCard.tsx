@@ -9,6 +9,7 @@ import { savedArticlesOf } from '@liveknowledge/document';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { EditorView } from 'prosemirror-view';
 import {
+  HINT_CARD_SURFACE,
   OVERLAY_MAX_WIDTH,
   Portal,
   isHoverPointer,
@@ -132,11 +133,10 @@ export function PageLinkHoverCard({
         style={{
           left: hover.left,
           top: hover.top,
-          width: WIDTH,
-          maxWidth: OVERLAY_MAX_WIDTH,
+          maxWidth: `min(${WIDTH}px, ${OVERLAY_MAX_WIDTH})`,
           transform: slide,
         }}
-        className="pointer-events-none fixed z-[var(--z-overlay)] animate-fade-in rounded-xl border border-slate-200 bg-white p-3 text-[13px] leading-5 shadow-xl shadow-slate-900/15 dark:border-slate-700 dark:bg-slate-900"
+        className={`pointer-events-none fixed z-[var(--z-overlay)] w-max animate-fade-in px-2.5 py-1.5 text-xs leading-snug motion-reduce:animate-none ${HINT_CARD_SURFACE}`}
       >
         {page ? (
           <>

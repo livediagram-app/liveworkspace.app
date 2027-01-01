@@ -8,6 +8,7 @@
 
 import { useEffect, useEffectEvent, useMemo, useState, type Ref } from 'react';
 import type { Element } from '@livehuddle/document';
+import { HINT_TEXT_SURFACE } from '@livehuddle/ui';
 import { seatsACharacter } from '@livehuddle/avatar/office-geometry';
 import { signpostHoverText } from '@/lib/real-3d/signpost-hover';
 import { seatTakenHoverText } from '@/lib/real-3d/seat-taken-hover';
@@ -98,7 +99,7 @@ export function PieceHoverTip({
     <div
       role="tooltip"
       data-piece-hover=""
-      className="pointer-events-none fixed z-50 max-w-xs rounded-md bg-slate-900 px-2 py-1 text-xs font-medium leading-snug text-white shadow-md shadow-slate-900/20 dark:border dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-slate-950/40"
+      className={`pointer-events-none fixed z-50 ${HINT_TEXT_SURFACE}`}
       style={{ left: tip.x + 14, top: tip.y + 18 }}
     >
       {tip.text}
