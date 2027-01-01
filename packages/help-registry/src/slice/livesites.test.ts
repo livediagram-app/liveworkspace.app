@@ -72,6 +72,7 @@ describe('livesites’s help slice', () => {
       'site/style',
       'site/connected-content',
       'publishing/publish-your-site',
+      'publishing/site-dashboard',
       'publishing/custom-domains',
       'publishing/speed',
       'publishing/seo',

@@ -139,9 +139,21 @@ export const APP_SECTIONS: LegalSection[] = [
         <ul>
           <li>
             <strong>Visitors to a published site.</strong> A published site sets no cookies, runs no
-            analytics or tracking of ours, and loads its fonts from its own address, not a third
-            party. Our servers log an error with the site it happened on, never the visitor&rsquo;s
-            address. What a site&rsquo;s owner puts on it from elsewhere is covered next.
+            tracking, and loads its fonts from its own address, not a third party. Our servers log
+            an error with the site it happened on, never the visitor&rsquo;s address. What a
+            site&rsquo;s owner puts on it from elsewhere is covered next.
+          </li>
+          <li>
+            <strong>Counting visits.</strong> As our server sends a page of a published site, it
+            adds one to that page&rsquo;s total for the day, and to the total of visits when the
+            visitor arrived from outside the site. When their browser says which website they came
+            from, we add one to that website&rsquo;s total too, by its name only
+            (&ldquo;example.com&rdquo;), never the full link. Those daily totals are all we keep: no
+            IP address, cookie, device, location or identifier, and nothing that joins one page
+            opened to another, so nobody is followed from page to page. To leave out known bots we
+            read the browser&rsquo;s name as the page is asked for, and don&rsquo;t keep it. The
+            people who can edit the site see the totals. We keep them for 400 days, and delete them
+            when the site is deleted.
           </li>
           <li>
             <strong>YouTube and Vimeo videos on a site.</strong> Nothing is asked of YouTube or
@@ -174,7 +186,9 @@ export const APP_SECTIONS: LegalSection[] = [
           <li>
             <strong>Forms on a site.</strong> A form placed on a site is a liveplanner form: what a
             visitor sends goes into that form&rsquo;s sheet in liveplanner, handled as liveplanner
-            handles any form, and is seen by the people who can open the sheet.
+            handles any form, and is seen by the people who can open the sheet. A Contact
+            form&rsquo;s answers go to a plan or to the owner&rsquo;s email, and the site keeps only
+            how many it has sent.
           </li>
           <li>
             <strong>Reports.</strong> Reporting a site sends the reason, an optional note and, only
