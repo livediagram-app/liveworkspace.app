@@ -53,6 +53,8 @@ const ALLOWED: Readonly<Record<string, string>> = {
   // Not one of the apps' screens: a quick question, a popover, a drawer, a menu, a page or a view of its own.
   'packages/workbench/src/components/dialogs/DeleteAccountDialog.tsx':
     'a confirm: a quick question with no close, as ConfirmDialog is',
+  'packages/subscription-ui/src/provider/SubscribedNotice.tsx':
+    'the “You’re on Pro” card, kept as it was designed: its badge and title are its head (subscription.md “Back from the checkout”)',
   'liveknowledge/apps/editor/components/ask/AskGate.tsx':
     'a gate: a short message saying why Ask is closed, with its one way on, as a confirm is',
   'liveknowledge/apps/editor/components/required-reading/ReadingSetupPanel.tsx':

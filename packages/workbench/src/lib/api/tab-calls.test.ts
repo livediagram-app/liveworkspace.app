@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createTabCalls } from './tab-calls';
+import { copiedRev, copyMark, tabsCopiedSince } from './tab-stamps';
 import type { TabDraftRecord, TabDraftStore } from './tab-drafts';
 
 // The unload flush (each product's docs/specs/006-*/per-tab-storage.md "Saving") and its drafts (delta-saves.md
@@ -191,5 +192,35 @@ describe('a draft over a revision moved on by a change to other fields', () => {
     });
     expect(replay).toBeNull();
     expect(browser.has('user_1␟d1␟t1')).toBe(false);
+  });
+});
+
+// liveworkspace/docs/specs/011-workbench/two-people-one-element.md "When only the live connection is down".
+describe('the revision the copy here is known to hold', () => {
+  it('is that of the copy read, or of a save the api could have refused', async () => {
+    const { calls } = setup({ headers: null });
+    expect(copiedRev('held', 't1')).toBe(0);
+    await calls.loadTabRevisioned('user_1', 'held', 't1', null);
+    expect(copiedRev('held', 't1')).toBe(4);
+    const mark = copyMark();
+    // Nothing says what a save that goes over whatever is stored went over.
+    await calls.saveTab('user_1', 'held', edited, null, {});
+    expect([...tabsCopiedSince('held', mark)]).toEqual(['t1']);
+    expect(copiedRev('held', 't1')).toBe(4);
+  });
+
+  it('is forgotten with the tab, whose revisions start again when it comes back', async () => {
+    const { calls } = setup({ headers: null });
+    await calls.loadTabRevisioned('user_1', 'gone', 't1', null);
+    await calls.deleteTab('user_1', 'gone', 't1');
+    expect(copiedRev('gone', 't1')).toBe(0);
+  });
+
+  it('is not moved by a copy that is not on screen yet', async () => {
+    const { calls } = setup({ headers: null });
+    const read = await calls.loadTabRevisioned('user_1', 'later', 't1', null, { hold: false });
+    expect(copiedRev('later', 't1')).toBe(0);
+    read!.hold!();
+    expect(copiedRev('later', 't1')).toBe(4);
   });
 });

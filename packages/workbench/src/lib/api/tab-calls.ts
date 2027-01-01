@@ -2,7 +2,7 @@
 // another item, and delete (each product's docs/specs/006-*/per-tab-storage.md). Every editor's lib/api/tabs.ts binds
 // this once with its api core, its item path (`documents`, `designs`, `projects`), its offline store and the few
 // places its copy had drifted, and keeps only its own extra calls.
-import { noteTabStamp } from './tab-stamps';
+import { forgetTabCopy, noteTabCopied, noteTabStamp } from './tab-stamps';
 import {
   TAB_BASE_REV_HEADER,
   TAB_STALE_BASE,
@@ -262,6 +262,7 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
     // the caller holds it once the copy is on screen: until then a save is still made over the older one.
     const hold = () => {
       noteTabStamp(itemId, tabId, updatedAt);
+      noteTabCopied(itemId, tabId, typeof rev === 'number' ? rev : null);
       if (deltas && typeof rev === 'number' && Array.isArray(stored)) {
         deltas.hold(itemId, tabId, rev, stored as DeltaElement[]);
         unanswered.moved(itemId, tabId, rev);
@@ -402,6 +403,8 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
     const rev = await unanswered.track(itemId, tab.id, { over, tab, elements: wireElements }, send);
     // The copy held here is what this save stored, and any save before it that nobody answered is in it.
     unanswered.moved(itemId, tab.id, rev ?? Infinity);
+    // A save that could not be refused may have gone over one this page never saw.
+    noteTabCopied(itemId, tab.id, baseRev === null ? null : rev);
     return landed(rev);
   }
 
@@ -714,10 +717,11 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
     shareCode: string | null = null,
   ): Promise<void> {
     if (await offline.isOfflineId(itemId)) return offline.deleteTab(itemId, tabId, Date.now());
-    return core.apiDelete(`${core.API_BASE}/${itemPath}/${itemId}/tabs/${tabId}`, ownerId, {
+    await core.apiDelete(`${core.API_BASE}/${itemPath}/${itemId}/tabs/${tabId}`, ownerId, {
       action: 'delete tab',
       share: shareCode,
     });
+    forgetTabCopy(itemId, tabId);
   }
 
   // A peer's save moves the base copy (delta-saves.md): what this editor's save of `tabId` that wrote `rev`

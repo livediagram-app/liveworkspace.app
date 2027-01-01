@@ -133,6 +133,10 @@ delta-saves.md "A save too large to relay"), so its digest proves nothing. A ses
 role, reads the tab again in place, as a resync does, keeping what was edited here and not saved yet; it never adopts
 such a save as its base copy.
 
+A save that landed while the room was gone, or crossed its drop or return, asks for a refetch too, with the zero digest:
+its ops were made over what was there before the gap
+([When only the live connection is down](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md#when-only-the-live-connection-is-down)).
+
 ## Drafts of unsaved changes
 
 The unload flush writes a draft of each tab it sends (an Editor's, of a cloud document, over a held base copy) in this

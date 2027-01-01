@@ -951,13 +951,22 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
 - **In a list of spaces** (Settings, Subscription) every notice's title, and a refusal under the list, names its space
   ("Meadow: Pro Ends on 14 January"), and the notice sits under its own row's words. On a space's or an organisation's own
   page the title is as above.
-- **Back from the checkout:** "You're on Pro" (My Work) or "<Space> Is on Pro" is said once, and only for what that
-  checkout gained: the owner this browser left to subscribe, now paid. Where that cannot be known nothing is said.
-  It is a card at the foot of the page, in the toast stack where every notice sits ([Toasts](../016-notifications/toasts.md)
-  "One place for everything that pops up"), standing on the bottom chrome, never a dialog: the tier, the three things it changed in the contract's own
-  figures (automation runs a member, as many people as you like, and AI credits, images and version history), and See Limits. It leaves
-  by itself after twenty seconds, waiting while the pointer rests on it or the keyboard is inside it, or when
-  dismissed, and does not come back on a reload.
+- **Back from the checkout:** "You're on Pro" (My Work), "<Space> Is on Pro" or "<Organisation> Is on Pro" is said
+  once, and only for what that checkout gained: the payer this browser left to subscribe, on Free then and paid now. A
+  card added to a space already on Pro gained nothing, and neither did a checkout that was cancelled. Where that cannot
+  be known nothing is said.
+  It is a modal centred over the page (Thomas, Work Tracker 2203: "more of a modal instead ... so that I can dismiss
+  it"), an ink card 28rem wide: the tier, the three things it changed in the contract's own figures (automation runs a
+  member, as many people as you like, and AI credits, images and version history), and See Limits. On a phone it is a
+  sheet from the bottom edge, as every small modal is, in the same ink. An organisation's says "Your teams' new limits
+  are live in every app" where a space's says "Your space's".
+  - **How it closes:** its close, Escape, a press outside it, a phone sheet's swipe, or following See Limits. It stays
+    until then: no timer. Focus moves into it, and goes back to where it was when it closes.
+  - **When it waits:** while another dialog, a start panel or the payment step is up it isn't drawn; it shows once that
+    has closed, never over it.
+  - **Once an upgrade:** it counts as said the moment it shows, so closing it, a reload or coming back never brings it
+    back, and a second tab that holds the same checkout says nothing. A reload before it showed keeps it waiting. Where
+    the browser refuses storage, no word of leaving is kept and nothing is said: it may be missed, never said twice.
 - **You're Back on Free:** when a person opens Subscription within 30 days of their paid tier ending, a card over
   their tier says Pro has ended and nothing was deleted, and lists what works differently now with where each
   stands: Automation Runs (Lower Limit), Members in a Space (nobody leaves; nobody can be added while over 5), Image Storage (Uploads Paused when over Free's storage,
