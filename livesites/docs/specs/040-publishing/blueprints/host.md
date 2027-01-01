@@ -11,6 +11,7 @@ Derived from [Hosting](../hosting.md) and [Abuse](../abuse.md) "Reporting a site
 | `src/hostname.ts`      | `addressOf(request, env)`: a free address (`APP_HOST` and `/live/<name>`, its internal key and the request with the prefix off) or a custom domain's lower-cased hostname |
 | `src/rewrite.ts`       | `underPrefix(response, prefix)`: root paths in HTML, CSS and `Location` given the free address's `/live/<name>`                                                           |
 | `src/lookup.ts`        | `lookupHost`, `lookupSite`: KV reads behind a 30 s in-memory cache                                                                                                        |
+| `src/examples.ts`      | `isExampleSite`, `serveExample`: the three example sites, from `generated/<name>.txt` (`PackedSite` as JSON), imported on first use                                       |
 | `src/paths.ts`         | `resolvePath(pathname)`: a build file, a picture, a font, the report path, a redirect or `bad`                                                                            |
 | `src/serve.ts`         | R2 to response: content type, ETag, 304, HEAD, cache headers, edge cache                                                                                                  |
 | `src/media.ts`         | `/_media/<sha>[/<width>\|/icon\|/card]` (the Images binding when bound) and `/_fonts/<sha>.woff2`                                                                         |
@@ -95,6 +96,15 @@ has one. Free addresses arrive from the router's `HOST` binding. `workers_dev = 
   JSON to `POST /api/site-reports` with the visitor's `CF-Connecting-IP`, then answers the Thanks page (`303` to
   `/.well-known/report?sent=1`).
 
+## Example sites
+
+- `wrangler.toml`'s `[build]` runs `scripts/build-example-sites.ts` before every `wrangler dev`, dry run and deploy: each
+  name's `packExampleSite` (`@livesites/example-sites/pack`) is written to `generated/<name>.txt` (gitignored).
+- Wrangler uploads a `.txt` as a module of its own. `examples.ts` imports one dynamically, parses it once per isolate and
+  keeps it; a failed load is forgotten, so the next request tries again.
+- `handle` asks `isExampleSite(name)` after the slash redirect and before `answerSite`, so no lookup runs for one.
+- `EXAMPLE_SITE_NAMES` and `PackedSite` are in `@livesites/api-schema/publish`; `RESERVED_NAMES` reads the same list.
+
 ## Local development
 
 Port **3820**, inspector 9839; the host's `wrangler dev --persist-to ../api/.wrangler/state` reads the api's own local
@@ -102,6 +112,9 @@ state (the api's `wrangler dev` keeps its default `.wrangler/state`), so they sh
 Sites are browsed through the router, `http://localhost:3700/live/<name>`, which forwards to `HOST_ORIGIN`.
 
 ## Tests
+
+`examples.test.ts` asks for every page of the three example sites and every link, sheet, picture and font on each, with
+bindings that throw when read. Its modules are built as they are imported (`vitest.config.ts`).
 
 `index.test.ts` drives the handler end to end with in-memory R2 and KV fakes (`src/testing.ts`): paths, types, 304,
 HEAD, cache headers, the 404 page, every state, redirects, pictures and the Images binding, fonts, the report form and

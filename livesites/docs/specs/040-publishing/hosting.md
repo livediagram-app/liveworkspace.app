@@ -27,10 +27,30 @@ These names are never a site's, because the platform uses them or they would mis
 `docs`, `status`, `blog`, `news`, `about`, `pricing`, `login`, `signin`, `sign-in`, `signup`, `sign-up`, `account`,
 `accounts`, `auth`, `oauth`, `sso`, `billing`, `pay`, `payments`, `security`, `abuse`, `report`, `legal`,
 `privacy`, `terms`, `community`, `explorer`, `design`, `editor`, `preview`, `dev`, `test`, `localhost`, `livesites`,
-`liveworkspace`, `livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `livehuddle`, `liveknowledge`.
+`liveworkspace`, `livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `livehuddle`, `liveknowledge`, and the
+[example sites](#example-sites)' `harbourandhearth`, `northwind` and `okaforlowe`.
 `sites` is the custom domains' target ([Custom domains](custom-domains.md) "The record"). The list stays as it was
 when names were subdomains, so a name stays valid if they become subdomains again. `/live/_next/` is the editor's own
 assets, which no name can reach: a name starts with a letter or a digit.
+
+### Example sites
+
+The three sites the landing page shows ([Marketing site](../019-marketing/marketing-site.md) "Example sites") are real
+sites at `/live/harbourandhearth`, `/live/northwind` and `/live/okaforlowe`, on every environment.
+
+- They are **site documents kept in the repo** (`packages/example-sites`), built by the same static build as everyone's
+  sites each time the host is built, so they show what the product publishes and can't fall behind it.
+- They belong to no account and have no registry entry. Their names are reserved, so nobody can claim, edit, unpublish
+  or lose one, and a deploy is all production needs.
+- The host answers them **before it looks an address up**, from files shipped inside its own deploy. Each site is a
+  module of its own, read the first time its name is asked for, so any other site's request does no more than compare a
+  name, and the host starts no slower. No bucket, namespace or binding is read.
+- Everything they answer carries `X-Robots-Tag: noindex`, each page says `noindex` too, and they have no `sitemap.xml`
+  or `robots.txt`.
+- They take nothing: no form, and any method but `GET` and `HEAD` is a `405`. They have no Report page and link to none,
+  and their visits are not counted.
+- Paths, redirects, caching, the sandbox and the rest of the headers are any free address's. Their pictures are
+  drawings (SVG), served at their own address whatever width is asked for.
 
 ### Environments
 
