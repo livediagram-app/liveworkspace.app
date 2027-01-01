@@ -289,7 +289,8 @@ describe('WorkKinds', () => {
     const { container: one } = render(
       <WorkKinds app="livehuddle" apps={['livehuddle']} startHref={href} />,
     );
-    expect(one.querySelector('ul')!.className).toContain('grid-cols-4 gap-2 @4xl:grid-cols-2');
+    expect(one.querySelector('ul')!.className).toContain('grid-cols-4 gap-2');
+    expect(one.querySelector('ul')!.className).toContain('@4xl:grid-cols-2');
     const { container: all } = render(<WorkKinds app="livehuddle" apps={null} startHref={href} />);
     const grid = all.querySelector('ul')!.className;
     expect(grid).toContain('grid-cols-6');
