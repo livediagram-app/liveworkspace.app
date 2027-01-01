@@ -18,6 +18,7 @@ import {
   buildSpaceActivityQuery,
   buildSpaceCountQuery,
   buildSpaceRecentQuery,
+  buildStoredFilesQuery,
   buildTrashCountQuery,
   buildTrashDueQuery,
   buildTrashNextQuery,
@@ -54,6 +55,24 @@ const event = (
 const dropCreated = () => h.db.sql.prepare("DELETE FROM events WHERE type = 'created'").run();
 
 describe('GET /space-dash', () => {
+  it("counts the files a space keeps, its Trash's too, and never another space's", async () => {
+    const ada = await person('user_sd_files', { teams: [{ id: 'team_sdf' }] });
+    await makeItem(ada.auth, { title: 'A plan' });
+    const file = (id: string, scope: string, size: number, trashed: number | null = null) =>
+      h.db.sql
+        .prepare(
+          `INSERT INTO items (id, app, kind, title, scope, owner_id, summary, created_at, updated_at, trashed_at)
+           VALUES (?, 'liveworkspace', 'file', 'Plan.pdf', ?, 'user_sd_files', ?, 1, 1, ?)`,
+        )
+        .run(id, scope, JSON.stringify({ file: { size } }), trashed);
+    const own = (await read(ada.auth)).files;
+    expect(own).toEqual({ count: 0, bytes: 0 });
+    file('f1', 't:team_sdf', 1000);
+    file('f2', 't:team_sdf', 24, Date.now());
+    expect((await read(ada.auth, 'team_sdf')).files).toEqual({ count: 2, bytes: 1024 });
+    expect((await read(ada.auth)).files).toEqual({ count: 0, bytes: 0 });
+  });
+
   it("reads the person's own space: counts, the last changed with their editor, and its activity", async () => {
     const ada = await person('user_sd_a', { teams: [{ id: 'team_sd' }] });
     const now = Date.now();
@@ -438,6 +457,14 @@ describe('the bound', () => {
       noScan(activity);
       expect(activity.join('\n')).toContain('events_item');
     }
+  });
+
+  it("walks the files alone for the space's File Storage", () => {
+    const q = buildStoredFilesQuery(['p:a', 'a:a']);
+    const lines = plan(q.sql, q.args);
+    noScan(lines);
+    expect(lines.join('\n')).toContain('items_live_app (scope=? AND app=?)');
+    expect(lines.join('\n')).toContain('items_trash');
   });
 
   it('walks items_trash for the Trash and items_live with share_links_item for the links', () => {
