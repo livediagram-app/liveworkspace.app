@@ -40,6 +40,17 @@ function setup(
     if (fails) throw fails;
     return [item];
   });
+  const sharedAsked = vi.fn(
+    async () =>
+      [
+        { item: { ...item, id: 's1', ownerId: 'user_bo', folderId: 'f1' }, level: 'view' },
+        { item: { ...item, id: 's2', ownerId: 'user_bo', teamId: 't1' }, level: 'edit' },
+        { item: { ...item, id: 's3', ownerId: 'user_cy' }, level: 'participate' },
+      ] as never,
+  );
+  const ownerNames = vi.fn(
+    async (_env: object, _ids: readonly string[]) => new Map([['user_bo', { name: 'Bo' }]]),
+  );
   const routes = createIndexRoutes<Ctx>({
     collection: 'plans',
     noun: 'plan',
@@ -49,10 +60,12 @@ function setup(
     index: {
       clientFor: () => down ?? (client as unknown as IndexClient),
       listAsked,
+      sharedAsked,
       summaryOf: (i) => ({ id: i.id, name: i.title }),
       shareLinkOf: (link) => link,
       refusal: (err) => new Response((err as Error).message, { status: 409 }),
     },
+    ownerNames,
     filing: { teamPeople },
     goesOffline: (request) => request.headers.get('X-Offline') === '1',
     purgeOffline: async (_ctx, _id, purge) => purge(),
@@ -85,7 +98,7 @@ function setup(
     (await routes.handleIndexRoutes(ctxOf(...args)))!;
   const list = (query = '', more = {}) =>
     routes.handleList(ctxOf('GET', query, undefined, {}, more));
-  return { ask, list, client, countCopy, listAsked, teamPeople };
+  return { ask, list, client, countCopy, listAsked, ownerNames, sharedAsked, teamPeople };
 }
 
 const IN_TEAM = { teams: [{ id: 'team1', name: 'Team', role: 'owner' }] };
@@ -99,6 +112,21 @@ describe('the list', () => {
       plans: [{ id: 'i1', name: 'Plan' }],
     });
     expect(listAsked.mock.calls[0]![1]).toMatchObject({ q: 'road' });
+  });
+
+  it('with shared=1 is what others shared, each with the caller’s role and its owner’s name, and no place', async () => {
+    const { list, listAsked, ownerNames } = setup();
+    const { plans } = await (await list('?shared=1&q=plan')).json<{ plans: object[] }>();
+    const nowhere = { name: 'Plan', folderId: null, teamId: null };
+    expect(plans).toEqual([
+      { id: 's1', ...nowhere, role: 'view', ownerName: 'Bo' },
+      // A team's names no person, as the Explorer's page doesn't; nor does one whose name is unknown.
+      { id: 's2', ...nowhere, role: 'edit' },
+      { id: 's3', ...nowhere, role: 'participate' },
+    ]);
+    expect(ownerNames.mock.calls[0]![1]).toEqual(['user_bo', 'user_cy']);
+    expect(listAsked).not.toHaveBeenCalled();
+    expect((await setup().list('?shared=1&team=all')).status).toBe(400);
   });
 
   it('is refused to nobody, for a query it cannot read, and as the index refuses it', async () => {

@@ -6,9 +6,17 @@ import { DESIGN_CONVERSION_HEADER, readDesignConversion } from '@livedesign/api-
 import { communityService } from '../community-service';
 import { designRoom } from '../design-client';
 import { teamPeople } from '../accounts/notify';
+import { readParticipants } from '../accounts/profiles';
 import { json, noContent } from '../responses';
 import { requireOwner, type RouteContext } from './context';
-import { clientFor, listAsked, refusal, shareLinkOf, summaryOf } from './index-adapters';
+import {
+  clientFor,
+  listAsked,
+  refusal,
+  sharedAsked,
+  shareLinkOf,
+  summaryOf,
+} from './index-adapters';
 
 export const { handleList: handleDesignList, handleIndexRoutes: handleDesignIndexRoutes } =
   createIndexRoutes<RouteContext>({
@@ -17,7 +25,8 @@ export const { handleList: handleDesignList, handleIndexRoutes: handleDesignInde
     json,
     noContent,
     requireOwner,
-    index: { clientFor, listAsked, summaryOf, shareLinkOf, refusal },
+    index: { clientFor, listAsked, sharedAsked, summaryOf, shareLinkOf, refusal },
+    ownerNames: (env, ids) => readParticipants(env, ids),
     filing: { teamPeople: (...args) => teamPeople(...args) },
     goesOffline: (request) =>
       readDesignConversion(request.headers.get(DESIGN_CONVERSION_HEADER)) === 'offline',

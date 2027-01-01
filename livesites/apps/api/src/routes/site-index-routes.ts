@@ -6,9 +6,17 @@ import { SITE_CONVERSION_HEADER, readSiteConversion } from '@livesites/api-schem
 import { communityService } from '../community-service';
 import { siteRoom } from '../site-client';
 import { teamPeople } from '../accounts/notify';
+import { readParticipants } from '../accounts/profiles';
 import { json, noContent } from '../responses';
 import { requireOwner, type RouteContext } from './context';
-import { clientFor, listAsked, refusal, shareLinkOf, summaryOf } from './index-adapters';
+import {
+  clientFor,
+  listAsked,
+  refusal,
+  sharedAsked,
+  shareLinkOf,
+  summaryOf,
+} from './index-adapters';
 
 export const { handleList: handleSiteList, handleIndexRoutes: handleSiteIndexRoutes } =
   createIndexRoutes<RouteContext>({
@@ -17,7 +25,8 @@ export const { handleList: handleSiteList, handleIndexRoutes: handleSiteIndexRou
     json,
     noContent,
     requireOwner,
-    index: { clientFor, listAsked, summaryOf, shareLinkOf, refusal },
+    index: { clientFor, listAsked, sharedAsked, summaryOf, shareLinkOf, refusal },
+    ownerNames: (env, ids) => readParticipants(env, ids),
     filing: { teamPeople: (...args) => teamPeople(...args) },
     goesOffline: (request) =>
       readSiteConversion(request.headers.get(SITE_CONVERSION_HEADER)) === 'offline',

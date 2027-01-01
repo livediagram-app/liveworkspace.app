@@ -18,7 +18,7 @@ import {
   throughMoveDoor,
 } from '@liveworkspace/index-app';
 import type { AccessLevel } from '@liveworkspace/api-schema/access-levels';
-import type { IndexClient, Item, ShareLink } from '@liveworkspace/index-client';
+import type { IndexClient, Item, SharedWithItem, ShareLink } from '@liveworkspace/index-client';
 import { readOptionalBody, type ItemRouteContext } from './access';
 
 type ListAsked = Exclude<ReturnType<typeof listAskedOf>, { error: unknown }>;
@@ -34,10 +34,16 @@ export type IndexRouteBindings<C extends ItemRouteContext<unknown>> = {
   index: {
     clientFor: (ctx: C) => IndexClient | Response;
     listAsked: (client: IndexClient, asked: ListAsked) => Promise<Item[]>;
+    sharedAsked: (client: IndexClient, asked: ListAsked) => Promise<SharedWithItem[]>;
     summaryOf: (item: Item) => object;
     shareLinkOf: (link: ShareLink) => unknown;
     refusal: (err: unknown) => Response;
   };
+  /** The names of these people, by id, for the owners of what is shared with the caller; one unknown is left out. */
+  ownerNames: (
+    env: C['env'],
+    ids: readonly string[],
+  ) => Promise<ReadonlyMap<string, { name: string }>>;
   /** Filing an item, by these doors (to Archived and back, to another folder or space): who is in a space, for what a
    *  move would do. Null for a product that files through the index alone. */
   filing: {
@@ -73,17 +79,41 @@ export function createIndexRoutes<C extends ItemRouteContext<unknown>>(b: IndexR
     const owner = b.requireOwner(ctx);
     if (owner instanceof Response) return owner;
     // `?team=all&q=...&limit=...`: mine and every joined team, searched and capped at the index, in one page (the
-    // MCP's find); without them, the personal library, every page. `&archived=1`: the caller's Archived instead.
+    // MCP's find); without them, the personal library, every page. `&archived=1`: the caller's Archived instead;
+    // `?shared=1`: what others shared with them.
     const asked = listAskedOf(ctx.url.searchParams);
     if ('error' in asked) return json(asked, { status: 400 });
     const client = index.clientFor(ctx);
     if (client instanceof Response) return client;
     try {
+      if (asked.shared) {
+        const shared = await index.sharedAsked(client, asked);
+        return json({ [b.collection]: await sharedRows(ctx, shared) });
+      }
       const items = await index.listAsked(client, asked);
       return json({ [b.collection]: items.map(index.summaryOf) });
     } catch (err) {
       return index.refusal(err);
     }
+  }
+
+  // What is shared with the caller, each with their link's level and its owner's name where the Explorer's Shared With Me
+  // shows one (not for a team's item). Where its owner keeps it is not theirs to know: no folder and no space.
+  async function sharedRows(ctx: C, shared: readonly SharedWithItem[]) {
+    const owners = [
+      ...new Set(shared.filter((s) => s.item.teamId === null).map((s) => s.item.ownerId)),
+    ];
+    const names = owners.length ? await b.ownerNames(ctx.env, owners) : null;
+    return shared.map(({ item, level }) => {
+      const ownerName = item.teamId === null ? names?.get(item.ownerId)?.name : undefined;
+      return {
+        ...index.summaryOf(item),
+        folderId: null,
+        teamId: null,
+        role: level,
+        ...(ownerName ? { ownerName } : {}),
+      };
+    });
   }
 
   /** Null for anything but the doors above. */

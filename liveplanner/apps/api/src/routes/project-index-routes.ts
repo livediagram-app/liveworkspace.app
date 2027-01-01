@@ -6,9 +6,17 @@ import { PROJECT_CONVERSION_HEADER, readProjectConversion } from '@liveplanner/a
 import { communityService } from '../community-service';
 import { planRoom } from '../plan-client';
 import { teamPeople } from '../person/notify';
+import { getParticipants } from '../person/profiles';
 import { json, noContent } from '../responses';
 import { requireOwner, type RouteContext } from './context';
-import { clientFor, listAsked, refusal, shareLinkOf, summaryOf } from './index-adapters';
+import {
+  clientFor,
+  listAsked,
+  refusal,
+  sharedAsked,
+  shareLinkOf,
+  summaryOf,
+} from './index-adapters';
 
 export const { handleList: handleProjectList, handleIndexRoutes: handleProjectIndexRoutes } =
   createIndexRoutes<RouteContext>({
@@ -17,7 +25,8 @@ export const { handleList: handleProjectList, handleIndexRoutes: handleProjectIn
     json,
     noContent,
     requireOwner,
-    index: { clientFor, listAsked, summaryOf, shareLinkOf, refusal },
+    index: { clientFor, listAsked, sharedAsked, summaryOf, shareLinkOf, refusal },
+    ownerNames: (env, ids) => getParticipants(env, ids),
     filing: { teamPeople: (...args) => teamPeople(...args) },
     goesOffline: (request) =>
       readProjectConversion(request.headers.get(PROJECT_CONVERSION_HEADER)) === 'offline',
