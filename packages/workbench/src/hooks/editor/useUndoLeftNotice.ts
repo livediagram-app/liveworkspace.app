@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useEffectEvent } from 'react';
+import { onEditLeft } from '../../lib/away-edits';
 import { createListeners } from '../../lib/listeners';
 
 // Why an undo or redo left something as it was (liveworkspace/docs/specs/011-workbench/undo-with-others.md "Saying
@@ -17,8 +18,10 @@ export function useUndoLeftSignal(leftAsIs: object | undefined): void {
   }, [leftAsIs]);
 }
 
-/** For the editor beside its undo and redo: says it. */
+/** For the editor beside its undo and redo: says it, as it does of an edit made here that gave way to someone else's as it
+ *  arrived (away-edits.ts). */
 export function useUndoLeftNotice(toastInfo: (message: string) => void): void {
   const say = useEffectEvent(() => toastInfo(UNDO_LEFT_NOTICE));
   useEffect(() => steps.subscribe(() => say()), []);
+  useEffect(() => onEditLeft(() => say()), []);
 }

@@ -97,7 +97,7 @@ export type RoomConnectionOptions = {
   // (docs/specs/012-collaboration/resync-without-reload.md). Stable, like the others, so it can't reopen the
   // socket, the effect's dep list stays [hydrated, documentId, shareable].
   // `tabIds` narrows it to those tabs' content (a changeset or a save too large to relay).
-  resyncFromServer: (scope?: { tabIds?: string[] }) => Promise<void>;
+  resyncFromServer: (scope?: { tabIds?: string[]; joined?: boolean }) => Promise<void>;
   // An agent's changeset (docs/specs/024-agents/agent-changesets.md "In the editor"), relayed by the
   // worker; useChangesetFeed decides what to do with it.
   receiveChangeset: (op: ChangesetRoomOp) => void;

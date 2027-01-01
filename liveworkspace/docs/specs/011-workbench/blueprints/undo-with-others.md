@@ -23,8 +23,8 @@ tab, and `peerElements.wholeTabs` for its `useRoomResync.ts`. Its `historyCommit
 ## Interfaces and contracts
 
 - **The base** is the save baseline as it was before the op (`saveBaseline.tabs.current`), which is what everyone had:
-  this editor's unsaved edits are not in it, and a peer's update of an element this editor is writing is never applied
-  (`own-element-writes.ts`). The change is `peerChange(base element, merge(base element, incoming))`.
+  this editor's unsaved edits are not in it. For an element this editor is writing, it is the element as it was before
+  that write ([two-people-one-element](two-people-one-element.md)). The change is `peerChange(base element, merge(base element, incoming))`.
 - `peerChange(before, after, quiet?, named?)`: `null` for another `type`, which is taken whole. Otherwise `steps`, each a
   group of fields with their values before and after, and `table`. `quiet` are `LIVE_ELEMENT_FIELDS`: applied, never told.
   `named` are the fields of a room `patch` (a Participant's change), set even where the base holds them already.

@@ -12,11 +12,34 @@ type RoomOptions = {
   enabled: boolean;
   embed: boolean;
   onItemArchived: () => void;
+  resyncFromServer: (scope?: object) => Promise<void>;
 };
 const harness = vi.hoisted(() => ({
   room: null as unknown,
   state: {} as Record<string, unknown>,
+  // Stand-ins for what a resync asks again.
+  again: {} as {
+    cards?: () => void;
+    sheets?: () => void;
+    tabs?: (scope?: object) => Promise<void>;
+  },
 }));
+vi.mock('@/hooks/plan/usePlanItems', async (original) => {
+  const real = await original<typeof import('@/hooks/plan/usePlanItems')>();
+  const usePlanItems: typeof real.usePlanItems = (options) => {
+    const items = real.usePlanItems(options);
+    return { ...items, refetch: harness.again.cards ?? items.refetch };
+  };
+  return { ...real, usePlanItems };
+});
+vi.mock('@/hooks/sheets/useSheetsBridge', async (original) => {
+  const real = await original<typeof import('@/hooks/sheets/useSheetsBridge')>();
+  const useSheetsBridge: typeof real.useSheetsBridge = (options) => {
+    const sheets = real.useSheetsBridge(options);
+    return { ...sheets, resync: harness.again.sheets ?? sheets.resync };
+  };
+  return { ...real, useSheetsBridge };
+});
 vi.mock('./useRoomConnection', () => ({
   useRoomConnection: (options: unknown) => {
     harness.room = options;
@@ -48,6 +71,7 @@ const room = () => harness.room as RoomOptions;
 
 beforeEach(() => {
   harness.room = null;
+  harness.again = {};
   document.title = '';
   vi.stubGlobal('location', {
     ...window.location,
@@ -83,7 +107,9 @@ function mountRoom(surface: EditorSurface) {
     hydrated: false,
   });
   const dialogs = stubSlice<Slices[3]>();
-  const persistence = stubSlice<Slices[5]>();
+  const persistence = stubSlice<Slices[5]>(
+    harness.again.tabs ? { resyncFromServer: harness.again.tabs } : {},
+  );
   return renderHook(
     ({ trashed }) => {
       const collaboration = stubSlice<Slices[4]>({
@@ -244,5 +270,24 @@ describe('the embed of a put away plan', () => {
     render(<LivePage surface="inbox-card" />);
     expect(document.body.textContent).not.toContain('Secret');
     expect(document.body.textContent).not.toBe('');
+  });
+});
+
+// docs/specs/012-collaboration/resync-without-reload.md: what a resync reads besides the tabs.
+describe('the plan’s cards in a resync', () => {
+  it('are read again after a gap, not as it joins or for one tab', async () => {
+    const cards = vi.fn();
+    const sheets = vi.fn();
+    const resync = vi.fn(async (_scope?: object) => undefined);
+    harness.again = { cards, sheets, tabs: resync };
+    mountRoom('app');
+    await room().resyncFromServer({ joined: true });
+    await room().resyncFromServer({ tabIds: ['t1'] });
+    expect(cards).not.toHaveBeenCalled();
+    expect(sheets).not.toHaveBeenCalled();
+    await room().resyncFromServer();
+    expect(cards).toHaveBeenCalledTimes(1);
+    expect(sheets).toHaveBeenCalledTimes(1);
+    expect(resync.mock.calls).toEqual([[{ joined: true }], [{ tabIds: ['t1'] }], [undefined]]);
   });
 });

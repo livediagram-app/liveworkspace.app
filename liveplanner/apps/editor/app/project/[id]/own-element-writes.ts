@@ -10,8 +10,10 @@ import {
 import type { RoomOp } from '@liveplanner/api-schema';
 import {
   createOwnWrites,
+  elementsBeforeWrite,
   holdOwnWriteKeys,
   ownWriteKey as keyOf,
+  type HeldTab,
   type OwnWrites,
 } from '@liveworkspace/workbench/lib/own-writes';
 
@@ -22,8 +24,8 @@ import {
 // peer op it already had. A peer's whole-element `update` for the same element that reaches this editor before the room
 // confirms ours was therefore ordered BEFORE ours, and ours replaces it on every other screen. Applying it here would
 // leave this screen alone on the peer's copy: both people dragging one element at once each ended up seeing the
-// other's position, until a reload. So while an element is held, a peer's `update` of it is not applied (nor folded
-// into the save baseline, so a failed save still carries the change when it retries).
+// other's position, until a reload. So while an element is held, a peer's `update` of it is not taken whole: what it
+// changed is put beside what we wrote (peerOpBeforeOwnWrite), on this screen alone, and the next save gives everyone both.
 //
 // Only a peer's `update` or `patch` is held back: our later whole-element write replaces either on every screen. A
 // peer's `remove` ordered first still wins, because our later `update` of a removed element is a no-op everywhere;
@@ -41,17 +43,19 @@ function writtenId(op: RoomElementOp): string | null {
   return op.kind === 'add' || op.kind === 'update' ? op.element.id : null;
 }
 
-/** Holds the elements `ops` write on `tabId`; the returned function releases them, once. */
+/** Holds the elements `ops` write on `tabId`; the returned function releases them, once. `before`: the tab as everyone
+ *  has it, which the writes were made over. */
 export function holdOwnWrites(
   writes: OwnElementWrites,
   tabId: string,
   ops: readonly RoomElementOp[],
+  before?: HeldTab,
 ): () => void {
   const keys = ops.flatMap((op) => {
     const id = writtenId(op);
     return id === null ? [] : [keyOf(tabId, id)];
   });
-  return holdOwnWriteKeys(writes, keys);
+  return holdOwnWriteKeys(writes, keys, elementsBeforeWrite(before));
 }
 
 // A Dashboard's layout fields work the same way (docs/specs/012-collaboration/collab-race-hardening.md "A

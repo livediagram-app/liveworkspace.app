@@ -63,15 +63,19 @@ op: ElementOp }` and `{ kind: 'tab-meta'; tabId; patch }` alongside the kept
 Last-writer-wins in room order holds on every screen, including the writer's own. A save derives its element ops at
 its snapshot, writes the tab, then sends them, so the room orders them after any peer op it already had. A peer's
 `update` or `patch` of an element this editor is writing, arriving before the room confirms our op, was therefore
-ordered first, and our op replaces it on every other screen. So it is not applied here: from the snapshot until the
+ordered first, and our op replaces it on every other screen. So from the snapshot until the
 room confirms the element ops (they go through `sequence`, its `ref` echoed in the `cursor` frame), the elements a
-save writes are **held** (`own-element-writes.ts`), and a peer's update of a held element is left out of the screen
-and the save baseline alike. A peer's `remove` is never held back (our later update of a removed element is a no-op
-everywhere), and a hold ends when the room confirms, when the write fails (the retry still carries the change, since
-the skipped op never reached the baseline) or when the room cannot say (a closed socket, the confirm timeout).
+save writes are **held** (`own-element-writes.ts`), and a peer's update of a held element is never taken whole: what it
+changed is put beside what we wrote, on this screen alone, and the next save gives everyone both
+([Two people, one element](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md)). A peer's `remove` is never held back (our later update of a removed element is a no-op
+everywhere), and a hold ends when the room confirms, when the write fails (the retry still carries our change) or when the room cannot say (a closed socket, the confirm timeout).
 
 Before this, two people dragging one element at once each ended up seeing the other's position, and stayed that way
 until a reload (`realtime-same-element.spec.ts` locks it).
+
+**An edit here that is not being saved yet** stays too: a peer's op that arrives meanwhile changes only what the peer
+changed, a table cell by cell. Of the same thing the later stands, and the one not sent yet is the later
+([Two people, one element](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md)).
 
 ### Live drags
 
@@ -284,6 +288,9 @@ same instant (one moves a box while another recolours it) field by field. The co
 
 If same-element field-level merge becomes a real need, it is built verified end-to-end and turned on, not carried
 dormant.
+
+Each editor does keep its own unsaved edit beside a peer's, field by field and a table cell by cell, as the peer's
+arrives ([Two people, one element](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md)). That takes no library, no shared document state and no second sync path.
 
 ## Implementation map
 
