@@ -73,7 +73,10 @@ under the pointer as a category is switched.
   once and where each button ends is kept, so how many show follows from the room alone. More lists the folded
   categories by name (Down Arrow opens it, as a category's flyout); choosing one opens that category's flyout under
   More, which carries the open marker while it is open. The arrow keys walk the shown categories, then More. Every
-  category comes back once there is room. A phone never folds: its bar swipes.
+  category comes back once there is room. A phone never folds: its bar swipes. Still wider than the gap with every
+  category folded (a large toolbar scale in the narrowest pane), the strip ends at the gap's right, never under the
+  corner card, and takes its room from the menu box, which drops its wordmark; the selection mode, More and Search
+  always show (Work Tracker 2181).
 - **The open category** is pressed (the brand tint) with a short brand bar under it.
 
 ### Opening a flyout
@@ -265,7 +268,9 @@ so a new page load starts on the page kind's landing.
   (`useMenuCardRoom`, `@liveworkspace/workbench`, measured from the strip's real place as it moves;
   `useMenuCardFit`, `menu-card-form.ts`), never capped:
   - **Whole** wherever the whole box fits.
-  - **Bare** below that; the menu button keeps its size at every width, never capped or cut.
+  - **Bare** below that: the logo's wordmark goes, leaving its mark (Work Tracker 2181). The menu button keeps its
+    height and its name at every width, never capped or cut. Heading the docked Contents, the box keeps the sidebar's
+    width and only its wordmark goes, where a strip with nothing left to give reaches over it.
 
   The strip decides where it goes from the box as it stands whole (`menuNaturalRight`, its width kept while the
   box is compact), so a compact form never un-crowds the strip and pulls it back over the box.

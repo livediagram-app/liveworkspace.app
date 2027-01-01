@@ -382,8 +382,11 @@ export function MenuActionRow({
   labelStyle,
   aside,
   why,
+  keyShortcuts,
 }: {
   label: string;
+  // A plain row's key, for a screen reader (`aria-keyshortcuts`); `aside` draws it.
+  keyShortcuts?: string | undefined;
   // A plain row's trailing mark at its right edge (a count badge), hidden from the row's name.
   aside?: ReactNode;
   icon: ReactNode;
@@ -444,6 +447,7 @@ export function MenuActionRow({
       <button
         type="button"
         {...itemProps}
+        aria-keyshortcuts={keyShortcuts}
         onClick={onClick}
         className={`flex w-full cursor-pointer items-start gap-2.5 px-3 py-2 text-left text-[13px] transition ${'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'}`}
       >

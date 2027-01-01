@@ -128,6 +128,8 @@ export default defineProject({ test: { environment: 'jsdom' } });
   what the index holds in production scaffolded beside them. Use it wherever
   the behaviour lives in the schema: cascades, primary-key collisions,
   `INSERT OR IGNORE` outcomes.
+  Its core, and `routes/test-route-context.ts`'s, is the monorepo's `@liveworkspace/api-core/testing/item-sqlite-d1` and
+  `testing/route-context`; this api binds its tables, its rooms' RPCs and its context.
 
 ## Scripts
 

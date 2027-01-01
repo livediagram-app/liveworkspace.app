@@ -121,7 +121,7 @@ export const mcpCreateDocument = mcpTool('create_document', {
     'format in brief on the "tabs" argument below). Pass one tab, or several to build a ' +
     'multi-tab document in one call. The server validates, lays ' +
     "out each tab per the layout arg, tags it as made by AI (the Explorer's Made by AI filter finds it), " +
-    "files it at the top of the user's own space (or in their default folder for what that " +
+    "files it in the folder or space named, else at the top of the user's own space (or in their default folder for what that " +
     'document is made as, when they have set one), and returns the link, the folder, and an inline ' +
     'PNG of the first tab.',
   inputSchema: createDocumentShape,

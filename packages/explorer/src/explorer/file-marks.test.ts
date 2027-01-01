@@ -85,6 +85,43 @@ describe('deletesIn', () => {
   });
 });
 
+describe('deletesIn, by the hours left', () => {
+  const HOUR = DAY / 24;
+  const left = (hours: number, stay = 7) => ({
+    trashedAt: NOW + hours * HOUR - stay * DAY,
+    purgeAt: NOW + hours * HOUR,
+  });
+
+  it.each([
+    [1, 'Deletes today'],
+    [23, 'Deletes today'],
+    [24, 'Deletes in 1 day'],
+    [25, 'Deletes in 1 day'],
+    [47, 'Deletes in 1 day'],
+    [48, 'Deletes in 2 days'],
+    [49, 'Deletes in 2 days'],
+    [71, 'Deletes in 2 days'],
+  ])('%i hours left: %s', (hours, words) => {
+    expect(deletesIn(left(hours), NOW)).toBe(words);
+    // A card, and a row in List view, say the same.
+    expect(fileLine(makeItem(1, left(hours)), NOW, 'user_me').text).toBe(words);
+  });
+
+  it.each([7, 30])('one just deleted, kept %i days, names its whole stay', (stay) => {
+    const at = (hoursAgo: number) => deletesIn(left(stay * 24 - hoursAgo, stay), NOW);
+    expect(at(0)).toBe(`Deletes in ${stay} days`);
+    expect(at(0.01)).toBe(`Deletes in under ${stay} days`);
+    expect(at(11)).toBe(`Deletes in under ${stay} days`);
+    expect(at(12)).toBe(`Deletes in ${stay - 1} days`);
+    expect(at(24)).toBe(`Deletes in ${stay - 1} days`);
+    expect(at(25)).toBe(`Deletes in ${stay - 2} days`);
+  });
+
+  it('counts one with no date of its own to 30 days', () => {
+    expect(deletesIn({ trashedAt: NOW - 28.5 * DAY, purgeAt: null }, NOW)).toBe('Deletes in 1 day');
+  });
+});
+
 describe('hereWords', () => {
   it('names up to two people by their first names, and counts the rest', () => {
     expect(hereWords(1, ['Priya Shah'])).toBe('Priya is here now');

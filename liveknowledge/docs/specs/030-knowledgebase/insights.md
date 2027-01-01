@@ -85,7 +85,7 @@ Over 14 Days, the same card twice so reads and edits compare at a glance.
 ### Top Contributors and Pages With One Writer
 
 Work Tracker 1700 (owner 2026-12-11, Option 1 picked): who writes the knowledgebase, and which pages hang on one
-person. The room keeps every writer of every page (`page_editors`: one row a page and writer, a person by their id and
+person. The room keeps every writer of every page (`page_editors`: one row a page and writer, a person by their id (a guest's too) and
 each agent by its name, with the person its token acts for, and when they first and last wrote it). Both cards sit on
 Reading's page beside each other under Edits Over 14 Days (there is no Writing topic: Edits Over 14 Days went to
 Reading), and in one column on a phone.

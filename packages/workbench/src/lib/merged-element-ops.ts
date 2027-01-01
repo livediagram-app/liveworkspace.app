@@ -20,13 +20,13 @@ export type ElementOpOf<E extends Identified> =
 
 /**
  * Exactly `ops.reduce((els, op) => applyAll(els, [mergeOverLocal(els, op)]), elements)`, where an add or update is
- * merged over the first element holding its id (`merge(local, incoming)`), in time linear in the elements plus the
+ * merged over the first element holding its id (`merge(local, incoming, op)`), in time linear in the elements plus the
  * ops. `applyAll` must equal applying its ops one at a time (each editor's `applyElementOps`).
  */
 export function applyMergedElementOps<E extends Identified, Op extends ElementOpOf<E>>(
   elements: E[],
   ops: readonly Op[],
-  merge: (local: E, incoming: E) => E,
+  merge: (local: E, incoming: E, op: Extract<Op, { kind: 'add' | 'update' }>) => E,
   applyAll: (elements: E[], ops: Op[]) => E[],
 ): E[] {
   let base = elements;
@@ -60,7 +60,10 @@ export function applyMergedElementOps<E extends Identified, Op extends ElementOp
       if (op.kind === 'add') byId.set(op.element.id, op.element);
       continue;
     }
-    const merged = { ...op, element: merge(local, op.element) };
+    const merged = {
+      ...op,
+      element: merge(local, op.element, op as Extract<Op, { kind: 'add' | 'update' }>),
+    };
     pending.push(merged);
     // What the apply writes over that first copy: an add of an id already held lands as an update.
     byId.set(

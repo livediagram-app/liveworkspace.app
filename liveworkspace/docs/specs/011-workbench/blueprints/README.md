@@ -22,6 +22,8 @@ Follow the references below only as needed; never upfront.
   product's placer, constants and tests
 - ./peer-activity.md - when implementing peer activity: the reveal store and overlay, the op mapping, the cursor
   glide, the presence stack, the shared presence modules, constants and tests
+- ./undo-with-others.md - when implementing Undo with others: the change of an element, a table, an article and a site,
+  the field groups, the undo history's side, the toast, budgets and tests
 - ./remove-background.md - when implementing Remove Background: the worker, the key, the model files, the hook and
   each editor's binding, `originalImageId`, the bar and the tile, constants and tests
 - ./align-and-distribute.md - when implementing Align and Distribute: the shared modules in workbench and

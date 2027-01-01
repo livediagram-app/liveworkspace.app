@@ -1,4 +1,4 @@
-// The drawing parts the canvas feature and collaboration illustrations are built from in livedesign and livesites, all plain SVG
+// The drawing parts every product's canvas feature and collaboration illustrations are built from, all plain SVG
 // in the cards' 300 by 96 viewBox: a canvas shape in the Default scheme's ink, an editor panel,
 // presence avatars and cursors, chips, and a handful of chrome glyphs.
 //
@@ -21,11 +21,12 @@ export const at = (seconds: number, extra?: CSSProperties) =>
   ({ '--d': `${seconds}s`, ...extra }) as CSSProperties;
 
 // Chrome: a panel's face and edge, its text, and the soft shadow it floats on.
-const PANEL = 'fill-white stroke-slate-200 dark:fill-slate-800 dark:stroke-slate-700';
+export const PANEL = 'fill-white stroke-slate-200 dark:fill-slate-800 dark:stroke-slate-700';
 const PANEL_SUNK = 'fill-slate-50 stroke-slate-200 dark:fill-slate-900 dark:stroke-slate-700';
 export const TEXT = 'fill-slate-700 dark:fill-slate-200';
 export const MUTED = 'fill-slate-400 dark:fill-slate-500';
 export const RULE = 'stroke-slate-200 dark:stroke-slate-700';
+export const LINE = 'fill-slate-200 dark:fill-slate-700';
 const FLOAT =
   'drop-shadow-[0_1.5px_2px_rgb(15_23_42/0.12)] dark:drop-shadow-[0_1.5px_2px_rgb(0_0_0/0.45)]';
 // The ring round an avatar or a pin, in the colour of what it sits on.
@@ -77,6 +78,22 @@ export function Box({
   );
 }
 
+/** A connector between two points on the canvas, with a small arrowhead at the end. */
+export function Connector({ d, head }: { d: string; head: string }) {
+  return (
+    <g
+      className="stroke-(--art-arrow)"
+      fill="none"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={d} />
+      <path d={head} />
+    </g>
+  );
+}
+
 /** An editor panel: a rounded face floating over the canvas. */
 export function Panel({
   x,
@@ -106,6 +123,9 @@ export function Panel({
   );
 }
 
+// Initials centred on their cap band (optical-alignment.md "SVG text centres on its cap band too").
+const onCapBand = (cy: number, r: number) => capBandBaselineY(cy, r * 0.95);
+
 /** A participant's avatar: their colour, their initials, a ring in the colour behind it. */
 export function Avatar({
   cx,
@@ -114,6 +134,7 @@ export function Avatar({
   color,
   initials,
   ring = ON_PANEL,
+  baselineY = onCapBand,
 }: {
   cx: number;
   cy: number;
@@ -121,14 +142,15 @@ export function Avatar({
   color: string;
   initials: string;
   ring?: string;
+  // Where the initials' baseline sits for a disc's centre and radius.
+  baselineY?: (cy: number, r: number) => number;
 }) {
   return (
     <g>
       <circle className={ring} cx={cx} cy={cy} r={r} fill={color} strokeWidth="1.5" />
       <text
         x={cx}
-        // The initials centre on their cap band (optical-alignment.md "SVG text centres on its cap band too").
-        y={capBandBaselineY(cy, r * 0.95)}
+        y={baselineY(cy, r)}
         fontSize={r * 0.95}
         fontWeight="700"
         textAnchor="middle"
@@ -165,57 +187,81 @@ export function Pointer({
   );
 }
 
-/** A small pill: a tinted face and a label. `tone` picks its colours. */
-export function Pill({
-  x,
-  y,
-  w,
-  label,
-  tone = 'slate',
-  className = '',
-  style,
-}: {
+type PillTone = { face: string; ink: string };
+
+const PILL_TONES = {
+  slate: { face: 'fill-slate-100 dark:fill-slate-700', ink: 'fill-slate-600 dark:fill-slate-300' },
+  sky: { face: 'fill-sky-100 dark:fill-sky-500/25', ink: 'fill-sky-700 dark:fill-sky-200' },
+  pink: { face: 'fill-pink-100 dark:fill-pink-500/25', ink: 'fill-pink-700 dark:fill-pink-200' },
+  green: {
+    face: 'fill-emerald-100 dark:fill-emerald-500/25',
+    ink: 'fill-emerald-700 dark:fill-emerald-200',
+  },
+  amber: {
+    face: 'fill-amber-100 dark:fill-amber-500/25',
+    ink: 'fill-amber-700 dark:fill-amber-200',
+  },
+  red: { face: 'fill-rose-100 dark:fill-rose-500/25', ink: 'fill-rose-700 dark:fill-rose-200' },
+  solid: { face: 'fill-sky-500', ink: 'fill-white' },
+} satisfies Record<string, PillTone>;
+
+export type PillProps<Tone extends string> = {
   x: number;
   y: number;
   w: number;
   label: string;
-  tone?: 'slate' | 'sky' | 'pink' | 'green' | 'amber' | 'red' | 'solid';
+  tone?: Tone;
   className?: string;
   style?: CSSProperties;
+};
+
+/** A small pill, a tinted face and a label, in the tones every product has and its own. */
+export function createPill<Own extends string = never>(own: Record<Own, PillTone>) {
+  const tones = { ...PILL_TONES, ...own } as Record<keyof typeof PILL_TONES | Own, PillTone>;
+  return function Pill({
+    x,
+    y,
+    w,
+    label,
+    tone = 'slate',
+    className = '',
+    style,
+  }: PillProps<keyof typeof PILL_TONES | Own>) {
+    const { face, ink } = tones[tone];
+    return (
+      <g className={className} style={style}>
+        <rect className={face} x={x} y={y} width={w} height="11" rx="5.5" />
+        <text
+          className={ink}
+          x={x + w / 2}
+          y={y + 7.6}
+          fontSize="6.5"
+          fontWeight="600"
+          textAnchor="middle"
+        >
+          {label}
+        </text>
+      </g>
+    );
+  };
+}
+
+/** A small pill in the tones every product has. `tone` picks its colours. */
+export const Pill = createPill({});
+
+/** A line of text standing in for a sentence: a soft bar. */
+export function TextBar({
+  x,
+  y,
+  w,
+  className = LINE,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  className?: string;
 }) {
-  const face = {
-    slate: 'fill-slate-100 dark:fill-slate-700',
-    sky: 'fill-sky-100 dark:fill-sky-500/25',
-    pink: 'fill-pink-100 dark:fill-pink-500/25',
-    green: 'fill-emerald-100 dark:fill-emerald-500/25',
-    amber: 'fill-amber-100 dark:fill-amber-500/25',
-    red: 'fill-rose-100 dark:fill-rose-500/25',
-    solid: 'fill-sky-500',
-  }[tone];
-  const ink = {
-    slate: 'fill-slate-600 dark:fill-slate-300',
-    sky: 'fill-sky-700 dark:fill-sky-200',
-    pink: 'fill-pink-700 dark:fill-pink-200',
-    green: 'fill-emerald-700 dark:fill-emerald-200',
-    amber: 'fill-amber-700 dark:fill-amber-200',
-    red: 'fill-rose-700 dark:fill-rose-200',
-    solid: 'fill-white',
-  }[tone];
-  return (
-    <g className={className} style={style}>
-      <rect className={face} x={x} y={y} width={w} height="11" rx="5.5" />
-      <text
-        className={ink}
-        x={x + w / 2}
-        y={y + 7.6}
-        fontSize="6.5"
-        fontWeight="600"
-        textAnchor="middle"
-      >
-        {label}
-      </text>
-    </g>
-  );
+  return <rect className={className} x={x} y={y} width={w} height="3" rx="1.5" />;
 }
 
 // Chrome glyphs on a 10-unit grid, drawn at (x, y) in currentColor-free strokes.

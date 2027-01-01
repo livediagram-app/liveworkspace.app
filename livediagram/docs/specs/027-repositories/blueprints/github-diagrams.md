@@ -30,7 +30,7 @@ No KV: liveplanner's reverse index is not needed, since a delivery names its ins
 | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `POST /api/github/webhook`                                                | GitHub, signed                                                                         | Queues a sync for `push` to the default branch, `pull_request`, `installation` and `installation_repositories`; answers 202 |
 | `GET /api/github/callback`                                                | The browser that started                                                               | Spends the state, exchanges the code, keeps the sign-in, saves the connection; back to the diagram with `#github=<outcome>` |
-| `GET /api/github`                                                         | A signed-in person                                                                     | `{ login, connections }`; 404 with the App off                                                                              |
+| `GET /api/github?document=<id>`                                           | A signed-in person                                                                     | `{ login, connections, needsPro? }`; 404 with the App off                                                                   |
 | `POST /api/github/connect`, `POST /api/github/sign-in`                    | A signed-in person                                                                     | `{ url }` and the state's cookie                                                                                            |
 | `DELETE /api/github/connections/<installation id>`                        | The person who connected                                                               | Disconnects                                                                                                                 |
 | `GET /api/documents/<id>/github`                                          | Anyone who may read the diagram                                                        | The state as they may see it                                                                                                |
@@ -38,7 +38,7 @@ No KV: liveplanner's reverse index is not needed, since a delivery names its ins
 | `POST /api/documents/<id>/github/late` `{ tabs, order?, presentation? }`  | An Editor of the whole diagram, signed in or not, never a token or a workbench session | `{ kept: "history" \| "same" \| "open" }`: what they had not saved, as a version in History                                 |
 
 Refusals of the moves, as `{ error, message }`: `github_sign_in` 409, `github_no_push` 403, `github_unavailable` 503, `github_held` 409,
-`github_file_problem` 409, `github_not_holder` 409, `github_busy` 409, `github_refused` 502 (GitHub said no to the write itself), `kept_in_github` 423.
+`github_file_problem` 409, `github_not_holder` 409, `github_busy` 409, `github_needs_pro` 403 (a lock in a space gone to Free), `github_refused` 502 (GitHub said no to the write itself), `kept_in_github` 423.
 The late door's: `github_late` 409 (over a day, or the count is full) or 413 (too large).
 
 `GET /api/capabilities` says `githubEnabled`, so the editor offers the GitHub page only where there is an App. A document's own read carries `github: { state }`.
@@ -67,10 +67,17 @@ hash of a binder; the cookie `ld_github_<state hash>` holds the binder and the p
 ## Pro
 
 - `keep-tier.ts` answers whether the payer of a diagram (`itemPayerScope` of the owner and team in the index's grant) has `githubDiagrams`: `true` with Pro off,
-  `null` when the service can't say (`confirmedEntitlement`), which fails that diagram's turn like an index that doesn't answer. Each sync asks once a payer,
+  `null` when the service can't say (`confirmedEntitlement`), which fails that diagram's turn like an index that doesn't answer, unless it is
+  already kept: that one is synced as before. Each sync asks once a payer,
   and drops what the isolate remembered first, so an upgrade a moment ago counts.
 - `false` releases a kept diagram (`githubRelease`) and stores it with the reason `needs_pro` and the space (`documents.space`), so the repository is still read every hour.
 - A diagram that didn't lock is named for the person it belongs to from the index (`nameOf`), whatever the reason; nobody else's page names it.
+- `connect-tier.ts` answers which space needs Pro before a person may connect from a diagram (`connectNeedsPro`): the diagram's payer when the
+  index's grant puts it in their own space or a team of theirs (`ConnectorAccess.spaceOf`), else `p:<person>`; `null` when they may, with Pro
+  off, and when the index or the service can't say. `GET /api/github` sends it as `needsPro` for the page's `?document=`; `POST /connect` refuses on
+  it, and the callback asks again before it exchanges the code. Both take the diagram from `returnTo`, which is where Connect was pressed.
+- `/lock` asks the diagram's payer before anything goes to GitHub, and has its repository looked at again in `SYNC_SOON_MS` (`RoomGithub.lookAgain`).
+- `GithubConnect.tsx` draws Connect or the offer (`useItemTier`, `TierOfferButton`), and reads the page again through `useTierReread`.
 - `GithubInstallation.view` queues a look at each repository with a `needs_pro` diagram, at most once a minute (`TIER_RECHECK_MS`). The page reads
   again once, after `GITHUB_TIER_MS`.
 

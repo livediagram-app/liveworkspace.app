@@ -26,22 +26,39 @@ export function joinedMenuCardWidth(sidebarPx: number, toolbarScale: number): nu
   return toSurfacePx(Math.max(0, sidebarPx - MENU_CARD_INSET_PX - STRIP_MENU_GAP_PX), toolbarScale);
 }
 
+/** How far the box is from its resting place, in screen px, while it slides in as the editor changes panes
+ *  (split-view.css animates `translate`); 0 at rest. Where the slide ends is no resize, so an edge read on the way
+ *  would stand until the next one. */
+function slideOf(menu: HTMLElement, drawnWidth: number): number {
+  const x = parseFloat(getComputedStyle(menu).translate) || 0;
+  // `translate` is in the box's own px, drawn at the toolbar's UI scale.
+  return x === 0 || menu.offsetWidth === 0 ? x : (x * drawnWidth) / menu.offsetWidth;
+}
+
 /** The menu box's right edge as it stands whole, in screen px. The strip decides where it goes from this, never from
  *  a compact box (useMenuCardFit steps the box down beside a crowded strip): measured from the compact box, a crowded
  *  strip un-crowded itself, re-centred further left and squeezed the box tighter still (Work Tracker 1038). Joined,
  *  the box's width is the sidebar's, never compact. */
 export function menuNaturalRight(menu: HTMLElement): number {
   const box = menu.getBoundingClientRect();
-  const right = box.right;
+  const slide = slideOf(menu, box.width);
+  const right = box.right - slide;
   if (menu.hasAttribute('data-menu-joined')) return right;
   // Compact (`data-menu-form` icon or bare: the mode switch down to its icon, useMenuCardFit), the box is narrower
   // than it stands whole, and the strip goes by the width it kept from its last whole form (`data-menu-natural-width`,
   // screen px).
   const kept = Number(menu.dataset.menuNaturalWidth);
   if (menu.dataset.menuForm && menu.dataset.menuForm !== 'full' && kept > 0) {
-    return Math.max(right, box.left + kept);
+    return Math.max(right, box.left - slide + kept);
   }
   return right;
+}
+
+/** What the box gives back as its mode switch drops to its icon (useMenuCardFit's `icon`), in screen px; 0 for a box
+ *  with no switch, or joined. Kept from its last whole form, so it reads the same whichever form the box is in. */
+export function menuNameRoom(menu: HTMLElement | null): number {
+  if (!menu || menu.hasAttribute('data-menu-joined')) return 0;
+  return Number(menu.dataset.menuNameRoom) || 0;
 }
 
 /** The width the palette strip may take beside the menu box (`menu`, the `[data-toolbar-menu]` card), in an editor

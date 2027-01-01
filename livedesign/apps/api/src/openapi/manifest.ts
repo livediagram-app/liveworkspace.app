@@ -22,6 +22,7 @@ import {
   NAME_MAX_LENGTH,
 } from '@livedesign/design';
 import { FIND_QUERY_MAX_LENGTH, VIEW_BUDGET_MAX } from '@livedesign/design-views';
+import { FOLDERS_TEAM_QUERY, moveRoutes } from '@liveworkspace/api-kit/move-openapi';
 import type { BodySchema } from '@liveworkspace/api-kit/openapi-types';
 import { itemAutomationOperations } from '@liveworkspace/automations/room';
 import { TAB_DELTA_OPENAPI } from '@liveworkspace/api-kit/tab-delta-door';
@@ -500,6 +501,13 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     responseSchema: wrap('design', 'DesignSummary'),
     statuses: [200, 400, 401, 403, 404, 409],
   },
+  ...moveRoutes({
+    collection: 'designs',
+    tag: 'Designs',
+    word: 'design',
+    auth: 'guest-or-account' as const,
+    moved: wrap('design', 'DesignSummary') as Record<string, unknown>,
+  }),
   {
     method: 'GET',
     path: '/designs/{id}/tabs/{tabId}',
@@ -1042,9 +1050,10 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/folders',
     segment: 'folders',
     tag: 'Folders',
-    summary: "List the folder tree of the caller's own space.",
+    summary: "List the folder tree of the caller's own space, or of another they are in.",
     auth: 'guest-or-account',
     tokenUsable: true,
+    query: [FOLDERS_TEAM_QUERY],
     responseSchema: listOf('folders', 'Folder'),
     statuses: [200, 401],
   },

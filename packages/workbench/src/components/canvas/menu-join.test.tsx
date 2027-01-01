@@ -7,6 +7,7 @@ import {
   cornerCardCompact,
   joinedMenuCardWidth,
   MenuJoinBand,
+  menuNameRoom,
   menuNaturalRight,
   STRIP_MENU_GAP_PX,
   STRIP_SIDE_SPACE_PX,
@@ -269,5 +270,57 @@ describe('the corner card', () => {
   it('judges with no menu box from the editor’s left edge', () => {
     strip(String(window.innerWidth - (150 + 12 + STRIP_SIDE_SPACE_PX) + 1));
     expect(cornerCardCompact(150)).toBe(true);
+  });
+});
+
+// docs/specs/007-editor/split-view.md "How the editor fits in its pane" (Work Tracker 2180): the chrome slides 24px in as
+// the editor changes panes, and the strip kept the edge it read on the way after the box had landed.
+describe('the menu box while it slides between panes', () => {
+  afterEach(() => vi.restoreAllMocks());
+  // A box 200px wide, resting 12px in, `slide` px (its own) from there, drawn at `scale`.
+  const sliding = (slide: string, scale = 1, laidOut = 200) => {
+    const el = document.createElement('div');
+    const off = (parseFloat(slide) || 0) * scale;
+    vi.spyOn(el, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(12 + off, 12, 200 * scale, 46),
+    );
+    Object.defineProperty(el, 'offsetWidth', { value: laidOut });
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      translate: slide,
+    } as CSSStyleDeclaration);
+    return el;
+  };
+
+  it('is read where it rests, at any UI scale', () => {
+    expect(menuNaturalRight(sliding('none'))).toBe(212);
+    expect(menuNaturalRight(sliding('24px'))).toBe(212);
+    expect(menuNaturalRight(sliding('-18px 0px'))).toBe(212);
+    expect(menuNaturalRight(sliding('20px', 1.5))).toBe(312);
+    // Not laid out: nothing to scale by.
+    expect(menuNaturalRight(sliding('24px', 1, 0))).toBe(212);
+  });
+
+  it('goes by the width it keeps whole from where it rests too', () => {
+    const el = sliding('24px');
+    el.dataset.menuForm = 'icon';
+    el.dataset.menuNaturalWidth = '280';
+    expect(menuNaturalRight(el)).toBe(292);
+  });
+});
+
+describe('menuNameRoom', () => {
+  const box = (attrs: Record<string, string>) => {
+    const el = document.createElement('div');
+    for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
+    return el;
+  };
+  it('is what the mode switch’s name gives back, in any form, and nothing with no box, no switch or joined', () => {
+    expect(menuNameRoom(box({ 'data-menu-name-room': '66.7' }))).toBe(66.7);
+    expect(menuNameRoom(box({ 'data-menu-name-room': '66.7', 'data-menu-form': 'icon' }))).toBe(
+      66.7,
+    );
+    expect(menuNameRoom(box({}))).toBe(0);
+    expect(menuNameRoom(null)).toBe(0);
+    expect(menuNameRoom(box({ 'data-menu-name-room': '66.7', 'data-menu-joined': '' }))).toBe(0);
   });
 });

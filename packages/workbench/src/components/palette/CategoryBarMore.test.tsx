@@ -75,3 +75,49 @@ describe('CategoryBarMore', () => {
     expect(screen.getByRole('menuitem', { name: /Saved/ }).textContent).toContain('3');
   });
 });
+
+// Work Tracker 2181: a strip too narrow for its quick tools lists them here, ahead of the categories.
+describe('the quick tools in More', () => {
+  const tools = (active = false) => [
+    { id: 'pen', label: 'Shape Pen', icon: <svg />, shortcut: '6', active, onChoose: vi.fn() },
+    { id: 'image', label: 'Image', icon: <svg />, active: false, onChoose: vi.fn() },
+  ];
+  const show = (list: ReturnType<typeof tools>, categories = folded) => {
+    render(
+      <CategoryBarMore
+        folded={categories}
+        tools={list}
+        active={false}
+        register={vi.fn()}
+        onOpenMenu={vi.fn()}
+        onChoose={vi.fn()}
+      />,
+    );
+    return screen.getByRole('button', { name: MORE_CATEGORIES_LABEL });
+  };
+
+  it('come first, each with its key, parted from the categories', () => {
+    fireEvent.click(show(tools()));
+    expect(
+      screen.getAllByRole('menuitem').map((row) => row.getAttribute('aria-keyshortcuts')),
+    ).toEqual(['6', null, null, null]);
+    // The key is drawn for the eye alone: the row's name is the tool's.
+    expect(screen.getByRole('menuitem', { name: 'Shape Pen' }).textContent).toContain('6');
+    expect(screen.getByRole('menu').textContent).toMatch(/Shape Pen.*Image.*Charts.*Icons/);
+  });
+
+  it('do what their tile does, and close the list', () => {
+    const list = tools();
+    const button = show(list, []);
+    fireEvent.click(button);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Shape Pen' }));
+    expect(list[0]!.onChoose).toHaveBeenCalledTimes(1);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('light More while one is in use', () => {
+    expect(show(tools()).className).not.toContain('bg-brand-100');
+    cleanup();
+    expect(show(tools(true)).className).toContain('bg-brand-100');
+  });
+});

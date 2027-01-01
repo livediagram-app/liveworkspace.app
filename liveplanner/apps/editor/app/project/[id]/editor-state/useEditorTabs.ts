@@ -1,3 +1,4 @@
+import { useUndoLeftNotice } from '@liveworkspace/workbench/hooks/editor/useUndoLeftNotice';
 import { contentAddBlocked } from '@/lib/editor-capabilities';
 import { useImportUndoView } from '@liveworkspace/workbench/hooks/canvas/useImportUndoView';
 import { usePlanTabImport } from '@/hooks/plan/usePlanTabImport';
@@ -94,6 +95,8 @@ export function useEditorTabs(
   // An import's undo puts the view back where it was before the import, and its redo frames it again
   // (docs/specs/008-canvas/canvas-and-palette.md "Undoing an import brings its view back").
   const importUndoView = useImportUndoView({ tabs, activeId, viewport, land: requestFit });
+  // An undo or redo that left something as a collaborator has it says why.
+  useUndoLeftNotice(toast.info);
   // Undo / redo handlers. See useEditorHistory.
   const editorHistory = useEditorHistory({
     activeId,

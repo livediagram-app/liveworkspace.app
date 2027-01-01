@@ -305,9 +305,10 @@ export async function githubWorld(settings: Partial<Env> = {}) {
       person: string,
       login: string,
       door: 'connect' | 'sign-in' = 'connect',
+      returnTo = '/document/d1',
     ): Promise<string> {
       const started = await api(person, 'POST', `/api/github/${door}`, {
-        body: { returnTo: '/document/d1' },
+        body: { returnTo },
       });
       if (!started.ok) return `${started.status}`;
       const { url } = await started.json<{ url: string }>();
@@ -331,8 +332,8 @@ export async function githubWorld(settings: Partial<Env> = {}) {
       return to.split('#github=')[1] ?? `${res.status}`;
     },
 
-    async connect(person: string, login: string): Promise<string> {
-      const outcome = await w.trip(person, login);
+    async connect(person: string, login: string, returnTo?: string): Promise<string> {
+      const outcome = await w.trip(person, login, 'connect', returnTo);
       await w.settle();
       return outcome;
     },
@@ -342,8 +343,8 @@ export async function githubWorld(settings: Partial<Env> = {}) {
       return (await res.json<{ github: GithubKeepView | null }>()).github;
     },
 
-    account: async (person: string): Promise<GithubAccountResponse> =>
-      (await api(person, 'GET', '/api/github')).json(),
+    account: async (person: string, from?: string): Promise<GithubAccountResponse> =>
+      (await api(person, 'GET', `/api/github${from ? `?document=${from}` : ''}`)).json(),
 
     move: (person: string | null, id: string, move: 'unlock' | 'lock' | 'release', ask: Ask = {}) =>
       api(person, 'POST', `/api/documents/${id}/github/${move}`, ask),

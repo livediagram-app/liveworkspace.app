@@ -156,7 +156,7 @@ export function openSharedTab(level: AccessLevel, start: Tab) {
   // An op from the room: on screen, for the undo snapshots, and in the save baseline, as receiveRoomOp takes it.
   const receive = (op: RoomElementOp) => {
     const wire = JSON.parse(JSON.stringify({ kind: 'el', tabId: TAB_ID, op })) as RoomOp;
-    act(() => editor().history.applyRemoteOp(remoteRoomOp(wire)));
+    act(() => editor().history.applyRemoteOp(remoteRoomOp(wire, [sent])));
     sent = applyRoomOpToTabs([sent], wire)[0]!;
   };
 

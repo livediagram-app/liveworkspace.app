@@ -8,11 +8,12 @@
 import type { ShownItem } from '../data/overlay';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 import {
-  isTrashExpired,
   TRASH_DAYS_FREE,
   TRASH_DAYS_MAX,
+  TRASH_NEXT_CLEAN_UP,
   trashDaysLeft,
   trashLeavingSoon,
+  trashLeftWords,
   trashSoonWindow,
   trashStayDays,
 } from '@liveworkspace/api-schema/trash';
@@ -41,19 +42,16 @@ export function trashedOnLabel(item: Pick<ShownItem, 'trashedAt' | 'trashReason'
   return item.trashReason === 'empty' ? `Moved here ${on} because it was empty` : `Deleted ${on}`;
 }
 
-/** Whole days left before the daily clean-up removes it, never below 0: to its own date where the index gave one. */
+/** Whole days left before the daily clean-up removes it, rounded up for the meter, never below 0: to its own date where the index gave one. */
 export function daysLeft(trashedAt: number, now: number, purgeAt?: number | null): number {
   return trashDaysLeft(trashedAt, now, purgeAt);
 }
 
 /** What an item whose date has come says, wherever the Trash is drawn. */
-export const NEXT_CLEAN_UP = 'Removed at the next clean-up';
+export const NEXT_CLEAN_UP = TRASH_NEXT_CLEAN_UP;
 
-export function daysLeftLabel(trashedAt: number, now: number, purgeAt?: number | null): string {
-  if (isTrashExpired(trashedAt, now, purgeAt)) return NEXT_CLEAN_UP;
-  const days = daysLeft(trashedAt, now, purgeAt);
-  return days === 1 ? '1 day left' : `${days} days left`;
-}
+/** The days left as the Dashboard's card and Offline's Trash say them: the deleted card's words too. */
+export const daysLeftLabel = trashLeftWords;
 
 /** The whole stay an item was given, in days (at least 1): what its meter fills against. */
 export function staySpan(item: Dated, now: number): number {

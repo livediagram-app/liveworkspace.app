@@ -344,7 +344,7 @@ export async function seedDocumentItem(
 // The page's OWN guest identity as request headers, for api calls a spec makes from inside the page
 // (`page.evaluate`, which cannot import this module): its guest token, and with `documentId` the grant on that document.
 // Read once, before the evaluate, and passed in as an argument.
-async function pageOwnerHeaders(
+export async function pageOwnerHeaders(
   page: Page,
   extra: Record<string, string> = {},
   documentId?: string,

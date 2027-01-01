@@ -51,11 +51,8 @@ async function drag(page: Page, id: string, dx: number) {
   await page.keyboard.press('Escape');
 }
 
-test('two peers dragging the same element at once end on the same position', async ({
-  page,
-  browser,
-  baseURL,
-}) => {
+// A seeded board with both of them on it: the owner, and a visitor by its share link.
+async function twoOnOneBoard(page: Page, browser: Browser, baseURL: string | undefined) {
   const owner = await mintGuest(page.request);
   const id = crypto.randomUUID();
   const square = (elId: string, x: number) => ({
@@ -98,6 +95,15 @@ test('two peers dragging the same element at once end on the same position', asy
     await dismissQuickTour(p);
     await p.keyboard.press('v');
   }
+  return { ownerPage, peerPage };
+}
+
+test('two peers dragging the same element at once end on the same position', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const { ownerPage, peerPage } = await twoOnOneBoard(page, browser, baseURL);
 
   // Three rounds: each one a fresh race for the room's order.
   for (let round = 0; round < 3; round++) {
@@ -112,6 +118,43 @@ test('two peers dragging the same element at once end on the same position', asy
         { timeout: 10_000 },
       )
       .toBeLessThan(0.15);
+  }
+
+  await ownerPage.context().close();
+  await peerPage.context().close();
+});
+
+// Undo takes back a person's own move after the other changed the same element, and never the other's change
+// (liveworkspace/docs/specs/011-workbench/undo-with-others.md). It used to do nothing once anybody else had.
+test('undo takes back my own move after someone else changed the same element', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const { ownerPage, peerPage } = await twoOnOneBoard(page, browser, baseURL);
+  const moved = `${CANVAS} [data-element-id="a"]`;
+  const at = async (p: Page) => Math.round((await offset(p, 'a'))[0] * 10) / 10;
+  const start = await at(ownerPage);
+  await expect(async () => {
+    await drag(ownerPage, 'a', 120);
+    await expect.poll(() => at(ownerPage), { timeout: 2_000 }).not.toBe(start);
+  }).toPass({ timeout: 10_000 });
+  await expect.poll(() => at(peerPage), { timeout: 10_000 }).not.toBe(start);
+  // Named by the peer: the element reaches the owner whole, their move in it.
+  await expect(async () => {
+    await peerPage.locator(moved).first().dblclick();
+    await expect(peerPage.locator(`${CANVAS} [contenteditable="true"]`).first()).toBeFocused({
+      timeout: 1_000,
+    });
+  }).toPass({ timeout: 10_000 });
+  await peerPage.keyboard.type('theirs');
+  await peerPage.keyboard.press('Escape');
+  await peerPage.keyboard.press('Escape');
+  await expect(ownerPage.locator(moved).first()).toContainText('theirs', { timeout: 10_000 });
+  await ownerPage.keyboard.press('ControlOrMeta+z');
+  for (const p of [ownerPage, peerPage]) {
+    await expect.poll(() => at(p), { timeout: 10_000 }).toBe(start);
+    await expect(p.locator(moved).first()).toContainText('theirs');
   }
 
   await ownerPage.context().close();

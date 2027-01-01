@@ -272,6 +272,13 @@ The bar is the real runs': the ride-sharing overview (27 nodes, 41%, 8 crossings
 4 crossings) say it; every other screen-fit fixture opens at 46% or more and says nothing. Said by `create_document` and
 `add_tab` for each graph tab they lay out, by a graph `replace` (`notes`) and by `graph lint` (graph-overview-hint.ts).
 
+**Where it goes.** The optional `folder` (a name, a path or an id) and `space` (a team's name or id, or `personal`) file the
+document there; a `space` alone is its top. They are read as every app's create reads them
+([Folders and moving](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#folders-and-moving)): a name two folders have is
+refused with both listed, and so is a folder nobody has or one the person can't add to, before anything is made. The answer's
+`folder` then says the path and the space (`Clients/Acme in Ops`). With neither, the document is filed by its default folder, as
+any create that names no place.
+
 ### 4.3a `add_tab`
 
 Add a **new tab** (its own canvas) to an existing document, the motivating case:
@@ -1619,7 +1626,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (132,000; 125,000 until export, history and import added four tools); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (132,500 since a create takes `folder` and `space`; 132,000; 125,000 until export, history and import added four tools); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 159,893 before
   the element format moved and output schemas went shallow (2026-11-21), 117,419 after. 130,405 with the four tools of [§4.9g](#49g-export-history-and-import) (2026-12-02), 130,670 once import_document read draw.io, 130,869 with #2425 merged.
 - **A tab by its name.** Where a tool reads a tab (`read_document`, `update_document`, the tools that load a tab the same way,

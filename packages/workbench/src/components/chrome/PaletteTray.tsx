@@ -10,13 +10,13 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react
 import { createPortal } from 'react-dom';
 import { lucideGlyph } from '@liveworkspace/ui';
 import { lucideSparkles } from '@liveworkspace/icons/lucide';
-import { EDITOR_VIEWPORT_ATTR } from '../../lib/editor-viewport';
+import { EDITOR_VIEWPORT_ATTR, watchEditorViewport } from '../../lib/editor-viewport';
 import { watchMove } from '../../lib/watch-move';
 import { useViewportHeight } from '../../hooks/ui/useViewportHeight';
 import { holdTrayClearance } from '../../lib/tray-clearance';
 
 // The strip's card: the Palette in the Toolbar layout (ToolbarPalette's `data-tour-id="palette"` card).
-const STRIP_CARD = '[data-toolbar-palette] [data-tour-id="palette"]';
+export const STRIP_CARD = '[data-toolbar-palette] [data-tour-id="palette"]';
 
 /** The gap between the strip's bottom edge and the tray, in px. */
 export const PALETTE_TRAY_GAP_PX = 6;
@@ -128,12 +128,12 @@ export function useToolbarBox(selector: string, active = true): StripBox | null 
       else arrival?.observe(document.body, { childList: true, subtree: true });
     };
     update();
-    window.addEventListener('resize', update);
+    const stopWatching = watchEditorViewport(update);
     return () => {
       observer?.disconnect();
       arrival?.disconnect();
       stopMove();
-      window.removeEventListener('resize', update);
+      stopWatching();
     };
   }, [active, selector]);
   return box;

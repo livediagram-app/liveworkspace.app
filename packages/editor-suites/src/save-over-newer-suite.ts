@@ -330,9 +330,8 @@ export function describeSaveOverNewer({
   });
 
   describe('Undo after a resync', () => {
-    it("takes back only what was done here, never what the resync brought of others' work", async () => {
-      const first = tabOf('a', 'b');
-      const mine = tabOf('mine', 'b');
+    // An editor on `first`, its history and its resync.
+    function resynced(first: TestTab) {
       const tabsRef = { current: [first] };
       const lastSavedTabsRef = { current: [first] };
       const noop = () => {};
@@ -355,6 +354,13 @@ export function describeSaveOverNewer({
         });
         return { history, resync };
       });
+      return { view, lastSavedTabsRef };
+    }
+
+    it("takes back only what was done here, never what the resync brought of others' work", async () => {
+      const first = tabOf('a', 'b');
+      const mine = tabOf('mine', 'b');
+      const { view, lastSavedTabsRef } = resynced(first);
       const shown = () => labels(view.result.current.history.tabs[0]);
       // Changed here and saved; then someone else changes b while this editor hears nothing.
       act(() => view.result.current.history.commit(() => [mine]));
@@ -366,6 +372,24 @@ export function describeSaveOverNewer({
       expect(shown()).toEqual(['a', 'theirs']);
       act(() => view.result.current.history.redo());
       expect(shown()).toEqual(['mine', 'theirs']);
+    });
+
+    it("keeps another's cell of a table I typed in too", async () => {
+      const table = (...cells: string[]): TestTab => ({
+        id: 't1',
+        name: 'T',
+        elements: [{ id: 'a', type: 'table', x: 0, y: 0, width: 9, height: 9, cells: [cells] }],
+      });
+      const { view, lastSavedTabsRef } = resynced(table('', ''));
+      const cells = () => view.result.current.history.tabs[0]!.elements[0]!.cells;
+      act(() => view.result.current.history.commit(() => [table('mine', '')]));
+      lastSavedTabsRef.current = [table('mine', '')];
+      Object.assign(store, { tab: table('mine', 'theirs'), rev: 3 });
+      await act(async () => view.result.current.resync());
+      act(() => view.result.current.history.undo());
+      expect(cells()).toEqual([['', 'theirs']]);
+      act(() => view.result.current.history.redo());
+      expect(cells()).toEqual([['mine', 'theirs']]);
     });
   });
 }

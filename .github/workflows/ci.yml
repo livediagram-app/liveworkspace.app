@@ -146,6 +146,11 @@ jobs:
           PRODUCT: ${{ matrix.format }}
         run: node .github/scripts/cpu-budget-guard.mjs
 
+      # Every speed budget in a shared suite is held by some run (docs/ci.md "Speed budgets"). Repo-wide and about
+      # three seconds, so every group runs it.
+      - name: Shared speed budgets are held
+        run: node .github/scripts/shared-budget-guard.mjs
+
       # No new source file copied across products (docs/ci.md "Copies across products"). Repo-wide and
       # under a second, so every group runs it.
       - name: No new copies across products

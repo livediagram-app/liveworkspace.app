@@ -26,9 +26,10 @@ packages/marketing-site/src
 │  ├─ privacy/                  the landing page's Privacy band (PrivacySection, handed the product's
 │  │                            promises) and its art (PrivacyArt; DataIsYoursArt takes the work's noun)
 │  ├─ feature-art/              what every product's card art draws from: shared (Frame, colours, the
-│  │                            teammate Cursor), canvas-marks, page-kit, versatility-parts; and the cards livedesign
-│  │                            and livesites share, their words props (canvas-parts, page-tiles, together,
-│  │                            sharing, history, library, other-apps, wireframes, prototype, developers)
+│  │                            teammate Cursor), canvas-parts, canvas-marks, page-kit, versatility-parts; the
+│  │                            sharing cards, each product its hue and words; and the cards livedesign and
+│  │                            livesites share, their words props (page-tiles, together, history, library,
+│  │                            other-apps, wireframes, prototype, developers)
 │  ├─ ai/                       the Build with AI page (BuildWithAi) and its client picker, code
 │  │                            blocks, copy buttons, address card, prompts, capability grid
 │  │                            (AiCapabilityGrid), control and help; liveworkspace.app's /ai too
@@ -47,6 +48,8 @@ packages/marketing-site/src
 │  │                            related, groups, metadata words, sitemap entries, the preview as a file
 │  │                            (template-pages-testing.ts: every product's template pages test)
 │  ├─ licences-manifest.ts      reads generated/licences.json at build time
+│  ├─ site-facts.ts             what each root layout tells search engines: its default metadata and JSON-LD
+│  ├─ brand-contrast-testing.ts every product's brand contrast test, handed its palette and band colours
 │  ├─ legal-moved.ts            the /terms, /privacy and /security stubs' metadata and words, by product
 │  ├─ view-transition-guard.ts  the inline script that skips a transition into another app
 │  ├─ hero-fan-boot.ts          the inline script that deals the hero fan's shuffled hand

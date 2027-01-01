@@ -219,6 +219,13 @@ canvas overrides; the model then personalises labels via `update_document`'s
    or the name of the default folder it was filed in), the deep-link `url`,
    **and the rendered PNG of the first tab** so the user sees the result inline.
 
+**Where it goes.** The optional `folder` (a name, a path or an id) and `space` (a team's name or id, or `personal`) file the
+knowledgebase there; a `space` alone is its top. They are read as every app's create reads them
+([Folders and moving](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#folders-and-moving)): a name two folders have is
+refused with both listed, and so is a folder nobody has or one the person can't add to, before anything is made. The answer's
+`folder` then says the path and the space (`Clients/Acme in Ops`). With neither, the knowledgebase is filed by its default folder, as
+any create that names no place.
+
 ### 4.3a `add_tab`
 
 Add a **new tab** (its own canvas) to an existing document. The motivating case:

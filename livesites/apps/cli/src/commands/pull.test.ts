@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeElement } from '@livesites/design';
 import { run } from '../main';
-import { parsePullFile, type PullFile } from '../sync/pull-file';
+import { PULL_FILES, type PullFile } from '../sync/pull-file';
 import { fakeIo, NOW, TOKEN, type FakeIo, type Route } from '../testing/fake-io';
 
 // `pull` through the whole command (docs/specs/015-api/blueprints/cli.md "Pull", CLI27), on a fake host.
@@ -84,7 +84,7 @@ async function cli(argv: string[], route: Route, io?: FakeIo) {
 }
 
 const pulledFile = (io: FakeIo, path = '/work/shop-checkout.livesites.json'): PullFile => {
-  const parsed = parsePullFile(io.fileMap.get(path)!.data);
+  const parsed = PULL_FILES.parse(io.fileMap.get(path)!.data);
   if (!parsed.ok) throw new Error(parsed.message);
   return parsed.file;
 };

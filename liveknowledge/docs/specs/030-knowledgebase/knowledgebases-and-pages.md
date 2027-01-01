@@ -314,7 +314,9 @@ A page is one article that never breaks onto paper pages while it is being writt
   taller instead; where it would remove one, the page shrinks. A knowledgebase page therefore always has exactly one page.
 - The page's stored height is the writing's (never under 240 px, the margins and a Title's line), and it grows
   downwards from a top that never moves, so nothing placed in the writing shifts. Its height is written only when the laid-out height
-  changes, by whoever made the change, in the same undo step.
+  changes, by whoever made the change, in the same undo step. Words being typed are laid out before they are written: the
+  height they ask for is the draft's once they are, never the saved page's, so Cancel leaves the page as tall as it was
+  saved ([Editing](editing.md) "Cancel").
 - **Who settles the stored height** (Work Tracker 1413): only someone who may edit the page (an Editor or a
   Participant), editing it, in a window wide enough for its full 960 px column. Their own change settles it, and so
   does their first layout of a page whose height nobody here has settled yet (an agent wrote it, or the page just

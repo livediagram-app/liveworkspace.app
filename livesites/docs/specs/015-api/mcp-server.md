@@ -318,6 +318,13 @@ rather than taken silently as the Default scheme. The MCP:
    or the name of the default folder it was filed in), the deep-link `url`,
    **and the rendered PNG of the first tab** so the user sees the result inline.
 
+**Where it goes.** The optional `folder` (a name, a path or an id) and `space` (a team's name or id, or `personal`) file the
+site there; a `space` alone is its top. They are read as every app's create reads them
+([Folders and moving](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#folders-and-moving)): a name two folders have is
+refused with both listed, and so is a folder nobody has or one the person can't add to, before anything is made. The answer's
+`folder` then says the path and the space (`Clients/Acme in Ops`). With neither, the site is filed by its default folder, as
+any create that names no place.
+
 ### 4.3a Tools a site no longer has
 
 A site has one page tree in one tab, and is made of pages and sections, never drawn elements
@@ -1007,7 +1014,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (59,500; it was 101,100 while the tools that drew elements each carried the
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (61,400 since a create takes `folder` and `space`; 59,500; it was 101,100 while the tools that drew elements each carried the
   element format); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose.
 - **A tab by its name.** Where a tool reads a tab (`read_site`, `change_site`, `style_site` and the rest), `tabId` takes the tab's id or its name, in any case, when exactly one tab has that name

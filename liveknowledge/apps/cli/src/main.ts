@@ -17,11 +17,11 @@ import { createRun } from '@liveworkspace/cli-kit/app/run';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { exportAll, type ExportInput } from './commands/export';
 import type { KnowledgeImportInput } from './commands/knowledge-import';
-import { pullDocument, type PullInput } from './commands/pull';
+import { pullDocument } from './commands/pull';
 import { pullFileOf, pullFileView, type ViewInput } from './commands/pull-file-views';
 import { pushFile, type PushInput } from './commands/push';
 import { waitFor, type WaitInput } from './commands/wait';
-import { watch, type WatchInput } from './commands/watch';
+import { watch } from './commands/watch';
 import { route } from './dispatch/route';
 import { resourceHelp, topHelp, verbHelp } from './help/help';
 import { inCliWords } from './output/tool-names';
@@ -58,10 +58,9 @@ export const run = createRun<CliIo, Tab>({
       const { importKnowledge } = await import('./commands/knowledge-import');
       return importKnowledge(io, ctx, input as KnowledgeImportInput);
     },
-    pull: ({ io, ctx }, input) => pullDocument(io, ctx, input as PullInput),
+    pull: ({ io, ctx }, input) => pullDocument(io, ctx, input),
     push: ({ io, ctx, profile }, input) => pushFile(io, ctx, profile.host, input as PushInput),
     wait: ({ io, ctx, apiBase }, input) => waitFor(io, ctx, apiBase, input as WaitInput),
-    watch: ({ io, ctx, apiBase, json }, input) =>
-      watch(io, ctx, apiBase, input as WatchInput, json),
+    watch: ({ io, ctx, apiBase, json }, input) => watch(io, ctx, apiBase, input, json),
   },
 });

@@ -36,7 +36,7 @@ import {
   type LiveDoc,
   type TrashedDocument,
 } from '@livediagram/api-schema';
-import { createdFolderLabel } from '@liveworkspace/mcp-kit/created-folder';
+import { filingFor } from '@liveworkspace/mcp-kit/created-folder';
 import { createdTabRev } from '@liveworkspace/mcp-kit/app-view-step';
 import { ApiError, apiFetch, apiJson, clientFor, reportApiFailure } from './api';
 import { READ_ONLY_TOKEN_CODE } from '@liveworkspace/api-client';
@@ -327,11 +327,10 @@ export function registerTools(server: McpServer, env: Env): void {
           dressed(buildTab(tabId, t.name, candidate.elements, layout, t.theme ?? look.theme), look),
         );
       }
+      const filing = await filingFor(clientFor(env, token), args, 'create_document');
       const id = crypto.randomUUID();
-      // Tag the document as made by AI (docs/specs/013-workspace/folders.md): the Explorer's Made by AI
-      // filter and badge read source != null, wherever the document is filed.
-      // The creation intent (docs/specs/013-workspace/default-folders.md): with no folder named, the
-      // server files the document in the user's default folder for it, when they have one.
+      // Tagged as made by AI (docs/specs/013-workspace/folders.md): the Explorer's Made by AI reads its source.
+      // Its creation intent files it by the user's default folder when no place is named (default-folders.md).
       const intent = creationIntentOf(tabs[0], templateFamilyOf(firstTemplate));
       const { document: created } = await apiJson<{ document?: LiveDoc }>(
         env,
@@ -345,12 +344,13 @@ export function registerTools(server: McpServer, env: Env): void {
             name: args.name,
             tabs,
             source: 'mcp',
+            ...filing.body,
             intent,
             ...(slides.length ? { presentation: withAppendedSlides(null, slides) } : {}),
             ...(args.markUsed !== undefined ? { markUsed: args.markUsed } : {}),
           }),
         },
-      );
+      ).catch(filing.refused);
       // The elements given beside a template go onto its tab as update_document's add ops would
       // (docs/specs/015-api/mcp-server.md §4.3), so they land beside the scaffold rather than being dropped.
       let shown: Tab = tabs[0]!;
@@ -395,7 +395,7 @@ export function registerTools(server: McpServer, env: Env): void {
           tabCount: tabs.length,
           tabIds,
           ...(await createdTabRev(shown, () => getTab(env, token, id, shown.id))),
-          folder: await createdFolderLabel(clientFor(env, token), created, 'create_document'),
+          folder: await filing.label(created),
           url: deepLink(env, id),
           lint,
           ...(look.line ? { look: look.line } : {}),

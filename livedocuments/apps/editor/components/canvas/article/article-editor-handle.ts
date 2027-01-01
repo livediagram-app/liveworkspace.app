@@ -2,6 +2,7 @@
 // toolbar's commands, the zone and note edits that write the writing and its objects in one step,
 // and the reads that turn the writing's boxes on screen into canvas points (snapshots, the drop
 // caret, the Map's bars). Built once per writing by ArticleEditor, over its refs.
+import { titleEnd } from '@liveworkspace/document-editor/lib/article/pasted-together';
 import { placeNote } from '@liveworkspace/article/article-note-marks';
 import type { MutableRefObject } from 'react';
 import { NodeSelection, Selection, TextSelection, type Command } from 'prosemirror-state';
@@ -11,6 +12,7 @@ import {
   nextArticleBlockId,
   type ArticleBlock,
   type ArticleFlow,
+  type Element as CanvasElement,
   type LaidOutPage,
 } from '@livedocuments/document';
 import { docToBlocks } from '@/lib/article/article-convert';
@@ -149,6 +151,7 @@ export function createArticleHandle({
   barsCache,
   flush,
   undoRedo,
+  putCanvas,
   noteRoots,
 }: {
   view: EditorView;
@@ -160,6 +163,8 @@ export function createArticleHandle({
   flush: () => void;
   // An undo or redo asked for from the writing.
   undoRedo: (which: 'undo' | 'redo') => void;
+  // Elements copied from a canvas put in the writing at the caret, as a zone.
+  putCanvas?: (elements: readonly CanvasElement[]) => void;
   // The boxes of notes at the pages' feet (footnotes), drawn with the writing.
   noteRoots?: () => readonly HTMLElement[];
 }): ArticleEditorHandle {
@@ -238,6 +243,7 @@ export function createArticleHandle({
       index: place.index,
       x: Math.round(place.x * 2) / 2,
       y: Math.round(place.y * 2) / 2,
+      zones: zonesPlaced(),
     };
   };
 
@@ -320,6 +326,12 @@ export function createArticleHandle({
         return null;
       }
     },
+    pasteCanvas: (elements) => {
+      // A reader's writing takes nothing.
+      if (!view.editable || !putCanvas) return false;
+      putCanvas(elements);
+      return true;
+    },
     placedZones: () => {
       const places = zonesPlaced();
       lastLocal.current = Date.now();
@@ -388,6 +400,8 @@ export function createArticleHandle({
       doc.forEach((n) => ids.add(n.attrs.id as string));
       const id = nextArticleBlockId(ids);
       const node = articleSchema.nodes.zone.create({ id, ...spec });
+      // Nothing goes above it, or in its place while it is empty.
+      const floor = near && 'underTitle' in near ? titleEnd(doc) : 0;
       // The block boundary nearest the point; with no point, after the caret's block.
       let at = doc.content.size;
       const blockAt = (at: number) => {
@@ -396,7 +410,7 @@ export function createArticleHandle({
       };
       if (near) {
         const found = boundaryNear(near, null);
-        if (found) at = found.pos;
+        if (found) at = Math.max(found.pos, floor);
       } else {
         const block = blockAt(view.state.selection.from);
         if (block) at = block.end;
@@ -410,7 +424,7 @@ export function createArticleHandle({
       let replaceTo = at;
       if (caretBlock && view.state.selection.empty) {
         const n = emptyAt(caretBlock.start);
-        if (n && (caretBlock.end === at || caretBlock.start === at)) {
+        if (n && caretBlock.start >= floor && (caretBlock.end === at || caretBlock.start === at)) {
           at = caretBlock.start;
           replaceTo = caretBlock.end;
         }

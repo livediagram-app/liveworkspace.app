@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { isDrawingElement, withElementsIntoZone, type ZonePlan } from './article-zone-plan';
+import {
+  isDrawingElement,
+  withElementsIntoZone,
+  zonePlanFor,
+  type ZonePlan,
+} from './article-zone-plan';
 import type { Element } from './index';
 
 const el = (extra: object) => ({ id: 'e', ...extra }) as unknown as Element;
@@ -79,5 +84,34 @@ describe('withElementsIntoZone', () => {
     const moved = out[2] as unknown as { from: unknown; to: { x: number; y: number } };
     expect(moved.from).toBe(pinned);
     expect(moved.to).toMatchObject({ kind: 'free', x: 1160, y: 2135 });
+  });
+});
+
+describe('zonePlanFor: a drawing of shapes that stood far apart', () => {
+  const landed = (els: Element[], textWidth: number, textHeight: number) => {
+    const plan = zonePlanFor(els, els, textWidth, textHeight);
+    const rect = { x: 0, y: 0, width: plan.width, height: plan.height };
+    return { plan, out: withElementsIntoZone(els, new Set(els.map((e) => e.id)), plan, rect) };
+  };
+
+  it('scales them down together until every one stands inside, with room to spare', () => {
+    for (const far of [box('b', 100, 9_000), box('b', 9_000, 100), box('b', 4_000, 7_000)]) {
+      const { plan, out } = landed([box('a', 0, 0), far], 700, 900);
+      expect(plan.width).toBe(700);
+      expect(plan.height).toBeLessThanOrEqual(900);
+      for (const e of out as Extract<Element, { x: number }>[]) {
+        expect(e.x).toBeGreaterThanOrEqual(23.5);
+        expect(e.y).toBeGreaterThanOrEqual(23.5);
+        expect(e.x + e.width).toBeLessThanOrEqual(676.5);
+        expect(e.y + e.height).toBeLessThanOrEqual(plan.height - 23.5);
+      }
+    }
+  });
+
+  it('counts how far an arrow reaches, and keeps the size of shapes that fit', () => {
+    const long = arrow('l', { kind: 'free', x: 0, y: 0 }, { kind: 'free', x: 1_304, y: 0 });
+    expect(landed([box('a', 0, 0), long], 700, 900).plan.scale).toBeCloseTo(0.5);
+    const near = landed([box('a', 0, 0), box('b', 200, 300)], 700, 900).plan;
+    expect([near.scale, near.height]).toEqual([1, 398]);
   });
 });

@@ -6,7 +6,7 @@
 
 import { itemTabOrder, itemTabReads, itemTabWrites } from '@liveworkspace/index-app';
 import { DOCUMENT_OUTBOX } from '../document-room/document-outbox';
-import { type Tab } from '@liveknowledge/document';
+import { parseTabDraft, type Tab } from '@liveknowledge/document';
 import { drawnCountWithWriting as drawnCount } from '../tab-writing';
 import { rowToTab, type TabRow } from '../tab-row';
 import { MAX_TAB_BYTES, TabTooLargeError, byteLength, logTabRefused } from '../limits';
@@ -85,8 +85,18 @@ export const {
   assertFits: assertTabDataFits,
   statsOf: tabStatsOf,
   statsStatement: tabStatsStatement,
+  // A picture taken off a page being edited is still its page's: Cancel puts it back (@liveknowledge/document
+  // page-draft-elements.ts), so the sweep must not find it unplaced meanwhile.
   refsOnWrite: (env, tab) =>
-    imageRefReplaceStatements(env, tab.id, imageRefIds(tab.elements, tab.pages, tab.cover)),
+    imageRefReplaceStatements(
+      env,
+      tab.id,
+      imageRefIds(
+        [...tab.elements, ...(parseTabDraft(tab.draft)?.taken ?? []).map((t) => t.element)],
+        tab.pages,
+        tab.cover,
+      ),
+    ),
   refsOnSwap: (env, tabId, body) =>
     imageRefAddStatements(
       env,

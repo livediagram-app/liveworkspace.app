@@ -15,7 +15,10 @@
 
 import { useLayoutEffect, useState, type RefObject } from 'react';
 import { fitStripTiles } from './toolbar-strip-tiles';
-import { editorViewportOf } from '@liveworkspace/workbench/lib/editor-viewport';
+import {
+  editorViewportOf,
+  watchEditorViewport,
+} from '@liveworkspace/workbench/lib/editor-viewport';
 import {
   CORNER_CARD_EVENT,
   stripRoomBesideMenu,
@@ -93,11 +96,11 @@ export function useStripTileLimit(
     // A pane resizes without the window (the split's divider): refit as it does.
     const pane = editorViewportOf(card).element;
     if (pane) observer.observe(pane);
-    window.addEventListener('resize', measure);
+    const stopWatching = watchEditorViewport(measure);
     window.addEventListener(CORNER_CARD_EVENT, measure);
     return () => {
       observer.disconnect();
-      window.removeEventListener('resize', measure);
+      stopWatching();
       window.removeEventListener(CORNER_CARD_EVENT, measure);
     };
   }, [cardRef, leadingRef, isMobile, scale]);

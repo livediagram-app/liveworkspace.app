@@ -60,9 +60,10 @@ import { BrowseMemoryContext, useBrowseMemory } from './PaletteCategoryBrowser';
 import { CATEGORY_BAR_MODES } from './category-flyout-groups';
 import { setPalettePopoverOpen } from '@liveworkspace/workbench/lib/palette-popover-open';
 import { useBarLabels } from '@liveworkspace/workbench/components/palette/useBarLabels';
-import { useBarFold } from '@liveworkspace/workbench/components/palette/useBarFold';
+import { useBarFolds } from '@liveworkspace/workbench/components/palette/useBarFold';
 import {
   crowdedPaddingRight,
+  stripGapAlign,
   useStripCrowding,
 } from '@liveworkspace/workbench/components/palette/useStripCrowded';
 import { FacilitateBrowse } from './facilitate-category';
@@ -72,6 +73,7 @@ import { usePaletteKindMotion } from '@liveworkspace/workbench/components/palett
 import { isQuickPickMode, removePick } from '@/lib/quick-pick';
 import { usePhoneSelectionModeSection } from '@liveworkspace/workbench/components/palette/phone-selection-mode';
 import { QuickPick } from './QuickPick';
+import { quickMoreTools, splitPicks } from './quick-pick-fold';
 import { quickPickable } from './quick-pick-use';
 import { useQuickPick, useQuickPickHand } from './useQuickPick';
 import { readAt } from '@liveworkspace/workbench/lib/read-at';
@@ -266,17 +268,19 @@ export function ToolbarPalette(props: Props) {
     scale,
   });
   const leadingRef = useRef<HTMLDivElement>(null);
-  // Too wide to centre between the menu card's sides (a tablet): the strip sits at the right instead.
-  const { clear, clearRight } = useStripCrowding(cardRef, leading == null);
+  // Wider than the gap beside the whole menu card, the strip ends at the gap's right (stripGapAlign).
+  const { crowded, clear, clearRight } = useStripCrowding(cardRef, leading == null);
   // Experiment (no header bar): centred in the gap between the menu box and the corner card, filling it when short.
   const between = leading == null;
   // Still too wide once the names are gone (a narrow window): the bar shows its first categories and folds the rest
-  // behind More (useBarFold), so the strip fits the gap between the menu box and the corner card.
-  const barShown = useBarFold(cardRef, {
+  // behind More, then Quick Pick's tools too (useBarFolds), so the strip fits the gap between the menu box and the
+  // corner card.
+  const barFolds = useBarFolds(cardRef, {
     enabled: categoryBar && !isMobile && !fittedLabels,
-    categoriesKey: barCategories.map((c) => c.id).join('|'),
+    categoriesKey: `${barCategories.map((c) => c.id).join('|')}#${picks.length}`,
     scale,
   });
+  const quick = splitPicks(picks, phoneRow ? null : barFolds.quick, pendingDraw ?? null);
   const stripLimit = useStripTileLimit(cardRef, {
     leadingRef,
     isMobile,
@@ -419,8 +423,11 @@ export function ToolbarPalette(props: Props) {
       // centred; `top` is restated so the strip keeps its 12px from the top.
       style={{
         ...(scale === 1 ? {} : { ...uiScaleStyle(scale), top: toSurfacePx(12, scale) }),
-        alignItems: 'center',
-        paddingLeft: between ? toSurfacePx(Math.max(clear, 12), scale) : 0,
+        alignItems: stripGapAlign(between && crowded),
+        // Crowded, only the right side holds: `clear` is where the menu box ends whole, which gives way to the strip, and
+        // with a wide corner card (signed in, a large toolbar) the two paddings would leave no width and push the strip
+        // under the card. A phone's strip swipes inside both.
+        paddingLeft: between ? toSurfacePx(crowded && !swipe ? 12 : Math.max(clear, 12), scale) : 0,
         paddingRight: between ? crowdedPaddingRight(clearRight, scale) : 0,
       }}
       // While one of its popovers is open (a category's flyout, More, Search) the strip rises to the popover layer,
@@ -498,11 +505,12 @@ export function ToolbarPalette(props: Props) {
                           bar={bar}
                           categories={barCategories}
                           labels={fittedLabels || swipe}
-                          shown={swipe ? null : barShown}
+                          shown={swipe ? null : barFolds.shown}
+                          moreTools={quickMoreTools(quick.folded, tileActions, pendingDraw ?? null)}
                           scrollable={swipe}
                           leading={
                             <QuickPick
-                              picks={picks}
+                              picks={quick.onStrip}
                               actions={tileActions}
                               pendingDraw={pendingDraw ?? null}
                               onRemove={(def) => {

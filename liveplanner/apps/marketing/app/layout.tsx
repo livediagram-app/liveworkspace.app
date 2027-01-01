@@ -17,6 +17,12 @@ import {
   REPO_URL,
 } from '@liveplanner/ui';
 import { NON_MARKETING_SEGMENTS, SIGNED_IN_HINT_COOKIE } from '@liveplanner/api-schema';
+import {
+  siteJsonLd,
+  siteMetadata,
+  VIEW_TRANSITION_OPT_IN,
+  type SiteFacts,
+} from '@liveworkspace/marketing-site/lib/site-facts';
 import { viewTransitionGuardScript } from '@liveworkspace/marketing-site/lib/view-transition-guard';
 import { HERO_FAN_BOOT_SCRIPT } from '@liveworkspace/marketing-site/lib/hero-fan-boot';
 import { marketingSilentSignInScript } from '@liveworkspace/marketing-site/lib/silent-sign-in';
@@ -30,15 +36,16 @@ const VIEW_TRANSITION_GUARD_SCRIPT = trustedConstant(
   viewTransitionGuardScript(NON_MARKETING_SEGMENTS),
 );
 
-// SEO and social-card metadata. See docs/specs/019-marketing/marketing-site.md
-// for the policy. metadataBase lets the per-page canonical and
-// openGraph fields use relative URLs and have Next resolve them
-// against the production origin; without it Next logs a warning
-// and falls back to localhost in dev (which would otherwise leak
-// into preview builds).
-// The words for what liveplanner is (lib/site-copy.ts).
-const TITLE = MARKETING_TITLE;
-const DESCRIPTION = MARKETING_DESCRIPTION;
+// What the site says of itself (docs/specs/019-marketing/marketing-site.md "SEO and metadata"), in the shared words for
+// what liveplanner is.
+const FACTS: SiteFacts = {
+  name: SITE_NAME,
+  url: SITE_URL,
+  title: MARKETING_TITLE,
+  description: MARKETING_DESCRIPTION,
+  repo: REPO_URL,
+  logo: `${SITE_URL}/liveplanner-icon-512.png`,
+};
 
 // Trusted Types before anything else (docs/specs/016-platform/trusted-types.md): the default policy and the
 // violation log, and this app's own scripts under its asset prefix.
@@ -58,29 +65,7 @@ const FIRST_TOUCH = firstTouchBootScript({
 const FIRST_TOUCH_SCRIPT = FIRST_TOUCH ? trustedConstant(FIRST_TOUCH) : null;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: {
-    canonical: '/',
-  },
-  openGraph: {
-    type: 'website',
-    url: '/',
-    siteName: SITE_NAME,
-    title: TITLE,
-    description: DESCRIPTION,
-    locale: 'en_GB',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  ...siteMetadata(FACTS),
   // Favicon set: the SVG mark (app/icon.svg), a raster PNG fallback and the
   // opaque iOS tile from app/apple-icon.tsx. Shared with telemetry + the
   // editor; see BRAND_ICONS in @liveplanner/ui for why each entry is there.
@@ -92,75 +77,7 @@ export const metadata: Metadata = {
 // centre and the dashboard (docs/specs/019-marketing/marketing-site.md "SEO and metadata").
 export const viewport: Viewport = PUBLIC_VIEWPORT;
 
-// JSON-LD structured data, see docs/specs/019-marketing/marketing-site.md "SEO and
-// metadata". Two schemas under one @graph: WebSite for brand-name
-// search results, SoftwareApplication for "project planning tool"
-// category browse. Both restate facts already on the page; the
-// free-tier offer is truthful (the hosted product is currently
-// free to use).
-// Image URL the schemas reference: the OG card pre-rendered by
-// `apps/marketing/app/opengraph-image.tsx` at build time. Google
-// uses this for the brand card visual and Knowledge Graph
-// preview when the WebSite / SoftwareApplication entities surface
-// in search.
-const OG_IMAGE = `${SITE_URL}/opengraph-image`;
-// The brand mark, served from public/ at the origin root. Used as the
-// Organization logo so a brand SERP / Knowledge Graph can show it.
-const LOGO_URL = `${SITE_URL}/liveplanner-icon-512.png`;
-
-const JSON_LD = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    // Organization anchors the brand entity: name + logo, so Google can
-    // resolve "liveplanner" to one thing across the site. publisher/url
-    // on the other nodes point back at this @id.
-    {
-      '@type': 'Organization',
-      '@id': `${SITE_URL}/#org`,
-      name: SITE_NAME,
-      url: SITE_URL,
-      logo: LOGO_URL,
-      // The open-source repository (business-model-and-licence.md), so Google ties the brand to its source.
-      sameAs: [REPO_URL],
-    },
-    {
-      '@type': 'WebSite',
-      '@id': `${SITE_URL}/#website`,
-      name: SITE_NAME,
-      url: SITE_URL,
-      description: DESCRIPTION,
-      inLanguage: 'en-GB',
-      image: OG_IMAGE,
-      publisher: { '@id': `${SITE_URL}/#org` },
-    },
-    {
-      '@type': 'SoftwareApplication',
-      '@id': `${SITE_URL}/#app`,
-      name: SITE_NAME,
-      url: SITE_URL,
-      description: DESCRIPTION,
-      applicationCategory: 'BusinessApplication',
-      operatingSystem: 'Web',
-      inLanguage: 'en-GB',
-      image: OG_IMAGE,
-      publisher: { '@id': `${SITE_URL}/#org` },
-      sameAs: [REPO_URL],
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'USD',
-      },
-    },
-  ],
-};
-
-// The cross-page transition opt-in (page-motion.css, docs/specs/019-marketing/marketing-site.md), inline in the
-// <head>. The browser only runs a cross-project view transition if the NEW
-// page has opted in by its first paint; from the bundled stylesheet the rule
-// sometimes landed after that, the transition was skipped, and the old page
-// logged "Transition was skipped". Inline, it is parsed before anything draws.
-const VIEW_TRANSITION_OPT_IN =
-  '@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }';
+const JSON_LD = siteJsonLd(FACTS, { repoLast: true });
 
 // VIEW_TRANSITION_GUARD_SCRIPT skips that transition when the link leaves for another app.
 export default function RootLayout({ children }: { children: ReactNode }) {
