@@ -124,6 +124,21 @@ describe('useOpenItem', () => {
     visibility.mockRestore();
   });
 
+  it('asks again when its host says the item changed, panel closed or not', async () => {
+    const item = makeItem(1);
+    const index = createFakeIndex({ items: [item] });
+    const getItem = vi.spyOn(index.client, 'getItem');
+    const { result, rerender } = renderHook(
+      ({ changes }) =>
+        useOpenItem(index.client, item.id, null, undefined, { open: false, changes }),
+      { initialProps: { changes: 0 } },
+    );
+    await waitFor(() => expect(result.current?.id).toBe(item.id));
+    expect(getItem).toHaveBeenCalledTimes(1);
+    rerender({ changes: 1 });
+    await waitFor(() => expect(getItem).toHaveBeenCalledTimes(2));
+  });
+
   it("never watches the page's visibility for a host that names no opening (the footer's Tools)", async () => {
     const item = makeItem(1);
     const index = createFakeIndex({ items: [item] });

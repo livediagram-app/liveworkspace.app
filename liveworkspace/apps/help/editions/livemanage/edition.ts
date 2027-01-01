@@ -1,0 +1,47 @@
+import type { HelpArt } from '@liveworkspace/help-site/site';
+import { cardSubtitle } from '@liveworkspace/ui/social-card';
+import { CATEGORY_ART } from './components/category-art';
+import { Footer } from './components/Footer';
+import { Header } from './components/Header';
+import { SUPPORT_ARTICLE_FALLBACK, SUPPORT_ARTICLE_ICONS } from './lib/articleIcons';
+import { FEATURE_CATEGORY_HEX, FEATURE_ENTITY_HEX } from './lib/featureColours';
+import { FEATURE_CATEGORY_ICONS, FEATURE_ICONS } from './lib/featureIcons';
+import { HOME } from './lib/home-sections';
+import { CONTACT_FORM_URL, pageMetadata, REPO_URL, SITE_NAME, SITE_URL } from './site-facts';
+import type { Edition } from '../types';
+
+// The livemanage edition of the one help centre (livemanage/docs/specs/018-help/help.md): what is livemanage's alone,
+// in gold.
+const art: HelpArt = {
+  featureHex: FEATURE_ENTITY_HEX,
+  categoryHex: FEATURE_CATEGORY_HEX,
+  featureIcons: FEATURE_ICONS,
+  categoryIcons: FEATURE_CATEGORY_ICONS,
+  featureFallback: FEATURE_ICONS['person-timeline'],
+  supportIcons: SUPPORT_ARTICLE_ICONS,
+  supportFallback: SUPPORT_ARTICLE_FALLBACK,
+  categoryArt: CATEGORY_ART,
+};
+
+export const edition: Edition = {
+  app: 'livemanage',
+  header: Header,
+  footer: Footer,
+  uiFacts: {
+    siteName: SITE_NAME,
+    siteUrl: SITE_URL,
+    contactFormUrl: CONTACT_FORM_URL,
+    pageMetadata,
+    cardSubtitle,
+  },
+  art,
+  homeLayout: HOME,
+  heroLede:
+    'Guides and answers for every part of livemanage, from the first person you add to the next review.',
+  issuesUrl: `${REPO_URL}/issues`,
+};
+
+export default edition;
+
+// The name the generated pick (current.generated.ts) exports, so a test can alias this file in its place.
+export { edition as EDITION };

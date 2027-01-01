@@ -42,6 +42,7 @@ export {
   type DateCommit,
   type DateInputProps,
 } from './DateInput';
+export { BetaBadge } from './BetaBadge';
 export { CountBadge } from './CountBadge';
 export { SignInBadge, SIGN_IN_BADGE_WORDS } from './SignInBadge';
 export { EmptyState, EmptyStateArt } from './EmptyState';

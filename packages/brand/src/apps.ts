@@ -10,7 +10,8 @@ export type BrandApp =
   | 'livedesign'
   | 'livehuddle'
   | 'liveknowledge'
-  | 'livesites';
+  | 'livesites'
+  | 'livemanage';
 
 export type BrandIdentity = {
   // The wordmark after "live".
@@ -326,6 +327,48 @@ export const BRAND_APPS: Record<BrandApp, BrandIdentity> = {
       800: '#164e63',
       900: '#0f4054',
       950: '#083344',
+    },
+  },
+  // Gold, one colour in light and dark shades of itself (livemanage/docs/specs/004-interface-design/colour.md). Yellower
+  // than livedocuments' amber.
+  livemanage: {
+    word: 'manage',
+    palettes: {
+      light: {
+        light: '#f7d033',
+        vivid: '#e0ac00',
+        primary: '#c79300',
+        deep: '#8f6800',
+        dark: '#4a3500',
+        highlight: '#fdf5c4',
+      },
+      dark: {
+        light: '#f9dc55',
+        vivid: '#f5c518',
+        primary: '#dba800',
+        deep: '#a87c00',
+        dark: '#2b1e00',
+        highlight: '#fefbe8',
+      },
+    },
+    lockup: {
+      light: { accent: '#7d5a00', ink: INK.light },
+      dark: { accent: '#f7d033', ink: INK.dark },
+    },
+    liveClass: 'text-brand-700 dark:text-[#f7d033]',
+    shineClass: 'dark:[--ldm-shine:#f9dc55]',
+    ramp: {
+      50: '#fefbe8',
+      100: '#fdf5c4',
+      200: '#fbea8c',
+      300: '#f9dc55',
+      400: '#f7d033',
+      500: '#f5c518',
+      600: '#8f6800',
+      700: '#7d5a00',
+      800: '#634700',
+      900: '#4a3500',
+      950: '#2b1e00',
     },
   },
 };

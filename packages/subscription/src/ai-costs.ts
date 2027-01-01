@@ -48,6 +48,9 @@ export const AI_CREDIT_COSTS = {
   /** livediagram: Diagram Check's Write with AI, one description of a picture or of the tab (one ask, 300 tokens
    *  written), spent only once the words are in hand (livediagram/docs/specs/008-canvas/diagram-check.md "Alt text"). */
   diagramAltText: 1,
+  /** livemanage: one draft someone asks for, things to bring up, tidied notes or a review (1,800 tokens written at most),
+   *  spent only once it is in hand (livemanage/docs/specs/014-ai/ai-help.md). */
+  personDraft: 1,
 } as const;
 
 /** livediagram: notes read from a photo for one credit. A photo's notes are read six to a request, so 24 is four

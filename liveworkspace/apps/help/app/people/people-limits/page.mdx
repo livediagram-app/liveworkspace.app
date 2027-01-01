@@ -1,0 +1,49 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { LimitsScene } from '@/editions/livemanage/components/illustrations/file';
+
+export const metadata = helpMetadata({
+  title: 'Free and Pro Limits',
+  description:
+    'How many people, records, actions and reviews livemanage holds on Free and on Pro, and what happens at a limit.',
+  path: '/help/people/people-limits/',
+});
+
+<ArticleLayout path="people/people-limits" title="Free and Pro Limits" description="People, records and actions have no limit on Free. Pro removes the limit of two reviews a person and adds your own rating scale." categoryTitle="People" categorySlug="people">
+
+Almost everything in livemanage is the same on both plans.
+
+## Free and Pro
+
+<Figure caption="What each plan allows for people.">
+  <LimitsScene />
+</Figure>
+
+|                                                       | Free     | Pro      |
+| ----------------------------------------------------- | -------- | -------- |
+| People                                                | No limit | No limit |
+| Records and actions                                   | No limit | No limit |
+| Performance reviews for each person                   | 2        | No limit |
+| Your own [rating scale](/help/reviews/rating-scales/) | No       | Yes      |
+
+Automations, Google Drive and everything else shared with the other apps follow the same rules as everywhere in liveworkspace. See [Pro](/help/account-and-data/pro/).
+
+## If You Move Back to Free
+
+Nothing is deleted. Reviews over the limit stay, and you can still read them. A scale you already use stays too. Only **adding** waits.
+
+## Limits for Everyone
+
+These keep a file quick to open. Most people never meet one.
+
+| What                            | Limit             |
+| ------------------------------- | ----------------- |
+| Records for each person         | 5,000             |
+| Notes in one record             | 20,000 characters |
+| Actions in one catchup          | 50                |
+| Themes in one record            | 20                |
+| Reminders for each person       | 200               |
+| Connected files for each person | 100               |
+| Pinned highlights in one review | 50                |
+
+</ArticleLayout>

@@ -601,6 +601,8 @@ export type FolderMovePlan = {
   // whose organisation has Community publishing off.
   linked: number;
   posts: number;
+  // Files about someone (isPrivateFile), which everyone in the new space will read. Absent from an older index.
+  people?: number;
   version: string;
 };
 

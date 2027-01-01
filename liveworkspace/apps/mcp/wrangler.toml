@@ -8,7 +8,7 @@ compatibility_date = "2026-05-29"
 compatibility_flags = ["nodejs_compat"]
 # Its own host, and each app's old MCP address, which carries connections made before the fold. A custom domain belongs
 # to one Worker: each app's MCP Worker is deleted before the first deploy that claims its address (docs/ci.md "Deploys").
-# livesites came after the fold, so it never had an MCP address of its own and has no route here.
+# livesites and livemanage came after the fold, so they never had an MCP address of their own and have no route here.
 routes = [
   { pattern = "mcp.liveworkspace.app", custom_domain = true },
   { pattern = "mcp.livediagram.app", custom_domain = true },
@@ -39,6 +39,7 @@ LIVEPLANNER_BASE_URL = "https://www.liveplanner.app"
 LIVEDESIGN_BASE_URL = "https://www.livedesign.app"
 LIVEKNOWLEDGE_BASE_URL = "https://www.liveknowledge.app"
 LIVESITES_BASE_URL = "https://www.livesites.app"
+LIVEMANAGE_BASE_URL = "https://www.livemanage.app"
 
 # Each app's telemetry key is a secret (`wrangler secret put LIVEDIAGRAM_TELEMETRY_KEY`, and so on), the same value as
 # that app's api TELEMETRY_KEY, so each app's Mcp·Used is counted as that app's. Unset, that app sends no MCP telemetry.
@@ -68,6 +69,10 @@ service = "liveknowledge-api"
 [[services]]
 binding = "LIVESITES_API"
 service = "livesites-api"
+
+[[services]]
+binding = "LIVEMANAGE_API"
+service = "livemanage-api"
 
 # The telemetry Worker (Work Tracker 1718): this Worker is on liveworkspace.app's zone, where a fetch to the public
 # TELEMETRY_URL is never routed to the telemetry Worker, so each app's Mcp·Used goes over this binding, the URL the
@@ -108,6 +113,7 @@ LIVEPLANNER_BASE_URL = "https://staging.liveplanner.app"
 LIVEDESIGN_BASE_URL = "https://staging.livedesign.app"
 LIVEKNOWLEDGE_BASE_URL = "https://staging.liveknowledge.app"
 LIVESITES_BASE_URL = "https://staging.livesites.app"
+LIVEMANAGE_BASE_URL = "https://staging.livemanage.app"
 
 [[env.staging.services]]
 binding = "LIVEDIAGRAM_API"
@@ -132,6 +138,10 @@ service = "liveknowledge-api-staging"
 [[env.staging.services]]
 binding = "LIVESITES_API"
 service = "livesites-api-staging"
+
+[[env.staging.services]]
+binding = "LIVEMANAGE_API"
+service = "livemanage-api-staging"
 
 [[env.staging.services]]
 binding = "TELEMETRY"

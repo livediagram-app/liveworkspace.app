@@ -95,6 +95,7 @@ describe('compareApps', () => {
       'livehuddle.app',
       'liveknowledge.app',
       'livesites.app',
+      'livemanage.app',
     ]);
     expect(today.total.key).toBe(TOTAL);
   });

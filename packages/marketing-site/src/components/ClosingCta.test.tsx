@@ -72,6 +72,7 @@ describe('ClosingCta', () => {
     ['cyan', 'rgb(8_145_178', 'text-cyan-300'],
     ['emerald', 'rgb(16_185_129', 'text-emerald-300'],
     ['lime', 'rgb(101_163_13', 'text-brand-300'],
+    ['gold', 'rgb(202_138_4', 'text-[#fde047]'],
   ] as const)('lights the %s band in its own colour', (tone, glow, eyebrow) => {
     renderBand(tone);
     const band = screen.getAllByRole('region').at(-1)!;

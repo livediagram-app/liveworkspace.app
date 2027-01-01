@@ -31,11 +31,11 @@ app's commands are that app's (`<app>/docs/specs/015-api/blueprints/cli.md`).
   source version `0.4.0` written in `suite.ts`; `apps/cli/src/main.test.ts` keeps that equal to `apps/cli/package.json`.
   Every app's `CLI_VERSION` and `NPM_PACKAGE` are the suite's.
 - **CLI-S2, the build.** esbuild, one entry per command (`liveworkspace`, `livediagram`, `liveplanner`,
-  `livedocuments`, `livedesign`, `liveknowledge`, `livesites`), `splitting: true` with `chunk-[hash].mjs` beside the entries, so a
+  `livedocuments`, `livedesign`, `liveknowledge`, `livesites`, `livemanage`), `splitting: true` with `chunk-[hash].mjs` beside the entries, so a
   command loads only the app it runs. `CLI_RELEASE_VERSION` (x.y.z) overrides the version built in and written. The
   resvg wasm and the Inter fonts sit beside the chunks, where `nodeIo().readAsset` looks. `THIRD_PARTY_LICENSES` comes
   from the metafile and every app's embedded-works table, each work once. `dist/package.json` is named `liveworkspace`,
-  with the six bins. The build is deterministic: the same source and version give the same bytes.
+  with the eight bins. The build is deterministic: the same source and version give the same bytes.
 - **CLI-S3, the release.** `npm view`'s `latest` from the registry document; none: publish the source version (by hand
   only: in Actions it writes a summary and publishes nothing). Source above `latest`: publish the source version.
   Otherwise build at `latest`, `npm pack`, and compare every file's SHA-256 with `latest`'s tarball; any difference

@@ -374,6 +374,14 @@ describe('who may move a folder', () => {
 });
 
 describe('the plan', () => {
+  it('counts the people in it, for the move to say who will read about them', async () => {
+    accounts();
+    const { ada } = await people();
+    const { root } = await tree(ada.auth, null);
+    await makeItem(ada.auth, { app: 'livemanage', title: 'Priya Nair', folderId: root });
+    expect(await plan(ada.auth, root, 'sales')).toMatchObject({ files: 3, people: 1 });
+  });
+
   it('says how much moves, who gains and who loses access, and what happens to links', async () => {
     accounts();
     const { ada } = await people();
@@ -392,6 +400,7 @@ describe('the plan', () => {
       linked: 1,
       // A Community post follows its file.
       posts: 0,
+      people: 0,
       version: expect.any(String) as string,
     });
     // Into My Work, shared with nobody: only its owner.

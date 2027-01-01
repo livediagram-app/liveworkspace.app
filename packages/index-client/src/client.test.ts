@@ -38,6 +38,7 @@ describe('constants', () => {
       'space',
       'knowledgebase',
       'site',
+      'person',
     ]);
   });
 

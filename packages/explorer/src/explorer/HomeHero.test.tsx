@@ -287,7 +287,7 @@ describe('Home’s hero', () => {
     const kinds = () =>
       [...set.querySelectorAll('[data-work-kind]')].map((t) => t.getAttribute('data-work-kind'));
     // All Apps: one per app, as before.
-    expect(kinds()).toHaveLength(7);
+    expect(kinds()).toHaveLength(8);
     fireEvent.click(screen.getByRole('button', { name: /^Which apps:/ }));
     fireEvent.click(await screen.findByRole('checkbox', { name: 'livediagram' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'livedocuments' }));
@@ -312,14 +312,18 @@ describe('Home’s hero', () => {
     ['livehuddle', 'huddle'],
     ['liveknowledge', 'tree'],
     ['livesites', 'columns'],
+    ['livemanage', 'timeline'],
   ] as const)(
     'draws %s’s own backdrop behind the band, with that app chosen',
     async (app, backdrop) => {
       chooseApp(app);
       renderHome(createFakeIndex(), { app });
       const heading = await screen.findByRole('heading', { level: 1 });
-      const layer = document.querySelector('[data-home-hero] [data-hero-backdrop]');
-      expect(layer?.getAttribute('data-hero-backdrop')).toBe(backdrop);
+      const layer = await waitFor(() => {
+        const found = document.querySelector(`[data-home-hero] [data-hero-backdrop="${backdrop}"]`);
+        expect(found).toBeTruthy();
+        return found;
+      });
       expect(layer?.getAttribute('aria-hidden')).toBe('true');
       // Only the Typesetter sets the heading in serif.
       expect(heading.className.includes('font-serif')).toBe(backdrop === 'typesetter');

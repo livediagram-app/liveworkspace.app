@@ -1,0 +1,73 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { CatchupScene } from '@/editions/livemanage/components/illustrations/catchups';
+
+export const metadata = helpMetadata({
+  title: 'Log a Catchup',
+  description:
+    'Write up a one-to-one in livemanage from start to finish: the day, how they seemed, notes, themes, actions and the next date.',
+  path: '/help/catchups/log-a-catchup/',
+});
+
+<ArticleLayout path="catchups/log-a-catchup" title="Log a Catchup" description="Write up a one-to-one while you talk or afterwards: how the person seemed, notes, themes, actions, and a reminder for next time." categoryTitle="Catchups" categorySlug="catchups">
+
+A catchup is a one-to-one. You can write it as you talk, or afterwards from memory.
+
+## Start One
+
+- **[Start Catchup](/help/catchups/next-catchup/)**, on the Timeline, begins the catchup you planned.
+- **Log Catchup**, in the banner, begins one at any time.
+- **Catchup**, in the "What happened" row, does the same.
+
+<Figure caption="A catchup in progress, with reminders and last time beside it.">
+  <CatchupScene />
+</Figure>
+
+## Fill It In
+
+<Step n={1}>
+  Check the date. The start time and length are optional.
+</Step>
+
+<Step n={2}>
+  Say [how the person is doing](/help/catchups/catchup-sentiment/): Rough, Tough, Okay, Good or
+  Great. You can leave it unset.
+</Step>
+
+<Step n={3}>
+  Write your [notes](/help/catchups/catchup-notes/) under headings, and add
+  [themes](/help/catchups/catchup-themes/).
+</Step>
+
+<Step n={4}>
+  Press **Add Action** for each thing you [agreed](/help/catchups/person-actions/).
+</Step>
+
+<Step n={5}>
+  Add a [reminder](/help/catchups/catchup-reminders/) for anything to bring up next time.
+</Step>
+
+<Step n={6}>
+  Press **Finish Catchup**. If you are not done, press **Save Draft** and [come back to
+  it](/help/catchups/catchup-drafts/).
+</Step>
+
+## Tidy Notes With AI
+
+Write roughly, then press **Tidy Notes With AI** under your topics. It sorts them under headings and picks out themes and actions, and shows you the result. **Use This** replaces your notes, and **Undo** brings them back. Topics it writes are not in the summary email unless you turn that on.
+
+The sparkles on a topic, **Generate With AI**, write that topic alone, from its heading, what you have typed and their earlier records. On an empty topic it suggests questions to ask.
+
+## Last Time, Beside You
+
+While you write, last time's notes, the reminders you set and the actions still open stay beside the page. You don't have to leave to check what you said. On a phone they are under **Last Time and Reminders**.
+
+## Changing One Later
+
+Open a finished catchup from the Timeline to change anything in it. If you change its date, it moves to where it belongs.
+
+## Does the Person See It?
+
+No. A catchup is private to whoever can open the file. The only thing that can go to the person is the [summary email](/help/catchups/summary-email/), and only if you set it up.
+
+</ArticleLayout>

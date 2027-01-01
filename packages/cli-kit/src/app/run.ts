@@ -71,9 +71,12 @@ export type CliBinding<Io extends CliIo, Tab, Prepared> = {
   };
   guides: Guides;
   skill: Skill;
-  pairing: Omit<PairBinding, 'product'>;
+  /** Left out by a product whose items open in no workbench. */
+  pairing?: Omit<PairBinding, 'product'>;
   /** An engine refusal's tool names, read as the commands that do the same (`output/tool-names`). */
   words: (text: string) => string;
+  /** The api's no in the product's own words, where its answer carries only a code. Null: the kit's words. */
+  refusal?: (error: unknown) => string | null;
   /** A pull file named as the item: read offline, or null when the input names none (CLI70). */
   pullFile: (
     io: Io,
@@ -214,7 +217,7 @@ export function createRun<Io extends CliIo, Tab, Prepared = null>(
         api,
         input as { method: string; path: string; body?: string },
       );
-    if (verb.id === 'workbench.pair')
+    if (verb.id === 'workbench.pair' && binding.pairing)
       return pairWorkbench({ product, ...binding.pairing }, io, api, input as PairInput, json, log);
     const ctx: RunContext<Tab> = {
       api,
@@ -314,7 +317,7 @@ export function createRun<Io extends CliIo, Tab, Prepared = null>(
       const reporting = reported.current;
       if (reporting && verbId)
         await reportApiFailure(err, verbId, reporting.sink, reporting.config);
-      const failure = failureOf(err, host, product);
+      const failure = failureOf(err, host, product, binding.refusal);
       log(`exit ${failure.exit} ${failure.code}`);
       io.stderr(formatError(failure, json, binding.words));
       return failure.exit;

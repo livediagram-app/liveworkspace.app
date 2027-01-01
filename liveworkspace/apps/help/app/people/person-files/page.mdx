@@ -1,0 +1,51 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { ConnectedFilesScene } from '@/editions/livemanage/components/illustrations/person';
+
+export const metadata = helpMetadata({
+  title: 'Connected Files',
+  description:
+    'Connect the diagrams, plans and docs behind someone’s work to their file in livemanage, and see who can open them.',
+  path: '/help/people/person-files/',
+});
+
+<ArticleLayout path="people/person-files" title="Connected Files" description="Connect diagrams, plans, docs and more to a person. Each file keeps its own sharing, so others only see what they already can." categoryTitle="People" categorySlug="people">
+
+Connect the files that belong to someone's work: a career map, the plan they are leading, the page that says what the next level looks like.
+
+## Connect One
+
+<Step n={1}>
+  Press **Connect File** on the **Files** tab, or in the banner. To start a new one instead, choose **Create
+  New File**.
+</Step>
+
+<Step n={2}>
+  Choose the file. You can connect work from livediagram, liveplanner, livedocuments, livedesign,
+  livehuddle, liveknowledge and livesites.
+</Step>
+
+A person can have up to 100 connected files. One person can't be connected to another.
+
+## What Other People See
+
+Connecting a file **shares nothing**. Each file is read with the access of whoever is looking.
+
+<Figure caption="The same connected file for you, and for someone without access to it.">
+  <ConnectedFilesScene />
+</Figure>
+
+- Someone who can open the file sees it live. A Space or a Site shows as a link instead.
+- Someone who can't sees **A File You Can't Open**. They do not see its name or what is in it.
+
+To let someone in, share that file from its own app.
+
+## Removing One
+
+Disconnecting takes the file off the person. The file itself is not changed or deleted. If you delete the file, its card says **A File You Can't Open** until you disconnect it.
+
+## In an Export
+
+An [exported person](/help/people/export-a-person/) says which files are connected, by app and id. It never holds their names or what is in them.
+
+</ArticleLayout>

@@ -20,7 +20,7 @@ A Cron Trigger runs at minute 7 of every hour (`"7 * * * *"`), in production and
 
 1. **Check.** Every service with a check of its own is checked at once, with a 10 second timeout each. A Worker may
    wait on at most six answers at a time, so the checks go out six at a time and each is timed from when its own
-   request leaves, never from when it was queued. That is 31 requests in all, well under the 50 subrequests a free
+   request leaves, never from when it was queued. That is 34 requests in all, well under the 50 subrequests a free
    Worker may make per run (a test keeps it under 40).
 2. **Judge.** Each answer is **up** (the answer expected, in 1.5 s or less), **slow** (expected, after more than
    1.5 s) or **down** (no answer in 10 s, a network error, or the wrong answer), with its HTTP code, how long it took
@@ -163,12 +163,12 @@ public MCP host. No app group has an MCP row. The per-app hosts (`mcp.<app>`) ar
 five rows for them always moved together and none named the real endpoint; they are no longer probed. The old
 `<app>:mcp` services are retired: they are off the list, their open incidents are closed on the next run, and their history
 is left out of the page (the retired-service path in "Behaviour and state"). Every listed app is on the page, in `APP_SITES`'
-order, so livesites's group is last
-([livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md)). A held app
+order, so livemanage's group is last
+([livemanage's platform registration](../../../../livemanage/docs/specs/016-platform/platform-registration.md)), and it reads down until its Workers first deploy. A held app
 ([Registered before launch](../002-architecture/integrating-an-app.md#registered-before-launch)) is not on the page
 until it launches; none is held today (livesites's row went into `APP_SITES` at its registration, so its group showed,
-down, until its Workers first deployed at its launch). One round probes 31 services in production (30 on
-staging, which has no public MCP host) and stores 45 checks, under a Worker's 50 subrequests. The page shows the group of
+down, until its Workers first deployed at its launch). One round probes 34 services in production (33 on
+staging, which has no public MCP host) and stores 50 checks, under a Worker's 50 subrequests. The page shows the group of
 every app listed `elsewhere` ([Hidden in some places](../002-architecture/integrating-an-app.md#hidden-in-some-places)),
 so livesites's is on it, though the site's header, switcher and footer leave livesites out.
 
@@ -216,16 +216,16 @@ shows its live checks alone.
 
 Measured locally (`wrangler dev`, D1's own `rows_read` and `rows_written`, October 2026):
 
-- **A run**: 27 subrequests, at most six at a time. Two D1 batches: one read (today's checks so far, the open
+- **A run**: 34 subrequests (27 when measured), at most six at a time. Two D1 batches: one read (today's checks so far, the open
   incidents, the window's 89 earlier days of `daily` and its closed incidents) and one write (35 checks, 35 days, the
   incidents that changed, three prunes, two snapshots). With 90 days stored a run read 3,861 rows and wrote 72;
   most of the reads are the 3,115 `daily` rows the snapshot is built from. In production each run also prunes the
   hour's 35 checks from 90 days before, and once a day 35 days, so about 110 rows written a run. That is about
   93,000 rows read and 2,600 written a day per environment, well inside D1's free allowance.
-- **Rows**: 45 checks an hour, 1,080 a day, about 97,000 kept; 45 `daily` rows a day, 4,050 kept (35 when measured).
+- **Rows**: 50 checks an hour, 1,200 a day, about 108,000 kept; 50 `daily` rows a day, 4,500 kept (35 when measured).
 - **Speed**: the `daily` read adds its `p50` column, from the same rows: no extra query or row read. About 25
   bytes a service in the stored answer (under 1 KB for every service). The page works out the levels and roll-ups
-  from those numbers (fewer than 40 services, no sums over days), with no request of its own.
+  from those numbers (50 services, no sums over days), with no request of its own.
 - **Uptime**: each group's and the page's are summed from the same `daily` rows the snapshot already reads, in the
   same pass, so they add no query, no row read and no index; about 200 bytes to the stored answer (seven numbers).
 - **A read**: one row by primary key, then the edge cache for 2 minutes. `/api/status/history` for every service
