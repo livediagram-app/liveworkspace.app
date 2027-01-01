@@ -1,136 +1,16 @@
-// `wait <site> --for comment|change` (docs/specs/015-api/blueprints/cli.md "The room stream", CLI33, CLI80): listens
-// until a comment is added, or until a change settles for WAIT_SETTLE_MS, then prints it. `--timeout` ends with a
-// line saying nothing came; Ctrl-C ends with exit 1; the site moved to the Trash with exit 3.
+// `wait <site> --for comment|change` (docs/specs/015-api/blueprints/cli.md "The room stream", CLI33, CLI80):
+// @liveworkspace/cli-kit's, over this product's room.
 
-import { siteItemOf, resolveTab, tabPath, type VerbContext } from '@livesites/agent-verbs';
-import { revOfEtag, type SiteCommentsResponse } from '@livesites/api-schema';
+import { revOfEtag } from '@livesites/api-schema';
 import { threadListingLines } from '@livesites/site-views';
-import type { CliIo } from '@liveworkspace/cli-kit/io';
-import { CliError } from '../output/cli-error';
-import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
-import { classifyRoomOp, onTab, type RoomEvent } from '../room/room-events';
-import { openRoomStream } from '@liveworkspace/cli-kit/app/room-stream';
-import { oneLine } from '@liveworkspace/cli-kit/one-line';
+import { createWait } from '@liveworkspace/cli-kit/item/wait';
+import { STREAM } from '../room/stream';
 
-export const WAIT_SETTLE_MS = 2_000;
+export { WAIT_SETTLE_MS, type WaitInput } from '@liveworkspace/cli-kit/item/wait';
 
-export type WaitInput = { site: string; for: 'comment' | 'change'; tab?: string; timeout?: number };
-export type StreamResult = { lines: string[]; exit: number };
-
-export const trashedError = () =>
-  new CliError({
-    exit: EXIT.notFound,
-    code: 'trashed',
-    message: 'the site was moved to the Trash',
-    hint: 'livesites site restore <site>',
-  });
-
-const quoted = (text: string) => JSON.stringify(text);
-
-// The thread a new comment landed in, as `comment ls` prints it; the comment alone when the thread is gone.
-async function commentLines(
-  ctx: VerbContext,
-  siteId: string,
-  event: Extract<RoomEvent, { kind: 'comment' }>,
-): Promise<string[]> {
-  const { threads } = await ctx.api.json<SiteCommentsResponse>(
-    `/sites/${encodeURIComponent(siteId)}/comments?status=all`,
-  );
-  const thread = threads.find((t) => t.tabId === event.tabId && t.elementId === event.elementId);
-  return thread
-    ? threadListingLines(thread)
-    : [
-        `comment on ${oneLine(event.elementId)} by ${oneLine(event.authorName)}: ${quoted(event.text)}`,
-      ];
-}
-
-// `tab "<name>" changed · rev <n>`; the revision is left out when the api names none (CLI33).
-async function changeLines(
-  ctx: VerbContext,
-  siteItem: { id: string; tabs: { id: string; name: string }[] },
-  event: RoomEvent,
-): Promise<string[]> {
-  if (event.kind === 'site') return [`site ${quoted(event.name)} changed`];
-  const name = siteItem.tabs.find((t) => t.id === event.tabId)?.name ?? event.tabId;
-  const { etag } = await ctx.api.text(tabPath(siteItem.id, event.tabId));
-  const rev = revOfEtag(etag);
-  return [`tab ${quoted(name)} changed${rev === null ? '' : ` · rev ${rev}`}`];
-}
-
-export async function waitFor(
-  io: CliIo,
-  ctx: VerbContext,
-  apiBase: string,
-  input: WaitInput,
-): Promise<StreamResult> {
-  const siteItem = await siteItemOf(ctx, input.site);
-  const tabId =
-    input.tab === undefined ? null : resolveTab(siteItem.tabs, input.tab, input.site, ctx.log).id;
-  return new Promise<StreamResult>((resolve, reject) => {
-    let first: RoomEvent | null = null;
-    let cancelSettle: (() => void) | null = null;
-    // Set by the first ending; every timer and listener that could end it again is cancelled with it.
-    let done = false;
-    const cleanups: (() => void)[] = [];
-    const finish = (result: Promise<StreamResult> | StreamResult) => {
-      done = true;
-      cancelSettle?.();
-      cleanups.forEach((c) => c());
-      stream.stop();
-      Promise.resolve(result).then(resolve, reject);
-    };
-    // The change it heard, printed.
-    const heard = (event: RoomEvent) =>
-      finish(changeLines(ctx, siteItem, event).then((lines) => ({ lines, exit: EXIT.done })));
-    const stream = openRoomStream({
-      io,
-      api: ctx.api,
-      apiBase,
-      collection: 'sites',
-      itemId: siteItem.id,
-      log: ctx.log,
-      notice: ctx.notice,
-      onOp: (op) => {
-        for (const event of classifyRoomOp(op)) {
-          if (done || !onTab(event, tabId)) continue;
-          ctx.log(`room event ${event.kind}`);
-          if (input.for === 'comment' && event.kind === 'comment')
-            return finish(
-              commentLines(ctx, siteItem.id, event).then((lines) => ({ lines, exit: EXIT.done })),
-            );
-          if (input.for === 'change' && event.kind !== 'comment') {
-            first ??= event;
-            cancelSettle?.();
-            const settled = first;
-            cancelSettle = io.timer(WAIT_SETTLE_MS, () => heard(settled));
-          }
-        }
-      },
-      onReconnected: () =>
-        ctx.notice(`reconnected; how it stands now: livesites site outline ${quoted(input.site)}`),
-    });
-    // The stream ending on its own: a settling change is cancelled too, or its timer read the tab and printed after the
-    // command had already failed.
-    const fail = (err: unknown) => {
-      done = true;
-      cancelSettle?.();
-      cleanups.forEach((c) => c());
-      reject(err);
-    };
-    stream.ended.then((end) => {
-      if (end === 'trashed') fail(trashedError());
-    }, fail);
-    cleanups.push(io.onInterrupt(() => finish({ lines: [], exit: EXIT.rejected })));
-    if (input.timeout !== undefined) {
-      const seconds = input.timeout;
-      cleanups.push(
-        io.timer(seconds * 1000, () =>
-          // A change still settling is one that came: it is printed, never "nothing new".
-          first
-            ? heard(first)
-            : finish({ lines: [`nothing new in ${seconds} s`], exit: EXIT.done }),
-        ),
-      );
-    }
-  });
-}
+export const waitFor = createWait({
+  ...STREAM,
+  revOfEtag,
+  threadLines: threadListingLines,
+  ownAnswer: null,
+});

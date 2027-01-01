@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react';
 import {
+  formatTierLimit,
   limitRow,
   sameSpace,
   SubscriptionRequestError,
@@ -63,7 +64,12 @@ export function AskAdminDialog({
   const tier = TIER_NAMES.pro;
   const [note, setNote] = useState(() => {
     const ask = `Could we move ${spaceName ?? 'this space'} to ${tier}?`;
-    return target.limit ? `We reached the limit for ${limitRow(target.limit).label}. ${ask}` : ask;
+    if (!target.limit) return ask;
+    const row = limitRow(target.limit);
+    // Something Free leaves out has no limit to reach.
+    return formatTierLimit(row, 'free') === 'Not included'
+      ? `We need ${tier} for ${row.label}. ${ask}`
+      : `We reached the limit for ${row.label}. ${ask}`;
   });
   const { copied, flash } = useCopiedFlash();
   const [blocked, setBlocked] = useState(false);

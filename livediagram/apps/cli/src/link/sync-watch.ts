@@ -19,7 +19,7 @@ import type { CliIo } from '../io';
 import { formatError } from '../output/cli-error';
 import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
 import { failureOf } from '@liveworkspace/cli-kit/app/failure-of';
-import { classifyRoomOp } from '../room/room-events';
+import { EVENTS } from '../room/room-events';
 import { openRoomStream, type RoomStream } from '@liveworkspace/cli-kit/app/room-stream';
 import { SYNC_LOCAL_SETTLE_MS, SYNC_WATCH_COVERAGE_MS } from './constants';
 import { readCoverage, type Coverage } from './coverage';
@@ -134,7 +134,7 @@ export function watchLink(options: WatchOptions): Promise<ExitCode> {
       log: debugLog(io, PRODUCT),
       notice: ctx.notice,
       onOp: (op) => {
-        if (classifyRoomOp(op).length === 0) return;
+        if (EVENTS.classifyRoomOp(op).length === 0) return;
         settle(`room ${documentId}`, WAIT_SETTLE_MS, () => {
           ctx.log(`watch room ${documentId} settled`);
           due({ documents: new Set([documentId]) });

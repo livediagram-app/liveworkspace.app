@@ -896,6 +896,44 @@ Each step is its own PR, and both products build and pass their tests after ever
      room to it. Bound: what else a session needs to join, the templates and version steps a rule has, how an agent
      writes, and the moments only one product has. liveplanner's own world and engine tests stay its own.
 
+   - Twelfth slice, what the seven apis' tests still copied. New suites in `api-core/testing`, called as before by each
+     product's own test file: the image route with its claims and usage (`image-routes-suite`, `image-claims-suite`,
+     `image-usage-suite` over `image-routes-kit`), the item's own routes (`item-route-suite`, and `item-deck-route-suite`
+     for livediagram and livehuddle), an item as a Drive file (`internal-file-suite`), the ids each share level reads
+     (`viewer-ids-suite`), the participants route (`participants-suite`, and `participants-accounts-suite` for livedesign and
+     livesites), the outbox (`outbox-suite` over `outbox-kit`), snapshots (`snapshots-suite`), grants in the room
+     (`room-grants-suite`), a Participant in the room (`room-participant-suite` over `room-participant-kit`), the team
+     notices (`team-notices-suite` over `team-notices-kit`) and an item drawn for a preview (`drawing-suite` over
+     `drawing-kit`). The test database and the route context are one core each (`item-sqlite-d1`, `route-context`), which a
+     product's `test-sqlite-d1.ts` and `routes/test-route-context.ts` bind to its tables, its rooms' RPCs and its context.
+     A suite with a speed budget is handed the CPU clock (`cpu`), or imports it itself: `vitest-budgets` follows a test
+     file's imports to either.
+     A mock a `vi.mock` factory needs lives in a kit it imports (`drawing-kit`, `room-participant-kit`). Bound, not
+     unified, among others: whether whose an image is stays in the item's store or in the Worker, whether a grant that
+     names no owner starts an item, whether an add a Participant stamped comes back to them, and which session a full
+     room turns away. Still per product: liveplanner's image route, its cards in the outbox and its viewer ids, the
+     parked outbox and snapshot reader tests, `participant-write`, `room-op-gate`, and the pushes.
+
+   - Thirteenth slice, what the product CLIs, MCPs and marketing apps still copied. To `cli-kit`: the commands over one
+     item (`item/`: `wait`, `watch`, `pull`, `push`, `export`, the pull file and its offline views, and what a room op
+     means), and the three help levels (`app/help`). Each CLI's `item.ts` names its item, and its command files bind the
+     shared ones. Bound, not unified: the ops only one room has (votes, cards, a page's comments, a component's main),
+     the writing a tab keeps beside its elements, the text formats, whether anything is sent back (livesites' CLI only
+     pulls), and how long a rate limit is waited out. cli-kit tests them through a small product of its own
+     (`testing/livetest-item`), and each CLI runs the same suites (`testing/suites`). livediagram keeps its pull file in
+     `@livediagram/repository-link`, whose mirror files hold no time.
+     To `mcp-kit/testing`: the tests of every registered tool (`tools-suite`, handed a table of what each tool does to
+     what it touches), the image tools and a space's gallery (`image-tools-suite`, `image-spaces-suite`), the Archive
+     (`archive-tools-suite`) and tab folders (`tab-folder-tools-suite`). liveplanner's and liveknowledge's tool tests stay
+     their own: their tools are cards, sheets and pages, not elements.
+     To `marketing-site`: the canvas cards' drawing parts and the sharing cards for every product (each binds its hue, its
+     pills, its words and who can hold a link), what a root layout says to search engines (`lib/site-facts`), and the
+     brand contrast suite (`lib/brand-contrast-testing`).
+     Left, largest first, and why: the hero pictures, `feature-art/together` and the feature art beyond those cards, which
+     draw each product's own work; the output schema, changeset and view tests of the MCPs, whose cases follow each
+     product's elements; `tools.ts`, where each product wires its own verbs; the FAQ, sitemap and page routes, thin over
+     their product's content; and a root layout's markup and boot scripts, which each `ui` package's tests read in place.
+
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite
    and head, the Avatar panel's body, the walker, walking and the camera, speech bubbles and the composer, the action

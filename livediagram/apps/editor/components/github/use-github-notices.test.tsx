@@ -80,6 +80,7 @@ describe('back from GitHub', () => {
     ['connected', () => door.requestToolsView],
     ['requested', () => toast.info],
     ['no-push', () => toast.warning],
+    ['needs-pro', () => toast.info],
     ['failed', () => toast.error],
   ])('%s', (outcome, called) => {
     window.history.replaceState(null, '', `/document/d1#github=${outcome}`);

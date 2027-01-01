@@ -994,8 +994,16 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     summary:
       'Your GitHub sign-in and the repositories you connected, with what each keeps. 404 where livediagram has no GitHub App set up.',
     auth: 'clerk',
+    query: [
+      {
+        name: 'document',
+        required: false,
+        description:
+          'The diagram you would connect from: `needsPro` then answers for its space, else for your own.',
+      },
+    ],
     responseSchema: ref('GithubAccountResponse'),
-    statuses: [200, 401, 403, 404],
+    statuses: [200, 400, 401, 403, 404],
   },
   {
     method: 'POST',
@@ -1003,7 +1011,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'github',
     tag: 'GitHub',
     summary:
-      'Start connecting repositories: the GitHub address to send the browser to. `install` goes straight to choosing them there.',
+      'Start connecting repositories: the GitHub address to send the browser to. `install` goes straight to choosing them there. 403 `github_needs_pro` where the space of the diagram in `returnTo` (or your own) is on Free.',
     auth: 'clerk',
     requestSchema: {
       type: 'object',

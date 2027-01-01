@@ -6,10 +6,12 @@ import { isSharedSpace, spacesHere } from '@liveworkspace/ui/own-space';
 import type { Item } from '@liveworkspace/index-client';
 import { relativeSince } from '../time';
 import { kindWords } from '../words';
-import { isTrashExpired, trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
-import { daysLeft, NEXT_CLEAN_UP } from './trash-days';
-
-const DAY_MS = 86_400_000;
+import {
+  isTrashExpired,
+  TRASH_NEXT_CLEAN_UP,
+  trashCountdown,
+  trashDaysWords,
+} from '@liveworkspace/api-schema/trash';
 
 export type FileMarkKey = 'team' | 'shared' | 'public' | 'ai' | 'pinned' | 'view' | 'archived';
 export type FileMark = { key: FileMarkKey; label: string };
@@ -69,13 +71,14 @@ export function kindWordOf(item: Pick<Item, 'app' | 'summary'>): string {
   return (typeof page === 'string' && PAGE_KIND_WORDS[page]) || kindWords(item.app).one;
 }
 
-/** "Deletes in 12 days", "Deletes in 1 day", "Deletes today", "Removed at the next clean-up": a deleted item's countdown to its own `purgeAt`. */
+/** "Deletes in 12 days", "Deletes in 1 day", "Deletes today" in its last 24 hours, "Deletes in under 7 days" just after a
+ *  delete, "Removed at the next clean-up": a deleted item's countdown to its own `purgeAt`, never more than is left. */
 export function deletesIn(item: Pick<Item, 'trashedAt' | 'purgeAt'>, now: number): string {
-  if (isTrashExpired(item.trashedAt ?? now, now, item.purgeAt)) return NEXT_CLEAN_UP;
-  // Its last day is the last 24 hours before it goes: the day count rounds up, so it would still say "1 day" there.
-  if (trashPurgeDueAt(item.trashedAt ?? now, item.purgeAt) - now < DAY_MS) return 'Deletes today';
-  const days = daysLeft(item.trashedAt ?? now, now, item.purgeAt);
-  return days === 1 ? 'Deletes in 1 day' : `Deletes in ${days} days`;
+  const trashedAt = item.trashedAt ?? now;
+  if (isTrashExpired(trashedAt, now, item.purgeAt)) return TRASH_NEXT_CLEAN_UP;
+  const { days, under } = trashCountdown(trashedAt, now, item.purgeAt);
+  if (days === 0) return 'Deletes today';
+  return `Deletes in ${under ? 'under ' : ''}${trashDaysWords(days)}`;
 }
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;

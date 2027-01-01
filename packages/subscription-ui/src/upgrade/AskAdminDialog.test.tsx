@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { LimitKey } from '@liveworkspace/subscription';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { formatShortDay } from '../price';
 import { preloadUpgradeDialog } from '../provider/SubscriptionProvider';
@@ -25,16 +26,13 @@ beforeAll(async () => {
   await preloadUpgradeDialog();
 }, 60_000);
 
-function Opener() {
+function Opener({ limit = 'publicRoadmaps' }: { limit?: LimitKey }) {
   const upgrade = useUpgrade();
   const load = useSubscription();
   const asked = load.status === 'ready' ? (load.me.teams[0]?.askedAt ?? 'never') : load.status;
   return (
     <>
-      <button
-        type="button"
-        onClick={() => upgrade.openAskAdmin({ owner: GARDEN, limit: 'publicRoadmaps' })}
-      >
+      <button type="button" onClick={() => upgrade.openAskAdmin({ owner: GARDEN, limit })}>
         Open
       </button>
       <output data-testid="asked">{asked}</output>
@@ -42,12 +40,12 @@ function Opener() {
   );
 }
 
-async function open(service: Service = {}) {
+async function open(service: Service = {}, limit?: LimitKey) {
   const fake = serviceFetch({
     me: meResponse({ teams: [team(GARDEN, 'Garden Club', 'member')] }),
     ...service,
   });
-  render(withProvider(<Opener />, fake.fetcher));
+  render(withProvider(<Opener limit={limit} />, fake.fetcher));
   await waitFor(() => expect(screen.getByTestId('asked').textContent).not.toBe('loading'));
   fireEvent.click(screen.getByRole('button', { name: 'Open' }));
   const dialog = await screen.findByRole('dialog', { name: 'Ask an Admin About Pro' });
@@ -80,6 +78,17 @@ describe('Ask an Admin', () => {
     await open({ teamRequest: { sent: false, askedAt: ASKED_AT } });
     fireEvent.click(screen.getByRole('button', { name: 'Send Request' }));
     await screen.findByText(`You asked on ${ASKED_DAY}. The admins of Garden Club still have it.`);
+  });
+
+  it('starts the note with the limit reached, or with what Free leaves out', async () => {
+    const note = () => screen.getByLabelText<HTMLTextAreaElement>('Your Note').value;
+    await open({}, 'walkthroughsStored');
+    expect(note()).toMatch(/^We reached the limit for .+\. Could we move Garden Club to Pro\?$/);
+    cleanup();
+    await open({}, 'githubDiagrams');
+    expect(note()).toBe(
+      'We need Pro for Diagrams Kept in GitHub. Could we move Garden Club to Pro?',
+    );
   });
 
   it('opens saying so when the service already said they asked', async () => {

@@ -88,10 +88,10 @@ export function sameNameFolder(
   return found[0] ?? null;
 }
 
-/** Sync for one live item, keeping its place: one in a local folder goes through the Sync dialog, which names the
- *  account folder of the same name (or My Work's root) and moves it there; one at the root syncs as it always did. */
+/** Sync for one live item, keeping its place: one in a local folder goes through the Sync dialog, which finds the
+ *  account folder of the same name (or My Work's root), names it and moves it there; one at the root syncs as it always did. */
 export function useSyncLocal(): ((item: ThisBrowserItem) => void) | null {
-  const { app, folders, openDialog, reloadLists } = useExplorer();
+  const { app, openDialog, reloadLists } = useExplorer();
   const { host } = useThisBrowserItems();
   const localFolders = useThisBrowserFolders(host ? app : null);
   const sync = host?.sync;
@@ -100,14 +100,13 @@ export function useSyncLocal(): ((item: ThisBrowserItem) => void) | null {
     (item: ThisBrowserItem) => {
       const local = item.folderId ? localFolders.find((f) => f.id === item.folderId) : undefined;
       if (local) {
-        const match = sameNameFolder(folders.folders, local.name);
-        openDialog({ kind: 'sync-local', item, to: { teamId: null, folderId: match?.id ?? null } });
+        openDialog({ kind: 'sync-local', item, to: { named: local.name } });
         return;
       }
       if (sync) thenReload(sync(item), reloadLists);
       else if (syncHref) window.location.assign(syncHref(item));
     },
-    [localFolders, folders.folders, openDialog, sync, syncHref, reloadLists],
+    [localFolders, openDialog, sync, syncHref, reloadLists],
   );
   return sync || syncHref ? run : null;
 }

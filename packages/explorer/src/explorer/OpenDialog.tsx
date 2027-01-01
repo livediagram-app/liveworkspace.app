@@ -25,7 +25,6 @@ import {
   UseAsDefaultDialog,
 } from './lazy-dialogs';
 import {
-  noteSyncPlace,
   setThisBrowserArchived,
   THIS_BROWSER_REFUSED,
   thisBrowserDeleteCopy,
@@ -33,6 +32,7 @@ import {
 } from '../this-browser';
 import { MoveFolderDialog } from './MoveFolderDialog';
 import { LocalSpaceDialog } from './this-browser-space/LocalDialogs';
+import { SyncLocalDialog } from './this-browser-space/SyncLocalDialog';
 import { ArchiveIcon } from '../ui/icons';
 import { kindWords } from '../words';
 import { canArchiveItem } from '@liveworkspace/api-schema/archive-rules';
@@ -366,54 +366,8 @@ export function OpenDialog() {
         />
       );
     }
-    case 'sync-local': {
-      const { item, to } = dialog;
-      const name = item.title || 'Untitled';
-      const place = to.folderId
-        ? (folders.byId.get(to.folderId)?.name ?? 'the folder')
-        : to.teamId
-          ? (ctx.teamName(to.teamId) ?? 'the team')
-          : ctx.spaceName(null);
-      const sync = thisBrowser?.sync;
-      const syncHref = thisBrowser?.syncHref?.(item);
-      if (!sync && !syncHref) return null;
-      return (
-        <ConfirmDialog
-          open
-          title={`Sync ${quoted(name)} to your account?`}
-          message={
-            sync
-              ? `It’s kept only in this browser. To go into ${place} it moves to your account first, and then it’s on every device you sign in on.`
-              : to.folderId || to.teamId
-                ? `It’s kept only in this browser. To go into ${place} it moves to your account first: it opens in the editor to sync, and it goes into ${place} the next time you’re here.`
-                : `It’s kept only in this browser. It opens in the editor to sync, and goes into ${place} in your account.`
-          }
-          confirmLabel={sync ? 'Sync and Move' : `Sync ${ctx.kind.one}`}
-          onCancel={close}
-          onConfirm={() => {
-            close();
-            // Out of Archived first: the editor opens it to sync, and it opens no archived one.
-            if (dialog.archived) setThisBrowserArchived(ctx.app, item.id, null);
-            if (!sync) {
-              // Where it should land, for the next Explorer here to move it once the index has it (useSyncPlaces).
-              noteSyncPlace(ctx.app, item.id, to);
-              window.location.assign(syncHref!);
-              return;
-            }
-            // In place (the editor's panel): once it's in the account, under the same id, it moves where it was dropped.
-            void Promise.resolve(sync(item))
-              .then(() => client.getItem(item.id))
-              .then(({ item: synced }) =>
-                synced.folderId === to.folderId && synced.teamId === to.teamId
-                  ? true
-                  : actions.move(synced, to),
-              )
-              .catch(() => false)
-              .finally(ctx.reloadLists);
-          }}
-        />
-      );
-    }
+    case 'sync-local':
+      return <SyncLocalDialog key={dialog.item.id} dialog={dialog} />;
     case 'use-as-default':
       return <UseAsDefaultDialog folderId={dialog.folderId} onClose={close} />;
     case 'default-folders':

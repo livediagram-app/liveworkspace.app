@@ -4481,6 +4481,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "string",
           "null"
         ]
+      },
+      "needsPro": {
+        "type": "string"
       }
     },
     "required": [

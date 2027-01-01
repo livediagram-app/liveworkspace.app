@@ -141,6 +141,12 @@ export function readZoneCopy<E>(
   return elements ? { copy, elements } : { refused: 'unreadable' };
 }
 
+/** Whether a zone may go in the middle of a block: writing that runs on (a paragraph, a quote, a list item), never a
+ *  title or a heading, nor code. */
+const splits = (block: PMNode): boolean =>
+  !block.type.spec.code &&
+  !['title', 'subtitle', 'h1', 'h2', 'h3'].includes(block.attrs.style as string);
+
 /** Puts each zone's contents on its copied markup. */
 function stampZones<E>(out: ParentNode, host: ZoneClipboardHost<E>): void {
   const zones = Array.from(out.querySelectorAll('.article-zone[data-block-id]'), (el) => {
@@ -207,6 +213,9 @@ export type ZoneClipboard<E> = {
   /** The zones the last paste put in the writing, each given its own id and a size that fits, the caret after the last:
    *  asked after each change of the writing, null when there are none. */
   take: (view: EditorView) => PastedZone<E>[] | null;
+  /** Elements copied from a canvas put in the writing where the caret is, as a zone (`copy`) of their own: placed,
+   *  refused and handed on (`take`) as a zone copied with the writing is. */
+  put: (view: EditorView, zone: { copy: ZoneCopy; elements: E[] }) => void;
 };
 
 /** Zones on the clipboard for one article's view. Cutting one takes `cutsZone` too. */
@@ -280,6 +289,32 @@ export function zoneClipboard<E>(
     );
   };
 
+  /** Where zones pasted on their own go: after a zone selected whole (copied and pasted at once, it makes a second);
+   *  after a title, a heading or code the caret is in, which is never cut in two; in the place of an empty paragraph;
+   *  else at the caret, the paragraph around it going on below. Picked writing gives its place, as to any paste. */
+  const placeZones = (view: EditorView, zones: Fragment): void => {
+    const tr = view.state.tr;
+    const { selection } = view.state;
+    if (selection instanceof NodeSelection && isZone(selection.node)) {
+      tr.insert(selection.to, zones);
+      tr.setSelection(Selection.near(tr.doc.resolve(selection.to + zones.size), -1));
+    } else {
+      if (!selection.empty) tr.deleteSelection();
+      const { $from } = tr.selection;
+      const block = $from.depth > 0 ? $from.node(1) : null;
+      if (!block?.isTextblock) tr.replaceSelection(new Slice(zones, 0, 0));
+      else {
+        const [start, end] = [$from.before(1), $from.after(1)];
+        const plain = block.type.name === 'paragraph' && (block.attrs.style ?? 'body') === 'body';
+        if (plain && block.content.size === 0) tr.replaceWith(start, end, zones);
+        else if (!splits(block) || $from.parentOffset === block.content.size) tr.insert(end, zones);
+        else if ($from.parentOffset === 0) tr.insert(start, zones);
+        else tr.split($from.pos).insert($from.pos + 1, zones);
+      }
+    }
+    view.dispatch(tr.setMeta('paste', true).setMeta('uiEvent', 'paste'));
+  };
+
   return {
     props: {
       ...base,
@@ -296,13 +331,17 @@ export function zoneClipboard<E>(
           nothingLeft = false;
           return true;
         }
-        let zones = false;
+        let zones = 0;
         slice.content.forEach((n) => {
-          if (isZone(n)) zones = true;
+          if (isZone(n)) zones += 1;
         });
-        if (zones) {
+        if (zones > 0) {
           host.flush();
-          // A drawing pasted with one selected whole goes after it: copied and pasted at once, it makes a second.
+          if (zones === slice.content.childCount) {
+            placeZones(view, slice.content);
+            return true;
+          }
+          // Among words too, a drawing pasted with one selected whole goes after it.
           const { selection } = view.state;
           if (selection instanceof NodeSelection && isZone(selection.node)) {
             const tr = view.state.tr.insert(selection.to, slice.content);
@@ -313,6 +352,26 @@ export function zoneClipboard<E>(
         }
         return base.handlePaste?.(view, event, slice) ?? false;
       },
+    },
+    put: (view, { copy, elements }) => {
+      reading.clear();
+      const id = `pasted-${crypto.randomUUID()}`;
+      reading.set(id, { copy, elements });
+      const { zone, wrap, align, roomAbove, box } = copy;
+      const node = schema.nodes.zone!.create({
+        id,
+        zone,
+        wrap,
+        align,
+        roomAbove,
+        width: side(box.width),
+        height: side(box.height),
+      });
+      const { content } = admitted(new Slice(Fragment.from(node), 0, 0), view);
+      nothingLeft = false;
+      if (content.size === 0) return;
+      host.flush();
+      placeZones(view, content);
     },
     take: (view) => {
       if (reading.size === 0) return null;

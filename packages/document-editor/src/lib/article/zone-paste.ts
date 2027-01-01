@@ -44,6 +44,20 @@ export type ZoneModel = {
     },
     box: Box,
   ) => Element[];
+  /** The zone some elements make on their own: which kind, how big in a text area this size, their box, their scale. */
+  zonePlanFor: (
+    added: readonly Element[],
+    all: readonly Element[],
+    textWidth: number,
+    textHeight: number,
+  ) => {
+    zone: ArticleZoneBlock['zone'];
+    width: number;
+    height: number;
+    bounds: Box;
+    scale: number;
+    align?: ArticleZoneBlock['align'];
+  };
 };
 
 const zonesOf = (doc: ArticleFlow | undefined): ArticleZoneBlock[] =>
@@ -83,6 +97,69 @@ export function zoneContents(
     elements,
   };
 }
+
+/**
+ * Elements copied from a canvas as a zone's part of a paste: the zone they make on their own (zonePlanFor), every one of
+ * them inside its box however far apart they stood, the box as big as it has to be for the paste to scale it down to the
+ * text area. An arrow's end on something not copied comes free where that stands on the tab, and an arrow with an end
+ * nowhere to be found is left out, as the canvas's own paste leaves it. Null when nothing is left.
+ */
+export function canvasContents(
+  tab: Tab,
+  copied: readonly Element[],
+  text: { width: number; height: number },
+  model: Pick<ZoneModel, 'zonePlanFor'>,
+): { copy: ZoneCopy; elements: Element[] } | null {
+  let els = copied.filter((el) => el.type !== 'article-note');
+  const here = new Set(tab.elements.map((el) => el.id));
+  // An arrow left out can strand another that ends on it.
+  for (;;) {
+    const own = new Set(els.map((el) => el.id));
+    const found = (ep: ArrowEnd) =>
+      ep.kind === 'free' || own.has(targetOf(ep)) || here.has(targetOf(ep));
+    const next = els.filter((el) => el.type !== 'arrow' || (found(el.from) && found(el.to)));
+    if (next.length === els.length) break;
+    els = next;
+  }
+  if (els.length === 0) return null;
+  const own = new Set(els.map((el) => el.id));
+  const elements = els.map((el): Element => {
+    if (el.type !== 'arrow') return el;
+    const end = (ep: ArrowEnd): ArrowEnd =>
+      ep.kind === 'free' || own.has(targetOf(ep))
+        ? ep
+        : { kind: 'free', ...endpointPosition(ep, tab.elements) };
+    return { ...el, from: end(el.from), to: end(el.to) };
+  });
+  const { zone, bounds, scale, align, ...plan } = model.zonePlanFor(
+    elements,
+    elements,
+    text.width,
+    text.height,
+  );
+  // An object is its zone; a drawing stands in the middle of a zone of the planned size.
+  const width = zone === 'object' ? bounds.width : Math.min(plan.width, text.width) / scale;
+  const height = zone === 'object' ? bounds.height : plan.height / scale;
+  return {
+    copy: {
+      zone,
+      wrap: 'inline',
+      align: align ?? 'center',
+      roomAbove: false,
+      box: {
+        x: bounds.x + (bounds.width - width) / 2,
+        y: bounds.y + (bounds.height - height) / 2,
+        width,
+        height,
+      },
+    },
+    elements,
+  };
+}
+
+type ArrowEnd = Extract<Element, { type: 'arrow' }>['from'];
+const targetOf = (ep: Exclude<ArrowEnd, { kind: 'free' }>): string =>
+  ep.kind === 'pinned' ? ep.elementId : ep.arrowId;
 
 const openLayers = (tab: Tab) =>
   (tab.layers ?? []).filter((l) => isLayerVisible(l) && !isLayerLocked(l));

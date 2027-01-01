@@ -1,33 +1,56 @@
 // A plan's snapshots (docs/specs/013-workspace/snapshots.md): snapshot, edit, revert gives the snapshot back (tabs with
 // their ids and folders, card types, cards with their keys, Sheets with their cells); threads and rules are kept; a
 // sixth drops the oldest; only an Editor of the whole plan sees them, a token is refused; a stale write is fenced.
-import { describe, expect, it, vi } from 'vitest';
+import {
+  describeSnapshots,
+  SNAPSHOT_OWNER,
+  snapshotKit,
+} from '@liveworkspace/api-core/testing/snapshots-suite';
+import { describe, expect, it } from 'vitest';
 import { defaultCatalogue, type Item } from '@liveplanner/items';
-import type { Element } from '@liveplanner/project';
+
 import type { SheetJson } from '@liveplanner/sheets';
 import { SNAPSHOT_GENERATION_HEADER } from '@liveworkspace/snapshots';
 import { insertItems, listItems, readItem } from '../db/items';
 import { insertSheetStatements } from '../db/sheets';
-import { getTab, upsertTab } from '../db/tabs';
-import type { PlanGrant } from '../index-service';
+import { deleteTabRow, getTab, upsertTab } from '../db/tabs';
+
 import { makeTestRouteContext } from '../routes/test-route-context';
-import { sqliteD1 } from '../test-sqlite-d1';
-import type { PlanEnv } from '../types';
+import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
+
 import { readPlanHead, setPlanItemTypes } from './plan-content';
 import { servePlanSnapshots } from './plan-snapshots';
 
-const OWNER = 'user_ada';
-const PERSON = { id: OWNER, name: 'Ada', color: '#123456' };
-
-const box = (id: string): Element => ({
-  id,
-  type: 'shape',
+const snapshots = {
+  item: 'project',
+  store: 'plan',
+  sqliteD1,
+  makeTestRouteContext,
+  serveSnapshots: servePlanSnapshots,
+  startItem: (db: SqliteD1) => {
+    db.sql.exec(
+      `INSERT INTO test_plans (id, owner_id, name, shareable, saved_at, created_at) VALUES ('A', '${SNAPSHOT_OWNER}', 'Roadmap', 0, 1, 1)`,
+    );
+  },
+  upsertTab,
   shape: 'square',
-  x: 0,
-  y: 0,
-  width: 100,
-  height: 100,
+};
+
+describeSnapshots({
+  ...snapshots,
+  getTab,
+  deleteTabRow,
+  beside: null,
+  charts: false,
+  connectedTabs: true,
+  namedVersions: null,
+  generationHeader: SNAPSHOT_GENERATION_HEADER,
+  write: ['POST', '/items'],
 });
+
+const { arrange: arrangeTabs } = snapshotKit(snapshots);
+
+const PERSON = { id: SNAPSHOT_OWNER, name: 'Ada', color: '#123456' };
 
 const card = (id: string, key: number, title: string): Item => ({
   id,
@@ -54,53 +77,13 @@ const sheet: SheetJson = {
   updatedBy: PERSON,
 };
 
-const grantOf = (over: Partial<PlanGrant> = {}): PlanGrant => ({
-  item: 'A',
-  level: 'edit',
-  tab: null,
-  sub: OWNER,
-  team: null,
-  exp: 9_999_999_999,
-  shareCode: null,
-  token: 'signed',
-  ...over,
-});
-
 async function arrange() {
-  const db = sqliteD1({});
-  const reverted = vi.fn();
-  const env = { ...db.env, SNAPSHOT_REVERTED: reverted } as PlanEnv;
-  db.sql.exec(
-    `INSERT INTO test_plans (id, owner_id, name, shareable, saved_at, created_at) VALUES ('A', '${OWNER}', 'Roadmap', 0, 1, 1)`,
-  );
-  await upsertTab(env, 'A', { id: 't1', name: 'One', elements: [box('b1')] }, 0);
-  await upsertTab(env, 'A', { id: 't2', name: 'Two', elements: [box('b2')] }, 1);
-  db.sql.prepare("UPDATE plan_tabs SET folder = 'Later' WHERE tab_id = 't2'").run();
+  const world = await arrangeTabs();
+  const { env } = world;
   await setPlanItemTypes(env, 'A', defaultCatalogue());
   await insertItems(env, 'A', [card('c1', 1, 'Write it'), card('c2', 2, 'Ship it')]);
   await env.PLAN_DB.batch(insertSheetStatements(env, 'A', sheet, 5));
-  const send = (
-    method: string,
-    path: string,
-    opts: {
-      body?: unknown;
-      grant?: PlanGrant | null;
-      token?: boolean;
-      headers?: Record<string, string>;
-    } = {},
-  ) => {
-    const ctx = makeTestRouteContext(method, `/api/projects/A${path}`, {
-      owner: OWNER,
-      accountUserId: OWNER,
-      env,
-      body: opts.body,
-      headers: opts.headers,
-      grant: opts.grant === undefined ? grantOf() : opts.grant,
-      token: opts.token ? { id: 'tok_1' } : null,
-    });
-    return servePlanSnapshots(ctx, async () => new Response('handled'));
-  };
-  return { db, env, send, reverted };
+  return world;
 }
 
 const cellInput = (db: ReturnType<typeof sqliteD1>) =>
@@ -183,42 +166,5 @@ describe('plan snapshots', () => {
     ]);
     expect((await readItem(env, 'A', 'r3'))?.fields['formRound']).toBe(2);
     expect(await readItem(env, 'A', 'r4')).toBeNull();
-  });
-
-  it('keeps the latest five: a sixth drops the oldest', async () => {
-    const { send } = await arrange();
-    for (let i = 0; i < 6; i += 1) await send('POST', '/snapshots', { body: { name: `n${i}` } });
-    const list = await (
-      await send('GET', '/snapshots')
-    ).json<{
-      snapshots: { name: string }[];
-    }>();
-    expect(list.snapshots.map((s) => s.name)).toEqual(['n5', 'n4', 'n3', 'n2', 'n1']);
-  });
-
-  it('only an Editor of the whole plan sees them; a token is refused', async () => {
-    const { send } = await arrange();
-    expect((await send('GET', '/snapshots')).status).toBe(200);
-    for (const grant of [
-      grantOf({ level: 'participate' }),
-      grantOf({ level: 'view' }),
-      grantOf({ tab: 't1' }),
-      null,
-    ]) {
-      expect((await send('GET', '/snapshots', { grant })).status).toBe(404);
-      expect((await send('POST', '/snapshots', { grant })).status).toBe(404);
-    }
-    expect((await send('POST', '/snapshots', { token: true })).status).toBe(403);
-  });
-
-  it('fences a write from before the revert and passes everything else on', async () => {
-    const { send } = await arrange();
-    const taken = await send('POST', '/snapshots', { body: {} });
-    const { snapshot } = await taken.json<{ snapshot: { id: string } }>();
-    await send('POST', `/snapshots/${snapshot.id}/revert`);
-    const stale = await send('POST', '/items', { headers: { [SNAPSHOT_GENERATION_HEADER]: '0' } });
-    expect(stale.status).toBe(409);
-    const fresh = await send('POST', '/items', { headers: { [SNAPSHOT_GENERATION_HEADER]: '1' } });
-    expect(await fresh.text()).toBe('handled');
   });
 });

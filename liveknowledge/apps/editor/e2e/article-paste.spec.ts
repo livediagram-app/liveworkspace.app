@@ -133,3 +133,146 @@ test('a drawing cut and pasted comes back with what is in it, and again as a sec
   await expect(shapes).toHaveCount(0);
   expectNoPageErrors(pageErrors);
 });
+
+// article-pages.md "Drawings on the clipboard": shapes copied from a canvas used to land wherever their old place on the
+// canvas fell on the page. Real layout decides where they stand, so a real browser checks it.
+test('shapes copied from a canvas land where the caret is, all of them inside however far apart', async ({
+  page,
+  pageErrors,
+}) => {
+  await page.goto('/new?template=article');
+  const editor = page.locator('.ProseMirror').first();
+  await editor.waitFor({ timeout: 30_000 });
+  await ensureEditing(page);
+  const pasteShapes = (far: { x: number; y: number }) =>
+    page.evaluate(
+      ([kind, at]) => {
+        const box = (id: string, x: number, y: number) => ({
+          id,
+          type: 'shape',
+          shape: 'square',
+          x,
+          y,
+          width: 120,
+          height: 60,
+          label: id,
+        });
+        const data = new DataTransfer();
+        data.setData(
+          'text/plain',
+          JSON.stringify({
+            kind,
+            schemaVersion: 2,
+            copiedAt: 0,
+            elements: [box('Paste One', 0, 0), box('Paste Two', at.x, at.y)],
+          }),
+        );
+        document.activeElement?.dispatchEvent(
+          new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+        );
+      },
+      ['liveknowledge.elements', far] as const,
+    );
+  const shapes = page
+    .locator('[data-canvas-a11y-root] [data-element-id]')
+    .filter({ hasText: /^Paste (One|Two)/ });
+  const body = editor.locator('p.article-body').first();
+  const words = (await body.textContent())!;
+  for (const far of [
+    { x: 240, y: 0 },
+    { x: 1_500, y: 2_600 },
+  ]) {
+    await body.click({ position: { x: 4, y: 8 } });
+    await page.keyboard.press('Home');
+    for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
+    await expect
+      .poll(() => page.evaluate(() => getSelection()?.anchorOffset), 'the caret is five letters in')
+      .toBe(5);
+    // The editor hears of a caret moved by a key on the next frame.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))));
+    await pasteShapes(far);
+    // The paragraph is cut in two round it.
+    const zone = editor.locator('p.article-body + .article-zone').first();
+    await expect(zone).toBeVisible();
+    await expect(body).toHaveText(words.slice(0, 5));
+    await expect(shapes).toHaveCount(2);
+    await expect
+      .poll(async () => {
+        const z = (await zone.boundingBox())!;
+        const boxes = await shapes.evaluateAll((els) =>
+          els.map((el) => {
+            const r = el.getBoundingClientRect();
+            return [r.left, r.top, r.right, r.bottom] as const;
+          }),
+        );
+        return boxes.every(
+          ([l, t, r, b]) => l >= z.x && t >= z.y && r <= z.x + z.width && b <= z.y + z.height,
+        );
+      }, 'both shapes stand inside the drawing')
+      .toBe(true);
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect(shapes).toHaveCount(0);
+    await expect(body).toHaveText(words);
+  }
+  expectNoPageErrors(pageErrors);
+});
+
+// article-pages.md "Zones" and editing.md "Cancel": a phone draws the page narrower, and what it measures there is never
+// the drawing's size; and what was added while editing goes with Cancel.
+test('typing on a phone leaves a drawing its size, and Cancel takes the drawing away whole', async ({
+  page,
+  pageErrors,
+}) => {
+  await page.goto('/new?template=article');
+  const editor = page.locator('.ProseMirror').first();
+  await editor.waitFor({ timeout: 30_000 });
+  await ensureEditing(page);
+  await editor.locator('p.article-body').first().click();
+  await page.keyboard.press('End');
+  await page.evaluate(() => {
+    const box = (id: string, y: number) => ({
+      id,
+      type: 'shape',
+      shape: 'square',
+      x: 0,
+      y,
+      width: 120,
+      height: 60,
+      label: id,
+    });
+    const data = new DataTransfer();
+    data.setData(
+      'text/plain',
+      JSON.stringify({
+        kind: 'liveknowledge.elements',
+        schemaVersion: 2,
+        copiedAt: 0,
+        elements: [box('Tall One', 0), box('Tall Two', 185)],
+      }),
+    );
+    document.activeElement?.dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+    );
+  });
+  const zone = editor.locator('p.article-body + .article-zone').first();
+  await expect(zone).toBeVisible();
+  const height = () => zone.evaluate((el) => (el as HTMLElement).offsetHeight);
+  const wide = await height();
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(height, 'drawn smaller on a phone').toBeLessThan(wide * 0.7);
+  await editor.focus();
+  await page.keyboard.press('ControlOrMeta+End');
+  await page.keyboard.type(' Typed on a phone.');
+  await expect(editor).toContainText('Typed on a phone.');
+  await editor.blur();
+  await page.setViewportSize(size);
+  await expect.poll(height, 'its own size again').toBe(wide);
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await page.getByRole('button', { name: 'Discard Changes' }).click();
+  await expect(
+    page.locator('[data-canvas-a11y-root] [data-element-id]').filter({ hasText: /^Tall/ }),
+  ).toHaveCount(0);
+  await expect(editor).not.toContainText('Typed on a phone.');
+  expectNoPageErrors(pageErrors);
+});

@@ -101,7 +101,8 @@ export type DialogTarget =
   | {
       kind: 'sync-local';
       item: ThisBrowserItem;
-      to: { folderId: string | null; teamId: string | null };
+      // A place the person chose, or the name of the local folder it is in: the dialog finds the account's own.
+      to: { folderId: string | null; teamId: string | null } | { named: string };
       archived?: boolean;
     }
   // An archived document opened: it says so, with Change Folder (one-explorer.md "Archived").

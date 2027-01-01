@@ -1,216 +1,45 @@
+// `export --all` (CLI29, E24) and a pull file read offline (CLI70), through the whole command: the suite every product
+// CLI runs, over this CLI's formats and views.
 import { describe, expect, it } from 'vitest';
-import {
-  SITE_ENVELOPE_KIND,
-  type ArrowElement,
-  type ShapeElement,
-  type Tab,
-} from '@livesites/design';
 import { SITE_TEMPLATES, buildSiteFromTemplate } from '@livesites/templates/site';
+import {
+  describeExportViews,
+  exportViewsKit,
+  square,
+  type LooseTab,
+} from '@liveworkspace/cli-kit/testing/suites/export-views';
+import { ITEM } from '../item';
 import { run } from '../main';
-import { pullFileText, type PullFile } from '../sync/pull-file';
-import { fakeIo, NOW, TOKEN, type FakeIo, type Route } from '../testing/fake-io';
-import { EXPORT_RATE_RETRY_MS } from './export';
+import { PULL_FILES } from '../sync/pull-file';
+import { fakeIo } from '../testing/fake-io';
 
-// `export --all` (CLI29, E24) and a pull file read offline (CLI70), through the whole command.
-
-const HOST = 'https://livesites.app';
-const square = (id: string, label: string, x = 0): ShapeElement => ({
-  id,
-  type: 'shape',
-  shape: 'square',
-  x,
-  y: 0,
-  width: 120,
-  height: 60,
-  label,
-});
-
-type HostDoc = { name: string; tabs: (Tab & { folder?: string })[]; status?: number };
-
-function host(docs: Record<string, HostDoc>, options: { limited?: number } = {}) {
-  let limited = options.limited ?? 0;
-  const route: Route = (_request, url) => {
-    const path = url.pathname;
-    if (path === '/api/capabilities')
-      return Response.json({ apiBase: `${HOST}/api`, authEnabled: true, siteFormat: 2 });
-    if (path === '/api/teams') return Response.json({ teams: [] });
-    if (path === '/api/sites') {
-      if (limited > 0) {
-        limited -= 1;
-        return Response.json({ error: 'rate_limited' }, { status: 429 });
-      }
-      return Response.json({
-        sites: Object.entries(docs).map(([id, d]) => ({
-          id,
-          name: d.name,
-          savedAt: NOW,
-          ownerId: 'u',
-        })),
-      });
-    }
-    const m = /^\/api\/sites\/([^/]+)(?:\/tabs\/([^/]+)(\/render\.svg)?)?$/.exec(path);
-    const site = m ? docs[m[1]!] : undefined;
-    if (!m || !site) return undefined;
-    if (site.status) return Response.json({ error: 'forbidden' }, { status: site.status });
-    if (!m[2])
-      return Response.json({
-        site: {
-          id: m[1],
-          name: site.name,
-          tabs: site.tabs.map((t, i) => ({
-            id: t.id,
-            name: t.name,
-            orderIndex: i,
-            ...(t.folder ? { folder: t.folder } : {}),
-          })),
-        },
-      });
-    const tab = site.tabs.find((t) => t.id === m[2]);
-    if (!tab) return undefined;
-    if (m[3]) return new Response(`<svg data-tab="${tab.id}"/>`);
-    const { folder: _f, ...plain } = tab;
-    return new Response(JSON.stringify({ tab: plain }), { headers: { ETag: 'W/"5"' } });
-  };
-  return route;
-}
-
-async function cli(argv: string[], route: Route, io?: FakeIo) {
-  const used = io ?? fakeIo({ env: { LIVESITES_TOKEN: TOKEN }, routes: [route] });
-  const [o, e] = [used.out().length, used.err().length];
-  const code = await run(argv, used);
-  return { code, io: used, out: used.out().slice(o), err: used.err().slice(e) };
-}
-
-const link: ArrowElement = {
-  id: 'link',
-  type: 'arrow',
-  from: { kind: 'free', x: 120, y: 30 },
-  to: { kind: 'free', x: 200, y: 30 },
-};
-const flow: Tab = {
-  id: 'flow-0001',
-  name: 'Flow',
-  elements: [square('web', 'Web app'), square('api', 'API', 200), link],
-};
-const docs: Record<string, HostDoc> = {
-  'aaaa0001-site': {
-    name: 'Shop',
-    tabs: [
-      { ...flow, folder: 'Core' },
-      { id: 'flow-0002', name: 'Flow', elements: [] },
-    ],
-  },
-  'bbbb0002-site': { name: 'Shop', tabs: [] },
-  'cccc0003-site': { name: 'Notes', tabs: [{ id: 'n1', name: 'N', elements: [] }] },
-};
-
-describe('export --all', () => {
-  it('writes every site as the editor’s envelope by default, telling apart sites of one name', async () => {
-    const { code, out, io } = await cli(['export', '--all', '--to', 'backup'], host(docs));
-    expect(code).toBe(0);
-    expect(out.trim().split('\n')).toEqual([
-      'backup/shop-aaaa0001.livesites.json',
-      'backup/shop-bbbb0002.livesites.json',
-      'backup/notes.livesites.json',
-      '3 sites · 3 files',
-    ]);
-    const envelope = JSON.parse(
-      io.fileMap.get('backup/shop-aaaa0001.livesites.json')!.data,
-    ) as PullFile;
-    expect(envelope.kind).toBe(SITE_ENVELOPE_KIND);
-    expect(envelope.site.tabs[0]).toMatchObject({ id: 'flow-0001', folder: 'Core' });
-    expect(envelope).not.toHaveProperty('livesitesSync');
-  });
-
-  it('writes each tab as SVG, telling apart tabs of one name', async () => {
-    const one = { 'aaaa0001-site': docs['aaaa0001-site']! };
-    const { out } = await cli(
-      ['export', '--all', '--to', 'out', '--format', 'svg, svg'],
-      host(one),
-    );
-    expect(out.trim().split('\n')).toEqual([
-      'out/shop/flow-flow-0001.svg',
-      'out/shop/flow-flow-0002.svg',
-      '1 site · 2 files',
-    ]);
-  });
-
-  it('waits out the rate limit, the host client first, and gives up after three more tries', async () => {
-    const patient = await cli(
-      ['export', '--all', '--to', 'b'],
-      host({ 'cccc0003-site': docs['cccc0003-site']! }, { limited: 2 }),
-    );
-    expect(patient.code).toBe(0);
-    // Two 429s the host client waits out itself (transport.ts); a fourth in a row is export's to wait a minute on.
-    expect(patient.io.slept).toEqual([5_000, 15_000]);
-    const longer = await cli(
-      ['export', '--all', '--to', 'b'],
-      host({ 'cccc0003-site': docs['cccc0003-site']! }, { limited: 4 }),
-    );
-    expect(longer.code).toBe(0);
-    expect(longer.io.slept).toEqual([5_000, 15_000, 30_000, EXPORT_RATE_RETRY_MS]);
-    expect((await cli(['export', '--all', '--to', 'b'], host(docs, { limited: 16 }))).code).toBe(6);
-  });
-
-  it('reports a site it cannot read and exports the rest, exiting with the failure', async () => {
-    const { code, out, err } = await cli(
-      ['export', '--all', '--to', 'b'],
-      host({
-        ...docs,
-        'dddd0004-site': { name: 'Locked', tabs: [], status: 403 },
-        'eeee0005-site': { name: 'Also locked', tabs: [], status: 403 },
-      }),
-    );
-    expect(code).toBe(4);
-    expect(out).toContain('3 sites · 3 files');
-    expect(err).toContain('"Locked":');
-  });
-
-  it('needs --all and a known format', async () => {
-    const without = await cli(['export', '--to', 'b'], host(docs));
-    expect([without.code, without.err]).toEqual([2, expect.stringContaining('add --all')]);
-    const unknown = await cli(['export', '--all', '--to', 'b', '--format', 'json,md'], host(docs));
-    expect([unknown.code, unknown.err]).toEqual([2, expect.stringContaining('unknown format md')]);
-    expect((await cli(['export', '--all', '--to', 'b', '--format', ','], host(docs))).code).toBe(2);
-  });
-});
-
-describe('a pull file read offline', () => {
-  const file: PullFile = {
-    kind: 'livesites.site',
-    schemaVersion: 1,
-    exportedAt: NOW,
-    site: {
-      id: 'aaaa0001-site',
-      name: 'Shop',
-      tabs: [
-        { ...flow, site: buildSiteFromTemplate(SITE_TEMPLATES.find((t) => t.id === 'bakery')!) },
-        { id: 'other-01', name: 'Other', elements: [square('old', 'Old')] },
-      ],
+const facts = {
+  item: ITEM,
+  files: PULL_FILES,
+  fakeIo,
+  run,
+  host: 'https://livesites.app',
+  fields: {},
+  counted: { one: 'site', many: 'sites' },
+  texts: [],
+  drawn: 'SVG',
+  unknownFormat: 'md',
+  withoutAll: 'add --all',
+  fileTabs: (flow: LooseTab) => [
+    {
+      ...flow,
+      site: buildSiteFromTemplate(SITE_TEMPLATES.find((t) => t.id === 'bakery')!),
     },
-    livesitesSync: {
-      host: HOST,
-      pulledAt: NOW,
-      tabs: { 'flow-0001': { rev: 9, hash: 'h', settingsHash: 's' } },
-    },
-  };
-  // No token and no host: nothing is read but the file.
-  const offline = (argv: string[], text = pullFileText(file)) => {
-    const io = fakeIo({ files: { 'shop.livesites.json': text } });
-    return cli(argv, () => undefined, io);
-  };
+    { id: 'other-01', name: 'Other', elements: [square('old', 'Old')] },
+  ],
+  jsonView: null,
+};
 
-  it('lists its tabs and prints its overview, with the pulled revisions', async () => {
-    const ls = await offline(['tab', 'ls', 'shop.livesites.json']);
-    expect(ls.code).toBe(0);
-    expect(ls.out).toContain('"Flow"');
-    const overview = await offline(['site', 'view', 'shop.livesites.json']);
-    expect(overview.code).toBe(0);
-    expect(overview.out).toContain('Shop');
-    expect(overview.out).toContain('rev 9');
-    expect(overview.io.requests).toEqual([]);
-  });
+describeExportViews(facts);
 
+const { offline } = exportViewsKit(facts);
+
+describe('a pull file’s site read offline', () => {
   it('prints the site, one page of it, its comments and the plain tab', async () => {
     const view = (...flags: string[]) => offline(['tab', 'view', 'shop.livesites.json', ...flags]);
     const site = await view();
@@ -243,16 +72,5 @@ describe('a pull file read offline', () => {
       2,
       expect.stringContaining('is a pull file: only site view, tab ls and tab view read it'),
     ]);
-  });
-
-  it('names a file that is not a pull file, and treats a missing one as a site name', async () => {
-    const broken = await offline(['tab', 'ls', 'shop.livesites.json'], '{');
-    expect([broken.code, broken.err]).toEqual([
-      1,
-      expect.stringContaining('shop.livesites.json: not JSON'),
-    ]);
-    // A path that names no file is a site name, looked up on the host.
-    const absent = await offline(['tab', 'ls', 'gone.livesites.json']);
-    expect(absent.io.requests.length).toBeGreaterThan(0);
   });
 });
