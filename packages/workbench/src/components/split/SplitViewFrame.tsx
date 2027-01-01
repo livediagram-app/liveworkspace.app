@@ -14,7 +14,7 @@ import { useBodyEndAnchor } from '../../hooks/ui/useBodyEndAnchor';
 import { useIsMobileViewport } from '../../hooks/ui/useIsMobileViewport';
 import { useSplitView } from '../../hooks/ui/useSplitView';
 import { useViewportWidth } from '../../hooks/ui/useViewportWidth';
-import { EDITOR_VIEWPORT_ATTR } from '../../lib/editor-viewport';
+import { EDITOR_VIEWPORT_ATTR, EDITOR_VIEWPORT_EVENT } from '../../lib/editor-viewport';
 import {
   anchorFromEditorView,
   editorViewFromAnchor,
@@ -214,6 +214,12 @@ export function createSplitViewFrame<T extends SplitTab>({
       const dx = (editorBox.width - last.width) / 2;
       viewport.setOffset((o) => ({ x: o.x + dx, y: o.y }));
     }, [editorBox.width, viewportWidth, activeId, viewport]);
+
+    // The pane has its new place: chrome measured against it (the palette strip) measures again, before paint. The
+    // window's own `resize` reaches that chrome before this box has moved.
+    useLayoutEffect(() => {
+      window.dispatchEvent(new Event(EDITOR_VIEWPORT_EVENT));
+    }, [editorBox.left, editorBox.width]);
 
     // The chrome slides in from the side it left when the editor changes panes (split-view.css). Set
     // for the move, then cleared, so a panel opened later doesn't slide in too. Safe to lift: the

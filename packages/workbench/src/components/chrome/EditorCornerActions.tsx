@@ -16,6 +16,7 @@ import { ShareVisibilityButton } from './ShareVisibilityButton';
 import { shareStateOf, shareStatesLabel, shareStatesOf, type ItemVisibility } from './share-states';
 import type { VisibilityActions } from './share-states';
 import { useUiScale } from '../providers/ui-scale';
+import { watchEditorViewport } from '../../lib/editor-viewport';
 import { toSurfacePx, uiScaleStyle } from '../../lib/ui-scale';
 import { useIsMobileViewport } from '../../hooks/ui/useIsMobileViewport';
 import { usePublishPhoneApps, type ItemName } from './phone-apps/phone-apps-store';
@@ -220,12 +221,12 @@ function CornerCard({
     observer?.observe(el);
     const menu = document.querySelector<HTMLElement>('[data-toolbar-menu]');
     if (menu) observer?.observe(menu);
-    window.addEventListener('resize', judge);
+    const stopWatching = watchEditorViewport(judge);
     window.addEventListener(STRIP_NAMED_EVENT, judge);
     return () => {
       cancelAnimationFrame(settle);
       observer?.disconnect();
-      window.removeEventListener('resize', judge);
+      stopWatching();
       window.removeEventListener(STRIP_NAMED_EVENT, judge);
     };
   }, [compact, joined, joinedWidth, scale]);

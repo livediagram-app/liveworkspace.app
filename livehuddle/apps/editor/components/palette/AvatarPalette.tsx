@@ -27,6 +27,7 @@ import {
 } from '@liveworkspace/workbench/components/palette/ToolbarStripPopover';
 import { useBarLabels } from '@liveworkspace/workbench/components/palette/useBarLabels';
 import { useStripCrowding } from '@liveworkspace/workbench/components/palette/useStripCrowded';
+import { watchEditorViewport } from '@liveworkspace/workbench/lib/editor-viewport';
 import { CORNER_CARD_EVENT } from '@liveworkspace/workbench/components/canvas/menu-join';
 import { buildingStripWidth, centredRect, roomForBuildingStrip } from './strip-hold-room';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
@@ -221,11 +222,11 @@ export function AvatarPalette(props: AvatarPaletteProps) {
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(cardRef.current);
-    window.addEventListener('resize', measure);
+    const stopWatching = watchEditorViewport(measure);
     window.addEventListener(CORNER_CARD_EVENT, measure);
     return () => {
       observer.disconnect();
-      window.removeEventListener('resize', measure);
+      stopWatching();
       window.removeEventListener(CORNER_CARD_EVENT, measure);
     };
     // Measured afresh as the strip stands centred again or not (the crowded strip stands at the right).

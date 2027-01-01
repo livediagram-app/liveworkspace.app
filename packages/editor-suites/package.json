@@ -8,6 +8,7 @@
     "./canvas-paste-suite": "./src/canvas-paste-suite.tsx",
     "./colour-picker-suite": "./src/colour-picker-suite.tsx",
     "./image-element-view-suite": "./src/image-element-view-suite.tsx",
+    "./menu-tile-names-suite": "./src/menu-tile-names-suite.tsx",
     "./search-panel-suite": "./src/search-panel-suite.tsx",
     "./*": "./src/*.ts"
   },

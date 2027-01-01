@@ -12,7 +12,10 @@ import {
   stripRoomBesideMenu,
   stripTakesGap,
 } from '@liveworkspace/workbench/components/canvas/menu-join';
-import { editorViewportOf } from '@liveworkspace/workbench/lib/editor-viewport';
+import {
+  editorViewportOf,
+  watchEditorViewport,
+} from '@liveworkspace/workbench/lib/editor-viewport';
 
 const CARD = '[data-tour-id="palette"]';
 export const STRIP_FOLD_MAX = 1;
@@ -74,14 +77,14 @@ export function useStripFold(
     mo.observe(card, { attributes: true, subtree: true, attributeFilter: ['data-strip-glyphs'] });
     window.addEventListener(CORNER_CARD_EVENT, later);
     window.addEventListener(STRIP_NAMED_EVENT, later);
-    window.addEventListener('resize', later);
+    const stopWatching = watchEditorViewport(later);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       mo.disconnect();
       window.removeEventListener(CORNER_CARD_EVENT, later);
       window.removeEventListener(STRIP_NAMED_EVENT, later);
-      window.removeEventListener('resize', later);
+      stopWatching();
     };
   }, [ref, enabled, level, named]);
   return level;

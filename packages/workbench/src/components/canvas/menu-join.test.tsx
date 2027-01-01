@@ -271,3 +271,38 @@ describe('the corner card', () => {
     expect(cornerCardCompact(150)).toBe(true);
   });
 });
+
+// docs/specs/007-editor/split-view.md "How the editor fits in its pane" (Work Tracker 2180): the chrome slides 24px in as
+// the editor changes panes, and the strip kept the edge it read on the way after the box had landed.
+describe('the menu box while it slides between panes', () => {
+  afterEach(() => vi.restoreAllMocks());
+  // A box 200px wide, resting 12px in, `slide` px (its own) from there, drawn at `scale`.
+  const sliding = (slide: string, scale = 1, laidOut = 200) => {
+    const el = document.createElement('div');
+    const off = (parseFloat(slide) || 0) * scale;
+    vi.spyOn(el, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(12 + off, 12, 200 * scale, 46),
+    );
+    Object.defineProperty(el, 'offsetWidth', { value: laidOut });
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      translate: slide,
+    } as CSSStyleDeclaration);
+    return el;
+  };
+
+  it('is read where it rests, at any UI scale', () => {
+    expect(menuNaturalRight(sliding('none'))).toBe(212);
+    expect(menuNaturalRight(sliding('24px'))).toBe(212);
+    expect(menuNaturalRight(sliding('-18px 0px'))).toBe(212);
+    expect(menuNaturalRight(sliding('20px', 1.5))).toBe(312);
+    // Not laid out: nothing to scale by.
+    expect(menuNaturalRight(sliding('24px', 1, 0))).toBe(212);
+  });
+
+  it('goes by the width it keeps whole from where it rests too', () => {
+    const el = sliding('24px');
+    el.dataset.menuForm = 'icon';
+    el.dataset.menuNaturalWidth = '280';
+    expect(menuNaturalRight(el)).toBe(292);
+  });
+});
