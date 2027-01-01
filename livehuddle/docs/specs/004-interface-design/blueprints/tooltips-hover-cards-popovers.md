@@ -262,7 +262,7 @@ surface.
 | Preview             | `HINT_CARD_SURFACE`, `w-80 p-2` (it frames a picture)                                          | 8px | 8px   |
 
 - `HINT_CARD_SURFACE`: `rounded-lg border border-slate-200 bg-white shadow-lg` / `dark:border-slate-700 dark:bg-slate-800`.
-- Width is CSS alone: `fit-content` under a maximum, text wraps and never truncates (D28). Once the words have wrapped, `fitToWords` (`hint/fit-to-words.ts`) narrows the surface to its longest line,
+- Width is CSS alone: `fit-content` under a maximum, text wraps and never truncates (D28). Once the words have wrapped, `fitToWords` (`../packages/ui/src/hint/fit-to-words.ts`) narrows the surface to its longest line,
   on opening and on a screen resize, and leaves it alone if that would wrap differently.
   `fit-content` is held to the room right of `left`, so the surface carries a negative right margin of a screen's width:
   a hint beside the right edge stays as wide as its words when they change or the window narrows.
