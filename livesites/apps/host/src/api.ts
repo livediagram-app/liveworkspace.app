@@ -25,13 +25,20 @@ export function getFromApi(
   });
 }
 
+/** `timeoutMs`: past it, it throws; the api may still have done what was asked. */
 export async function postToApi(
   env: ApiEnv,
   path: string,
   body: unknown,
   ip: string | null,
+  timeoutMs?: number,
 ): Promise<Response | null> {
   const headers = new Headers({ 'Content-Type': 'application/json', Accept: 'application/json' });
   if (ip) headers.set('CF-Connecting-IP', ip);
-  return askApi(env, path, { method: 'POST', headers, body: JSON.stringify(body) });
+  return askApi(env, path, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(body),
+    ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}),
+  });
 }

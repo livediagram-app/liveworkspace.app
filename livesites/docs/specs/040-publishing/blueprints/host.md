@@ -23,7 +23,11 @@ Derived from [Hosting](../hosting.md) and [Abuse](../abuse.md) "Reporting a site
 | `src/forms.ts`         | `POST /_form/<code>`: the build's forms, honeypot, time trap, then a kept check; `deliverForm` checks the token and passes the answers to liveplanner                     |
 | `src/contact.ts`       | `POST /_contact/<section id>`: the same for a Contact form; `deliverContact` passes the answers and token to the api                                                      |
 | `src/challenge.ts`     | The check page and its expired page, their policy and script, `siteKeyOf`, `checkFormToken`                                                                               |
-| `src/check.ts`         | `keepCheck` (KV `check:<id>`, 10 minutes, per-network limit), `answerCheck` (the page, its files, its post: take once, the way back, deliver)                             |
+| `src/check.ts`         | `keepCheck` (KV `check:<id>`, 10 minutes, per-network limit), `readKept`, `rewriteKept`, `markSent`, `backIsTheSites`                                                     |
+| `src/check-answer.ts`  | `answerCheck`: the page, its files and its posts (the key cookie, deliver, Try Again, the failed page)                                                                    |
+| `src/failed-page.ts`   | `failedPage` (pure) and `FailCode`, which failures offer Try Again or a change                                                                                            |
+| `src/fields.ts`        | `fieldsOf`, `rowsOf`: the answers under their questions' words, from `_host/contact.json` and `_host/forms.json`                                                          |
+| `src/give-back.ts`     | `giveBack`: the failed page at the site's own address, nothing stored                                                                                                     |
 | `src/site-file.ts`     | `/_file/<code>[/still]`: asks the api what a file's site link opens, and answers its name or picture                                                                      |
 | `src/visit.ts`         | `visitOf`: whether a served page is a view and a visit, and the referring website's name ([Site dashboard](site-dashboard.md))                                            |
 | `src/bots.ts`          | `isBot`: known bots and link previewers by user agent                                                                                                                     |
@@ -50,8 +54,14 @@ has one. Free addresses arrive from the router's `HOST` binding. `workers_dev = 
 - `/live/_check/<id>` (id `[A-Za-z0-9_-]{22}`), `/live/_check/host.css` and `/live/_check/check.js` are answered only
   on `APP_HOST` (any host with `LOCAL_HOSTS` on), before any site lookup; on a custom domain they are the site's own
   paths. A form post with no token is kept and answered `303` to `<APP_ORIGIN>/live/_check/<id>`; the check page's
-  post takes the entry (read, then deleted), checks the site is live and the kept return address's host maps to the
-  same site in KV, delivers, and answers `303` to it at `#form-sent-<id>` or `#form-error-<id>`.
+  post reads the entry, checks the site is live and the kept return address's host maps to the same site in KV,
+  delivers with the entry's `send` id, overwrites the entry without its answers (`sent: true`) and answers `303` to it
+  at `#form-sent-<id>`. A failure answers the failed page with the failure's status and leaves the entry as it was.
+- `GET /live/_check/<id>?k=<key>` answers `303` to the address without `k`, setting `ls_check`. A post with `_try` is Try
+  Again: with the cookie, its `e.<field>` values are written into the entry (same `until`; KV's expiry at least 60 s),
+  then `303` to the check page. `_l` and `_v` pairs carry what was shown, read only when the entry is gone and `Origin`
+  is the app's.
+- Timeouts: the api's contact door 40 s, its challenge door 15 s, liveplanner 20 s. Bodies: 64 KB sent on, 512 KB read.
 - A page file's `frames` metadata becomes its `frame-src` (`withFrames`): each origin that is well formed and in the site
   record's `frameOrigins`, none on a free address.
 - On a custom domain the CSP's `form-action` is `'self' <APP_ORIGIN>`.
@@ -97,6 +107,7 @@ Sites are browsed through the router, `http://localhost:3700/live/<name>`, which
 HEAD, cache headers, the 404 page, every state, redirects, pictures and the Images binding, fonts, the report form and
 its forwarding, free addresses under `/live/<name>` (the slash redirect, the name-moved redirect, the primary
 redirect, the stripped Referer, the rewritten pages, CSS and redirects, no HSTS), and custom domains at the root.
-`challenge.test.ts` drives the person check: keeping a check (id, TTL, rate limit), the check page (copy, policy,
-escaping), single use, expiry, the return address (custom domain, free address, another site's or an unknown host
+`failed-send.test.ts` drives every failure for both kinds of form at both kinds of address, who is shown the answers,
+hostile and very long ones, and trying again. `check.test.ts` drives the person check: keeping a check (id, TTL, rate limit), the check page (copy, policy,
+escaping), sent once, expiry, the return address (custom domain, free address, another site's or an unknown host
 refused) and delivery for both kinds. `rewrite.test.ts` drives `underPrefix` with a stand-in `HTMLRewriter` (`src/testing.ts`).

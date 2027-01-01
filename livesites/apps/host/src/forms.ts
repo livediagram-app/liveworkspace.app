@@ -4,16 +4,57 @@
 // `connect-src 'self'`. Only a code the live build names is passed on (`_host/forms.json`, never served). A filled
 // honeypot is thanked and dropped; a post made under 3 seconds after its page loaded (the form script's `_ts`) is
 // refused; then the person check on the app's host (check.ts). The site keeps nothing.
+import {
+  FORM_PARAGRAPH_MAX,
+  FORM_SHORT_ANSWER_MAX,
+} from '@liveworkspace/model-core/form-answer-limits';
 import type { Env } from './env';
 import { CHALLENGE_WORDS, checkFormToken, TOKEN_FIELD } from './challenge';
-import { botOutcome, formPost, readForm, toCheck, type Outcome, type Place } from './form-post';
+import {
+  botOutcome,
+  formPost,
+  longestOf,
+  MAX_FORM_BYTES,
+  MAX_SHOWN_BYTES,
+  readForm,
+  toCheck,
+  type Failure,
+  type Outcome,
+  type Place,
+} from './form-post';
+import { giveBack } from './give-back';
 import { readHostFile } from './host-files';
+import { momentIn } from './moment';
 
 const CODE = /^[A-Za-z0-9]{22}$/;
 const SECTION = /^[A-Za-z0-9_-]{1,100}$/;
 const QUESTION = /^[A-Za-z0-9_.:-]{1,100}$/;
 
-type HostForm = { multi: string[]; numbers: string[]; ticks: string[] };
+/** The longest liveplanner may take with a response. Past it the response may still be taken, and the next try, by its
+ *  `sendId`, is thanked for it. Safe range 10..30 s. */
+const FORM_TIMEOUT_MS = 20_000;
+
+type HostForm = {
+  multi: string[];
+  numbers: string[];
+  ticks: string[];
+  /** Each question's words and type; absent in a build from before they were kept. */
+  fields?: { id: string; label: string; type: string }[];
+};
+
+/** The longest answer liveplanner takes, by question type, to tell a visitor: liveplanner is who refuses one. */
+const LONGEST: Readonly<Record<string, number>> = {
+  paragraph: FORM_PARAGRAPH_MAX,
+  short: FORM_SHORT_ANSWER_MAX,
+};
+
+/** What is wrong with an answer, in words. */
+function answerError(code: string, id: string, shape: HostForm): string {
+  const max = LONGEST[shape.fields?.find((f) => f.id === id)?.type ?? ''];
+  if (code === 'too_long' && max)
+    return `That answer is too long. Keep it to ${max.toLocaleString('en-GB')} characters.`;
+  return ANSWER_WORDS[code] ?? 'Check this answer.';
+}
 
 /** What the visitor reads for each of liveplanner's refusals of an answer (its `AnswerError`). */
 export const ANSWER_WORDS: Readonly<Record<string, string>> = {
@@ -58,38 +99,73 @@ async function formOf(
 }
 
 /** The answers in liveplanner's shape: several for a multi question, a number for a number or a rating, `true` for
- *  a tick, else the words. Empty answers are left out. */
-export function answersOf(form: URLSearchParams, shape: HostForm): Record<string, unknown> {
+ *  a tick, a date and time as the moment it is in the visitor's zone, else the words. A line break is one character,
+ *  as the page's box counts it (a plain post sends two). Empty answers are left out. */
+export function answersOf(
+  form: URLSearchParams,
+  shape: HostForm,
+  zone: string | null = null,
+): Record<string, unknown> {
   const answers: Record<string, unknown> = {};
   const multi = new Set(shape.multi);
   const numbers = new Set(shape.numbers);
   const ticks = new Set(shape.ticks);
+  const moments = new Set(shape.fields?.filter((f) => f.type === 'datetime').map((f) => f.id));
   for (const key of new Set(form.keys())) {
     if (!key.startsWith('q.')) continue;
     const id = key.slice(2);
     if (!QUESTION.test(id)) continue;
     const values = form
       .getAll(key)
-      .map((v) => v.trim())
+      .map((v) => v.replace(/\r\n/g, '\n').trim())
       .filter(Boolean);
     if (!values.length) continue;
     if (multi.has(id)) answers[id] = values.slice(0, 100);
     else if (ticks.has(id)) answers[id] = true;
     else if (numbers.has(id) && /^-?\d+(\.\d+)?$/.test(values[0]!)) answers[id] = Number(values[0]);
+    else if (moments.has(id)) answers[id] = momentIn(values[0]!, zone);
     else answers[id] = values[0]!.slice(0, 10_000);
   }
   return answers;
 }
 
+const fail = (code: Failure['code'], status: number, message: string): Failure => ({
+  ok: false,
+  code,
+  status,
+  message,
+});
+
+const isAnswer = (name: string) => name.startsWith('q.') && QUESTION.test(name.slice(2));
+
+/** More than one post may carry, and the answer to shorten. */
+function tooLong(form: URLSearchParams): Failure {
+  const errors = Object.fromEntries(
+    longestOf(form, isAnswer).map((name) => [name, 'Make this shorter.']),
+  );
+  return { ...fail('large', 413, FORM_WORDS.large), errors };
+}
+
 async function passOn(
   env: Pick<Env, 'PLANNER_API' | 'FORMS_API_ORIGIN'>,
   code: string,
-  answers: Record<string, unknown>,
+  form: URLSearchParams,
+  shape: HostForm,
   ip: string | null,
+  sendId: string | undefined,
+  zone: string | null,
 ): Promise<Outcome> {
   const headers = new Headers({ 'Content-Type': 'application/json', Accept: 'application/json' });
   if (ip) headers.set('CF-Connecting-IP', ip);
-  const init: RequestInit = { method: 'POST', headers, body: JSON.stringify({ answers }) };
+  const init: RequestInit = {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      answers: answersOf(form, shape, zone),
+      ...(sendId ? { sendId } : {}),
+    }),
+    signal: AbortSignal.timeout(FORM_TIMEOUT_MS),
+  };
   const path = `/api/forms/${code}/responses`;
   let res: Response;
   try {
@@ -100,11 +176,11 @@ async function passOn(
       res = await env.PLANNER_API.fetch(new Request(`https://planner.internal${path}`, init));
     else {
       console.warn('[host] form not passed on', { reason: 'no_planner' });
-      return { ok: false, status: 503, message: FORM_WORDS.failed };
+      return fail('failed', 503, FORM_WORDS.failed);
     }
   } catch (err) {
     console.warn('[host] form not passed on', { reason: String(err) });
-    return { ok: false, status: 502, message: FORM_WORDS.failed };
+    return fail('failed', 502, FORM_WORDS.failed);
   }
   if (res.ok) return { ok: true };
   const body = (await res.json().catch(() => ({}))) as {
@@ -114,14 +190,15 @@ async function passOn(
   if (res.status === 400 && body.error === 'invalid_answers') {
     const errors: Record<string, string> = {};
     for (const [id, code] of Object.entries(body.errors ?? {}))
-      if (QUESTION.test(id)) errors[id] = ANSWER_WORDS[code] ?? 'Check this answer.';
-    return { ok: false, status: 400, message: FORM_WORDS.invalid, errors };
+      if (QUESTION.test(id)) errors[`q.${id}`] = answerError(code, id, shape);
+    return { ...fail('invalid', 400, FORM_WORDS.invalid), errors };
   }
-  if (res.status === 409 || res.status === 404)
-    return { ok: false, status: 409, message: FORM_WORDS.closed };
-  if (res.status === 413) return { ok: false, status: 413, message: FORM_WORDS.large };
-  if (res.status === 429) return { ok: false, status: 429, message: FORM_WORDS.limited };
-  return { ok: false, status: 502, message: FORM_WORDS.failed };
+  // `form_full`: where its responses go holds no more, whatever this one's length.
+  if (res.status === 409 || res.status === 404 || body.error === 'form_full')
+    return fail('closed', 409, FORM_WORDS.closed);
+  if (res.status === 413) return tooLong(form);
+  if (res.status === 429) return fail('limited', 429, FORM_WORDS.limited);
+  return fail('failed', 502, FORM_WORDS.failed);
 }
 
 /** A form's answers, once they carry a token: the api checks it, then liveplanner takes them. */
@@ -132,24 +209,28 @@ export async function deliverForm(
   form: URLSearchParams,
   token: string,
   ip: string | null,
+  /** The response's own id, the same on every try. */
+  sendId?: string,
+  /** The visitor's time zone, which a date and time answer is read in. */
+  zone: string | null = null,
 ): Promise<Outcome> {
   const shape = await formOf(env.SITES_BUCKET, site, code);
-  if (!shape) return { ok: false, status: 404, message: FORM_WORDS.gone };
+  if (!shape) return fail('gone', 404, FORM_WORDS.gone);
   const checked = await checkFormToken(env, { siteId: site.siteId, token }, ip);
   if (checked !== 'ok')
-    return {
-      ok: false,
-      status: checked === 'refused' ? 403 : 502,
-      message: checked === 'refused' ? CHALLENGE_WORDS.refused : FORM_WORDS.failed,
-    };
-  const outcome = await passOn(env, code, answersOf(form, shape), ip);
+    return checked === 'refused'
+      ? fail('refused', 403, CHALLENGE_WORDS.refused)
+      : checked === 'limited'
+        ? fail('limited', 429, FORM_WORDS.limited)
+        : fail('failed', 502, FORM_WORDS.failed);
+  const outcome = await passOn(env, code, form, shape, ip, sendId, zone);
   if (!outcome.ok) console.info(`[host] form ${outcome.status}`, { siteId: site.siteId });
   return outcome;
 }
 
 /** Answers `POST /_form/<code>`: with no token (every plain post), the answers kept and a redirect to the check page;
- *  with one, JSON to a script, else a redirect back to the page at the form's sent or failed message, which the page
- *  shows with no script. */
+ *  with one, JSON to a script, else a redirect back to the page at the form's sent message, which the page shows with
+ *  no script. One that can't be sent gets the page that gives the answers back (give-back.ts). */
 export async function submitForm(
   request: Request,
   env: Env,
@@ -159,17 +240,25 @@ export async function submitForm(
   place: Place,
   now: number = Date.now(),
 ): Promise<Response> {
-  const form = await readForm(request);
+  const form = await readForm(request, MAX_SHOWN_BYTES);
   const section = form?.get('_section') ?? '';
   const post = formPost(request, form, SECTION.test(section) ? section : null, security);
-  if (!CODE.test(code)) return post.reply({ ok: false, status: 404, message: FORM_WORDS.gone });
-  if (!form) return post.reply({ ok: false, status: 413, message: FORM_WORDS.large });
-  if (!(await formOf(env.SITES_BUCKET, site, code)))
-    return post.reply({ ok: false, status: 404, message: FORM_WORDS.gone });
-  const bot = botOutcome(form, now, FORM_WORDS.quick);
-  if (bot) return post.reply(bot);
-  const token = form.get(TOKEN_FIELD) ?? '';
-  if (!token)
-    return toCheck(env, post, form, { kind: 'form', ...site, target: code }, place, FORM_WORDS);
-  return post.reply(await deliverForm(env, site, code, form, token, post.ip));
+  const of = { kind: 'form' as const, target: code, action: `/_form/${code}` };
+  const back = (failure: Failure) => giveBack(env, post, form, site, of, place, failure);
+  if (!CODE.test(code)) return back(fail('gone', 404, FORM_WORDS.gone));
+  if (!form) return back(fail('large', 413, FORM_WORDS.large));
+  try {
+    if (!(await formOf(env.SITES_BUCKET, site, code)))
+      return back(fail('gone', 404, FORM_WORDS.gone));
+    const bot = botOutcome(form, now, FORM_WORDS.quick);
+    if (bot) return bot.ok ? post.reply(bot) : back(bot);
+    if (form.toString().length > MAX_FORM_BYTES) return back(tooLong(form));
+    const token = form.get(TOKEN_FIELD) ?? '';
+    if (!token) return await toCheck(env, post, form, site, of, place, FORM_WORDS);
+    const outcome = await deliverForm(env, site, code, form, token, post.ip);
+    return outcome.ok ? post.reply(outcome) : back(outcome);
+  } catch (err) {
+    console.error('[host] form crashed', { siteId: site.siteId, reason: String(err) });
+    return back(fail('failed', 502, FORM_WORDS.failed));
+  }
 }

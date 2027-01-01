@@ -1,35 +1,23 @@
 // The person check's flow (docs/specs/040-publishing/hosting.md "The person check"): a form post with no token, on a
 // free address or a custom domain alike, is kept in KV (`check:<id>`, 10 minutes) and the visitor is sent to the check
-// page on the app's host, `/live/_check/<id>` (challenge.ts). Its post takes the kept answers once, checks the page to
-// come back to is still the site's own address, has the token checked and the answers passed on (forms.ts,
-// contact.ts), and sends the visitor back at the form's sent or failed message. No answer ever rides in a URL.
+// page on the app's host, `/live/_check/<id>` (check-answer.ts). This file is what is kept: writing it, reading it,
+// and whether the page to come back to is still the site's own. No answer ever rides in a URL.
 import { freeAddressKey, parseFreeAddressPath } from '@livesites/api-schema/publish';
-import {
-  CHALLENGE_JS,
-  CHECK_PREFIX,
-  checkPage,
-  checkPageAnswer,
-  expiredCheckPage,
-  siteKeyOf,
-  TOKEN_FIELD,
-} from './challenge';
-import { deliverContact } from './contact';
+import { CHECK_PREFIX } from './challenge';
 import { localHostsOn, type Env } from './env';
-import { messageAnchor, readForm } from './form-post';
-import { deliverForm } from './forms';
-import { lookupHost, lookupSite } from './lookup';
+import type { FormKind } from './fields';
+import { lookupHost } from './lookup';
 import { trimEndOf } from './paths';
-import { answer, hostCss } from './serve';
 
 /** How long kept answers wait for their check. */
 export const CHECK_TTL_S = 600;
-const CHECK_ID = /^[A-Za-z0-9_-]{22}$/;
-/** The check page's post carries only the token. */
-const MAX_CHECK_BYTES = 8 * 1024;
+export const CHECK_ID = /^[A-Za-z0-9_-]{22}$/;
+/** KV takes no expiry sooner than this. An entry's own `until` still ends it on time. */
+const KV_TTL_MIN_S = 60;
 
 export type KeptCheck = {
   v: 1;
-  kind: 'form' | 'contact';
+  kind: FormKind;
   siteId: string;
   buildId: string;
   /** The form's code, or the Contact section's id. */
@@ -44,9 +32,15 @@ export type KeptCheck = {
   label: string;
   /** When it runs out (ms since the epoch), beside KV's own expiry. */
   until: number;
+  /** The post's own id, passed on with every try, so one that arrived is never made again. */
+  send?: string;
+  /** What the visitor's cookie must hold for the answers to be shown or changed. */
+  key?: string;
+  /** Sent: `body` is empty, and only the way back is left. */
+  sent?: true;
 };
 
-type CheckEnv = Pick<
+export type CheckEnv = Pick<
   Env,
   'SITES_KV' | 'SITES_DOMAIN' | 'APP_HOST' | 'APP_ORIGIN' | 'LOCAL_HOSTS' | 'CHECK_RATE_LIMITER'
 >;
@@ -76,12 +70,12 @@ function newId(): string {
     .replace(/=/g, '');
 }
 
-/** Keeps a post's answers for its check and names the check page; `limited` past the network's limit, `failed` when
- *  KV can't keep them. */
+/** Keeps a post's answers for its check and names the check page, with the key that shows them; `limited` past the
+ *  network's limit, `failed` when KV can't keep them. */
 export async function keepCheck(
   env: CheckEnv,
   ip: string | null,
-  input: Omit<KeptCheck, 'v' | 'until'>,
+  input: Omit<KeptCheck, 'v' | 'until' | 'send' | 'key' | 'sent'>,
   now: number = Date.now(),
 ): Promise<{ url: string } | 'limited' | 'failed'> {
   if (
@@ -90,17 +84,20 @@ export async function keepCheck(
   )
     return 'limited';
   const id = newId();
-  const kept: KeptCheck = { v: 1, ...input, until: now + CHECK_TTL_S * 1000 };
+  const key = newId();
+  const until = now + CHECK_TTL_S * 1000;
+  const kept: KeptCheck = { v: 1, ...input, until, send: newId(), key };
   try {
     await env.SITES_KV.put(checkKey(id), JSON.stringify(kept), { expirationTtl: CHECK_TTL_S });
   } catch (err) {
     console.warn('[host] check not kept', { reason: String(err) });
     return 'failed';
   }
-  return { url: `${appOrigin(env)}${CHECK_PREFIX}${id}` };
+  // The key goes by this redirect alone: the check page swaps it for a cookie and an address without it.
+  return { url: `${appOrigin(env)}${CHECK_PREFIX}${id}?k=${key}` };
 }
 
-/** The kept answers for an id, or null when unknown, malformed or out of time. Never cached: a used one is gone. */
+/** The kept answers for an id, or null when unknown, malformed or out of time. */
 export async function readKept(
   kv: KVNamespace,
   id: string,
@@ -142,69 +139,20 @@ export async function backIsTheSites(env: CheckEnv, kept: KeptCheck): Promise<bo
   return !!record && 'siteId' in record && record.siteId === kept.siteId;
 }
 
-/** Answers `/live/_check/...` on the app's host: the page's two files, the page, and its post. */
-export async function answerCheck(
-  request: Request,
-  env: Env,
-  security: Headers,
-): Promise<Response> {
-  const rest = new URL(request.url).pathname.slice(CHECK_PREFIX.length);
-  const read = request.method === 'GET' || request.method === 'HEAD';
-  if (read && rest === 'host.css') return hostCss(request, security);
-  if (read && rest === 'check.js')
-    return answer(
-      request,
-      CHALLENGE_JS,
-      {
-        path: 'check.js',
-        etag: '"check-1"',
-        size: null,
-        contentType: 'text/javascript; charset=utf-8',
-      },
-      security,
-    );
-  if (!read && request.method !== 'POST') {
-    const headers = new Headers(security);
-    headers.set('Allow', 'GET, HEAD, POST');
-    return new Response(null, { status: 405, headers });
+/** Writes an entry over itself for the time it has left. */
+export async function rewriteKept(kv: KVNamespace, id: string, kept: KeptCheck): Promise<void> {
+  const soonest = Math.ceil(Date.now() / 1000) + KV_TTL_MIN_S;
+  await kv.put(checkKey(id), JSON.stringify(kept), {
+    expiration: Math.max(Math.ceil(kept.until / 1000), soonest),
+  });
+}
+
+/** The answers are gone once sent; what is left sends a second press or a refresh to the sent message too. */
+export async function markSent(kv: KVNamespace, id: string, kept: KeptCheck): Promise<void> {
+  try {
+    await rewriteKept(kv, id, { ...kept, body: '', sent: true });
+  } catch (err) {
+    console.warn('[host] check not marked sent', { reason: String(err) });
+    await kv.delete(checkKey(id)).catch(() => {});
   }
-  const expired = (status: number) => checkPageAnswer(expiredCheckPage(), security, status);
-  if (!CHECK_ID.test(rest)) return expired(404);
-  const kept = await readKept(env.SITES_KV, rest);
-  if (!kept) return expired(410);
-  const show = async () => {
-    const siteKey = await siteKeyOf(env.SITES_BUCKET, kept);
-    if (!siteKey) return expired(410);
-    const html = checkPage({
-      id: rest,
-      kind: kept.kind,
-      siteId: kept.siteId,
-      siteKey,
-      label: kept.label,
-    });
-    return checkPageAnswer(html, security, 200, new URL(kept.back).origin);
-  };
-  if (read) return show();
-  const token = (await readForm(request, MAX_CHECK_BYTES))?.get(TOKEN_FIELD) ?? '';
-  // Send before the widget answered: the page again, the answers still kept.
-  if (!token) return show();
-  // Used once: gone before anything is passed on.
-  await env.SITES_KV.delete(checkKey(rest));
-  if (!(await backIsTheSites(env, kept))) {
-    console.warn('[host] check back address not the site', { siteId: kept.siteId });
-    return expired(410);
-  }
-  const site = await lookupSite(env.SITES_KV, kept.siteId);
-  const ip = request.headers.get('cf-connecting-ip');
-  const answers = new URLSearchParams(kept.body);
-  const outcome =
-    site?.state !== 'live'
-      ? { ok: false }
-      : kept.kind === 'form'
-        ? await deliverForm(env, kept, kept.target, answers, token, ip)
-        : await deliverContact(env, kept, kept.target, answers, token, ip);
-  const headers = new Headers(security);
-  headers.set('Cache-Control', 'no-store');
-  headers.set('Location', `${kept.back}${messageAnchor(kept.section, outcome.ok)}`);
-  return new Response(null, { status: 303, headers });
 }

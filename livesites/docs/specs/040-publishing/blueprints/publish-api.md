@@ -255,6 +255,22 @@ The forms Turnstile widget lists only `www.livesites.app` and `staging.livesites
 the app's host, [Hosting](../hosting.md) "The person check"), and `verifyChallenge` accepts a token only for the host
 of `APP_BASE_URL`; Cloudflare's test keys need no hostname.
 
+## A message sent twice
+
+`POST /api/site-contact` takes an optional `sendId` (`[A-Za-z0-9_-]{16,64}`). `contact-sends.ts` (`ContactSends`, in the
+SiteRegistry's SQLite, its own `CREATE TABLE IF NOT EXISTS`, no migration) keeps
+`contact_sends (key TEXT PRIMARY KEY, step TEXT, busy_until INTEGER, at INTEGER)`, `key` being `<site id>:<sendId>`.
+
+1. `contactState(key)` after the limits and before the token: `sent` is 201, `busy` 409 `sending`, `unsure` 409 `unsure`.
+2. `claimContact(key, 'plan' | 'email')` holds it for 60 s (`SEND_HOLD_MS`). A claim that runs out is open again when its
+   step was `plan` (liveplanner makes the card once by the id), and `unsure` when it was `email`.
+3. `settleContact(key, end)`: `sent`; `none` (nothing was made: the row goes); `plan` (a card may have been, so a later
+   403 or `not_checked` is 503, never an email); `email` (one may have gone).
+
+An email's refusal with Email Service's `code` is `none`; a timeout leaves the claim until the send settles, under
+`waitUntil`; a failure with no code is `email`. Rows older than 15 minutes (`SEND_KEPT_MS`) go with the next claim.
+liveplanner is given 15 s. `contact-sends.test.ts`, `site-contact.test.ts`.
+
 ## Tests
 
 `publish-routes.test.ts` (roles, guests, limits, NDJSON, failures leave live untouched), `publish-service.test.ts`,

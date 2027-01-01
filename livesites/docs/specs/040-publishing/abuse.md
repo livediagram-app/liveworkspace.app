@@ -26,7 +26,8 @@ On every address, whatever the tier:
   honeypot, the time trap and the limits ([Hosting](hosting.md) "The person check"), so a script can't fill a site's
   form, or its owner's inbox or plan, by posting straight to it. The check is made on livesites's own check page on
   the app's host, never on a site's address, so the token can only come from there; the page a visitor is sent back
-  to afterwards is always the site's own address, read from what the host kept, never from the request.
+  to afterwards is always the site's own address, read from what the host kept, never from the request. A form that
+  can't be sent is given back only to the browser that wrote it ([Hosting](hosting.md) "When it can't be sent").
 - An **embedded website**'s address is held to what a link's is, on every address, a custom domain's too: `https` only,
   no name or password in it, no address of a private network, and never one that reads as another company's sign-in
   page ("Names that look like someone else's", over its whole hostname). A person is told as they paste it, and a build
