@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   compare,
   foreignKeyProblems,
+  hasLatestRebuild,
   itemsDescendants,
   LATEST_REBUILD_MIGRATION,
   rowCounts,
@@ -216,5 +217,18 @@ describe(LATEST_REBUILD_MIGRATION, () => {
   it('runs on D1: no compound SELECT, no bound parameters', () => {
     expect(() => assertD1Compound(REBUILD)).not.toThrow();
     expect(REBUILD).not.toMatch(/\?\d*\b|\bUNION\b/);
+  });
+});
+
+describe('the rehearsal on an export', () => {
+  const itemsSql = (sql: DatabaseSync) =>
+    (sql.prepare(`SELECT sql FROM sqlite_master WHERE name = 'items'`).get() as { sql: string })
+      .sql;
+
+  it('takes an export from before this rebuild, and refuses one that has it', () => {
+    const sql = migrated((f) => f < LATEST_REBUILD_MIGRATION);
+    expect(hasLatestRebuild(itemsSql(sql))).toBe(false);
+    rebuild(sql);
+    expect(hasLatestRebuild(itemsSql(sql))).toBe(true);
   });
 });

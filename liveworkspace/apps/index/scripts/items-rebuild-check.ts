@@ -13,6 +13,12 @@ export const REBUILD_MIGRATION = '0009_items_livehuddle.sql';
 // references items when it runs (items-files-migration.test.ts checks), so it has no table list here.
 export const LATEST_REBUILD_MIGRATION = '0054_items_files.sql';
 
+// Whether an items table's CREATE already lets the newest rebuild's rows in, so there is nothing left to rehearse. It
+// looks for what that migration adds, never what an earlier one did: every production export has those.
+export function hasLatestRebuild(itemsSql: string): boolean {
+  return checksOf(itemsSql).some((check) => /\bapp IN\b.*'liveworkspace'/.test(check));
+}
+
 // The tables the rebuild drops and makes again: items, its twelve children, and timeline_events' two.
 export const REBUILT_TABLES = [
   'items',

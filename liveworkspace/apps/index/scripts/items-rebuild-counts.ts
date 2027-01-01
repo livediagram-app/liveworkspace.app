@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import {
   compare,
   foreignKeyProblems,
+  hasLatestRebuild,
   LATEST_REBUILD_MIGRATION as REBUILD_MIGRATION,
   rowCounts,
   snapshot,
@@ -65,7 +66,7 @@ function rehearse(exportFile: string): number {
       { sql: string } | undefined
   )?.sql;
   if (!itemsSql) throw new Error('The export has no items table.');
-  if (itemsSql.includes("'livesites'"))
+  if (hasLatestRebuild(itemsSql))
     throw new Error(`The export already has ${REBUILD_MIGRATION} applied.`);
 
   const before = snapshot(db);
