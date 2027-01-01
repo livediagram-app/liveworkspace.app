@@ -7,6 +7,8 @@ export default defineProject({
   test: {
     coverage: {
       thresholds: {
+        // A gap here opens an item, or one tab of it, to somebody its grant does not.
+        'src/routes/access.ts': WHOLE,
         // A gap here hands a request somebody else's identity.
         'src/person-identity.ts': WHOLE,
         // A gap here lets a save relabel or reword somebody else's comment, or shows a reader other people's ids.
