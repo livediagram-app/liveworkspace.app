@@ -154,8 +154,8 @@ describe('someone deleting their own space', () => {
       noOwn: true,
       defaultSpace: { id: f.works, ask: true },
     });
-    // Seen by nobody else, and gone with the space once the daily run finds nothing places it.
-    expect(s.images()).toEqual([{ id: 'pic', owner: `team:${SPACE}`, private_to: null }]);
+    // Seen by nobody from now on, and gone with the space once the daily run finds nothing places it.
+    expect(s.images()).toEqual([{ id: 'pic', owner: `team:${SPACE}`, private_to: 'deleted' }]);
   });
 
   it('never deletes a file that arrives after they were told: it goes home', async () => {
@@ -268,6 +268,81 @@ describe('someone deleting their own space', () => {
       [`t:${SPACE}`]: 'gone',
       [`t:${f.works}`]: 'here',
     });
+  });
+});
+
+describe('what only they see of their own space', () => {
+  /** A file archived before spaces had an Archive is its owner's alone. */
+  const alone = async () => {
+    const id = await s.makes('ada', { folderId: null });
+    s.idx.sql
+      .prepare(`UPDATE items SET team_id = NULL, archived_at = 1, scope = ? WHERE id = ?`)
+      .run(`a:${ADA}`, id);
+    return id;
+  };
+  const opensAt = async (who: Who, id: string) => ({
+    reads: await s.reads(who, id),
+    listed: (
+      (await s.opens(await s.token(who), 'GET', '/items?view=archived')).body.items as Row[]
+    ).some((row) => row['id'] === id),
+  });
+
+  it('never goes to a space other people are in, and they still find, open and restore it', async () => {
+    const f = await furnished();
+    const hers = await alone();
+    await s.joins('bea', f.works, 'ada', 'admin');
+    expect((await deletes('ada', SPACE, { files: 'move', to: f.works })).status).toBe(200);
+    expect(item(f.before)).toMatchObject({ team_id: f.works });
+    expect(item(hers)).toMatchObject({ scope: `a:${ADA}`, owner_id: ADA });
+    expect(await opensAt('bea', hers)).toEqual({ reads: 404, listed: false });
+    expect(await opensAt('ada', hers)).toEqual({ reads: 200, listed: true });
+    // A space of her own holds it: her archive has somewhere to be looked for, and it comes back there.
+    const own = ((await spaces('ada'))['own'] as Row)['id'];
+    expect(own).not.toBe(SPACE);
+    const back = await s.opens(await s.token('ada'), 'PATCH', `/items/${hers}`, { folderId: null });
+    expect(back.status).toBe(200);
+    expect(item(hers)).toMatchObject({ team_id: own, scope: `t:${own}` });
+    expect(await s.reads('bea', hers)).toBe(404);
+  });
+
+  it('goes with the rest when they are deleted for good, and is in the number', async () => {
+    const f = await furnished();
+    const hers = await alone();
+    expect(
+      (await s.opens(await s.token('ada'), 'GET', `/spaces/${SPACE}/ending`)).body,
+    ).toMatchObject({ mine: 5 });
+    expect((await deletes('ada', SPACE, { files: 'delete', count: 5 })).status).toBe(200);
+    expect(item(hers)).toBeUndefined();
+    expect(s.items().map((row) => row['id'])).toEqual([f.beas]);
+  });
+
+  it('is moved once: an ending the index’s cron finished is over for accounts too', async () => {
+    const f = await furnished();
+    s.drop = (sent) => sent.path === 'teams-deleted';
+    expect((await deletes('ada', SPACE, { files: 'move', to: f.works })).status).toBe(200);
+    s.drop = null;
+    await cronsRun();
+    expect(s.sql.prepare('SELECT done_at FROM space_end').all()).toEqual([
+      { done_at: expect.any(Number) },
+    ]);
+    // Something turning up in the old space after that goes home, and nothing asks for the move again.
+    const late = await s.makes('ada', { teamId: f.works });
+    s.idx.sql
+      .prepare('UPDATE items SET team_id = ?, scope = ? WHERE id = ?')
+      .run(SPACE, `t:${SPACE}`, late);
+    await cronsRun();
+    const own = ((await spaces('ada'))['own'] as Row)['id'];
+    expect(item(late)).toMatchObject({ team_id: own });
+    s.sent.length = 0;
+    await storeDeletionCode(s.db, ADA, '123456');
+    expect((await s.asks('ada', 'POST', '/close', { code: '123456' })).status).toBe(200);
+    expect(
+      s.sent.filter(
+        (c) =>
+          (c.body['teamIds'] as string[] | undefined)?.includes(SPACE) &&
+          c.path === 'teams-deleted',
+      ),
+    ).toEqual([]);
   });
 });
 

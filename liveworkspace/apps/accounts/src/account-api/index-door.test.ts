@@ -255,6 +255,7 @@ describe('the index’s doors on a person’s own space', () => {
     for (const [name, body] of [
       ['new-file-space', { userId: 'user_ada' }],
       ['own-spaces', { ids: ['user_ada'] }],
+      ['spaces-ended', { ids: ['my_user_ada'] }],
     ] as const) {
       expect((await door(name, body, null)).status).toBe(401);
       expect((await door(name, body)).status).toBe(200);
@@ -263,6 +264,8 @@ describe('the index’s doors on a person’s own space', () => {
       expect((await door('new-file-space', { userId })).status).toBe(400);
     expect((await door('own-spaces', { ids: 'user_ada' })).status).toBe(400);
     expect((await door('own-spaces', { ids: Array(5_000).fill('user_ada') })).status).toBe(400);
+    expect((await door('spaces-ended', { ids: 'my_user_ada' })).status).toBe(400);
+    expect((await door('spaces-ended', { ids: Array(101).fill('t') })).status).toBe(400);
     // Nobody here is converted, so nobody has a space to name, or needs one made.
     expect(await (await door('own-spaces', { ids: ['user_ada', 'robert', 7] })).json()).toEqual({
       people: [],

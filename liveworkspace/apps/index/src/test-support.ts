@@ -68,7 +68,9 @@ export function useHarness(overrides: Partial<Env> = {}) {
     vi.stubGlobal('fetch', async (input: RequestInfo | URL, init: RequestInit = {}) => {
       const url = String(input instanceof Request ? input.url : input);
       if (url === `${ISSUER}/jwks`) return Response.json({ keys: [accountsJwk] });
-      const door = /\/api\/account\/index\/(own-spaces|new-file-space)$/.exec(url)?.[1];
+      const door = /\/api\/account\/index\/(own-spaces|new-file-space|spaces-ended)$/.exec(
+        url,
+      )?.[1];
       if (door) {
         const answer = h.spaces?.(door, JSON.parse(String(init.body)) as Record<string, unknown>);
         return answer instanceof Response

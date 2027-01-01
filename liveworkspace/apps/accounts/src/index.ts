@@ -145,6 +145,7 @@ const routeLabel = createApiRouteLabel(
     'default-space',
     'new-file-space',
     'own-spaces',
+    'spaces-ended',
     'claim',
     'data-export',
     'download',

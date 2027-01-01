@@ -44,10 +44,14 @@ rest is [A deleted team](../004-index/one-explorer-contracts.md#a-deleted-team).
 
 | Choice                   | What happens                                                                                                               |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| **Move Them** (selected) | To another space they are in, which they pick. Folders, the Trash and the Archive go along                                 |
+| **Move Them** (selected) | To another space they are in, which they pick. Folders, the Trash and the space's Archive go along                         |
 | **Delete Them for Good** | Gone at once, not to the Trash. The dialog says how many, that it can't be undone, and asks for a tick before it lets them |
 
 - Files others made there go back to them either way. The dialog says how many.
+- **What only they see is never moved.** Files archived before spaces had an Archive are their owner's alone. In the space
+  the rest goes to, others could open them, so they stay as they are, and the person is given a space of their own for them
+  when they have none: they find, open and bring them back there. They are in the number, and go with the rest when it is
+  deleted for good.
 - **The count is a promise.** Deleting for good takes exactly the files that were counted. If the number is another by the
   time they press, nothing is deleted and the dialog says the new number (`409 files_changed { files }`). A file that
   arrives in the moment after goes home to its maker instead.
@@ -61,7 +65,8 @@ rest is [A deleted team](../004-index/one-explorer-contracts.md#a-deleted-team).
 - Whoever leaves a space other people are in leaves their files in it, as in any space.
 
 **No file is lost on the way.** The space's end and the choice are written together, and what happens to the files follows
-in steps that can be run again and pick up where they stopped. Until its files have gone where they belong the index goes
+in steps that can be run again and pick up where they stopped. Once they have all been done the choice is over: a file that
+turns up in the old space after that goes home, and nothing is moved or deleted a second time. Until its files have gone where they belong the index goes
 on holding them under the space, for nobody else to open.
 
 ## Closing an account

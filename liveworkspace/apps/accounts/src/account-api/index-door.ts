@@ -14,6 +14,7 @@ import { USER_ID } from '../ids.ts';
 import { MAX_PROFILE_IDS, readProfiles } from '../profiles.ts';
 import { teamsClaim } from '../teams.ts';
 import { readDefaultSpace } from '../teams/default-space.ts';
+import { endingsDone } from '../teams/ending.ts';
 import { makeOwnSpaces, reservedFor } from '../teams/own-space.ts';
 import { listMyOrganisations } from '../organisations/reads.ts';
 import { isOrganisationId } from '../organisations/shared.ts';
@@ -123,6 +124,21 @@ export async function handleIndexOwnSpaces(request: Request, env: Env): Promise<
   if (!Array.isArray(ids) || ids.length > MAX_PROFILE_IDS) return error(400, 'too_many_ids');
   const people = ids.filter((v): v is string => typeof v === 'string' && USER_ID.test(v));
   return json({ people: await makeOwnSpaces(env.AUTH_DB, people) });
+}
+
+// POST /api/account/index/spaces-ended {ids}: nothing of these deleted spaces is left for the index to do, so what was
+// chosen for them is over and is never acted on again (teams/ending.ts). However it came to finish: right after the
+// deletion, or from its cron.
+export async function handleIndexSpacesEnded(request: Request, env: Env): Promise<Response> {
+  const refused = await refuseIndexCall(request, env);
+  if (refused) return refused;
+  const { ids } = await readBody(request);
+  if (!Array.isArray(ids) || ids.length > MAX_DELETED_TEAM_IDS) return error(400, 'too_many_ids');
+  await endingsDone(
+    env.AUTH_DB,
+    ids.filter((v): v is string => typeof v === 'string'),
+  );
+  return json({ ok: true });
 }
 
 // The most members a space's read names per team: a course's progress counts at most this many there.

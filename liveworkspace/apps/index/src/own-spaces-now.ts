@@ -52,6 +52,11 @@ export async function readyOwnSpaces(env: Env, ids: readonly string[]): Promise<
   return true;
 }
 
+/** Tells accounts that nothing of these spaces' endings is left to do here, so none is asked for again. False when it
+ *  can't take it. */
+export const spacesEnded = async (env: Env, ids: readonly string[]): Promise<boolean> =>
+  (await ask(env, 'spaces-ended', { ids })) !== null;
+
 /** Where a new file of someone's goes: `spaceId` null for their own, which is `own` (null: they have none). */
 export type NewFileSpace = { spaceId: string | null; ask: boolean; own: string | null };
 

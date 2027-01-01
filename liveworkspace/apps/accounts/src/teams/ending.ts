@@ -124,7 +124,8 @@ export type EndingNow = {
   ticket: string | null;
 };
 
-/** What was chosen for each of `ids`, by space. A `move` whose space has closed since, or that they are out of, is none:
+/** What was chosen for each of `ids`, by space, until the index has done it: what turns up in the space after that goes
+ *  home like anything else. A `move` whose space has closed since, or that they are out of, is none:
  *  the files go home. */
 export async function endingsOf(
   db: D1Database,
@@ -133,7 +134,7 @@ export async function endingsOf(
   const { results } = await db
     .prepare(
       `SELECT e.space_id AS id, e.person_id AS personId, e.choice, e.to_space AS "to", e.ticket FROM space_end e
-       WHERE e.space_id IN (SELECT value FROM json_each(?)) AND (e.choice = 'delete' OR ${IS_IN('e.person_id', 'e.to_space')})`,
+       WHERE e.space_id IN (SELECT value FROM json_each(?)) AND e.done_at IS NULL AND (e.choice = 'delete' OR ${IS_IN('e.person_id', 'e.to_space')})`,
     )
     .bind(JSON.stringify(ids))
     .all<EndingNow & { id: string }>();

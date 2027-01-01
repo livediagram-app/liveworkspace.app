@@ -382,7 +382,7 @@ async function returnOne(
     out.done &&= removed.done;
     if (!removed.done) return;
   }
-  if (end && !(await finishEnd(env, team.id, end))) out.done = false;
+  if (!(await finishEnd(env, team.id, end))) out.done = false;
 }
 
 /** Hands back the work of those of `teamIds` that accounts names as deleted, while the budget lasts. */

@@ -45,7 +45,9 @@ runs. A My Work not converted yet with others in it fails the batch, and is conv
 | `PUT /api/account/default-space { spaceId }`        | null or `personal`: their own (`409 no_own_space` with none). `404 not_found` for one they aren't in        |
 | `POST /api/account/index/new-file-space { userId }` | `{ spaceId, ask, own }`: the default space now. `spaceId` null: their own. `own` null: none                 |
 | `POST /api/account/index/own-spaces { ids }`        | makes what is missing, and answers `{ people: [{ personId, spaceId }] }` for those converted                |
-| `POST /api/account/index/teams-deleted { ids }`     | each also `end: { personId, choice, to, ticket }` while there is one. An id reserved for someone is made    |
+| `POST /api/account/index/teams-deleted { ids }`     | each also `end: { personId, choice, to, ticket }` until `done_at`. An id reserved for someone is made       |
+
+`POST /api/account/index/spaces-ended { ids }` sets `space_end.done_at`: the index has nothing of them left to do.
 
 `to` is answered only while its space is open and they are in it: the files otherwise go home.
 
@@ -68,7 +70,11 @@ runs. A My Work not converted yet with others in it fails the batch, and is conv
     the folders they are in, an event each. Each of its batches ends with `settleOwnSpace`, as an ordinary move's does, so
     what goes into a My Work that is converted at that moment takes the new form.
   - What is left goes home. Before anything goes to a person, `own-spaces` has said where theirs is.
-- Then media is told (`POST /internal/own-space`, `op: 'end'`), and the rows here go. Each step may be repeated.
+  - A move takes the space's own scopes and whatever is left in the old form, never `a:<person>`, which is in no space.
+- Then media is told (`POST /internal/own-space`, `op: 'end'`); `keepWithinReach` has accounts make the person a space of
+  their own if `a:<person>` holds anything (or something was filed under the one reserved for them); accounts is told it is
+  over (`spaces-ended`), whether a request or the cron finished it; and the rows here go. Each step may be repeated, and one
+  that isn't answered leaves the rest to the cron.
 - **`newFilePlace`** (`new-file-place.ts`) is the one place that decides where a file goes when nothing says: `POST /items`,
   `POST /items/:id/copy` through a link and `POST /kits`. `ask: true` in the body is a page that can
   ask: `409 pick_default_space` when accounts says to. The top of the person's own space, named on purpose, asks accounts

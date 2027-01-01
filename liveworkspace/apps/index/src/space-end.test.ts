@@ -283,7 +283,8 @@ describe('moving them', () => {
     accountsSay(end);
     expect(await returnTeamsWork(h.db.env, [OWN], plenty())).toMatchObject({ done: true, left: 0 });
     expect(rows()).toEqual([
-      { id: 'alone', scope: 'a:t:works', owner_id: ADA },
+      // What only she saw stays hers alone: never where other people would see it.
+      { id: 'alone', scope: `a:${ADA}`, owner_id: ADA },
       { id: 'archived', scope: 'a:t:works', owner_id: ADA },
       { id: 'beas', scope: `p:${BEA}`, owner_id: BEA },
       { id: 'elsewhere', scope: 't:works', owner_id: ADA },
@@ -377,7 +378,7 @@ describe('moving them', () => {
     expect(await moveTheirs(h.db.env, budgetOf({ ms: 60_000, calls: 2 }), OWN, end, [ADA])).toEqual(
       { items: 0, done: false },
     );
-    expect(await moveTheirs(h.db.env, plenty(), OWN, end, [ADA])).toEqual({ items: 4, done: true });
+    expect(await moveTheirs(h.db.env, plenty(), OWN, end, [ADA])).toEqual({ items: 3, done: true });
   });
 
   it('waits to send anybody’s home until accounts has said where that is', async () => {
@@ -390,6 +391,68 @@ describe('moving them', () => {
     expect(await sweepDeletedTeams(h.db.env)).toMatchObject({ done: true });
     expect(rows().find((r) => r.id === 'live')).toMatchObject({ scope: 't:works' });
     expect(h.db.sql.prepare('SELECT * FROM space_ends').all()).toEqual([]);
+  });
+});
+
+describe('finishing', () => {
+  const end = { personId: ADA, choice: 'move' as const, to: 'works', ticket: null };
+  const doors = (answers: Record<string, unknown> = {}) => {
+    const asked: [string, unknown][] = [];
+    h.spaces = (door, sent) => {
+      asked.push([door, sent]);
+      return answers[door] ?? null;
+    };
+    return asked;
+  };
+  const underWay = () => h.db.sql.prepare('SELECT space_id FROM space_ends').all();
+
+  it('makes them a space to hold what only they see, whether or not the index has heard theirs is another', async () => {
+    accountsSay(end);
+    const asked = doors({ 'own-spaces': { people: [{ personId: ADA, spaceId: 'fresh' }] } });
+    expect(await returnTeamsWork(h.db.env, [OWN], plenty())).toMatchObject({ done: true });
+    expect(asked).toContainEqual(['own-spaces', { ids: [ADA] }]);
+    expect(h.db.sql.prepare('SELECT space_id FROM own_spaces').get()).toEqual({
+      space_id: 'fresh',
+    });
+  });
+
+  it('makes them none when nothing needs it', async () => {
+    h.db.sql.exec(`DELETE FROM items WHERE id IN ('alone', 'beas')`);
+    accountsSay(end);
+    const asked = doors();
+    await returnTeamsWork(h.db.env, [OWN], plenty());
+    expect(asked.map(([door]) => door)).toEqual(['spaces-ended']);
+  });
+
+  it('tells accounts once it is done, whoever asked for it, and is not finished until both have answered', async () => {
+    accountsSay(end);
+    const away = () => new Response(null, { status: 503 });
+    const people = { people: [{ personId: ADA, spaceId: 'fresh' }] };
+    for (const answers of [{ 'own-spaces': people, 'spaces-ended': away() }]) {
+      doors(answers);
+      expect(await returnTeamsWork(h.db.env, [OWN], plenty())).toMatchObject({ done: false });
+      expect(underWay()).toEqual([{ space_id: OWN }]);
+    }
+    h.db.sql.exec(`UPDATE own_spaces SET space_id = '${OWN}'`);
+    h.db.sql.exec(`DELETE FROM items WHERE id = 'beas'`);
+    doors({ 'own-spaces': away() });
+    expect(await returnTeamsWork(h.db.env, [OWN], plenty())).toMatchObject({ done: false });
+    expect(underWay()).toEqual([{ space_id: OWN }]);
+    const asked = doors({ 'own-spaces': people, 'spaces-ended': { ok: true } });
+    await sweepDeletedTeams(h.db.env);
+    expect(asked).toContainEqual(['spaces-ended', { ids: [OWN] }]);
+    expect(underWay()).toEqual([]);
+  });
+
+  it('is finished too when what they chose no longer stands, and everything went home', async () => {
+    h.db.sql
+      .prepare('INSERT INTO space_ends (space_id, person_id, asked_at) VALUES (?, ?, 1)')
+      .run(OWN, ADA);
+    accountsSay(null);
+    const asked = doors({ 'own-spaces': { people: [{ personId: ADA, spaceId: 'fresh' }] } });
+    expect(await returnTeamsWork(h.db.env, [OWN], plenty())).toMatchObject({ done: true });
+    expect(asked).toContainEqual(['spaces-ended', { ids: [OWN] }]);
+    expect(underWay()).toEqual([]);
   });
 });
 

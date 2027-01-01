@@ -308,21 +308,27 @@ export async function pointOwnSpace(
 }
 
 /** Someone out of their own space may still have files nobody else sees (`a:<them>`, auth.ts), or that were made for them
- *  meanwhile: they have a space of their own for those, made now. Not while the last one is still ending: they go with it. */
-export async function keepWithinReach(env: Env, personId: string): Promise<void> {
-  if (!personId.startsWith('user_')) return;
+ *  meanwhile: they have a space of their own for those, made now. Not while the last one is still ending: they go with it.
+ *  `ended`: the one that has just ended, whether or not this index has heard that theirs is another. False when one is
+ *  needed and accounts can't say it is made. */
+export async function keepWithinReach(
+  env: Env,
+  personId: string,
+  ended: string | null = null,
+): Promise<boolean> {
+  if (!personId.startsWith('user_')) return true;
   const held = `EXISTS (SELECT 1 FROM items WHERE scope = 'a:' || ?1 AND trashed_at IS NULL)
     OR EXISTS (SELECT 1 FROM items WHERE scope = 'a:' || ?1 AND trashed_at IS NOT NULL)
     OR EXISTS (SELECT 1 FROM own_spaces o JOIN items i ON i.scope = 't:' || o.space_id
-         WHERE o.person_id = ?1 AND i.trashed_at IS NULL)`;
+         WHERE o.person_id = ?1 AND o.space_id IS NOT ?2 AND i.trashed_at IS NULL)`;
   const row = await env.INDEX_DB.prepare(
-    `SELECT 1 AS y FROM own_spaces WHERE person_id = ?1 AND space_id <> 'my_' || ?1 AND (${held})
-       AND NOT EXISTS (SELECT 1 FROM space_ends WHERE person_id = ?1)`,
+    `SELECT 1 AS y FROM own_spaces WHERE person_id = ?1 AND (space_id <> 'my_' || ?1 OR space_id IS ?2) AND (${held})
+       AND NOT EXISTS (SELECT 1 FROM space_ends WHERE person_id = ?1 AND space_id IS NOT ?2)`,
   )
-    .bind(personId)
+    .bind(personId, ended)
     .first();
-  // Not answered: the cron finds what is held under a space not made yet, and asks again.
-  if (row) await readyOwnSpaces(env, [personId]);
+  // Not answered: an ending isn't finished until it is, and the cron finds what is held under a space not made yet.
+  return !row || readyOwnSpaces(env, [personId]);
 }
 
 const OPS = ['convert', 'put_back', 'count', 'point'] as const;

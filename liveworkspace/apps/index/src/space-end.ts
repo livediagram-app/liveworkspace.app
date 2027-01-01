@@ -28,6 +28,7 @@ import {
   settleOwnSpace,
   tellMedia,
 } from './own-spaces';
+import { spacesEnded } from './own-spaces-now';
 import { tellPictures } from './picture-moves';
 
 // Files a batch.
@@ -56,12 +57,15 @@ export function readSpaceEnd(value: unknown): SpaceEnd | null {
   };
 }
 
-// Where the files of `personId`'s own space are: live, archived, and what of it only they see (auth.ts), with anything
-// still in the old form.
+// What only `personId` sees of their own space (auth.ts): archived before spaces had an Archive, or theirs again since.
+// Where the files of it are: live, archived, and those, with anything still in the old form.
 const ownScopesOf = (spaceId: string, personId: string): string[] => [
-  teamScope(spaceId),
-  archiveScopeOf(teamScope(spaceId)),
+  ...movedScopesOf(spaceId, personId),
   privateArchiveScope(personId),
+];
+// What a move takes: never what only they see, which would be everyone's in the space it went to.
+const movedScopesOf = (spaceId: string, personId: string): string[] => [
+  ...spaceScopesOf(spaceId),
   `p:${personId}`,
   archiveScopeOf(`p:${personId}`),
 ];
@@ -222,7 +226,8 @@ const HOLDING = `WITH RECURSIVE holding(id) AS (
     UNION SELECT f.parent_id FROM folders f JOIN holding h ON f.id = h.id WHERE f.parent_id IS NOT NULL)`;
 
 /** Moves what is left in the space to the one they picked, with the folders it is in: the files they made, and any whose
- *  maker has no account any more (`owners` names all of those). A folder goes in one write with everything above and in it,
+ *  maker has no account any more (`owners` names all of those). What only they see (`a:<them>`) isn't in any space, and
+ *  stays as it is. A folder goes in one write with everything above and in it,
  *  and before its files, which nobody sees in between. */
 export async function moveTheirs(
   env: Env,
@@ -248,7 +253,7 @@ export async function moveTheirs(
       .bind(from, first.teamId, first.scope, first.ownerId),
     ...(first.teamId === null ? [settleOwnerSpace(db, 'folders', first.ownerId)] : []),
   ]);
-  const scopes = JSON.stringify(ownScopesOf(spaceId, end.personId));
+  const scopes = JSON.stringify(movedScopesOf(spaceId, end.personId));
   const whose = JSON.stringify(owners);
   let items = 0;
   for (;;) {
@@ -309,24 +314,39 @@ export async function moveTheirs(
 }
 
 /** The last of it, once no file is left to see to: the space's pictures and saved shapes, which media holds, follow the
- *  choice. False while media can't take it, and the end is still to finish. */
-export async function finishEnd(env: Env, spaceId: string, end: SpaceEnd): Promise<boolean> {
-  // Pictures a file places go where it went, for everyone there, before the rest go as only this person's to see.
-  await tellPictures(env);
-  if (env.MEDIA && env.INDEX_KEY_MEDIA?.trim()) {
-    const told = await tellMedia(env, {
-      personId: end.personId,
-      ownSpaceId: spaceId,
-      op: 'end',
-      to: end.choice === 'move' ? end.to : null,
-    });
-    if (!told.ok) return false;
+ *  choice; what only its person sees has a space of theirs to be found in; and accounts hears that it is over, so it is
+ *  never asked for again. `end` null: nothing was chosen, or it no longer stands and the files went home. False while
+ *  another service can't take its part, and the end is still to finish. */
+export async function finishEnd(env: Env, spaceId: string, end: SpaceEnd | null): Promise<boolean> {
+  const db = env.INDEX_DB;
+  const personId =
+    end?.personId ??
+    (
+      await db
+        .prepare('SELECT person_id AS id FROM space_ends WHERE space_id = ?')
+        .bind(spaceId)
+        .first<{ id: string }>()
+    )?.id;
+  if (!personId) return true;
+  if (end) {
+    // Pictures a file places go where it went, for everyone there, before the rest go as only this person's to see.
+    await tellPictures(env);
+    if (env.MEDIA && env.INDEX_KEY_MEDIA?.trim()) {
+      const told = await tellMedia(env, {
+        personId,
+        ownSpaceId: spaceId,
+        op: 'end',
+        to: end.choice === 'move' ? end.to : null,
+      });
+      if (!told.ok) return false;
+    }
   }
-  await env.INDEX_DB.batch(
+  if (!(await keepWithinReach(env, personId, spaceId)) || !(await spacesEnded(env, [spaceId])))
+    return false;
+  await db.batch(
     ['space_ends', 'space_end_lists'].map((table) =>
-      env.INDEX_DB.prepare(`DELETE FROM ${table} WHERE space_id = ?`).bind(spaceId),
+      db.prepare(`DELETE FROM ${table} WHERE space_id = ?`).bind(spaceId),
     ),
   );
-  await keepWithinReach(env, end.personId);
   return true;
 }
