@@ -389,12 +389,18 @@ follow the app the person came from, as New does, though the list holds every ap
 four. In no app it shows one per app, that app's first kind in that app's colour, named by the app's kind (Canvas,
 Plan, Document, Design, Space, Knowledgebase, Site). Every app's set has the same layout, size and spacing: from `lg` up
 the tiles stand two by two in the hero's right column; below `lg` they sit under the search field, four across, a
-phone included (smaller there, so the hero stays short), inside the page's 16 px gutter. No app's set keeps the same
+phone included (smaller there, so the hero stays short), inside the page's 16 px gutter; only where the hero is too narrow
+for four (a 320 px phone, or a 640 px window with the sidebar open) do they stand two by two there as well. No app's set keeps the same
 tile: a tighter 4 px gap and 11 px names below `sm` so the longest name holds one line on a 390 px phone, and three to
 a row, each tile the same size, its name centred under its picture. A last row is never one tile alone (seven, with
 livesites): Start a Project then leaves its bar under the grid and fills that row beside the seventh, a card as tall
 as the tiles, its marks and chevron over its name and line (Thomas, 2026-12-29); a last row of two stands centred
-(`allLayout`). The same set shows on a first run, in the welcome's hero. A tile's tooltip ("New
+(`allLayout`). **A name never breaks mid-word** (Work Tracker 2201: "Whiteboar", "d" on an iPad): it fits on one line,
+wraps between its words, or, one long word, breaks where its two words meet (White, board; Knowledge, base; Info,
+graphic), its text and accessible name staying whole. The hero's own width decides the tiles' size, never the window's,
+since the sidebar takes its share: below 29rem of hero every set has the tighter gap and padding and 11 px names. Tiles
+in a row keep one height. A test holds every name to the narrowest tile, so a new kind with a longer one fails until it
+is given its break. The same set shows on a first run, in the welcome's hero. A tile's tooltip ("New
 Canvas in livediagram", on hover or keyboard focus) opens below the tile, and above it only when there is no room
 below, so it never covers the What You Can Make heading over the tiles (Work Tracker 1757).
 
