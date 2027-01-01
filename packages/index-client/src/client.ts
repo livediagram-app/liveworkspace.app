@@ -471,9 +471,9 @@ export function createIndexClient({
     startKit: (input: KitStartInput) => make<KitRun>('/kits', input),
 
     // How many files the person made in a space, and others did, for the page that asks what becomes of them as it ends
-    // (liveworkspace/docs/specs/003-accounts/ending-a-space.md "Where the files go").
+    // (liveworkspace/docs/specs/003-accounts/ending-a-space.md "Where the files go"). `unknown`: of `mine`, maybe others'.
     spaceEnding: (spaceId: string, options: RequestOptions = {}) =>
-      call<{ mine: number; others: number }>(`/spaces/${enc(spaceId)}/ending`, {
+      call<{ mine: number; others: number; unknown?: number }>(`/spaces/${enc(spaceId)}/ending`, {
         signal: options.signal,
       }),
     removeKit: (input: KitRemoveInput) =>

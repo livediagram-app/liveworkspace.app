@@ -195,6 +195,48 @@ describe('deleting the reader’s own space', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
+  it('says how many of them other people may have made, and sends that it did', async () => {
+    const words: [{ mine: number; unknown: number }, string, RegExp][] = [
+      [
+        { mine: 3, unknown: 2 },
+        'Other people may have made 2 of these files. They’re',
+        /may have made 2 of them$/,
+      ],
+      [
+        { mine: 3, unknown: 1 },
+        'Somebody else may have made 1 of these files. It’s',
+        /may have made 1 of them$/,
+      ],
+      [
+        { mine: 2, unknown: 2 },
+        'Other people may have made any of these 2 files.',
+        /may have made any of them$/,
+      ],
+      [{ mine: 1, unknown: 1 }, 'Somebody else may have made this file.', /may have made it$/],
+    ];
+    for (const [count, said, tick] of words) {
+      const { host, calls } = hostOf({ defaultSpace: { id: 'works', ask: false } });
+      open(host, { kind: 'people' }, async () => ({ ...count, others: 0 }));
+      const dialog = await askDelete();
+      fireEvent.click(await within(dialog).findByRole('radio', { name: /for Good/ }));
+      expect(dialog.textContent).toContain(said);
+      const go = within(dialog).getByRole<HTMLButtonElement>('button', {
+        name: /^Delete Space and/,
+      });
+      expect(go.disabled).toBe(true);
+      fireEvent.click(within(dialog).getByRole('checkbox', { name: tick }));
+      fireEvent.click(go);
+      await waitFor(() =>
+        expect(calls.remove).toHaveBeenLastCalledWith(OWN, {
+          files: 'delete',
+          count: count.mine,
+          unknown: count.unknown,
+        }),
+      );
+      cleanup();
+    }
+  });
+
   it('can go back to moving, and asks nothing about files when they made none', async () => {
     const { host, calls } = hostOf();
     open(host, { kind: 'people' }, async () => ({ mine: 2, others: 0 }));
