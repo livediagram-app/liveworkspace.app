@@ -4,5 +4,5 @@ import { describeOfflineBackend } from '@liveworkspace/editor-suites/offline-bac
 import { offlineBackend } from './offline-backend';
 import * as kit from './offline-test-utils';
 
-// docs/specs/006-site/offline-mode.md "Where offline documents live", over this editor's own database.
+// docs/specs/006-site/offline-mode.md "Where offline sites live", over this editor's own database.
 describeOfflineBackend(offlineBackend, kit);

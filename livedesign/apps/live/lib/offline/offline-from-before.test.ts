@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto';
 import { describeOfflineFromBefore } from '@liveworkspace/editor-suites/offline-from-before-suite';
 
-// docs/specs/006-design/offline-mode.md "Where offline documents live": the database, store and keys are spelled out as
+// docs/specs/006-design/offline-mode.md "Where offline designs live": the database, store and keys are spelled out as
 // this editor wrote them before its offline code was shared, so a change to any of them fails here.
 describeOfflineFromBefore({
   db: {
