@@ -4,26 +4,26 @@ Derived from [Toasts](../toasts.md). Implementation detail only; the spec decide
 
 ## Files
 
-| File                                                                    | Holds                                                                                                   |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `packages/ui/src/toast/ToastProvider.tsx`                               | `ToastProvider` (`quiet`, `historyScope`), `useToast`, `ToastApi`, `ToastOptions`; nesting hands over   |
-| `packages/ui/src/toast/toast-queue.ts`                                  | Pure queue writes: `pushToast`, `upsertActionToast`, `retireToasts`, `TOAST_LIMIT`, durations, `sticky` |
-| `packages/ui/src/toast/ToastStack.tsx`                                  | The always-mounted `Notifications` region, the floor, each toast's timer, exit and collapse             |
-| `packages/ui/src/toast/ToastCard.tsx`                                   | The one card, inline or stacked (`toastCardLayout`); `TOAST_SURFACE`, `TOAST_ICONS`, `TOAST_ICON_TINT`  |
-| `packages/ui/src/toast/ToastNotice.tsx`                                 | A notice drawn into the stack's notice row (`hold` false to yield the notice slot)                      |
-| `packages/ui/src/toast/notice-slot.ts`                                  | The stack's notice row and count; the notice slot's holders (`holdNoticeSlot`, `noticeSlotHeld`)        |
-| `packages/ui/src/toast/dialog-open.ts`                                  | `dialogOpenNow`, `subscribeDialogs` (at most every `DIALOG_WATCH_MS`): the notices wait under a dialog  |
-| `packages/ui/src/toast/toast-history.ts`                                | The notification list's module store: records, scopes, localStorage, seen and missed                    |
-| `packages/ui/src/toast/toast-collapse.ts`                               | `collapseIntoBell`, `collapseTarget`, `findToastBell`, `TOAST_BELL_ATTR`                                |
-| `packages/ui/src/toast/ToastBell.tsx`                                   | The footer's bell: the dot, the popover and its read-only list                                          |
-| `packages/ui/src/toast/useToastTimer.ts`                                | The pausable timeout (`null` for none)                                                                  |
-| `packages/ui/src/toast/toast-floor.ts`                                  | Pure `toastFloor()`, `TOAST_FLOOR_SELECTOR`, `BOTTOM_CHROME_SELECTOR`, `announceToastFloorChange()`     |
-| `packages/ui/src/toast/useToastFloor.ts`                                | Measures the floor while the stack is up; `useChromeFloor` for other bottom notices                     |
-| `packages/workbench/src/hooks/ui/useToast.tsx`                          | The editors' `ToastProvider`: the shared one with `quiet` bound to `readPreferences()`                  |
-| `packages/explorer/src/ui/Toasts.tsx`                                   | The Explorer's `useToast` (`show`, `error`) over the shared one; `historyScope` `explorer:<person>`     |
-| `packages/workbench/src/components/chrome/NewVersionPrompt.tsx`         | The new-version standing toast (`new-version` key)                                                      |
-| `packages/workbench/src/components/chrome/AccountUnreachableNotice.tsx` | The account-unreachable standing warning (`account-unreachable` key)                                    |
-| `packages/workbench/src/hooks/ui/useSignInToast.ts`                     | The guest sign-in standing toast (`sign-in` key, `highlight`), raised when `useSignInNudge` says so     |
+| File                                                                    | Holds                                                                                                                 |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `packages/ui/src/toast/ToastProvider.tsx`                               | `ToastProvider` (`quiet`, `historyScope`), `useToast`, `ToastApi`, `ToastOptions`; nesting hands over                 |
+| `packages/ui/src/toast/toast-queue.ts`                                  | Pure queue writes: `pushToast`, `upsertActionToast`, `retireToasts`, `TOAST_LIMIT`, durations, `sticky`               |
+| `packages/ui/src/toast/ToastStack.tsx`                                  | The always-mounted `Notifications` region, the floor, each toast's timer, exit and collapse                           |
+| `packages/ui/src/toast/ToastCard.tsx`                                   | The one card, inline or stacked (`toastCardLayout`, `wordsFitRow`); `TOAST_SURFACE`, `TOAST_ICONS`, `TOAST_ICON_TINT` |
+| `packages/ui/src/toast/ToastNotice.tsx`                                 | A notice drawn into the stack's notice row (`hold` false to yield the notice slot)                                    |
+| `packages/ui/src/toast/notice-slot.ts`                                  | The stack's notice row and count; the notice slot's holders (`holdNoticeSlot`, `noticeSlotHeld`)                      |
+| `packages/ui/src/toast/dialog-open.ts`                                  | `dialogOpenNow`, `subscribeDialogs` (at most every `DIALOG_WATCH_MS`): the notices wait under a dialog                |
+| `packages/ui/src/toast/toast-history.ts`                                | The notification list's module store: records, scopes, localStorage, seen and missed                                  |
+| `packages/ui/src/toast/toast-collapse.ts`                               | `collapseIntoBell`, `collapseTarget`, `findToastBell`, `TOAST_BELL_ATTR`                                              |
+| `packages/ui/src/toast/ToastBell.tsx`                                   | The footer's bell: the dot, the popover and its read-only list                                                        |
+| `packages/ui/src/toast/useToastTimer.ts`                                | The pausable timeout (`null` for none)                                                                                |
+| `packages/ui/src/toast/toast-floor.ts`                                  | Pure `toastFloor()`, `TOAST_FLOOR_SELECTOR`, `BOTTOM_CHROME_SELECTOR`, `announceToastFloorChange()`                   |
+| `packages/ui/src/toast/useToastFloor.ts`                                | Measures the floor while the stack is up; `useChromeFloor` for other bottom notices                                   |
+| `packages/workbench/src/hooks/ui/useToast.tsx`                          | The editors' `ToastProvider`: the shared one with `quiet` bound to `readPreferences()`                                |
+| `packages/explorer/src/ui/Toasts.tsx`                                   | The Explorer's `useToast` (`show`, `error`) over the shared one; `historyScope` `explorer:<person>`                   |
+| `packages/workbench/src/components/chrome/NewVersionPrompt.tsx`         | The new-version standing toast (`new-version` key)                                                                    |
+| `packages/workbench/src/components/chrome/AccountUnreachableNotice.tsx` | The account-unreachable standing warning (`account-unreachable` key)                                                  |
+| `packages/workbench/src/hooks/ui/useSignInToast.ts`                     | The guest sign-in standing toast (`sign-in` key, `highlight`), raised when `useSignInNudge` says so                   |
 
 The bell is drawn by each editor's `components/chrome/ChromeControls.tsx` (after Settings) and by the site's
 `apps/site/components/explorer/ExplorerBottomBar.tsx` (after Settings), with the host's own button classes.
@@ -134,20 +134,28 @@ An empty message is ignored. The Explorer keeps its own short API (`show(text, {
 - The region's first child is the notice row (`[data-toast-notices]`, `display: contents`, `hidden` while a dialog
   is open); `ToastNotice` portals into it and counts itself (`countNotice`), so the floor is measured with only a
   notice up. With no stack, a notice stands alone at `fixed bottom-4`, centred.
-- `ToastCard` layout (`data-toast-layout`): `toastCardLayout` answers `stacked` for a `title`, a `body`, a `toggle` or
-  a `quiet` action, else `inline`; `layout` overrides. Inline is the one row above: the icon, a row of the message
-  (`min-w-0 flex-1`, wrapping inside itself) and the buttons (`shrink-0`, `[data-toast-actions]`), then the close. The
-  row never wraps from 640px. Its basis is the message's own width (never a fixed `flex-basis`): a fixed basis is
-  ignored when the card sizes to its content (`sm:w-auto`), so the card came out narrower than the row's first line
-  and the buttons wrapped under a short message (Work Tracker 1869). `inlineActionsFit(actions)` answers whether the
-  buttons' labels total `INLINE_PHONE_LABEL_CHARS` (12) characters or fewer; when not, the row takes `max-sm:flex-wrap`
-  and the buttons `max-sm:basis-full max-sm:justify-end`, a foot row on a phone only. Stacked: `px-3 py-2.5`, `w-full
-sm:w-auto sm:min-w-[20rem] sm:max-w-[36rem]`; the icon (`h-5`) then a block column holding the close floated right (`-mr-1.5 -mt-1.5
-mb-[-0.75rem]`, so only the first line runs short of it), the title (`font-semibold`), the message (`slate-600`,
-  `slate-300` in dark, under a title), the body, the switch, and the foot row (`[data-toast-foot]`, `clear-both mt-2.5
-flex flex-wrap justify-end`): quiet actions in a `mr-auto` group (`text-xs` slate-500), secondaries as text
-  buttons `h-6` (the inline row's are `h-8`), the primary in the brand colour (rose when destructive, the white
-  button on the highlight). An action with `href` is a link.
+- `ToastCard` layout (`data-toast-layout`): `toastCardLayout` answers `stacked` for a title with a message, a `body`, a
+  `toggle`, a `quiet` action, or words that `wordsFitRow` turns down; else `inline`. `layout` overrides. It reads what
+  the card is given and measures nothing, so the first paint is the last.
+- `wordsFitRow(words, actions)`: the words (the title, else the message) take at most `INLINE_LINES_MAX` lines of
+  `INLINE_ROW_CHARS` characters, less each button's label and `INLINE_BUTTON_CHARS` for its padding and gap. A card with
+  no buttons, or whose words are not plain text, always fits.
+- Inline: `w-full sm:w-auto sm:max-w-[40rem]`; the icon, a row (`[data-toast-row]`) of the words (`min-w-0 flex-1
+[overflow-wrap:anywhere]`, wrapping inside themselves; `[data-toast-title]` in `font-semibold` for a title) and the
+  buttons (`shrink-0`, `[data-toast-actions]`), then the close. The words' basis is never a fixed length: a fixed basis
+  is ignored when the card sizes to its content (`sm:w-auto`), so the card came out narrower than the row and the
+  buttons wrapped under a short message (Work Tracker 1869).
+- The narrow stack: the region and the lone notice's box are the size container `toasts` (`@container/toasts`), so a card
+  answers to the room the stack has, not to the screen's width. `inlineActionsFit(actions)` answers whether the
+  buttons' labels total `INLINE_PHONE_LABEL_CHARS` (12) characters or fewer. When not (`data-toast-row="wrap"`), the row
+  takes `@max-lg/toasts:flex-wrap` and the words `@max-lg/toasts:flex-auto`, so the buttons (`ml-auto`) keep the row
+  while it all fits and take a foot row when it does not.
+- Stacked: `px-3 py-2.5`, `w-full sm:w-auto sm:min-w-[20rem] sm:max-w-[36rem]`; the icon (`h-5`) then a block column
+  holding the close floated right (`-mr-1.5 -mt-1.5 mb-[-0.75rem]`, so only the first line runs short of it), the title
+  (`font-semibold`), the message (`slate-600`, `slate-300` in dark, under a title), the body, the switch, and the foot
+  row (`[data-toast-foot]`, `clear-both mt-2 flex flex-wrap justify-end`): quiet actions in a `mr-auto` group (`text-xs`
+  slate-500), secondaries as text buttons `h-6` (the inline row's are `h-8`), the primary in the brand colour (rose when
+  destructive, the white button on the highlight). An action with `href` is a link.
 - Bell: `lucideBell` 16px in the host's button classes, `data-toast-bell`, `aria-haspopup="dialog"`,
   `aria-expanded`, `aria-label` "Notifications" or "Notifications, new"; a `HoverCard` "Notifications". The dot:
   `absolute right-1 top-1 h-2 w-2 rounded-full bg-brand-600 ring-2 ring-white dark:bg-brand-400
@@ -194,6 +202,11 @@ dark:ring-slate-900`.
 | `TOAST_HISTORY_MERGE_MS`   | 10000 | `TOAST_ANSWER_TIMEOUT_MS`                    | 5000 to 15000 |
 | `TOAST_LIST_WIDTH_PX`      | 360   | Fits a 90-character message on two lines     | 320 to 400    |
 | `TOAST_EDGE_PX`            | 16    | The page gutter                              | 8 to 24       |
+| `TOAST_MAX_WIDTH_PX`       | 640   | A one-row card's widest, `sm:max-w-[40rem]`  | 576 to 704    |
+| `INLINE_ROW_CHARS`         | 78    | 14px characters in a 40rem card's row        | 72 to 84      |
+| `INLINE_BUTTON_CHARS`      | 4     | A button's padding and gap, in characters    | 3 to 5        |
+| `INLINE_LINES_MAX`         | 2     | A third line beside buttons reads as cramped | 1 to 2        |
+| `INLINE_PHONE_LABEL_CHARS` | 12    | Leaves the words 6rem on a 320px phone       | 10 to 14      |
 
 `TOAST_FLOOR_SELECTOR`: `[data-toast-floor], [data-start-footer], [data-editor-tabbar], [data-zoom-cluster],
 [data-whiteboard-dock]`. The Explorer bottom bar carries `data-toast-floor`; a template
@@ -204,7 +217,7 @@ start's foot row carries `data-start-footer`, and `setStartPanelOpen` announces 
 reaches above the middle of the screen.
 
 `toastPlacement()` gives the stack its `bottom` and, from 640px, a `right`: the bottom-right cluster
-(`TOAST_SIDE_SELECTOR`, `[data-zoom-cluster]`) that intrudes on the centred column (576px) is taken as a side, not a
+(`TOAST_SIDE_SELECTOR`, `[data-zoom-cluster]`) that intrudes on the centred column (640px, `TOAST_MAX_WIDTH_PX`) is taken as a side, not a
 floor, so the stack stands level with its bottom (`innerHeight - rect.bottom`, never below the other floors) with its
 right edge `TOAST_FLOOR_GAP_PX` left of it, toasts aligned to the end. Under 640px it is a floor (`toastFloor`).
 
@@ -228,20 +241,22 @@ skips both.
 
 ## Testing
 
-| Rule                                                                                        | Test                                                                         |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Dedupe, limit, upsert in place, retire oldest timed out                                     | `packages/ui/src/toast/toast-queue.test.ts`                                  |
-| Close on every toast, plain action closes, standing, quiet still listed                     | `packages/ui/src/toast/ToastProvider.test.tsx`                               |
-| Nesting hands over; the top provider's scope; collapse removes on finish                    | `packages/ui/src/toast/ToastProvider.test.tsx`                               |
-| The list: scopes, reload, upsert once, muted burst, limits, storage                         | `packages/ui/src/toast/toast-history.test.ts`                                |
-| The collapse's target, the bell lookup, reduced motion, the pulse                           | `packages/ui/src/toast/toast-collapse.test.ts`                               |
-| The bell: no label, dot, opening sees all, newest first, read-only                          | `packages/ui/src/toast/ToastBell.test.tsx`                                   |
-| Floor: column, overlap, off-column chrome, phone, the selector; the side beside the cluster | `packages/ui/src/toast/toast-floor.test.ts`                                  |
-| Timeouts per tone, pause and resume with the remainder                                      | `packages/ui/src/toast/useToastTimer.test.tsx`                               |
-| The editors' gate (In-Editor Notifications), roles, Escape, exit                            | `packages/workbench/src/hooks/ui/useToast.test.tsx`                          |
-| New version: a standing toast, Reload phases, closed until newer                            | `packages/workbench/src/components/chrome/NewVersionPrompt.test.tsx`         |
-| Account unreachable: standing warning, Try Again, leaves when answered                      | `packages/workbench/src/components/chrome/AccountUnreachableNotice.test.tsx` |
-| Sign in: after the delay for a guest only, Sign In, close remembered, taken down by its key | `packages/workbench/src/hooks/ui/useSignInToast.test.tsx`                    |
+| Rule                                                                                         | Test                                                                         |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Dedupe, limit, upsert in place, retire oldest timed out                                      | `packages/ui/src/toast/toast-queue.test.ts`                                  |
+| One row for a title or message alone, up to 40rem; stacked for more; the narrow stack's wrap | `packages/ui/src/toast/ToastCard.test.tsx`                                   |
+| The unread Inbox notice is one row at 1, 12 and 128; a row that arrives is stacked           | `packages/explorer/src/inbox-notices/notices-ui.test.tsx`                    |
+| Close on every toast, plain action closes, standing, quiet still listed                      | `packages/ui/src/toast/ToastProvider.test.tsx`                               |
+| Nesting hands over; the top provider's scope; collapse removes on finish                     | `packages/ui/src/toast/ToastProvider.test.tsx`                               |
+| The list: scopes, reload, upsert once, muted burst, limits, storage                          | `packages/ui/src/toast/toast-history.test.ts`                                |
+| The collapse's target, the bell lookup, reduced motion, the pulse                            | `packages/ui/src/toast/toast-collapse.test.ts`                               |
+| The bell: no label, dot, opening sees all, newest first, read-only                           | `packages/ui/src/toast/ToastBell.test.tsx`                                   |
+| Floor: column, overlap, off-column chrome, phone, the selector; the side beside the cluster  | `packages/ui/src/toast/toast-floor.test.ts`                                  |
+| Timeouts per tone, pause and resume with the remainder                                       | `packages/ui/src/toast/useToastTimer.test.tsx`                               |
+| The editors' gate (In-Editor Notifications), roles, Escape, exit                             | `packages/workbench/src/hooks/ui/useToast.test.tsx`                          |
+| New version: a standing toast, Reload phases, closed until newer                             | `packages/workbench/src/components/chrome/NewVersionPrompt.test.tsx`         |
+| Account unreachable: standing warning, Try Again, leaves when answered                       | `packages/workbench/src/components/chrome/AccountUnreachableNotice.test.tsx` |
+| Sign in: after the delay for a guest only, Sign In, close remembered, taken down by its key  | `packages/workbench/src/hooks/ui/useSignInToast.test.tsx`                    |
 
 ## Observability
 

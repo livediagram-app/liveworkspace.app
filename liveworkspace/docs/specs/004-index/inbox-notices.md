@@ -22,7 +22,9 @@ Opening a file does not list what arrived while the reader was away: one short n
 2026-12-15, Work Tracker 1864: "I want it simpler like 'You have X unread inbox items', Open Inbox").
 
 - It reads **You have 3 unread Inbox items** (**You have 1 unread Inbox item** for one), with the Inbox icon,
-  **Open Inbox** on the foot row and the close button at the top right. No quote, no who, no place.
+  **Open Inbox** beside the words and the close button, all on one row (the owner, 2027-01-01: "it's got plenty of space
+  to be wider"), whatever the count. No quote, no who, no place. On a phone narrower than the row, the words wrap beside
+  the button.
 - The number is the Explorer button's count ([The count](#the-count)): what waits on the reader and is unread, over
   every app's rows. **Open Inbox** opens the Inbox at the newest of those unread rows (`/explorer/inbox?at=<key>` on
   this address, whose Inbox lists every app's rows).
@@ -103,9 +105,10 @@ item's rows reach the index only when its outbox drains (at least 60 seconds apa
 
 A notice in the toast stack, bottom centre ([Toasts](../016-notifications/toasts.md) "One place for everything that
 pops up"): it stands on the tab bar, the dock and the bottom-right cluster as every toast does, above any toast on
-show, and wears the toast's stacked card (white or slate-900, its border and shadow). It never pops up at the top of
+show, and wears the toast's card (white or slate-900, its border and shadow): one row for the count on opening a file, stacked
+for a row that arrives, which has a title and more under it. It never pops up at the top of
 the screen (the owner, 2026-11-24: "there is an ugly inbox one that appears in the top of the screen, all toasts /
-notifications should appear in the same place"). As wide as its words on a computer (20rem to 36rem, as every stacked card); on a phone it spans the screen with a 16 px
+notifications should appear in the same place"). As wide as its words on a computer (a stacked one 20rem to 36rem, as every stacked card); on a phone it spans the screen with a 16 px
 gutter. It takes no focus. While it shows it holds the notice slot, so a suggestion waits for it. The notice on opening a file
 is the count alone ([On opening a file](#on-opening-a-file)); a row that arrives after reads:
 
