@@ -290,7 +290,7 @@ describe('the Publish sheet', () => {
     'offers no Roll Back on a %s site, which the server would refuse, and offers it once restored',
     (state) => {
       const build = { id: 'b1', at: Date.now() - 60_000, by: 'Ada', kind: 'publish' as const };
-      const history = [{ ...build, ofBuild: null, pages: 5, bytes: 1, kept: true }];
+      const history = [{ ...build, ofBuild: null, pages: 5, bytes: 1, kept: true, speed: [] }];
       show(liveStatus({ state, history }));
       expect(screen.getByText('History')).toBeTruthy();
       expect(screen.queryByRole('button', { name: /^Roll back to/ })).toBeNull();

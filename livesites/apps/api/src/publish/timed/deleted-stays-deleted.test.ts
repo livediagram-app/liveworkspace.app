@@ -48,21 +48,18 @@ function filmSite(): Site {
   const site = plainSite();
   const menu = site.sections.find((s) => s.id === 'menu1')!.root;
   menu.props = { ...menu.props, bgMedia: 'video', bgVideo: 'https://v.test/loop.mp4' };
-  menu.children!.push(
-    { id: 'shot', type: 'image', props: { src: PICTURE, alt: 'The shop' } } as SiteNode,
-    {
-      id: 'film',
-      type: 'image',
-      props: {
-        media: 'video',
-        video: {
-          url: 'https://v.test/tour.mp4',
-          title: 'The Tour',
-          captions: 'https://v.test/tour.vtt',
-        },
+  menu.children!.push({ id: 'shot', type: 'image', props: { src: PICTURE, alt: 'The shop' } }, {
+    id: 'film',
+    type: 'image',
+    props: {
+      media: 'video',
+      video: {
+        url: 'https://v.test/tour.mp4',
+        title: 'The Tour',
+        captions: 'https://v.test/tour.vtt',
       },
-    } as unknown as SiteNode,
-  );
+    },
+  } as unknown as SiteNode);
   return site;
 }
 
