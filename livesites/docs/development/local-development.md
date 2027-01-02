@@ -65,7 +65,9 @@ is none, as the api's does (`LOCAL_HOSTS=true`, and the local api and liveplanne
 `.dev.vars` is never changed, only given keys the example gained since. Open a site through the router at
 `http://localhost:3700/live/<name>`: the router's local env forwards `/live/<name>` to the host on 3820
 (`HOST_ORIGIN`). `wrangler dev` rewrites the `Host` header, so `LOCAL_HOSTS=true` lets any host's `/live/<name>` be
-that free address; without it a local free address answers 404 `no_site`. To put a
+that free address; without it a local free address answers 404 `no_site`. The three example sites
+(`/live/harbourandhearth/`, `/live/northwind/`, `/live/okaforlowe/`) are always there: `wrangler dev` builds them from
+`packages/example-sites` as it starts and when they change. To put a
 site there without the editor, publish a site template through the real publish:
 
 ```bash

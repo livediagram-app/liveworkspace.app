@@ -71,7 +71,7 @@ runs. A My Work not converted yet with others in it fails the batch, and is conv
     the folders they are in, an event each. Each of its batches ends with `settleOwnSpace`, as an ordinary move's does, so
     what goes into a My Work that is converted at that moment takes the new form.
   - What is left goes home. Before anything goes to a person, `own-spaces` has said where theirs is.
-  - A move takes the space's own scopes and whatever is left in the old form, never `a:<person>`, which is in no space.
+  - A move takes the space's own scopes and whatever is left in the old form, `a:<person>` included.
 - Then media is told (`POST /internal/own-space`, `op: 'end'`); `keepWithinReach` has accounts make the person a space of
   their own if `a:<person>` holds anything (or something was filed under the one reserved for them); accounts is told it is
   over (`spaces-ended`), whether a request or the cron finished it; and the rows here go. Each step may be repeated, and one

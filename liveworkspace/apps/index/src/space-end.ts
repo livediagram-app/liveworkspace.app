@@ -58,17 +58,13 @@ export function readSpaceEnd(value: unknown): SpaceEnd | null {
   };
 }
 
-// What only `personId` sees of their own space (auth.ts): archived before spaces had an Archive, or theirs again since.
-// Where the files of it are: live, archived, and those, with anything still in the old form.
+// Where the files of `personId`'s own space are: live, archived, with anything still in the old form, and what was archived
+// before spaces had an Archive and isn't settled yet (own-spaces.ts `openPrivateArchive`). All of it goes where they chose.
 const ownScopesOf = (spaceId: string, personId: string): string[] => [
-  ...movedScopesOf(spaceId, personId),
-  privateArchiveScope(personId),
-];
-// What a move takes: never what only they see, which would be everyone's in the space it went to.
-const movedScopesOf = (spaceId: string, personId: string): string[] => [
   ...spaceScopesOf(spaceId),
   `p:${personId}`,
   archiveScopeOf(`p:${personId}`),
+  privateArchiveScope(personId),
 ];
 const spaceScopesOf = (spaceId: string): string[] => [
   teamScope(spaceId),
@@ -265,7 +261,7 @@ export async function moveTheirs(
       .bind(from, first.teamId, first.scope, first.ownerId),
     ...(first.teamId === null ? [settleOwnerSpace(db, 'folders', first.ownerId)] : []),
   ]);
-  const scopes = JSON.stringify(movedScopesOf(spaceId, end.personId));
+  const scopes = JSON.stringify(ownScopesOf(spaceId, end.personId));
   const whose = JSON.stringify(owners);
   let items = 0;
   for (;;) {

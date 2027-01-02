@@ -463,21 +463,26 @@ export async function handleInternal(
       );
       return error(403, 'not_allowed');
     }
-    const { kind, owner, payer, endsAt, paidUntilThen } = await readBody(request);
+    const { kind, owner, payer, endsAt, paidUntilThen, by, mayResume } = await readBody(request);
     const known = BILLING_NOTICES.find((notice) => notice === kind);
     if (!known || typeof owner !== 'string' || typeof payer !== 'string' || !USER_ID.test(payer))
       return error(400, 'invalid_notice');
     if (typeof endsAt !== 'number' || !Number.isFinite(endsAt)) return error(400, 'invalid_notice');
+    if (known === 'cancelled' && (typeof by !== 'string' || !USER_ID.test(by)))
+      return error(400, 'invalid_notice');
     try {
-      return json({
-        sent: await sendBillingNotice(env, {
-          kind: known,
-          owner,
-          payer,
-          endsAt,
-          free: paidUntilThen === true,
-        }),
+      const sent = await sendBillingNotice(env, {
+        kind: known,
+        owner,
+        payer,
+        endsAt,
+        free: paidUntilThen === true,
+        by: typeof by === 'string' ? by : undefined,
+        mayResume: mayResume === true,
       });
+      // What it tells of waits until they have been told, so nobody told is said apart.
+      if (known === 'admins_may_manage' && sent === 0) return error(409, 'nobody_to_tell');
+      return json({ sent });
     } catch {
       console.error('[billing] a billing email failed', { kind: known });
       return error(502, 'email_failed');

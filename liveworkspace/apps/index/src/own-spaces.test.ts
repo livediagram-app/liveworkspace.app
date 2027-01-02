@@ -2,13 +2,16 @@
 // same before and after, nothing is lost whenever it stops, and it can be put back. Every check goes through the
 // Worker's own routes. Ada's space is being converted; Bea was added to it; Cy never was, or was removed.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { countOwnSpace, convertOwnSpace, putBackOwnSpace } from './own-spaces';
+import { budgetOf } from './budget';
+import { countOwnSpace, convertOwnSpace, openPrivateArchives, putBackOwnSpace } from './own-spaces';
 import { MAKER } from './makers';
 import { buildListQuery } from './lists';
 import { sweepDeletedTeams, sweepRanges } from './deleted-teams';
 import { body, call, h, makeItem, person, settle, useHarness } from './test-support';
 
 useHarness();
+
+const plenty = () => budgetOf({ ms: 60_000, calls: 100 });
 
 const ADA = 'user_ada';
 const SPACE = `my_${ADA}`;
@@ -155,6 +158,8 @@ async function sees(who: Who, made: Awaited<ReturnType<typeof fill>>) {
 describe('converting', () => {
   it('changes nothing anybody sees or may open: its owner, someone in it, a stranger, a link’s visitor', async () => {
     const made = await fill();
+    // What only she saw has joined her Archive by then (below).
+    await openPrivateArchives(h.db.env, plenty());
     const code = sql<{ code: string }>('SELECT code FROM share_links')[0]!.code;
     const people: Who[] = [bea, cy, { id: 'link', auth: null, share: code }];
     const before = [];
@@ -172,14 +177,16 @@ describe('converting', () => {
     expect(rowOf(made.filed)).toMatchObject({ team_id: SPACE, folder_id: made.inner });
   });
 
-  it('keeps every count, and counts apart what only its owner sees, which it leaves as it was', async () => {
+  it('keeps every count, and opens what only its owner saw in the Archive to everyone in the space', async () => {
     const made = await fill();
     const before = await countOwnSpace(h.db.env, ADA);
-    expect(before).toEqual({ live: 2, trashed: 1, archived: 1, folders: 2, alone: 1, old: 6 });
-    await convert();
-    expect(await countOwnSpace(h.db.env, ADA)).toEqual({ ...before, old: 0 });
-    expect(rowOf(made.alone)).toMatchObject({ team_id: null, scope: `a:${ADA}` });
+    expect(before).toEqual({ live: 2, trashed: 1, archived: 2, folders: 2, alone: 1, old: 6 });
     expect((await ask(bea, `/items/${made.alone}`)).status).toBe(404);
+    await convert();
+    expect(await countOwnSpace(h.db.env, ADA)).toEqual({ ...before, alone: 0, old: 0 });
+    expect(rowOf(made.alone)).toMatchObject({ team_id: SPACE, scope: `a:t:${SPACE}` });
+    expect((await ask(bea, `/items/${made.alone}`)).status).toBe(200);
+    expect((await ask(cy, `/items/${made.alone}`)).status).toBe(404);
     expect((await ask(await adaWith(SPACE), `/items/${made.alone}`)).status).toBe(200);
   });
 
@@ -265,6 +272,20 @@ describe('media, which accounts reaches through here', () => {
     expect(heard).toEqual([
       { auth: 'Bearer media-key', body: { personId: ADA, ownSpaceId: SPACE, op: 'convert' } },
     ]);
+  });
+
+  it('alone is asked to open a gallery', async () => {
+    const { heard, env } = media(() => Response.json({ ok: true }));
+    const open = (more: object) =>
+      call('/internal/own-space', {
+        method: 'POST',
+        auth: 'merge-key',
+        body: { personId: ADA, ownSpaceId: SPACE, op: 'open', ...more },
+        env: { ...h.db.env, ...env },
+      });
+    expect((await open({ service: 'media' })).status).toBe(200);
+    expect((await open({})).status).toBe(400);
+    expect(heard.map((h) => h.body)).toEqual([{ personId: ADA, ownSpaceId: SPACE, op: 'open' }]);
   });
 
   it('is away when it refuses, breaks or isn’t here, and nothing here moves for it', async () => {
@@ -410,9 +431,9 @@ describe('someone taken out of the space made for them', () => {
     expect((await ask(now, `/items?team=${SPACE}`)).status).toBe(403);
     expect((await ask(now, `/folders/${made.outer}`, 'PATCH', { name: 'x' })).status).toBe(404);
     expect((await ok<{ items: unknown[] }>(await ask(now, '/items'))).items).toEqual([]);
-    // What she alone ever saw is still hers alone.
-    expect((await ask(now, `/items/${made.alone}`)).status).toBe(200);
-    expect((await ask(bea, `/items/${made.alone}`)).status).toBe(404);
+    // What she alone once saw stays in the space too.
+    expect((await ask(now, `/items/${made.alone}`)).status).toBe(404);
+    expect((await ask(bea, `/items/${made.alone}`)).status).toBe(200);
 
     const item = await makeItem(now.auth, {});
     expect(rowOf(item.id)).toMatchObject({ team_id: NEXT, scope: `t:${NEXT}` });
@@ -555,6 +576,7 @@ describe('a file somebody else made there', () => {
 describe('putting an account back', () => {
   it('restores every row exactly', async () => {
     await fill();
+    await openPrivateArchives(h.db.env, plenty());
     const before = everyRow();
     await convert();
     expect(await body(await own('put_back'))).toMatchObject({ ok: true, left: 0 });
@@ -706,14 +728,13 @@ describe('closing an account', () => {
     expect(sql('SELECT * FROM own_spaces')).toEqual([]);
   });
 
-  it('leaves a converted space others are in to them, but for what was hers alone', async () => {
+  it('leaves a converted space others are in to them, what was once hers alone included', async () => {
     const made = await fill();
     h.db.sql.prepare('INSERT INTO drive_teams (team_id, since) VALUES (?, 1)').run(SPACE);
     await convert();
     await purge(ADA, []);
-    for (const id of [made.live, made.filed, made.archived, made.trashed])
+    for (const id of [made.live, made.filed, made.archived, made.trashed, made.alone])
       expect(rowOf(id)).toMatchObject({ owner_id: 'deleted', team_id: SPACE });
-    expect(rowOf(made.alone)).toBeUndefined();
     expect((await ask(bea, `/items/${made.live}`)).status).toBe(200);
     expect(sql('SELECT team_id FROM drive_teams')).toEqual([{ team_id: SPACE }]);
   });
@@ -760,5 +781,56 @@ describe('how much it reads', () => {
     // The teams come first, on a budget people's spaces can't spend.
     const kinds = sweepRanges(1e12).map((r) => r.upTo);
     expect(kinds).toEqual([...kinds].sort((a, b) => a - b));
+  });
+});
+
+describe('what only an owner saw in their Archive', () => {
+  const open = () => openPrivateArchives(h.db.env, plenty());
+  const alone = (id: string) =>
+    h.db.sql
+      .prepare('UPDATE items SET archived_at = 1, team_id = NULL, scope = ? WHERE id = ?')
+      .run(`a:${ADA}`, id);
+
+  it('joins the Archive of a My Work not converted yet, its count the same, and goes on with it', async () => {
+    const made = await fill();
+    const before = await countOwnSpace(h.db.env, ADA);
+    expect(await open()).toEqual({ files: 1, left: false });
+    expect(rowOf(made.alone)).toMatchObject({ team_id: null, scope: `a:p:${ADA}` });
+    expect((await ask(bea, `/items/${made.alone}`)).status).toBe(200);
+    expect((await ask(cy, `/items/${made.alone}`)).status).toBe(404);
+    expect(await countOwnSpace(h.db.env, ADA)).toEqual({ ...before, alone: 0, old: 7 });
+    expect(await open()).toEqual({ files: 0, left: false });
+    await convert();
+    expect(rowOf(made.alone)).toMatchObject({ scope: `a:t:${SPACE}` });
+  });
+
+  it('joins a converted space’s, in the Trash too, and can be put back with it', async () => {
+    const made = await fill();
+    await convert();
+    for (const id of [made.alone, made.trashed]) alone(id);
+    h.db.sql.exec('DELETE FROM own_space_undo WHERE row_id = ' + `'${made.alone}'`);
+    expect(await open()).toEqual({ files: 2, left: false });
+    for (const id of [made.alone, made.trashed])
+      expect(rowOf(id)).toMatchObject({ team_id: SPACE, scope: `a:t:${SPACE}` });
+    await putBackOwnSpace(h.db.env, ADA);
+    expect(rowOf(made.alone)).toMatchObject({ team_id: null, scope: `a:p:${ADA}` });
+  });
+
+  it('follows someone out of the space made for them to the one they have now, never to those left in it', async () => {
+    const made = await fill();
+    await convert();
+    await own('point', NEXT);
+    alone(made.alone);
+    await open();
+    expect(rowOf(made.alone)).toMatchObject({ team_id: NEXT, scope: `a:t:${NEXT}` });
+    expect((await ask(bea, `/items/${made.alone}`)).status).toBe(404);
+  });
+
+  it('waits for the next run when its budget is spent', async () => {
+    await fill();
+    expect(await openPrivateArchives(h.db.env, budgetOf({ ms: 1, calls: 0 }))).toEqual({
+      files: 0,
+      left: true,
+    });
   });
 });

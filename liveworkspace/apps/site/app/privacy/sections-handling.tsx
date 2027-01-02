@@ -102,11 +102,12 @@ export const HANDLING_SECTIONS: LegalSection[] = [
             space&rsquo;s admins whenever its AI key is added, replaced or removed, a note when an
             API token is made or a tool or the command line is connected to your account, a note
             when someone asks you for access or gives it to you, a note to a space&rsquo;s other
-            admins when its Google Drive sync stops because someone left, a link when a download of
-            your data, or of a team&rsquo;s you are an admin of, is ready (or a note if it failed),
-            a note if one of your forms is suspended after reports, and what visitors send through a
-            contact form on your site, if you chose email, and a note while any of it is waiting to
-            be sent.
+            admins when its Google Drive sync stops because someone left, notes about whose card
+            pays for Pro in a space or organisation (when it stops paying, and when another admin
+            can cancel it or has), a link when a download of your data, or of a team&rsquo;s you are
+            an admin of, is ready (or a note if it failed), a note if one of your forms is suspended
+            after reports, and what visitors send through a contact form on your site, if you chose
+            email, and a note while any of it is waiting to be sent.
           </li>
           <li>
             <strong>Notifications about your work</strong>: when someone first opens a document you
@@ -231,11 +232,12 @@ export const HANDLING_SECTIONS: LegalSection[] = [
               the currency, chosen from the country your connection comes from. From Stripe we keep
               its customer and subscription ids, the plan, its state, the number of members, the
               currency, the amount and the billing dates. We keep which account&rsquo;s card pays,
-              and since when: a space&rsquo;s other admins see that person&rsquo;s name, never their
-              card, address or invoices. If they leave, we keep their Stripe customer id with the
-              subscription they paid for, for refunds and our legal records, and show it to nobody.
-              When a member of a space asks its admins for Pro, we keep who asked, their name, the
-              limit that prompted it and their note, for 30 days.
+              and since when: a space&rsquo;s other admins see that person&rsquo;s name, what it
+              costs and when it renews, never their card, address or invoices. If they leave, we
+              keep their Stripe customer id with the subscription they paid for, for refunds and our
+              legal records, and show it to nobody. When a member of a space asks its admins for
+              Pro, we keep who asked, their name, the limit that prompted it and their note, for 30
+              days.
             </p>
           ),
         },
@@ -365,9 +367,9 @@ export const HANDLING_SECTIONS: LegalSection[] = [
           you remove it in your Google account, and a download is deleted by itself after 3 days. A
           space only you are in goes. You leave every other space, and one you were the only admin
           of passes to its longest-standing member. What is in a space with other people in it stays
-          with them, what you made there included. What only you could see there goes: a file in its
-          Archive with your account, and a picture in its gallery once no document shows it. That
-          goes for the space made for you too, whether or not it is still called My Work.
+          with them, what you made there included. A picture in its gallery that only you could see
+          goes once no document shows it. All of this goes for the space made for you too, whether
+          or not it is still called My Work.
         </p>
         <p>
           Other things are kept only as long as they are useful: anonymous product events for 60

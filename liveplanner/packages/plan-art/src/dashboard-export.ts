@@ -41,6 +41,8 @@ export type DashboardExportInput = {
   now: Date;
   // Each figure from a Sheet, by slot id, read now.
   metrics?: ReadonlyMap<string, SheetMetricArt>;
+  // Each embedded file's picture as whoever exports may see it, by the file's id; one without draws its coarse picture.
+  livePictures?: ReadonlyMap<string, string>;
   // A tab's theme by id on a surface: the editor's own (in the viewer's appearance); the built-in ones when absent.
   themeOf?: (id: string | undefined, surface: CanvasSurface) => ThemeDefinition;
 };
@@ -177,6 +179,7 @@ export function dashboardExportTab(input: DashboardExportInput): DashboardExport
       now: input.now,
       tabName: (id) => tabs.find((t) => t.id === id)?.name,
       metric: input.metrics?.get(slotId),
+      livePictures: input.livePictures,
     });
     if (content.type === 'title') {
       // A Title is drawn bare on the page, no card.

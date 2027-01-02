@@ -7,17 +7,14 @@ import {
   setNodeProps,
   type Site,
 } from '@livesites/design/site';
+import { tidyWords } from './typed-words';
 
 type Selection = { sectionId: string; nodeId?: string } | null;
 
 /** The clipboard's text made fit for a node's words: line ends normalised, runs of blank lines folded, trimmed, cut
  *  to the words limit. Null when nothing is left. */
 export function pastedWords(raw: string): string | null {
-  const text = raw
-    .replace(/\r\n?/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
-    .slice(0, SITE_LIMITS.textLength);
+  const text = tidyWords(raw.replace(/\r\n?/g, '\n')).slice(0, SITE_LIMITS.textLength);
   return text ? text : null;
 }
 

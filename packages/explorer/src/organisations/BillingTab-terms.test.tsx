@@ -47,13 +47,32 @@ describe('the Billing tab’s terms line', () => {
   it('stands by Subscribe before the organisation subscribes, the policies linked', async () => {
     const tab = renderTab('free');
     expect(tab.querySelector('[data-terms-consent]')?.textContent).toBe(
-      'By continuing you agree to the Terms of Use and Privacy Policy.',
+      'By continuing you agree to the Terms of Use and Privacy Policy. Any admin of the organisation can see what it costs, cancel it or pay instead, but never sees your card.',
     );
     expect(within(tab).getByRole('link', { name: 'Terms of Use' }).getAttribute('href')).toMatch(
       /\/terms$/,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Subscribe' }));
     expect(billing.checkout).toHaveBeenCalledWith('o:org_north');
+  });
+
+  it('gives an admin whose card doesn’t pay our own page, never the payer’s', async () => {
+    renderTab('pro', {
+      state: 'active',
+      payer: {
+        who: 'other',
+        name: 'Ada Byron',
+        left: false,
+        manage: false,
+        addCard: true,
+        cancel: true,
+        chargedFrom: 1,
+        takenOn: false,
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Manage Billing' }));
+    expect(billing.portal).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Opening…' })).toBeNull();
   });
 
   it('lets the button go when Back brings the page out of the browser’s cache', async () => {

@@ -1,6 +1,7 @@
 // An embedded file's picture (liveworkspace/docs/specs/006-media/previews.md "An embedded file's picture"): asked by
 // the app whose item embeds the file, with its key; drawn only when the index says the file stands in that item's
 // scope, from the same store and export door as every preview.
+import { EXPORT_DRAWING_RULES, EXPORT_RULES_HEADER } from '@liveworkspace/index-app';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../index';
 import type { Env } from '../env';
@@ -16,6 +17,9 @@ const pending: Promise<unknown>[] = [];
 
 const svg = (label: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="50"><text>${label}</text></svg>`;
+
+// The drawing rules its app says it drew by.
+let rules: Record<string, string>;
 
 beforeEach(() => {
   scope = new Map();
@@ -43,13 +47,14 @@ beforeEach(() => {
     MEDIA_KEY_LIVEDIAGRAM: 'ld-key',
     MEDIA_KEY_LIVEKNOWLEDGE: 'lk-key',
   } as Partial<Env>);
+  rules = { [EXPORT_RULES_HEADER]: EXPORT_DRAWING_RULES };
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: string, init?: RequestInit) => {
       const url = new URL(new Request(input, init).url);
       doorCalls.push(url);
       return new Response(svg(url.searchParams.get('appearance') ?? 'stored'), {
-        headers: { ETag: '"150"', 'Content-Type': 'image/svg+xml' },
+        headers: { ETag: '"150"', 'Content-Type': 'image/svg+xml', ...rules },
       });
     }),
   );
@@ -96,6 +101,14 @@ describe("an embedded file's picture", () => {
     expect(db.objects.has('previews/livediagram/D1/full-first-dark.svg')).toBe(true);
     await get('/KB1/D1?appearance=dark');
     expect(doorCalls).toHaveLength(1);
+  });
+
+  it('waits for an app that does not say the rules it drew by, as the asker keeps what it is given', async () => {
+    scope.set('D1', { app: 'livediagram', updatedAt: 100 });
+    rules = {};
+    expect((await get('/KB1/D1')).status).toBe(503);
+    rules = { [EXPORT_RULES_HEADER]: EXPORT_DRAWING_RULES };
+    expect((await get('/KB1/D1')).status).toBe(200);
   });
 
   it('answers a file outside the scope, and one with nothing to draw, as missing, without drawing it', async () => {

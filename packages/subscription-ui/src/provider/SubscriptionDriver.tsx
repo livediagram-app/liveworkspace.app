@@ -355,6 +355,13 @@ export function SubscriptionDriver({
   );
   const checkout = useCallback((owner: PayerScope) => leaveFor('checkout', owner), [leaveFor]);
   const portal = useCallback((owner: PayerScope) => leaveFor('portal', owner), [leaveFor]);
+  const cancel = useCallback(
+    async (owner: PayerScope) => {
+      await client.cancel(owner);
+      await refresh();
+    },
+    [client, refresh],
+  );
   const organisations = useMemo(
     () => ({
       organisation: readOrganisation,
@@ -422,6 +429,7 @@ export function SubscriptionDriver({
       openAskAdmin,
       checkout,
       portal,
+      cancel,
       askTeam,
       dismissEnded,
       organisations,

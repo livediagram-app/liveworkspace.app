@@ -1,8 +1,9 @@
+import { COARSE_PICTURE } from '@liveworkspace/model-core/testing/pictures';
 import { describe, expect, it } from 'vitest';
 import type { Element } from './index';
 import { liveEmbedOf } from './live-embed-of';
 
-const POSTER = 'data:image/webp;base64,UklGRg==';
+const POSTER = COARSE_PICTURE;
 const embed = (extra: Record<string, unknown> = {}) =>
   ({
     id: 'e1',

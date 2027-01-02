@@ -3,6 +3,7 @@
 // outside the knowledgebase's hands never shows its picture, that an index that cannot be asked shows none and
 // draws the page again at the next read, and (P43) that a file's own vector preview is drawn, kept, served under the
 // site in both appearances and drawn again when the file changes or the media service comes back.
+import { COARSE_PICTURE, OTHER_COARSE_PICTURE } from '@liveworkspace/model-core/testing/pictures';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { laidOutPagesOf, type Element } from '@liveknowledge/document';
@@ -110,7 +111,7 @@ afterEach(() => {
 });
 
 const ORIGIN = 'https://www.liveknowledge.app';
-const POSTER = 'data:image/webp;base64,UklGRkVNQkVE';
+const POSTER = COARSE_PICTURE;
 
 const SHEET = laidOutPagesOf({ id: 's', name: 's', elements: [] })[0]!;
 const ox = SHEET.rect.x;
@@ -177,7 +178,7 @@ const ARCH = page(
       embed('e4', 'theirs2', 1200, { livePoster: 'data:image/webp;base64,TUlYRUQ=' }),
       box('e5', 1220),
       // A drawing mixing our embed with a caption.
-      embed('e6', 'mine3', 1600, { livePoster: 'data:image/webp;base64,T1VSUw==' }),
+      embed('e6', 'mine3', 1600, { livePoster: OTHER_COARSE_PICTURE }),
       box('e7', 1620),
     ],
   },
@@ -264,7 +265,7 @@ describe("a published page's embeds", () => {
       html.slice(html.indexOf(theirs) + theirs.length),
       '<figure class="zone zone-object',
     );
-    expect(ours).toContain('href="data:image/webp;base64,T1VSUw=="');
+    expect(ours).toContain(`href="${OTHER_COARSE_PICTURE}"`);
     expect(ours).toContain('preserveAspectRatio="xMidYMid meet"');
     expect(ours).toContain('aria-label="Workers &lt;Architecture&gt;"');
   });

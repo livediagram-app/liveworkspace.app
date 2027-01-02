@@ -427,11 +427,11 @@ space, out of its lists, and closed to opening and editing until it is brought b
   event with `{archived: '1'}` is recorded, in its team's audit log too. The app is told to end the sessions its links
   admitted (`POST <app>/api/internal/items/:id/revoke`).
 - **A file only its maker sees there.** What was archived before each space had an Archive had been taken to its
-  maker's own Archived, whichever space it came from. It is in the Archive of that person's own space, and stays **theirs
-  alone**, whoever else is in that space, until they bring it back. It is told apart by its scope, `a:<owner>` with no
+  maker's own Archived, whichever space it came from. It is in the Archive of that person's own space, which the cron
+  makes it part of for everyone there ([own-space.md](../003-accounts/own-space.md#converting-the-ones-from-before)). Until
+  then it is **theirs alone**. It is told apart by its scope, `a:<owner>` with no
   `p:` or `t:` in it, and by `archivedAlone: true` on the item. Nobody who was not already its maker is ever answered for
-  one: every door is `404`, and no list, search, count or Trash of theirs holds it. What a deleted team's Archive gives back
-  is kept the same way ("A deleted team"). Nothing new is put there otherwise.
+  one: every door is `404`, and no list, search, count or Trash of theirs holds it. Nothing new is put there.
 - `view=archived` lists what is archived in every space the person is in, or in the `team` filter's alone (`personal`
   for their own space, with what is theirs alone there), newest change first, with `app` and the lens. `view=search`
   includes the Archive of each space it searches. Every other list leaves archived items out: their scope is in none, and
@@ -786,9 +786,8 @@ whoever deleted the team** (owner, 2026-12-25).
   until accounts has said which it is. Someone deleting **their own space** chooses instead what happens to the files they
   made in it: moved to another of their spaces, or deleted for good
   ([ending-a-space.md](../003-accounts/ending-a-space.md#where-the-files-go)).
-- **What was in its Archive** goes to whoever made it the same way, in their own space's Archive: still archived, and theirs alone
-  there whoever else is in it ("Archived", "A file only its maker sees there"), since nobody chose to show it to
-  them. A team left holding only an Archive is found by the cron as any other.
+- **What was in its Archive** goes to whoever made it the same way, in their own space's Archive, still archived,
+  for everyone in that space. A team left holding only an Archive is found by the cron as any other.
 - **Folders**: the team's folders go once it holds no item. A folder is the team's, filled by several people, so no one
   person's space takes it; an item leaving a team lands in no folder for the same reason.
 - **Who deleted it**: whoever pressed Delete Team, an organisation's admin from outside the team included, or the last
@@ -944,9 +943,8 @@ have `owner_id` the owner, `team_id` null, scope `p:<owner>`.
 - **Its id on the wire** is `my_<ownerId>` too (`myWorkId` and `myWorkOwner` in `@liveworkspace/api-schema`), the only id a
   `teams` claim, an `X-Index-Teams` or a `team=` names it by. No row stores it until the account is converted.
 - **Access.** A person whose teams hold `my_<ownerId>` edits every item and folder of that owner's whose `team_id` is
-  null, as a joined member edits a team's. Nothing else of the owner's: not what they archived before each space had an
-  Archive (theirs alone, scope `a:<owner>`), not another space's, not an item shared with them, and none of what is a
-  person's rather than a space's (their Inbox, history, settings, kits and picture gallery).
+  null, as a joined member edits a team's. Nothing else of the owner's: not another space's, not an item shared with them, and none of what is a
+  person's rather than a space's (their Inbox, history, settings, kits and, until it is converted, picture gallery).
 - **As its scope.** `my_<ownerId>` reads as both scopes, `p:<ownerId>` and `t:my_<ownerId>`, in every list, search,
   dashboard, Trash and folder tree (`scopesOfSpace`), so a member finds it wherever they find a team, before and after.
 - **Making and moving there.** An item or folder a member makes in it, or moves into it, is the owner's (`owner_id` the

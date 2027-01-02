@@ -5,20 +5,22 @@ Work Tracker 930; Embed File, its role and the new hosts and target, Work Tracke
 
 ## Domain and naming
 
-| Term          | Identifier                                                                                                                     |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| live embed    | an Embed element (`type: 'video'`) with `embedProvider: 'live'`; in liveplanner a Dashboard slot's `{ type: 'embed' }` content |
-| Embed File    | the tile, menu entry and dialog that make one (`LiveEmbedPicker`, titled "Embed File")                                         |
-| embed's tab   | the connected tab Embed File makes at the chosen role (`LiveEmbedConnect`)                                                     |
-| host          | the item holding the element; `hostId` in the picker                                                                           |
-| target        | the item shown; `liveItem` on the element                                                                                      |
-| link          | `liveItem: { app: LiveEmbedApp; itemId: string }` (`@liveworkspace/element-model/live-item`)                                   |
-| snapshot      | `liveName` and `livePoster` on the element                                                                                     |
-| embed ticket  | a workbench ticket on the embed pairing, minted by `POST embed-tickets`                                                        |
-| embed pairing | a `wb_pairings` row with `token_id = EMBED_TOKEN_ID` (`'embed'`)                                                               |
-| embed session | a view-level workbench session on the embed pairing                                                                            |
-| card ticket   | an embed ticket minted with `card`, for liveplanner's card page; on the card pairing (`CARD_EMBED_TOKEN_ID`, `'embed-card'`)   |
-| slot          | one of the page's `LIVE_EMBEDS_MAX` places (`live-embed-slots.ts`)                                                             |
+| Term           | Identifier                                                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| live embed     | an Embed element (`type: 'video'`) with `embedProvider: 'live'`; in liveplanner a Dashboard slot's `{ type: 'embed' }` content |
+| Embed File     | the tile, menu entry and dialog that make one (`LiveEmbedPicker`, titled "Embed File")                                         |
+| embed's tab    | the connected tab Embed File makes at the chosen role (`LiveEmbedConnect`)                                                     |
+| host           | the item holding the element; `hostId` in the picker                                                                           |
+| target         | the item shown; `liveItem` on the element                                                                                      |
+| link           | `liveItem: { app: LiveEmbedApp; itemId: string }` (`@liveworkspace/element-model/live-item`)                                   |
+| snapshot       | `liveName` and `livePoster` (a coarse picture) on the element                                                                  |
+| picture        | the target's own preview as this reader may see it (`livePictureOf`, `live-poster.ts`), in page memory only                    |
+| coarse picture | a PNG data URL of at most 16 px a side (`isCoarsePicture`, `@liveworkspace/model-core/coarse-picture`)                         |
+| embed ticket   | a workbench ticket on the embed pairing, minted by `POST embed-tickets`                                                        |
+| embed pairing  | a `wb_pairings` row with `token_id = EMBED_TOKEN_ID` (`'embed'`)                                                               |
+| embed session  | a view-level workbench session on the embed pairing                                                                            |
+| card ticket    | an embed ticket minted with `card`, for liveplanner's card page; on the card pairing (`CARD_EMBED_TOKEN_ID`, `'embed-card'`)   |
+| slot           | one of the page's `LIVE_EMBEDS_MAX` places (`live-embed-slots.ts`)                                                             |
 
 ## Data and persistence
 
@@ -31,7 +33,23 @@ liveName?, livePoster? }` (`@liveplanner/project` `dashboard-layout.ts`), read b
 - Validation, in each host's `validate.ts` `boxedIssue` `case 'video'`: `firstFieldIssue(el, LIVE_EMBED_CHECKS)`.
   - `liveItem`: an object of exactly `app` (one of `LIVE_EMBED_APPS`) and `itemId` (`^[A-Za-z0-9_-]{1,64}$`).
   - `liveName`: a string of at most `LIVE_NAME_MAX` (200).
-  - `livePoster`: `data:image/(webp|jpeg|png);base64,<base64>`, non-empty, at most `LIVE_POSTER_MAX_CHARS`.
+  - `livePoster`: `data:image/(webp|jpeg|png);base64,<base64>`, non-empty, at most `LIVE_POSTER_MAX_CHARS`: taken, and
+    kept only when it is coarse (below).
+- **Kept coarse.** `withCoarsePictures(text)` takes every `livePoster` (and a site embed's `poster`) holding a data URL
+  that is not `isCoarsePicture` out of JSON text, JSON inside JSON included, without parsing it, and hands back the same
+  string when there is none. It runs at the few places every document passes:
+  - `ItemDb` (`@liveworkspace/index-app`): every text bound to or read from an item's own SQLite, so tabs, versions,
+    changesets, components, exports, copies, the Drive file, the data export and the index's text all read by it.
+  - a room: `parseRoomFrame` on the way in; `frameFor` and `sendTo` on the way out (liveplanner's catch-up beside them);
+    `RoomLedgerStore` on its entries.
+  - `@liveworkspace/snapshots` and livediagram's `KeepStore`, on the whole text, as a picture can stand across two chunks.
+  - a shape library's rows, and a tab's JSON export made in the browser (`tabToJsonText`).
+  - the Library (media `library/store.ts`): an item keeps no `livePoster` at all; one saved with it lists without its
+    drawing (`PREVIEW_COLUMN`).
+- **Drawn coarse.** `livePictureHref(el, resolveImageHref)` is what an export draws: the picture under `live:<itemId>`
+  (`livePictureKey`) when it was handed one as a data URL, else `coarsePosterOf(livePoster)`. An app says the rules it
+  draws by beside each drawing (`X-Drawing-Rules`, `EXPORT_DRAWING_RULES`), and the media service serves no kept drawing
+  or share card from earlier ones.
 - Choosing a tab (live-embeds.md "Choosing a tab"): the Embed element in the same four hosts also stores `liveTab`
   (`{id, name}`, `LIVE_TAB_CHECK`) and `liveTabFixed` (`true` only, `LIVE_TAB_FIXED_CHECK`), checked together as
   `LIVE_EMBED_TAB_CHECKS`. `withLiveEmbedChoice` writes the chosen tab and Fixed, or clears both; `withLiveTab(el, tab,
@@ -116,16 +134,16 @@ fixed)`, handed to the face by `LiveEmbedTabProvider` (`@liveworkspace/workbench
 
 The face (`LiveEmbedView`), from `liveItem`, the slot and the frame hook:
 
-| State     | When                                                            | Shows                                                                                                                 |
-| --------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| empty     | no `liveItem`, no poster                                        | "Double-click to choose a file" (or "No file chosen yet")                                                             |
-| frozen    | no `liveItem`, a poster (a Community copy)                      | the poster alone                                                                                                      |
-| idle      | a link, no slot (off screen, over the cap, nested)              | snapshot, name row, Open                                                                                              |
-| loading   | a slot, ticket asked                                            | snapshot, chip with a pulse                                                                                           |
-| live      | a ticket: the frame mounted, `ready` after hello                | frame fading in over the snapshot, Live in the name row, Use the file, Open                                           |
-| no-access | refusal 401/403/404, `ended` revoked/refused, a renewal refused | obscured snapshot (`data-snapshot="obscured"`, `blur-xl`), lock, "Ask its owner to share it with you.", Open in <App> |
-| gone      | 410, `ended` trashed (sent for an archived file too)            | "This file is no longer there."                                                                                       |
-| failed    | anything else                                                   | "<name> could not be shown just now.", Try Again                                                                      |
+| State     | When                                                            | Shows                                                                                                             |
+| --------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| empty     | no `liveItem`, no poster                                        | "Double-click to choose a file" (or "No file chosen yet")                                                         |
+| frozen    | no `liveItem`, a poster (a Community copy)                      | the poster alone                                                                                                  |
+| idle      | a link, no slot (off screen, over the cap, nested)              | picture over coarse, name row, Open                                                                               |
+| loading   | a slot, ticket asked                                            | picture over coarse, chip with a pulse                                                                            |
+| live      | a ticket: the frame mounted, `ready` after hello                | frame fading in over the picture, Live in the name row, Use the file, Open                                        |
+| no-access | refusal 401/403/404, `ended` revoked/refused, a renewal refused | the coarse picture alone (`data-snapshot="obscured"`), lock, "Ask its owner to share it with you.", Open in <App> |
+| gone      | 410, `ended` trashed (sent for an archived file too)            | "This file is no longer there."                                                                                   |
+| failed    | anything else                                                   | "<name> could not be shown just now.", Try Again                                                                  |
 
 - no-access, gone and failed give the slot back (`settledWithoutFrame`) and stand until the link changes or Try Again;
   a failure is also asked again when the browser is back online or the page is shown again (no timer).
@@ -171,8 +189,8 @@ frame's environment (`'self'` and any loopback port locally); every other path's
 
 - A share link with a password: "This link has a password. Open it once in its app, then choose it from Recent."
 - A pasted link to the host: "This is the file you are in."
-- A preview that is missing, empty, undrawable or over the cap after four encodings: no poster; the face draws the
-  app's logo card, exports draw the embed's plain card.
+- A preview that is missing, empty, undrawable or over the cap after four encodings: no picture; the face draws the
+  coarse one, else the app's logo card, and exports the coarse one, else the embed's plain card.
 - A renewal after the reader lost access: the frame goes and the face shows no-access.
 - Two files embedding each other: the inner one is nested and never frames.
 - An answer arriving after unmount or a link change: dropped.
@@ -199,7 +217,8 @@ frame's environment (`'self'` and any loopback port locally); every other path's
 - No pass code in content: the element holds `{ app, itemId }`; a pasted code is held in the field only until resolve
   and cleared; validation refuses any other key on `liveItem`.
 - Posters are raster data URLs only (no SVG): no script can ride in.
-- Community: `redactElementsForCommunity` drops `liveItem`.
+- Community: `redactElementsForCommunity` drops `liveItem`, an Embed element's `liveName`, and any `livePoster` that is
+  not coarse.
 - Frame sandbox: `allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox`, no top
   navigation; `referrerpolicy="no-referrer"`.
 - Rate limit: `WORKBENCH_LIMITER` key `workbench-embed:<personId>`.
@@ -208,8 +227,9 @@ frame's environment (`'self'` and any loopback port locally); every other path's
 
 - At most `LIVE_EMBEDS_MAX` (3) frames per page; none off screen; none nested.
 - Mint: two store calls (`embedPairing`, `mintTicket`) and one index call; redeem and check as any workbench ticket.
-- Poster: one preview fetch and one canvas draw per choice, at most 480 px on the longer side, at most 60,000
-  characters stored per element.
+- Picture: one preview fetch per file, appearance and page load, only once an embed of it is within 200 px of the
+  screen, two small canvas draws; about 200 characters stored per element (at most 2,000).
+- Keeping to coarse: two `indexOf` passes over a text, no parse; under 10 ms for 3 MB.
 - The picker is loaded on demand (`next/dynamic`); the face is in the canvas bundle.
 - Tabs: one `GET …/tabs` when a picker row or the tab chip's menu opens, none on load and none per frame. Changing the
   tab mints one ticket and reloads that one frame.
@@ -226,7 +246,11 @@ originHost, kind }`.
 | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | own access, view level, origin, guests, refusals, limit, pairing hidden and swept | accounts `workbench.test.ts` "live embed tickets"                            |
 | field checks                                                                      | element-model `live-item.test.ts`, each host's validate tests                |
-| Community drops the link                                                          | community `redact.test.ts`                                                   |
+| Community drops the link and the name                                             | community `redact.test.ts`                                                   |
+| what an item sends each reader, draws, copies, snapshots and takes from a save    | api-core `embed-pictures-suite.ts`, run in every app's room store test       |
+| what a room's live messages and catch-up carry                                    | api-core `embed-pictures-suite.ts`, run in every app's room test             |
+| the rule on text, and its cost                                                    | model-core `coarse-picture.test.ts`                                          |
+| kept drawings, share cards and Library items from before                          | media `previews.test.ts`, `embeds.test.ts`, `library.test.ts`                |
 | ticket client                                                                     | `live-embed-ticket.test.ts`                                                  |
 | slots and on-screen loading                                                       | `live-embed-slots.test.ts`, `useLiveEmbedSlot.test.tsx`                      |
 | frame messages, renewal, ended                                                    | `useLiveEmbedFrame.test.tsx`                                                 |
@@ -241,7 +265,7 @@ originHost, kind }`.
 | the role: connects a manageable file once, embeds others with no tab, failures    | `LiveEmbedPicker.test.tsx` "Embed File's role"                               |
 | opening on place                                                                  | `useEmbedFileOnPlace.test.tsx`                                               |
 | liveplanner's slot content and its readers                                        | liveplanner `dashboard-embed.test.ts`, `DashboardEmbedCard.test.tsx`         |
-| poster sizing and encoding                                                        | `live-poster.test.ts`                                                        |
+| picture read once as the reader, its sizes, what an export is handed              | `live-poster.test.ts`                                                        |
 | addresses and share links                                                         | `live-embed-target.test.ts`                                                  |
 | exports draw the poster                                                           | each host's `svg-render` export test                                         |
 
@@ -257,6 +281,8 @@ originHost, kind }`.
 | `LIVE_NAME_MAX`                | 200        | element-model live-item.ts | as the index's    |
 | `LIVE_POSTER_MAX_EDGE`         | 480        | element-model live-item.ts | 240 to 960        |
 | `LIVE_POSTER_MAX_CHARS`        | 60,000     | element-model live-item.ts | 20,000 to 120,000 |
+| `COARSE_PICTURE_MAX_EDGE`      | 16         | model-core coarse-picture  | 8 to 24           |
+| `COARSE_PICTURE_MAX_CHARS`     | 2,000      | model-core coarse-picture  | 1,600 to 4,000    |
 | `LIVE_PICKER_CONNECTED_MAX`    | 8          | LiveEmbedChooser.tsx       | 1 to 50           |
 | `LIVE_PICKER_SEARCH_MAX`       | 20         | useFileSearch.ts           | 10 to 50          |
 | `LIVE_PICKER_SEARCH_SETTLE_MS` | 250        | useFileSearch.ts           | 150 to 500        |
@@ -269,7 +295,7 @@ originHost, kind }`.
   liveknowledge's slash menu "Embed File"; liveplanner's Dashboard Layout (`dashboard:embed`).
 - Placing one opens the picker at once (`useEmbedFileOnPlace`: an empty live embed that appears selected after the
   first render), and a double-click opens it again.
-- Face: a 24 px name row across the top (`NameBar`: app logo, name, Live dot), the snapshot filling the rest
+- Face: a 24 px name row across the top (`NameBar`: app logo, name, Live dot), the picture filling the rest
   (`object-cover`) with the frame over it;
   controls in a row above the element's top left on hover or focus (Use the file, Open), counter-scaled by
   `useCanvasZoom` to 28 px on screen; the host's Embed wrapper drops its `overflow-hidden` for a live embed so the row

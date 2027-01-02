@@ -206,7 +206,7 @@ async function ownersOf(
 const RECIPIENT = `json_extract(?2, '$."' || owner_id || '"')`;
 
 // Moves the items of one of the team's scopes to the people `to` names, a chunk a batch, as items/item-routes.ts moves
-// one to My Work (from its Archive, to what is theirs alone there): a `moved` event with nobody's name on it, a Space made by Call kept, then the row, its courses asked of no
+// one to My Work (from its Archive, to the Archive there): a `moved` event with nobody's name on it, a Space made by Call kept, then the row, its courses asked of no
 // team. Answers how many moved, and whether
 // every one did.
 async function moveItems(
@@ -218,8 +218,8 @@ async function moveItems(
 ): Promise<{ items: number; done: boolean }> {
   const db = env.INDEX_DB;
   const scope = archived ? archiveScopeOf(teamScope(teamId)) : teamScope(teamId);
-  // auth.ts `privateArchiveScope`, or their My Work.
-  const under = archived ? 'a:' : 'p:';
+  // Their own space's Archive, or the space itself.
+  const under = archived ? 'a:p:' : 'p:';
   const people = JSON.stringify(to);
   const detail = JSON.stringify({ folderName: null, teamId: null, fromTeamId: teamId });
   let items = 0;
@@ -265,7 +265,7 @@ async function moveItems(
         )
         .bind(scope, people, ids),
       personalCourseStatement(db, ids),
-      // Home is the maker's own space, once it is an ordinary one (own-spaces.ts). What was archived stays theirs alone.
+      // Home is the maker's own space, once it is an ordinary one (own-spaces.ts). What was archived stays archived there.
       settleOwnSpace(db, 'items', ids),
     ]);
     const moved = written[2]!.results;

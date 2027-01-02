@@ -40,6 +40,9 @@ export type SubscriptionHost = {
   checkout: (owner: PayerScope) => Promise<void>;
   /** Opens the billing portal for `owner`. Rejects with the service's refusal. */
   portal: (owner: PayerScope) => Promise<void>;
+  /** Ends what somebody else's card pays for, as another of its admins, and reads the subscription again. Rejects with
+   *  the service's refusal. */
+  cancel: (owner: PayerScope) => Promise<void>;
   /** An organisation's billing reads and changes, for its admins (subscription.md "Organisations"); absent where the
    *  host has no service. */
   organisations?: Pick<

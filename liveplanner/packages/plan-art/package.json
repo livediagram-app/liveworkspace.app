@@ -26,6 +26,7 @@
     "@liveworkspace/ui": "workspace:*"
   },
   "devDependencies": {
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/oxlint-config": "workspace:*",
     "@liveworkspace/vitest-config": "workspace:*",
     "@vitest/coverage-v8": "^5.1.2",
