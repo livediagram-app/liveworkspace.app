@@ -24,7 +24,7 @@ How [extension.md](../extension.md) is built: the package `@liveworkspace/extens
 | `src/background/overlay.ts`                                       | `showOverlay(tab, command)`: injects `content/overlay.js` once per page (`activeTab` + `scripting`), then sends the command                                                                                                                                                    |
 | `src/background/destinations.ts`                                  | where Capture, Clip, Make a Card and side panel drops land: `places()` and `save()` with Undo, per kind (below)                                                                                                                                                                |
 | `src/background/ask.ts`                                           | Ask over the `ask` port: the page's passages, the workspace's matches, livedocuments' `/api/ask` streamed back                                                                                                                                                                 |
-| `src/background/external.ts`                                      | `serveExternal(version)`: the `runtime.onMessageExternal` listener; answers `hello`, `get-settings`, `set-settings` (`EXTERNAL_SETTINGS`) and `signed-out` from `trustedOrigins()` (the sites' origins) only                                                                                 |
+| `src/background/external.ts`                                      | `serveExternal(version)`: the `runtime.onMessageExternal` listener; answers `hello`, `get-settings`, `set-settings` (`EXTERNAL_SETTINGS`) and `signed-out` from `trustedOrigins()` (the sites' origins) only                                                                   |
 | `src/background/links.ts`                                         | Live links: registering the content script when `<all_urls>` is granted, the badge and hover-card reads (`LIVE_TTL_MS`, `BADGE_IDS_MAX`)                                                                                                                                       |
 | `src/content/overlay/*`                                           | the command bar, the picker, the capture tray and markup, the save sheet, the toast: React in a closed shadow root                                                                                                                                                             |
 | `src/content/links/*`                                             | Live links on any page: plain DOM, no React (about 33 KB)                                                                                                                                                                                                                      |
@@ -108,8 +108,9 @@ How [extension.md](../extension.md) is built: the package `@liveworkspace/extens
   another account; `team` and `lastPlaces` go only when it knows they were someone else's, so a new browser keeps the
   ones the browser's own sync brought. Open pages watch `keptFor` and ask who is signed in when it empties; a page writes a
   kept list only while the lists have an owner, so an answer landing after the clear is not kept.
-  The page side is `tellExtensionSignedOut` (`@liveworkspace/sites/extension`), called by `askSignOut`
-  (`@liveworkspace/auth-client/sign-out`) and the site's `lib/session.ts`.
+  The page side is `tellExtension` (`@liveworkspace/auth-client/extension-sign-out`), called by `askSignOut`
+  (`@liveworkspace/auth-client/sign-out`) and the site's `lib/session.ts`; it fetches `tellExtensionSignedOut`
+  (`@liveworkspace/sites/extension`) only to sign out, so no page's first load carries it.
 - Ask streams over a port named `ask`; the side panel and the command bar open it, the background closes it when the
   answer ends.
 

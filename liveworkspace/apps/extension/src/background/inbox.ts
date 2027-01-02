@@ -154,6 +154,10 @@ export function createInbox(api: Api, auth: Auth) {
   return {
     read,
     last: () => last,
+    /** Drops what is held in memory: the person signed out. */
+    forget: () => {
+      last = null;
+    },
     onChange: (listen: (view: InboxView) => void) => {
       listeners.add(listen);
       return () => listeners.delete(listen);

@@ -99,8 +99,17 @@ export const HISTORY_LIMIT = 30;
 export function createItems(api: Api, me: () => Promise<string | null> = async () => null) {
   const previews = new Map<string, Promise<string | null>>();
   let lastDash: HomeDash | undefined;
+  // Counts the times it was forgotten: a picture asked for before a sign-out is not kept after it.
+  let forgotten = 0;
 
   return {
+    /** Drops what is held in memory: the person signed out. */
+    forget() {
+      forgotten += 1;
+      previews.clear();
+      lastDash = undefined;
+    },
+
     async home(arg: { team?: string | null } = {}) {
       const page = await api.index
         .listItems({ view: 'recent', limit: RECENT_LIMIT, dash: true, team: arg.team ?? undefined })
@@ -196,6 +205,7 @@ export function createItems(api: Api, me: () => Promise<string | null> = async (
       const key = `${arg.id}:${arg.v}:${arg.appearance}`;
       const held = previews.get(key);
       if (held) return held;
+      const asked = forgotten;
       const read = (async () => {
         const url = `${api.workspace()}/api/previews/items/${encodeURIComponent(arg.id)}?v=${arg.v}&appearance=${arg.appearance}`;
         // Kept past the worker's sleep: a version's picture never changes, so a kept one is shown without asking.
@@ -208,7 +218,7 @@ export function createItems(api: Api, me: () => Promise<string | null> = async (
           return null;
         }
         const svg = await res.text();
-        void previewStore.put(url, svg);
+        if (asked === forgotten) void previewStore.put(url, svg);
         return toDataUrl(svg);
       })();
       previews.set(key, read);

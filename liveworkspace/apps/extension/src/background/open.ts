@@ -4,7 +4,7 @@ import { workspaceOrigin } from '../shared/env';
 import type { AppName } from '@liveworkspace/sites';
 
 export const CALL_WINDOW = { width: 420, height: 680 } as const;
-const PANEL_ITEM_KEY = 'panelItem';
+export const PANEL_ITEM_KEY = 'panelItem';
 
 export async function openTab(url: string, opener?: chrome.tabs.Tab) {
   await chrome.tabs.create({

@@ -60,6 +60,8 @@ export function buildManifest(
       'activeTab',
       'notifications',
       'search',
+      // To clear the pages' kept lists when the person signs out (background/kept.ts); the browser asks nothing for it.
+      'offscreen',
     ],
     host_permissions: hostPermissions(environment),
     optional_host_permissions: ['<all_urls>'],
