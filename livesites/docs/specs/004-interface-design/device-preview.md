@@ -36,18 +36,104 @@ is drawn at, and the breakpoint it falls in is the one shown and edited.
 
 ## The frame
 
-- The frame is drawn at the device's width, as tall as the page. The device's height is marked on it as the **fold**:
-  a quiet dashed line across the frame at that height with its number just inside the frame's right edge ("874"), what a visitor
-  sees before scrolling. A page shorter than the device shows no fold.
+- The frame is drawn at the device's width, as tall as the page. Every named device has its body round it ("The device
+  round the page" below), and the device is the fold: what its screen shows is what a visitor sees before scrolling.
+- **Custom** has no body: a plain sheet, its height marked as the **fold**, a quiet dashed line across the frame with its
+  number just inside the right edge ("874"). A page shorter than it shows no fold.
 - The line over the frame names the page and the device, no size: "Home · iPhone SE".
-- **Every change of device zooms to its width** (Thomas, 2026-12-20: "when I change the screen size in the top left
+- **Every change of device fits it** (Thomas, 2026-12-20: "when I change the screen size in the top left
   control, always zoom to width"): picking a device, turning it, typing Custom's width or height and the keys 1, 2
-  and 3 all run the canvas's Fit (`SiteCanvas`, keyed on the frame's width and height), so the frame's whole width
-  shows between the Pages sidebar and the right panel's lane with its margins and its top sits under the top chrome.
-  Never over 100%: a phone is drawn at its own size and centred, not enlarged.
+  and 3 all run the canvas's Fit (`SiteCanvas`, keyed on the frame's width and height). The whole body shows, its width
+  between the Pages sidebar and the right panel's lane and its height between the top chrome and the corner controls;
+  Custom's sheet and a phone's own editor fit the width alone. Never over 100%.
 - Container queries on the page's root (`BREAKPOINT_MAX_WIDTH`) lay the page out for the breakpoint its width falls
   in, exactly as a published page does at that width, so a 1032 px iPad Pro 13" draws Desktop's layout and a 744 px
   iPad mini Tablet's.
+
+## The device round the page
+
+The owner, 2026: "if we switch to a specific device type, like an iPhone, if it actually looked like an iPhone on the
+outside." Of the designs drawn they picked **Moves With You**: the true device stays put on the canvas and the page
+slides through it.
+
+- **Which devices:** all eighteen named ones, each its own body, so an iPhone and an Android phone never look alike.
+  Plain Desktop, Tablet and Phone are devices too (Desktop, iPad Pro 11", iPhone 17) and show theirs. Custom has none.
+- **Ours, and close to the real thing.** The measures are best readings, drawn by eye and from public sizes, not maker
+  data. The laptop and the monitors are our own generic bodies. No logo, no mark, no copied picture.
+- **A new device is one row** in `DEVICE_BODIES` (its screen, edges, radius, metal, camera and buttons) and one in `DEVICES`.
+- **The page is never changed by it.** The screen is exactly the device's size, the body is drawn outside it, and nothing
+  of it reaches the site, its published pages or its exports: they are byte for byte the same with any device shown.
+- **Two finishes**, by the editor's theme: silver in light, graphite in dark. The site's own theme changes nothing on it.
+
+### The device stays, the page moves
+
+- A scroll up or down moves the page alone; the body keeps its place on the canvas. At the page's start and its end the
+  page stops in the screen, and past them it stretches and springs back with the body, as a page does without one.
+- A pan to the side takes the body with the page.
+- It is held at every zoom, under 40% too. A body zoomed larger than the canvas is held by its top, and comes up with
+  the page at the page's end, so the last words can always be reached.
+- The page outside the screen is **dimmed** and can still be pressed. The selected section is never dimmed, even where
+  it runs past the screen.
+- **Pressing the dimmed page** selects what was pressed and brings it on screen in the 240 ms glide, or at once under
+  reduced motion: the whole of it by the shortest way, or the part pressed of something taller than the screen.
+- A page shorter than the screen fills it, in the site's own background.
+- **Screen 3 of 7**, in the canvas's bottom left and 45 px high, says which screenful shows, with Previous Screen and
+  Next Screen. It shows only on a page longer than the screen.
+
+### Selecting under the body
+
+- The body takes no press and is hidden from a screen reader. A press on the camera, or in a corner of the screen, is a
+  press on the page beneath.
+- **The camera** is solid black at rest. While the pointer is on it, or what is hovered, focused or selected reaches
+  under it, it is a dashed outline the page shows through.
+- **The selection's outline** follows the screen's corners on the page's first and last sections; square elsewhere.
+
+### What is over what
+
+The page, the dimming, the body, then comments' pins, an item's controls, the Add Section line, the section's toolbar
+and people's cursors. The toolbar always wins over the body, and at the page's very top it stands above the body, never
+on it. The line that names the page and the device stands over the body on a small ground of its own, as the page passes
+behind it.
+
+### On a phone's editor
+
+The editor on a phone has no room for a body: a slim ring, 10 px on screen for every device, sits inside the 12 px
+margin and goes round the whole page, which is as long as it is. No scroll inside a scroll, no stand, base, camera or
+stepper, and the page is exactly as wide as without it.
+
+### Preview
+
+[Preview](site-editor.md#preview) opens on the device the editor shows, in the same body at its exact screen size,
+scaled down to fit the window and never up. Its bar's Desktop, Tablet and Phone show the editor's device in its own
+breakpoint and the others' default devices; **Full Window** drops the body and gives the page the window. A device
+picked in the editor beside it shows there too. Changing it never loads the page again, so the scroll is kept. The
+camera stays solid there. Custom keeps its plain width, and a Preview opened on a phone has no body.
+
+### The measures
+
+CSS px of the device itself. Edges are top, right, bottom, left, the metal band included; r is the screen's corner
+radius and the body's is r plus the edge unless given. Upright; turned, top, right, bottom, left become right, bottom,
+left, top and the camera lands on the left. Laptops and monitors don't turn. The buttons' places are in the rows.
+
+| Device                 | Edges              | r                               | Metal | Camera and marks                                     |
+| ---------------------- | ------------------ | ------------------------------- | ----- | ---------------------------------------------------- |
+| iPhone 17              | 15                 | 62                              | 4.5   | pill 125 × 37, 14 down                               |
+| iPhone 17 Pro Max      | 15, 15.5, 15, 15.5 | 62                              | 5.5   | pill 125 × 37, 14 down                               |
+| iPhone 17e             | 21                 | 47                              | 5     | notch 162 × 33                                       |
+| iPhone SE              | 110, 28, 110, 28   | 2, body 62                      | 4     | home button r 36, earpiece                           |
+| iPhone Duo, Folded     | 14, 14, 14, 24     | 54                              | 5     | pill 112 × 34, 13 down; hinge left                   |
+| Pixel 10               | 22                 | 46                              | 6     | hole 25, 16 down                                     |
+| Galaxy Z Fold7, Folded | 21, 18, 21, 28     | 20, body 30                     | 5     | hole 22, 15 down; hinge left                         |
+| Galaxy S25             | 11, 12.5, 11, 12.5 | 30                              | 4.5   | hole 19, 13 down                                     |
+| iPad Pro 13" and 11"   | 44                 | 26                              | 4     | dot in the right edge                                |
+| iPad                   | 56                 | 22                              | 5     | dot in the right edge                                |
+| iPad mini              | 60                 | 22                              | 5     | dot in the top edge                                  |
+| Galaxy Z Fold7, Open   | 21, 20.5, 21, 20.5 | 16, body 28                     | 4.5   | hole 20, 15 down, 75% across; fold down the middle   |
+| iPhone Duo, Open       | 20                 | 42                              | 5     | none; fold across the middle                         |
+| Laptop                 | 24, 18, 30, 18     | 10, 10, 0, 0, body 24, 24, 4, 4 | 4     | dot in the top edge; base 30 tall, 86 past each side |
+| Desktop                | 18, 18, 44, 18     | 5, body 20                      | 4     | dot in the top edge; neck 250 × 150, foot 470        |
+| Widescreen             | 16, 16, 26, 16     | 4, body 16                      | 4     | neck 180 × 170, foot 600                             |
+| Ultrawide              | 16, 16, 26, 16     | 4, body 16                      | 4     | neck 200 × 170, foot 860                             |
 
 ## The devices
 
