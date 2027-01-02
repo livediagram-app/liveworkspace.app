@@ -176,6 +176,10 @@ An assistant finds and reads what other people shared with the person, as the Ex
   each word of `query` in the name, the last opened first. Each match carries `shared: true`, `role` (`view`,
   `participate` or `edit`, what the person's link lets them do) and `owner`, the owner's name, where the page shows one:
   an item in someone's team has none, and a name that can't be read is left out. `library` is `"shared"`.
+- **A list cut short says so.** An app answers at most `limit` matches (20 by default, 50 at most). When it holds more,
+  the answer carries `more`: which kinds were cut, and that a higher `limit` (up to 50) or a `query` finds the rest; at
+  50, that a `query` does. It is said for the library, shared items and archived items alike, and for the Trash, which
+  is listed whole unless a `limit` is given. Each app is asked for one match more than is shown, so it costs no call, and `count` counts what is shown.
 - **Nothing in the library.** A search of the library with a `query` that finds nothing answers a `note`: shared items are
   found with `where: "shared"`. It never searches them by itself, so one call never costs two lists in every app.
 - **Its place stays private.** No answer names the folder or the space a shared item is in.
@@ -187,8 +191,14 @@ An assistant finds and reads what other people shared with the person, as the Ex
   one the editor opens it with, so it is read at the link's level and listed in Shared With Me afterwards, as
   opening it in the browser lists it. An address on another site, or one that names no item, is refused in words.
 - **What a link refuses, in words**: one behind a share password (the person opens it in the
-  app; an assistant never asks for a password and no tool takes one), one for signed-in people at named email domains, one that no longer works, and a tab outside the one
-  a tab's own link opens. None of these signs the connection out.
+  app; an assistant never asks for a password and no tool takes one), one for signed-in people at named email domains and
+  one that no longer works. None of these signs the connection out.
+- **A link to one tab** opens that tab through every tool the editor allows on it, by ref and by address: its
+  elements, sheets, cards, forms and threads are read, and changed as the link's role allows. The tool finds the tab
+  itself and names it to the api, so the assistant needn't know about it. Another tab of the item reads as one that
+  doesn't exist: no answer lists it, and naming it, or a sheet, card, form or thread on it, is refused in the
+  words an unknown one is. What the editor keeps from a one-tab link (the item's name, its tabs, its card types, its
+  automations) stays refused. Somebody with the whole item is asked for nothing more.
 - **Changes follow the role.** An Editor's assistant changes the item; a Participant's takes part as they do in the
   editor (comments, a sheet's cells); a Viewer's reads. The
   item's owner and their space alone share, move, archive or delete it. A connection that only reads, or reaches only some

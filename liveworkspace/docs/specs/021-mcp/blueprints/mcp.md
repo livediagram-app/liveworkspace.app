@@ -213,6 +213,24 @@ mcp.md "Items shared with the person".
 | An address at an app's tool | `withItemLink` (`@liveworkspace/mcp-kit/item-link`) in `registerTool`: `GET /share/<code>`, the id put in place, and the code sent as `X-Share-Code` with every api call that tool makes (AsyncLocalStorage, `share-scope.ts`)                 |
 | `view_image`                | the same share door through the context's `api`, then the picture route with `X-Share-Code`                                                                                                                                                    |
 
+**One tab** (`packages/mcp-kit/src/one-tab.ts`), in the client every app's tools call their api with:
+
+- An item read whose tabs carry `outOfScope` loses those tabs before a tool sees it, so each tool lists, finds and
+  refuses tabs over the shared one alone. The tab left is then known for the rest of the call.
+- liveplanner's `/projects/<id>/items`, `/sheets`, `/threads` and `/plan` routes (its `tabRoutes`) ask a one-tab grant for
+  `?tabId=`. When one answers its bare 404 `not_found`, the tool finds the tab, from the share link it opened or by one
+  read of the item, and makes that call again with it; once the tab is known, it goes with each later call. The api
+  refuses before it writes, so a change is never made twice. A call that names a tab, in its path or its query, is sent
+  as it is.
+- What is known is kept for one tool call (AsyncLocalStorage, from `withItemLink`), and the calls a tool makes at once
+  share one read. Nobody with the whole item is refused that way, so their calls are as they were.
+- liveknowledge lists pages (`GET .../pages`) to whoever holds the whole knowledgebase alone. On its 403, `list_pages`
+  makes the one page's row from the document and that page (`apps/mcp/src/one-page-tree.ts`), so `read_item` opens a link
+  to one page.
+
+**A cut list**: `findItems` asks each app's find tool for `limit + 1` (the tools take 51 for it), shows `limit`, and
+names the kinds that answered more in `more`. The Trash is cut here, from the whole list its tool answers.
+
 A share's own 401 (`password_required`) is the link's refusal, never the token's: `isTokenRefusal`
 (`@liveworkspace/mcp-kit/token-refusal`) reads the body's code, for `watchTokenRefusal` and for the one MCP's own
 api calls. The words are `shareRefusalWords` (`@liveworkspace/agent-verbs/api-refusal`), the CLI's too.
@@ -272,6 +290,7 @@ not_team_member` and nothing of who is in it.
 | `apps/mcp/src/app-refusal.test.ts`                    | One app refusing a live token, and a token really revoked, on every path; one recheck a request; no clear yes; livediagram refusing; livesites's own package over an api with no accounts client                                                                                                                            |
 | `apps/mcp/src/view-image.test.ts`                     | `view_image` end to end through the Worker entry: owner, shared Viewer, no access and a trashed item's 404 from the route, a link with its item, a ref and link that disagree, an app not allowed, a big PNG drawn to 1600 px, steps under the cap, a WebP sent as stored or refused past the cap, `original`, a PDF, a 401 |
 | `apps/mcp/src/folder-tools.test.ts`                   | `list_folders` and `move_item` end to end: My Work, a team, every kind, two of one name, a move between spaces before and after its confirm, every refusal in words                                                                                                                                                         |
+| `apps/mcp/src/one-tab-links.test.ts`                  | A link to one tab, through every app's own tools over its real api routes: each role reads and changes the tab, by ref and by address; a second tab stays hidden and is refused as an unknown one; what the whole item's readers ask for                                                                                    |
 | `apps/mcp/src/shared-items.test.ts`                   | Shared items end to end: the Worker entry, liveplanner's real MCP package, api routes and plan storage, and the real index. A sheet found by name and read; the same rows as the Explorer's page; each role; a share removed or lowered; links by address; a connection's own limits                                        |
 | `packages/mcp-kit/src/item-link.test.ts`              | An address turned into an id, its code on every call and no other's, the refusals                                                                                                                                                                                                                                           |
 | `packages/mcp-kit/src/testing/archive-tools-suite.ts` | `shared` and a share link's address, through every app's own tools                                                                                                                                                                                                                                                          |
