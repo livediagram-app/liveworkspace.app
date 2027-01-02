@@ -60,7 +60,7 @@ export const TEAM_DRIVE_NOT_ADMIN = 'Only the space’s admins can set up Google
 export const TEAM_DRIVE_FAILED = 'Couldn’t do that just now. Try again in a moment.';
 /** The space is on Free: what the card offers in place of Connect. */
 export const TEAM_DRIVE_PRO_INTRO =
-  'Copy this space’s files and folders into one Google Drive folder. Google Drive sync comes with Pro.';
+  'Copy this space’s files and folders into one Google Drive folder.';
 export const TEAM_DRIVE_PLAN_PAUSED =
   'Syncing is paused because this space is on Free. The folder and files already in Google Drive stay, and syncing picks up where it left off once it has Pro.';
 export const TEAM_DRIVE_ADMIN_PAUSED =
@@ -248,6 +248,30 @@ export function teamDriveStatusOptions(phase: TeamDrivePhase): TeamDriveStatus[]
     plain('Last synced yesterday'),
   ];
 }
+
+/** How the status reads beside its words: a warning, work under way, all copied, or nothing to remark on. */
+export type TeamDriveMood = 'warn' | 'live' | 'good' | 'plain';
+export function teamDriveMood({ text, warn: warns }: TeamDriveStatus): TeamDriveMood {
+  if (warns) return 'warn';
+  if (text.endsWith('…')) return 'live';
+  return text.startsWith('Last synced') ? 'good' : 'plain';
+}
+
+/** What the picture over the card says: the ground it stands on, and whether the files are on their way or held. */
+export type TeamDrivePicture = { tone: 'offer' | 'quiet' | 'calm' | 'warn'; stopped: boolean };
+export function teamDrivePicture(row: TeamDriveRow, unreachable: boolean): TeamDrivePicture {
+  if (row.kind === 'member') return { tone: 'calm', stopped: Boolean(row.connection?.paused) };
+  if (teamDriveNeedsPro(row)) return { tone: 'offer', stopped: row.kind === 'connected' };
+  if (row.kind === 'unreachable' || unreachable) return { tone: 'warn', stopped: true };
+  if (row.kind !== 'connected') return { tone: 'quiet', stopped: false };
+  if (!isPaused(row.connection)) return { tone: 'calm', stopped: false };
+  return { tone: row.connection.reason === 'admin' ? 'quiet' : 'warn', stopped: true };
+}
+
+/** What a card still asking most likely turns out to be, from what the page already knows: it stands at that height. */
+export type TeamDriveExpected = 'synced' | 'pro' | 'setup';
+export const teamDriveExpected = (synced: boolean, free: boolean): TeamDriveExpected =>
+  synced ? 'synced' : free ? 'pro' : 'setup';
 
 /** Whether the card reads again soon: a pass or a first copy runs, or a connect just made hasn't shown yet. */
 export function teamDriveBusy(row: TeamDriveRow, connect: TeamDriveConnect): boolean {

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // A space's Trash tab shows only while its Trash holds something (liveworkspace/docs/specs/004-index/one-explorer.md "A
-// space's tabs", Work Tracker 1716): in My Work, a team and Offline; hidden until the count is known; at once when
-// something is trashed, gone once the Trash is emptied or its last item restored; a Trash address on an empty Trash
-// lands on the space's first tab; and the count comes from reads the page already makes.
+// space's tabs", Work Tracker 1716), or while it is open (Work Tracker 2193): in My Work, a team and Offline; hidden
+// until the count is known; at once when something is trashed; an empty Trash stays open, whether its address was followed
+// or its last item just went; and the count comes from reads the page already makes.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ThisBrowserItem } from '../../this-browser';
@@ -94,7 +94,7 @@ describe('the Trash tab (Work Tracker 1716)', () => {
     expect(index.count('spaceDash')).toBe(1);
   });
 
-  it('shows in a team while its Trash holds something, and lands a Trash link on an empty one on Files', async () => {
+  it('shows in a team while its Trash holds something, and keeps a Trash link on an empty one open', async () => {
     const index = createFakeIndex({ items: [binned(1, { teamId: 't1' })] });
     page({ kind: 'team', id: 't1', tab: 'files' }, index);
     const tablist = await screen.findByRole('tablist', { name: 'Design' });
@@ -102,22 +102,15 @@ describe('the Trash tab (Work Tracker 1716)', () => {
     cleanup();
     const empty = createFakeIndex({ items: [makeItem(2, { teamId: 't1' })] });
     const { onNavigate } = page({ kind: 'trash', team: 't1' }, empty);
-    await waitFor(() =>
-      expect(onNavigate).toHaveBeenCalledWith(
-        { kind: 'team', id: 't1', tab: 'files' },
-        '/explorer/team?id=t1&tab=files',
-        { replace: true },
-      ),
-    );
+    expect(await screen.findByRole('heading', { name: 'Nothing in the Trash' })).toBeTruthy();
+    expect(await screen.findByRole('tab', { name: 'Trash', selected: true })).toBeTruthy();
+    expect(onNavigate).not.toHaveBeenCalled();
   });
 
-  it('lands My Work’s Trash link on its Files when the Trash is empty, never a blank page', async () => {
+  it('keeps My Work’s Trash link open on an empty Trash, never a blank page', async () => {
     const { onNavigate } = page({ kind: 'trash' }, createFakeIndex({ items: [makeItem(1)] }));
-    await waitFor(() =>
-      expect(onNavigate).toHaveBeenCalledWith({ kind: 'all' }, '/explorer/all', {
-        replace: true,
-      }),
-    );
+    expect(await screen.findByRole('heading', { name: 'Nothing in the Trash' })).toBeTruthy();
+    expect(onNavigate).not.toHaveBeenCalled();
   });
 
   it('stays while Which Apps narrows the Trash to apps with nothing in it', async () => {
@@ -132,22 +125,41 @@ describe('the Trash tab (Work Tracker 1716)', () => {
       });
       expect(trashEl()?.hidden).toBe(false);
       expect(onNavigate).not.toHaveBeenCalled();
+      // It holds something from another app, so it never says it is empty.
+      expect(screen.queryByText('Nothing in the Trash')).toBeNull();
+      expect(screen.getByRole('heading', { name: 'Nothing From These Apps' })).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Show All Apps' }));
+      expect(await screen.findByRole('button', { name: 'Restore Binned 1' })).toBeTruthy();
     } finally {
       window.history.replaceState(null, '', '/');
     }
   });
 
-  it('goes once the last item in the Trash is restored, landing on Files', async () => {
+  it('says it is empty once the last item is restored, the keyboard on it, and goes on leaving it', async () => {
     const index = createFakeIndex({ items: [binned(1)] });
-    const { onNavigate } = page({ kind: 'trash' }, index);
+    const { onNavigate, rerender } = page({ kind: 'trash' }, index);
     expect(await screen.findByRole('tab', { name: 'Trash', selected: true })).toBeTruthy();
-    fireEvent.click(await screen.findByRole('button', { name: 'Restore Binned 1' }));
+    const restore = await screen.findByRole('button', { name: 'Restore Binned 1' });
+    restore.focus();
+    fireEvent.click(restore);
     await waitFor(() => expect(index.count('restoreItem')).toBe(1));
-    await waitFor(() =>
-      expect(onNavigate).toHaveBeenCalledWith({ kind: 'all' }, '/explorer/all', {
-        replace: true,
-      }),
+    expect(await screen.findByRole('heading', { name: 'Nothing in the Trash' })).toBeTruthy();
+    expect(document.activeElement?.hasAttribute('data-trash-empty')).toBe(true);
+    expect(onNavigate).not.toHaveBeenCalled();
+    rerender(
+      <Explorer
+        app="liveplanner"
+        client={index.client}
+        view={{ kind: 'all' }}
+        onNavigate={onNavigate}
+        itemHref={(i) => `/p/${i.id}`}
+        onCreate={vi.fn()}
+        viewerId="user_me"
+        heroHidden
+        teams={[TEAM]}
+      />,
     );
+    await waitFor(() => expect(trashEl()?.hidden).toBe(true));
   });
 
   it('moves the Files tab’s count with a restore from the Trash, never left at the number before it', async () => {
@@ -230,10 +242,7 @@ describe('the Trash tab (Work Tracker 1716)', () => {
     const { onNavigate } = page({ kind: 'trash', offline: true }, index, {
       thisBrowser: host([local(1, null)]),
     });
-    await waitFor(() =>
-      expect(onNavigate).toHaveBeenCalledWith({ kind: 'offline' }, '/explorer/offline', {
-        replace: true,
-      }),
-    );
+    expect(await screen.findByRole('heading', { name: 'Nothing in the Trash' })).toBeTruthy();
+    expect(onNavigate).not.toHaveBeenCalled();
   });
 });

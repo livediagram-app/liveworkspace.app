@@ -846,13 +846,14 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   when you are in another space: My Work first and chosen when the page opens, then each of your spaces by name.
   Choosing one shows that space's usage against its limits, the same list as its Usage tab, for an admin and a
   member alike; the line under the selector says whose library counts toward the figures.
-- **A team's page in the Explorer** (owner, 2026-11-22): its card carries the team's plan as a row under its header,
-  so the way to upgrade is where the team is run. The row reads the team's tier: "Free Plan", or "Pro" with its badge
-  and seats on a subscribed team, and on Free a quiet line, "Pro makes room for more people and raises the space's limits.", for whoever can act.
-  Its button follows Settings' rules: Upgrade to Pro (the upgrade dialog, this space chosen) for an admin on
+- **A team's page in the Explorer** (owner, 2026-11-22): its People tab has a **Plan** card, so the way to upgrade is
+  where the team is run ([one-explorer.md "The People tab's cards"](../004-index/one-explorer.md#a-teams-page),
+  Work Tracker 2189). Under a picture of who is in the space it reads the tier: "Free · 4 of 5 places", or the solid Pro
+  badge and its seats on a subscribed team, and on Free "Pro makes room for more people and raises the space's limits.";
+  on Pro, whose card or which organisation pays. Its button follows Settings' rules: Upgrade to Pro (the upgrade dialog, this space chosen) for an admin on
   Free, Manage Billing for an admin of a subscribed team, Ask an Admin for a member of a Free team, and nothing for a
-  member of a subscribed team. It loads with the team card, never in the first load, and is absent with Pro off or
-  until the service answers.
+  member of a subscribed team. It loads with the People tab, never in the first load, keeps its place while the service
+  answers, and is absent with Pro off, for a guest, or where the service doesn't answer.
   Its **Usage** tab (owner, 2026-11-25) shows the team's usage against its limits for everyone in it, the same list
   as Settings' Your Usage, with what Pro allows beside each row on Free.
   My Work has a **Usage** tab too (Work Tracker 1633): the person's own usage against their personal limits, the same

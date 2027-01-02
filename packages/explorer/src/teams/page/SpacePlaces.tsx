@@ -1,11 +1,18 @@
 'use client';
 
 // How many of a Free space's places are taken (liveworkspace/docs/specs/003-accounts/accounts.md "How many people a
-// space holds"): a quiet line over Invite by Email, and at the limit the shared notice, which offers Pro. The people in
+// space holds"): a quiet line over Invite by Email, and at the limit the shared notice. That says Pro has room, with no
+// button of its own: the Plan box beside it has one. The people in
 // it and the invitations still open both count, as accounts counts them. Nothing on Pro, which has no limit.
 
 import type { OwnerView } from '@liveworkspace/subscription';
-import { LimitNotice, proOn, spacesOf, useSubscription } from '@liveworkspace/subscription-ui';
+import {
+  ASK_ADMIN_SENTENCE,
+  LimitNotice,
+  proOn,
+  spacesOf,
+  useSubscription,
+} from '@liveworkspace/subscription-ui';
 import type { TeamMember } from '../../data/teams';
 import { MUTED } from '../../ui/classes';
 import { memberState } from '../rules';
@@ -44,13 +51,12 @@ export function SpacePlaces({
     <LimitNotice
       limitKey="spaceMembers"
       used={taken}
-      owner={view}
-      sentence={
+      owner={{ ...view, action: 'none' }}
+      sentence={`${
         taken > limit
           ? `This space has ${taken} people, and Free holds ${limit}. Everyone stays; to add anyone else it needs Pro.`
           : `All ${limit} places on Free are taken, invitations included.`
-      }
-      offer="Pro has room for everyone."
+      } ${view.action === 'upgrade' ? 'Pro has room for everyone.' : ASK_ADMIN_SENTENCE}`}
     />
   ) : (
     <p className={`m-0 text-[13px] ${MUTED}`} data-space-places={taken}>

@@ -556,7 +556,12 @@ connected and does revoke the grant, since none of theirs is left.
 
 ## The space's card
 
-On a space's page, People tab, a **Google Drive** side card under Invite Link, the same on My Work. A team's header ⋯ menu
+On a space's page, People tab, a **Google Drive** card, the same on My Work. Like the tab's other cards
+([one-explorer.md "The People tab's cards"](../004-index/one-explorer.md#a-teams-page)) it opens with a picture,
+files on their way into a Drive folder, on a ground that says how the sync stands: Upgrade to Pro's own gradient where the
+space needs Pro, slate before it is connected and while an admin has paused it, soft indigo while it runs, amber where
+something needs an admin. The arrow between them breaks into a pause while nothing is being copied. The status beside the
+title says the same in words (a check once synced, a spinner while it works, the warning glyph where it can't). A team's header ⋯ menu
 has **Google Drive Sync** (admins), which opens People with the card ringed; My Work's header has no ⋯ menu, and its
 Sync Enabled pill leads there. The card reads
 `GET /api/drive/team-connection?team=<id>` when People opens; a deployment without Drive (`503 drive_not_configured`)
@@ -570,11 +575,14 @@ draws no card at all.
   sync just now." with **Try Again**, the status "Offline". No folder field and no Connect, which could start a second
   sync.
 
-- **Not on Pro** (`included: false`, not connected): the card is still there, never a missing control. Its
-  title carries the outline Pro badge, and it reads "Copy this space's files and folders into one Google Drive
-  folder. Google Drive sync comes with Pro." with **Upgrade to Pro**, which opens the upgrade
+- **Checking:** while the first read is out an admin's card stands at the height of what is most likely to come (the
+  marks the page already has say whether the space has a sync, its plan whether it needs Pro), so little moves when the
+  answer lands.
+- **Not on Pro** (`included: false`, not connected): the card is still there, never a missing control. The outline Pro
+  badge stands where the status would, and it reads "Copy this space's files and folders into one Google Drive
+  folder." with **Upgrade to Pro**, which opens the upgrade
   dialog with this space chosen (the pricing page where no dialog is mounted). No folder field and no
-  Connect: the connect flow is never offered. The status reads "Pro".
+  Connect: the connect flow is never offered.
 - **Not connected:** "Copy this space's files and folders into one Google Drive folder. One admin connects it for
   everyone; nobody else needs Google." A **Folder name** field (prefilled "<space> (liveworkspace)") and
   **Connect Google Drive**. Pressing it goes to `/drive/connect?return=<this page>&team=<id>&folder=<name>`, the
@@ -583,8 +591,8 @@ draws no card at all.
   while the card is open (`DRIVE_ROW_REFRESH_MS`); a cancel at Google says "Connection cancelled. Connect whenever
   you're ready." calmly. A connect refused because another admin got there first says "Another admin connected
   Google Drive first." over their connection.
-- **Already set up** (what any admin sees, the connecting one included): "Connected by <name>" ("by you" for them),
-  the folder's quoted name as a link to it in Google Drive (new tab), and the sync status (Not synced yet, Syncing…, Copying 3 of 12…, Last synced 2 min ago), then **Pause**, **Rename Folder** and the neutral
+- **Already set up** (what any admin sees, the connecting one included): "Connected by <name>, in <folder>" ("by you"
+  for them), the folder's name a link to it in Google Drive (new tab), and the sync status (Not synced yet, Syncing…, Copying 3 of 12…, Last synced 2 min ago), then **Pause**, **Rename Folder** and the neutral
   **Disconnect**. Disconnect asks first: "Disconnect Google Drive for <space>?", "Its work stops syncing. The
   folder and files already in Google Drive stay where they are, and any admin can connect again.", **Disconnect** /
   **Cancel**.
@@ -599,13 +607,13 @@ draws no card at all.
 - **Stopped** (`stopped` on a connection that is not there): the not-connected card, and above its field "Google Drive
   sync stopped because the person who connected it left this space (closed their account). Their copy stays in their
   Google Drive. Connect yours to carry on." It goes when someone connects, or disconnects after.
-- **Paused for the plan** (`reason: 'plan'`): the status "Paused", the outline Pro badge in the title, and "Syncing
+- **Paused for the plan** (`reason: 'plan'`): the status "Paused", Upgrade to Pro's ground, and "Syncing
   is paused because this space is on Free. The folder and files already in Google Drive stay, and
   syncing picks up where it left off once it has Pro." with **Upgrade to Pro** and **Disconnect**. Rename
   Folder waits for the upgrade.
-- **Nothing moves within a phase:** the card reserves its status line and buttons per
-  phase (not connected, connected, paused); a problem line appears below and moves nothing above it. Light and dark,
-  44 px touch targets, the field and buttons full width on a phone.
+- **Nothing moves within a phase:** the card reserves its status line per phase (not connected, connected, paused). A
+  problem reads between who connected it and the buttons that answer it. Light and dark, 44 px touch targets, the one
+  filled button the card's width.
 - **A member's card:** nothing while there is no sync. On, "Files in this space are copied to <name>'s Google Drive." ("to
   your Google Drive" for the person who connected it and is a member now), with the status On or Paused, and no
   control, folder name or link.

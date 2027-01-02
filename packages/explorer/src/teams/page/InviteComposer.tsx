@@ -94,7 +94,7 @@ export const InviteComposer = forwardRef<
         void send();
       }}
       data-team-invite=""
-      className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800"
+      className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <label
@@ -109,7 +109,7 @@ export const InviteComposer = forwardRef<
       </div>
       <div className="flex flex-wrap gap-2">
         <div
-          className="flex min-h-11 min-w-0 flex-[1_1_18rem] cursor-text flex-wrap items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2 py-1.5 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20 dark:border-slate-600 dark:bg-slate-900"
+          className="flex min-h-11 min-w-0 flex-[1_1_12rem] cursor-text flex-wrap items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2 py-1.5 max-sm:basis-full focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20 dark:border-slate-600 dark:bg-slate-900"
           onClick={() => field.current?.focus()}
         >
           {chips.map((address) => {
@@ -179,7 +179,7 @@ export const InviteComposer = forwardRef<
           aria-label="Role for the invitation"
           value={role}
           onChange={(e) => setRole(e.target.value as TeamRole)}
-          className="shrink-0 self-stretch"
+          className="shrink-0 self-stretch max-sm:flex-1"
           selectClassName="h-full min-h-11 text-sm"
         >
           <option value="member">Member</option>
@@ -189,7 +189,7 @@ export const InviteComposer = forwardRef<
         <Button
           type="submit"
           size="md"
-          className="min-h-11"
+          className="min-h-11 max-sm:flex-1"
           disabled={!canSend && !busy}
           busy={busy}
         >

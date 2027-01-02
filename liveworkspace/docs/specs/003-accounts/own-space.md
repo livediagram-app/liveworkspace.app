@@ -61,8 +61,9 @@ A guest's work is in a space called My Work, `my_<guestId>`. A guest has no acco
 guest reaches it by being that guest, and the server gives nobody else a way in.
 
 - Adding someone, a join link and Pro are refused there. No request can make a guest an admin of anything.
-- People is shown to a guest. Trying to add someone shows the shared sign-up prompt, and brings them back to People once
-  they have an account.
+- People is shown to a guest. In place of Invite by Email a panel says what an account lets them do and asks them to
+  make one, and brings them back to People once they have it
+  ([one-explorer.md](../004-index/one-explorer.md#a-spaces-tabs) "A guest's People").
 - Signing up moves everything in it into the new account's own space. Signing in to an account they already had moves it
   into **that account's own space**, whoever else is in it. The guest's space then ends.
 - A guest's pictures stay in each app's own gallery for that guest until then ([media](../006-media/media.md)).
