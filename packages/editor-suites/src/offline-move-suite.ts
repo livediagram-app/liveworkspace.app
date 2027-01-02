@@ -472,8 +472,10 @@ export function describeOfflineMove<Rec extends StoredRecord>(b: OfflineMoveBind
         other.convert.saveOfflineToCloud(ID, ME),
       ]);
       expect(moves.filter((m) => m.status === 'fulfilled')).toHaveLength(1);
-      const lost = moves.find((m) => m.status === 'rejected');
-      expect((lost?.reason as Error).name).toBe('ConversionInProgressError');
+      const refused = moves.flatMap((m) =>
+        m.status === 'rejected' ? [(m.reason as Error).name] : [],
+      );
+      expect(refused).toEqual(['ConversionInProgressError']);
       expect(creates).toHaveLength(1);
       expect(stored()).toEqual(['a']);
     });

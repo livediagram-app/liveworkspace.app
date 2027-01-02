@@ -33,12 +33,12 @@ const recordOf = (page: Page) =>
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const open = indexedDB.open('livediagram-offline');
       open.onsuccess = () => resolve(open.result);
-      open.onerror = () => reject(open.error);
+      open.onerror = () => reject(new Error(String(open.error)));
     });
     const rec = await new Promise<{ tabs: { elements: { shape?: string }[] }[] } | undefined>(
       (resolve) => {
         const get = db.transaction('documents').objectStore('documents').get(id);
-        get.onsuccess = () => resolve(get.result);
+        get.onsuccess = () => resolve(get.result as never);
       },
     );
     db.close();
@@ -49,13 +49,15 @@ const recordOf = (page: Page) =>
 async function storedOf(page: Page): Promise<(string | undefined)[]> {
   const id = new URL(page.url()).pathname.split('/').pop()!;
   const headers = await pageOwnerHeaders(page, {}, id);
-  const doc = await (await page.request.get(`/api/documents/${id}`, { headers })).json();
+  const read = async <T>(path: string) =>
+    (await (await page.request.get(`/api/documents/${id}${path}`, { headers })).json()) as T;
+  const doc = await read<{ document: { tabs: { id: string }[] } }>('');
   const tabs = await Promise.all(
-    (doc.document.tabs as { id: string }[]).map(async (t) =>
-      (await page.request.get(`/api/documents/${id}/tabs/${t.id}`, { headers })).json(),
+    doc.document.tabs.map((t) =>
+      read<{ tab: { elements: { shape?: string }[] } }>(`/tabs/${t.id}`),
     ),
   );
-  return tabs.flatMap((t) => (t.tab.elements as { shape?: string }[]).map((e) => e.shape));
+  return tabs.flatMap((t) => t.tab.elements.map((e) => e.shape));
 }
 
 async function openTwice(context: BrowserContext, page: Page): Promise<Page> {

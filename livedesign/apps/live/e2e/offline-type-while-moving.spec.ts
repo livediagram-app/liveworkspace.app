@@ -13,7 +13,7 @@ const recordOf = (page: Page) =>
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const open = indexedDB.open('livedesign-offline');
       open.onsuccess = () => resolve(open.result);
-      open.onerror = () => reject(open.error);
+      open.onerror = () => reject(new Error(String(open.error)));
     });
     const name = [...db.objectStoreNames][0];
     const rec = name

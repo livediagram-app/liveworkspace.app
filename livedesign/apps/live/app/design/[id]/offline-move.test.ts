@@ -9,6 +9,12 @@ vi.mock('@liveworkspace/workbench/lib/api/tab-draft-store', async () =>
   (await import('@liveworkspace/editor-suites/offline-move-suite')).tabDraftStoreMock(),
 );
 
+// The photos beside the record live in an IndexedDB of their own, which jsdom has none of.
+vi.mock('@/lib/photo-editor/offline-blobs', async (real) => ({
+  ...(await real<object>()),
+  offlinePutBlobs: async () => {},
+}));
+
 describeOfflineMove({
   items: 'designs',
   noun: 'design',
