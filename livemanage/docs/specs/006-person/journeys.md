@@ -42,7 +42,8 @@ Job Role and Team are one control, in New Person and in Details ([Records](recor
   ([Privacy](../013-workspace/privacy.md)), and isn't asked for.
 - **How they match:** every word typed has to be found, in any order and any case, accents aside: "man sales" finds Sales Manager.
 - **Their order:** first a name that starts with what was typed, then one with a word starting with each word typed, then one found by its other words, then one
-  that only contains them. A to Z within each. Your own always come before the list.
+  that only contains them. A to Z within each, except that names holding every word typed put the shortest
+  first (`man sales`: Sales Manager, then Area Sales Manager). Your own always come before the list.
 - **With nothing typed** it shows your own, then common ones from across industries.
 - **At most eight rows**, one of them **Use as typed** once something is typed. The rest are found by typing more.
 - It opens when the field is tapped, clicked or reached with Tab. Nothing is chosen until something is typed or an arrow is pressed, so

@@ -21,7 +21,7 @@ describe('matching', () => {
     expect(roles('hotel r')[0]).toBe('Hotel Receptionist');
   });
   it('takes several words in any order', () => {
-    expect(roles('man sales')).toContain('Sales Manager');
+    expect(roles('man sales').slice(0, 2)).toEqual(['Sales Manager', 'Area Sales Manager']);
     expect(roles('sales man')[0]).toBe('Sales Manager');
   });
   it.each([

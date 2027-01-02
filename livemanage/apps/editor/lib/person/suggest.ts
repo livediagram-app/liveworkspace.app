@@ -18,14 +18,19 @@ const fold = (text: string): string =>
     .filter(Boolean)
     .join(' ');
 
-type Folded = { name: string; starts: string; other: string };
+type Folded = { name: string; starts: string; other: string; long: number };
 const folded = new WeakMap<Suggestion, Folded>();
 function foldedOf(option: Suggestion): Folded {
   const known = folded.get(option);
   if (known) return known;
   const name = fold(option.name);
   // A space before every word, so a word's start is found by looking for one.
-  const made = { name, starts: ` ${name}`, other: ` ${fold(option.words ?? '')}` };
+  const made = {
+    name,
+    starts: ` ${name}`,
+    other: ` ${fold(option.words ?? '')}`,
+    long: name.split(' ').length,
+  };
   folded.set(option, made);
   return made;
 }
@@ -52,15 +57,20 @@ export function suggest<T extends Suggestion>(
   if (!said && typed.trim()) return [];
   const seen = new Set<string>();
   return lists.flatMap((list) => {
-    const fits: { option: T; at: number }[] = [];
+    const fits: { option: T; at: number; long: number }[] = [];
     for (const option of list) {
       const own = foldedOf(option);
       const at = said ? fit(own, said, words) : 0;
       if (at === null || seen.has(own.name)) continue;
       seen.add(own.name);
-      fits.push({ option, at });
+      // Where every word typed is in the name, the name with the fewest words over is the nearest: Sales Manager before
+      // Area Sales Manager.
+      fits.push({ option, at, long: at === 1 ? own.long : 0 });
     }
-    if (said) fits.sort((a, b) => a.at - b.at || byName.compare(a.option.name, b.option.name));
+    if (said)
+      fits.sort(
+        (a, b) => a.at - b.at || a.long - b.long || byName.compare(a.option.name, b.option.name),
+      );
     return fits.map(({ option }) => option);
   });
 }
