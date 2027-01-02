@@ -25,35 +25,39 @@ Scope, by file:
 
 ## Domain and naming
 
-| Term                  | Identifier                                     | Meaning                                                                 |
-| --------------------- | ---------------------------------------------- | ----------------------------------------------------------------------- |
-| Archived              | `items.archived_at`, `archivedAt`              | Put away in its space's Archive since then; null for every other item   |
-| Archive scope         | `a:t:<team>`, `a:p:<owner>` (`archiveScopeOf`) | A space's Archive: in no scope a live list reads                        |
-| Private archive scope | `a:<owner>` (`privateArchiveScope`)            | What only its owner sees in their own space's Archive ("Which Archive") |
-| With Archives         | `withArchives(person, scopes)`                 | Spaces and their Archives: what Search, the Trash and the export read   |
-| Archived view         | `view=archived`                                | `archivesOf` the spaces asked, not in the Trash                         |
-| Refusal               | `409 archived`                                 | Grant, open, copy, Hide from Recent, share, share password              |
+| Term                  | Identifier                                     | Meaning                                                               |
+| --------------------- | ---------------------------------------------- | --------------------------------------------------------------------- |
+| Archived              | `items.archived_at`, `archivedAt`              | Put away in its space's Archive since then; null for every other item |
+| Archive scope         | `a:t:<team>`, `a:p:<owner>` (`archiveScopeOf`) | A space's Archive: in no scope a live list reads                      |
+| Private archive scope | `a:<owner>` (`privateArchiveScope`)            | From before spaces had an Archive; emptied into the two above         |
+| With Archives         | `withArchives(person, scopes)`                 | Spaces and their Archives: what Search, the Trash and the export read |
+| Archived view         | `view=archived`                                | `archivesOf` the spaces asked, not in the Trash                       |
+| Refusal               | `409 archived`                                 | Grant, open, copy, Hide from Recent, share, share password            |
 
-A person's own space is a team here: its Archive is `a:t:my_<id>`, and converting an account moves `a:p:<id>` there. It never
-moves `a:<id>`, which stays theirs alone.
+A person's own space is a team here: its Archive is `a:t:my_<id>`, and converting an account moves `a:p:<id>` and
+`a:<id>` there.
 
 `archived_at IS NOT NULL` and a scope that starts `a:` always hold together: the archive and the bring back each write
 both in one statement. No id holds a `:`, so the three kinds of archive scope can never be taken for each other.
 
 ### Which Archive
 
-| `items.scope` | `team_id` | Whose                         | How it got there                                                                      | Who reaches it (`spaceIdOf`, `directAccess`) |
-| ------------- | --------- | ----------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `a:t:<team>`  | the team  | the team's Archive            | archived in the team                                                                  | everyone in the team                         |
-| `a:p:<owner>` | null      | the Archive of their My Work  | archived in a My Work not converted yet                                               | its owner and everyone in their My Work      |
-| `a:<owner>`   | null      | theirs alone, in that Archive | archived before each space had one, or given back by a deleted team (`archivedAlone`) | its owner alone                              |
+| `items.scope` | `team_id` | Whose                         | How it got there                                                              | Who reaches it (`spaceIdOf`, `directAccess`) |
+| ------------- | --------- | ----------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------- |
+| `a:t:<team>`  | the team  | the team's Archive            | archived in the team                                                          | everyone in the team                         |
+| `a:p:<owner>` | null      | the Archive of their My Work  | archived in a My Work not converted yet                                       | its owner and everyone in their My Work      |
+| `a:<owner>`   | null      | theirs alone, in that Archive | archived before each space had one (`archivedAlone`), until the cron moves it | its owner alone                              |
 
 `auth.ts` makes them (`archiveScopeOf`, `privateArchiveScope`) and `archivesOf(person, scopes)` names the ones a read
 of those spaces takes in: each space's, and `a:<person>` beside `p:<person>` only. `isOwnersAlone` (`my-work.ts`) is the
 one place a row is told to be its owner's alone; a row read without its scope counts as that, so a query that forgets it
 can only show too little.
 
-**No migration.** The third form is exactly what every file archived before this is already, so none is moved: a file
+**The third form is emptied** (`openPrivateArchives`, `own-spaces.ts`), on the frequent cron: each row becomes `a:p:<owner>`,
+200 a batch, and then its owner's space's own where they are converted, with an undo row so that a put-back gives it back.
+Nothing writes the form any more. The reads below stay until none is left.
+
+**No migration** was needed for it. The third form is exactly what every file archived before this is already, so none is moved: a file
 from My Work is in My Work's Archive, one from a team in the Archive of its maker's My Work, and neither shows to anyone
 it did not show to before. These counts, read only, are the same before and after the deploy (the first; the others start
 at 0, and `astray` stays 0):
@@ -178,9 +182,8 @@ the tab hidden; so a page opened on Files asks once for the Dashboard's answer, 
 ### Other paths
 
 - `sweepEmpty` adds `archived_at IS NULL` (IDX43).
-- Guest merge: what was the guest's alone becomes the account's alone (`a:<account>`); the rest go to the Archive of its
-  My Work (`a:p:<account>`).
-- A deleted team (`deleted-teams.ts`): what was in `a:t:<team>` goes to its makers as `a:<maker>`, still archived; the cron
+- Guest merge: all of it goes to the Archive of the account's own space (`a:p:<account>`).
+- A deleted team (`deleted-teams.ts`): what was in `a:t:<team>` goes to its makers' own spaces' Archives (`a:p:<maker>`), still archived; the cron
   walks the `a:t:` scopes as it does the `t:` ones, for a team that holds nothing else.
 - A closed account's files in a team's Archive stay with the team, their owner anonymised, as its live ones do.
 - A folder moved to another space takes nothing archived with it: an archived item is in no folder.
@@ -253,9 +256,8 @@ No new index: every live list is driven by scope, and an archive scope is a scop
 
 ## Security and trust
 
-The archive only removes reach (its links): everyone in the space reached the item before and does after, and what was
-its maker's alone stays so. Bringing back a file that is theirs alone shows it to the people in their own space; the
-Archive says which those are before they do. `409 archived` is answered only after `loadItem`, so it never tells a stranger
+The archive only removes reach (its links): everyone in the space reached the item before and does after. What was its
+maker's alone joins their space's Archive, for everyone in that space; until then the Archive marks it. `409 archived` is answered only after `loadItem`, so it never tells a stranger
 an item exists.
 
 ## Performance and limits

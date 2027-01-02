@@ -209,6 +209,14 @@ describe('My Work’s People tab', () => {
     expect(within(plain).queryByText(/It holds people\./)).toBeNull();
   });
 
+  it('says so in Share My Work? when the only people are archived', async () => {
+    const put = makeItem(3, { app: 'livemanage', archivedAt: 5 });
+    open(accounts().host, { kind: 'people' }, [], null, [put]);
+    await invite();
+    const dialog = await screen.findByRole('dialog', { name: 'Share My Work?' });
+    expect(await within(dialog).findByText(/It holds people\./)).toBeTruthy();
+  });
+
   it('says nothing of Google Drive in Share My Work? with no sync', async () => {
     open(accounts().host);
     await invite();

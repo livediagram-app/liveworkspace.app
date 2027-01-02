@@ -61,7 +61,7 @@ export function PayerNotice({
           ) : null}
         </div>
         {/* What the button agrees to, before the checkout (subscription.md "The terms before payment"). */}
-        {add ? <TermsConsent /> : null}
+        {add ? <TermsConsent admins={organisation ? 'organisation' : 'space'} /> : null}
       </div>
     </Callout>
   );

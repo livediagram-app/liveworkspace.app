@@ -238,7 +238,7 @@ describe('someone deleting their own space', () => {
     expect(own).not.toBe(SPACE);
     for (const id of [f.before, f.filed, f.trashed])
       expect(item(id), id).toMatchObject({ team_id: own });
-    expect(item(f.archived)).toMatchObject({ scope: `a:${ADA}` });
+    expect(item(f.archived)).toMatchObject({ team_id: own, scope: `a:t:${own}` });
     expect((await spaces('ada'))['teams']).toMatchObject([{ id: spare }]);
   });
 
@@ -294,8 +294,8 @@ describe('someone deleting their own space', () => {
   });
 });
 
-describe('what only they see of their own space', () => {
-  /** A file archived before spaces had an Archive is its owner's alone. */
+describe('what only they saw of their own space', () => {
+  /** A file archived before spaces had an Archive was its owner's alone, until the index's cron reaches it. */
   const alone = async () => {
     const id = await s.makes('ada', { folderId: null });
     s.idx.sql
@@ -310,22 +310,17 @@ describe('what only they see of their own space', () => {
     ).some((row) => row['id'] === id),
   });
 
-  it('never goes to a space other people are in, and they still find, open and restore it', async () => {
+  it('goes where the rest goes, to that space’s Archive, for everyone in it', async () => {
     const f = await furnished();
     const hers = await alone();
     await s.joins('bea', f.works, 'ada', 'admin');
     expect((await deletes('ada', SPACE, { files: 'move', to: f.works })).status).toBe(200);
     expect(item(f.before)).toMatchObject({ team_id: f.works });
-    expect(item(hers)).toMatchObject({ scope: `a:${ADA}`, owner_id: ADA });
-    expect(await opensAt('bea', hers)).toEqual({ reads: 404, listed: false });
-    expect(await opensAt('ada', hers)).toEqual({ reads: 200, listed: true });
-    // A space of her own holds it: her archive has somewhere to be looked for, and it comes back there.
-    const own = ((await spaces('ada'))['own'] as Row)['id'];
-    expect(own).not.toBe(SPACE);
-    const back = await s.opens(await s.token('ada'), 'PATCH', `/items/${hers}`, { folderId: null });
-    expect(back.status).toBe(200);
-    expect(item(hers)).toMatchObject({ team_id: own, scope: `t:${own}` });
-    expect(await s.reads('bea', hers)).toBe(404);
+    expect(item(hers)).toMatchObject({ scope: `a:t:${f.works}`, owner_id: ADA });
+    for (const who of ['ada', 'bea'] as const)
+      expect(await opensAt(who, hers)).toEqual({ reads: 200, listed: true });
+    // Nothing is left that needs a space of her own.
+    expect((await spaces('ada'))['own']).toBeNull();
   });
 
   it('goes with the rest when they are deleted for good, and is in the number', async () => {
@@ -356,14 +351,14 @@ describe('what only they see of their own space', () => {
     expect((await spaces('ada'))['noOwn']).toBe(true);
   });
 
-  it('has a space to be found in once a move is over, whichever word reaches the index first', async () => {
+  it('goes with a move too, whichever word reaches the index first', async () => {
     const f = await furnished();
     const hers = await alone();
     s.drop = (sent) => sent.path === 'teams-deleted';
     expect((await deletes('ada', SPACE, { files: 'move', to: f.works })).status).toBe(200);
     s.drop = null;
     await cronsRun();
-    expect((await spaces('ada'))['own']).not.toBeNull();
+    expect(item(hers)).toMatchObject({ scope: `a:t:${f.works}` });
     expect(await opensAt('ada', hers)).toEqual({ reads: 200, listed: true });
   });
 
@@ -503,13 +498,14 @@ describe('leaving their own space', () => {
     ).toEqual([409, 'delete_instead']);
   });
 
-  it('keeps a file only they could see within their reach', async () => {
+  it('leaves what only they saw there with the rest', async () => {
     const f = await furnished();
     s.idx.sql
       .prepare(`UPDATE items SET team_id = NULL, scope = ? WHERE id = ?`)
       .run(`a:${ADA}`, f.archived);
     await s.asks('ada', 'DELETE', `/teams/${SPACE}/members/${s.memberId('ada', SPACE)}`);
-    expect((await spaces('ada'))['own']).not.toBeNull();
+    expect(item(f.archived)).toMatchObject({ team_id: SPACE, scope: `a:t:${SPACE}` });
+    expect((await spaces('ada'))['own']).toBeNull();
   });
 });
 

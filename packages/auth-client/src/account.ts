@@ -603,7 +603,9 @@ export async function readPayerStandings(
 }
 
 export type BillingNotice = {
-  kind: 'stopped' | 'card_needed' | 'reminder';
+  /** `admins_may_manage`: to the payer alone, that from `endsAt` the other admins may cancel it or pay instead. Sent only
+   *  where there is another; `not_sent` where there is none. `cancelled`: to the payer alone, that `by`, another admin, cancelled it. */
+  kind: 'stopped' | 'card_needed' | 'reminder' | 'admins_may_manage' | 'cancelled';
   owner: string;
   /** The account whose card it was. */
   payer: string;
@@ -611,6 +613,10 @@ export type BillingNotice = {
   endsAt: number;
   /** Whether a card added now is charged only from that day: not in grace, when no paid month is left. */
   paidUntilThen: boolean;
+  /** `cancelled`'s: the account that cancelled it. */
+  by?: string;
+  /** `cancelled`'s: whether the payer may still resume it. */
+  mayResume?: boolean;
 };
 
 // Asks accounts to email people about a payer who left: `sent` once it has; `not_sent` when it says nobody was sent one, so
