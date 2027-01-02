@@ -11,6 +11,7 @@ export const APPS = [
   'livehuddle',
   'liveknowledge',
   'livesites',
+  'livemanage',
 ] as const;
 export type App = (typeof APPS)[number];
 
@@ -22,6 +23,7 @@ export const KINDS = [
   'space',
   'knowledgebase',
   'site',
+  'person',
 ] as const;
 export type Kind = (typeof KINDS)[number];
 
@@ -33,6 +35,7 @@ export const APP_KINDS: Record<App, Kind> = {
   livehuddle: 'space',
   liveknowledge: 'knowledgebase',
   livesites: 'site',
+  livemanage: 'person',
 };
 
 export const isApp = (value: unknown): value is App =>
@@ -368,40 +371,6 @@ export const TEAM_AUDIT_CSV_MAX = 10_000;
 // The response header naming where the next CSV file starts, when more rows match than one holds.
 export const TEAM_AUDIT_NEXT_CURSOR_HEADER = 'X-Next-Cursor';
 
-/** Each kind as the team's Activity and its CSV name it. */
-export const TEAM_AUDIT_EVENT_LABELS: Record<TeamAuditEventType, string> = {
-  team_invite_sent: 'Invitation Sent',
-  team_joined: 'Joined',
-  team_declined: 'Invitation Declined',
-  team_role_changed: 'Role Changed',
-  team_member_removed: 'Removed or Left',
-  team_renamed: 'Team Renamed',
-  team_ai_key_changed: 'AI Key Changed',
-  team_ai_off_changed: 'AI Turned On or Off',
-  team_logo_changed: 'Team Logo Changed',
-  my_work_shared: 'My Work Shared',
-  organisation_changed: 'Organisation Changed',
-  shared: 'Share Link Made',
-  unshared: 'Share Link Removed',
-  moved: 'Moved',
-  trashed: 'Moved to the Trash',
-  restored: 'Restored',
-  approval_requested: 'Approval Requested',
-  approval_approved: 'Approved',
-  approval_changes_requested: 'Changes Requested',
-  approval_cancelled: 'Approval Cancelled',
-  setting_changed: 'Setting Changed',
-  deleted: 'Deleted for Good',
-  webhook_added: 'Connection Added',
-  webhook_removed: 'Connection Removed',
-  drive_connected: 'Google Drive Connected',
-  drive_disconnected: 'Google Drive Disconnected',
-  drive_folder_changed: 'Drive Folder Renamed',
-  drive_paused: 'Google Drive Paused',
-  drive_resumed: 'Google Drive Resumed',
-  drive_stopped: 'Google Drive Stopped',
-};
-
 export const isTeamAuditEventType = (value: unknown): value is TeamAuditEventType =>
   (TEAM_AUDIT_EVENT_TYPES as readonly unknown[]).includes(value);
 
@@ -428,6 +397,7 @@ export const APP_LINK_LEVELS: Record<App, readonly Level[]> = {
   livehuddle: ['edit', 'participate'],
   liveknowledge: EVERY_LINK_LEVEL,
   livesites: EVERY_LINK_LEVEL,
+  livemanage: EVERY_LINK_LEVEL,
 };
 export const APP_DEFAULT_LINK_LEVEL: Record<App, Level> = {
   livediagram: DEFAULT_LINK_LEVEL,
@@ -437,6 +407,8 @@ export const APP_DEFAULT_LINK_LEVEL: Record<App, Level> = {
   livehuddle: 'participate',
   liveknowledge: DEFAULT_LINK_LEVEL,
   livesites: DEFAULT_LINK_LEVEL,
+  // Private records about a person, so a link starts at the least it can do.
+  livemanage: 'view',
 };
 // Whether a new link to one of `app`'s items may grant `level`.
 export const linkLevelOffered = (app: App, level: Level): boolean =>
@@ -578,6 +550,7 @@ export const INDEX_ERRORS = [
   'share_link_limit',
   // Connected tabs (connected-tabs.md): an item connected to itself, a host's 51st, and why one opens nothing.
   'connection_self',
+  'private_file',
   'connection_limit',
   'connection_target_gone',
   'connection_link_removed',

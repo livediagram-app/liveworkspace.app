@@ -29,7 +29,8 @@ Scope, by file:
 | `packages/index-client/src/client.ts`                              | `listItems`, `createItem`, `getItem`, `updateItem`, `copyItem`, `recordOpen`, `grant`, folder and Hide from Recent calls, `listPins`, `pinItem`, `unpinItem`, `orderPins`, `saveHomeLayout`, `resetHomeLayout`  |
 | `liveworkspace/apps/index/migrations/0009_items_livehuddle.sql`    | The items rebuild that let in livehuddle's Spaces ([Rebuilding items](#rebuilding-items))                                                                                                                       |
 | `liveworkspace/apps/index/migrations/0026_items_liveknowledge.sql` | The second rebuild, which let in liveknowledge's Knowledgebases                                                                                                                                                 |
-| `liveworkspace/apps/index/migrations/0045_items_livesites.sql`     | The third rebuild, which let in livesites's Sites; `LATEST_REBUILD_MIGRATION`, the one the rehearsal runs                                                                                                       |
+| `liveworkspace/apps/index/migrations/0045_items_livesites.sql`     | The third rebuild, which let in livesites's Sites                                                                                                                                                               |
+| `liveworkspace/apps/index/migrations/0054_items_livemanage.sql`    | The fourth rebuild, which let in livemanage's People; `LATEST_REBUILD_MIGRATION`, the one the rehearsal runs                                                                                                    |
 | `liveworkspace/apps/index/scripts/items-rebuild-check.ts`          | `snapshot`, `compare`, `foreignKeyProblems`, `itemsDescendants`: what a rebuild must leave unchanged                                                                                                            |
 | `liveworkspace/apps/index/scripts/items-rebuild-counts.ts`         | The rehearsal CLI: `rehearse <export.sql>`, `snapshot`, `compare`                                                                                                                                               |
 
@@ -275,7 +276,14 @@ each child is made again with the DDL it has today. `pins` is the first child wi
 with its table and made again after the refill, beside the indexes. `livesites-migration.test.ts` fails if a table
 that references `items` is missing from it or one that doesn't is in it, and the rehearsal CLI runs this one
 (`LATEST_REBUILD_MIGRATION` in `scripts/items-rebuild-check.ts`). The owner rehearses it on a production export
-before it deploys. Before such a migration deploys it is rehearsed on a copy of
+before it deploys.
+
+The fourth rebuild, `0054_items_livemanage.sql`, lets in livemanage's People (`items.app` takes `livemanage` and `items.kind`
+`person`), made the same way from the schema of its day; it is the one the rehearsal runs now, and
+`livemanage-migration.test.ts` holds it to the same rules, and to coming after every migration that changes `items` or references it. If main gains one before this
+merges, it is numbered after it and made again.
+
+Before such a migration deploys it is rehearsed on a copy of
 production: `wrangler d1 export liveworkspace-index --remote --output prod.sql` (which only reads), then
 `node scripts/items-rebuild-counts.ts rehearse prod.sql` in `apps/index`, which applies the migration to the copy as
 D1 would and compares every table's row count and rows (a SHA-256 in key order), columns, foreign keys, CHECKs and

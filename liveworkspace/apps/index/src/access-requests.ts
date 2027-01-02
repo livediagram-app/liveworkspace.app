@@ -245,7 +245,7 @@ async function grantRoute(
   // A rule keeping links to some email domains holds for the link a grant makes too: for a requester at another it
   // would open nothing while telling them they are in. Refused, the request left open, for the manager to add their
   // domain. When accounts can't say, the grant goes on, the rule still guarding the item.
-  const { domains } = ruleOf(await readSignIn(env, id));
+  const { domains } = ruleOf(row.app, await readSignIn(env, id));
   if (
     domains.length > 0 &&
     (await accountsAtDomain(env, request.requester_id, domains)) === false

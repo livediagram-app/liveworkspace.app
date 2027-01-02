@@ -72,7 +72,7 @@ Pages that are not a place an item lives (<NotFor app="livehuddle">the Inbox, </
 - **Each team** you belong to sits beside it and expands to the team's folders ([Team Spaces](/help/explorer/team-spaces/)).
 - **Offline** holds the <Noun plural /> saved only in this browser ([Offline Mode](/help/privacy-and-security/offline-mode/)). It sits after your teams, with how many <Noun plural /> there are, and shows only while you keep at least one. Its page lists them newest first, and each opens in <AppName />. The Explorer lives on liveworkspace.app, which can't read <AppName />'s browser storage, so <AppName /> tells it which <Noun plural /> you keep Offline: only their names and dates, never what is in them (see the [privacy policy](https://www.liveworkspace.app/privacy)). A <Noun /> shows up here once you have made your first change to it. When you are signed in each <Noun /> has **Sync <Noun capital />** to move it to your account, into the folder named like its Offline folder when there is one, and every one has **Delete**, **Move to Folder** and **Move to Archived**: <AppName /> opens for a moment to do it in this browser, then brings you straight back. A <Noun />'s menu offers **Take Offline** to do the reverse. Offline's own folders live in the editor's [Explorer panel](/help/explorer/explorer-panel/). Signed in on more than one browser, a <Noun /> kept Offline in another one shows here as **Offline on another browser**: it can't be opened from here, because it is only in that browser.
 - **Invites** appears while a team invitation waits for you.
-- **New Team**, the **+** at the right of the Spaces heading when you are signed in, makes a team in place ([Teams](/help/collaboration/teams/)). If you are not signed in, a **Sign In to Use Teams** card sits under Spaces instead.
+- **New Team**, the **+** at the right of the Spaces heading when you are signed in, makes a team in place ([Teams](/help/collaboration/teams/)).<NotFor app="livemanage"> If you are not signed in, a **Sign In to Use Teams** card sits under Spaces instead.</NotFor>
 
 <NotFor app="liveknowledge">
 
@@ -110,10 +110,16 @@ a space the sidebar shows only its folders: everything else the space keeps is a
   open yourself. On the Free plan a slim card under the numbers says what Pro would raise (image
   storage, how long the Trash keeps things, AI credits), with **Upgrade to Pro** for the space's Admins and **Ask an Admin** for its members. **Not Now** hides it on
   that space for 14 days.
+
+<NotFor app="livemanage">
+
 - **Assets**: the space's pictures<Per livesites="" all=", shapes" /> and recordings, one kind at a time. Assets is a folder of tabs: open it
   and it shows **Images** with the other kinds (**Shapes**, **Walkthroughs**) as tabs beside it in the same row; pick
   one to switch. On any other tab Assets folds back to one tab. It holds only the kinds the space keeps, and a
   space that keeps none has no Assets tab. Offline has no Assets. A team's Assets also holds **Brand**, its brand kit.
+
+</NotFor>
+
 - **Trash**: what was deleted from that space, kept for 7 days on Free or 30 on Pro, ready to restore
   ([Trash](/help/account-and-data/trash/)). The tab shows only while the space's Trash holds something: it appears
   as soon as you delete something and goes once the Trash is emptied or everything in it is restored. While you drag
@@ -124,27 +130,31 @@ a space the sidebar shows only its folders: everything else the space keeps is a
 - **People**: who is in the space. A team's is where it is run ([Team Spaces](/help/explorer/team-spaces/)), and your own space's is where you
   [add people to it](/help/explorer/personal-space/#adding-people). A team's Admins also have **Audit Log**.
 
+<NotFor app="livemanage">
+
 The kinds under **Assets**:
 
-<NotFor app="liveplanner">
+</NotFor>
+
+<NotFor app="liveplanner,livemanage">
 
 **Images**: in your own space, the images you have uploaded; in a team, the team's pictures, which every member sees and adds to ([Image Gallery](/help/explorer/image-gallery/)).
 
 </NotFor>
 
-<NotFor app="liveplanner,livehuddle,livesites">
+<NotFor app="liveplanner,livehuddle,livesites,livemanage">
 
 **Shapes**: what you or the team saved with Save to Library, by folder. In your own space, the shape libraries you imported from draw.io follow ([Shape Libraries](/help/explorer/shape-libraries/)).
 
 </NotFor>
 
-<NotFor app="livehuddle">
+<NotFor app="livehuddle,livemanage">
 
 **Walkthroughs**: the [walkthroughs](/help/collaboration/walkthroughs/) recorded on the space's items, to play, share or delete your own.
 
 </NotFor>
 
-<NotFor app="livesites">**Brand**: a team's logos, colours and fonts, which its Admins edit and every member uses ([Brand Kits](/help/canvas/themes/brand-kits/)). Its logo is the team's icon in the sidebar. Your own kit is in your own space's **Brand**.</NotFor>
+<NotFor app="livesites,livemanage">**Brand**: a team's logos, colours and fonts, which its Admins edit and every member uses ([Brand Kits](/help/canvas/themes/brand-kits/)). Its logo is the team's icon in the sidebar. Your own kit is in your own space's **Brand**.</NotFor>
 
 Which rows you expand is remembered in this browser. A space (your own, each team, Offline) opens or folds only when you open or fold it yourself, with its arrow or the **Right** and **Left** keys, and stays as you left it on your next visit; a space you have never opened starts folded, and a space with no folders has no arrow. Opening a page never opens or folds a space. The row of the space whose page you are on stays highlighted on every one of its tabs, and while you are in a folder inside a folded space, so you can always tell where you are. Inside an open space, opening a folder opens every folder down to it. This only ever opens rows, so a folder you fold stays folded until you go to another page.
 

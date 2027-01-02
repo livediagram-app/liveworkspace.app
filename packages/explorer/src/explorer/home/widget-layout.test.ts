@@ -1,7 +1,8 @@
 // Where a dragged widget lands, Home's and the editors' panel's alike (one-explorer.md "Edit layout", "The editors'
 // panel: Home's dashboard"), and each widget's name.
 import { afterEach, describe, expect, it } from 'vitest';
-import { dropPlace, widgetName } from './widget-layout';
+import { dropPlace } from './drag-session';
+import { widgetName } from './widget-layout';
 
 // Two columns side by side, 100 px wide; each widget 100 px tall, stacked from the top.
 function grid(main: string[], side: string[]) {

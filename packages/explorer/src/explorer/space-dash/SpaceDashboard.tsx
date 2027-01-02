@@ -560,13 +560,13 @@ export function SpaceDashboard({ team }: { team: string | null }) {
             name={nameOf(id)}
             place={at}
             column={COLUMN_NAMES[at.column] ?? 'Column'}
-            onGrab={(e) => {
+            onGrab={(e, drag) => {
               const el = (e.currentTarget as HTMLElement).closest<HTMLElement>(
                 '[data-space-widget]',
               );
               if (!el) return;
               dragging.current = id;
-              begin(e, el);
+              begin(drag.start, e, el);
             }}
             onStep={(by) => layoutState.change(stepIn(columns, id, by))}
             onCross={(by) => {

@@ -48,7 +48,7 @@ profile.json                        a personal export: the account, its profile,
 team.json                           a team export: the team's id and name
 comments.json, comments.csv         the comments (personal: the ones I wrote; team: every one), with their item and tab
 livediagram/<Name> (<id>)/          one folder per item, by app (liveplanner/, livedocuments/, livedesign/,
-                                    livehuddle/, liveknowledge/, livesites/ alike)
+                                    livehuddle/, liveknowledge/, livesites/, livemanage/ alike)
   <Name>.livediagram                the item's whole file, JSON, exactly as the Drive mirror writes it
   01 <Tab>.png                      a picture of each tab, in order (up to EXPORT_TAB_PICTURES_MAX)
   <Board or Sheet>.csv              liveplanner: each Board tab's cards and each Sheet's cells
@@ -187,11 +187,12 @@ the person is ever in them. A guest id answers `403`, a wrong key `401`.
 ### The apps
 
 Every app has one, livehuddle's Spaces included (launched November 2026; Work Tracker #447), liveknowledge's
-Knowledgebases (`DATA_EXPORT_KEY_LIVEKNOWLEDGE`, `APP_ORIGIN_LIVEKNOWLEDGE`) and livesites's Sites
-(`DATA_EXPORT_KEY_LIVESITES`, `APP_ORIGIN_LIVESITES`). An app whose origin
+Knowledgebases (`DATA_EXPORT_KEY_LIVEKNOWLEDGE`, `APP_ORIGIN_LIVEKNOWLEDGE`), livesites's Sites
+(`DATA_EXPORT_KEY_LIVESITES`, `APP_ORIGIN_LIVESITES`) and livemanage's People (`DATA_EXPORT_KEY_LIVEMANAGE`,
+`APP_ORIGIN_LIVEMANAGE`). An app whose origin
 (`APP_ORIGIN_<APP>`) or key (`DATA_EXPORT_KEY_<APP>`) the service is not given is not reachable: its items are never
 asked for, each is named in the README's **Not included** with `its app is not part of downloads yet`, and the export
-carries on and finishes as any other. That is how livehuddle's Spaces read until its key is set on both sides, and how livesites's Sites read until the owner
+carries on and finishes as any other. That is how livehuddle's Spaces read until its key is set on both sides, and how livesites's Sites and livemanage's People read until the owner
 sets theirs.
 
 Each app's export door (`@liveworkspace/index-app` `handleInternalItems`) takes the app's `DATA_EXPORT_KEY` (the

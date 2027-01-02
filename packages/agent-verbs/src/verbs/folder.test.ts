@@ -26,6 +26,13 @@ const folders = {
 };
 
 describe('folder ls', () => {
+  it('names the workbench only for an app that has one', () => {
+    const plain = createFolderVerbs({ product: TEST_PRODUCT, readLibraries, workbench: false });
+    expect(folderLs.description).toContain('workbench open --workspace --folder');
+    expect(plain.folderLs.description).not.toContain('workbench');
+    expect(plain.folderLs.description).toContain('folder create --in takes the id');
+  });
+
   it('lists the folders as paths with their ids, depth first', async () => {
     const api = fakeApi({ ...library, ...folders });
 

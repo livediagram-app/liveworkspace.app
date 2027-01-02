@@ -9,7 +9,8 @@ export type TabConnectionApp =
   | 'livedesign'
   | 'livehuddle'
   | 'liveknowledge'
-  | 'livesites';
+  | 'livesites'
+  | 'livemanage';
 
 export type TabConnectionWire = {
   id: string;

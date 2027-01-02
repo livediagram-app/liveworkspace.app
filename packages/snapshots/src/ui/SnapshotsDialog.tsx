@@ -49,12 +49,12 @@ export function SnapshotsDialog({
         titleId={titleId}
         title="Snapshots"
         subtitle={`Save points for the whole ${door.noun}. The latest ${state.kept} are kept.`}
-        help={<SnapshotsHelp />}
+        help={<SnapshotsHelp noun={door.noun} />}
         onClose={onClose}
         underHandle
       />
       <div className="border-b border-slate-100 px-6 py-4 dark:border-slate-800">
-        <SnapshotButton state={state} />
+        <SnapshotButton state={state} noun={door.noun} />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4">
         <SnapshotNotices state={state} className="mx-3 mb-3" />

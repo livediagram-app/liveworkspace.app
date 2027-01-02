@@ -20,6 +20,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
     byApp: {
       livediagram: { category: 'About livediagram' },
@@ -47,6 +48,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
     byApp: {
       livediagram: { title: 'Who Is livediagram For?', category: 'About livediagram' },
@@ -55,6 +57,9 @@ export const articles: Article[] = [
       livedesign: { title: 'Who Is livedesign For?', category: 'About livedesign' },
       livesites: { title: 'Who Is livesites For?', category: 'About livesites' },
       livehuddle: { title: 'Who Is livehuddle For?', category: 'About livehuddle' },
+      livemanage: {
+        description: 'Managers, mentors and people teams who want to look after each person well.',
+      },
     },
   },
   {
@@ -74,6 +79,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -120,6 +126,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -221,6 +228,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -241,6 +249,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -261,7 +270,14 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
+    byApp: {
+      livemanage: {
+        description:
+          'A person’s file saved only in this browser, and how to move it to and from your account.',
+      },
+    },
   },
   {
     slug: 'open-source-trust',
@@ -279,6 +295,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -319,6 +336,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -339,6 +357,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -356,6 +375,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -375,6 +395,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -392,6 +413,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -411,6 +433,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
 
@@ -431,11 +454,16 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
     byApp: {
       liveknowledge: {
         description:
           "Light, Dark, or follow your device: the look of the app itself, apart from the Knowledgebase's style.",
+      },
+      livemanage: {
+        description:
+          'Light, Dark, or follow your device: the look of the app itself, just for you.',
       },
     },
   },
@@ -506,6 +534,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -534,6 +563,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -552,6 +582,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -570,7 +601,13 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
+    byApp: {
+      livemanage: {
+        description: 'A checklist for sign-in problems, and what happens to your people meanwhile.',
+      },
+    },
   },
   {
     slug: 'collaboration-issues',
@@ -632,6 +669,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
 ];

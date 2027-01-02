@@ -35,7 +35,7 @@ describe('the blog’s lookups', () => {
     expect(isBlogApp('liveworkspace')).toBe(false);
   });
 
-  it('lists every app in every environment, livesites too', () => {
+  it('lists every app in every environment, the newest too', () => {
     const all = [
       'livediagram',
       'liveplanner',
@@ -44,14 +44,17 @@ describe('the blog’s lookups', () => {
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ];
     for (const env of ['production', 'staging', 'development'])
       expect(blogAppsIn(env), env).toEqual(all);
   });
 
-  it('files every guide under a topic, and every topic and every app but livesites has a guide', () => {
-    // livesites has no guides yet, so its filter page says they are on their way (site.md "The Blog").
-    for (const app of blogAppsIn('production').filter((a) => a !== 'livesites'))
+  it('files every guide under a topic, and every topic and every app but the two newest has a guide', () => {
+    // livesites and livemanage have no guides yet, so their filter pages say they are on their way (site.md "The Blog").
+    for (const app of blogAppsIn('production').filter(
+      (a) => a !== 'livesites' && a !== 'livemanage',
+    ))
       expect(articlesForApp(app).length, app).toBeGreaterThan(0);
     for (const topic of BLOG_TOPICS) expect(articlesForTopic(topic.id).length).toBeGreaterThan(0);
   });

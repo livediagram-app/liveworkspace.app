@@ -1,0 +1,34 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { FileScene } from '@/editions/livemanage/components/illustrations/file';
+
+export const metadata = helpMetadata({
+  title: 'Export a Person',
+  description:
+    'Save a person’s file from livemanage, and keep copies in Google Drive or Offline.',
+  path: '/help/people/export-a-person/',
+});
+
+<ArticleLayout path="people/export-a-person" title="Export a Person" description="Save a person as a file you keep, and see what it holds and what Google Drive and Offline keep." categoryTitle="People" categorySlug="people">
+
+A person can be saved as one file, ending in `.livemanage`. It holds their name and details, every record, reminders, reviews and which files are connected. It is a copy for you to keep: livemanage doesn’t open one again.
+
+<Figure caption="One format everywhere: a download, Google Drive and Offline.">
+  <FileScene />
+</Figure>
+
+The same format is used everywhere a person is copied: a download, [Google Drive](/help/account-and-data/google-drive/), [Offline](/help/privacy-and-security/offline-mode/) and making a copy.
+
+## Before You Export
+
+The file holds **everything**, including private notes, how someone seemed and performance entries. It is not locked with a password. Keep it somewhere you would keep a personnel record, and delete it when you are done.
+
+## Export One Review
+
+A review has its own **Export**, for when you want the review and not the whole file. See [Write a Review](/help/reviews/write-a-review/).
+
+## Everything at Once
+
+To take out all your people, with your work from the other apps, use [Download All My Data](/help/account-and-data/download-all-my-data/).
+
+</ArticleLayout>

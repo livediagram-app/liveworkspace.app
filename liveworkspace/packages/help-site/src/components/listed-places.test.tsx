@@ -17,7 +17,7 @@ describe('Pick an App', () => {
     vi.resetModules();
     const { PickAnApp } = await import('./AllAppsHome');
     const html = renderToStaticMarkup(<PickAnApp counts={{ livesites: 12 }} />);
-    expect(html.match(/data-pick-app="[a-z]+"/g)).toHaveLength(7);
+    expect(html.match(/data-pick-app="[a-z]+"/g)).toHaveLength(8);
     expect(html).toMatch(/href="https:\/\/www\.livesites\.app\/help\/"/);
     expect(html).toContain('Browse 12 guides');
   });
@@ -38,6 +38,6 @@ describe('the search box’s app switch', () => {
     fireEvent.click(screen.getByRole('button', { name: /choose an app/ }));
     const row = await screen.findByRole('menuitemradio', { name: /livesites/ });
     expect(row.textContent).toContain('12 guides');
-    expect(screen.getAllByRole('menuitemradio')).toHaveLength(8);
+    expect(screen.getAllByRole('menuitemradio')).toHaveLength(9);
   });
 });

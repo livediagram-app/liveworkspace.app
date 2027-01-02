@@ -15,9 +15,9 @@ import { APP_BARE_HOSTS, workspaceRoutes, WORKBENCH_ROUTE } from './workspace-pr
 // livesites (livesites/docs/specs/016-platform/platform-registration.md): a listed app from its registration, never
 // held, so every list a person sees names it.
 describe('livesites', () => {
-  it('has its port block and its cyan row, last among the listed sites', () => {
+  it('has its port block and its cyan row among the listed sites', () => {
     expect(LOCAL_PORTS['livesites.app']).toBe(3700);
-    expect(APP_SITES.at(-1)).toEqual({
+    expect(APP_SITES.at(-2)).toEqual({
       id: 'livesites.app',
       name: 'livesites',
       url: siteUrl('livesites.app', 'https://www.livesites.app'),
@@ -42,7 +42,7 @@ describe('livesites', () => {
       shapeLibrariesPath: null,
     });
     expect(APP_ITEMS.livesites.share.communityPath).toBe('/api/sites/:id/community');
-    expect(APP_NAMES.at(-1)).toBe('livesites');
+    expect(APP_NAMES.at(-2)).toBe('livesites');
     expect(isAppName('livesites')).toBe(true);
     expect(siteOfApp('livesites').name).toBe('livesites');
     expect(appOfSite('livesites.app')).toBe('livesites');

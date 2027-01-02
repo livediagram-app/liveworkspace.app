@@ -1,0 +1,86 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'livemanage CLI Commands',
+  description:
+    'Read a person’s timeline, log a catchup, tick actions, set reminders, write a review and keep a copy of a file, from the livemanage CLI.',
+  path: '/help/developers/cli/livemanage-commands/',
+});
+
+<ArticleLayout
+  path="developers/cli/livemanage-commands"
+  title="livemanage CLI Commands"
+  description="People, their records, actions, reminders and reviews, from a terminal."
+  categoryTitle="Developers"
+  categorySlug="developers"
+>
+
+`livemanage` (or `liveworkspace person`) signs in and prints like every app's CLI ([The livemanage CLI](/help/developers/cli/)). These are its own commands. Add `--help` to any of them for every option, and `--json` for output a script can read.
+
+Name a person by their **whole name**, the start of their id, or a link to them. A first name alone is not matched, so a command never changes the wrong person's file.
+
+## People
+
+```bash
+livemanage person ls                                            # everyone you can open
+livemanage person view "Priya Nair" --limit 3                   # their details and newest records
+livemanage person view "Priya Nair" --kind catchup --from 2026-10-01
+livemanage person create "Priya Nair" --starter direct-report   # add someone; `starter ls` lists the starters
+livemanage person rename "Priya Nair" "Priya Shah"
+livemanage person details "Priya Nair" --rhythm weekly --nudge 10
+livemanage person style "Priya Nair" --colour navy
+livemanage person archive "Priya Nair"                          # and `person unarchive`
+livemanage person rm "Priya Nair"                               # to the Trash
+livemanage person trash                                         # who is in it
+livemanage person restore <id>                                  # by the id `person trash` prints
+```
+
+## Records
+
+```bash
+livemanage record add "Priya Nair" catchup --sentiment good --note "Course: wants to try public speaking" --action "Book it by 2027-01-10"
+livemanage record add "Priya Nair" performance --good --title "Led the launch"
+livemanage record set "Priya Nair" 9c2e --version-read 3 --headline "Ready for more"
+livemanage record rm "Priya Nair" 9c2e
+```
+
+`record set` needs `--version-read`: the version `person view` printed when you read the record. If someone has changed it since, yours is refused and you are given theirs, so nobody's notes are written over.
+
+## Actions and Reminders
+
+```bash
+livemanage action ls --overdue                                  # across everyone you can open
+livemanage action ls "Priya Nair" --status all
+livemanage action done "Priya Nair" 77ab                        # `--no-done` opens it again
+livemanage reminder set "Priya Nair" --add "Ask about the course"
+```
+
+## Reviews
+
+```bash
+livemanage review add "Priya Nair" --start 2026-07-01 --end 2026-12-31
+livemanage review set "Priya Nair" 1e7d --version-read 3 --rating 4 --status completed
+livemanage review rm "Priya Nair" 1e7d
+```
+
+Adding a review prints the evidence dated in its period. A review can't be completed without a rating.
+
+## Files and Copies
+
+```bash
+livemanage file connect "Priya Nair" plan:3b1c                  # or paste a file's link
+livemanage file disconnect "Priya Nair" 3b1c
+livemanage export "Priya Nair" --to backup                      # a .livemanage file
+livemanage export --all --to backup --format md                 # everyone, as Markdown
+```
+
+An export holds **everything**, private notes included. Keep the folder somewhere safe.
+
+## Left to a Person
+
+`livemanage summary view "Priya Nair" 9c2e` prints what a catchup's [summary email](/help/catchups/summary-email/) would say. It sends nothing.
+
+No command shares a person, sends a summary, marks notes to share, or adds someone to a team. Those are done in livemanage by you.
+
+</ArticleLayout>

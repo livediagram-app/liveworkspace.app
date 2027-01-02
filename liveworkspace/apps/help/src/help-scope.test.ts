@@ -32,6 +32,7 @@ const manifest: HelpManifest = {
     livehuddle: 'https://www.livehuddle.app',
     liveknowledge: 'https://www.liveknowledge.app',
     livesites: 'https://www.livesites.app',
+    livemanage: 'https://www.livemanage.app',
     all: 'https://www.liveworkspace.app',
   },
 };

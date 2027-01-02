@@ -1,0 +1,23 @@
+/* The shared privacy illustrations' colours (@liveworkspace/marketing-site's PrivacyArt), in gold. "sky" is the shared
+ * name of the accent. In light it carries white, so it is the deep gold. */
+:root {
+  --pa-sky: #7d5a00;
+  --pa-sky-faint: rgba(245, 197, 24, 0.18);
+  --pa-slate: #94a3b8;
+  --pa-slate-faint: rgba(148, 163, 184, 0.3);
+  --pa-rose: #b42318;
+  --pa-rose-faint: rgba(180, 35, 24, 0.08);
+  --pa-on-sky: #ffffff;
+  --pa-surface: #ffffff;
+}
+
+.dark {
+  --pa-sky: #f7d033;
+  --pa-sky-faint: rgba(247, 208, 51, 0.16);
+  --pa-slate: #94a3b8;
+  --pa-slate-faint: rgba(148, 163, 184, 0.25);
+  --pa-rose: #fdba9b;
+  --pa-rose-faint: rgba(253, 186, 155, 0.12);
+  --pa-on-sky: #2a1f00;
+  --pa-surface: #0f172a;
+}
