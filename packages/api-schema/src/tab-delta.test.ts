@@ -1,3 +1,4 @@
+import { truncateName } from '@liveworkspace/model-core/names';
 import { describe, expect, it } from 'vitest';
 import {
   TAB_DELTA_MAX_OPS,
@@ -5,7 +6,11 @@ import {
   parseTabDelta,
   planTabDelta,
   planTabDeltaSync,
+  TAB_BASE_DIGEST_HEADER,
+  TAB_BASE_REV_HEADER,
+  baseIsAnotherSave,
   saveIsStale,
+  tabSaveDigest,
   tabSavedIsWellFormed,
   type TabDeltaOp,
 } from './tab-delta';
@@ -186,5 +191,77 @@ describe('saveIsStale', () => {
     expect(saveIsStale('3', undefined)).toBe(false);
     for (const bad of ['', '-1', '1.5', 'x', '9'.repeat(16)])
       expect(saveIsStale(bad, 4)).toBe(false);
+  });
+});
+
+describe('tabSaveDigest', () => {
+  const sent = {
+    id: 't1',
+    name: 'Board',
+    theme: 'dusk',
+    elements: [{ id: 'a', label: 'A', thread: { comments: [{ id: 'c', text: 'hi' }] } }],
+  };
+  const digest = tabSaveDigest(sent);
+
+  it('is the same for the tab stored from a save: its row, its key order and what the api says of a comment aside', () => {
+    expect(digest).toMatch(/^[0-9a-f]{64}$/);
+    const comment = { text: 'hi', authorName: 'Ana', authorId: 'user_1', waits: true, id: 'c' };
+    const stored = {
+      ...{ elements: [{ label: 'A', id: 'a', thread: { comments: [comment] } }], theme: 'dusk' },
+      ...{ name: 'Board', id: 't1', documentId: 'd', rev: 6, orderIndex: 2, updatedAt: 9 },
+      ...{ folder: undefined, connection: null, knowledge: { owner: 'user_1' } },
+    };
+    expect(tabSaveDigest(stored)).toBe(digest);
+  });
+
+  it('reads the name as the api shortens it', () => {
+    const long = `${'word '.repeat(80)}end`;
+    const { name: kept } = { name: truncateName(long) };
+    expect(tabSaveDigest({ ...sent, name: long })).toBe(tabSaveDigest({ ...sent, name: kept }));
+  });
+
+  it('differs for another name, field, element, word or order', () => {
+    const [a] = sent.elements;
+    for (const other of [
+      { ...sent, name: 'Theirs' },
+      { ...sent, theme: 'dawn' },
+      { ...sent, note: 1 },
+      { ...sent, elements: [] },
+      { ...sent, elements: [{ ...a, label: 'B' }] },
+      { ...sent, elements: [a, { id: 'b' }] },
+      { ...sent, elements: [{ id: 'b' }, a] },
+      { ...sent, name: undefined },
+    ])
+      expect(tabSaveDigest(other)).not.toBe(digest);
+  });
+});
+
+describe('baseIsAnotherSave', () => {
+  const sent = { id: 't1', name: 'Board', elements: [{ id: 'a' }, undefined] };
+  const named = (rev: string | null, digest: string | null) =>
+    new Headers({
+      ...(rev === null ? {} : { [TAB_BASE_REV_HEADER]: rev }),
+      ...(digest === null ? {} : { [TAB_BASE_DIGEST_HEADER]: digest }),
+    });
+  const theirs = { ...sent, name: 'Theirs', rev: 6 };
+
+  it('tells the save the page followed from another one at the same revision', async () => {
+    const own = tabSaveDigest(sent);
+    expect(await baseIsAnotherSave(named('6', own), { ...sent, rev: 6 })).toBe(false);
+    expect(await baseIsAnotherSave(named('6', own), theirs)).toBe(true);
+  });
+
+  it('never refuses at another revision, for no stored tab, or for a header that is missing or unreadable', async () => {
+    const own = tabSaveDigest(sent);
+    for (const [headers, stored] of [
+      [named('6', own), { ...theirs, rev: 5 }],
+      [named('6', own), { ...theirs, rev: 7 }],
+      [named('6', own), null],
+      [named('6', null), theirs],
+      [named('6', 'nonsense'), theirs],
+      [named(null, own), theirs],
+      [named('x', own), theirs],
+    ] as const)
+      expect(await baseIsAnotherSave(headers, stored)).toBe(false);
   });
 });
