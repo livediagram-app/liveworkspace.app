@@ -246,10 +246,9 @@ export const REGISTERED_APP_SITES: readonly Site[] = [...APP_SITES, ...HELD_APP_
 
 export const SITES: readonly Site[] = [PLATFORM_SITE, ...APP_SITES];
 
-// ---------- The apps' items, for the Explorer on liveworkspace.app ----------------------------------------------
-// The Explorer lives once, at liveworkspace.app/explorer (liveworkspace/docs/specs/004-index/one-explorer.md). It lists every app's
-// items, so it needs each app's word for one item, where the app opens one, where it makes one, and where its own
-// offline view is. Keyed by the app's name as the index knows it (`@liveworkspace/index-client` APPS).
+// ---------- The apps, by name ----------------------------------------------------------------------------------
+// An app's name as the index knows it (`@liveworkspace/index-client` APPS): its site's id without `.app`. What the apps'
+// items are called and where they open is app-items.ts, kept apart so that a page listing the apps doesn't load it.
 
 export type AppName =
   | 'livediagram'
@@ -261,313 +260,15 @@ export type AppName =
   | 'livesites'
   | 'livemanage';
 
-export type AppItems = {
-  // The site, for its name, address and colours.
-  site: SiteId;
-  // One item, and many: the word people see ("Plan", "Plans").
-  noun: string;
-  nouns: string;
-  // The app's API's word for one item: its path segment (`/api/<apiNoun>s/…`), and a workbench's item scope with its
-  // `<apiNoun>Id` (liveworkspace/docs/specs/011-workbench/workbench.md).
-  apiNoun: 'document' | 'project' | 'design' | 'site' | 'person';
-  // Where the app opens one item: `${url}${itemPath}<id>`.
-  itemPath: string;
-  // Where the app makes one: `${url}${newPath}` (`?folder=`, `?team=` and `?template=` ride on it).
-  newPath: string;
-  // Offline in the Explorer, when the app keeps items there: `/explorer/offline`, which the app's router sends to
-  // liveworkspace.app (no app serves an Explorer page), where the app's Offline pointers are listed
-  // (liveworkspace/docs/specs/004-index/one-explorer.md "Offline on liveworkspace.app"). The app's old `/offline` page
-  // only redirects there.
-  offlinePath: string | null;
-  // Whether the app's editor runs Take Offline and Sync when the Explorer on the app's address hands one over, at
-  // the item's own address (`<itemPath><id>?convert=take-offline|sync&item=<id>`, @liveworkspace/explorer/this-browser
-  // `thisBrowserConvertHref`): it asks the person to confirm and moves the item with the app's own offline code.
-  // False: the Explorer offers neither.
-  offlineConversions: boolean;
-  // Whether the app's new-item route reads `?offline=<folderId|root>` (@liveworkspace/explorer/this-browser
-  // `thisBrowserNewHref`, liveworkspace/docs/specs/004-index/one-explorer.md "New in Offline"): it keeps the new item in
-  // this browser and files it in that local folder (every app's does). False: Offline's New makes only folders.
-  offlineNew: boolean;
-  // The app's offline store (liveworkspace/docs/specs/004-index/one-explorer.md "Take Offline, Sync and Delete"): its
-  // IndexedDB database (also its offline-ids BroadcastChannel's name) and object store. The editor opens them by these
-  // names, and the Explorer page on the app's address deletes an offline item from them in place.
-  offlineStore: OfflineStore;
-  // Its share link: `${url}${sharePath}<code>`.
-  sharePath: string;
-  // What the Share dialog offers beyond a link's address, as the app serves it (address patterns on its site).
-  share: AppShare;
-  // The person's Library in the app's API, which the Explorer on liveworkspace.app reads by the workspace token: their
-  // images (`GET`/`POST`, `GET usage`, `GET`/`DELETE <id>`; the media service behind it) and their shape libraries
-  // (`GET`, `PUT`/`DELETE <id>`, `GET <id>/previews` for every shape drawn as an SVG; a Durable Object behind it).
-  // Every app keeps images, so its Explorer reads them from its own API, never another app's, whose API would refuse
-  // its token (Work Tracker 1612). Shape libraries are null where the app keeps none, and the Library leaves that page
-  // out.
-  imagesPath: string;
-  shapeLibrariesPath: string | null;
-  // The person's own walkthroughs (`GET ?mine=1`, `GET <id>/media?d=`, `DELETE <id>?d=`; the media service behind it),
-  // for the Library's Walkthroughs page (liveworkspace/docs/specs/006-media/walkthroughs.md "The Explorer's
-  // Walkthroughs"). Null where the app records none.
-  walkthroughsPath: string | null;
-  // The app's Library door (liveworkspace/docs/specs/006-media/libraries.md "Each app's door": `GET`, `PUT`/`DELETE
-  // <id>`), for a space's Shape Libraries page (libraries.md "In the Explorer"). Null where the app has no Library.
-  libraryPath: string | null;
-  // "Import from": the other tools the app reads files from, and its page that does it (`${url}${importPath}` with
-  // `?source=<id>&what=items|libraries&folder=<id>`), which opens that source's import and comes back to the Explorer.
-  // `libraries` marks a source whose files can also become shape libraries. Empty where the app imports nothing.
-  imports: readonly AppImportSource[];
-  importPath: string | null;
-};
-
-/** One tool an app imports from, by its id on the app's /import page. */
-export type AppImportSource = { id: string; name: string; libraries?: boolean };
-
-/** The Share dialog's extras an app serves, so the Explorer on liveworkspace.app offers them for its items without
- *  any of the app's code. Each is a pattern on the app's site: `:code` is a share link's code, `:id` an item's. */
-export type AppShare = {
-  // A pass's embed (an <iframe> at the link's level), or null when the app has none.
-  embedPath: string | null;
-  // A pass's live image, an SVG that redraws as the item changes; `?tab=<tab id>` picks a tab. Null when none.
-  liveImagePath: string | null;
-  // The live image's alt text in its Markdown and HTML snippets.
-  liveImageAlt: string;
-  // An item's tabs alone, so a pass can open one, read with the workspace token (`itemTabsPath`, answering
-  // `{ tabs: [{ id, name, kind }] }`). Null: passes open every tab.
-  tabsPath: string | null;
-  // The app's help articles on sharing, under `${url}/help/`.
-  help: {
-    sharing: string;
-    shareLinkExpiry: string;
-    sharePasswords: string;
-    requestApproval: string;
-  };
-  // An item's Community post as its owner manages it (`/api/<items>/:id/community`, the Share dialog's Community
-  // tab; liveworkspace/docs/specs/007-community/community.md), or null while the app has no Community.
-  communityPath: string | null;
-};
-
-// Every app's help centre keeps sharing under the same addresses (requestApproval is read only where the app has
-// Approvals: livediagram, livedocuments and livedesign).
-const SHARE_HELP = {
-  sharing: 'collaboration/sharing',
-  shareLinkExpiry: 'collaboration/sharing/share-link-expiry',
-  sharePasswords: 'collaboration/sharing/share-passwords',
-  requestApproval: 'collaboration/sharing/request-approval',
-};
-
-/** Where an app on the index kit serves an item's tabs alone (@liveworkspace/index-app tabs.ts). */
-export const itemTabsPath = (itemsSegment: string) => `/api/${itemsSegment}/:id/tabs`;
-
-// Every app serves its embeds and live images at the same addresses.
-const shareOf = (tabsPath: string, alt: string, communityPath: string | null = null): AppShare => ({
-  embedPath: '/embed?s=:code',
-  liveImagePath: '/api/share/:code/image.svg',
-  liveImageAlt: alt,
-  tabsPath,
-  help: SHARE_HELP,
-  communityPath,
-});
-
-/** Where an app serves an item's Community post to its owner. */
-const itemCommunityPath = (itemsSegment: string) => `/api/${itemsSegment}/:id/community`;
-
-/** An app's offline store: its IndexedDB database (and offline-ids channel) and the object store of its items. */
-export type OfflineStore = { db: string; store: string };
-
-export const APP_ITEMS: Record<AppName, AppItems> = {
-  livediagram: {
-    site: 'livediagram.app',
-    noun: 'Canvas',
-    nouns: 'Canvases',
-    apiNoun: 'document',
-    itemPath: '/document/',
-    newPath: '/new',
-    offlinePath: '/explorer/offline',
-    offlineConversions: true,
-    offlineNew: true,
-    offlineStore: { db: 'livediagram-offline', store: 'documents' },
-    sharePath: '/document/shared?s=',
-    imagesPath: '/api/images',
-    shapeLibrariesPath: '/api/shape-libraries',
-    walkthroughsPath: '/api/walkthroughs',
-    libraryPath: '/api/library',
-    imports: [
-      { id: 'microsoft-whiteboard', name: 'Microsoft Whiteboard' },
-      { id: 'excalidraw', name: 'Excalidraw' },
-      { id: 'drawio', name: 'draw.io', libraries: true },
-    ],
-    importPath: '/import',
-    share: shareOf(itemTabsPath('documents'), 'livediagram tab', itemCommunityPath('documents')),
-  },
-  liveplanner: {
-    site: 'liveplanner.app',
-    noun: 'Plan',
-    nouns: 'Plans',
-    apiNoun: 'project',
-    itemPath: '/project/',
-    newPath: '/new',
-    offlinePath: '/explorer/offline',
-    offlineConversions: true,
-    offlineNew: true,
-    offlineStore: { db: 'liveplanner-offline', store: 'projects' },
-    sharePath: '/project/shared?s=',
-    imagesPath: '/api/images',
-    shapeLibrariesPath: null,
-    walkthroughsPath: '/api/walkthroughs',
-    libraryPath: null,
-    imports: [],
-    importPath: null,
-    share: shareOf(itemTabsPath('projects'), 'liveplanner tab', itemCommunityPath('projects')),
-  },
-  livedocuments: {
-    site: 'livedocuments.app',
-    noun: 'Document',
-    nouns: 'Documents',
-    apiNoun: 'document',
-    itemPath: '/document/',
-    newPath: '/new',
-    offlinePath: '/explorer/offline',
-    offlineConversions: true,
-    offlineNew: true,
-    offlineStore: { db: 'livedocuments-offline', store: 'documents' },
-    sharePath: '/document/shared?s=',
-    imagesPath: '/api/images',
-    shapeLibrariesPath: null,
-    walkthroughsPath: '/api/walkthroughs',
-    libraryPath: '/api/library',
-    imports: [],
-    importPath: null,
-    share: shareOf(itemTabsPath('documents'), 'livedocuments tab', itemCommunityPath('documents')),
-  },
-  livedesign: {
-    site: 'livedesign.app',
-    noun: 'Design',
-    nouns: 'Designs',
-    apiNoun: 'design',
-    itemPath: '/design/',
-    newPath: '/new',
-    offlinePath: '/explorer/offline',
-    offlineConversions: true,
-    offlineNew: true,
-    offlineStore: { db: 'livedesign-offline', store: 'designs' },
-    sharePath: '/design/shared?s=',
-    imagesPath: '/api/images',
-    shapeLibrariesPath: null,
-    walkthroughsPath: '/api/walkthroughs',
-    libraryPath: '/api/library',
-    imports: [],
-    importPath: null,
-    share: shareOf(itemTabsPath('designs'), 'livedesign tab', itemCommunityPath('designs')),
-  },
-  // Forked from livediagram, so its addresses are livediagram's; a person reads "Space"
-  // (livehuddle/docs/specs/005-project-roadmap/open-decisions.md D6). No imports in the Explorer's Import from in v1,
-  // and no Shape Libraries: they left livehuddle (livediagram/docs/specs/013-workspace/shape-libraries.md, Work Tracker
-  // #423 part 4).
-  livehuddle: {
-    site: 'livehuddle.app',
-    noun: 'Space',
-    nouns: 'Spaces',
-    apiNoun: 'document',
-    itemPath: '/document/',
-    newPath: '/new',
-    offlinePath: '/explorer/offline',
-    offlineConversions: true,
-    offlineNew: true,
-    offlineStore: { db: 'livehuddle-offline', store: 'documents' },
-    sharePath: '/document/shared?s=',
-    imagesPath: '/api/images',
-    shapeLibrariesPath: null,
-    walkthroughsPath: null,
-    libraryPath: null,
-    imports: [],
-    importPath: null,
-    share: shareOf(itemTabsPath('documents'), 'livehuddle tab', itemCommunityPath('documents')),
-  },
-  // Forked from livedocuments, so its addresses are livedocuments'; a person reads "Knowledgebase", and what is inside one is a
-  // page (liveknowledge/docs/specs/016-platform/platform-registration.md).
-  liveknowledge: {
-    site: 'liveknowledge.app',
-    noun: 'Knowledgebase',
-    nouns: 'Knowledgebases',
-    apiNoun: 'document',
-    itemPath: '/document/',
-    newPath: '/new',
-    offlinePath: '/explorer/offline',
-    offlineConversions: true,
-    offlineNew: true,
-    offlineStore: { db: 'liveknowledge-offline', store: 'documents' },
-    sharePath: '/document/shared?s=',
-    imagesPath: '/api/images',
-    shapeLibrariesPath: null,
-    walkthroughsPath: '/api/walkthroughs',
-    libraryPath: '/api/library',
-    imports: [],
-    importPath: null,
-    share: shareOf(itemTabsPath('documents'), 'liveknowledge tab', itemCommunityPath('documents')),
-  },
-  // Forked from livedesign, so its addresses are livedesign's; a person reads "Site", and what is inside one is a page,
-  // one per route (livesites/docs/specs/016-platform/platform-registration.md).
-  livesites: {
-    site: 'livesites.app',
-    noun: 'Site',
-    nouns: 'Sites',
-    apiNoun: 'site',
-    itemPath: '/site/',
-    newPath: '/new',
-    offlinePath: '/explorer/offline',
-    offlineConversions: true,
-    offlineNew: true,
-    offlineStore: { db: 'livesites-offline', store: 'sites' },
-    sharePath: '/site/shared?s=',
-    imagesPath: '/api/images',
-    shapeLibrariesPath: null,
-    walkthroughsPath: '/api/walkthroughs',
-    libraryPath: '/api/library',
-    imports: [],
-    importPath: null,
-    share: shareOf(itemTabsPath('sites'), 'livesites tab', itemCommunityPath('sites')),
-  },
-  // A person's file is private records about someone real, so it has no embed, live image, tab passes or Community post
-  // (livemanage/docs/specs/013-workspace/privacy.md).
-  livemanage: {
-    site: 'livemanage.app',
-    noun: 'Person',
-    nouns: 'People',
-    apiNoun: 'person',
-    itemPath: '/person/',
-    newPath: '/new',
-    offlinePath: '/explorer/offline',
-    offlineConversions: true,
-    offlineNew: true,
-    offlineStore: { db: 'livemanage-offline', store: 'persons' },
-    sharePath: '/person/shared?s=',
-    imagesPath: '/api/images',
-    shapeLibrariesPath: null,
-    walkthroughsPath: null,
-    libraryPath: null,
-    imports: [],
-    importPath: null,
-    share: {
-      embedPath: null,
-      liveImagePath: null,
-      liveImageAlt: '',
-      tabsPath: null,
-      help: SHARE_HELP,
-      communityPath: null,
-    },
-  },
-};
-
 /** The listed apps, in APP_SITES' order: what every Explorer list, menu and filter shows. A held app is left out. */
-export const APP_NAMES = (Object.keys(APP_ITEMS) as AppName[]).filter((app) =>
-  APP_SITES.some((site) => site.id === APP_ITEMS[app].site),
-);
+export const APP_NAMES = APP_SITES.map((site) => site.name as AppName);
 
 /** The apps the list at `place` shows, by name (listedAppSites). */
 export function listedAppNames(
   place: ListPlace,
   environment: string | undefined = DEPLOY_ENV,
 ): readonly AppName[] {
-  return APP_NAMES.filter((app) => !heldIn({ id: APP_ITEMS[app].site }, place, environment));
+  return listedAppSites(place, environment).map((site) => site.name as AppName);
 }
 
 /** Whether an app (by its site id or its name) shows in the list at `place`. A list that keeps its own rows (the
@@ -577,8 +278,8 @@ export function isListedApp(
   place: ListPlace,
   environment: string | undefined = DEPLOY_ENV,
 ): boolean {
-  const id = (Object.hasOwn(APP_ITEMS, app) ? APP_ITEMS[app as AppName].site : app) as SiteId;
-  return !heldIn({ id }, place, environment);
+  const site = REGISTERED_APP_SITES.find(({ id, name }) => id === app || name === app);
+  return !site || !heldIn(site, place, environment);
 }
 
 /** Whether `value` names a listed app (one of APP_NAMES). A held app is not one until launch, so an address that
@@ -588,8 +289,7 @@ export const isAppName = (value: unknown): value is AppName =>
 
 /** An app's site row, a held app's too. */
 export function siteOfApp(app: AppName): Site {
-  const id = APP_ITEMS[app].site;
-  return REGISTERED_APP_SITES.find((s) => s.id === id) ?? PLATFORM_SITE;
+  return REGISTERED_APP_SITES.find((site) => site.name === app) ?? PLATFORM_SITE;
 }
 
 /** A name in the possessive, the way the copy writes it: livediagram’s, but livedocuments’ (a name ending in s takes
@@ -600,7 +300,7 @@ export function possessive(name: string): string {
 
 /** The app a site serves (a held app's too), or null for liveworkspace itself. */
 export function appOfSite(id: SiteId): AppName | null {
-  return (Object.keys(APP_ITEMS) as AppName[]).find((app) => APP_ITEMS[app].site === id) ?? null;
+  return (REGISTERED_APP_SITES.find((site) => site.id === id)?.name as AppName) ?? null;
 }
 
 // The Explorer's address on liveworkspace.app, and the query that names the app a visitor came from, so its header
@@ -633,7 +333,15 @@ export function explorerUrl(
 }
 
 export {
+  APP_ITEMS,
   appItemHref,
+  itemTabsPath,
+  type AppImportSource,
+  type AppItems,
+  type AppShare,
+  type OfflineStore,
+} from './app-items';
+export {
   appOfAnyOrigin,
   appOfOrigin,
   appOrigins,
