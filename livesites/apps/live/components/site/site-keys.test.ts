@@ -29,9 +29,12 @@ describe('keys pressed inside a panel are the panel’s', () => {
     document.body.innerHTML = `
       <section data-floating-panel><button id="in-panel">Pick</button></section>
       <div role="dialog"><button id="in-drawer">Pick</button></div>
+      <div role="menu"><button id="in-menu">Pick</button></div>
       <main><button id="on-canvas">Section</button></main>`;
     expect(panelOwnsKey(document.getElementById('in-panel'))).toBe(true);
     expect(panelOwnsKey(document.getElementById('in-drawer'))).toBe(true);
+    // A menu is portalled out of its panel: its Escape closes it and nothing else.
+    expect(panelOwnsKey(document.getElementById('in-menu'))).toBe(true);
     expect(panelOwnsKey(document.getElementById('on-canvas'))).toBe(false);
     expect(panelOwnsKey(window)).toBe(false);
     expect(panelOwnsKey(null)).toBe(false);
