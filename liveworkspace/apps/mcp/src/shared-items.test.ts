@@ -393,6 +393,31 @@ describe('what is found', () => {
   });
 });
 
+describe('a list cut at its limit', () => {
+  it('says so, for shared items and the library alike, with no second list', async () => {
+    for (let n = 1; n <= 22; n++) {
+      const { id } = await makeItem(ada.auth, { title: `Shared plan ${n}` });
+      await open((await link(id, 'view')).code);
+      await makeItem(bo.auth, { title: `Own plan ${n}` });
+    }
+    for (const where of ['shared', 'library']) {
+      apiCalls = [];
+      const first = (await found({ where })) as { more?: string } & Awaited<
+        ReturnType<typeof found>
+      >;
+      expect(first.count).toBe(20);
+      expect(first.items).toHaveLength(20);
+      expect(first.more).toContain('plan');
+      expect(first.more).toContain('a higher limit (up to 50) or a narrower query');
+      expect(apiCalls.filter((c) => c.startsWith('GET /api/projects'))).toHaveLength(1);
+      const all = await found({ where, limit: 50 });
+      expect(all.count).toBe(22);
+      expect(all).not.toHaveProperty('more');
+      expect(await found({ where, limit: 22 })).not.toHaveProperty('more');
+    }
+  });
+});
+
 describe('changes follow the role', () => {
   // A Participant takes part (fills cells) and reshapes nothing, as in the editor (share-roles.md).
   it.each([
@@ -465,8 +490,22 @@ describe('a share link’s address', () => {
     expect((await tool('read_item', { ref: url })).isError).toBeFalsy();
     const other = await tool('read_item', { ref: url, tabId: plan.t2 });
     expect(other.isError).toBe(true);
-    expect(text(other)).toContain('That tab is not shared: the share link opens "Money"');
+    const unknown = await tool('read_item', { ref: url, tabId: 'nowhere' });
+    expect(text(other).replaceAll(plan.t2, '')).toBe(text(unknown).replaceAll('nowhere', ''));
     expect(text(other)).not.toContain('Private notes');
+  });
+
+  it('on one tab reads and changes its sheet, by its address and by the ref it is found with', async () => {
+    const plan = await budgetPlan();
+    const { url, code } = await link(plan.id, 'edit', plan.t1);
+    expect(text(await readSheet(url))).toContain('Rent');
+    await open(code);
+    expect((await found({ where: 'shared' })).items[0]).toMatchObject({ ref: plan.ref });
+    expect(text(await readSheet(plan.ref))).toContain('Rent');
+    expect((await writeCell(plan.ref)).isError).toBeFalsy();
+    expect(text(await readSheet(url))).toContain('Travel');
+    const listed = await tool('read_with_app_tool', { tool: 'list_sheets', ref: plan.ref });
+    expect(listed.isError, text(listed)).toBeFalsy();
   });
 
   it('behind a password is refused in words, and the connection stays signed in', async () => {
