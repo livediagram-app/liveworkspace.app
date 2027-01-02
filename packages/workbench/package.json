@@ -7,6 +7,8 @@
   "sideEffects": false,
   "exports": {
     "./lib/presence-rows": "./src/lib/presence-rows.ts",
+    "./hooks/ui/useMentionAutocomplete": "./src/hooks/ui/useMentionAutocomplete.ts",
+    "./lib/mention-pick": "./src/lib/mention-pick.ts",
     "./hooks/collab/usePresenceBroadcast": "./src/hooks/collab/usePresenceBroadcast.ts",
     "./lib/offline/local-opens": "./src/lib/offline/local-opens.ts",
     "./lib/offline/sync-to-cloud": "./src/lib/offline/sync-to-cloud.ts",

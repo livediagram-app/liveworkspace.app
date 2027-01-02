@@ -16,8 +16,11 @@ import { useAutoHeight } from '@liveworkspace/workbench/hooks/ui/useAutoHeight';
 import { Button, CheckIcon, Chip, IDENTITY_FILL, PictureDisc, identityVars } from '@liveplanner/ui';
 import type { CommentMention, CommentThread } from '@liveplanner/project';
 import { MentionMenu } from '@liveworkspace/workbench/components/primitives/MentionMenu';
-import { useMentionAutocomplete } from '@/hooks/ui/useMentionAutocomplete';
-import { useMentionScope } from '@/components/canvas/collab/comment/MentionContext';
+import { useMentionAutocomplete } from '@liveworkspace/workbench/hooks/ui/useMentionAutocomplete';
+import {
+  MENTION_UNAVAILABLE_HINT,
+  useMentionScope,
+} from '@/components/canvas/collab/comment/MentionContext';
 import { initialsOf } from '@/lib/identity';
 import { useOwnPicture } from '@/lib/own-picture';
 import { conversationRailClass } from '@/components/plan/threads/timeline-parts';
@@ -245,6 +248,7 @@ export function CommentComposer({
     setValue: write,
     scope: mentionScope,
     fieldRef: ref,
+    unavailableHint: MENTION_UNAVAILABLE_HINT,
   });
   useUnsentComment(fieldKey, words, mention.peek);
   useRefusedComment<CommentMention>(fieldKey, (refused) => {

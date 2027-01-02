@@ -6,14 +6,10 @@
 // the editor (the embed, an export) there is nobody: the default.
 
 import { createContext, useContext } from 'react';
-import type { MentionCandidate } from '@/hooks/collab/useCommentMentions';
+import type { MentionScope } from '@liveworkspace/workbench/hooks/ui/useMentionAutocomplete';
 
-export type MentionScope = {
-  candidates: MentionCandidate[];
-  // Whether this document has a team to mention from at all. False on a
-  // personal document and for a guest, where typing `@` shows a hint instead.
-  available: boolean;
-};
+// What typing `@` says where nobody can be mentioned: a personal item, or a guest.
+export const MENTION_UNAVAILABLE_HINT = 'Mention teammates on a team canvas';
 
 export const MentionContext = createContext<MentionScope>({ candidates: [], available: false });
 

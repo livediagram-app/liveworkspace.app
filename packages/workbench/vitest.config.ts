@@ -295,6 +295,10 @@ const HELD_AT_100 = [
   'src/components/dialogs/ElementResourcesDialog.tsx',
   // A hovered page layout placed through the path a press takes, livedocuments' and livedesign's one copy
   // (011-workbench/page-layout-preview.md, Work Tracker 1507).
+  // What a pick from a comment box's @ list writes, and the hook every box binds
+  // (liveworkspace/docs/specs/011-workbench/mention-picking.md, Work Tracker 2227).
+  'src/lib/mention-pick.ts',
+  'src/hooks/ui/useMentionAutocomplete.ts',
   'src/lib/page-layout-preview.ts',
   'src/lib/layout-preview-settle.ts',
   // The Brands category (docs/specs/010-palette/brand-icons.md, Work Tracker 1835): its search, the hook that fetches

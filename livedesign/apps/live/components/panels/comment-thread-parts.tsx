@@ -45,8 +45,11 @@ import {
 import type { Comment, CommentMention, CommentThread } from '@livedesign/design';
 import { MentionMenu } from '@liveworkspace/workbench/components/primitives/MentionMenu';
 import { MentionText } from '@liveworkspace/workbench/components/primitives/MentionText';
-import { useMentionAutocomplete } from '@/hooks/ui/useMentionAutocomplete';
-import { useMentionScope } from '@/components/canvas/collab/comment/MentionContext';
+import { useMentionAutocomplete } from '@liveworkspace/workbench/hooks/ui/useMentionAutocomplete';
+import {
+  MENTION_UNAVAILABLE_HINT,
+  useMentionScope,
+} from '@/components/canvas/collab/comment/MentionContext';
 import { initialsOf } from '@liveworkspace/workbench/lib/identity';
 import { useOwnPicture } from '@/lib/own-picture';
 import { formatRelativeTimeCompact, useRelativeNow } from '@/lib/relative-time';
@@ -195,6 +198,7 @@ export function CommentComposer({
     setValue: write,
     scope: mentionScope,
     fieldRef: ref,
+    unavailableHint: MENTION_UNAVAILABLE_HINT,
   });
   useUnsentComment(fieldKey, words, mention.peek);
   useRefusedComment<CommentMention>(fieldKey, (refused) => {

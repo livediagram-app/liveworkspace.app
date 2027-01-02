@@ -11,8 +11,11 @@ import { isComposingKey } from '@liveworkspace/ui';
 import { useRef, useState, type ReactNode } from 'react';
 import type { CommentMention } from '@livediagram/document';
 import { MentionMenu } from '@liveworkspace/workbench/components/primitives/MentionMenu';
-import { useMentionAutocomplete } from '@/hooks/ui/useMentionAutocomplete';
-import type { MentionScope } from './comment/MentionContext';
+import {
+  useMentionAutocomplete,
+  type MentionScope,
+} from '@liveworkspace/workbench/hooks/ui/useMentionAutocomplete';
+import { MENTION_UNAVAILABLE_HINT } from './comment/MentionContext';
 import { tint } from './collab-chrome';
 import { QA_ACCENT, QA_ON_ACCENT, SendGlyph, stopPointer } from './qa/qa-parts';
 
@@ -63,6 +66,7 @@ export function CollabComposer({
     setValue: write,
     scope: mentionScope ?? NO_MENTIONS,
     fieldRef,
+    unavailableHint: MENTION_UNAVAILABLE_HINT,
   });
   useUnsentComment(fieldKey, words, mention.peek);
   useRefusedComment<CommentMention>(fieldKey, (refused) => {
