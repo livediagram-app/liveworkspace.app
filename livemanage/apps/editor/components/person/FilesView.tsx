@@ -3,7 +3,7 @@
 // The Files tab (livemanage/docs/specs/007-editor/screens.md "Files"): the files connected to this person, live.
 import { BRAND_APPS, BrandMark } from '@liveworkspace/brand';
 import type { ReactNode } from 'react';
-import { ViewPage } from './Banner';
+import { ViewButton, ViewPage } from './Banner';
 import { Press, Quiet } from './bits';
 import { firstName, useCan, usePersonPage } from './context';
 import { FileEmbed } from './FileEmbed';
@@ -105,25 +105,25 @@ export function FilesView() {
   return (
     <ViewPage
       title={`${firstName(person.name)}’s Files`}
+      several
       actions={
         can('edit') ? (
           <>
             <Press
               look="plain"
-              className={phone ? 'flex-1' : ''}
+              className={phone ? 'flex-1 !px-3' : ''}
               onClick={() => open({ kind: 'connect' })}
             >
               <Icon.Link />
               Connect File
             </Press>
-            <Press
-              look="own"
+            <ViewButton
+              icon={<Icon.Plus />}
+              name="Create New File"
+              word="New File"
               className={`!min-h-11 ${phone ? 'flex-1' : ''}`}
               onClick={() => open({ kind: 'create-file' })}
-            >
-              <Icon.Plus />
-              Create New File
-            </Press>
+            />
           </>
         ) : null
       }
