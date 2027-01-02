@@ -375,7 +375,9 @@ function PageFrame(props: {
   const phone = useIsMobileViewport();
   const body = shownBody(useSiteEditor((s) => s.frame));
   const held = phone ? null : body;
-  const corners = body?.geometry.radii ?? null;
+  // Under a strip the page's top is square, and meets the strip's foot edge to edge.
+  const radii = body?.geometry.radii ?? null;
+  const corners = radii && held?.strip ? ([0, 0, radii[2], radii[3]] as const) : radii;
   const sheet = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = sheet.current;
@@ -450,8 +452,15 @@ function PageFrame(props: {
         <div
           ref={sheet}
           data-site-sheet={corners ? 'device' : 'plain'}
-          className={`overflow-hidden ${corners ? '' : PLAIN_SHEET}`}
-          style={corners ? { borderRadius: corners.map((r) => `${r}px`).join(' ') } : undefined}
+          className={`overflow-hidden ${held ? HELD_SHEET : corners ? '' : PLAIN_SHEET}`}
+          style={
+            corners
+              ? {
+                  borderRadius: corners.map((r) => `${r}px`).join(' '),
+                  ...(held ? { boxShadow: `0 0 0 ${1 / zoom}px var(--held-edge)` } : {}),
+                }
+              : undefined
+          }
         >
           <SiteFrame
             render={drawn}
@@ -465,7 +474,7 @@ function PageFrame(props: {
             builtWith={builtWith}
             timed={timed}
             corners={corners}
-            minHeight={held?.size.height}
+            minHeight={held?.view}
             onNotice={(rule) => openTimed({ kind: 'card', rule })}
             showHidden
             label={`${title} at ${FRAME_LABEL[bp]} Width${props.device === FRAME_LABEL[bp] ? '' : `, on ${props.device}`}`}
@@ -517,7 +526,7 @@ function PageFrame(props: {
               pageId={pageId}
               zoom={zoom}
               frame={bp}
-              over={held ? held.reach.top : 0}
+              over={held ? held.reach.top + held.strip : 0}
             />
           ) : null}
           {drop ? (
@@ -541,6 +550,10 @@ function PageFrame(props: {
 /** Custom's sheet: small corners, its own shadow and a hairline. A device's body has all three. */
 const PLAIN_SHEET =
   'rounded-[3px] shadow-[0_1px_3px_rgb(15_23_42/0.12),0_12px_32px_rgb(15_23_42/0.10)] ring-1 ring-slate-900/5 dark:shadow-[0_1px_3px_rgb(0_0_0/0.4),0_12px_32px_rgb(0_0_0/0.35)] dark:ring-white/10';
+
+/** The page a device is held over: a hairline just outside it, one screen px at any zoom, which the dimming leaves
+ *  alone, so a white page still reads as one sheet behind the body. */
+const HELD_SHEET = '[--held-edge:rgb(15_23_42/0.14)] dark:[--held-edge:rgb(255_255_255/0.16)]';
 
 /** The device's height on the frame (device-preview.md "The frame"): what a visitor sees before scrolling. A quiet
  *  dashed line, its number just inside the frame's right edge at screen size (outside it, Fit's margin beside an open

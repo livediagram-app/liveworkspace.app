@@ -17,7 +17,7 @@ import { shownBody, type ShownBody } from '../device/shown-body';
 export const PREVIEW_ROOM = { side: 24, top: 24, bottom: 64, bottomWithDay: 116 } as const;
 
 export type PreviewView = {
-  /** The page's own size in CSS px; null where it takes the window's. */
+  /** The page's own size in CSS px, under the body's strip; null where it takes the window's. */
   width: number | null;
   height: number | null;
   /** Screen px to one of the page's. */
@@ -69,7 +69,7 @@ export function previewView(input: {
           ),
         )
       : 1;
-  return { width: size.width, height: size.height, scale, body, shown };
+  return { width: size.width, height: body.view, scale, body, shown };
 }
 
 /** The device a press on the bar's Desktop, Tablet or Phone shows: the one picked in the editor while it is laid out

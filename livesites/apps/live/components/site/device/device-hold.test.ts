@@ -1,7 +1,7 @@
 // The device held on the canvas and the page that slides through it (device-preview.md "The device stays, the page
 // moves"), and which body each device has.
 import { describe, expect, it } from 'vitest';
-import { deviceBody } from '@liveworkspace/design-model/device-body';
+import { cameraInScreen, deviceBody } from '@liveworkspace/design-model/device-body';
 import { CUSTOM_DEVICE, DEFAULT_FRAME, DEVICES, frameSize, type FrameDevice } from '../devices';
 import {
   FOOTROOM,
@@ -16,6 +16,7 @@ import {
   screenful,
   scrollToShow,
   stageOf,
+  startTop,
   stepScroll,
   underCamera,
 } from './device-hold';
@@ -30,14 +31,16 @@ const everyWay = DEVICES.flatMap((d) => [on(d.id), on(d.id, true)]);
 const phone = shownBody(on('iphone-17'))!;
 const canvas = { width: 1440, height: 900 };
 const clearance = 100;
-/** The view with the page `scroll` px through the held screen. */
-const at = (scroll: number, zoom = 0.75, pageHeight = 5000) => {
-  const held = heldTop(zoom, clearance, phone.reach.top);
+/** What iPhone 17 shows of a page at once: its screen less the strip. */
+const SHOWS = 874 - 62;
+/** The view with the page `scroll` px past its start. */
+const at = (scroll: number, zoom = 0.75, pageHeight = 5000, body = phone) => {
+  const start = startTop(body, zoom, clearance);
   return stageOf({
-    view: { zoom, offset: { x: 300, y: offsetForScroll(scroll, held, zoom, canvas.height) } },
+    view: { zoom, offset: { x: 300, y: offsetForScroll(scroll, start, zoom, canvas.height) } },
     canvas,
     clearance,
-    body: phone,
+    body,
     pageHeight,
   });
 };
@@ -59,11 +62,11 @@ describe('the body a frame is shown in', () => {
 describe('the hold', () => {
   it('keeps the screen at one height while the page slides, at every zoom', () => {
     for (const zoom of [0.4, 0.75, 1, 2]) {
-      const tops = [0, 1, 900, 2600, 5000 - 874].map((s) => at(s, zoom));
+      const tops = [0, 1, 900, 2600, 5000 - SHOWS].map((s) => at(s, zoom));
       for (const [i, t] of tops.entries()) {
         expect(t.screenTop).toBeCloseTo(heldTop(zoom, clearance, 15), 6);
-        expect(t.scroll).toBeCloseTo([0, 1, 900, 2600, 4126][i]!, 6);
-        expect(t.most).toBe(4126);
+        expect(t.scroll).toBeCloseTo([0, 1, 900, 2600, 5000 - SHOWS][i]!, 6);
+        expect(t.most).toBe(5000 - SHOWS);
       }
     }
   });
@@ -71,16 +74,18 @@ describe('the hold', () => {
   it('goes with the page past its start and its end, so neither leaves the screen', () => {
     const before = at(-80);
     expect(before.scroll).toBe(0);
-    expect(before.screenTop).toBeCloseTo(before.page.top, 6);
-    const after = at(4126 + 80);
-    expect(after.scroll).toBeCloseTo(4126, 6);
+    expect(before.screenTop + 62 * 0.75).toBeCloseTo(before.page.top, 6);
+    const after = at(5000 - SHOWS + 80);
+    expect(after.scroll).toBeCloseTo(5000 - SHOWS, 6);
     expect(after.screenTop + 874 * 0.75).toBeCloseTo(after.page.bottom, 6);
   });
 
   it('takes a page shorter than the screen as a screen of it', () => {
     const s = at(0, 0.75, 300);
     expect(s.most).toBe(0);
-    expect(s.page.bottom - s.page.top).toBeCloseTo(874 * 0.75, 6);
+    expect(s.page.bottom - s.page.top).toBeCloseTo(SHOWS * 0.75, 6);
+    // Down from the strip's foot to the screen's.
+    expect(s.page.bottom).toBeCloseTo(s.screenTop + 874 * 0.75, 6);
   });
 
   it('moves across with the page', () => {
@@ -115,17 +120,68 @@ describe('the hold', () => {
 
   it('lets a body zoomed past the canvas bring the page’s last words into view', () => {
     const s = at(0, 2);
-    expect(s.seen).toBeLessThan(874);
-    expect(furthest(s, 874)).toBeCloseTo(5000 - s.seen, 6);
+    expect(s.seen).toBeLessThan(SHOWS);
+    expect(furthest(s, SHOWS)).toBeCloseTo(5000 - s.seen, 6);
     expect(s.lowestFoot).toBeCloseTo(900 - FOOTROOM - 15 * 2, 6);
   });
 });
 
+describe('the strip under the camera', () => {
+  const STRIPS: Record<string, number> = {
+    'iphone-17': 62,
+    'iphone-17-pro-max': 62,
+    'iphone-17e': 44,
+    'iphone-duo-folded': 58,
+    'pixel-10': 52,
+    'fold7-folded': 48,
+    'galaxy-s25': 43,
+    'fold7-open': 46,
+  };
+
+  it('starts the page clear of the camera on every device upright, and at the screen’s top turned', () => {
+    for (const frame of everyWay) {
+      const body = shownBody(frame)!;
+      const strip = frame.landscape ? 0 : (STRIPS[frame.device] ?? 0);
+      expect([body.strip, body.view], frame.device).toEqual([strip, body.size.height - strip]);
+      for (const zoom of [0.4, 1, 2]) {
+        const s = at(0, zoom, 5000, body);
+        expect(s.page.top).toBeCloseTo(s.screenTop + strip * zoom, 6);
+        const camera = cameraInScreen(body.geometry);
+        if (camera && !frame.landscape)
+          expect(s.page.top).toBeGreaterThan(s.screenTop + (camera.y + camera.height) * zoom);
+      }
+    }
+  });
+
+  it('ends every page at the screen’s foot, a strip or none', () => {
+    for (const frame of everyWay) {
+      const body = shownBody(frame)!;
+      const s = at(5000 - body.view, 0.3, 5000, body);
+      expect(s.scroll, frame.device).toBeCloseTo(s.most, 6);
+      expect(s.page.bottom).toBeCloseTo(s.screenTop + body.size.height * 0.3, 6);
+      expect(screenful(s, body.view).at).toBe(screenful(s, body.view).of - 1);
+    }
+  });
+
+  it('leaves the page’s place in the world the same on every device', () => {
+    // The offset alone differs: the page's top is the same world point, so a pin or a cursor stays on its words.
+    const world = everyWay.map((frame) => {
+      const view = { zoom: 0.5, offset: { x: 10, y: -200 } };
+      const s = stageOf({ view, canvas, clearance, body: shownBody(frame)!, pageHeight: 9000 });
+      return [s.page.left, s.page.top];
+    });
+    expect(new Set(world.map(String)).size).toBe(1);
+  });
+});
+
 describe('a press on the dimmed page', () => {
-  const stage = { scroll: 1000, most: 4000, seen: 874 };
+  const stage = { scroll: 1000, most: 4000, seen: 874, strip: 62 };
 
   it('does nothing for what was pressed on the screen', () => {
     expect(scrollToShow({ top: 900, height: 400 }, 1100, stage, 874)).toBeNull();
+    // Nor for what had slid up under the camera, which is on the screen too.
+    expect(scrollToShow({ top: 900, height: 400 }, 940, stage, 874)).toBeNull();
+    expect(scrollToShow({ top: 900, height: 400 }, 937, stage, 874)).not.toBeNull();
   });
 
   it('brings what fits wholly on, by the shortest way', () => {

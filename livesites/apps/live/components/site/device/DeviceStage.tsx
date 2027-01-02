@@ -1,7 +1,8 @@
 'use client';
 // The device held on the canvas (docs/specs/004-interface-design/device-preview.md "The device stays, the page
 // moves"): a layer of its own between the page and the controls over it, in screen px and out of the layer that pans,
-// so a scroll moves the page alone. It draws the dimming over the page outside the body, the body, and the line that
+// so a scroll moves the page alone. It draws the dimming over the page outside the body, the strip under the camera
+// that the page starts below, the body, and the line that
 // names the page and the device. None of it takes a press. A phone's own editor has the slim ring instead (SlimRing),
 // and Custom has no body.
 import { useLayoutEffect } from 'react';
@@ -15,10 +16,12 @@ import { useSiteEditor } from '../site-editor-store';
 import { useFontsSettled } from '../site-fonts-settled';
 import { useSite } from '../useSite';
 import { PageLine } from './PageLine';
+import { ScreenStrip } from './ScreenStrip';
 import { dimStrips, stageOf, type HoldView } from './device-hold';
 import { setHold, useHold } from './hold-store';
 import { shownBody, type ShownBody } from './shown-body';
 import { useCameraOpen } from './useCameraOpen';
+import { usePageGround } from './usePageGround';
 import { useSelectedBoxes } from './useSelectedBoxes';
 
 const DeviceBody = dynamic(() => import('./DeviceBody'), { ssr: false });
@@ -52,7 +55,8 @@ function Held({ zoom, offset, canvas, body, device }: Props & { body: ShownBody;
   const { geometry: g } = body;
   const stage = stageOf({ view: { zoom, offset }, canvas, clearance, body, pageHeight });
   const selected = useSelectedBoxes(body.size.width);
-  const open = useCameraOpen(body, stage.scroll, selected.node ?? selected.section);
+  const open = useCameraOpen(body, stage.scroll - body.strip, selected.node ?? selected.section);
+  const ground = usePageGround(body.strip);
   const page = site!.pages.find((p) => p.id === pageId) ?? site!.pages[0];
   const left = stage.page.left - g.screen.x * zoom;
   const top = stage.screenTop - g.screen.y * zoom;
@@ -103,6 +107,15 @@ function Held({ zoom, offset, canvas, body, device }: Props & { body: ShownBody;
         className="absolute left-0 top-0"
         style={{ transform: `translate(${left}px, ${top}px)` }}
       >
+        {stage.scroll < body.strip ? (
+          <ScreenStrip
+            geometry={g}
+            strip={body.strip}
+            scale={zoom}
+            slid={stage.scroll}
+            ground={ground}
+          />
+        ) : null}
         <DeviceBody
           geometry={g}
           scale={zoom}

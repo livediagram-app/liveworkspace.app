@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CUSTOM_DEVICE, DEFAULT_FRAME, DEVICES, frameSize, type FrameDevice } from '../devices';
+import {
+  CUSTOM_DEVICE,
+  DEFAULT_FRAME,
+  DEVICES,
+  frameBreakpoint,
+  frameSize,
+  type FrameDevice,
+} from '../devices';
 import { PREVIEW_ROOM, previewFrameFor, previewOffers, previewView } from './preview-device';
 
 const on = (device: string, landscape = false): FrameDevice => ({
@@ -7,6 +14,16 @@ const on = (device: string, landscape = false): FrameDevice => ({
   device,
   landscape,
 });
+const CAMERA_IN_SCREEN = new Set([
+  'iphone-17',
+  'iphone-17-pro-max',
+  'iphone-17e',
+  'iphone-duo-folded',
+  'pixel-10',
+  'fold7-folded',
+  'galaxy-s25',
+  'fold7-open',
+]);
 const desk = { width: 1440, height: 900 };
 const pocket = { width: 390, height: 844 };
 const view = (frame: FrameDevice, o: Partial<Parameters<typeof previewView>[0]> = {}) =>
@@ -18,13 +35,17 @@ describe('previewView', () => {
       for (const landscape of [false, true]) {
         const frame = on(d.id, landscape);
         const v = view(frame);
-        expect({ width: v.width, height: v.height }, d.id).toEqual(frameSize(frame));
-        const { reach } = v.body!;
+        const size = frameSize(frame);
+        const { reach, strip } = v.body!;
+        // The width is the device's whatever its strip, so the layout and the breakpoint are.
+        expect({ width: v.width, height: v.height! + strip }, d.id).toEqual(size);
+        expect(v.shown, d.id).toBe(frameBreakpoint(frame));
+        expect(strip > 0, d.id).toBe(!landscape && CAMERA_IN_SCREEN.has(d.id));
         expect(v.scale).toBeLessThanOrEqual(1);
         expect((v.width! + reach.left + reach.right) * v.scale).toBeLessThanOrEqual(
           desk.width - 2 * PREVIEW_ROOM.side + 0.01,
         );
-        expect((v.height! + reach.top + reach.bottom) * v.scale).toBeLessThanOrEqual(
+        expect((size.height + reach.top + reach.bottom) * v.scale).toBeLessThanOrEqual(
           desk.height - PREVIEW_ROOM.top - PREVIEW_ROOM.bottom + 0.01,
         );
       }

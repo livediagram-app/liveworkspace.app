@@ -413,6 +413,8 @@ describe('a section glides into view', () => {
 describe('with a device held over the page', () => {
   const PHONE = { ...DEFAULT_FRAME, device: 'iphone-17' };
   const reach = 15;
+  /** What iPhone 17 shows of a page at once: its screen less the strip. */
+  const SHOWS = 874 - 62;
   beforeEach(async () => {
     setSiteEditor({ frame: PHONE });
     setHold({ clearance: 88, pageHeight: 6000 });
@@ -442,6 +444,7 @@ describe('with a device held over the page', () => {
     expect(s.state.zoom).toBeCloseTo((900 - 88 - HEADROOM - FOOTROOM) / (874 + 2 * reach), 6);
     expect(s.now().scroll).toBeCloseTo(0, 6);
     expect(s.now().screenTop).toBeCloseTo(heldTop(s.state.zoom, 88, reach), 6);
+    expect(s.now().page.top).toBeCloseTo(s.now().screenTop + 62 * s.state.zoom, 6);
     // Centred: as much at the left of the body as at its right.
     expect(s.now().page.left + (402 / 2) * s.state.zoom).toBeCloseTo(800, 6);
   });
@@ -450,10 +453,10 @@ describe('with a device held over the page', () => {
     const s = live();
     act(() => s.view.fit('p1'));
     act(() => s.view.reveal({ top: 3000, height: 200 }, 3050));
-    expect(s.now().scroll).toBeCloseTo(3200 + 24 - 874, 4);
+    expect(s.now().scroll).toBeCloseTo(3200 + 24 - SHOWS, 4);
     // The Design panel opens and the frame is fitted again.
     act(() => s.view.fit('p1', true, false));
-    expect(s.now().scroll).toBeCloseTo(3200 + 24 - 874, 4);
+    expect(s.now().scroll).toBeCloseTo(3200 + 24 - SHOWS, 4);
     const was = s.setOffset.mock.calls.length;
     act(() => s.view.reveal({ top: 3000, height: 200 }, 3050));
     expect(s.setOffset.mock.calls.length).toBe(was);
@@ -465,10 +468,10 @@ describe('with a device held over the page', () => {
     act(() => void vi.advanceTimersByTime(1000));
     act(() => s.view.step(1));
     act(() => s.view.step(1));
-    expect(s.now().scroll).toBeCloseTo(2 * 874, 4);
+    expect(s.now().scroll).toBeCloseTo(2 * SHOWS, 4);
     act(() => void vi.advanceTimersByTime(1000));
     act(() => s.view.fit('p1', false, true));
-    expect(s.now().scroll).toBeCloseTo(2 * 874, 4);
+    expect(s.now().scroll).toBeCloseTo(2 * SHOWS, 4);
     act(() => void vi.advanceTimersByTime(1000));
     act(() => s.view.fit('p1'));
     expect(s.now().scroll).toBeCloseTo(0, 4);

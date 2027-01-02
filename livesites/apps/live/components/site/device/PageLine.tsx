@@ -25,7 +25,9 @@ export function PageLine({
       >
         {title}
       </span>
-      <span aria-hidden>·</span>
+      <span aria-hidden className={ground ? 'text-optical-centre' : undefined}>
+        ·
+      </span>
       <span
         data-site-frame-label=""
         data-site-frame-device=""

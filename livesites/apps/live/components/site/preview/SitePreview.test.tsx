@@ -121,9 +121,12 @@ describe('the Preview view', () => {
     expect(page.style.width).toBe('1440px');
     fireEvent.click(screen.getByRole('button', { name: 'Phone' }));
     expect(page.style.width).toBe('402px');
-    expect(page.style.height).toBe('874px');
+    // The screen less the strip under its camera.
+    expect(page.style.height).toBe('812px');
+    expect(document.querySelector('[data-device-strip]')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Tablet' }));
-    expect(frame().style.width).toBe('834px');
+    expect([frame().style.width, frame().style.height]).toEqual(['834px', '1210px']);
+    expect(document.querySelector('[data-device-strip]')).toBeNull();
     // Sizes alone change: the same frame, never loaded again, keeps its scroll.
     expect(frame()).toBe(page);
   });
@@ -140,7 +143,7 @@ describe('the Preview view', () => {
     await waitFor(() => expect(body()).not.toBeNull());
     keep({ device: 'pixel-10' });
     act(() => void window.dispatchEvent(new StorageEvent('storage')));
-    expect(frame().style.width).toBe('412px');
+    expect([frame().style.width, frame().style.height]).toEqual(['412px', '872px']);
     expect(frame().getAttribute('sandbox')).toBe(PREVIEW_SANDBOX);
   });
 

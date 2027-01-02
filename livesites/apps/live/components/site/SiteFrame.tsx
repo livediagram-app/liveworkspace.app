@@ -79,7 +79,7 @@ type Props = {
   /** The device's screen corners (device-preview.md "The selection's outline"): the outline of a section that fills
    *  one turns with it. */
   corners?: readonly [number, number, number, number] | null;
-  /** The least the page is drawn tall: a held device's screen, so a short page still fills it. */
+  /** The least the page is drawn tall: what a held device shows at once, so a short page still fills it. */
   minHeight?: number | undefined;
 };
 

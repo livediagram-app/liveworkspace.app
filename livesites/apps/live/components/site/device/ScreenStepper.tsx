@@ -8,9 +8,10 @@ import { lucideChevronDown, lucideChevronUp } from '@liveworkspace/icons/lucide'
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useViewportOf } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { useSiteEditor } from '../site-editor-store';
-import { heldStage, useSiteView } from '../site-view';
-import { screenful } from './device-hold';
+import { useSiteView } from '../site-view';
+import { screenful, stageOf } from './device-hold';
 import { useHold } from './hold-store';
+import { shownBody } from './shown-body';
 
 const Up = lucideGlyph(lucideChevronUp, 16);
 const Down = lucideGlyph(lucideChevronDown, 16);
@@ -21,14 +22,14 @@ const BUTTON =
 export function ScreenStepper({ left }: { left: number }) {
   const phone = useIsMobileViewport();
   const { step } = useSiteView();
-  // Read again with each: the device, and the page's height.
-  useSiteEditor((s) => s.frame);
+  const body = shownBody(useSiteEditor((s) => s.frame));
   const placed = useSiteEditor((s) => s.placed);
-  const { canvas } = useHold();
+  // Named here, never read inside the selector: a selector that closes over neither is kept, and so is its old count,
+  // when the page grows with the view still.
+  const { canvas, clearance, pageHeight } = useHold();
   const now = useViewportOf((view) => {
-    const held = canvas.height > 0 ? heldStage(canvas, view) : null;
-    if (!held) return '0/0';
-    const s = screenful(held.stage, held.body.size.height);
+    if (!body || canvas.height === 0) return '0/0';
+    const s = screenful(stageOf({ view, canvas, clearance, body, pageHeight }), body.view);
     return `${s.at}/${s.of}`;
   });
   const [at, of] = now.split('/').map(Number) as [number, number];

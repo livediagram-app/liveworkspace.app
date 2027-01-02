@@ -16,7 +16,7 @@ const viewport = vi.hoisted(() => ({
   subscribe: () => () => undefined,
 }));
 const held = vi.hoisted(() => ({
-  now: null as null | { stage: { held: number; lowestFoot: number } },
+  now: null as null | { stage: { start: number; lowestFoot: number } },
 }));
 const main = vi.hoisted(() => ({ current: null as HTMLElement | null }));
 
@@ -126,8 +126,8 @@ describe('the pages shrinking under a still view', () => {
 describe('the reach of a page that slides through a device', () => {
   afterEach(() => void (held.now = null));
 
-  it('is the screen’s top for its start and the screen’s foot for its end, with no slack', () => {
-    held.now = { stage: { held: 170, lowestFoot: 820 } };
+  it('is where it rests under the strip for its start and the screen’s foot for its end, with no slack', () => {
+    held.now = { stage: { start: 170, lowestFoot: 820 } };
     const canvas = rect(0, 900);
     const reach = heldReach(canvas, { zoom: 0.5, offset: { x: 0, y: 0 } })!;
     // The row measured starts a band above the page and ends a foot below it.

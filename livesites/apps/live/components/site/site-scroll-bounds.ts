@@ -35,7 +35,7 @@ export function boundsShift(
 }
 
 /** The reach of a page that slides through a held device (device-preview.md "The device stays, the page moves"): its
- *  start stops at the screen's top and its end at the screen's foot, so neither leaves the device. The row measured is
+ *  start stops under the strip at the screen's top and its end at the screen's foot, so neither leaves the device. The row measured is
  *  the page with its band above and its foot below. Null where no device is held. */
 export function heldReach(
   canvas: DOMRect,
@@ -44,7 +44,7 @@ export function heldReach(
   const held = heldStage(canvas, view);
   if (!held) return null;
   return {
-    highestTop: canvas.top + held.stage.held - LABEL_BAND * view.zoom,
+    highestTop: canvas.top + held.stage.start - LABEL_BAND * view.zoom,
     lowestFoot: canvas.top + held.stage.lowestFoot + PAGE_FOOT * view.zoom,
   };
 }

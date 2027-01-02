@@ -11,11 +11,11 @@ import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-prefer
 import { setSiteEditor, siteEditorState } from './site-editor-store';
 import {
   furthest,
-  heldTop,
   heldZoom,
   offsetForScroll,
   scrollToShow,
   stageOf,
+  startTop,
   stepScroll,
   type Stage,
 } from './device/device-hold';
@@ -265,7 +265,7 @@ function heldFit(
         zoom,
         rowLeft,
       ),
-      y: offsetForScroll(scroll, heldTop(zoom, clearance, body.reach.top), zoom, rect.height),
+      y: offsetForScroll(scroll, startTop(body, zoom, clearance), zoom, rect.height),
     },
   };
 }
@@ -386,8 +386,8 @@ export function useSiteView() {
       if (body) {
         const clearance = topClearance(rect);
         setHold({ clearance });
-        const held = heldTop(zoom, clearance, body.reach.top);
-        setOffset({ x: offset.x, y: offsetForScroll(0, held, zoom, rect.height) });
+        const start = startTop(body, zoom, clearance);
+        setOffset({ x: offset.x, y: offsetForScroll(0, start, zoom, rect.height) });
         settleHeld(body, main?.current ?? null, viewport, setOffset);
         return;
       }
@@ -457,7 +457,7 @@ export function useSiteView() {
       const scroll = held && next(held);
       if (!held || scroll === null) return;
       aim = { scroll, until: Date.now() + AIM_MS };
-      const y = offsetForScroll(scroll, held.stage.held, zoom, rect.height);
+      const y = offsetForScroll(scroll, held.stage.start, zoom, rect.height);
       glideOffset(offset, { x: offset.x, y }, () => viewport.get().offset, setOffset);
     },
     [main, setOffset, viewport],
@@ -466,7 +466,7 @@ export function useSiteView() {
    *  dimmed page"); what is on it already stays. */
   const reveal = useCallback(
     (box: { top: number; height: number }, at: number) =>
-      scrollTo(({ body, stage }) => scrollToShow(box, at, stage, body.size.height)),
+      scrollTo(({ body, stage }) => scrollToShow(box, at, stage, body.view)),
     [scrollTo],
   );
   /** One screenful on or back. */
@@ -474,11 +474,7 @@ export function useSiteView() {
     (by: 1 | -1) =>
       // From where a step still gliding will land, so two quick presses are two screens.
       scrollTo(({ body, stage }) =>
-        stepScroll(
-          { most: stage.most, scroll: aimedScroll() ?? stage.scroll },
-          body.size.height,
-          by,
-        ),
+        stepScroll({ most: stage.most, scroll: aimedScroll() ?? stage.scroll }, body.view, by),
       ),
     [scrollTo],
   );
@@ -486,7 +482,7 @@ export function useSiteView() {
 }
 
 /** How far down, in world px, to move the page so that a section whose top is `top` down the canvas comes onto the held
- *  screen: one in the screen's upper half stays, any other comes to its top, less the room its toolbar takes. */
+ *  screen: one in its upper half stays, any other comes to its top, under the strip, less the room its toolbar takes. */
 function sectionDown(
   { body, stage }: { body: ShownBody; stage: Stage },
   top: number,
@@ -498,9 +494,9 @@ function sectionDown(
   const room = at < 1 ? 0 : toolbar / zoom;
   const { scroll, seen } = stage;
   const wanted = at - room >= scroll - 1 && at <= scroll + seen / 2 ? scroll : at - room;
-  const to = Math.max(0, Math.min(furthest(stage, body.size.height), wanted));
+  const to = Math.max(0, Math.min(furthest(stage, body.view), wanted));
   aim = { scroll: to, until: Date.now() + AIM_MS };
-  return (stage.held - to * zoom - stage.page.top) / zoom;
+  return (stage.start - to * zoom - stage.page.top) / zoom;
 }
 
 /** A Fit's second look at a held device, once the chrome has settled (settle): a tray that came back after the first
@@ -521,8 +517,8 @@ function settleHeld(
     const scroll = heldStage(rect, { zoom, offset })?.stage.scroll ?? 0;
     setHold({ clearance });
     if (scroll > 1) return;
-    const held = heldTop(zoom, clearance, body.reach.top);
-    setOffset({ x: offset.x, y: offsetForScroll(0, held, zoom, rect.height) });
+    const start = startTop(body, zoom, clearance);
+    setOffset({ x: offset.x, y: offsetForScroll(0, start, zoom, rect.height) });
   }, 400);
 }
 

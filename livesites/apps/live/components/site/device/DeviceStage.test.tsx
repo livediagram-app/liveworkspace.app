@@ -20,7 +20,7 @@ import {
   type FrameDevice,
 } from '../devices';
 import { resetSiteEditorForTests, setSiteEditor, siteEditorState } from '../site-editor-store';
-import { heldTop, LABEL_BAND, offsetForScroll } from './device-hold';
+import { LABEL_BAND, offsetForScroll, startTop } from './device-hold';
 import { setHold } from './hold-store';
 import { shownBody } from './shown-body';
 
@@ -152,14 +152,14 @@ describe('the page and the body round it', () => {
     const frame = on('iphone-17');
     show(frame);
     setHold({ pageHeight: 6000 });
-    const held = heldTop(0.5, CLEARANCE, 15);
-    const at = (scroll: number) => ({ x: 400, y: offsetForScroll(scroll, held, 0.5, 900) });
+    const start = startTop(shownBody(frame)!, 0.5, CLEARANCE);
+    const at = (scroll: number) => ({ x: 400, y: offsetForScroll(scroll, start, 0.5, 900) });
     const view = render(<World zoom={0.5} offset={at(0)} />);
     await waitFor(() => expect(body()).not.toBeNull());
     act(() => setHold({ pageHeight: 6000 }));
     const before = body()!.outerHTML;
     const place = $('[data-device-place]')!.style.transform;
-    for (const scroll of [500, 2000, 6000 - 874]) {
+    for (const scroll of [30, 500, 2000, 6000 - 812]) {
       view.rerender(<World zoom={0.5} offset={at(scroll)} />);
       expect($('[data-device-place]')!.style.transform).toBe(place);
       expect(body()!.outerHTML).toBe(before);
@@ -205,13 +205,59 @@ describe('the page and the body round it', () => {
   });
 });
 
+describe('the strip under the camera', () => {
+  const strip = () => $('[data-device-strip]');
+
+  it('is there at the page’s start on a phone upright, as tall as its camera needs, and nowhere else', async () => {
+    show(on('iphone-17'));
+    const view = render(<World zoom={1} />);
+    for (const frame of everyWay) {
+      act(() => show(frame));
+      const shown = shownBody(frame)!;
+      const start = startTop(shown, 0.5, CLEARANCE);
+      view.rerender(
+        <World zoom={0.5} offset={{ x: 400, y: offsetForScroll(0, start, 0.5, 900) }} />,
+      );
+      if (!shown.strip) {
+        expect(strip(), frame.device).toBeNull();
+        continue;
+      }
+      expect(strip()!.style.height, frame.device).toBe(`${shown.strip * 0.5 + 0.5}px`);
+      expect(strip()!.textContent).toBe('');
+      expect(strip()!.getAttribute('aria-hidden')).toBe('true');
+      // A short page fills what is left of the screen.
+      expect(host().shadowRoot!.innerHTML).toContain(`.ls-site{min-height:${shown.view}px}`);
+    }
+  });
+
+  it('goes up with the page as it slides, and is gone once it has passed', () => {
+    const frame = on('pixel-10');
+    show(frame);
+    const shown = shownBody(frame)!;
+    const start = startTop(shown, 0.5, CLEARANCE);
+    const at = (scroll: number) => ({ x: 400, y: offsetForScroll(scroll, start, 0.5, 900) });
+    const view = render(<World zoom={0.5} offset={at(0)} />);
+    act(() => setHold({ pageHeight: 6000 }));
+    const ground = () => (strip()!.firstElementChild as HTMLElement).style.transform;
+    expect(ground()).toBe('');
+    view.rerender(<World zoom={0.5} offset={at(20)} />);
+    expect(ground()).toBe('translateY(-10px)');
+    view.rerender(<World zoom={0.5} offset={at(shown.strip + 1)} />);
+    expect(strip()).toBeNull();
+  });
+});
+
 describe('selecting under the body', () => {
   const press = (el: Element, init = {}) =>
     fireEvent.pointerDown(el, { button: 0, detail: 1, clientX: 5, clientY: 5, ...init });
 
   it('opens the camera over what is selected under it, and shuts it again', async () => {
     show(on('iphone-17'));
-    render(<World zoom={1} />);
+    // The page 200 px past its start, so the camera is over its first section.
+    const y = offsetForScroll(200, startTop(shownBody(on('iphone-17'))!, 1, CLEARANCE), 1, 900);
+    act(() => setHold({ pageHeight: 6000 }));
+    const view = render(<World zoom={1} offset={{ x: 0, y }} />);
+    act(() => setHold({ pageHeight: 6000 }));
     await waitFor(() => expect(body()).not.toBeNull());
     const camera = () => $('[data-device-camera]')!.dataset.deviceCamera;
     expect(camera()).toBe('solid');
@@ -226,6 +272,11 @@ describe('selecting under the body', () => {
     expect(camera()).toBe('open');
     press(sectionEl(last), { clientX: 50, clientY: 700 });
     expect(siteEditorState().selection).toEqual({ sectionId: last });
+    expect(camera()).toBe('solid');
+    // At the page's start nothing of it is under the camera, its first section selected or not.
+    press(sectionEl(hero));
+    expect(camera()).toBe('open');
+    view.rerender(<World zoom={1} offset={{ x: 0, y: y + 200 }} />);
     expect(camera()).toBe('solid');
   });
 
@@ -254,7 +305,7 @@ describe('selecting under the body', () => {
   });
 
   it('turns the outline with the screen’s corners on the first and last sections alone', () => {
-    show(on('iphone-17'));
+    show(on('iphone-17', true));
     render(<World zoom={1} />);
     const css = () =>
       [...host().shadowRoot!.querySelectorAll('style')].map((s) => s.textContent).join('\n');
@@ -264,8 +315,15 @@ describe('selecting under the body', () => {
     expect(css()).toContain(
       '[data-section]:last-child::after{border-bottom-right-radius:62px;border-bottom-left-radius:62px}',
     );
+    // Upright, the page's top meets the strip's foot edge to edge.
+    act(() => show(on('iphone-17')));
+    expect(css()).toContain(
+      '[data-section]:first-child::after{border-top-left-radius:0px;border-top-right-radius:0px}',
+    );
+    expect(css()).toContain('border-bottom-right-radius:62px;border-bottom-left-radius:62px');
+    expect($('[data-site-sheet]')!.style.borderRadius).toBe('0px 0px 62px 62px');
     act(() => show(on(CUSTOM_DEVICE)));
-    expect(css()).not.toContain('border-top-left-radius:62px');
+    expect(css()).not.toContain('border-bottom-left-radius:62px');
   });
 });
 
@@ -273,6 +331,8 @@ describe('what stands over the device', () => {
   it('puts the toolbar and people’s cursors where they stand on the page, over the body', async () => {
     show(on('iphone-17'));
     setSiteEditor({ selection: { sectionId: hero } });
+    const pageId = site.pages[0]!.id;
+    setSiteEditor({ pageId, thread: { pageId, sectionId: last, frame: 'phone' } });
     const cursor = { id: 'p2', name: 'Grace', color: '#0e7490', x: 120, y: 340 };
     const view = render(<World zoom={0.5} offset={{ x: 30, y: -700 }} cursors={[cursor]} />);
     const over = $('[data-canvas-over]')!;
@@ -283,11 +343,16 @@ describe('what stands over the device', () => {
     expect(layer.querySelector('[data-section-toolbar]')).not.toBeNull();
     const at = () => over.querySelector<HTMLElement>('[data-remote-cursor]')!.style.transform;
     expect(at()).toContain('translate(120px, 340px)');
-    // Another device, and none, leave the same world point where it was.
-    act(() => show(on('iphone-se')));
-    view.rerender(<World zoom={0.5} offset={{ x: 30, y: -700 }} cursors={[cursor]} />);
-    expect(at()).toContain('translate(120px, 340px)');
-    expect(layer.style.top).toBe(`${LABEL_BAND}px`);
+    const pin = () => layer.querySelector<HTMLElement>('[data-section-pin]')!.style.top;
+    const pinned = pin();
+    // Another device, with a strip or without, leaves the same world point where it was.
+    for (const device of ['iphone-se', 'pixel-10', 'galaxy-s25']) {
+      act(() => show(on(device)));
+      view.rerender(<World zoom={0.5} offset={{ x: 30, y: -700 }} cursors={[cursor]} />);
+      expect(at(), device).toContain('translate(120px, 340px)');
+      expect(layer.style.top, device).toBe(`${LABEL_BAND}px`);
+      expect(pin(), device).toBe(pinned);
+    }
   });
 });
 
@@ -300,6 +365,7 @@ describe('a phone’s own editor', () => {
       act(() => show(frame));
       view.rerender(<World zoom={0.5} />);
       expect($('[data-device-stage]')).toBeNull();
+      expect($('[data-device-strip]')).toBeNull();
       const ring = $('[data-site-canvas] [data-device-ring]')!;
       // Ten on screen at half size.
       expect(ring.style.inset).toBe('-20px');
