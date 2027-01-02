@@ -46,7 +46,11 @@ describe('useSyncInPlace', () => {
   it('turns the open project into a cloud project with no reload', async () => {
     const { sync, deps } = setup();
     await sync();
-    expect(convert.saveOfflineToCloud).toHaveBeenCalledExactlyOnceWith('doc-1', 'guest-1');
+    expect(convert.saveOfflineToCloud).toHaveBeenCalledExactlyOnceWith(
+      'doc-1',
+      'guest-1',
+      expect.any(Function),
+    );
     expect(deps.setProjectServerStored).toHaveBeenCalledWith(true);
     expect(deps.refreshProjectList).toHaveBeenCalledWith('guest-1');
     expect(track).toHaveBeenCalledWith('Project', 'Moved', 'SavedToCloud');

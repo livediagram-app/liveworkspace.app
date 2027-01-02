@@ -182,6 +182,8 @@ describe('a draft of the unload flush', () => {
         tabId: 't1',
         name: 'Board',
         tab: expect.objectContaining({ id: 't1' }),
+        // What the edit changed, for its Copy.
+        changed: [expect.objectContaining({ label: 'My last edit' })],
       },
     ]);
     expect(next.apiTakeDraftReplay('guest_1', documentId, 't1')).toBeNull();

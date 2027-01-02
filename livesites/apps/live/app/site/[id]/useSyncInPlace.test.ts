@@ -59,7 +59,11 @@ describe('useSyncInPlace', () => {
   it('turns the open site into a cloud design with no reload', async () => {
     const { sync, deps, tabs } = setup();
     await sync();
-    expect(convert.saveOfflineToCloud).toHaveBeenCalledExactlyOnceWith('doc-1', 'guest-1');
+    expect(convert.saveOfflineToCloud).toHaveBeenCalledExactlyOnceWith(
+      'doc-1',
+      'guest-1',
+      expect.any(Function),
+    );
     expect(imageOf(tabs()[0]!)).toBe('img-9');
     expect(imageOf(deps.lastSavedTabsRef.current[0]!)).toBe('img-9');
     expect(deps.setSiteServerStored).toHaveBeenCalledWith(true);
