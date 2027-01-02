@@ -94,11 +94,11 @@ export const CLOSING_SECTIONS: LegalSection[] = [
             <strong>On your device.</strong> Your extension settings are kept in your
             browser&rsquo;s storage, which your browser may sync between your own devices. To open
             quickly, it keeps your latest lists and item previews on your device. Removing the
-            extension deletes them all. When you sign out on our website or in an app, the
-            extension&rsquo;s current version deletes the lists and previews at once; an older
-            version deletes the previews soon after, and the lists the next time it opens. If it
-            can&rsquo;t be told at that moment (it is turned off, say), it deletes them when it next
-            starts and can reach us.
+            extension deletes them all. When you sign out on our website or in an app, it deletes
+            the lists and previews. Versions that are told of the sign-out delete both at once (if
+            one can&rsquo;t be told at that moment, because it is turned off, say, it does so when
+            it next starts and can reach us). Earlier versions delete the previews soon after, and
+            the lists the next time the extension opens.
           </li>
           <li>
             <strong>Pages you use it on.</strong> It reads the page you are on only when you use it

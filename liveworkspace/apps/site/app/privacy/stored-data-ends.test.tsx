@@ -17,8 +17,9 @@ const said = () =>
 describe('the Privacy Policy on when stored data ends', () => {
   it.each([
     'The help centre on liveworkspace.app follows the same setting when you are signed in',
-    'current version deletes the lists and previews at once',
-    'it deletes them when it next starts',
+    'Versions that are told of the sign-out delete both at once',
+    'it does so when it next starts',
+    'Earlier versions delete the previews soon after',
     'shows for 30 days, and a daily clean-up then deletes it',
     'Closing your account deletes it at once',
     'A plan card’s status moves leave its assignees’ Inbox after 30 days too, but stay stored with the plan',
@@ -26,6 +27,8 @@ describe('the Privacy Policy on when stored data ends', () => {
 
   it.each([
     'goes by those two browser settings alone',
+    // The copy in the store is the old one until the next Extension Release, so "current" would not be true of it.
+    'current version deletes',
     'is kept with the item. A space',
     'messages stay with the item',
     'lapses by itself after you close your account',
