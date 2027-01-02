@@ -28,7 +28,9 @@ A person's file holds records on one timeline, newest first by date, then by whe
 - **An action of its own** is added from the Actions tab, for what was agreed outside a catchup, a meeting or a journey (Thomas,
   2027-01-01). It is a record holding exactly one action, and its card on the Timeline can be ticked.
 - **Actions** belong to the record they were agreed in. An action assigned to an account appears in that account's Inbox and
-  opens its record. One list covers every person you can open, filtered by person, with the finished ones folded away.
+  opens its record. It can go to anyone in the space the file is in, a person's own space included, and they get an email and a
+  phone notification while they are in it
+  ([Who is offered, and who is told](../../../../liveworkspace/docs/specs/003-accounts/own-space.md#who-is-offered-and-who-is-told)). One list covers every person you can open, filtered by person, with the finished ones folded away.
 
 ## Making a person
 

@@ -145,8 +145,10 @@ Clicking it opens the **Assign Action dialog** (its own component under
   which needs an account to ask about. **Myself is preselected** when
   creating, so the common self-assignment is zero-click and handing off
   is one.
-  Myself-only states, each with its own nudge: a **personal document**
-  (no team library) offers the fix INLINE: "Move this document into a
+  A person's own space (the one that was My Work) is a team here like any other: once it is an ordinary space with
+  somebody else in it, its documents offer everyone in it, its person included
+  ([Who is offered, and who is told](../../../../liveworkspace/docs/specs/003-accounts/own-space.md#who-is-offered-and-who-is-told)).
+  Myself-only states, each with its own nudge: a document in a **space nobody else is in** offers the fix INLINE: "Move this document into a
   team library to assign teammates", with a button per joined team that
   files the canvas into that team's library root through the index ([Team shared documents](../013-workspace/team-shared-documents.md),
   `indexClient.updateItem` with the team id) right from the dialog and

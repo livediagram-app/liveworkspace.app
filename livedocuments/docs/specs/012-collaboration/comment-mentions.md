@@ -15,6 +15,11 @@ invited, except yourself. That is exactly the Assign Action picker's rule
 ([Assigned actions](assigned-actions.md) §2), for the same reason: a mention should reach someone
 who can open the document and read the thread, and a teammate on another team
 almost certainly cannot.
+
+"Team" here is whatever space the document is in, a person's own space (the one that was My Work) included: once it is an
+ordinary space and somebody else is in it, everyone in it can mention everyone else, its person too
+([Who is offered, and who is told](../../../../liveworkspace/docs/specs/003-accounts/own-space.md#who-is-offered-and-who-is-told)).
+
 The editor reads them from `GET /api/teams/<teamId>/members` (the team as liveworkspace keeps it, for a caller
 whose token names the team), the same list the Assign Action picker uses.
 
