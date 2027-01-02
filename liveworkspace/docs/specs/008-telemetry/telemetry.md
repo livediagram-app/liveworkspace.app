@@ -191,7 +191,8 @@ the app's to report, so each change is counted once.
   Apps help's at www.liveworkspace.app/help (`isPlatformHelpTelemetryEvent` there: `Help·View`, `Help·Helpful` and
   `Help·Unhelpful` by article id, `Help·Searched` by outcome, `Help·Changed·Scope.<scope>` for the app switch,
   [017-help](../017-help/help-centre.md) "Telemetry"), which the ingest takes only for `liveworkspace.app` and only
-  from its origin.
+  from its origin. They follow the signed-in person's `telemetryEnabled` as the site's do, and none goes before it is
+  known.
 - **What it may send.** The Explorer's events, each with its closed set of type tokens:
   `EXPLORER_TELEMETRY_EVENTS` in `packages/telemetry/src/explorer-events.ts`, and in an app's name
   that app's settings events. The site's emitter (`apps/site/lib/explorer/telemetry.ts`) drops any

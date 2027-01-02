@@ -472,7 +472,8 @@ settings** button as the footer (Work Tracker 1946). Its **Offline files** part 
 words, what an app sends for an item kept Offline: its id, title, last change, app and kind, and whether it is archived, never its content
 (one-explorer.md "Offline on liveworkspace.app"); why (so the Explorer on liveworkspace.app, another site, can list
 it); where it is kept (Cloudflare, with the index, under the person's guest or account id and their browser); that
-it expires 45 days after the last visit to that app; and that deleting or syncing the item removes it.
+it expires 45 days after the last visit to that app; that deleting or syncing the item removes it; and that closing
+the account deletes it at once.
 
 ### Security reporting (`/.well-known/security.txt`)
 

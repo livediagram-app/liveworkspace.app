@@ -23,7 +23,17 @@ call has started.
 - **The token.** It lives in the background's memory and `chrome.storage.session` (never written to disk), is asked
   again a minute before it expires, and is never handed to a web page. Content scripts ask the background for data;
   they never hold the token.
-- **One account.** The account is the browser's. Signing out on liveworkspace.app signs the extension out.
+- **One account.** The account is the browser's. Signing out on liveworkspace.app or in any app signs the extension out.
+- **What a sign-out clears.** At once: the token, every kept list and preview, which Inbox rows and calls were
+  announced, a question or item waiting for the side panel, browser notifications still showing, and the two settings
+  that name the person's work (the space it shows, and where captures last went). Settings that are about the browser
+  and not the person stay: Live links, the new tab and its arrangement, the two notifications, the look and the popup's
+  size. Another account signing in clears the same things.
+- **How it learns of it.** The page that signed out tells it ("Talking to the sites" below), in every open browser
+  profile that has the extension and signed out there. When it can't be told (it is turned off, it is a copy from
+  before this, or the session was ended from another device), it clears them when it next starts or next checks who is
+  signed in, which it does at least every 15 minutes while the browser is open and online. Offline, it clears when it is
+  next online: no answer is never read as a sign-out. A closed account is a sign-out.
 
 ## What it may reach
 
@@ -37,12 +47,12 @@ call has started.
 
 The Privacy Policy's "The browser extension" section (`/privacy#browser-extension`) says what it reads and keeps, as
 the Chrome Web Store requires: the session token in memory only, settings in the browser's storage, kept lists and
-previews on the device until sign-out, page content only when used there, Live Links' item lookups, no analytics.
+previews on the device until sign-out (cleared at once, or when it next starts or checks), page content only when used there, Live Links' item lookups, no analytics.
 
 ## Talking to the sites
 
 liveworkspace's own pages may ask the extension three things: whether it is installed, its settings, and to change
-one. Settings, Browser Extension asks, to show Connected and how to find it rather than Add to Chrome, and, where the
+one. And they tell it one: that the person signed out. Settings, Browser Extension asks, to show Connected and how to find it rather than Add to Chrome, and, where the
 installed copy can, to show and change those settings in place ([site.md](../010-site/site.md), Settings).
 
 - The page sends `{ type: 'hello' }` to the store item (`EXTENSION_ID` in `@liveworkspace/sites/extension`); the
@@ -55,6 +65,12 @@ installed copy can, to show and change those settings in place ([site.md](../010
   Settings write: the extension acts on it at once, and its own pages show it. It answers with the settings as they
   now are, or `{ type: 'error', reason }`: `unknown-setting` for a key outside the schema, `bad-value` for a value its
   kind doesn't allow (a toggle takes `true` or `false`, a choice one of its options), and nothing is written.
+- `{ type: 'signed-out' }` says the person signed out of liveworkspace in this browser. Every sign-out that ended the
+  liveworkspace session sends it (liveworkspace.app's own, every app's, and the one after Delete Account), once the
+  session has ended and before the page leaves, waiting at most a second. The extension clears everything it keeps for
+  the person ("Sign-in" above), answers `{ type: 'signed-out' }`, and asks liveworkspace.app who is signed in. It needs
+  no handshake: a copy that doesn't know it gives no answer, and the sign-out goes on. Signing out of one app alone,
+  with the liveworkspace session still on, sends nothing.
 - Only the sites' own origins can send them: the manifest's `externally_connectable` lists the same sites as its hosts
   (production, or the local ports in a development build), and the extension checks the sender's origin again in the
   handler before answering. Any other page, or any other message, gets no answer.
@@ -217,7 +233,7 @@ of a version being approved; nobody reinstalls, and settings in the browser's sy
 
 Each page paints at once from what it showed last: the popup's, new tab's and side panel's lists are kept in the
 extension's own localStorage (never a visited site's) and replaced when the network answers, and dropped on sign-out and when another account is
-signed in. A list never shows another list's answer while it loads (Shared With Me never holds Pinned's).
+signed in, whether or not a page of the extension is open. An open page shows Sign In at the same moment. A list never shows another list's answer while it loads (Shared With Me never holds Pinned's).
 The held sign-in paints first while a fresh check follows. Only an answer signs anyone out: with none (offline, a busy
 server) whoever is shown stays, and so do the kept lists, the button and its badge. Previews are kept by their version in the background's
 Cache API (up to 300) so they survive the service worker's sleep; like the lists they are dropped on sign-out and when
