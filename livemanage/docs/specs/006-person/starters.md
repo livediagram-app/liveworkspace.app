@@ -8,9 +8,10 @@ screen wins over what the starter suggests.
 
 ## New Person
 
-Two steps. Only a name is needed.
+Two steps. Only a name and a team are needed.
 
-1. **The Person:** name, job role, team, email, Start With, then How Often Do You Catch Up. Start With comes first because it sets the rhythm.
+1. **The Person:** name, job role, team, email, Start With, then How Often Do You Catch Up. Start With comes before the rhythm because it sets it.
+   Job role and team offer [suggestions](journeys.md#suggestions).
 2. **Their Style:** the colour and backdrop ([Style](records.md)), Gold and Dots unless changed. The screen takes on each
    choice as it is made.
 

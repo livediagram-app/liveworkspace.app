@@ -41,6 +41,11 @@ It can be resized and folded to portraits, remembered in this browser. Under 128
 Timeline's example in it. Their name, photo, job, rhythm, colour and backdrop show there as they are chosen. It can't be
 pressed, and nothing is asked of the server about someone who isn't made yet. Cancel leaves for the Explorer.
 
+On a phone, upright or sideways, the form is the page: full height, on a solid background, with nothing drawn behind it. It scrolls
+as one: the coloured bar, the fields, the line saying where their records are kept, then the buttons. Nothing stays fixed at the top or the
+bottom. When the fields are short, the line and the buttons sit at the foot of the screen. The bar clears the notch, and the buttons
+clear the home bar. Each step opens at its top.
+
 ## Details
 
 Three tabs over one Save. **About Them**: the photo beside the name, then job title, team, how you know them, since when and

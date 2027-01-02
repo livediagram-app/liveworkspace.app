@@ -2,6 +2,7 @@
 
 // The team someone is in: typed, or the name of one of the account's own teams, copied.
 import type { TeamRef } from '@liveworkspace/explorer';
+import { suggest, unlessSaid } from '@/lib/person/suggest';
 import { Quiet } from './bits';
 import { Field } from './Form';
 import { InitialsDisc, PickField } from './PickField';
@@ -18,10 +19,9 @@ export function TeamField({
   compact?: boolean;
   onChange: (team: string) => void;
 }) {
-  const typed = value.trim().toLowerCase();
-  const found = teams
-    .filter((team) => team.name.toLowerCase().includes(typed))
-    .map((team) => ({ key: team.id, name: team.name }));
+  const own = teams
+    .map((team) => ({ key: team.id, name: team.name }))
+    .toSorted((a, b) => a.name.localeCompare(b.name));
   return (
     <Field label="Team">
       {(id) => (
@@ -30,10 +30,15 @@ export function TeamField({
             id={id}
             tall={!compact}
             value={value}
-            found={found}
+            found={unlessSaid(suggest([own], value), value)}
+            offers={own.length > 0}
             heading="Your Teams"
             placeholder={
-              teams.length && !compact ? 'Type a team, or pick one of yours' : 'Type a team'
+              teams.length === 0
+                ? 'Type a team'
+                : compact
+                  ? 'Pick or type a team'
+                  : 'Type a team, or pick one of yours'
             }
             maxLength={200}
             onType={onChange}

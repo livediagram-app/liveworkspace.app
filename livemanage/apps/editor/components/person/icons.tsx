@@ -12,6 +12,8 @@ import {
   lucidePackage,
   lucideChartColumn,
   lucideHandshake,
+  lucideStore,
+  lucideWrench,
   lucideMegaphone,
   lucideHeadphones,
   lucideBriefcase,
@@ -109,6 +111,8 @@ export const Pen = lucideGlyph(lucidePenTool, 16);
 export const Product = lucideGlyph(lucidePackage, 16);
 export const Data = lucideGlyph(lucideChartColumn, 16);
 export const Handshake = lucideGlyph(lucideHandshake, 16);
+export const Store = lucideGlyph(lucideStore, 16);
+export const Wrench = lucideGlyph(lucideWrench, 16);
 export const Megaphone = lucideGlyph(lucideMegaphone, 16);
 export const Headphones = lucideGlyph(lucideHeadphones, 16);
 export const Briefcase = lucideGlyph(lucideBriefcase, 16);
