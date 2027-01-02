@@ -42,7 +42,11 @@ type EmailMessage = {
   replyTo?: string;
 };
 
-export async function sendEmail(env: Env, msg: EmailMessage): Promise<{ sent: boolean }> {
+/** `unsure`: no answer came, so it may have gone; Email Service's own refusals carry a code, and then it never did. */
+export async function sendEmail(
+  env: Env,
+  msg: EmailMessage,
+): Promise<{ sent: boolean; unsure?: true }> {
   if (!emailEnabled(env)) return { sent: false };
   try {
     // @liveworkspace/email gives up after 10 s, so a hung send can't hold the daily email cron behind it.
@@ -63,14 +67,15 @@ export async function sendEmail(env: Env, msg: EmailMessage): Promise<{ sent: bo
     // a timeout or anything without one counts as Network. reportServerEvent gates on TELEMETRY_ENABLED and
     // swallows its own failure.
     const code = (err as { code?: unknown } | null)?.code;
-    console.error(`[email] send failed subject="${msg.subject}" to=${redactAddress(msg.to)}`, err);
+    // By its kind: a rule may put a visitor's words in the subject.
+    console.error(`[email] send failed kind=${msg.kind} to=${redactAddress(msg.to)}`, err);
     await reportServerEvent(
       env,
       'Error',
       'Api',
       `${typeof code === 'string' && code ? code : 'Network'}.SendEmail`,
     );
-    return { sent: false };
+    return typeof code === 'string' && code ? { sent: false } : { sent: false, unsure: true };
   }
   await reportServerEvent(env, 'Email', 'Sent', msg.kind);
   return { sent: true };

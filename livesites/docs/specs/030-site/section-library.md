@@ -179,54 +179,18 @@ answers"), and its button with no link of its own sends it. The form is the inne
 that button, so a details panel beside it (the address, the phone, the hours) is never part of it. The visitor sees the
 section's thanks in place of the form's fields and button only, in a box with the form's own padding, width and ground and no taller than its words, the details staying, or why it couldn't be sent, in a notice inside the form's own box, under its button and as wide as the form (never a
 column beside it, however the section lays it out). In the editor the form stays a drawing and sends nothing. Its section's Design panel has
-**Send Answers To** under Look, one or the other, never both (`sendTo`, absent is Email):
+**Where Answers Go** under Look: [Enquiries](../040-publishing/enquiries.md) is its spec. Every answer is kept in the
+site first, then sent by the form's own rule: to the owner's email from the start, and to a plan, a channel, another
+person or another tool as they choose.
 
-- **Email** (the default): each message is emailed to the site owner's own account email, the verified address they
-  sign in with, and to no other. Its subject is "New message from <site name>", it lists every answer by its field's
-  label, and replying to it answers the visitor (Reply-To is the form's first email field, when it reads as an
-  address).
-- **Plan**: each message becomes one card in a liveplanner plan the person edits whole. Three dropdowns: the plan
-  (theirs, read with their own token), then its **card type** and **status**, from the types and columns the plan's
-  boards show (liveplanner's `GET /api/projects/:id/card-targets`). Choosing a plan picks its first type and column.
-  The card's title is the answer to a field whose label says Name, else the first answer; its description is every
-  answer by label; the visitor's address, when there is one, is its From email; it is made by "<site name> contact
-  form" at the foot of its column. The card is made for the person who chose the plan (`sendTo.chosenBy`, below),
-  never for whoever owns the site. A type or column that is gone takes nothing, and the visitor is told it couldn't
-  be sent. Until a plan, type and status are all chosen, the published
-  form emails the owner. Choosing Plan is kept as soon as it is chosen, before any plan is picked (a reload or another
-  editor still sees Plan), and What Gets Published says the form sends to email until its plan is chosen
-  ([Publishing](../040-publishing/publishing.md) "The Publish panel" 5).
-
-**Who chose the plan** (Thomas, 2026-12-29, security review decision B). The plan a form sends to is someone's: the
-Editor who picked it, who may not be the site's owner. The api stamps that person on the section as
-`sendTo.chosenBy` (their account id) whenever the site is saved, by any path (an editor's save, an agent's change, a
-template): a Plan destination whose plan the stored site already sends to keeps its chooser, and any other is the
-writer's. What the client sends there is never read, and a copy of the site carries no chooser, so the copy's
-owner is asked for. A form saved before the stamp existed has none, and is read as its owner's.
-
-- When a message arrives, its card is written for the chooser only while they can still edit that plan whole (the
-  plan's grant for them, which liveplanner checks on every card): a plan of their own, one in a team's space while they
-  are in that team, or one in somebody's own space they were added to. An Editor who made a plan for the answers (below)
-  is that plan's chooser, so their own plan is never refused for not being the site owner's.
-- When the chooser can't (they left the plan, it was trashed, they left the team), no card is made: the message is
-  emailed to the site owner's verified account email instead, as an Email form's is, saying the plan couldn't be
-  reached, and the visitor is told it was sent.
-- When liveplanner can't tell whether they can (accounts or the index out of reach) and so makes no card (its 503
-  `not_checked`), the message is emailed the same way, saying only that the card couldn't be added just now, and the
-  visitor is told it was sent. Nothing else is taken as that answer: a request to liveplanner that fails or times out,
-  or any other refusal of its, may have come after the card was written, so the visitor is told it couldn't be sent and
-  nothing is emailed. The owner's address is read from accounts, so while accounts is out of reach there is nothing to
-  email: the visitor is told it couldn't be sent.
-- A Contact form's message is only ever said to be sent once its card is made or its email is accepted: an email that
-  fails is a message that couldn't be sent.
-- The editor says so before a message is lost to it: the form's **Send Answers To** shows "The plan this form sends to
-  can't be reached." under its dropdowns, in the notice style, and What Gets Published lists it
-  ([Publishing](../040-publishing/publishing.md) "The Publish panel" 5), both from the api's reach check
-  (`GET /api/sites/<id>/publish/contact-reach`, asked when the panel opens). Choosing the plan again, as an Editor who
-  can edit it, makes them its chooser and clears it.
+An answer's email lists every answer by its field's label, and replying to it answers the visitor (Reply-To is the
+form's first email field, when it reads as an address). Its card in a plan has the answer to a field whose label says
+Name as its title, else the first answer; every answer by label as its description; each in the card type's field of
+the same label; and the visitor's address, when there is one, as its From email. It is made by "<site name> contact form"
+at the foot of its column, for the rule's author, who must still be able to edit that plan whole.
 
 **A plan made for the answers** (Thomas, 2026-12-29: "should offer to create one configured correctly for them"). With
-Plan chosen, the panel offers to make the plan rather than send the person to liveplanner first:
+Plan on, the panel offers to make the plan rather than send the person to liveplanner first:
 
 - With no plans, in place of the plan dropdown, a quiet empty state (the plan glyph, **No Plans Yet**, "Make one set up
   for this form: its fields, and a board of New, Replied and Done.") with a **Create a Plan for Answers** button. With
@@ -237,7 +201,7 @@ Plan chosen, the panel offers to make the plan rather than send the person to li
   **New**, **Replied** and **Done** (Done a done column); and one card type, **Enquiry**, the only one the board takes,
   whose fields are the form's own, by its labels and in its order (an Email field an email field, a Message box a long
   text field, every other a text field), but for the field whose answer is the card's title (the one whose label says
-  Name). At most twelve fields become the type's. The section then sends to it: the plan, Enquiry and New are chosen.
+  Name). At most twelve fields become the type's. The form's rule then sends to it: the plan, Enquiry and New are chosen.
 - Each card made from then on fills the fields its type has by label, as well as its description; a card type with
   none of the form's labels takes the description alone.
 - While it is being made the button (or the dropdown's option) reads **Creating Plan…** and is busy, taking no second

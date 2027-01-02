@@ -38,7 +38,7 @@ describe('the answers on a site', () => {
     expect(formAnswers).toHaveBeenCalledOnce();
     expect(formAnswers).toHaveBeenCalledWith('plan1', 'tab1');
     expect(forms).toEqual([
-      expect.objectContaining({ sectionId: 'contact1', kind: 'email', total: 5, unseen: 1 }),
+      expect.objectContaining({ sectionId: 'contact1', kind: 'contact', total: 5, unseen: 1 }),
       {
         sectionId: 'f1',
         kind: 'form',
@@ -52,23 +52,15 @@ describe('the answers on a site', () => {
     ]);
   });
 
-  it("leave out a plan the person can't open, and name the plan a Contact form sends to", async () => {
+  it("leave out a plan the person can't open, never a Contact form", async () => {
     const s = site();
-    s.sections[0]!.sendTo = {
-      kind: 'plan',
-      planId: 'p9',
-      planName: 'Enquiries',
-      cardTypeId: 'c',
-      status: 'new',
-    };
     const formAnswers = async () => {
       throw new ReadFailure('no_access', 'no');
     };
     expect((await siteAnswers(s, new Map(), { formAnswers })).forms).toEqual([
       expect.objectContaining({
-        kind: 'plan',
-        name: 'Enquiries',
-        planId: 'p9',
+        kind: 'contact',
+        name: '',
         total: 0,
         unseen: 0,
       }),

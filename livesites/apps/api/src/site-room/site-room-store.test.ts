@@ -101,6 +101,12 @@ describe("the site's counts", () => {
     visits: 1,
     from: { 'news.example': 1 },
   });
+  const enquiry = (id: string) => ({
+    id,
+    section: 'contact1',
+    page: 'Order',
+    answers: [{ id: 'f', label: 'Message', kind: 'textarea', value: 'Hello' }],
+  });
   const views = (held: StoredItem) => held.db.prepare('SELECT views FROM visit_pages').all();
 
   it('add up in its own storage, and are never an edit of it', async () => {
@@ -112,7 +118,7 @@ describe("the site's counts", () => {
     const writes = room.writes;
     await room.recordVisits('A', [page()]);
     await room.recordVisits('A', [page()]);
-    await room.noteAnswer('A', 'contact1');
+    await room.takeEnquiry('A', enquiry('m1'));
     expect(views(held)).toEqual([{ views: 4 }]);
     expect(room.writes).toBe(writes);
     expect(held.db.prepare('SELECT COUNT(*) AS n FROM outbox').get()).toEqual(before);
@@ -129,9 +135,12 @@ describe("the site's counts", () => {
     const held = w.items.get('A')!;
     const room = held.room;
     await room.recordVisits('A', [page()]);
+    await room.takeEnquiry('A', enquiry('m1'));
     await room.purge('A');
     await room.recordVisits('A', [page()]);
-    await room.noteAnswer('A', 'contact1');
+    // An answer that arrives after it is kept nowhere, so its visitor isn't thanked.
+    expect(await room.takeEnquiry('A', enquiry('m2'))).toBe('gone');
+    expect(await room.enquiryKept('A', 'm1')).toBe(false);
     expect(await room.exportTables('A')).toEqual({ status: 'not_found' });
     expect(
       held.db.prepare("SELECT name FROM sqlite_master WHERE name = 'visit_pages'").all(),
@@ -143,12 +152,16 @@ describe("the site's counts", () => {
     await create(w, 'A');
     const held = w.items.get('A')!;
     const room = held.room;
-    await room.noteAnswer('A', 'contact1');
+    await room.takeEnquiry('A', enquiry('m1'));
+    room.enquiries.store.replied('m1', 'user_gone', 1);
     room.visits.markSeen('user_gone', 'contact1');
     room.visits.markSeen('user_here', 'contact1');
     await room.anonymise('A', 'user_gone', []);
     expect(held.db.prepare('SELECT person FROM answers_seen').all()).toEqual([
       { person: 'user_here' },
+    ]);
+    expect(held.db.prepare('SELECT replied_at, replied_by FROM enquiries').all()).toEqual([
+      { replied_at: 1, replied_by: null },
     ]);
   });
 });

@@ -17,12 +17,10 @@ import {
   type SiteSection,
 } from '@livesites/design/site';
 import {
-  contactFields,
   findNode,
   framedPictures,
   framedTree,
   isContactForm,
-  replaceSection,
   sectionRoot,
   SITE_FOOTER,
   SITE_HEADER,
@@ -38,7 +36,6 @@ import { FieldControls } from './design/FieldControls';
 import { ItemLinkControls, linkedItemOf } from './design/ItemLinkControls';
 import { MotionControls } from './design/MotionControls';
 import { SectionLooks } from './design/SectionLooks';
-import { ContactSendTo } from './design/ContactSendTo';
 import { ConceptControls } from './design/ConceptControls';
 import { DetailsSit, FeatureParts } from './design/FeatureParts';
 import { FooterBuiltWith } from './design/FooterBuiltWith';
@@ -46,7 +43,7 @@ import { AddEyebrow } from './design/AddEyebrow';
 import { headerBrand } from './design/LogoControls';
 import { LogoItemControls, logoItemOf } from './design/LogoItemControls';
 import { LogosLook } from './design/LogosLook';
-import { SectionDates } from '@/components/shortcuts/lazy';
+import { SectionDates, WhereAnswersGo } from '@/components/shortcuts/lazy';
 import { useAutomationsAccess } from '@liveworkspace/automations-ui/AutomationsContext';
 import { PicturesControls } from './design/PicturesControls';
 import { ConnectedFrom } from './connected/ConnectedFrom';
@@ -190,23 +187,7 @@ export function SiteDesignPanel() {
         <ConceptControls site={site} section={section} commit={commit} />
       ) : null}
       {node === root && isContactForm(site, section) ? (
-        <ContactSendTo
-          section={section}
-          site={site}
-          form={{
-            siteName: site.settings.name,
-            fields: contactFields(sectionRoot(site, section)).map(({ label, kind }) => ({
-              label,
-              kind,
-            })),
-          }}
-          onChange={(sendTo) =>
-            commit((s) => {
-              const now = s.sections.find((x) => x.id === section.id);
-              return now ? replaceSection(s, section.id, { ...now, sendTo }) : s;
-            })
-          }
-        />
+        <WhereAnswersGo key={section.id} site={site} section={section} />
       ) : null}
       {/* A footer offers Show "Built with livesites", the Publish panel's own setting (section-library.md "Footer"). */}
       {node === root && (section.pageId === SITE_FOOTER || section.kind === 'footer') ? (

@@ -12,7 +12,7 @@ import {
   type CanvasComponent,
   type Element,
 } from '@livesites/design';
-import { withoutContactChoosers, withoutFileLinks } from '@livesites/design/site';
+import { withoutFileLinks, withoutOldSendTo } from '@livesites/design/site';
 import { redactTabDataForCommunity } from '@liveworkspace/community/app';
 import { redactTabDataAuthors } from '../comments';
 import { copyDataWithoutPeople, ownIdIs } from '@liveworkspace/api-kit/hidden-people';
@@ -347,10 +347,9 @@ export async function exportSiteCopy(
   // Every fresh tab id minted up front, so a tab or element link on one tab can be re-pointed at its sibling's copy.
   const tabIdMap = new Map(rows.map((row) => [row.id, crypto.randomUUID()]));
   const tabs = rows.map((row) => {
-    // A copy names no one as a Contact form's plan chooser (section-library.md "Who chose the plan"), nor carries a
-    // file embed's link.
+    // A copy carries neither a Contact form's old setting nor a file embed's link.
     const remapped = withoutFileLinksInData(
-      withoutChoosersInData(remapTabDataLinks(row.data, tabIdMap)),
+      withoutOldSendToInData(remapTabDataLinks(row.data, tabIdMap)),
     );
     return {
       id: tabIdMap.get(row.id)!,
@@ -403,12 +402,13 @@ export async function exportSiteCopy(
   };
 }
 
-// A tab's stored `data` with no Contact form's `chosenBy`: parsed only when it names one.
-export function withoutChoosersInData(data: string): string {
-  if (!data.includes('"chosenBy"')) return data;
+// A tab's stored `data` with no Contact form's old setting: parsed only when it may hold one. The copy's forms get rules
+// of their own (enquiries/form-moves.ts), which send nothing where the source's did.
+export function withoutOldSendToInData(data: string): string {
+  if (!data.includes('"sendTo"')) return data;
   try {
-    const tab = JSON.parse(data) as { site?: { sections?: { id?: unknown; sendTo?: unknown }[] } };
-    const site = withoutContactChoosers(tab.site);
+    const tab = JSON.parse(data) as { site?: unknown };
+    const site = withoutOldSendTo(tab.site);
     return site === tab.site ? data : JSON.stringify({ ...tab, site });
   } catch {
     return data;

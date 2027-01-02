@@ -14,6 +14,7 @@ import {
   refreshPublishStatus,
   usePublishState,
 } from './publish-store';
+import { EnquiriesHost } from '../enquiries/EnquiriesHost';
 import { TimedHost } from '../timed/TimedHost';
 import { useKeepUp } from './useKeepUp';
 
@@ -87,6 +88,7 @@ export function PublishHost({
     <>
       {open ? <PublishSheet siteName={siteName} onUpgrade={onUpgrade} /> : null}
       {editor ? <TimedHost /> : null}
+      {editor ? <EnquiriesHost /> : null}
     </>
   );
 }

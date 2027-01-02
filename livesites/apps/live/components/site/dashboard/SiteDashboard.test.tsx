@@ -269,19 +269,19 @@ describe('Needs You', () => {
     expect(glide).toHaveBeenCalledWith('sec');
   });
 
-  it('opens the plan new answers are in, and marks emailed ones seen', async () => {
+  it('opens the plan new answers are in, and marks a contact form’s seen where they can’t be read', async () => {
     server.answers = {
       forms: [
         {
           sectionId: 'f',
-          kind: 'plan',
-          name: 'Enquiries',
+          kind: 'form',
+          name: 'Order Form',
           route: '/',
           total: 9,
           unseen: 2,
           planId: 'p1',
         },
-        { sectionId: 'e', kind: 'email', name: '', route: '/', total: 5, unseen: 1 },
+        { sectionId: 'e', kind: 'contact', name: '', route: '/', total: 5, unseen: 1 },
       ],
     };
     const opened = vi.spyOn(window, 'open').mockReturnValue(null);
@@ -289,8 +289,8 @@ describe('Needs You', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Open Plan/ }));
     expect(opened.mock.calls[0]![0]).toMatch(/\/project\/p1$/);
     fireEvent.click(screen.getByRole('button', { name: /^Mark as Seen/ }));
-    await waitFor(() => expect(screen.getByText('Nothing needs you')).toBeTruthy());
-    expect(calls.filter((c) => c === 'POST /answers/seen')).toHaveLength(2);
+    await waitFor(() => expect(screen.queryByText(/^Contact Form, /)).toBeNull());
+    expect(calls.filter((c) => c === 'POST /answers/seen')).toHaveLength(1);
   });
 });
 

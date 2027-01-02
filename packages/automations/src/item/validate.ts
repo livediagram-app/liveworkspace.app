@@ -81,6 +81,7 @@ function readersOf(kinds: ItemKinds, trigger: ItemPart) {
   const ctx: ItemReadContext = {
     trigger,
     personless,
+    visitor: kinds.trigger(trigger.kind)!.visitor !== undefined,
     known,
     text: { unknownValue: (text) => unknownValueIn(text, known) },
     conditions,

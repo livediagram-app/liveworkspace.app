@@ -118,6 +118,7 @@ describe('the kit', () => {
     const w = await started();
     const kit = siteKit(w.room)!;
     expect(Object.keys(kit.run).sort()).toEqual([
+      'answer_card',
       'change_part',
       'publish_site',
       'put_back',

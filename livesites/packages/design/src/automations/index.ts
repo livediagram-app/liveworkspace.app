@@ -4,6 +4,8 @@ export * from './kinds';
 export * from './triggers';
 export * from './website';
 export * from './timed';
+export * from './enquiries';
+export * from './form-rules';
 export * from './site-rules';
 export * from './holiday-rules';
 export * from './templates';

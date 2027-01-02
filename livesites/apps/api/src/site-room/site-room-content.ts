@@ -270,5 +270,6 @@ export async function purge(room: SiteRoom, siteId?: string): Promise<void> {
   forgetRoomAutomations(room);
   room.sources.forget();
   room.timed.forget();
+  room.enquiries.forget();
   console.info('[room] purged');
 }

@@ -7,6 +7,7 @@
 // while livesites had slide decks still imports, its `presentation` left behind
 // (docs/specs/012-collaboration/presentation-mode.md "Saved data").
 
+import { oldSendTos, type OldSendTo } from '@livesites/design/site';
 import {
   capElementActions,
   copySiteEnvelope,
@@ -89,7 +90,9 @@ export function exportSiteFile(
 
 // What a new site is made of: its tabs as a copy carries them (fresh ids, links re-pointed). No placement
 // grants or image owners travel: the file names images, it holds no right to serve them.
-export type SiteFileContent = { copy: SiteCopy };
+// `oldPlaces`: where a file made before January 2027 says its Contact forms sent, by section
+// (docs/specs/040-publishing/enquiries.md "Forms made before this").
+export type SiteFileContent = { copy: SiteCopy; oldPlaces?: [section: string, OldSendTo][] };
 
 type SiteFileRead =
   { ok: true; content: SiteFileContent } | { ok: false; failure: 'invalid_file' | 'too_large' };
@@ -123,9 +126,11 @@ export function readSiteFile(
   });
   if (!read.ok) return read;
   const copied: SiteCopy['tabs'] = read.tabs;
+  const olds = opts.keepIds ? [] : oldPlacesIn(text);
   return {
     ok: true,
     content: {
+      ...(olds.length > 0 ? { oldPlaces: olds } : {}),
       copy: {
         opensIn: null,
         tabKind: null,
@@ -137,6 +142,13 @@ export function readSiteFile(
       },
     },
   };
+}
+
+// Read from the file's own text: reading its tabs drops the setting.
+function oldPlacesIn(text: string): [string, OldSendTo][] {
+  if (!text.includes('"sendTo"')) return [];
+  const file = JSON.parse(text) as { site?: { tabs?: ({ site?: unknown } | null)[] } };
+  return (file.site?.tabs ?? []).flatMap((tab) => [...oldSendTos(tab?.site)]);
 }
 
 export type SiteFileImport = SiteFileContent & { name: string; ownerId: string };
@@ -160,4 +172,7 @@ export async function importSiteFile(
     savedAt: now,
     createdAt: now,
   });
+  // As the importer's own choice: a file can name anyone.
+  for (const [section, old] of file.oldPlaces ?? [])
+    env.ENQUIRIES?.noteOld(section, old, file.ownerId);
 }

@@ -24,6 +24,11 @@ const LEFT: Record<string, string[]> = {
   sale: [],
   'event-finished': [],
   'update-from-plan': [],
+  'enquiry-email': [],
+  'enquiry-card': [],
+  'enquiry-slack': ['steps.0:connection'],
+  'enquiry-person': ['steps.0.then.0:person'],
+  'enquiry-follow': [],
   'feedback-slack': ['steps.0:connection'],
   'feedback-done': [],
   'ready-for-build': ['steps.1:connection'],
@@ -35,7 +40,7 @@ const LEFT: Record<string, string[]> = {
   'access-slack': ['steps.0:connection'],
 };
 
-const PICKED = { connection: ['webhook', 'c1'] } as const;
+const PICKED = { connection: ['webhook', 'c1'], person: ['to', { person: 'user_1' }] } as const;
 
 function filled(
   body: ItemRuleBody,
@@ -43,7 +48,9 @@ function filled(
 ): ItemRuleBody {
   const copy = structuredClone(body);
   for (const { path, pick } of picks) {
-    const step = copy.steps[Number(path.split('.')[1])] as Record<string, unknown>;
+    const [, at, list, inner] = path.split('.');
+    const top = copy.steps[Number(at)] as Record<string, unknown>;
+    const step = list ? (top[list] as Record<string, unknown>[])[Number(inner)]! : top;
     const [field, id] = PICKED[pick as keyof typeof PICKED];
     step[field] = id;
   }
@@ -56,7 +63,7 @@ function filled(
 }
 
 describe('the Templates gallery', () => {
-  it('holds the spec’s twenty, by name', () => {
+  it('holds the spec’s twenty-five, by name', () => {
     expect(SITE_TEMPLATES.map((t) => t.name)).toEqual([
       'Publish Every Friday',
       'Republish When an Article Changes',
@@ -69,6 +76,11 @@ describe('the Templates gallery', () => {
       'Sale or Offer',
       'Event Finished',
       'Update From a Plan',
+      'Email Me Each Enquiry',
+      'Make Each Enquiry a Card',
+      'Enquiries to Slack',
+      'Right Person for Each Enquiry',
+      'Follow Up if Nobody Has Replied',
       'Feedback to Slack',
       'Feedback Addressed',
       'Ready for Build',

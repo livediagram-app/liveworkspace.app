@@ -4,6 +4,7 @@
 // Loaded when it is first opened.
 import { useMemo, useState, type ReactNode } from 'react';
 import { Button, CompactEmptyState, lucideGlyph } from '@livesites/ui';
+import { openEnquiries } from '@/components/enquiries/enquiries-store';
 import {
   lucideChartLine,
   lucideLink,
@@ -93,6 +94,9 @@ export function SiteDashboard() {
         return openPublish();
       case 'plan':
         window.open(planTabHref(action.planId, action.tabId), '_blank', 'noopener');
+        return;
+      case 'enquiries':
+        openEnquiries(action.sectionId ? { form: action.sectionId } : { filter: 'unsent' });
         if (action.sectionId) void markAnswersSeen(action.sectionId);
         return;
       case 'seen':

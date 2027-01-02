@@ -339,6 +339,7 @@ Verifying a page, changing its owner and Always in Context are never edits, so t
 - **Site Published**: the site goes live with new changes, published by a person or a rule.
 - **Publish Failed**: a check, a source or an error stopped a publish. The live site is as it was.
 - **Connected Content Changed**: something the site shows from another app was edited, then left for five minutes, so an hour of writing is one run. Pick one item, or hear anything the site shows. It can wait for a card to move to a column you name, such as Sold Out. Only what the rule's author can open is heard.
+- **Contact Form Answered**: a visitor sends a Contact form, any form or one. Every answer is kept in [Enquiries](/help/publishing/enquiries/) first, then the steps run, and if one step fails the others still go. Each answer is 1 run, and spam never uses one.
 - **Changes Waiting**: changes have been left unpublished for 1 to 90 days, checked once a day at a time you pick.
 - **Agent Made Changes**: an AI agent or a script changes the <Noun />: its pages, sections or theme.
 - There is no **Component Changed** for a site. A section you save as a component is part of the site itself, so changing it is an edit to the site, which **Edited, Then Quiet** hears (and **Agent Made Changes**, when an agent makes it).
@@ -373,7 +374,9 @@ A tab picked on Someone Arrived or Everyone Left means that tab; with none, each
 
 <AppNote app="livesites">
   **Has Unpublished Changes** and **Has Problems** ask whether anything is waiting to be published,
-  and whether a check would stop it. Each can be turned round.
+  and whether a check would stop it. Each can be turned round. Under Contact Form Answered,
+  **Answer** asks what a field says, and **Not Replied** holds until someone marks the enquiry as
+  replied, which suits a reminder after a **Wait**.
 </AppNote>
 
 </NotFor>
@@ -436,8 +439,11 @@ A failed step stops the run; the steps before it stay done.
 - **Show a Notice**: puts a bar of words across the top of every page, with a link if you want one.
 - **Change Part of a Page**: changes chosen words, a picture or a link on the live site. Press the part on the page to pick it.
 - **Put It Back**: takes down what this rule, or another one, put up.
+- **Make a Card from the Answer**: under Contact Form Answered, a card in a plan with every answer in its own field.
 
-Those go live without your unpublished edits. See [Timed Changes](/help/publishing/timed-changes/).
+A notice, a changed part and a section go live without your unpublished edits. See [Timed Changes](/help/publishing/timed-changes/).
+
+Under Contact Form Answered, **Send Email** has **Replies Go To**: pick **The Visitor** and pressing Reply in the email writes to them. A visitor's address is never where a rule sends an email.
 
 </AppNote>
 
@@ -474,7 +480,7 @@ Text a rule writes (a snapshot's name, an email, a message) can hold values fill
 
 <AppNote app="livesites">
   **Site Address** is the live site's address, **What Changed** names what a publish sent (or what is
-  waiting), and **Problems Found** says what stopped one. None of them holds anything a visitor typed. When a card
+  waiting), and **Problems Found** says what stopped one. None of those holds anything a visitor typed. Under Contact Form Answered there are **Every Answer**, **Visitor's Email** and one for each of the form's fields, by its label. When a card
   moves, its name and column are values too.
 </AppNote>
 

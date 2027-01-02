@@ -133,11 +133,14 @@ export function defineItemAutomationsKit(input: ItemAutomationsKitInput): AnyAut
         itemPicksLeft(body, picks as readonly AutomationTemplatePickAt<ItemPick>[]),
     },
     useOutline,
-    values: ({ body, step }) =>
-      itemValueGroups(registry, {
-        trigger: body?.trigger ?? NO_TRIGGER,
-        afterAi: summarisedBefore(body, step),
-      }),
+    values: ({ body, step }, outline) => {
+      const trigger = body?.trigger ?? NO_TRIGGER;
+      return itemValueGroups(
+        registry,
+        { trigger, afterAi: summarisedBefore(body, step) },
+        input.ownValues?.(trigger, outline),
+      );
+    },
     valuesLine: tabbed(`Put a value of the ${item}, like its name or the tab’s, at the caret.`),
     templates: {
       // Built once over an empty item, only to read whether its steps run AI.

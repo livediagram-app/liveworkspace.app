@@ -165,49 +165,50 @@ describe('publishContents', () => {
     expect(two.notes[0]!.message).toMatch(/^2 links still go to a placeholder/);
   });
 
-  it('notes a Contact form whose plan is not fully chosen', () => {
-    const c = publishContents(
-      siteOf([
-        {
-          id: 'c1',
-          pageId: 'home',
-          kind: 'contact',
-          sendTo: { kind: 'plan', planId: 'p1' },
-          root: node('cr', 'section', {}, [node('f', 'field', { text: 'Name' })]),
-        },
-      ]),
-    );
-    expect(c.notes).toEqual([
-      expect.objectContaining({
-        code: 'contact_plan_unchosen',
-        route: '/',
-        nodeId: 'cr',
-        message: expect.stringMatching(/^The form on the home page sends answers to your email/),
-      }),
-    ]);
-  });
-
-  it("notes a Contact form whose plan its chooser can no longer edit, from the api's reach check", () => {
+  describe('with a Contact form', () => {
     const site = siteOf([
       {
         id: 'c1',
         pageId: 'home',
         kind: 'contact',
-        sendTo: { kind: 'plan', planId: 'p1', cardTypeId: 'lead', status: 'new' },
         root: node('cr', 'section', {}, [node('f', 'field', { text: 'Name' })]),
       },
     ]);
-    expect(publishContents(site).notes).toEqual([]);
-    expect(publishContents(site, new Set(['c1'])).notes).toEqual([
-      expect.objectContaining({
-        code: 'contact_plan_unreached',
-        route: '/',
-        nodeId: 'cr',
-        message: expect.stringMatching(
-          /^The plan the form on the home page sends to can.t be reached/,
-        ),
-      }),
-    ]);
+    it('says nothing of one whose answers are sent, or before anything is known', () => {
+      expect(publishContents(site).notes).toEqual([]);
+      expect(publishContents(site, [{ section: 'c1', sends: true, unsent: 0 }]).notes).toEqual([]);
+    });
+    it('notes one sent to nobody, on its form, and never stops the publish', () => {
+      expect(publishContents(site, [{ section: 'c1', sends: false, unsent: 0 }]).notes).toEqual([
+        {
+          code: 'contact_unsent',
+          route: '/',
+          nodeId: 'cr',
+          message: expect.stringMatching(
+            /^The form on .+ isn’t sent to anyone\. Its answers are only kept in Enquiries\.$/,
+          ),
+          blocking: false,
+        },
+      ]);
+    });
+    it('says how many answers wait, of every form together', () => {
+      const waiting = (...unsent: number[]) =>
+        publishContents(
+          site,
+          unsent.map((n, i) => ({ section: `s${i}`, sends: true, unsent: n })),
+        ).notes;
+      expect(waiting(1, 2)).toEqual([
+        {
+          code: 'enquiries_waiting',
+          route: null,
+          message: '3 answers are waiting in Enquiries. They were kept, not sent.',
+          blocking: false,
+        },
+      ]);
+      expect(waiting(1)[0]!.message).toBe(
+        '1 answer is waiting in Enquiries. It was kept, not sent.',
+      );
+    });
   });
 
   it('notes a connected section with nothing connected yet, and not one that is', () => {

@@ -272,9 +272,18 @@ export const APP_SECTIONS: LegalSection[] = [
           <li>
             <strong>Forms.</strong> A form placed on a site is a liveplanner form: what a visitor
             sends goes into that form&rsquo;s sheet in liveplanner, handled as liveplanner handles
-            any form, and is seen by the people who can open the sheet. A Contact form&rsquo;s
-            answers go to a plan or to the owner&rsquo;s email, and the site keeps only how many it
-            has sent.
+            any form, and is seen by the people who can open the sheet. Contact forms are different,
+            as below.
+          </li>
+          <li>
+            <strong>What you send with a Contact form.</strong> What a visitor writes is kept with
+            the site, in a list called Enquiries, and sent on where the site&rsquo;s owner chose: an
+            email, a plan, Slack, Microsoft Teams or another tool they use, each of which then holds
+            a copy of its own. Only people who can edit the whole site can read that list. We delete
+            an answer from it 30 days after it is sent, or 90 days after it arrives if it was not,
+            and sooner if someone deletes it or the site. We also count how many answers each form
+            has had. It is never part of a copy, an export or a snapshot of the site, and no AI tool
+            can read it.
           </li>
           <li>
             <strong>Sending a form.</strong> Sending one opens a page of ours where Cloudflare

@@ -132,16 +132,16 @@ export type SiteVisits = {
 /** A form on the site and what has come in through it. */
 export type FormAnswers = {
   sectionId: string;
-  /** Where its answers are kept: a liveplanner form, a plan's cards, or the owner's email. */
-  kind: 'form' | 'plan' | 'email';
-  /** The form's or the plan's name; '' when it has none. */
+  /** Where its answers are kept: a liveplanner form, or the site's own Enquiries for a Contact form. */
+  kind: 'form' | 'contact';
+  /** The form's name; '' for a Contact form, which has none. */
   name: string;
   route: string;
-  /** How many it holds (a form), or has sent on (a Contact form). */
+  /** How many it holds (a form), or has ever been sent (a Contact form). */
   total: number;
   /** How many this person has not seen. */
   unseen: number;
-  /** The plan they are in, and the Form tab for a form. */
+  /** A form's plan, and its Form tab. */
   planId?: string;
   tabId?: string;
 };

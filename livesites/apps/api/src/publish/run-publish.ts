@@ -172,6 +172,8 @@ async function publish(
 ): Promise<Awaited<ReturnType<typeof publishSite>>> {
   // What is live before it, read only when a rule will be told what changed.
   const hears = (kind: string) => env.AUTOMATIONS?.kinds.has(kind) === true;
+  // Every form it is about to publish has its rule, so the first answer has somewhere to go.
+  await env.ENQUIRIES?.meetSaved();
   const before = hears(SITE_PUBLISHED) ? await liveManifest(pc) : null;
   const parts = before ? await siteParts(pc, before) : null;
   try {

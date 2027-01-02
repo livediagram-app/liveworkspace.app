@@ -31,3 +31,8 @@ One row per default applied where a spec is silent or qualitative.
 | P25 | publish-api    | How many sites lose their files a day     | 200, 5 at a time, oldest first                                                                         |
 | P26 | publish-api    | Whose address a hold's email goes to      | The site's owner now, as the site knows them, not whoever published last                               |
 | P27 | publish-api    | An email that may have gone (a timeout)   | Sent again: a second copy is better than none                                                          |
+| P28 | enquiries      | How many a site keeps, and how large      | 5,000, 96 KB each                                                                                      |
+| P29 | enquiries      | When a failed place is tried again        | Only after a limit: the next UTC day, or an hour for a connection's cap                                |
+| P30 | enquiries      | What a form's own rule is called          | "Enquiries from <page>", numbered when taken                                                           |
+| P31 | enquiries      | Which setting a moved form goes by        | The live build's, else the saved site's                                                                |
+| P32 | enquiries      | Whether an API token may read them        | Never                                                                                                  |

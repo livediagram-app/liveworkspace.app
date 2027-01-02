@@ -17,7 +17,7 @@ export const SITE_DETAILS: readonly SiteDetail[] = [
   {
     id: 'contact',
     title: 'Contact forms that reach you',
-    line: 'Add a Contact section and choose where its answers go: to your email, with Reply-To set to the visitor, or as a card in one of your plans. Spam traps and rate limits come with it.',
+    line: 'Add a Contact section and every answer is emailed to you, with Reply-To set to the visitor. Send them to a plan, Slack or someone else as well, and find them all in Enquiries. Spam traps and rate limits come with it.',
     href: '/help/site/section-library/',
     more: 'How the Contact section works',
   },

@@ -240,7 +240,9 @@
     "livesites-visitors": [
       "livesites/apps/api: answer_totals",
       "livesites/apps/api: answers_seen",
-      "livesites/apps/api: contact_sends",
+      "livesites/apps/api: enquiries",
+      "livesites/apps/api: enquiry_forms",
+      "livesites/apps/api: enquiry_notes",
       "livesites/apps/api: moderation",
       "livesites/apps/api: reports",
       "livesites/apps/api: visit_pages",

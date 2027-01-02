@@ -461,6 +461,20 @@ Worker, where `serveItemHook` asks the network's write limit (429) before it rea
 
 `keptSnapshotIds(store)` is the snapshots door's `kept`.
 
+### A run watched by its item
+
+`TriggerKind.keepsGoing`: a failed step is noted and the rest go on; the run ends `failed` with the first failure, and
+`pause` from a step is a failure. `TriggerKind.visitor`: the value that holds an outsider's address. It lets Send Email
+hold `replyTo: 'visitor'` (`ItemReadContext.visitor`), which is filled and checked as an address when it is sent, makes an
+email to a person of the item `direct` (`ItemMessage.direct`, sent whatever their notification settings) and keeps filled
+text off the Audit Trail's lines. `ValueKind.family`: a name that is a prefix, taking any id after it.
+
+`ItemRoomKit.watch?(rule, event): RunWatch | null` (`room/item/watch.ts`), never asked for a dry run: `begin(step, at)`
+answers null, `{ skip }` or `{ except }`; `ended(step, at, outcome)`; `key(step, at)` replaces the run's id in what
+is pushed to other services; `over(run, why)` is called once, whatever the run did, `why` `'day'` or `'month'` when it
+never started. `RunBefore` gains `{ pause }`. `ItemRunOptions.hand`: no run is spent or counted and `store.settle` is not
+called. Outcomes carry `limit` (a day's or an hour's cap, with `until`) and, for typed-in addresses, `reached`.
+
 ## Wiring an app
 
 Nearly all of it is `@liveworkspace/automations/room`'s (`src/room/app/`); an app writes only what is its own.

@@ -142,13 +142,13 @@ export const EXPORTS: Metric = {
 // read against the once-per-object Created beside it. It is a different unit
 // from the changes, and counts every new site a second time, so neither
 // head adds it in: each totals the changes made.
-// A plan made for a Contact form's answers from Send Answers To (livesites docs/specs/030-site/section-library.md "A
+// A plan made for a Contact form's answers from Where Answers Go (livesites docs/specs/030-site/section-library.md "A
 // plan made for the answers"): a plan in liveplanner, never counted as a site.
 export const CONTACT_PLANS_MADE = chart(
   'Document',
   'Created',
   'Contact Plans Made',
-  "A liveplanner plan made from a Contact section's Send Answers To, set up for its form.",
+  "A liveplanner plan made from a Contact section's Where Answers Go, set up for its form.",
   { types: ['SiteContactPlan'] },
 );
 

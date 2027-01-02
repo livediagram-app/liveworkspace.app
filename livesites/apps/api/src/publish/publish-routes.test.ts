@@ -186,35 +186,6 @@ describe("the dashboard's doors", () => {
   });
 });
 
-describe('the Contact forms reach check', () => {
-  it("names the forms whose plan its chooser can't edit, to Editors only", async () => {
-    const site = plainSite();
-    const contact = site.sections.find((s) => s.kind === 'contact')!;
-    contact.sendTo = {
-      kind: 'plan',
-      planId: 'p1',
-      cardTypeId: 'lead',
-      status: 'new',
-      chosenBy: 'user_e',
-    };
-    const planner = vi.fn(async (req: Request) => {
-      const body = await req.json<{ owner: string; check: boolean }>();
-      return new Response(null, { status: body.check && body.owner === 'user_e' ? 403 : 500 });
-    });
-    const { db, call } = await setUp({
-      LIVEPLANNER_API: { fetch: planner } as unknown as Fetcher,
-      LIVEPLANNER_KEY: 'k',
-    });
-    db.sql
-      .prepare("UPDATE tabs SET data = ?, rev = rev + 1 WHERE id = 't1'")
-      .run(JSON.stringify({ id: 't1', name: 'Site', elements: [], site }));
-    const res = await call('editor-link', 'GET', '/contact-reach');
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ unreachable: [contact.id] });
-    expect((await call('participant', 'GET', '/contact-reach')).status).toBe(403);
-  });
-});
-
 describe('the publish doors', () => {
   it('lets the owner publish and everyone with a share read the panel', async () => {
     vi.stubGlobal('fetch', fonts.fetch);

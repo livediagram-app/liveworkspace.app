@@ -40,12 +40,13 @@ const wordedTriggers = (kinds: readonly TriggerKind[], itemWord: ItemWord): Trig
 /** The registry an app's check, sentence, builder, agents' tools and room all read. */
 export function defineItemKinds(input: ItemKindsInput): ItemKinds {
   const word = input.itemWord;
+  const visitor = (input.triggers ?? []).some((t) => t.visitor !== undefined);
   return kindsOf(input, {
     triggers: [...wordedTriggers(sharedTriggers(input), word), ...(input.triggers ?? [])],
     conditions: [...worded(sharedConditions(), word), ...(input.conditions ?? [])],
     // The steps in other apps keep their own words: a knowledgebase's "Add a Tab to a Document" names a document's tab.
     actions: [
-      ...worded(sharedActions(input.tabTemplates), word),
+      ...worded(sharedActions(input.tabTemplates, visitor), word),
       ...crossAppActions(),
       ...(input.actions ?? []),
     ],

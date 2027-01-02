@@ -728,9 +728,11 @@ describe('Show or Hide a Section', () => {
     });
     const { rules } = await (
       await s.send('GET', `/api/sites/${DOC}/automations`)
-    ).json<{ rules: { id: string; needs: string[] }[] }>();
-    expect(rules[0]!.needs).toEqual(['The section it changes is gone']);
-    await s.send('POST', `/api/sites/${DOC}/automations/${rules[0]!.id}/run`, {});
+    ).json<{ rules: { id: string; trigger: { kind: string }; needs: string[] }[] }>();
+    // Beside the rule its Contact form was given.
+    const held = rules.find((r) => r.trigger.kind === 'manual')!;
+    expect(held.needs).toEqual(['The section it changes is gone']);
+    await s.send('POST', `/api/sites/${DOC}/automations/${held.id}/run`, {});
     expect(s.reasons()[0]).toMatchObject({
       result: 'failed',
       reason: 'The section it changes is gone',

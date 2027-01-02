@@ -85,12 +85,12 @@ beforeEach(async () => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('writeChangeset', () => {
-  it('names its author beside a source it brings, and as who chose a form’s plan', async () => {
+  it('names its author beside a source it brings, and stores no Contact form’s old setting', async () => {
     expect(people()).toEqual([]);
     expect((await write(withBoth)).kind).toBe('written');
     expect(people().map((row) => ({ ...row }))).toEqual([{ person: ANA, here: 1 }]);
-    const sendTo = kept().site!.sections.find((s) => s.id === 's2')!.sendTo;
-    expect(sendTo).toMatchObject({ planId: 'p1', chosenBy: ANA });
+    expect(kept().site!.sections.find((s) => s.id === 's2')).toBeDefined();
+    expect(JSON.stringify(kept())).not.toContain('sendTo');
   });
 
   it('keeps nobody for a write that lost its race, and none for one that brings no source', async () => {

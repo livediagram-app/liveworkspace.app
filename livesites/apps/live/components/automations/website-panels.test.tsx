@@ -118,7 +118,7 @@ describe('what the open site has', () => {
     ]);
     // A page made once for each item is filled by them, as a publish reads it.
     expect(refs.source).toEqual([{ id: 'a1', name: 'Journal', app: 'livedocuments' }]);
-    expect(siteRefs(null)).toEqual({ section: [], source: [] });
+    expect(siteRefs(null)).toEqual({ section: [], source: [], form: [] });
   });
 });
 

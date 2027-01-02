@@ -25,7 +25,7 @@ import {
   migrateIncomingTab,
   type Tab,
 } from '@livesites/design';
-import { stampContactChoosers } from '@livesites/design/site';
+import { hearOldSendTo, keepOldSendTo } from '../enquiries/old-saves';
 import { mergeChangesetsIntoSave } from '../changesets/plans';
 import { elementsForReader, newCommentsBy, rewriteCommentAuthors } from '../comments';
 import { changesetMergePages, getTab, isTabRevStale, upsertTabAtRev } from '../db';
@@ -53,7 +53,11 @@ const tabPut: Put = createTabPut<SiteRouteContext, TabSaveSite, Tab, StoredTab>(
     `Agents and scripts change a site by its pages and sections, never a whole tab: change_site, livesites site change, or POST /api/sites/${siteId}/tabs/${tabId}/site`,
   responses: { json, badRequest, notFound, conflict, payloadTooLarge },
   grantOn,
-  readBody,
+  readBody: async (ctx) => {
+    const body = await readBody(ctx);
+    hearOldSendTo(ctx.request, body);
+    return body;
+  },
   migrate: (body) => migrateIncomingTab(body) as Tab,
   isValidTab,
   tooLarge: (request, tab) => bodyExceedsCap(request, tab, MAX_TAB_BYTES),
@@ -101,11 +105,10 @@ const tabPut: Put = createTabPut<SiteRouteContext, TabSaveSite, Tab, StoredTab>(
       writer ?? { id: owner, name: '', color: '', createdAt: 0 },
       ledger.commentAuthors,
     ),
-  // Who chose each Contact form's plan is the server's to say (section-library.md "Who chose the plan"): kept from
-  // the stored site for the same plan, else this writer, never what the save claims.
-  lock: ({ owner, stored }, tab) => {
-    const site = stampContactChoosers(tab.site, stored?.site, owner);
-    return site ? { ...tab, site } : tab;
+  // Where a Contact form's answers go is its rule's to say: an editor opened before that was so still says it here.
+  lock: ({ ctx, owner }, tab) => {
+    keepOldSendTo(ctx.env, ctx.request, owner);
+    return tab;
   },
   write: ({ ctx, item, owner, stored }, tab, { orderIndex, expected, connection }) =>
     upsertTabAtRev(ctx.env, item.id, tab, orderIndex, expected, { by: owner, stored }, connection),

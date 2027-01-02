@@ -177,6 +177,26 @@ export const SITE_TRIGGER_SCENES: Readonly<Record<string, ItemVignette>> = {
       <Fire tone={tone} d={560} />
     </div>
   ),
+  // A form's boxes fill in, then its button is pressed.
+  contact_answered: ({ tone }) => (
+    <div className="relative shrink-0">
+      <div className={`flex h-[50px] w-[70px] flex-col gap-[4px] p-[7px] ${PANEL}`}>
+        {[120, 300].map((d) => (
+          <span
+            key={d}
+            className="relative block h-[10px] rounded-[2px] bg-slate-100 dark:bg-slate-700"
+          >
+            <span
+              className={`ats-t ats-in absolute left-[4px] top-[3.5px] w-[30px] origin-left ${INK}`}
+              style={at('none', 'scaleX(0.1)', d)}
+            />
+          </span>
+        ))}
+        <span className={`ml-auto h-[8px] w-[22px] rounded-[2px] ${tone.solid}`} />
+      </div>
+      <Fire tone={tone} d={520} />
+    </div>
+  ),
 };
 
 /** The pictures of the website's own steps, by kind: what each does, landing as it plays. */
@@ -250,6 +270,23 @@ export const SITE_ACTION_SCENES: Readonly<Record<string, ItemVignette>> = {
       </span>
       <span className={`${BAR} w-full bg-slate-200 dark:bg-slate-600`} />
       <Mark solid={tone.solid} d={360} className="-right-1.5 -top-1.5" Glyph={Eye} />
+    </div>
+  ),
+  // A card drops onto a board's column, each answer on a line of its own.
+  answer_card: ({ tone }) => (
+    <div className={`relative flex h-[50px] w-[74px] shrink-0 gap-[5px] p-[6px] ${PANEL}`}>
+      {[0, 1].map((i) => (
+        <span key={i} className="flex-1 rounded-[3px] bg-slate-100 dark:bg-slate-700/60" />
+      ))}
+      <span
+        className={`ats-t ats-in absolute left-[9px] top-[9px] flex w-[24px] flex-col gap-[3px] rounded-[3px] p-[4px] ${tone.soft}`}
+        style={at('none', 'translateY(-14px)', 160)}
+      >
+        <span className={`w-full ${INK}`} />
+        <span className={`w-3/4 ${INK}`} />
+        <span className={`w-full ${INK}`} />
+      </span>
+      <Mark solid={tone.solid} d={420} className="-right-1.5 -top-1.5" Glyph={CheckGlyph} />
     </div>
   ),
 };
