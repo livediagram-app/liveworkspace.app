@@ -1,5 +1,6 @@
 'use client';
 
+import { takeOfflineFailure } from '@liveworkspace/workbench/lib/offline/take-offline';
 import { useConfirm } from '@liveworkspace/workbench/hooks/ui/useConfirm';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
@@ -73,7 +74,10 @@ export function useOfflineConversions(ownerId: string | null) {
       // reports for itself.
       if (e instanceof ConversionInProgressError) return;
       toast.error(
-        `Couldn’t take ${toastName(liveDoc.name) ?? 'this site'} offline. It’s safe on the server.`,
+        takeOfflineFailure(
+          e,
+          `Couldn’t take ${toastName(liveDoc.name) ?? 'this site'} offline. It’s safe on the server.`,
+        ),
       );
     }
   };

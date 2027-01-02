@@ -1,5 +1,6 @@
 // Plan-level calls: load, create and save-meta, the shared-tabs summary, the snapshot, and the room ticket. Listing,
 // copying, deleting and sharing plans are the index's (@liveworkspace/workbench/lib/index-client.ts, the shared Explorer).
+import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import { withPreviewReader } from '@liveworkspace/media/preview-reader';
 import { isPasswordRefusal } from '@liveworkspace/workbench/lib/api/core';
 import type { ItemCreate, ItemTypeCatalogue } from '@liveplanner/items';
@@ -123,7 +124,12 @@ export async function apiSharedTabs(
 // + folder ops — anything that doesn't touch element content. Element
 // changes go through apiSaveTab. Callers pass `tabs` (id + order +
 // folder); `tabIds` stays accepted as the legacy folder-less shape.
-export async function apiSaveProjectMeta(
+export const apiSaveProjectMeta = (
+  ...args: Parameters<typeof apiSaveProjectMetaWhereItIs>
+): ReturnType<typeof apiSaveProjectMetaWhereItIs> =>
+  whileItStays(args[1].id, () => apiSaveProjectMetaWhereItIs(...args));
+
+async function apiSaveProjectMetaWhereItIs(
   ownerId: string,
   d: {
     id: string;

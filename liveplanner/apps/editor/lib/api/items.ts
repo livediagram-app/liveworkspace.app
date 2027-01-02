@@ -2,6 +2,7 @@
 // Each call dispatches an offline project to its local store (../offline/offline-items) and a
 // cloud project to the api. A session on a tab-scoped link names its tab on every call.
 
+import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import type { ItemResponse, ItemsImportStaged, ItemsResponse } from '@liveplanner/api-schema';
 import {
   createBatches,
@@ -299,7 +300,12 @@ function undoBody<T extends object>(body: T, undo: true | undefined): T | (T & {
   return undo ? { ...body, undo: true } : body;
 }
 
-export async function writeItem(
+export const writeItem = (
+  ...args: Parameters<typeof writeItemWhereItIs>
+): ReturnType<typeof writeItemWhereItIs> =>
+  whileItStays(args[0].projectId, () => writeItemWhereItIs(...args));
+
+async function writeItemWhereItIs(
   scope: ItemsScope,
   write: ItemWrite,
   by: ItemPerson,

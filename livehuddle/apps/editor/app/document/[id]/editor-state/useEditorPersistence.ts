@@ -14,6 +14,8 @@ import { useDocumentList } from '@/hooks/persistence/useDocumentList';
 import { useItemShareState } from '@liveworkspace/workbench/hooks/persistence/useItemShareState';
 import { autosaveReadOnly } from '../editor-page-helpers';
 import { useSyncInPlace } from '../useSyncInPlace';
+import { useFollowMove } from '@liveworkspace/workbench/hooks/persistence/useFollowMove';
+import { isOfflineIdSync, subscribeOfflineIds } from '@/lib/offline/offline-store';
 import { useTakeOfflineInPlace } from '../useTakeOfflineInPlace';
 import { useAutosave } from '../useAutosave';
 import { useDocumentTrashed } from '../useDocumentTrashed';
@@ -212,6 +214,16 @@ export function useEditorPersistence({
     hasUnsavedChanges,
     setDocumentServerStored: realtime.setDocumentServerStored,
     refreshDocumentList: () => refreshDocumentList(),
+  });
+  // Either move made in another tab of this browser: this one follows it in place.
+  useFollowMove({
+    itemId: documentId,
+    hydrated,
+    serverStored: realtime.documentServerStored,
+    setServerStored: realtime.setDocumentServerStored,
+    subscribeOfflineIds,
+    isOfflineIdSync,
+    onMoved: () => refreshDocumentList(),
   });
 
   // One-shot identity + document hydration. See useIdentityBootstrap.

@@ -3,6 +3,7 @@
 // the catalogue's revision it changed; the answer is the catalogue as stored (normalised) with its new
 // revision, which the editor keeps. A revision that moved on throws ItemTypesStaleError with what is stored.
 
+import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import type { ItemTypesResponse, ItemTypesStale } from '@liveplanner/api-schema';
 import {
   readItemTypeCatalogue,
@@ -33,7 +34,12 @@ export class ItemTypesStaleError extends Error {
   }
 }
 
-export async function saveItemTypes(
+export const saveItemTypes = (
+  ...args: Parameters<typeof saveItemTypesWhereItIs>
+): ReturnType<typeof saveItemTypesWhereItIs> =>
+  whileItStays(args[0].projectId, () => saveItemTypesWhereItIs(...args));
+
+async function saveItemTypesWhereItIs(
   scope: { ownerId: string; projectId: string; shareCode: string | null },
   itemTypes: ItemTypeCatalogue | null,
   expectedRev: number,

@@ -14,11 +14,15 @@ import {
   conversionInProgress,
   oneConversion,
 } from '@liveworkspace/workbench/lib/offline/one-conversion';
-import { createTakeOffline, everyTab } from '@liveworkspace/workbench/lib/offline/take-offline';
-import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
+import {
+  cloudCopyOf,
+  createTakeOffline,
+  everyTab,
+} from '@liveworkspace/workbench/lib/offline/take-offline';
+import { API_BASE, ApiError, apiDelete, apiFetch, apiHeaders } from '@/lib/api/core';
 import { embedTabImages, isDataImageId, tabImageIds } from './offline-images';
 import {
-  offlineDeleteDocument,
+  offlineDeleteIfUnchanged,
   offlinePutRecord,
   type OfflineDocumentRecord,
 } from './offline-store';
@@ -32,8 +36,17 @@ export { ConversionInProgressError, conversionInProgress };
 
 // Offline → Cloud ("Sync Canvas"), in ./offline-sync. Returns the (unchanged) document id and the images it
 // re-homed (data URI -> gallery id), for an editor syncing in place.
-export function saveOfflineToCloud(offlineId: string, ownerId: string): Promise<OfflineSyncResult> {
-  return oneConversion(offlineId, () => syncOfflineDocument(offlineId, ownerId));
+//
+// `saving`: whether the editor it is open in has an edit still to save.
+export function saveOfflineToCloud(
+  offlineId: string,
+  ownerId: string,
+  saving: () => boolean = () => false,
+): Promise<OfflineSyncResult> {
+  return oneConversion(offlineId, () => syncOfflineDocument(offlineId, ownerId), {
+    saving,
+    refuse: () => new SyncStillSavingError(),
+  });
 }
 
 // The whole item as the record it becomes. Everything but its tabs' place is the only other copy's: the server's is
@@ -85,12 +98,18 @@ export const takeCloudOffline = createTakeOffline<OfflineDocumentRecord>({
   changesWait: null,
   refuse: () => new SyncStillSavingError(),
   putRecord: (rec) => offlinePutRecord(rec),
-  deleteRecord: (id) => offlineDeleteDocument(id),
+  takeBackRecord: async (rec) =>
+    (await offlineDeleteIfUnchanged(rec.id, (now) => now.savedAt === rec.savedAt)).outcome ===
+    'deleted',
   deleteCloudCopy: (documentId, ownerId) =>
     apiDelete(`${API_BASE}/documents/${documentId}`, ownerId, {
       action: 'take offline',
       extra: { [DOCUMENT_CONVERSION_HEADER]: 'offline' },
     }),
+  cloudCopy: (documentId, ownerId) =>
+    cloudCopyOf(async () =>
+      apiFetch(`${API_BASE}/documents/${documentId}`, { headers: await apiHeaders(ownerId) }),
+    ),
 });
 
 // Toast copy for a failed Sync Canvas, shared by the Explorer menus (via

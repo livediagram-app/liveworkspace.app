@@ -35,7 +35,7 @@ export function useSyncInPlace(deps: {
       if (Date.now() > deadline) throw new SyncStillSavingError();
       await new Promise((r) => setTimeout(r, SYNC_SAVE_POLL_MS));
     }
-    await saveOfflineToCloud(projectId, ownerId);
+    await saveOfflineToCloud(projectId, ownerId, () => latest.current.hasUnsavedChanges());
     const now = latest.current;
     now.setProjectServerStored(true);
     now.refreshProjectList(ownerId);

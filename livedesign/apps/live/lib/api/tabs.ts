@@ -84,9 +84,15 @@ const calls = createTabCalls<Tab, typeof NO_GRANT_WAIT, TabSummary>({
     isOfflineId: (id) => isOfflineId(id),
     isOfflineIdSync: (id) => isOfflineIdSync(id),
     loadTab: (id, tabId) => offlineLoadTab(id, tabId),
-    saveTab: (id, tab, now) => offlineSaveTab(id, tab, now),
+    saveTab: (id, tab, now, base, opts) => offlineSaveTab(id, tab, now, base, opts),
+    // Loaded when the first tab needs it: only an item just taken Offline does.
+    withPictures: async (ownerId, id, tab) => {
+      const { embedTabImages } = await import('../offline/offline-images');
+      const [own] = await embedTabImages([tab], { ownerId, designId: id, shareCode: null });
+      return own ?? tab;
+    },
     deleteTab: (id, tabId, now) => offlineDeleteTab(id, tabId, now),
-    flush: (id, change, now) => offlineFlushDesign(id, change, now),
+    flush: (id, change, now, bases) => offlineFlushDesign(id, change, now, bases),
     recordOpen: (id, now) => offlineRecordOpen(id, now),
   },
   // An open of the design is the index's to record, beside the tab read.

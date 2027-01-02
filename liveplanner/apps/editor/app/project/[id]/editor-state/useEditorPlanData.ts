@@ -36,6 +36,7 @@ import {
   useTabDrafts,
   type TabDraftDoors,
 } from '@liveworkspace/workbench/hooks/persistence/useTabDrafts';
+import { serialiseElements } from '@/lib/clipboard-payload';
 import {
   apiAdoptPeerSave,
   apiDiscardDraft,
@@ -415,6 +416,7 @@ export function useEditorPlanData(
     loadedTabIds,
     applyLoaded: applyRemoteOp,
     toast,
+    copyOf: serialiseElements,
   });
 
   // Broadcast local selection + active-tab focus to peers (presence

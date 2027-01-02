@@ -15,11 +15,19 @@ import {
   conversionInProgress,
   oneConversion,
 } from '@liveworkspace/workbench/lib/offline/one-conversion';
-import { createTakeOffline, everyTab } from '@liveworkspace/workbench/lib/offline/take-offline';
-import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
+import {
+  cloudCopyOf,
+  createTakeOffline,
+  everyTab,
+} from '@liveworkspace/workbench/lib/offline/take-offline';
+import { API_BASE, ApiError, apiDelete, apiFetch, apiHeaders } from '@/lib/api/core';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { embedTabImages, isDataImageId, tabImageIds } from './offline-images';
-import { offlineDeleteDesign, offlinePutRecord, type OfflineDesignRecord } from './offline-store';
+import {
+  offlineDeleteIfUnchanged,
+  offlinePutRecord,
+  type OfflineDesignRecord,
+} from './offline-store';
 import { offlinePutBlobs } from '../photo-editor/offline-blobs';
 import { downloadTabBlobs } from './offline-blob-moves';
 import {
@@ -32,8 +40,17 @@ export { ConversionInProgressError, conversionInProgress };
 
 // Offline → Cloud ("Sync Design"), in ./offline-sync. Returns the (unchanged) design id and the images it
 // re-homed (data URI -> gallery id), for an editor syncing in place.
-export function saveOfflineToCloud(offlineId: string, ownerId: string): Promise<OfflineSyncResult> {
-  return oneConversion(offlineId, () => syncOfflineDesign(offlineId, ownerId));
+//
+// `saving`: whether the editor it is open in has an edit still to save.
+export function saveOfflineToCloud(
+  offlineId: string,
+  ownerId: string,
+  saving: () => boolean = () => false,
+): Promise<OfflineSyncResult> {
+  return oneConversion(offlineId, () => syncOfflineDesign(offlineId, ownerId), {
+    saving,
+    refuse: () => new SyncStillSavingError(),
+  });
 }
 
 // The whole item as the record it becomes. Everything but its tabs' place is the only other copy's: the server's is
@@ -91,12 +108,18 @@ export const takeCloudOffline = createTakeOffline<OfflineDesignRecord>({
   changesWait: null,
   refuse: () => new SyncStillSavingError(),
   putRecord: (rec) => offlinePutRecord(rec),
-  deleteRecord: (id) => offlineDeleteDesign(id),
+  takeBackRecord: async (rec) =>
+    (await offlineDeleteIfUnchanged(rec.id, (now) => now.savedAt === rec.savedAt)).outcome ===
+    'deleted',
   deleteCloudCopy: (designId, ownerId) =>
     apiDelete(`${API_BASE}/designs/${designId}`, ownerId, {
       action: 'take offline',
       extra: { [DESIGN_CONVERSION_HEADER]: 'offline' },
     }),
+  cloudCopy: (designId, ownerId) =>
+    cloudCopyOf(async () =>
+      apiFetch(`${API_BASE}/designs/${designId}`, { headers: await apiHeaders(ownerId) }),
+    ),
 });
 
 // Toast copy for a failed Sync Design, shared by the Explorer menus (via

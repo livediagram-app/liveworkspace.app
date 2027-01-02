@@ -1,6 +1,7 @@
 // The component library's calls (docs/specs/009-elements/components.md "Sharing, collaboration and storage"): read
 // the mains a session may see, and make one. An offline site keeps its library
 // in its offline record instead.
+import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import type { ComponentResponse, ComponentsResponse } from '@livesites/api-schema';
 import { isValidCanvasComponent, type CanvasComponent } from '@livesites/design';
 import { isOfflineId, offlineLoadComponents, offlineSaveComponent } from '../offline/offline-store';
@@ -25,7 +26,12 @@ export async function apiLoadComponents(
 }
 
 /** Makes (or replaces) one main; answers it as stored. */
-export async function apiPutComponent(
+export const apiPutComponent = (
+  ...args: Parameters<typeof apiPutComponentWhereItIs>
+): ReturnType<typeof apiPutComponentWhereItIs> =>
+  whileItStays(args[1], () => apiPutComponentWhereItIs(...args));
+
+async function apiPutComponentWhereItIs(
   ownerId: string,
   siteId: string,
   component: CanvasComponent,

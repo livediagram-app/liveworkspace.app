@@ -84,9 +84,9 @@ const calls = createTabCalls<Tab, typeof NO_GRANT_WAIT, TabSummary>({
     isOfflineId: (id) => isOfflineId(id),
     isOfflineIdSync: (id) => isOfflineIdSync(id),
     loadTab: (id, tabId) => offlineLoadTab(id, tabId),
-    saveTab: (id, tab, now) => offlineSaveTab(id, tab, now),
+    saveTab: (id, tab, now, base, opts) => offlineSaveTab(id, tab, now, base, opts),
     deleteTab: (id, tabId, now) => offlineDeleteTab(id, tabId, now),
-    flush: (id, change, now) => offlineFlushProject(id, change, now),
+    flush: (id, change, now, bases) => offlineFlushProject(id, change, now, bases),
     recordOpen: (id, now) => offlineRecordOpen(id, now),
   },
   // An open of the plan is the index's to record, beside the tab read; never a workbench frame's, whose session the

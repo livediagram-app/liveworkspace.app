@@ -37,7 +37,9 @@ export function useSyncInPlace(deps: {
       if (Date.now() > deadline) throw new SyncStillSavingError();
       await new Promise((r) => setTimeout(r, SYNC_SAVE_POLL_MS));
     }
-    const { imageIds } = await saveOfflineToCloud(designId, ownerId);
+    const { imageIds } = await saveOfflineToCloud(designId, ownerId, () =>
+      latest.current.hasUnsavedChanges(),
+    );
     const now = latest.current;
     if (imageIds.size > 0) {
       now.resetTabs((prev) => rewriteImageIds(prev, imageIds));

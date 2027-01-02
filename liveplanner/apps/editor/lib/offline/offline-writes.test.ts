@@ -64,6 +64,7 @@ async function page() {
     put: (rec) => answer(() => void disk.set(rec.id, structuredClone(rec))),
     delete: (id) => answer(() => void disk.delete(id)),
     all: () => answer(() => [...disk.values()]),
+    has: (id) => answer(() => disk.has(id)),
     update: (id, change) =>
       answer(() => {
         const next = change(structuredClone(disk.get(id)));

@@ -31,6 +31,7 @@ import {
   type RemoteOpJournal,
 } from './save-baseline';
 import { createTabSaveQueue } from '@liveworkspace/workbench/lib/tab-save-queue';
+import { rebaseLocalEdits } from './rebase-local-edits';
 import { useUnloadFlush } from './useUnloadFlush';
 import { sampleSaveTiming, startEditorTiming } from '@/lib/timing';
 import { owedPreviewsSaved } from '@/lib/photo-editor/owed-previews';
@@ -91,6 +92,7 @@ const DEPS: AutosaveDeps<
     changedByPeersSince: (...args) => tabsChangedByPeersSince(...args),
     graceMs: SAVE_RESAVE_GRACE_MS,
   },
+  rebaseLocalEdits: (stored, here, base) => rebaseLocalEdits(stored, here, base),
   createTabSaveQueue: () => createTabSaveQueue(),
   useUnloadFlush: useUnloadFlushFor,
   startEditorTiming: (name) => startEditorTiming(name),

@@ -20,6 +20,7 @@ const page = async (closing: boolean) => {
   store.__setOfflineBackend({
     get: async () => structuredClone(disk),
     all: async () => [structuredClone(disk)],
+    has: async () => true,
     put: never,
     delete: never,
     update: async (_id, change) => {

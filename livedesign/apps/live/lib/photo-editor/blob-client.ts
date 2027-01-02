@@ -1,6 +1,7 @@
 // Talking to the photo blob store (docs/specs/031-photo/photo-store.md "The routes"): which blobs a
 // tab holds, uploading a batch, adopting another tab's, and reading one. An Offline Mode design
 // keeps its blobs in this browser instead (offline-blobs.ts), behind the same calls.
+import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import { encodeBlobBatch, type PhotoBlobEntry } from '@livedesign/api-schema';
 import { API_BASE, apiFetch, apiHeaders } from '../api/core';
 import { isOfflineId } from '../offline/offline-ids';
@@ -51,7 +52,12 @@ export async function blobsHeld(
 }
 
 /** One batch stored for the tab. */
-export async function uploadBlobs(
+export const uploadBlobs = (
+  ...args: Parameters<typeof uploadBlobsWhereItIs>
+): ReturnType<typeof uploadBlobsWhereItIs> =>
+  whileItStays(args[0].designId, () => uploadBlobsWhereItIs(...args));
+
+async function uploadBlobsWhereItIs(
   s: PhotoBlobScope,
   tabId: string,
   entries: readonly PhotoBlobEntry[],
@@ -77,7 +83,12 @@ export async function cloudUploadBlobs(
 }
 
 /** The tab given refs to blobs another tab holds (a duplicated tab, layers pasted across). */
-export async function adoptBlobs(
+export const adoptBlobs = (
+  ...args: Parameters<typeof adoptBlobsWhereItIs>
+): ReturnType<typeof adoptBlobsWhereItIs> =>
+  whileItStays(args[0].designId, () => adoptBlobsWhereItIs(...args));
+
+async function adoptBlobsWhereItIs(
   s: PhotoBlobScope,
   tabId: string,
   from: { designId: string; tabId: string },

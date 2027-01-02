@@ -15,11 +15,19 @@ import {
   conversionInProgress,
   oneConversion,
 } from '@liveworkspace/workbench/lib/offline/one-conversion';
-import { createTakeOffline, everyTab } from '@liveworkspace/workbench/lib/offline/take-offline';
-import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
+import {
+  cloudCopyOf,
+  createTakeOffline,
+  everyTab,
+} from '@liveworkspace/workbench/lib/offline/take-offline';
+import { API_BASE, ApiError, apiDelete, apiFetch, apiHeaders } from '@/lib/api/core';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { embedTabImages, isDataImageId, tabImageIds } from './offline-images';
-import { offlineDeleteSite, offlinePutRecord, type OfflineSiteRecord } from './offline-store';
+import {
+  offlineDeleteIfUnchanged,
+  offlinePutRecord,
+  type OfflineSiteRecord,
+} from './offline-store';
 import {
   OfflineSyncIncompleteError,
   syncOfflineSite,
@@ -30,8 +38,17 @@ export { ConversionInProgressError, conversionInProgress };
 
 // Offline → Cloud ("Sync Site"), in ./offline-sync. Returns the (unchanged) design id and the images it
 // re-homed (data URI -> gallery id), for an editor syncing in place.
-export function saveOfflineToCloud(offlineId: string, ownerId: string): Promise<OfflineSyncResult> {
-  return oneConversion(offlineId, () => syncOfflineSite(offlineId, ownerId));
+//
+// `saving`: whether the editor it is open in has an edit still to save.
+export function saveOfflineToCloud(
+  offlineId: string,
+  ownerId: string,
+  saving: () => boolean = () => false,
+): Promise<OfflineSyncResult> {
+  return oneConversion(offlineId, () => syncOfflineSite(offlineId, ownerId), {
+    saving,
+    refuse: () => new SyncStillSavingError(),
+  });
 }
 
 // The whole item as the record it becomes. Everything but its tabs' place is the only other copy's: the server's is
@@ -86,12 +103,18 @@ export const takeCloudOffline = createTakeOffline<OfflineSiteRecord>({
   changesWait: null,
   refuse: () => new SyncStillSavingError(),
   putRecord: (rec) => offlinePutRecord(rec),
-  deleteRecord: (id) => offlineDeleteSite(id),
+  takeBackRecord: async (rec) =>
+    (await offlineDeleteIfUnchanged(rec.id, (now) => now.savedAt === rec.savedAt)).outcome ===
+    'deleted',
   deleteCloudCopy: (siteId, ownerId) =>
     apiDelete(`${API_BASE}/sites/${siteId}`, ownerId, {
       action: 'take offline',
       extra: { [SITE_CONVERSION_HEADER]: 'offline' },
     }),
+  cloudCopy: (siteId, ownerId) =>
+    cloudCopyOf(async () =>
+      apiFetch(`${API_BASE}/sites/${siteId}`, { headers: await apiHeaders(ownerId) }),
+    ),
 });
 
 // Toast copy for a failed Sync Site, shared by the Explorer menus (via

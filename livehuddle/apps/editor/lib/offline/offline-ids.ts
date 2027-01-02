@@ -18,6 +18,7 @@ export const {
 } = createOfflineIds({
   channel: APP_ITEMS.livehuddle.offlineStore.db,
   allRecords: () => offlineBackend().all(),
+  holds: (id) => offlineBackend().has(id),
   publish: (records) => publishThisBrowser(records),
   isStoreUnavailable: (err) => err instanceof OfflineStoreUnavailableError,
   warn: (type) => reportApiWarning(type),
