@@ -46,18 +46,22 @@ function useCopiedTo(space: string): { name: string; you: boolean } | null {
   return asked ?? marked;
 }
 
-/** Whether the reader's own space holds files about people (livemanage), which whoever is added will read. */
+/** Whether the reader's own space holds files about people (livemanage), its Archive included, which whoever is added will
+ *  read. */
 function useHoldsPeople(client: ReturnType<typeof useExplorer>['client']): boolean {
   const [holds, setHolds] = useState(false);
   useEffect(() => {
     const abort = new AbortController();
-    client
-      .listItems(
-        { view: 'all', team: 'personal', app: 'livemanage', limit: 1 },
-        { signal: abort.signal },
-      )
-      .then((page) => setHolds(page.items.length > 0))
-      .catch(() => {});
+    for (const view of ['all', 'archived'] as const)
+      client
+        .listItems(
+          { view, team: 'personal', app: 'livemanage', limit: 1 },
+          { signal: abort.signal },
+        )
+        .then((page) => {
+          if (page.items.length > 0) setHolds(true);
+        })
+        .catch(() => {});
     return () => abort.abort();
   }, [client]);
   return holds;
@@ -107,6 +111,9 @@ export function ShareSpaceWarning({
             {OWN_SPACE_WILL_SHOW}
           </Callout>
         ) : null}
+        <p className="m-0" data-share-browse="">
+          They can also browse its Archive and its picture gallery, including pictures no file uses.
+        </p>
         {myWork ? null : (
           <p className="m-0" data-share-equally="">
             You share it equally. Nobody owns it: any admin can change what people can do in it, or

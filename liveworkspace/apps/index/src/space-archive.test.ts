@@ -5,7 +5,7 @@ import type { Item, SpaceDash } from '@liveworkspace/index-client';
 import type { SQLInputValue } from 'node:sqlite';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { buildArchivedCountQuery } from './archive-count';
-import { archivesOf, privateArchiveScope } from './auth';
+import { archivesOf } from './auth';
 import { sweepDeletedTeams } from './deleted-teams';
 import { buildListQuery } from './lists';
 import { body, call, h, makeItem, person, settle, useHarness } from './test-support';
@@ -357,7 +357,7 @@ describe('a deleted team', () => {
   };
 
   it.each(['at once', 'by the cron'])(
-    'gives what it archived back to its makers, still archived and theirs alone, %s',
+    'gives what it archived back to its makers, still archived, in their own space, %s',
     async (how) => {
       const adas = await makeItem(ada.auth, { teamId: TEAM });
       const beas = await makeItem(bea.auth, { teamId: TEAM });
@@ -381,14 +381,14 @@ describe('a deleted team', () => {
           items: 3,
           done: true,
         });
-      expect(rowOf(adas.id)).toMatchObject({ owner_id: ADA, team_id: null, scope: `a:${ADA}` });
-      expect(rowOf(beas.id)).toMatchObject({ owner_id: BEA, team_id: null, scope: `a:${BEA}` });
+      expect(rowOf(adas.id)).toMatchObject({ owner_id: ADA, team_id: null, scope: `a:p:${ADA}` });
+      expect(rowOf(beas.id)).toMatchObject({ owner_id: BEA, team_id: null, scope: `a:p:${BEA}` });
       expect(rowOf(adas.id).archived_at).not.toBeNull();
       expect(await ids(ada, '/items?view=archived&team=personal')).toEqual([adas.id]);
       expect(await ids(ada, '/trash?team=personal')).toEqual([binned.id]);
-      // Bea is in Ada's My Work: nobody chose to show her these.
-      expect(await ids(bea, `/items?view=archived&team=${MY_WORK}`)).toEqual([]);
-      expect(await ids(bea, '/items?view=archived')).toEqual([beas.id]);
+      // Bea is in Ada's My Work, so its Archive is hers to see too.
+      expect(await ids(bea, `/items?view=archived&team=${MY_WORK}`)).toEqual([adas.id]);
+      expect((await ids(bea, '/items?view=archived')).sort()).toEqual([adas.id, beas.id].sort());
     },
   );
 });
@@ -408,7 +408,7 @@ it('leaves a file archived out of a folder in its own space when the folder move
   });
 });
 
-it('keeps a guest’s: what was theirs alone is the account’s alone, the rest in its My Work’s Archive', async () => {
+it('keeps a guest’s, all of it in the Archive of the account’s own space', async () => {
   const guest = await person('guest_g1', { guest: true });
   const old = await makeItem(guest.auth);
   const since = await makeItem(guest.auth);
@@ -419,7 +419,7 @@ it('keeps a guest’s: what was theirs alone is the account’s alone, the rest 
     auth: 'merge-key',
     body: { guestId: 'guest_g1', userId: ADA },
   });
-  expect(rowOf(old.id).scope).toBe(privateArchiveScope(ADA));
+  expect(rowOf(old.id).scope).toBe(`a:p:${ADA}`);
   expect(rowOf(since.id).scope).toBe(`a:p:${ADA}`);
   expect((await ids(ada, '/items?view=archived')).sort()).toEqual([old.id, since.id].sort());
   expect(await ids(ada, '/items?view=all')).toEqual([]);

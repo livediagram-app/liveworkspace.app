@@ -92,8 +92,8 @@ Wait after each step, a day where it says so. `status` between them: `problems` 
 7. **A day later, count again.** `status`: every number under `left` is 0, `space_made_and_nothing_asked` and
    `services_to_tell` included. Then `off job`.
 
-Keep the output of `alone`: files archived before spaces had an Archive, which only their owner sees. The job leaves them
-as they are and Thomas decides what becomes of them.
+`alone` counts files archived before spaces had an Archive, which only their owner saw. They join their space's Archive as
+it is converted, and the index's cron moves the rest, so the number falls to 0 by itself.
 
 ## Putting accounts back
 

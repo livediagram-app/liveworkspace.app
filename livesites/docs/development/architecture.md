@@ -14,6 +14,7 @@ apps/
 packages/
   ui/             this product's site chrome (Brand, SiteHeader, SiteFooter), appearance, SEO + site constants, over @liveworkspace/ui
   design/       design data model (Tab, Element types + helpers) over @liveworkspace/model-core
+  example-sites/  the three example sites the landing page opens: their pages, pictures and fonts, packed for the host
   site-build/     the static build: a site to the files a published site serves (pure, no editor code)
   templates/      the site templates and the Section Library (Start a Site + MCP + CLI)
   help-registry/  this product's slice of the one help catalogue (@liveworkspace/help-registry), for the editor's search

@@ -403,10 +403,11 @@ const SECTIONS: LegalSection[] = [
               </li>
               <li>
                 <strong>Renewing and cancelling.</strong> A subscription renews each month until you
-                cancel it, in Manage Billing. Cancelling keeps Pro until the end of the month you
-                paid for, and you can resume before then. If a renewal payment fails, Pro carries on
-                for 7 days (or to the end of the month already paid for, if later) while you update
-                your card; then the subscription ends.
+                cancel it, in Manage Billing. Any other admin of the space or organisation can
+                cancel it too, or pay with their own card instead of yours. Cancelling keeps Pro
+                until the end of the month you paid for, and you can resume before then. If a
+                renewal payment fails, Pro carries on for 7 days (or to the end of the month already
+                paid for, if later) while you update your card; then the subscription ends.
               </li>
               <li>
                 <strong>If you leave a space you pay for,</strong> are removed from it or close your

@@ -1,7 +1,8 @@
 // A live embed (liveworkspace/docs/specs/004-index/live-embeds.md): the Embed element showing another app's item live,
 // read-only. The element keeps the link (`liveItem`, the item's app and index id, not secret and opening nothing by
-// itself) and a snapshot beside it (`liveName`, `livePoster`), so it draws without the item: for a reader who cannot
-// open it, an export and a Community copy. Pure, and free of the index client (its guards are restated here).
+// itself) and a snapshot beside it (`liveName`, and `livePoster`, a coarse picture), so it draws without the item: for a
+// reader who cannot open it, a server's render and a Community copy. Its real picture comes from the item itself. Pure, and free of the index client (its guards are restated here).
+import { isCoarsePicture } from '@liveworkspace/model-core/coarse-picture';
 import { stringRule, type FieldCheck } from '@liveworkspace/model-core/validate-primitives';
 
 // The apps that serve a workbench frame, so the ones a live embed can show: every app but livehuddle, which shows them
@@ -21,7 +22,8 @@ export type LiveItem = { app: LiveEmbedApp; itemId: string };
 // when absent or gone. Its name is the tab's as the frame told the host, for showing which tab without a frame.
 export type LiveTab = { id: string; name: string };
 
-// The snapshot's caps: a name as the index keeps one, and a small raster picture.
+// The snapshot's caps: a name as the index keeps one, and a small raster picture. An api still takes a picture this
+// large from an older page, and keeps it coarse (@liveworkspace/model-core coarse-picture.ts).
 export const LIVE_NAME_MAX = 200;
 export const LIVE_POSTER_MAX_CHARS = 60_000;
 export const LIVE_POSTER_MAX_EDGE = 480;
@@ -66,6 +68,27 @@ export function isLivePoster(v: unknown): v is string {
   if (typeof v !== 'string' || v.length > LIVE_POSTER_MAX_CHARS) return false;
   const prefix = POSTER_PREFIXES.find((p) => v.startsWith(p));
   return prefix !== undefined && v.length > prefix.length && BASE64.test(v.slice(prefix.length));
+}
+
+/** The picture a stored `livePoster` may be drawn as: itself when it is coarse, else none. */
+export const coarsePosterOf = (v: unknown): string | undefined =>
+  isCoarsePicture(v) ? v : undefined;
+
+/** The id an embedded file's picture goes by among the pictures an export is handed (`resolveImageHref`). */
+const PICTURE_KEY = 'live:';
+export const livePictureKey = (itemId: string): string => `${PICTURE_KEY}${itemId}`;
+/** The file a picture's id names, or null for an id that is not an embedded file's. */
+export const fileOfPictureKey = (id: string): string | null =>
+  id.startsWith(PICTURE_KEY) ? id.slice(PICTURE_KEY.length) : null;
+
+/** What a live embed is drawn as where nothing is live: the file's own picture, when whoever draws it was given that as
+ *  the reader, else its coarse one. Only a data URL is taken, as an export must hold its pictures. */
+export function livePictureHref(
+  el: { liveItem?: LiveItem | undefined; livePoster?: unknown },
+  resolve: ((imageId: string) => string | undefined) | undefined,
+): string | undefined {
+  const own = el.liveItem ? resolve?.(livePictureKey(el.liveItem.itemId)) : undefined;
+  return own?.startsWith('data:image/') ? own : coarsePosterOf(el.livePoster);
 }
 
 // The Embed element's live fields, for each host's validator (its `case 'video'`).

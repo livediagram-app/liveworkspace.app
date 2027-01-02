@@ -4,6 +4,7 @@ import { TeamTile } from '@liveworkspace/account-menu/team-tile';
 import { TIER_NAMES, type PriceList, type SubscriptionSummary } from '@liveworkspace/subscription';
 import {
   mayManageBilling,
+  mayOpenBilling,
   payerLine,
   PayerNotice,
   ProBadge,
@@ -31,6 +32,8 @@ type Actions = {
   onUpgrade: () => void;
   onAsk: () => void;
   onBilling: () => void;
+  /** Our own billing page, for an admin whose card doesn't pay. */
+  onOpenBilling: () => void;
   onAddCard: () => void;
 };
 
@@ -112,6 +115,7 @@ function SpaceAction({
   onUpgrade,
   onAsk,
   onBilling,
+  onOpenBilling,
 }: Actions & { space: Space }) {
   const free = summary.tier === 'free';
   if (free) {
@@ -128,14 +132,15 @@ function SpaceAction({
     );
   }
   // Its organisation's page, or a billing page that is only the payer's.
-  if (paidBy ? !admin : !mayManageBilling(summary, admin)) return null;
+  const opens = !paidBy && mayOpenBilling(summary, admin);
+  if (paidBy ? !admin : !opens && !mayManageBilling(summary, admin)) return null;
   return (
     <Button
       variant="secondary"
       size="sm"
       aria-label={`Manage Billing: ${name}`}
       busy={busy}
-      onClick={onBilling}
+      onClick={opens ? onOpenBilling : onBilling}
     >
       {busy ? <Spinner /> : null}
       Manage Billing

@@ -9,6 +9,7 @@
 
 import { myWorkId, myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { isMergeCaller, type Person } from './auth';
+import { budgetSpent, type Budget } from './budget';
 import { isId } from './codec';
 import type { Env } from './env';
 import { MAKER, settleMakers, STILL_UNKNOWN } from './makers';
@@ -80,7 +81,7 @@ const MADE_BY = (table: 'items' | 'folders') =>
     : '';
 
 /** For the end of a batch that may leave rows in the old form: those of `ids` whose owner is converted take the new one.
- *  What an owner alone sees (`a:<owner>`) is in no space, and stays. */
+ *  What an owner alone saw (`a:<owner>`) is `openPrivateArchive`'s. */
 export function settleOwnSpace(
   db: Db,
   table: 'items' | 'folders',
@@ -125,8 +126,66 @@ export function settleOwnerSpace(
     .bind(ownerId);
 }
 
-/** What a person's space holds, in both forms together. `alone`: archived before spaces had an Archive, its owner's
- *  only, never moved. `old`: how much of it is still in the old form. */
+// Ids a private Archive can be named after: `a:p:` and `a:t:` are spaces' own.
+const PRIVATE_ARCHIVES = `((scope >= 'a:user_' AND scope < 'a:user\`') OR (scope >= 'a:guest_' AND scope < 'a:guest\`'))`;
+// Files a batch.
+const ARCHIVES_PER_BATCH = 200;
+
+/** What its owner alone saw in their Archive (auth.ts `privateArchiveScope`) joins their own space's Archive, for everyone
+ *  in it (own-space.md "What was private joins the space"), in whichever form the space is. `ids`: a JSON array. Kept for
+ *  putting back as archived in the old form, never as theirs alone again. */
+export const openPrivateArchive = (
+  db: Db,
+  ids: string,
+  now = Date.now(),
+): D1PreparedStatement[] => [
+  db
+    .prepare(
+      `UPDATE items SET scope = 'a:p:' || owner_id
+       WHERE id IN (SELECT value FROM json_each(?1)) AND scope = 'a:' || owner_id AND team_id IS NULL`,
+    )
+    .bind(ids),
+  db
+    .prepare(
+      `INSERT INTO own_space_undo (person_id, what, row_id, owner_id, team_id, scope, made_by)
+       SELECT owner_id, 'item', id, owner_id, NULL, scope, ${MAKER('items')} FROM items
+        WHERE id IN (SELECT value FROM json_each(?1)) AND scope = 'a:p:' || owner_id AND team_id IS NULL
+          AND EXISTS (SELECT 1 FROM own_spaces o
+            WHERE o.person_id = items.owner_id AND o.space_id = 'my_' || o.person_id AND o.converted_at <= ?2)
+       ON CONFLICT DO NOTHING`,
+    )
+    .bind(ids, now),
+  settleOwnSpace(db, 'items', ids),
+];
+
+/** The frequent cron's: every private Archive left, a batch at a time while the budget lasts. Once none is, two reads of an
+ *  index that find nothing. Answers how many files it opened, and whether any may be left. */
+export async function openPrivateArchives(
+  env: Env,
+  budget: Budget,
+): Promise<{ files: number; left: boolean }> {
+  const db = env.INDEX_DB;
+  let files = 0;
+  while (!budgetSpent(budget)) {
+    budget.calls -= 2;
+    const { results } = await db
+      .prepare(
+        // Each index of the items holds either the live ones or the Trash's.
+        `SELECT id FROM items WHERE ${PRIVATE_ARCHIVES} AND trashed_at IS NULL
+         UNION ALL SELECT id FROM items WHERE ${PRIVATE_ARCHIVES} AND trashed_at IS NOT NULL LIMIT ?`,
+      )
+      .bind(ARCHIVES_PER_BATCH)
+      .all<{ id: string }>();
+    if (results.length === 0) return { files, left: false };
+    await db.batch(openPrivateArchive(db, JSON.stringify(results.map((row) => row.id))));
+    files += results.length;
+  }
+  return { files, left: true };
+}
+
+/** What a person's space holds, in both forms together. `archived` counts
+ *  `alone` in: archived before spaces had an Archive and still its owner's only, which joins the space's Archive whenever it is
+ *  settled, so the count is the same before and after. `old`: how much of it is still in the old form. */
 export type OwnSpaceCounts = {
   live: number;
   trashed: number;
@@ -140,7 +199,7 @@ export async function countOwnSpace(env: Env, personId: string): Promise<OwnSpac
   const space = myWorkId(personId);
   const db = env.INDEX_DB;
   const scopes = JSON.stringify([`p:${personId}`, `t:${space}`]);
-  const archives = JSON.stringify([`a:p:${personId}`, `a:t:${space}`]);
+  const archives = JSON.stringify([`a:p:${personId}`, `a:t:${space}`, `a:${personId}`]);
   const n = 'SELECT COUNT(*) AS n FROM';
   const among = 'scope IN (SELECT value FROM json_each(?))';
   const rows = await db.batch<{ n: number }>([
@@ -200,6 +259,12 @@ export async function convertOwnSpace(
   const space = held?.space_id ?? myWorkId(personId);
   await db.batch([
     ...settleMakers(db, personId, now),
+    // What only they saw is archived in their space like anything else, from here on.
+    db
+      .prepare(
+        `UPDATE items SET scope = 'a:p:' || ?1 WHERE scope = 'a:' || ?1 AND owner_id = ?1 AND team_id IS NULL`,
+      )
+      .bind(personId),
     db
       .prepare(
         `INSERT INTO own_space_undo (person_id, what, row_id, owner_id, team_id, scope, made_by)
@@ -334,7 +399,7 @@ export async function keepWithinReach(
   if (!personId.startsWith('user_')) return true;
   const held = `EXISTS (SELECT 1 FROM items WHERE scope = 'a:' || ?1 AND trashed_at IS NULL)
     OR EXISTS (SELECT 1 FROM items WHERE scope = 'a:' || ?1 AND trashed_at IS NOT NULL)
-    OR EXISTS (SELECT 1 FROM own_spaces o JOIN items i ON i.scope = 't:' || o.space_id
+    OR EXISTS (SELECT 1 FROM own_spaces o JOIN items i ON i.scope IN ('t:' || o.space_id, 'a:t:' || o.space_id)
          WHERE o.person_id = ?1 AND o.space_id IS NOT ?2 AND i.trashed_at IS NULL)`;
   const row = await env.INDEX_DB.prepare(
     `SELECT 1 AS y FROM own_spaces WHERE person_id = ?1 AND (space_id <> 'my_' || ?1 OR space_id IS ?2) AND (${held})
@@ -347,6 +412,8 @@ export async function keepWithinReach(
 }
 
 const OPS = ['convert', 'put_back', 'count', 'point'] as const;
+// Media's alone: it opens what was one person's gallery to their space (media.md "A person's own space").
+const MEDIA_OPS: readonly unknown[] = [...OPS, 'open'];
 type Op = (typeof OPS)[number];
 
 // The media service's door for the same call (liveworkspace/apps/media): accounts has no link to it, so it goes on from
@@ -403,7 +470,7 @@ export async function handleOwnSpace(request: Request, env: Env): Promise<Respon
     !isId(personId) ||
     !/^(user|guest)_/.test(personId) ||
     !isId(ownSpaceId) ||
-    !(OPS as readonly unknown[]).includes(op)
+    !(body?.service === 'media' ? MEDIA_OPS : (OPS as readonly unknown[])).includes(op)
   ) {
     return badRequest();
   }

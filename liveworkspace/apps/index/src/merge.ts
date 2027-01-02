@@ -9,7 +9,7 @@
 // target is refused, as before.
 
 import { PINS_MAX } from '@liveworkspace/index-client';
-import { archiveScopeOf, isMergeCaller, privateArchiveScope } from './auth';
+import { archiveScopeOf, isMergeCaller } from './auth';
 import { sendDriveSignals } from './drive';
 import { myWorkId } from './my-work';
 import { ownSpaceRow, settleOwnerSpace } from './own-spaces';
@@ -48,21 +48,12 @@ export async function handleMerge(
     recordPersonMerges(db, guest, user, Date.now(), legacy),
     db
       .prepare(
-        `UPDATE items SET owner_id = ?1, team_id = NULL, scope = CASE WHEN scope = ?2 THEN ?3
-           WHEN archived_at IS NOT NULL THEN ?4 ELSE ?5 END
-         WHERE owner_id = ?6 AND (team_id IS NULL OR team_id = ?7)`,
+        `UPDATE items SET owner_id = ?1, team_id = NULL, scope = CASE WHEN archived_at IS NOT NULL THEN ?2 ELSE ?3 END
+         WHERE owner_id = ?4 AND (team_id IS NULL OR team_id = ?5)`,
       )
-      // The guest's archived items stay archived: what was theirs alone is the account's alone, the rest in its My Work's
-      // Archive (blueprints/archive.md "Which Archive").
-      .bind(
-        user,
-        privateArchiveScope(guest),
-        privateArchiveScope(user),
-        archiveScopeOf(personal),
-        personal,
-        guest,
-        myWorkId(guest),
-      ),
+      // The guest's archived items stay archived, in the Archive of the account's own space (blueprints/archive.md "Which
+      // Archive").
+      .bind(user, archiveScopeOf(personal), personal, guest, myWorkId(guest)),
     db
       .prepare(
         `UPDATE folders SET owner_id = ?1, team_id = NULL, scope = ?2

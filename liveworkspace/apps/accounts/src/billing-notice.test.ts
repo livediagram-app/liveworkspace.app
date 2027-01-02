@@ -328,8 +328,8 @@ describe('nudging billing about a person', () => {
 });
 
 describe('the emails', () => {
-  const ask = (kind: string, owner: string, payer = 'user_bea') =>
-    service('billing/notice', { kind, owner, payer, endsAt: ENDS, paidUntilThen: true });
+  const ask = (kind: string, owner: string, payer = 'user_bea', more: object = {}) =>
+    service('billing/notice', { kind, owner, payer, endsAt: ENDS, paidUntilThen: true, ...more });
 
   it('tells the one who left, alone, that nothing more is taken', async () => {
     const { id } = await garden();
@@ -417,6 +417,65 @@ describe('the emails', () => {
       expect(text).toContain('charged as you add it');
       expect(text).not.toContain('pay nothing');
     }
+  });
+
+  it('tells whoever pays what the other admins may do, only where there is another', async () => {
+    const { id } = await garden();
+    expect(await ask('admins_may_manage', `t:${id}`)).toEqual({ status: 200, body: { sent: 1 } });
+    expect(mails.map((mail) => mail.to)).toEqual(['bea@example.com']);
+    expect(mails[0]!.subject).toBe('From February 10, 2027, other admins can cancel Pro in Garden');
+    expect(mails[0]!.text).toContain('never see your card');
+    expect(mails[0]!.text).toContain(`${BASE}/explorer/team?id=${id}&tab=people`);
+    expect(mails[0]!.text + mails[0]!.html).not.toMatch(/ada/i);
+    mails.length = 0;
+    const alone = (await as('cy', 'POST', '/teams', { name: 'Quiet' })).body;
+    const nobody = { status: 409, body: { error: 'nobody_to_tell' } };
+    expect(await ask('admins_may_manage', `t:${alone.id}`, 'user_cy')).toEqual(nobody);
+    // Its organisation's other admin may act for it too.
+    sql
+      .prepare('INSERT INTO organisation_admin VALUES (?, ?, 1)')
+      .run(alone.organisationId, 'user_ada');
+    expect(await ask('admins_may_manage', `t:${alone.id}`, 'user_cy')).toMatchObject({
+      status: 200,
+    });
+    expect(await ask('admins_may_manage', `o:${alone.organisationId}`, 'user_cy')).toMatchObject({
+      status: 200,
+    });
+    expect(mails.at(-1)!.text).toContain('the organisation’s other admins');
+  });
+
+  it('tells whoever pays which admin cancelled, the day it ends and how to resume', async () => {
+    const { id } = await garden();
+    const cancelled = (more: object, payer = 'user_bea', owner = `t:${id}`) =>
+      ask('cancelled', owner, payer, { by: 'user_ada', mayResume: true, ...more });
+    expect(await cancelled({})).toEqual({ status: 200, body: { sent: 1 } });
+    expect(mails.map((mail) => mail.to)).toEqual(['bea@example.com']);
+    const mail = mails[0]!;
+    expect(mail.subject).toBe('Pro was cancelled in Garden');
+    expect(mail.text).toMatch(
+      /^Ada[^,]*, another admin, cancelled Pro in Garden\. It stays on until February 10, 2027\./,
+    );
+    expect(mail.text).toContain('won’t be charged for it again unless it’s resumed');
+    expect(mail.text).toContain(`Manage Billing: ${BASE}/explorer?settings=subscription`);
+    expect(mail.text + mail.html).not.toContain('ada@example.com');
+    // Another card, or an organisation, pays next: nothing to resume.
+    await cancelled({ mayResume: false });
+    expect(mails[1]!.text).not.toMatch(/resume|Manage Billing/);
+    // Whoever cancelled has closed their account since.
+    await cancelled({ by: 'user_gone' });
+    expect(mails[2]!.text).toMatch(/^Another admin cancelled Pro in Garden\./);
+    expect((await cancelled({ by: undefined })).status).toBe(400);
+    const organisationId = (
+      sql.prepare('SELECT organisationId AS o FROM team WHERE id = ?').get(id) as { o: string }
+    ).o;
+    await cancelled({}, 'user_bea', `o:${organisationId}`);
+    expect(mails[3]!.text).toContain(
+      `${BASE}/explorer/organisation?id=${organisationId}&tab=billing`,
+    );
+    // An address nobody has confirmed is sent nothing, and it isn't asked for again.
+    sql.prepare(`UPDATE "user" SET emailVerified = 0 WHERE id = 'user_bea'`).run();
+    expect(await cancelled({})).toEqual({ status: 200, body: { sent: 0 } });
+    expect(mails).toHaveLength(4);
   });
 
   it('is an error only when nobody was sent one', async () => {

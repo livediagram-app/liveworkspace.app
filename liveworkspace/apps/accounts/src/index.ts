@@ -59,6 +59,7 @@ import { LINK_PATHS, LINK_PROVIDERS, linkHop } from './link-social.ts';
 const GET_SESSION_PATH = '/get-session';
 import { SIGN_IN_OPTIONS_PATH, signInOptions } from './sign-in-options.ts';
 import { sendEmail, sendTeamInviteEmail } from './email.ts';
+import { openGalleries } from './own-spaces/galleries.ts';
 import { runOwnSpaceJob } from './own-spaces/job.ts';
 import { callOwnSpace } from './own-spaces/services.ts';
 import { tellWaitingOwnSpaces } from './own-spaces/tell.ts';
@@ -456,6 +457,9 @@ const worker = {
       if (told.told + told.waiting > 0) console.info('[own-space] told', JSON.stringify(told));
       const job = await runOwnSpaceJob(env.AUTH_DB, callOwnSpace(env));
       if (job.ran) console.info('[own-space] job', JSON.stringify(job));
+      const galleries = await openGalleries(env, callOwnSpace(env), now);
+      if (galleries.opened + galleries.told > 0)
+        console.info('[own-space] galleries', JSON.stringify(galleries));
     });
     // Every run: organisations not yet keyed by name (one an older Worker made, or one the migration couldn't key) are
     // keyed, or renamed when their name is taken (organisations.md "Organisation names are unique").

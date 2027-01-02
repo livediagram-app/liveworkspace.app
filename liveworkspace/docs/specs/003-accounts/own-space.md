@@ -96,10 +96,17 @@ Every space made before this is converted by a background job, one account at a 
   converts. It is never deleted for good with the rest of a space unless its owner has been told that other people may have
   made it ([Where the files go](ending-a-space.md#where-the-files-go)). In a My Work nobody else was ever in, every file is
   the owner's.
-- **What was private stays private.** A file archived before spaces had an Archive is its owner's alone
-  (scope `a:<owner>`). The job leaves it as it is and counts it apart. A picture from a personal gallery is marked, and
-  only the person whose gallery it was sees it when browsing; a picture placed in a file shows to whoever can open the
-  file.
+- **The Archive is the space's.** A file archived before spaces had an Archive was its owner's alone (scope `a:<owner>`).
+  It joins the Archive of their own space, converted or not, so everyone in the space sees it (owner, 2027-01-01: whoever
+  added people knows they can see the space). Nobody is told first. Nothing new is put where only its owner sees it.
+- **The gallery.** Everyone in the space browses its gallery and its Library, what its person had before included. A picture
+  from a personal gallery is marked as theirs when the space is converted, and the mark is taken off:
+  - at once, when nobody else is in the space. The warning before the first person is added says they will see it;
+  - **7 days after an email to its person**, when somebody is. The email names the space and the day, so they can delete what
+    they'd rather not share. If it can't be sent, the gallery doesn't open; it is tried again at the next run. Someone whose
+    address was never confirmed can't be told, so theirs stays as it is.
+  - A picture that arrives marked later (a guest's, as they sign up) opens within about a day.
+  - Someone who is no longer in the space made for them keeps what only they saw there.
 - **It can be put back.** Each row's old owner, team and scope are kept. Putting back restores what hasn't changed since,
   and leaves the rest where it is, still open to everyone who could open it.
 - **It checks itself.** Files, folders, images, Trash and Archive are counted before and after. A difference puts that

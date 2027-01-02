@@ -210,13 +210,13 @@ never shows a file live: it shows the embed as a card, drawn when the page is dr
   caption beside it) is drawn in that spot's picture the same way: its picture whole, or its name and why. The file's name is the embed's own text in the page,
   as an export shows it.
 - **The picture (decided, verifier's rework):** the file's own vector preview, the same drawing the Explorer shows,
-  so it stays sharp at any width (the embed's own snapshot is a small raster, at most 480 px on its long side). It is
+  so it stays sharp at any width (the embed itself keeps only a coarse picture, 16 px on its long side). It is
   drawn in the light and the dark appearance, and the visitor's browser shows the one matching their system, as the
   rest of the page does. It is asked of the media service when the page is drawn, never per read, cleaned (no script,
   no handler, no outside reference), kept with the published page and served under the site like any published
   picture (`/kb/<site>/media/<id>`), so the page's own rule that pictures come only from the site holds. When the
-  service has none (the media service down, a preview that is not a clean picture), the embed's own snapshot shows
-  instead, and failing that the words above.
+  service has none (the media service down, a preview that is not a clean picture), the embed's own coarse picture shows
+  instead, and failing that the words above. What the file itself embeds is drawn coarse in it.
 - **Kept up:** whether a file is in the knowledgebase's hands is asked when the page is drawn (a save, a restyle, a
   publish). When the answer cannot be had (the index down), the page shows every embed's placeholder and is drawn
   again at the next read, so it never shows a picture it was not cleared to. When a file's picture cannot be drawn

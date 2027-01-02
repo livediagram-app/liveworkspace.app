@@ -459,7 +459,8 @@ mock's own pages are not there.
   1 or more).
 
 Only its owner may subscribe a My Work not converted yet, or manage its billing, whoever else is in it. Only its admins may subscribe
-another space, and only the person whose card pays opens its billing page ([Whose card pays](#whose-card-pays)). Who is an admin is asked of accounts **at that
+another space, and only the person whose card pays opens Stripe's billing page. Its other admins have
+[our own](#what-the-other-admins-may-do). Who is an admin is asked of accounts **at that
 moment**, for the checkout, for the portal and for every change made in the mock portal: a sign-in's word on it can
 be fifteen minutes old, and a billing page stays open longer than a role may last. If accounts cannot answer, the
 request is refused to be tried again, never let through. Stripe's portal is Stripe's page: it is opened only for
@@ -567,7 +568,7 @@ subscription, its customers and payers, the month's use, what is published and t
   there is no moment at which the space reads as Free or its use as 0.
 - **Whose card pays is written down as it converts**: its owner's. So another admin doesn't find a billing page open to
   them that was hers alone. From then on the rules are [any space's](#whose-card-pays): any admin may subscribe it, only
-  whoever pays opens the billing page, and a payer who leaves is not charged again.
+  whoever pays opens Stripe's billing page, and a payer who leaves is not charged again.
 - **Stripe is told after.** The subscription's `metadata.owner`, and its description where that says My Work, are set
   once the rows have moved. One Stripe didn't take is told again by a repeat of the call and by the hourly sweep. Nothing
   waits on it: `p:<accountId>` at Stripe, in an old event or from a checkout opened before, is read as that space.
@@ -617,10 +618,44 @@ A space's subscription is paid by one person's card: whoever took it at the chec
 Work Tracker 2083). A My Work's is its owner. The service keeps who that is for each subscription, with the Stripe
 customer their card is under (`subscription_payers`).
 
-**The billing page is the payer's.** Only they open Stripe's portal, where the card, the invoices and Cancel are, and
-only while they are in the space, an admin or not. Its other admins see who pays, by name, and never the card, its
-digits or an address. They ask that person to change or cancel it. Once it is set to end, whoever ended it, any other
-admin may **Add a Card** (below). A member who neither pays nor is an admin is told nothing of who pays.
+**Stripe's billing page is the payer's.** Only they open Stripe's portal, where the card, the address and the invoices are,
+and only while they are in the space, an admin or not. Its other admins see who pays, by name, and never the card, its
+digits, an address or an invoice. A member who neither pays nor is an admin is told nothing of who pays.
+
+### What the other admins may do
+
+Any admin of a space may end what it pays for, or pay for it instead (owner, 2027-01-01, Work Tracker 2079). **Manage
+Billing** opens our own page for them, a dialog: the plan, how many people it pays for, what it costs, the day it renews or
+ends, and who pays. An organisation's other admins have the same for its subscription.
+
+- **Cancel Pro** sets it to end with the month paid for, as the payer's own cancel does, after asking. The payer's card is not
+  charged again, and they may resume in Stripe's page until that day. Another admin can't resume it on the payer's card: they
+  pay with their own. Accounts is asked that they are an admin at that moment (`POST /cancel`).
+- **Add a Card** while it is still renewing takes over from the payer's card: a checkout of their own, first charged on the day
+  the month already paid for ends. The payer's subscription goes on untouched unless that checkout is paid, and is then
+  stopped at once, or by the next sweep where Stripe can't be reached. It isn't offered in the 3 hours before a renewal, when
+  both cards could be charged for one month. If a renewal slips through all the same, an error is logged for a refund.
+- While a payment has failed they may cancel, and add a card once it is set to end.
+
+**The payer is told first.** Every button that starts a checkout says, by it, that any admin can see what it costs, cancel it
+or pay instead, and never sees the card (`told_admins` in the metadata). Someone who paid before that was said is emailed by
+the hourly sweep, once their space has another admin (or its organisation has), and it takes effect **7 days after**
+(`admins_from`). Until then, and whenever the email can't be sent, nothing changes for that subscription: it is asked about
+again a day later. A person's own My Work not converted yet is theirs alone to pay for, and none of this applies.
+
+**The payer is told when another admin cancels** (owner, 2027-01-01), a space's or an organisation's: who did, the day Pro ends,
+that their card won't be charged again unless it is resumed, and how to resume. Where an organisation takes the space on
+next, nothing is said of resuming.
+
+- **Once for each cancel.** Who cancelled is noted before Stripe is asked (`cancelled_by`, `cancelled_at`), and the email is
+  claimed and sent once the subscription is set to end. Two admins at once, a repeated request and Stripe's webhooks send
+  no second one. Resumed and cancelled again is another cancel.
+- **It never holds the cancel up.** It is sent after the answer. When accounts says nobody was sent it, the hourly sweep asks
+  again; when no answer came, it may have gone, and is not repeated.
+- **Dropped** when there is nothing left to say: resumed, ended, paid by another card, the payer has left (they are sent
+  "your card won't be charged again"), or not set to end an hour after it was asked for.
+- As every billing email, it goes only to a verified address and can't be turned off.
+- Not sent when the payer cancels themselves, or when another admin pays instead.
 
 **When the payer leaves**, their card is not charged again. Leaving is: they leave the space, are removed, or close
 their account, **whether or not they are an admin of its organisation** (the owner's decision: whoever leaves or is removed
@@ -921,10 +956,10 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
 - **Billing states:** a banner in Subscription while `past_due` (with the day Pro ends unless the payment is
   recovered, and Update Payment) and while `cancelling` (with the day Pro ends, and Keep Pro). Both buttons open the
   billing portal, so only the payer has them. Another admin reads the same banner with what they can do: ask the payer, or
-  Add a Card once it is set to end.
+  Add a Card once it is set to end. Who cancelled it isn't kept, so the words don't say.
 - **Whose card:** a paid space's row in Settings, its Plan card in the Explorer and an organisation's Billing tab say
-  "Your card pays for this space" to the payer and "Ada Byron's card pays for this space" to its other admins, who have no
-  Manage Billing. Someone who pays and is no longer an admin also reads "Cancel in Manage Billing to stop paying".
+  "Your card pays for this space" to the payer and "Ada Byron's card pays for this space" to its other admins, whose
+  Manage Billing opens [our own page](#what-the-other-admins-may-do). Someone who pays and is no longer an admin also reads "Cancel in Manage Billing to stop paying".
 - **After the payer leaves:** a calm notice there for the admins, "Pro Ends on 14 January": "Ada Byron's card paid for it
   and won't be charged again. Add a card to keep Pro: nothing is charged today, and the first payment is on 14 January."
   with **Add a Card** and the terms by it. The upgrade dialog and Choose a Space say the same by theirs, and the checkout

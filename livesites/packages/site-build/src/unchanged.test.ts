@@ -1,7 +1,8 @@
 // A site nobody has changed is published as it was (docs/specs/040-publishing/publishing.md): one stored before a header
 // could stay in view, a feature had a detail and a section had a Pictures choice, built by today's code against the page
 // and the stylesheet it was published as. Only the heading sizes differ, which changed for every site by design
-// (docs/specs/030-site/theme-studio.md "Type").
+// (docs/specs/030-site/theme-studio.md "Type"), and the header's place over the page, which an open menu needs on every
+// site with a page transition ("Page Transitions").
 import { describe, expect, it } from 'vitest';
 import { parseSite, renderSitePage, type Site } from '@livesites/design/site';
 import { buildSite } from './build';
@@ -13,9 +14,10 @@ import before from './testing/site-before.json';
 const page = (html: string) =>
   html.replace(/ ls-long(?:er)?\b/g, '').replace(/site\.[0-9a-f]+\.css/g, 'site.css');
 
-/** The stylesheet without a heading's size, floor and line height. */
+/** The stylesheet without a heading's size, floor and line height, and the named header's place over the page. */
 const looks = (css: string) =>
   css
+    .replace('view-transition-name:ls-header;z-index:20', 'view-transition-name:ls-header')
     .replace(/--ls-t-(?:display|h[123])-(?:fs|fl|lh):[^;}]+;?/g, '')
     .replace(/font-size:(?:var\(--ls-t-[a-z0-9]+-fs\)|max\(var\(--ls-t-[^;}]+)/g, 'font-size:*')
     .replace(/\.ls-site \.ls-long(?:er)?\{[^}]*\}\s*/g, '')
@@ -38,7 +40,7 @@ async function published(site: Site) {
 const saved = () => parseSite(JSON.parse(before.site), bakerySite().theme)!;
 
 describe('a site from before', () => {
-  it('is published as the same page and the same styles, but for the heading sizes', async () => {
+  it('is published as the same page and the same styles, but for the heading sizes and the header’s layer', async () => {
     const now = await published(saved());
     expect(page(now.html)).toBe(page(before.html));
     expect(looks(now.css)).toEqual(looks(before.css));

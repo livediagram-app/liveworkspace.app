@@ -25,6 +25,7 @@ import {
 } from '@liveworkspace/element-model/live-item';
 import { Button, CompactEmptyState, Tooltip, isComposingKey, lucideGlyph } from '@liveworkspace/ui';
 import { chooserHints } from './chooser-hints';
+import { appearanceNow } from './live-poster';
 import {
   lucideChevronDown,
   lucideClock,
@@ -90,9 +91,6 @@ export function embedConnects(
     linkLevelOffered(item.app, level)
   );
 }
-
-const appearanceNow = (): 'light' | 'dark' =>
-  document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 
 export type LiveEmbedChooserProps = {
   client: Pick<IndexClient, 'listItems' | 'getItem' | 'resolveShare'>;

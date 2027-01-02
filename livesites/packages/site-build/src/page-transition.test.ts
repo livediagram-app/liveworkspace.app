@@ -29,6 +29,13 @@ describe('the page transition in a build', () => {
     expect(files.some((f) => f.path.startsWith('_assets/motion.'))).toBe(false);
   });
 
+  it('keeps the header over the page, so its open menu is never under it', async () => {
+    const { files } = await build(withTransition({ transition: 'fade' }));
+    const site = files.find((f) => /^_assets\/site\.[0-9a-f]+\.css$/.test(f.path))!.body;
+    // The name alone makes a layer with no place in the order, and the sections after it are drawn on top.
+    expect(site).toMatch(/header\.ls-sec\{view-transition-name:ls-header;z-index:20\}/);
+  });
+
   it('writes nothing for a site with no transition, as before', async () => {
     const { files } = await build(withTransition({ transition: undefined }));
     for (const f of files.filter((f) => f.path.endsWith('.css')))

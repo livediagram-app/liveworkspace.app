@@ -35,7 +35,7 @@ import { handleInbox } from './inbox';
 import { handleCalendarFeed } from './calendar-feeds';
 import { createItem, handleItem, handleItemList, handleTrash } from './items';
 import { handleItemLookup } from './lookup';
-import { handleOwnSpace } from './own-spaces';
+import { handleOwnSpace, openPrivateArchives } from './own-spaces';
 import { handleMerge } from './merge';
 import { drainPersonMerges } from './person-merges';
 import { handlePlacementDefaults, handleRecentHidden } from './personal';
@@ -431,6 +431,14 @@ const worker = {
       await step('makers', async () => {
         const { spaces, left } = await backfillMakers(env, budgetOf({ ms: 10_000, calls: 100 }));
         if (spaces > 0 || left) console.info('[index] makers settled', { spaces, left });
+      });
+      // What owners alone saw in their Archive joins their space's (own-spaces.ts).
+      await step('private archives', async () => {
+        const { files, left } = await openPrivateArchives(
+          env,
+          budgetOf({ ms: 10_000, calls: 100 }),
+        );
+        if (files > 0 || left) console.info('[index] private archives opened', { files, left });
       });
       // Deleted teams' work, to whoever made it (deleted-teams.ts): after the purges, which take a closed account's own.
       await step('deleted teams', async () => {

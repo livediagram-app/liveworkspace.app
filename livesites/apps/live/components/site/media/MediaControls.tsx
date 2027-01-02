@@ -20,6 +20,7 @@ import {
   type NodeProps,
   type SiteEmbed,
   type SiteVideo,
+  fileStill,
 } from '@livesites/design/site';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import type { PropEditor } from '../SiteDesignPanel';
@@ -369,7 +370,7 @@ function EmbedControls({
     <PanelSection title="Embed">
       <Card
         editor={base}
-        src={embed.poster}
+        src={file ? fileStill(file) : embed.poster}
         name={embedName(embed)}
         line={
           file ? `${FILE_KIND[file.app]} in ${file.app}` : domainOf((embed as { url: string }).url)

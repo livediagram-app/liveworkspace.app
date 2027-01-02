@@ -9,7 +9,7 @@ const REFUSALS: Record<string, string> = {
     'This is already subscribed. Someone has added a card for it, and nothing was charged to yours. Reload the page to see who pays.',
   not_subscribed: 'There is no subscription here to manage yet.',
   not_payer:
-    'Only the person whose card pays can open this space’s billing. Reload the page to see who that is.',
+    'This space’s billing isn’t yours to change as it stands now. Reload the page to see who pays.',
   billing_unavailable: 'Subscriptions can’t be bought or changed here yet. Nothing was charged.',
   accounts_unavailable:
     'Couldn’t confirm you’re an admin of this space just now. Try again in a moment.',

@@ -15,6 +15,12 @@ compatibility_date = "2026-05-29"
 workers_dev = false
 preview_urls = false
 
+# The example sites (docs/specs/040-publishing/hosting.md "Example sites"), built into generated/*.txt before every dev,
+# dry run and deploy. Wrangler uploads each .txt as a module of its own, read only when its site is asked for.
+[build]
+command = "node --import ../../../scripts/ts-source-hooks.mjs scripts/build-example-sites.ts"
+watch_dir = ["scripts", "src", "../../packages/example-sites/src"]
+
 # Local dev: 3820 (the agents' block, docs/specs/040-publishing/blueprints/DEFAULTS.md P10), sharing the api's local
 # bucket and namespace through `--persist-to ../api/.wrangler/state`, the api's own local state (package.json `dev`).
 [dev]

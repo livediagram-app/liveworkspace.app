@@ -1,3 +1,4 @@
+import { describeLiveEmbedPictures } from '@liveworkspace/api-core/testing/embed-pictures-suite';
 import { describeRoomAgents } from '@liveworkspace/api-core/testing/room-agents-suite';
 import { describeRoomFanout } from '@liveworkspace/api-core/testing/room-fanout-suite';
 import { describeRoomOrder } from '@liveworkspace/api-core/testing/room-order-suite';
@@ -54,6 +55,8 @@ const kit = roomKit({
   namesFromHello: true,
 });
 const { newRoom, seedSession } = kit;
+
+describeLiveEmbedPictures(kit);
 const EDITOR_ONLY = ['drag-preview', 'page-editing', 'page-saved'];
 
 describeRoomFanout(kit, {
