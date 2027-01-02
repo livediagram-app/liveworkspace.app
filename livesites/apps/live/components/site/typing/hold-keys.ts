@@ -27,6 +27,8 @@ export function holdKeys(): void {
   for (const type of EVENTS) box.addEventListener(type, (e) => e.stopPropagation());
   box.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') release();
+    // Left to the browser, Backspace in a read-only field goes back a page in some.
+    if (e.key === 'Backspace') e.preventDefault();
   });
   // Another window in front takes the focus for a while and gives it back: the keys are still held then.
   box.addEventListener('blur', () => {

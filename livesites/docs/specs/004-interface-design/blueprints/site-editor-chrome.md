@@ -124,7 +124,8 @@ How "Typing goes on while others change the page" ([Site editor](../site-editor.
   its neighbours; the session asks for one redraw when composing ends, by any way.
 - **Gone** is also the words no longer being drawn (`checkVisibility`), read once per redraw while typing, never per key.
 - **Keys.** `holdKeys` focuses a read-only, unseen text box (`inputmode="none"`, so no keyboard opens) that stops its own
-  key and clipboard events. Every key handler already leaves a text field alone, so none needs to know of it. It goes
+  key and clipboard events and keeps Backspace from the browser (some still go back a page on it from a read-only
+  field). Every key handler already leaves a text field alone, so none needs to know of it. It goes
   when it loses focus, on any pointer press, or on Escape.
 - **Cost.** A keypress runs nothing of this. A change costs one redraw of the changed section, as before.
 - **Roles.** Only an Editor types, so only an Editor is affected. A Participant and a Viewer see changes as before.

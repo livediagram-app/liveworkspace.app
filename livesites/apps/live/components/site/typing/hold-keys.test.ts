@@ -41,6 +41,17 @@ describe('the keys after the words went', () => {
     expect(document.activeElement).toBe(button);
   });
 
+  // A read-only field leaves Backspace to the browser, and one that still goes back a page on it would leave the editor.
+  it('never let Backspace leave the page', () => {
+    holdKeys();
+    const back = new KeyboardEvent('keydown', { key: 'Backspace', cancelable: true });
+    box()!.dispatchEvent(back);
+    expect(back.defaultPrevented).toBe(true);
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true });
+    box()!.dispatchEvent(tab);
+    expect(tab.defaultPrevented).toBe(false);
+  });
+
   it('are still held after another window was in front', () => {
     holdKeys();
     box()!.dispatchEvent(new FocusEvent('blur'));
