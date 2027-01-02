@@ -5,6 +5,8 @@ import { personScope, teamScope, type LimitKey } from '@liveworkspace/subscripti
 import { LimitNotice, useOwnerView } from '@liveworkspace/subscription-ui';
 import { usePersonPage } from './context';
 
+const intoView = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'nearest' });
+
 export function PlanLimit({
   limitKey,
   used,
@@ -19,11 +21,14 @@ export function PlanLimit({
     person.teamId ? teamScope(person.teamId) : personScope(person.ownerId),
   );
   return (
-    <LimitNotice
-      limitKey={limitKey}
-      used={used}
-      owner={owner}
-      {...(limit === undefined ? {} : { limit })}
-    />
+    // It may be met from a button a long way under it.
+    <div ref={intoView}>
+      <LimitNotice
+        limitKey={limitKey}
+        used={used}
+        owner={owner}
+        {...(limit === undefined ? {} : { limit })}
+      />
+    </div>
   );
 }

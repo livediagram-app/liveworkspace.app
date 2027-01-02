@@ -25,7 +25,8 @@ import { askPerson, createKept, createPerson } from '@/lib/person/client';
 import { keepPhoto } from '@/lib/person/photo';
 import { useCtaAttribution } from '@/hooks/ui/useCtaAttribution';
 import { track } from '@/lib/telemetry';
-import { LINE_FIELD, Press } from '../person/bits';
+import { LINE_FIELD, Press, Quiet } from '../person/bits';
+import { useProblems, WHOLE_EMAIL } from '../person/field-errors';
 import { Choice, Field, Wrong } from '../person/Form';
 import * as Icon from '../person/icons';
 import { MoodRibbon } from '../person/MoodRibbon';
@@ -33,7 +34,7 @@ import { PhotoField } from '../person/Photo';
 import { StylePicker } from '../person/StylePicker';
 import { RoleField } from '../person/RoleField';
 import { TeamField } from '../person/TeamField';
-import { Behind } from './Behind';
+import { useModalGround } from '../person/useModalGround';
 import { NameField } from './NameField';
 import { usePeople } from './usePeople';
 
@@ -104,6 +105,14 @@ export default function NewPerson() {
   const shared = !here && isSharedSpace(spaces, teamId);
   const rhythm: Rhythm = given.rhythm ?? starter.rhythm;
   const style = given.style ?? DEFAULT_STYLE;
+  // On a phone the form is the whole page, with nothing behind it.
+  useModalGround(phone ? null : style.colour);
+  const email = given.email?.trim() ?? '';
+  const problems = useProblems({
+    name: !name.trim() && 'Add their name.',
+    team: !asGiven.team.trim() && 'Add their team.',
+    email: !!email && !isEmail(email) && WHOLE_EMAIL,
+  });
   const go = (next: keyof typeof STEPS) => {
     setWrong(null);
     setMoved(true);
@@ -113,25 +122,17 @@ export default function NewPerson() {
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
-    const typed = name.trim();
-    if (!typed) return setWrong('Give them a name first.');
-    if (!asGiven.team?.trim()) {
-      if (step === 'style') go('person');
-      return setWrong('Give them a team first.');
+    if (step === 'person') {
+      if (!problems.stop()) go('style');
+      return;
     }
-    const email = given.email?.trim();
-    if (email && !isEmail(email)) {
-      if (step === 'style') go('person');
-      return setWrong('That isn’t a whole email address.');
-    }
-    if (step === 'person') return go('style');
     setBusy(true);
     setWrong(null);
     const who = { id: accountUserId ?? '', name: accountDisplayName ?? '' };
     try {
       const kept = photo && (await keepPhoto(who.id, photo, here ? 'browser' : { teamId }));
       const ask = {
-        file: startedFrom(starter, typed, { ...asGiven, photo: kept }),
+        file: startedFrom(starter, name.trim(), { ...asGiven, photo: kept }),
         folderId: asked.get('folder'),
         teamId,
       };
@@ -165,17 +166,6 @@ export default function NewPerson() {
   }
   return (
     <main className="min-h-dvh phone:bg-white phone:dark:bg-slate-900">
-      {phone ? null : (
-        <Behind
-          id={id}
-          name={name}
-          details={startedFrom(starter, name, asGiven).details}
-          photo={photo}
-          who={{ id: accountUserId ?? '', name: accountDisplayName ?? '' }}
-          teamId={here ? null : teamId}
-          offline={here}
-        />
-      )}
       <Dialog
         open
         onClose={leave}
@@ -186,6 +176,7 @@ export default function NewPerson() {
         className={PAGE}
       >
         <form
+          ref={problems.root}
           onSubmit={(e) => void save(e)}
           noValidate
           data-person-colour={style.colour}
@@ -228,10 +219,11 @@ export default function NewPerson() {
                   as={null}
                   onChange={setPhoto}
                 />
-                <Field label="Name">
-                  {(fieldId) => (
+                <Field label="Name" wrong={problems.of('name')}>
+                  {(fieldId, told) => (
                     <NameField
                       id={fieldId}
+                      told={told}
                       value={name}
                       people={people}
                       onType={setName}
@@ -250,10 +242,11 @@ export default function NewPerson() {
                 <TeamField
                   value={asGiven.team}
                   teams={teams}
+                  wrong={problems.of('team')}
                   onChange={(name) => setGiven({ ...given, team: name })}
                 />
-                <Field label="Email, If You Want to Send Summaries">
-                  {(fieldId) => (
+                <Field label="Email, If You Want to Send Summaries" wrong={problems.of('email')}>
+                  {(fieldId, told) => (
                     <div className="relative">
                       <span
                         aria-hidden
@@ -269,32 +262,30 @@ export default function NewPerson() {
                         value={given.email ?? ''}
                         onChange={(e) => setGiven({ ...given, email: e.target.value })}
                         placeholder="name@example.com"
+                        {...told}
                         className={`${LINE_FIELD} !h-12 !pl-11`}
                       />
                     </div>
                   )}
                 </Field>
-                <Field label="Start With">
+                <Field label="Start With" note={<Quiet>{starter.description}</Quiet>}>
                   {(fieldId) => (
-                    <>
-                      <select
-                        id={fieldId}
-                        value={starterId}
-                        onChange={(e) => {
-                          setStarterId(e.target.value);
-                          const { rhythm: _, ...rest } = given;
-                          setGiven(rest);
-                        }}
-                        className={`${LINE_FIELD} cursor-pointer`}
-                      >
-                        {STARTERS.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.name}
-                          </option>
-                        ))}
-                      </select>
-                      <p className="text-[13px] text-muted">{starter.description}</p>
-                    </>
+                    <select
+                      id={fieldId}
+                      value={starterId}
+                      onChange={(e) => {
+                        setStarterId(e.target.value);
+                        const { rhythm: _, ...rest } = given;
+                        setGiven(rest);
+                      }}
+                      className={`${LINE_FIELD} cursor-pointer`}
+                    >
+                      {STARTERS.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
                   )}
                 </Field>
                 <div className="flex flex-col gap-2">
@@ -323,11 +314,15 @@ export default function NewPerson() {
                 <p className="text-[13px] text-muted">You can change this later from Style.</p>
               </div>
             )}
-            {wrong ? <Wrong>{wrong}</Wrong> : null}
           </div>
           <footer
             className={`flex flex-wrap items-center gap-2.5 pt-1 pb-[max(1.625rem,env(safe-area-inset-bottom))] phone:mt-auto phone:pb-[calc(1.25rem+env(safe-area-inset-bottom))] ${SIDES}`}
           >
+            {wrong ? (
+              <div className="w-full rounded-xl bg-bad px-4 py-3">
+                <Wrong>{wrong}</Wrong>
+              </div>
+            ) : null}
             <p className="flex min-w-48 flex-1 items-center gap-2 text-sm leading-snug text-body">
               <span aria-hidden className="shrink-0 text-good-ink">
                 <Icon.Private />

@@ -317,7 +317,7 @@ export const Label = ({ children }: { children: string }) => (
 
 /** A field's look, shared by every form over the page. */
 export const FIELD =
-  'w-full rounded-xl border border-edge bg-card px-3 text-[15px] text-ink placeholder:text-muted focus-visible:border-own-edge focus-visible:outline-2 focus-visible:outline-own-ink disabled:opacity-60 phone:text-base';
+  'w-full rounded-xl border border-edge bg-card px-3 text-[15px] text-ink placeholder:text-muted focus-visible:border-own-edge focus-visible:outline-2 focus-visible:outline-own-ink disabled:opacity-60 aria-invalid:scroll-mt-12 aria-invalid:scroll-mb-12 aria-invalid:border-wrong aria-invalid:shadow-[inset_0_0_0_1px_var(--wrong)] aria-invalid:focus-visible:border-wrong aria-invalid:focus-visible:shadow-none aria-invalid:focus-visible:outline-wrong phone:text-base';
 export const LINE_FIELD = `${FIELD} h-11`;
 export const NOTE_FIELD = `${FIELD} field-sizing-content min-h-24 resize-y py-2.5 leading-relaxed`;
 

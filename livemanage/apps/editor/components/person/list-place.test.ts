@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { placeList, scrollFor } from './list-place';
+import { cutRow, placeList, scrollFor } from './list-place';
 
 const field = (top: number) => ({ top, bottom: top + 48 });
 /** A field at `top` with its label 28px over it. */
@@ -28,6 +28,24 @@ describe('where the list stands', () => {
   });
   it('keeps a row where there is room for none', () => {
     expect(place(40, { top: 0, bottom: 100 }, 400).height).toBe(56);
+  });
+});
+
+describe('a list with more below', () => {
+  const rows = Array.from({ length: 8 }, (_, i) => ({ top: 34 + i * 46, bottom: 78 + i * 46 }));
+  it('ends part of the way down a row, so that it shows there is more', () => {
+    expect(cutRow(300, rows)).toBe(286);
+    // Just at a row's edge is no different.
+    expect(cutRow(308, rows)).toBe(286);
+    expect(placeList(field(400), 372, { top: 0, bottom: 769 }, 410, 0, rows).height).toBe(286);
+  });
+  it('is left alone where it all fits, or where there is room for no more than a row', () => {
+    expect(placeList(field(100), 72, { top: 0, bottom: 900 }, 410, 0, rows).height).toBe(410);
+    expect(cutRow(56, rows)).toBe(56);
+  });
+  it('never opens over what stands above its form, such as Details’ tabs', () => {
+    const { top } = placeList(field(600), 572, { top: 0, bottom: 720 }, 424, 240);
+    expect(top).toBe(248);
   });
 });
 

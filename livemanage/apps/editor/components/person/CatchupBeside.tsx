@@ -2,13 +2,14 @@
 
 // What stands beside a catchup while it is written: what to bring, last time, and what it added elsewhere.
 import { bringUp } from '@livemanage/people';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useToast } from '@/hooks/ui/useToast';
 import { longDay, plural } from '@/lib/person/dates';
 import { finished, gistOf, openActions } from '@/lib/person/reading';
 import { ActionRows } from './ActionRows';
 import { Card, CardTitle, Face, GlyphButton, IconBox, LINE_FIELD, Press, Quiet } from './bits';
 import { usePersonPage } from './context';
+import { FieldError, told, useProblems } from './field-errors';
 import * as Icon from './icons';
 import { Reminders } from './NextCatchup';
 
@@ -117,8 +118,10 @@ export function ReminderForNext({ ensureId }: { ensureId: () => Promise<string |
   const toast = useToast();
   const [text, setText] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const id = useId();
+  const problems = useProblems({ text: !text?.trim() && 'Say what to bring up.' });
   const add = async (words: string) => {
-    if (busy || !words) return;
+    if (busy || problems.stop()) return;
     setBusy(true);
     const after = await ensureId();
     const added =
@@ -137,22 +140,29 @@ export function ReminderForNext({ ensureId }: { ensureId: () => Promise<string |
     );
   return (
     <form
-      className="flex min-w-64 flex-1 items-center gap-2"
+      ref={problems.root}
+      data-field=""
+      noValidate
+      className="flex min-w-64 flex-1 items-start gap-2"
       onSubmit={(e) => {
         e.preventDefault();
         void add(text.trim());
       }}
     >
-      <input
-        aria-label="Reminder for next time"
-        placeholder="Ask how it went"
-        value={text}
-        maxLength={500}
-        autoFocus
-        onChange={(e) => setText(e.target.value)}
-        className={`${LINE_FIELD} min-w-0 flex-1`}
-      />
-      <Press look="plain" type="submit" disabled={busy || !text.trim()}>
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <input
+          aria-label="Reminder for next time"
+          placeholder="Ask how it went"
+          value={text}
+          maxLength={500}
+          autoFocus
+          onChange={(e) => setText(e.target.value)}
+          {...told(id, problems.of('text'))}
+          className={LINE_FIELD}
+        />
+        <FieldError id={id}>{problems.of('text')}</FieldError>
+      </div>
+      <Press look="plain" type="submit" disabled={busy}>
         Add
       </Press>
       <GlyphButton label="Cancel Reminder" onClick={() => setText(null)}>

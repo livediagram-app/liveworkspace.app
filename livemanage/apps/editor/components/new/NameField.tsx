@@ -1,17 +1,20 @@
 'use client';
 
 // The name of someone new: typed, or picked from the account's teams.
+import type { Told } from '../person/field-errors';
 import { InitialsDisc, PickField } from '../person/PickField';
 import { matching, type Teammate } from './usePeople';
 
 export const NameField = ({
   id,
+  told,
   value,
   people,
   onType,
   onPick,
 }: {
   id: string;
+  told: Told;
   value: string;
   people: readonly Teammate[];
   onType: (name: string) => void;
@@ -19,11 +22,12 @@ export const NameField = ({
 }) => (
   <PickField
     id={id}
+    told={told}
     value={value}
     found={matching(people, value)}
     offers={people.length > 0}
     heading="From Your Teams"
-    placeholder={people.length ? 'Type a name, or pick from your teams' : 'Type a name'}
+    placeholder={people.length ? 'Type a name or pick a teammate' : 'Type a name'}
     maxLength={120}
     autoFocus
     onType={onType}

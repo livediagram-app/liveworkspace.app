@@ -15,7 +15,8 @@ import { refusalWords } from '@/lib/person/usePerson';
 import { ActionsTo } from './ActionsTo';
 import { LINE_FIELD, Quiet } from './bits';
 import { firstName, usePersonPage } from './context';
-import { Choice, Field, FormFoot, FormHead, Part, Wrong } from './Form';
+import { useProblems, WHOLE_EMAIL } from './field-errors';
+import { Choice, Field, FormFoot, FormHead, Part } from './Form';
 import { detailsHeroArt, planHeroArt } from './hero-art';
 import * as Icon from './icons';
 import { PhotoField } from './Photo';
@@ -34,7 +35,6 @@ const TAB_ICONS = {
   catchups: <Icon.Catchup size={18} />,
   actions: <Icon.Actions size={18} />,
 };
-const NOT_EMAIL = 'That isn’t a whole email address.';
 type Tab = (typeof TABS)[number];
 const TAB_WORDS: Record<Tab, string> = {
   about: 'About Them',
@@ -71,8 +71,8 @@ export function DetailsDialog({
       : person.details;
   });
   const [photo, setPhoto] = useState<File | string | null>(person.details.photo);
-  const [wrong, setWrong] = useState<string | null>(null);
-  const [noTeam, setNoTeam] = useState(false);
+  /** An email the server wouldn't take. */
+  const [refused, setRefused] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [board, setBoard] = useState(!!details.actionsTo && details.actionsTo !== 'file');
   const set = (next: Partial<PersonDetails>) => setDetails((now) => ({ ...now, ...next }));
@@ -91,16 +91,20 @@ export function DetailsDialog({
       )}
     </Field>
   );
+  const email = details.email?.trim() ?? '';
+  // Moving a catchup asks for nothing but its day.
+  const now = {
+    name: !plan && !name.trim() && 'Add their name.',
+    team: !plan && !details.team.trim() && 'Add their team.',
+    email: !plan && !!email && (!isEmail(email) || email === refused) && WHOLE_EMAIL,
+    board: !plan && board && !details.actionsTo && 'Pick a plan, or choose another place.',
+  } as const;
+  const problems = useProblems(now);
   const save = async () => {
-    // Moving a catchup is no time to ask for one.
-    if (!plan && !details.team.trim()) {
-      setTab('about');
-      return setNoTeam(true);
-    }
-    // Its tab may not be the one showing, where the browser's own words would point at nothing.
-    if (details.email?.trim() && !isEmail(details.email.trim())) {
-      setTab('about');
-      return setWrong(NOT_EMAIL);
+    if (problems.stop()) {
+      // The first one's tab may not be the one showing.
+      setTab(now.name || now.team || now.email ? 'about' : 'actions');
+      return;
     }
     setBusy(true);
     let kept: string | null;
@@ -115,9 +119,9 @@ export function DetailsDialog({
       return;
     }
     // Only what was changed here, so what someone else changed meanwhile stays.
-    const now: PersonDetails = { ...details, photo: kept, email: details.email?.trim() || null };
+    const written: PersonDetails = { ...details, photo: kept, email: email || null };
     const changed = Object.fromEntries(
-      Object.entries(now).filter(
+      Object.entries(written).filter(
         ([key, value]) =>
           JSON.stringify(value) !== JSON.stringify(was.details[key as keyof PersonDetails]),
       ),
@@ -129,8 +133,9 @@ export function DetailsDialog({
     setBusy(false);
     if (answer.ok) return onClose();
     if (answer.body.error === 'invalid' && answer.body.field === 'email') {
+      setRefused(email);
       setTab('about');
-      setWrong(NOT_EMAIL);
+      problems.show('email');
     } else toast.error(refusalWords(answer));
   };
   const first = firstName(name.trim() || person.name);
@@ -144,11 +149,11 @@ export function DetailsDialog({
         as={as}
         onChange={setPhoto}
       >
-        <Field label="Name">
-          {(id) => (
+        <Field label="Name" wrong={problems.of('name')}>
+          {(id, told) => (
             <input
               id={id}
-              required
+              {...told}
               value={name}
               maxLength={200}
               onChange={(e) => setName(e.target.value)}
@@ -160,18 +165,13 @@ export function DetailsDialog({
       <hr className="border-edge" />
       <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
         <RoleField compact value={details.title} onChange={(title) => set({ title })} />
-        <div className="flex flex-col gap-1.5">
-          <TeamField
-            compact
-            value={details.team}
-            teams={teams}
-            onChange={(team) => {
-              setNoTeam(false);
-              set({ team });
-            }}
-          />
-          {noTeam ? <Wrong>Give them a team first.</Wrong> : null}
-        </div>
+        <TeamField
+          compact
+          value={details.team}
+          teams={teams}
+          wrong={problems.of('team')}
+          onChange={(team) => set({ team })}
+        />
         {text('relation', 'How You Know Them', 'Reports to you')}
         <div className="relative">
           <Field label="Since">
@@ -195,28 +195,22 @@ export function DetailsDialog({
           </span>
         </div>
       </div>
-      <Field label="Email">
-        {(id) => (
-          <>
-            <input
-              id={id}
-              type="email"
-              value={details.email ?? ''}
-              placeholder="name@example.com"
-              maxLength={254}
-              aria-invalid={!!wrong}
-              onChange={(e) => {
-                setWrong(null);
-                set({ email: e.target.value || null });
-              }}
-              className={LINE_FIELD}
-            />
-            {wrong ? (
-              <Wrong>{wrong}</Wrong>
-            ) : (
-              <Quiet>Only for sending them summaries. Adding it tells them nothing.</Quiet>
-            )}
-          </>
+      <Field
+        label="Email"
+        wrong={problems.of('email')}
+        note={<Quiet>Only for sending them summaries. Adding it tells them nothing.</Quiet>}
+      >
+        {(id, told) => (
+          <input
+            id={id}
+            type="email"
+            value={details.email ?? ''}
+            placeholder="name@example.com"
+            maxLength={254}
+            {...told}
+            onChange={(e) => set({ email: e.target.value || null })}
+            className={LINE_FIELD}
+          />
         )}
       </Field>
     </>
@@ -308,6 +302,7 @@ export function DetailsDialog({
         value={details.actionsTo}
         board={board}
         onBoard={setBoard}
+        wrong={problems.of('board')}
         onChange={(actionsTo) => set({ actionsTo })}
       />
     ),
@@ -341,11 +336,12 @@ export function DetailsDialog({
         />
       )}
       <form
+        ref={problems.root}
         noValidate
         className="flex min-h-0 flex-1 flex-col"
         onSubmit={(e) => {
           e.preventDefault();
-          if (name.trim() && !busy) void save();
+          if (!busy) void save();
         }}
       >
         {/* They lie in one cell, so the dialog keeps its height as the tabs change. */}
@@ -366,11 +362,7 @@ export function DetailsDialog({
             </div>
           ))}
         </div>
-        <FormFoot
-          onClose={onClose}
-          save={plan ? 'Schedule' : 'Save'}
-          disabled={!name.trim() || busy || (board && !details.actionsTo)}
-        />
+        <FormFoot onClose={onClose} save={plan ? 'Schedule' : 'Save'} disabled={busy} />
       </form>
     </Dialog>
   );

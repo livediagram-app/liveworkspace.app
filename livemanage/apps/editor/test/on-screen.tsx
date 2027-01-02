@@ -223,3 +223,10 @@ export const FULL: Partial<PersonFile> = {
   ],
   reminders: [{ id: 'r1', text: 'Ask about the course', doneOn: null, after: 'c2' }],
 };
+
+/** What a field says is wrong with it, as a screen reader is told: null unless it is marked and described. */
+export function wrongOn(field: HTMLElement): string | null {
+  const line = field.getAttribute('aria-describedby');
+  const marked = field.getAttribute('aria-invalid') === 'true' || field.hasAttribute('data-wrong');
+  return (marked && line && document.getElementById(line)?.textContent) || null;
+}

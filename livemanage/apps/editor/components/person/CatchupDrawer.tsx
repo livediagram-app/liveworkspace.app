@@ -3,7 +3,7 @@
 // One catchup: written, finished, or read back. What to bring to it stays beside it the whole time.
 import { RECORD_LIMITS, type Catchup, type Drafts } from '@livemanage/people';
 import { DateInput } from '@liveworkspace/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { fullDay } from '@/lib/person/dates';
 import { useSavedRecord } from '@/lib/person/useSavedRecord';
 import { track } from '@/lib/telemetry';
@@ -16,6 +16,7 @@ import { Beside, PerformanceStrips, ReminderForNext } from './CatchupBeside';
 import { Feelings, newTopic, SaveAsPerformance, Topic } from './CatchupFields';
 import { useCan, usePersonPage } from './context';
 import { Drawer } from './Drawer';
+import { showAlert } from './field-errors';
 import * as Icon from './icons';
 import { SaveNote, SaveWords, useSafeToLeave } from './SaveNote';
 import { ThemeField } from './ThemeField';
@@ -146,9 +147,11 @@ function CatchupWrite({ recordId, onClose }: { recordId: string | null; onClose:
       },
     });
   };
+  const form = useRef<HTMLDivElement>(null);
   const finish = async () => {
     set({ draft: false });
-    if (!(await saving.flush())) return;
+    // Why not is at the top, which may be a long way up from the button.
+    if (!(await saving.flush())) return showAlert(form.current);
     track('Record', 'Changed', 'Finished');
     toast.success('Catchup finished');
     onClose();
@@ -195,7 +198,10 @@ function CatchupWrite({ recordId, onClose }: { recordId: string | null; onClose:
         </>
       }
     >
-      <div className="flex items-start gap-5 max-[900px]:flex-col max-[900px]:items-stretch">
+      <div
+        ref={form}
+        className="flex items-start gap-5 max-[900px]:flex-col max-[900px]:items-stretch"
+      >
         {phone ? <Beside id={id} ensureId={ensureId} folded /> : null}
         <Card className="flex flex-1 flex-col gap-[22px] !p-[26px] max-sm:!border-0 max-sm:!bg-transparent max-sm:!p-0 max-sm:!shadow-none">
           <div>

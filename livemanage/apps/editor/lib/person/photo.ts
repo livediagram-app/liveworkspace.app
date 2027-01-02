@@ -46,10 +46,6 @@ const small = async (file: Blob, name: string) => {
   return new File([copy], name, { type: copy.type });
 };
 
-/** A picked photo as the page behind the form shows it, before it is kept anywhere. */
-export const draftPhoto = async (file: File): Promise<string> =>
-  blobToDataUrl(await small(file, file.name));
-
 /** Keeps a picked photo at `place`, and answers what the person's file calls it. */
 export async function keepPhoto(ownerId: string, file: File, place: PhotoPlace): Promise<string> {
   const here = place === 'browser';

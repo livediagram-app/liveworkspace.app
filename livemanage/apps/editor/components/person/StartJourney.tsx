@@ -21,9 +21,10 @@ import { AiDraft } from './AiDraft';
 import { IconBox, NOTE_FIELD, Press, Quiet } from './bits';
 import { firstName, usePersonPage } from './context';
 import { CoursePicker } from './CoursePicker';
+import { useProblems } from './field-errors';
 import { Choice, DialogFoot, Field, FormHead, InForm } from './Form';
 import { JourneyChoice, JourneyRow } from './JourneyChoice';
-import { JourneyFields } from './JourneyFields';
+import { JourneyFields, NO_NAME } from './JourneyFields';
 import { journeyHeroArt } from './hero-art';
 import * as Icon from './icons';
 
@@ -125,14 +126,21 @@ function Describe({ onPlan }: { onPlan: (plan: Plan) => void }) {
   const [goal, setGoal] = useState('');
   const [span, setSpan] = useState<Span>('3 months');
   const role = person.details.title.trim();
+  const problems = useProblems<'goal', HTMLDivElement>({
+    goal: !goal.trim() && 'Say what it should do, or pick an idea.',
+  });
   if (!on) return <Quiet className="py-10 text-center">AI is turned off in Settings.</Quiet>;
   return (
-    <div className="grid flex-1 gap-7 md:grid-cols-[minmax(0,1fr)_20rem]">
+    <div ref={problems.root} className="grid flex-1 gap-7 md:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="flex min-w-0 flex-col gap-5">
-        <Field label={`What Should This Journey Do for ${firstName(person.name)}?`}>
-          {(id) => (
+        <Field
+          label={`What Should This Journey Do for ${firstName(person.name)}?`}
+          wrong={problems.of('goal')}
+        >
+          {(id, told) => (
             <textarea
               id={id}
+              {...told}
               value={goal}
               maxLength={2_000}
               placeholder="Where they are now, where you want them to get to, and anything it has to include."
@@ -155,7 +163,7 @@ function Describe({ onPlan }: { onPlan: (plan: Plan) => void }) {
             kind="journey"
             label="Plan With AI"
             stay
-            ready={goal.trim() !== ''}
+            stop={problems.stop}
             sends={`Sends what you wrote${role ? ` and their job role, ${role},` : ''} to the AI below. Nothing else about them is added.`}
             ask={{ notes: `${goal.trim()}\n\nIt should take ${span}.`, about: role }}
             onDraft={onPlan}
@@ -209,8 +217,11 @@ export function StartJourney({ template, onClose }: { template?: string; onClose
   // Made for one line of work, so last for anyone in another.
   const forRole = (t: JourneyTemplate) => t.group === 'Starting' && t.families.length > 0;
   const pick = (next: JourneyTemplate) => setPlan(made(planOf(next)));
+  const problems = useProblems<'title', HTMLDivElement>({
+    title: !plan?.title.trim() && NO_NAME,
+  });
   const start = async () => {
-    if (!plan || !plan.title.trim() || busy) return;
+    if (!plan || busy || problems.stop()) return;
     setBusy(true);
     const record = tidyJourney({ ...plan, title: plan.title.trim() });
     const saved = await change<RecordDTO>('POST', 'records', { record });
@@ -246,6 +257,7 @@ export function StartJourney({ template, onClose }: { template?: string; onClose
         />
       )}
       <div
+        ref={problems.root}
         {...(plan
           ? {}
           : {
@@ -256,7 +268,11 @@ export function StartJourney({ template, onClose }: { template?: string; onClose
         className="flex min-h-[26rem] flex-1 flex-col gap-7 overflow-y-auto p-6 max-sm:p-4"
       >
         {plan ? (
-          <JourneyFields journey={plan} onChange={(next) => setPlan((now) => now && next(now))} />
+          <JourneyFields
+            journey={plan}
+            wrong={problems.of('title')}
+            onChange={(next) => setPlan((now) => now && next(now))}
+          />
         ) : way === 'ready' ? (
           <>
             <section className="flex flex-col gap-3">
@@ -298,7 +314,7 @@ export function StartJourney({ template, onClose }: { template?: string; onClose
           <Press
             look="own"
             className="!min-h-11 !text-sm"
-            disabled={busy || !plan.title.trim()}
+            disabled={busy}
             onClick={() => void start()}
           >
             Start Journey

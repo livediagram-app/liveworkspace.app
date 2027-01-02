@@ -19,6 +19,7 @@ import { refusalWords } from '@/lib/person/usePerson';
 import { track } from '@/lib/telemetry';
 import { LINE_FIELD, Press, Quiet } from './bits';
 import { firstName, usePersonPage } from './context';
+import { useProblems } from './field-errors';
 import { Choice, DialogFoot, Field, FormDialog, FormHead } from './Form';
 import { PeriodDays } from './PeriodDays';
 import { reminderHeroArt, reviewHeroArt, summaryHeroArt } from './hero-art';
@@ -122,6 +123,7 @@ export function AddReminder({ onClose }: { onClose: () => void }) {
   const toast = useToast();
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const problems = useProblems({ text: !text.trim() && 'Say what to bring up.' });
   const save = async () => {
     setBusy(true);
     const added = await change('POST', 'reminders', {
@@ -141,14 +143,16 @@ export function AddReminder({ onClose }: { onClose: () => void }) {
       help="reminders"
       subtitle={`Something to bring up with ${firstName(person.name)}. Nobody else is told.`}
       save="Add Reminder"
-      disabled={busy || !text.trim()}
+      disabled={busy}
+      problems={problems}
       onSave={() => void save()}
       onClose={onClose}
     >
-      <Field label="Bring Up">
-        {(id) => (
+      <Field label="Bring Up" wrong={problems.of('text')}>
+        {(id, told) => (
           <input
             id={id}
+            {...told}
             autoFocus
             maxLength={500}
             placeholder="Ask how it went"

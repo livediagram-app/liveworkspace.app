@@ -14,13 +14,14 @@ import { useState } from 'react';
 import type { Row } from '@/lib/person/reading';
 import { useJourneyChange } from '@/lib/person/useJourneyChange';
 import { track } from '@/lib/telemetry';
-import { ActionFields } from './ActionDialog';
+import { ActionFields, NO_ACTION } from './ActionDialog';
 import { GlyphButton, Press } from './bits';
 import { usePersonPage } from './context';
+import { useProblems } from './field-errors';
 import { FormDialog } from './Form';
 import { journeyHeroArt } from './hero-art';
 import * as Icon from './icons';
-import { JourneyFields } from './JourneyFields';
+import { JourneyFields, NO_NAME } from './JourneyFields';
 import { useOpenedOn } from './SaveNote';
 import { useDeleteRecord } from './useDeleteRecord';
 
@@ -38,6 +39,7 @@ export function EditJourney({ id, onClose }: { id: string; onClose: () => void }
   const { version, newer, conflict } = useOpenedOn(found?.row, busy, (theirs) => {
     if (theirs.kind === 'journey') setJourney(theirs);
   });
+  const problems = useProblems({ title: !journey?.title.trim() && NO_NAME });
   if (!journey || !found) return null;
   const save = async () => {
     setBusy(true);
@@ -63,12 +65,17 @@ export function EditJourney({ id, onClose }: { id: string; onClose: () => void }
         </GlyphButton>
       }
       save="Save"
-      disabled={busy || newer || !journey.title.trim()}
+      disabled={busy || newer}
+      problems={problems}
       onSave={() => void save()}
       onClose={onClose}
     >
       {conflict}
-      <JourneyFields journey={journey} onChange={(next) => setJourney((now) => now && next(now))} />
+      <JourneyFields
+        journey={journey}
+        wrong={problems.of('title')}
+        onChange={(next) => setJourney((now) => now && next(now))}
+      />
     </FormDialog>
   );
 }
@@ -110,6 +117,7 @@ function StepForm({
   };
   const [action, setAction] = useState<Action | null>(() => actionOf(made(journey)) ?? null);
   const [busy, setBusy] = useState(false);
+  const problems = useProblems({ text: !action?.text.trim() && NO_ACTION });
   if (!action || !was) return null;
   const isNew = was.action === null;
   const send = async (next: (now: Journey) => Journey) => {
@@ -149,11 +157,17 @@ function StepForm({
         )
       }
       save={isNew ? 'Make Action' : 'Save'}
-      disabled={busy || !text.trim()}
+      disabled={busy}
+      problems={problems}
       onSave={() => void send(write)}
       onClose={onClose}
     >
-      <ActionFields action={action} onChange={setAction} about={was.text} />
+      <ActionFields
+        action={action}
+        wrong={problems.of('text')}
+        onChange={setAction}
+        about={was.text}
+      />
     </FormDialog>
   );
 }

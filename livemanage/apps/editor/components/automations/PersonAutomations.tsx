@@ -14,7 +14,7 @@ const Screen = dynamic(() => import('./Screen').then((m) => m.Screen), { ssr: fa
 const Gate = dynamic(() => import('./Gate').then((m) => m.Gate), { ssr: false });
 
 export function PersonAutomations({ children }: { children: ReactNode }) {
-  const { person, as, offline, draft } = usePersonPage();
+  const { person, as, offline } = usePersonPage();
   const { syncToCloud } = useOfflineMoves();
   const { id: ownerId } = as.who;
   const shareCode = as.shareCode ?? null;
@@ -28,7 +28,7 @@ export function PersonAutomations({ children }: { children: ReactNode }) {
     level,
     structureReadOnly: level !== 'edit',
     offline,
-    hydrated: !draft,
+    hydrated: true,
     embed: false,
     signedIn,
     authLoaded: true,
@@ -40,14 +40,14 @@ export function PersonAutomations({ children }: { children: ReactNode }) {
         level,
         structureReadOnly: level !== 'edit',
         offline,
-        hydrated: !draft,
+        hydrated: true,
         embed: false,
         signedIn,
         authLoaded: true,
         viewer: ownerId || null,
         scope: scopeInput,
       }),
-    [level, offline, draft, signedIn, ownerId, scopeInput],
+    [level, offline, signedIn, ownerId, scopeInput],
   );
   const badges = useMemo(
     () => [...(signedIn ? [] : ['Sign In']), ...(offline ? ['Sync Person'] : [])],

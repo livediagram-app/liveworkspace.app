@@ -9,9 +9,10 @@ import {
   usePlanTarget,
 } from '@liveworkspace/workbench/components/send-to-plan/usePlanPick';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { LINE_FIELD, Press, Quiet } from './bits';
 import { firstName, usePersonPage } from './context';
+import { FieldError, told, WRONG_BOX } from './field-errors';
 import { Choice, Field, Part, Wrong } from './Form';
 import * as Icon from './icons';
 
@@ -24,6 +25,7 @@ const WHERE = [
 export function ActionsTo({
   value,
   board,
+  wrong,
   onBoard,
   onChange,
 }: {
@@ -31,6 +33,8 @@ export function ActionsTo({
   value: Where | null;
   /** A board is asked for, whether or not one is picked. */
   board: boolean;
+  /** Said while a board is asked for and none is picked. */
+  wrong: string | undefined;
   onBoard: (board: boolean) => void;
   onChange: (value: Where | null) => void;
 }) {
@@ -55,7 +59,7 @@ export function ActionsTo({
             }}
           />
           {board ? (
-            <Board value={value === 'file' ? null : value} onChange={onChange} />
+            <Board value={value === 'file' ? null : value} wrong={wrong} onChange={onChange} />
           ) : value === 'file' ? (
             <Quiet>
               Only in this file, for anyone who can open it. They go to nobody’s Inbox and no board.
@@ -97,12 +101,15 @@ export function WhereTheyGo({ onChange }: { onChange?: () => void }) {
 
 function Board({
   value,
+  wrong,
   onChange,
 }: {
   value: ActionsBoard | null;
+  wrong: string | undefined;
   onChange: (value: ActionsBoard) => void;
 }) {
   const { person } = usePersonPage();
+  const id = useId();
   const [query, setQuery] = useState('');
   const [plan, setPlan] = useState<{ id: string; title: string } | null>(null);
   const [attempt] = useState(newAttempt);
@@ -136,17 +143,27 @@ function Board({
   };
   return (
     <>
-      <SendPlanList
-        plans={listed}
-        query={query}
-        onQuery={setQuery}
-        pickedId={planId}
-        picked={plan}
-        onPick={setPlan}
-        newName={`Actions with ${firstName(person.name)}`}
-        onCreate={(name) => void make(name)}
-        creating={creating}
-      />
+      <div
+        role="group"
+        aria-label="Plan"
+        data-field=""
+        data-wrong={wrong ? '' : undefined}
+        aria-describedby={told(id, wrong)['aria-describedby']}
+        className={`flex flex-col gap-2.5 ${wrong ? WRONG_BOX : ''}`}
+      >
+        <SendPlanList
+          plans={listed}
+          query={query}
+          onQuery={setQuery}
+          pickedId={planId}
+          picked={plan}
+          onPick={setPlan}
+          newName={`Actions with ${firstName(person.name)}`}
+          onCreate={(name) => void make(name)}
+          creating={creating}
+        />
+        <FieldError id={id}>{wrong}</FieldError>
+      </div>
       {failed ? <Wrong>That plan didn’t get made. Try again in a moment.</Wrong> : null}
       {target.state === 'refused' ? (
         <Wrong>That plan can’t be opened for editing. Pick another.</Wrong>

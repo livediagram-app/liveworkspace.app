@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { plural } from '@/lib/person/dates';
 import { initialsOf, LINE_FIELD } from './bits';
+import type { Told } from './field-errors';
 import * as Icon from './icons';
 import { useListPlace } from './list-place';
 
@@ -43,6 +44,7 @@ export const InitialsDisc = ({ name }: { name: string }) => (
 
 export function PickField<T extends { key: string }>({
   id,
+  told,
   value,
   found,
   offers,
@@ -56,6 +58,8 @@ export function PickField<T extends { key: string }>({
   children,
 }: {
   id: string;
+  /** What is wrong with it, for a field that has to be filled. */
+  told?: Told;
   value: string;
   /** What matches the words typed so far, best first. */
   found: readonly T[];
@@ -167,6 +171,7 @@ export function PickField<T extends { key: string }>({
         aria-controls={listId}
         aria-autocomplete="list"
         aria-activedescendant={shown && on >= 0 ? `${listId}-${on}` : undefined}
+        {...told}
         placeholder={placeholder}
         onChange={(e) => {
           onType(e.target.value);
@@ -176,7 +181,8 @@ export function PickField<T extends { key: string }>({
         }}
         onFocus={() => {
           if (unasked.current) unasked.current = false;
-          else show();
+          // The list would cover the line that says what is wrong.
+          else if (!told?.['aria-invalid']) show();
         }}
         onClick={show}
         onBlur={(e) => {

@@ -28,17 +28,17 @@ export const TOO_LONG = 'That is too long for AI to read at once. Keep it under 
 
 /** Whether AI can be asked about this person: an account's file, by someone who may change it, with AI on. */
 function useMayAskAi(): boolean {
-  const { offline, as, draft } = usePersonPage();
+  const { offline, as } = usePersonPage();
   const can = useCan();
   const on = useAiEnabled();
-  return on && !offline && !draft && as.who.id !== '' && can('edit');
+  return on && !offline && as.who.id !== '' && can('edit');
 }
 
 /** Whether all that stands in the way is an account: AI needs the file to be in one, so its button says so. */
 function useAiNeedsSync(): boolean {
-  const { offline, as, draft } = usePersonPage();
+  const { offline, as } = usePersonPage();
   const can = useCan();
-  return useAiEnabled() && !draft && (offline || as.who.id === '') && can('edit');
+  return useAiEnabled() && (offline || as.who.id === '') && can('edit');
 }
 
 /** The draft, drawn by whoever asked for it. */
@@ -59,6 +59,7 @@ export function AiDraft<K extends Exclude<DraftKind, 'field'>>({
   ask = {},
   stay = false,
   ready = true,
+  stop,
   onDraft,
   children,
 }: {
@@ -71,6 +72,8 @@ export function AiDraft<K extends Exclude<DraftKind, 'field'>>({
   stay?: boolean;
   /** Whether there is enough to ask about. */
   ready?: boolean;
+  /** Says what is missing on its own field, and whether anything was. */
+  stop?: () => boolean;
   /** Given the draft instead of showing it here. */
   onDraft?: (draft: Drafts[K]) => void;
   /** The draft, and what puts it away. */
@@ -110,6 +113,7 @@ export function AiDraft<K extends Exclude<DraftKind, 'field'>>({
       </>
     ) : null;
   const send = async () => {
+    if (stop?.()) return;
     const mine = ++turn.current;
     setAt('busy');
     setSaid(null);

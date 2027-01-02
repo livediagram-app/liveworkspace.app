@@ -4,7 +4,7 @@ import { newDetails, type Journey, type PersonFile } from '@livemanage/people';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Overlays } from '@/components/shell/Overlays';
-import { ME, onScreen, wide } from '@/test/on-screen';
+import { ME, onScreen, wrongOn, wide } from '@/test/on-screen';
 import { JourneysView } from './JourneysView';
 
 const net = vi.hoisted(() => ({ ask: vi.fn(), courses: vi.fn() }));
@@ -324,7 +324,9 @@ describe('starting one', () => {
     });
     show({ file: holding(), over: { kind: 'start-journey' } });
     fireEvent.click(screen.getByRole('tab', { name: 'Plan With AI' }));
-    expect(screen.getByRole('button', { name: 'Ask AI' }).hasAttribute('disabled')).toBe(true);
+    press('Ask AI');
+    expect(wrongOn(screen.getByLabelText(/What Should This Journey Do/))).toMatch(/pick an idea/);
+    expect(net.ask).not.toHaveBeenCalled();
     press(/Lead a Team/);
     type(/What Should This Journey Do/, 'Run the month end close');
     fireEvent.click(screen.getByRole('button', { name: '6 months' }));

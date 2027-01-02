@@ -39,7 +39,7 @@ export function WriteWithAi({
   /** The field itself, with room for the button at its top right (`pr-12`). */
   children: ReactNode;
 }) {
-  const { person, as, today, offline, draft } = usePersonPage();
+  const { person, as, today, offline } = usePersonPage();
   const can = useCan();
   const on = useAiEnabled();
   const toast = useToast();
@@ -62,7 +62,7 @@ export function WriteWithAi({
       gone();
     };
   }, []);
-  if (off || !on || draft || !can('edit')) return children;
+  if (off || !on || !can('edit')) return children;
   const form = about.filter(Boolean).join('\n');
   const ready = !!period || !!text.trim() || !!form;
   const write = async () => {

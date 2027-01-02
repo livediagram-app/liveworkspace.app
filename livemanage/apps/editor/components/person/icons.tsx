@@ -1,6 +1,8 @@
 import { lucideGlyph } from '@liveworkspace/ui';
 import {
   lucideAlarmClock,
+  lucideCircleAlert,
+  lucideMinimize2,
   lucideCalendarRange,
   lucideFolder,
   lucideListTree,
@@ -63,6 +65,8 @@ import {
   lucideZap,
 } from '@liveworkspace/icons/lucide';
 
+export const Alert = lucideGlyph(lucideCircleAlert, 16);
+export const Smaller = lucideGlyph(lucideMinimize2, 18);
 export const Ai = lucideGlyph(lucideSparkles, 16);
 export const Write = lucideGlyph(lucideLightbulb, 16);
 export const Files = lucideGlyph(lucideFolder, 16);

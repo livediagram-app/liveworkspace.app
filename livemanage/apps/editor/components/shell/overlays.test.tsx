@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FULL, onScreen, wide } from '@/test/on-screen';
+import { FULL, onScreen, wide, wrongOn } from '@/test/on-screen';
 import { Overlays } from './Overlays';
 
 const net = vi.hoisted(() => ({
@@ -37,7 +37,9 @@ describe('a record', () => {
       over: { kind: 'record', record: 'performance', id: null },
     });
     const add = screen.getByRole('button', { name: 'Add Performance' });
-    expect(add.hasAttribute('disabled')).toBe(true);
+    fireEvent.click(add);
+    expect(wrongOn(screen.getByLabelText('What Happened'))).toBe('Say what happened.');
+    expect(page.asked).toEqual([]);
     press('Bad');
     type(/What|Title/, 'Missed the handover');
     type('Notes', 'No notes were left');
@@ -114,7 +116,8 @@ describe('Details', () => {
     const page = onScreen(<Overlays />, { file: FULL, over: { kind: 'details' } });
     type(/^Email/, 'priya@');
     fireEvent.submit(screen.getByLabelText('Name').closest('form')!);
-    expect(await screen.findByText(/isn’t a whole email address/)).toBeTruthy();
+    expect(wrongOn(screen.getByLabelText(/^Email/))).toBe('Type the whole email address.');
+    expect(document.activeElement).toBe(screen.getByLabelText(/^Email/));
     expect(page.file().details.email).toBeNull();
   });
 });
