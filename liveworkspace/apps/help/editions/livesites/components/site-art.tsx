@@ -357,7 +357,13 @@ export function AddressBar({
         className="fill-none stroke-emerald-500"
         strokeWidth={0.9}
       />
-      <Label x={x + 18} y={y + 8.5} size={8} weight={600} tone="body">
+      <Label
+        x={x + 18}
+        y={y + 8.5}
+        size={Math.min(8, (w - 24) / (address.length * 0.53))}
+        weight={600}
+        tone="body"
+      >
         {address}
       </Label>
     </g>

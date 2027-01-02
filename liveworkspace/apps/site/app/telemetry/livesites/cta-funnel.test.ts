@@ -54,6 +54,7 @@ describe('landingFunnel', () => {
       'Dashboard',
       'Help',
       'Community',
+      'Example',
     ]);
   });
 
@@ -88,7 +89,7 @@ describe('landingFunnel', () => {
     const empty = landingFunnel([]);
     expect(empty.surfaces).toEqual([]);
     expect(empty.total).toEqual({ views: 0, arrived: 0, created: 0 });
-    expect(empty.quiet).toHaveLength(10);
+    expect(empty.quiet).toHaveLength(11);
   });
 });
 
@@ -126,6 +127,19 @@ describe('bestSlot', () => {
   it('tags nothing without at least two slots to compare', () => {
     expect(bestSlot([slot('Home.Hero', 40, 30), slot('Home.Gallery', 5, 0)])).toBeNull();
     expect(bestSlot([])).toBeNull();
+  });
+});
+
+describe('the example sites', () => {
+  it('have a name of their own, and words for their button', () => {
+    expect(APP.funnel.surfaceLabel('Example')).toBe('Example Sites');
+    expect(ctaSourceLabel('Example.StartYourOwn')).toBe('Start Your Own Site');
+  });
+
+  it('count who came from one', () => {
+    const { surfaces, total } = landingFunnel([row('Cta', 'Opened', 'Example.StartYourOwn', 3)]);
+    expect(surfaces).toMatchObject([{ surface: 'Example', label: 'Example Sites', arrived: 3 }]);
+    expect(total.arrived).toBe(3);
   });
 });
 

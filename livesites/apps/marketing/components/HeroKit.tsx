@@ -99,8 +99,8 @@ export function HeroKit() {
           <span className="h-2 w-2 rounded-full bg-emerald-500" />
           Published
         </p>
-        <p className="mt-1.5 truncate rounded-md bg-(--hero-thumb) px-2 py-1 font-mono text-[11px] text-(--hero-link)">
-          livesites.app/live/harbour
+        <p className="mt-1.5 truncate rounded-md bg-(--hero-thumb) px-2 py-1 font-mono text-[10px] text-(--hero-link)">
+          livesites.app/live/northwind
         </p>
       </Piece>
     </div>

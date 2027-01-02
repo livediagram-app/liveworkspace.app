@@ -1,7 +1,8 @@
 // The three example sites the marketing pages draw (docs/specs/019-marketing/marketing-site.md "Example sites"):
 // a bakery, a software product and an architecture practice, each a home page drawn from these words and its Theme
 // at Desktop, Tablet and Phone (SiteFrame.tsx). They are examples made for the page, never customers, and the page
-// says so. Their colours are each site's own, the same in light and dark, as a published site's would be.
+// says so. Each is a real site too, at its address: @livesites/example-sites holds its pages, and example-tiles.test.ts
+// holds its home page to these words and colours. Their colours are each site's own, the same in light and dark, as a published site's would be.
 
 export type Breakpoint = 'desktop' | 'tablet' | 'phone';
 
@@ -113,7 +114,7 @@ export const BAKERY: ExampleSite = {
     surface: '#FBF7F0',
     ink: '#2B1D14',
     muted: '#5A4636',
-    accent: '#B4532A',
+    accent: '#A84A24',
     accentInk: '#FFF8EE',
     band: '#5B6236',
     bandInk: '#F6EFE4',
@@ -146,7 +147,7 @@ export const BAKERY: ExampleSite = {
     { title: 'Journal', route: '/journal', connected: 'livedocuments' },
     { title: 'Story', route: '/journal/*', connected: 'livedocuments' },
   ],
-  sections: ['Hero', 'Work', 'Articles', 'Forms'],
+  sections: ['Hero', 'Work', 'Articles', 'Call to Action'],
 };
 
 export const SOFTWARE: ExampleSite = {
@@ -248,8 +249,8 @@ export const ARCHITECTS: ExampleSite = {
     bg: '#EDEDE8',
     surface: '#E4E4DE',
     ink: '#111111',
-    muted: '#555555',
-    accent: '#E2351C',
+    muted: '#4F4F4A',
+    accent: '#BC220D',
     accentInk: '#FFFFFF',
     band: '#111111',
     bandInk: '#EDEDE8',
@@ -284,6 +285,10 @@ export const ARCHITECTS: ExampleSite = {
   ],
   sections: ['Hero', 'Work', 'Text', 'Articles'],
 };
+
+/** Where a tile goes: its site on this same host, `/live/<name>/`. */
+export const examplePath = (site: Pick<ExampleSite, 'address'>): string =>
+  `${site.address.slice(site.address.indexOf('/'))}/`;
 
 export const EXAMPLE_SITES: readonly ExampleSite[] = [BAKERY, SOFTWARE, ARCHITECTS];
 

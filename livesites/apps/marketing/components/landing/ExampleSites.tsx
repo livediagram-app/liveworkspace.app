@@ -1,18 +1,21 @@
 import { BrowserWindow } from '@liveworkspace/marketing-site/components/BrowserWindow';
 import {
   BAND_CARD,
+  BAND_CONTROL_HOVER,
   BAND_LEAD,
   BAND_SECTION,
   BAND_TITLE,
 } from '@liveworkspace/marketing-site/lib/band-classes';
 import { EYEBROW } from '@liveworkspace/marketing-site/lib/eyebrow';
 import { SiteFrame } from '../site-mock/SiteFrame';
-import { EXAMPLE_SITES } from '../site-mock/sites';
+import { EXAMPLE_SITES, examplePath } from '../site-mock/sites';
 
 // Example sites (docs/specs/019-marketing/marketing-site.md "Example sites"): three home pages made to show the
 // range one builder covers, a bakery, a software product and an architecture practice, each at Desktop with its
 // Phone page beside it, its Theme and the sections it is made of. They are examples, said so in the lead, never
-// customers. Each browser window is one picture to assistive tech, named by what it shows.
+// customers. Each tile opens its site, a real one at the address it shows (hosting.md "Example sites"), by one plain
+// link on that address which covers the whole tile: nothing of a site is fetched until it is followed. Each browser
+// window is one picture to assistive tech, named by what it shows.
 export function ExampleSites() {
   return (
     <section
@@ -33,7 +36,10 @@ export function ExampleSites() {
         </div>
         <ul className="mt-12 grid gap-8 lg:grid-cols-3">
           {EXAMPLE_SITES.map((site) => (
-            <li key={site.id} className={`${BAND_CARD} flex flex-col overflow-hidden`}>
+            <li
+              key={site.id}
+              className={`group relative flex flex-col overflow-hidden ${BAND_CARD} ${BAND_CONTROL_HOVER} has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-500`}
+            >
               <div className="relative bg-slate-50 p-4 pb-0 dark:bg-slate-950">
                 <BrowserWindow
                   address={site.address}
@@ -65,7 +71,14 @@ export function ExampleSites() {
                     {site.name}
                   </h3>
                   <p className="text-sm text-slate-600 dark:text-slate-300">
-                    {site.kind}, at <span className="font-medium">{site.address}</span>
+                    {site.kind}, at{' '}
+                    <a
+                      href={examplePath(site)}
+                      aria-label={`Open ${site.name}, an example site at ${site.address}`}
+                      className="font-medium text-brand-700 underline decoration-brand-700/30 underline-offset-4 outline-none group-hover:decoration-current after:absolute after:inset-0 after:content-[''] dark:text-brand-300 dark:decoration-brand-300/40"
+                    >
+                      {site.address}
+                    </a>
                   </p>
                 </div>
                 <dl className="mt-auto grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">

@@ -102,6 +102,9 @@ The slots:
 - `Closing`: the shared "Time to start" band (`StartDrawingCta`).
 - `Card`: the Start drawing card at the foot of the comparison and FAQ pages.
 - `Use` / `Closing` (the `Template` surface, [Template pages](marketing-site.md#template-pages)): a template page's **Use this template**, in its hero and again in its closing band (`/new?template=<kind>`). Since the template pages (Work Tracker 1580), a card in the landing gallery opens its template's page rather than creating it, so `Home.Gallery` counts only the gallery's links that still create (the blanks on Blank Slate); the click that creates from a template page is `Template.Use` or `Template.Closing`.
+- `StartYourOwn` (the `Example` surface, [Example sites](marketing-site.md)): an example site's **Start your own site**,
+  in its footer and on the page its order, sign-up or contact button opens (`/new`). An example's pages are not counted
+  as page views, so the surface has arrivals and sites created and no first step.
 - **Kept slots.** `HeaderDraw`, `HeaderIllustration`, `HeaderSession`, `HeroDraw`, `HeroBrainstorm`,
   `HeroCanvas`, `HeroBuild`, `HeroBlankDraw`, `HeroBlankSession`, `HeroBlankIllustration` and `GalleryDraw` stay in
   `CTA_SOURCES` with no link carrying them, so a page a browser still has cached reports and the dashboard labels
