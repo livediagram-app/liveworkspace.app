@@ -229,13 +229,15 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
   Pro keeps serving when they move to Free (nothing is deleted because a tier changed); only adding one is refused.
   The free `<name>.livesites.app` address is every tier's. With Pro off a deployment that has custom domains set up has
   them for every site ([custom-domains.md](../../../../livesites/docs/specs/040-publishing/custom-domains.md)).
-- **Reviews and rating scales in livemanage**: Free holds 2 performance reviews in one person's file (`personReviews`) and
-  the 1 to 5 scale; Pro has any number and a scale of your own (`ownRatingScale`). They follow the file's owner (its space's
-  tier), decided on the server. A downgrade deletes nothing: reviews past the limit and a scale already in use stay, and
-  only starting another or changing the scale waits
+- **Performance Reviews in livemanage**: Free holds 2 performance reviews in one person's file (`personReviews`), which the
+  comparison says as "2 for each person"; Pro has any number. It follows the file's owner (its space's tier), decided on the
+  server. A downgrade deletes nothing: reviews past the limit stay, and only starting another waits
   ([limits.md](../../../../livemanage/docs/specs/013-workspace/limits.md)).
+- **A rating scale of your own in livemanage is free on every tier** (owner, 2027-01-02) and is no limit. It was Pro's, as
+  `ownRatingScale`: the service still answers that key as `true` on every tier, so an app deployed or a page opened before
+  then allows it too. Nothing built since reads it, and a request for Pro naming it is taken as naming no limit.
 - **Pro's features**, the ones Free has none of: Public Roadmaps, Public Knowledgebases (Publish to the Web),
-  Subscribe to Calendar, Custom Domains, Your Own Rating Scale, Google Drive Sync and Diagrams Kept in GitHub. Everything else works on every tier, with the limits
+  Subscribe to Calendar, Custom Domains, Google Drive Sync and Diagrams Kept in GitHub. Everything else works on every tier, with the limits
   above (Reader Insights with its last 7 days).
 - **With Pro on, AI credits are the limit people meet** (Work Tracker 1588): a built-in AI operation that spends
   credits meets its month's credits first, never a fixed daily cap. Its daily caps become abuse ceilings, set so a
