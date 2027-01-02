@@ -234,6 +234,10 @@ body: { teamId, assigneeUserId?, assigneeMemberId?, actionName, description?, du
 answer: 202, the email worked out in the background
 ```
 
+An action assigned in a page's unsaved draft asks for nothing: the api sends its email and notification, by the same checks,
+at the Save that puts it on the page ([Reading and editing a
+page](../030-knowledgebase/editing.md#who-hears-of-a-comment-or-an-action-and-when)).
+
 The server, not the client, establishes every fact that matters:
 
 - verifies the **caller** can edit the document (the index's grant at Editor: assigning is an edit, §2 and

@@ -813,6 +813,8 @@ Each step is its own PR, and both products build and pass their tests after ever
        appearance too in livediagram and livehuddle) in all seven, the landscape bars (livediagram and livehuddle), the
        Collaborate panel (livediagram), the name prompt and the Assign Action dialog (liveplanner and livedocuments) and
        the Collaborators modal (livedocuments and liveknowledge).
+     - The `@` list of a comment box (`hooks/ui/useMentionAutocomplete`, `lib/mention-pick`) in the six with mentions, each
+       handing in its team's word and its scope.
      - Tests: the suites of these in `@liveworkspace/editor-suites`, with the Settings dialog's, search's and
        catalogue's, the preferences' and the accounts bridge's, run over each editor's binding. What those suites read
        of Settings comes through the workbench (`lib/suite-parts-testing`).

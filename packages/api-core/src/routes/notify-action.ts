@@ -22,8 +22,8 @@ import { teamTargets, type TeamPerson } from '@liveworkspace/auth-client';
 import type { ItemRouteContext } from './access';
 
 // Body caps: generous against any real action, tight against abuse.
-const ACTION_NAME_MAX = 200;
-const ACTION_DESCRIPTION_MAX = 2000;
+export const ACTION_NAME_MAX = 200;
+export const ACTION_DESCRIPTION_MAX = 2000;
 const ID_MAX = 200;
 
 const optionalId = (value: unknown): string | null | false =>
@@ -59,6 +59,97 @@ export type PushedAction<X> = {
   about: string;
 };
 
+/** Who is told of an assignment, and how. */
+export type ActionNoticeBindings<Env, X extends ActionItem, More extends object> = {
+  teamPeople: (env: Env, teamId: string) => Promise<TeamPerson[] | null>;
+  /** Whether this person may read the item now (@liveworkspace/index-app item-readers.ts): a team item's maker only
+   *  while they are one of its team's joined people. */
+  mayRead: (env: Env, item: X, personId: string) => Promise<boolean>;
+  getParticipant: (env: Env, personId: string) => Promise<{ name?: string | null } | null>;
+  push: (env: Env, action: PushedAction<X>) => Promise<unknown>;
+  email: (env: Env, action: AssignedAction<X, More>) => Promise<unknown>;
+};
+
+/** An assignment to tell of. `assignerId` is proven by the caller, never read from a body. */
+export type ActionNotice<X, More> = {
+  item: X;
+  assignerId: string;
+  /** Who signs it when the assigner has no profile name (their verified address). */
+  assignerFallbackName: string | null;
+  teamId: string;
+  assigneeUserId: string | null;
+  assigneeMemberId: string | null;
+  actionName: string;
+  description: string | null;
+  more: More;
+  target: PushedAction<X>['target'];
+  about: string;
+  /** False: the phone notification alone. */
+  emails: boolean;
+};
+
+/** Readies what tells an assignee, once the team as accounts holds it now has both people. Answers what sends it, or null
+ *  when it has not: nobody is told. */
+export function createActionNotices<Env, X extends ActionItem, More extends object>(
+  b: ActionNoticeBindings<Env, X, More>,
+) {
+  /** Can the assignee open the item (assigned-actions.md §4)? It is in the assigning team's library (an invited person
+   *  gets in on accepting), they own it, they have joined its own team, or they opened it through a share link before
+   *  (the index, asked for them with no team). */
+  const assigneeCanOpen = async (env: Env, item: X, teamId: string, assignee: TeamPerson) =>
+    item.teamId === teamId ||
+    (assignee.userId ? await b.mayRead(env, item, assignee.userId) : false);
+
+  return async function tellAssigned(
+    env: Env,
+    notice: ActionNotice<X, More>,
+  ): Promise<{ send: () => Promise<unknown>[] } | null> {
+    const { item, assignerId, teamId } = notice;
+    const people = await b.teamPeople(env, teamId);
+    // Someone removed from the team since stays out.
+    if (!people?.some((p) => p.userId === assignerId && p.status === 'joined')) return null;
+    const [assignee] = teamTargets(
+      people,
+      [{ userId: notice.assigneeUserId, memberId: notice.assigneeMemberId }],
+      assignerId,
+    );
+    if (!assignee) return null;
+    const [canOpen, assigner] = await Promise.all([
+      assigneeCanOpen(env, item, teamId, assignee),
+      b.getParticipant(env, assignerId),
+    ]);
+    const assignerName = assigner?.name ?? notice.assignerFallbackName;
+    const push = (assigneeUserId: string) =>
+      b.push(env, {
+        item,
+        assignerId,
+        assignerName,
+        assigneeUserId,
+        target: notice.target,
+        about: notice.about,
+      });
+    const email = () =>
+      b
+        .email(env, {
+          ...notice.more,
+          assignee,
+          assignerUserId: assignerId,
+          assignerName,
+          item,
+          assigneeCanOpen: canOpen,
+          actionName: notice.actionName,
+          description: notice.description,
+        })
+        .catch(() => {});
+    return {
+      send: () => [
+        ...(canOpen && assignee.userId ? [push(assignee.userId)] : []),
+        ...(notice.emails ? [email()] : []),
+      ],
+    };
+  };
+}
+
 export type NotifyActionBindings<
   C extends ItemRouteContext<unknown>,
   X extends ActionItem,
@@ -82,14 +173,7 @@ export type NotifyActionBindings<
   /** What else this product's action carries: its own fields, or the message of a 400. */
   readMore: (body: Record<string, unknown>) => More | string;
   itemMeta: (env: C['env'], itemId: string) => Promise<X | null>;
-  teamPeople: (env: C['env'], teamId: string) => Promise<TeamPerson[] | null>;
-  /** Whether this person may read the item now (@liveworkspace/index-app item-readers.ts): a team item's maker only
-   *  while they are one of its team's joined people. */
-  mayRead: (env: C['env'], item: X, personId: string) => Promise<boolean>;
-  getParticipant: (env: C['env'], personId: string) => Promise<{ name?: string | null } | null>;
-  push: (env: C['env'], action: PushedAction<X>) => Promise<unknown>;
-  email: (env: C['env'], action: AssignedAction<X, More>) => Promise<unknown>;
-};
+} & ActionNoticeBindings<C['env'], X, More>;
 
 export function createNotifyAction<
   C extends ItemRouteContext<unknown>,
@@ -98,18 +182,7 @@ export function createNotifyAction<
 >(b: NotifyActionBindings<C, X, More>) {
   const { json, badRequest, forbidden, notFound } = b.responses;
 
-  /** Can the assignee open the item (assigned-actions.md §4)? It is in the assigning team's library (an invited person
-   *  gets in on accepting), they own it, they have joined its own team, or they opened it through a share link before
-   *  (the index, asked for them with no team). */
-  async function assigneeCanOpen(
-    ctx: C,
-    item: X,
-    teamId: string,
-    assignee: TeamPerson,
-  ): Promise<boolean> {
-    if (item.teamId === teamId) return true;
-    return assignee.userId ? b.mayRead(ctx.env, item, assignee.userId) : false;
-  }
+  const tellAssigned = createActionNotices<C['env'], X, More>(b);
 
   return async function handleNotifyAction(ctx: C, id: string): Promise<Response> {
     if (ctx.request.method !== 'POST') return notFound();
@@ -151,48 +224,22 @@ export function createNotifyAction<
     if (!(await b.gateEdit(ctx, id))) return forbidden();
     const item = await b.itemMeta(ctx.env, id);
     if (!item) return notFound();
-    const people = await b.teamPeople(ctx.env, teamId);
-    // The token's claim, confirmed by the team as accounts holds it now (someone removed since stays out).
-    if (!people?.some((p) => p.userId === userId && p.status === 'joined')) return notFound();
-    const [assignee] = teamTargets(
-      people,
-      [{ userId: assigneeUserId, memberId: assigneeMemberId }],
-      userId,
-    );
-    if (!assignee) return notFound();
-    const [canOpen, assigner] = await Promise.all([
-      assigneeCanOpen(ctx, item, teamId, assignee),
-      b.getParticipant(ctx.env, userId),
-    ]);
-    const assignerName = assigner?.name ?? ctx.accountEmail ?? null;
-    if (canOpen && assignee.userId) {
-      ctx.waitUntil?.(
-        b.push(ctx.env, {
-          item,
-          assignerId: userId,
-          assignerName,
-          assigneeUserId: assignee.userId,
-          target: tabId && elementId ? { tabId, elementId } : null,
-          about: elementId || 'action',
-        }),
-      );
-    }
-    if (body.email !== false) {
-      ctx.waitUntil?.(
-        b
-          .email(ctx.env, {
-            ...more,
-            assignee,
-            assignerUserId: userId,
-            assignerName,
-            item,
-            assigneeCanOpen: canOpen,
-            actionName,
-            description,
-          })
-          .catch(() => {}),
-      );
-    }
+    const told = await tellAssigned(ctx.env, {
+      item,
+      assignerId: userId,
+      assignerFallbackName: ctx.accountEmail ?? null,
+      teamId,
+      assigneeUserId,
+      assigneeMemberId,
+      actionName,
+      description,
+      more,
+      target: tabId && elementId ? { tabId, elementId } : null,
+      about: elementId || 'action',
+      emails: body.email !== false,
+    });
+    if (!told) return notFound();
+    if (ctx.waitUntil) for (const sent of told.send()) ctx.waitUntil(sent);
     return json({ ok: true }, { status: 202 });
   };
 }

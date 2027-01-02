@@ -33,7 +33,6 @@ export const elementsForReader = comments.elementsForReader;
 export const redactTabDataAuthors = comments.redactTabDataAuthors;
 export const removeComment = comments.removeComment;
 export const findCommentHost = comments.findCommentHost;
-export const newCommentsBy = comments.newCommentsBy;
 
 // One tab's threads as the document listing serves them, a margin note's with the words it is on.
 export function threadsOfTab(

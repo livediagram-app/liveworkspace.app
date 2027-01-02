@@ -14,7 +14,11 @@
 // in full lets it back in for one more try, at most once a day (outbox-parked.ts). The drain is every room's
 // (@liveworkspace/index-app room/storage/outbox.ts); this names the document's tables, its Inbox rows and its numbers.
 
-import { collabIndexRowsFromElements, type Element } from '@liveknowledge/document';
+import {
+  collabIndexRowsFromElements,
+  elementsWithoutWaiting,
+  type Element,
+} from '@liveknowledge/document';
 import { isAccountIdShape } from '@liveknowledge/api-schema';
 import type { ContentSummary, ItemHead } from '@liveworkspace/index-app';
 import type { IndexAppClient, ItemSummary } from '@liveworkspace/index-client';
@@ -139,8 +143,11 @@ export function drainOutbox(
         const body = tab ? parseTabBody(tab.data) : { elements: [], owner: null };
         return {
           // A note on words is titled by its words in the Inbox (note-row-labels.ts).
+          // What only its draft has is in nobody's Inbox until Save (docs/specs/030-knowledgebase/editing.md).
           rows: withNoteQuotes(
-            collabIndexRowsFromElements(body.elements),
+            collabIndexRowsFromElements(
+              elementsWithoutWaiting({ ...body.body, elements: body.elements }),
+            ),
             body.elements,
             body.body,
           ),

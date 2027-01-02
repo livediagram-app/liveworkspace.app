@@ -40,4 +40,6 @@ Follow the references below only as needed; never upfront.
   the catalogue and drawing in `@liveworkspace/page-designs`, what each product keeps, a design as a picture
 - ./widget-menu.md - when working on a widget's right-click or long-press menu in any app (liveplanner's board
   widgets and Dashboard slots, the editors' Explorer panel): the one menu and opener, what opens it, what it holds
+- ./mention-picking.md - when working on what picking someone from a comment box's @ list does to the words, the space
+  and the caret in any app: the one hook every editor binds
 - ./blueprints/README.md - when implementing a workbench spec: the blueprints hold the engineering detail derived from it

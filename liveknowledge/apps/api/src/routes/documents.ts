@@ -24,6 +24,7 @@ import { keepStoredKnowledge } from '../knowledge/page-knowledge';
 import { documentSeen, seerFor } from '../knowledge/viewer-people';
 import type { Tab } from '@liveknowledge/document';
 import {
+  asSeeded,
   carriedKnowledgeStyle,
   isValidTab,
   migrateIncomingTab,
@@ -286,7 +287,8 @@ async function documentRequest(ctx: DocumentRouteContext): Promise<Response> {
       }
       // Tabs are the document's own (each document has its own store), so a seeded tab id can never name another
       // document's tab: a synced-back offline copy keeps its ids.
-      const seeded = incomingTabs;
+      // Nothing in them speaks for anyone but whoever brings them, so no later Save emails in another's name.
+      const seeded = incomingTabs?.map((tab) => asSeeded(tab, owner)) ?? null;
       const presentation = typeof body.presentation === 'string' ? body.presentation : null;
       // Only a genuine create takes the body's dates: a re-commit keeps the stored created date
       // (the upsert never rewrites it) and is modified now.

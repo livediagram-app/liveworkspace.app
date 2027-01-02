@@ -25,8 +25,6 @@ const ALLOW = new Set([
   'hooks/canvas/useEditorKeyboardShortcuts.ts',
   // Its option fields are DraftText, which keeps an input method's keys from every caller.
   'components/forms/builder/OptionsEditor.tsx',
-  // The comment box asks isComposingKey before it hands the mention list a key.
-  'hooks/ui/useMentionAutocomplete.ts',
   // Keys off a field: a list of people, and an Inbox card's own.
   'components/plan/PersonPicker.tsx',
   'components/inbox-card/inbox-card-keys.ts',
