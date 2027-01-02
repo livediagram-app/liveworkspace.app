@@ -2,8 +2,14 @@
 // by someone outside.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineItemKinds, defineTrigger, readItemRule, type ItemEvent } from '../../item';
-import { AUTOMATION_RUNS_PER_DAY } from '../../limits';
+import { AI_NOT_SET_UP } from '../../ai';
+import {
+  AUTOMATION_FAILURES_TO_PAUSE,
+  AUTOMATION_RUNS_PER_DAY,
+  AUTOMATION_WAITING_RUNS_MAX,
+} from '../../limits';
 import { listRuns, runsToday } from '../automation-log';
+import { AutomationTally } from '../automation-telemetry';
 import type { ItemRoomKit } from './kit';
 import { runItemRule, type ItemRunOptions } from './run';
 import { ANA, world } from './test-kit';
@@ -61,6 +67,14 @@ type Heard = {
   over: { result: string | null; why?: string }[];
 };
 
+// A connection that takes nothing, and why.
+const refusing = (code: string, reason: string): Partial<ItemRoomKit> => ({
+  sends: {
+    push: async (_item, messages) =>
+      messages.map((m) => ({ key: m.key, queued: false as const, reason, code })),
+  },
+});
+
 function letters(
   over: Partial<ItemRoomKit> = {},
   start: (kind: string, at: string) => WatchedStart | null = () => null,
@@ -111,7 +125,10 @@ beforeEach(() => {
   vi.spyOn(console, 'info').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe('a trigger whose steps are separate places', () => {
   it('goes on past a step that fails, and ends Failed with the first failure', async () => {
@@ -151,6 +168,82 @@ describe('a trigger whose steps are separate places', () => {
     expect(w.mailed.map((m) => m.to)).toEqual(['b@example.com']);
     expect(heard.ended).toHaveLength(1);
     expect(heard.ended[0]!.outcome).toMatchObject({ ok: true, reached: ['b@example.com'] });
+  });
+
+  it('does nothing again at any kind of place done before, and says so on its line', async () => {
+    const { w, heard, pushed, go } = letters({}, () => ({ skip: 'Sent already' }));
+    const run = await go([email({ owner: true }), card, slack]);
+    expect(w.mailed).toHaveLength(0);
+    expect(pushed).toHaveLength(0);
+    expect(w.posted).toHaveLength(0);
+    // Nothing was tried, so what the watch holds of each place stays as it is.
+    expect(heard.ended).toEqual([]);
+    expect(run?.result).toBe('done');
+    expect(run?.steps.slice(1)).toEqual(
+      [0, 1, 2].map(() => ({ kind: 'action', ok: true, text: 'Sent already' })),
+    );
+  });
+
+  it('tells the watch when nobody can say an email arrived, and still goes on', async () => {
+    const { w, heard, go } = letters({
+      mail: { ...world().kit.mail!, sendToPerson: async () => 'unsure' },
+    });
+    const run = await go([email({ owner: true }), slack]);
+    const text = 'The email to the owner may have been sent: nobody can say';
+    expect(heard.ended[0]!.outcome).toEqual({ ok: false, text, unsure: true });
+    expect(run).toMatchObject({ result: 'failed', reason: text });
+    expect(w.posted).toHaveLength(1);
+  });
+
+  it('tries a full connection again an hour later, and the other places still go', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2027-01-14T10:00:00Z') });
+    const { w, heard, go } = letters(refusing('webhook_full', 'Leads is full'));
+    const run = await go([slack, email({ owner: true })]);
+    expect(heard.ended[0]!.outcome).toEqual({
+      ok: false,
+      text: 'Leads is full',
+      limit: { until: Date.parse('2027-01-14T11:00:00Z') },
+    });
+    expect(run).toMatchObject({ result: 'failed', reason: 'Leads is full' });
+    expect(w.mailed).toHaveLength(1);
+  });
+
+  it('names the connection that failed when ten runs in a row pause the rule', async () => {
+    const { w, go } = letters(refusing('webhook_paused', 'Leads is paused'));
+    await go([slack, email({ owner: true })]);
+    const rule = w.engine.store.list()[0]!;
+    for (let i = 1; i < AUTOMATION_FAILURES_TO_PAUSE; i += 1) {
+      expect(w.engine.store.get(rule.id)!.enabled).toBe(true);
+      const event: ItemEvent = { id: `more-${i}`, kind: 'letter', at: Date.now() };
+      await runItemRule(w.engine.deps()!, { outline: null, today: 0 }, rule, event);
+    }
+    expect(w.engine.store.get(rule.id)).toMatchObject({
+      enabled: false,
+      paused: { reason: 'Leads is paused', webhook: 'w1' },
+    });
+    expect(w.mailed).toHaveLength(AUTOMATION_FAILURES_TO_PAUSE);
+  });
+
+  it('goes on past a summary that fails', async () => {
+    const { w, go } = letters();
+    const run = await go([{ kind: 'ai', task: 'summarise' }, email({ owner: true })]);
+    expect(run).toMatchObject({ result: 'failed', reason: AI_NOT_SET_UP });
+    expect(w.mailed).toHaveLength(1);
+  });
+
+  it('stops at a Wait there is no room to hold, so what was to come later never goes at once', async () => {
+    const { w, go } = letters();
+    w.sql.exec(
+      `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ${AUTOMATION_WAITING_RUNS_MAX})
+       INSERT INTO automation_waiting (id, rule_id, at, event) SELECT 'w' || i, 'r', 9e15, '{}' FROM n`,
+    );
+    const run = await go([email({ owner: true }), { kind: 'wait', hours: 48 }, slack]);
+    expect(run).toMatchObject({
+      result: 'failed',
+      reason: 'Too many runs are waiting in this site',
+    });
+    expect(w.mailed).toHaveLength(1);
+    expect(w.posted).toHaveLength(0);
   });
 
   it('says when a day’s limit held some back, and when it starts again', async () => {
@@ -223,6 +316,39 @@ describe('a run that never starts', () => {
     });
   });
 
+  it('leaves a rule someone turned off meanwhile as they left it, and counts no pause', async () => {
+    const paused = async (meanwhile: (w: ReturnType<typeof world>, id: string) => void) => {
+      const { w, event } = letters({
+        before: async (rule) => {
+          meanwhile(w, rule.id);
+          return { pause: 'Stopped: no access to this site' };
+        },
+      });
+      const rule = w.rule({ trigger: { kind: 'letter' }, steps: [email({ owner: true })] });
+      const tally = new AutomationTally();
+      const run = await runItemRule(
+        w.engine.deps()!,
+        { outline: null, today: 0, tally },
+        rule,
+        event,
+      );
+      expect(run).toMatchObject({ result: 'skipped', reason: 'Stopped: no access to this site' });
+      expect(w.mailed).toHaveLength(0);
+      const counted: unknown[] = [];
+      await tally.flush(async (events) => void counted.push(...events.map((e) => e.type)));
+      return { rule: w.engine.store.get(rule.id)!, counted };
+    };
+    const on = await paused(() => {});
+    expect(on.rule.paused).toBeDefined();
+    expect(on.counted).toContain('AutomationPaused');
+    const off = await paused((w, id) =>
+      w.engine.store.update({ ...w.engine.store.get(id)!, enabled: false }),
+    );
+    expect(off.rule.enabled).toBe(false);
+    expect(off.rule.paused).toBeUndefined();
+    expect(off.counted).not.toContain('AutomationPaused');
+  });
+
   it('by hand spends nothing, counts nothing and never counts toward a pause', async () => {
     const { w, go } = letters();
     const spend = vi.fn(async () => ({ ok: false, used: 250, limit: 250 }));
@@ -273,6 +399,18 @@ describe('Replies Go To', () => {
       body: { steps: [{ replyTo: 'visitor' }] },
     });
     expect(readItemRule(body(plain, 'manual'), KINDS)).toMatchObject({ path: 'steps.0.replyTo' });
+  });
+
+  it('may only be The Visitor or nobody, never an address of the rule’s own', () => {
+    const to = (replyTo: unknown) =>
+      readItemRule(body({ ...email({ owner: true }, { replyTo }), body: 'Hi' }), KINDS);
+    for (const other of ['someone@example.com', '{{letter.from}}', true])
+      expect(to(other)).toMatchObject({
+        path: 'steps.0.replyTo',
+        error: expect.any(String),
+      });
+    expect(to('nobody')).toMatchObject({ body: { steps: [{ kind: 'email' }] } });
+    expect(JSON.stringify(to('nobody'))).not.toContain('replyTo');
   });
 
   it('takes a value of a family by any id, and no other', () => {

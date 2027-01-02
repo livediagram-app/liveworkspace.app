@@ -163,6 +163,38 @@ describe('a rule’s email', () => {
     expect(await gone.sendToPerson('ana', message)).toBe(true);
   });
 
+  it('says nobody can tell when the send got no answer, never that it failed or arrived', async () => {
+    const mail = kitMail({ ...input, send: async () => ({ sent: false, unsure: true }) })!;
+    expect(await mail.sendToPerson('ana', message)).toBe('unsure');
+  });
+
+  it('carries a visitor’s words past notification settings, and only those', async () => {
+    // Ana turned off mail about work: the app answers her address for a direct message alone.
+    const addressOf = async (_personId: string, direct?: boolean) =>
+      direct ? 'ana@example.com' : undefined;
+    const mail = kitMail({ ...input, addressOf })!;
+    const before = sent.length;
+    expect(await mail.sendToPerson('ana', message)).toBe(false);
+    expect(sent).toHaveLength(before);
+    expect(await mail.sendToPerson('ana', { ...message, direct: true })).toBe(true);
+    expect(sent).toHaveLength(before + 1);
+    expect(String(sent.at(-1)!['html'])).toContain('someone wrote to you through your document');
+  });
+
+  it('sends replies to the visitor when the message names them, and nowhere else otherwise', async () => {
+    const mail = kitMail(input)!;
+    const links = { unsubscribeUrl: 'u', unsubscribePage: 'p' };
+    const replying = { ...message, replyTo: 'visitor@example.com' };
+    await mail.sendToPerson('ana', replying);
+    expect(sent.at(-1)).toMatchObject({ to: 'ana@example.com', replyTo: 'visitor@example.com' });
+    await mail.sendToAddress('kim@example.com', replying, links);
+    expect(sent.at(-1)).toMatchObject({ to: 'kim@example.com', replyTo: 'visitor@example.com' });
+    await mail.sendToPerson('ana', message);
+    expect(sent.at(-1)).not.toHaveProperty('replyTo');
+    await mail.sendToAddress('kim@example.com', message, links);
+    expect(sent.at(-1)).not.toHaveProperty('replyTo');
+  });
+
   it('goes to a typed-in address with its own unsubscribe', async () => {
     const mail = kitMail(input)!;
     await mail.sendToAddress('kim@example.com', message, {

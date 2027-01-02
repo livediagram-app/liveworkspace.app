@@ -49,6 +49,15 @@ describe('a rule’s email to a person', () => {
     expect(section['outro']).toContain('<strong>an item</strong>');
     expect(section['footer']).toContain('a rule in an item you work on');
   });
+
+  it('says someone wrote to them, and to change the rule, when it carries a visitor’s words', () => {
+    const mail = itemAutomationEmail(look('site'), { ...input, direct: true });
+    const section = JSON.parse(mail.html) as Record<string, string>;
+    // Notification settings don't hold this one back, so the footer never offers them as the way to stop it.
+    expect(section['footer']).toBe(
+      'You’re receiving this because someone wrote to you through your site. To stop these emails, change the rule above in the site’s Automations.',
+    );
+  });
 });
 
 describe('a rule’s email to a typed-in address', () => {
