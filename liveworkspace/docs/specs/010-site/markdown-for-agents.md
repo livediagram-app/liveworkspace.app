@@ -54,7 +54,7 @@ own components on the sites), never by scraping a page at request time. After `n
 sitemap page's exported HTML and writes the Markdown beside it:
 
 - a front matter block: `title`, `description` and `url` (the page's canonical address), from the page's own head;
-- the page's `<main>`, as GitHub-flavoured Markdown: headings, paragraphs, lists, tables, code, quotes, links and
+- the page's `<main>`, as GitHub-flavoured Markdown: headings, paragraphs, lists, tables, code as written, quotes, links and
   pictures, with `# <title>` first when the page has no heading of its own;
 - without what only a browser needs: scripts, styles, inline SVG, buttons, forms, navigation, dialogs, anything
   hidden or `aria-hidden`, pictures inlined as `data:` addresses, and any element marked `data-agent-skip` (page
