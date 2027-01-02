@@ -94,6 +94,14 @@ export const relayTabRename: (
   name: string,
 ) => Promise<boolean> = room.relayTabRename;
 
+// A tab saved with no room open to say so: everyone reads it as stored.
+export const relayTabSaved: (
+  env: Env,
+  projectId: string,
+  tabId: string,
+  rev: number,
+) => Promise<boolean> = room.relayTabSaved;
+
 // An agent's form write (docs/specs/030-forms/forms.md "Agents"), as the ops an editor's own edit sends: its form
 // and name as one `tab-meta`. Logged under `tag`; answers how many reached the room.
 export const relayRoomOps: (

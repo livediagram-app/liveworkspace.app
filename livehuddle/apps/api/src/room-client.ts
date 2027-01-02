@@ -76,6 +76,14 @@ export const relayTabRename: (
   name: string,
 ) => Promise<boolean> = room.relayTabRename;
 
+// A tab saved with no room open to say so: everyone reads it as stored.
+export const relayTabSaved: (
+  env: Env,
+  documentId: string,
+  tabId: string,
+  rev: number,
+) => Promise<boolean> = room.relayTabSaved;
+
 // Every selection on the tab (docs/specs/024-agents/agent-changesets.md "Held elements"); null when the room cannot
 // answer in time.
 export const readRoomSelections = room.readRoomSelections;

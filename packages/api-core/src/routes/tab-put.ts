@@ -208,6 +208,9 @@ export type TabSaveBindings<
       ) => Promise<void>)
     | null;
   indexApp: (env: C['env']) => Parameters<typeof confirmTabConnection>[0];
+  /** Tells the item's room that the tab is stored at `rev`, for everyone to read it. Called for a save whose editor had
+   *  no open room to tell it in: a page that closed or reloaded, or one just back online. */
+  tellRoom: (env: C['env'], itemId: string, tabId: string, rev: number) => Promise<unknown>;
   /** The writer's own new comments in this save, read from the authors the server just set, and who is told of them
    *  by email and on their phone. Null in a product whose elements take no comments. */
   comments: {
@@ -429,6 +432,9 @@ function tabPut<
         ctx.waitUntil?.(confirmTabConnection(b.indexApp(env), id, tabId, connection));
       }
       tellOfComments(step, sanitised, previous, writer?.name ?? null);
+      // An editor whose room is open says where it stood in it, and relays its own save once this answers.
+      if (request.headers.get('X-Room-Cursor') === null)
+        ctx.waitUntil?.(b.tellRoom(env, id, tabId, rev));
       // Echo what was just written instead of reading it back; folder is link metadata the client strips before
       // persisting, so it is absent by design.
       return {

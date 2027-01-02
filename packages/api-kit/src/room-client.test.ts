@@ -166,6 +166,9 @@ describe('relays', () => {
         { id: 'c', name: 'C', orderIndex: 2, folder: 'G' },
       ]),
     ).toBe(true);
+    expect(await client.relayTabSaved(env, 'd1', 't1', 4)).toBe(true);
+    const saved = JSON.parse(fetch.mock.calls[4]![1]!.body as string) as { op: unknown };
+    expect(saved.op).toMatchObject({ kind: 'tab-saved', tabId: 't1', rev: 4, refetch: true });
     const renameBody = JSON.parse(fetch.mock.calls[3]![1]!.body as string) as { op: unknown };
     expect(renameBody.op).toEqual({
       kind: 'design-meta',
@@ -203,6 +206,12 @@ describe('relays', () => {
     expect(warn).toHaveBeenLastCalledWith('[room-mutation] design-meta did not reach the room', {
       designId: 'd1',
       error: 'Error: down',
+    });
+    expect(await client.relayTabSaved(refused, 'd1', 't1', 4)).toBe(false);
+    expect(warn).toHaveBeenLastCalledWith('[room-mutation] tab-saved did not reach the room', {
+      designId: 'd1',
+      tabId: 't1',
+      error: 'status 503',
     });
     expect(await client.relayTabRename(refused, 'd1', 't1', 'N')).toBe(false);
     expect(warn).toHaveBeenLastCalledWith('[room-mutation] tab-meta did not reach the room', {

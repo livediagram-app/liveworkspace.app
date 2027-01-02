@@ -1,5 +1,6 @@
 import type { AgentPresenceWrite } from './room-agent-presence';
 import { LEDGER_LOCK_ELEMENTS_MAX } from './room-ledger-store';
+import { ZERO_DIGEST, type TabSavedOp } from '@liveworkspace/api-schema/tab-delta';
 
 // The api Worker's calls into an item's realtime room (each product's docs/specs/012-collaboration/collab-race-hardening.md):
 // reading its collaboration ledger to merge a save, and handing it a change the api made. Every product's
@@ -314,6 +315,20 @@ export function createRoomClient<
     );
   }
 
+  // A tab saved by an editor whose room was not open to say so (each product's docs/specs/012-collaboration/
+  // resync-without-reload.md "A save the room never heard of"): everyone reads the tab as it is stored. The same op an
+  // editor sends after a save it could not relay. Best-effort and logged.
+  function relayTabSaved(env: Env, roomId: string, tabId: string, rev: number): Promise<boolean> {
+    const op: TabSavedOp = { kind: 'tab-saved', tabId, rev, digest: ZERO_DIGEST, refetch: true };
+    return relayMutation(env, roomId, op, (error) =>
+      console.warn('[room-mutation] tab-saved did not reach the room', {
+        ...idField(roomId),
+        tabId,
+        error,
+      }),
+    );
+  }
+
   // Several ops an agent's write made, in order (an agent's Pages edit, a form write). Best-effort and logged under
   // `tag`, like the tab rename relay; answers how many reached the room.
   async function relayRoomOps(
@@ -456,6 +471,7 @@ export function createRoomClient<
     relayChangeset,
     relayItemRename,
     relayTabRename,
+    relayTabSaved,
     relayRoomOps,
     readRoomSelections,
     broadcastShareOp,

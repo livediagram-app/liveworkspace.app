@@ -93,3 +93,25 @@ export function opsWithinRelay<Op extends { kind: string }>(
   });
   return { ops: refetch ? kept : ops, refetch };
 }
+
+type Reads = (scope: { tabIds?: string[]; joined?: boolean }) => Promise<unknown>;
+
+// How long a tab not open here waits for the others saved with it, and for the tab list stored after them, before the
+// list is read. Safe range: 0 to 2 s.
+const LIST_READ_MS = 300;
+let listRead: (() => void) | null = null;
+
+/** A `tab-saved` that asks for a read (`refetch`): the tab is read again in place. One whose content is not held here
+ *  shows its name alone, and one added meanwhile nothing at all, so the item's stored list is read for it, once for all
+ *  saved together (resync-without-reload.md "A save the room never heard of"). */
+export function readSavedTab(tabId: string, loaded: boolean, read: Reads): void {
+  if (loaded) {
+    void read({ tabIds: [tabId] });
+    return;
+  }
+  if (!listRead) setTimeout(() => listRead?.(), LIST_READ_MS);
+  listRead = () => {
+    listRead = null;
+    void read({ joined: true });
+  };
+}

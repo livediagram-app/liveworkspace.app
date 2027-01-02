@@ -24,7 +24,7 @@ export type InternalBody = Record<string, unknown> | null;
 
 export type RoomInternalBindings<R extends InternalRoomBase> = {
   /** The room ops the worker originates through /mutation (a comment, an agent changeset, a rename, and what else this
-   *  product's api writes): any other kind is refused. */
+   *  product's api writes): any other kind is refused, but for `tab-saved`, which every product's tab save sends. */
   mutationKinds: ReadonlySet<string>;
   /** An op as the room's sockets are sent it. */
   opForTheWire: (op: unknown) => unknown;
@@ -89,7 +89,7 @@ export function createRoomInternal<R extends InternalRoomBase>(b: RoomInternalBi
     if (post && url.pathname === '/mutation') {
       const op = (await readBody(request))?.op;
       const kind = (op as { kind?: unknown } | undefined)?.kind;
-      if (typeof kind !== 'string' || !b.mutationKinds.has(kind)) {
+      if (typeof kind !== 'string' || !(kind === 'tab-saved' || b.mutationKinds.has(kind))) {
         return new Response('bad op', { status: 400 });
       }
       room.sequenceMutation('system', b.opForTheWire(op));

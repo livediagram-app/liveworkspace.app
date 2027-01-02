@@ -7,6 +7,7 @@ import {
   opsNotIn,
   opsOfSave,
   opsWithinRelay,
+  readSavedTab,
 } from './tab-saved';
 
 // A landed save announced to the room (each product's docs/specs/006-*/delta-saves.md "A peer's save moves the base
@@ -124,5 +125,24 @@ describe('a save and the revision it wrote', () => {
       [7, true],
       [0, true],
     ]);
+  });
+});
+
+// resync-without-reload.md "A save the room never heard of".
+describe('readSavedTab', () => {
+  it('reads an open tab at once, and the list once for all the others saved together', () => {
+    vi.useFakeTimers();
+    const read = vi.fn(async () => {});
+    readSavedTab('open', true, read);
+    expect(read.mock.calls).toEqual([[{ tabIds: ['open'] }]]);
+    readSavedTab('a', false, read);
+    readSavedTab('b', false, read);
+    expect(read).toHaveBeenCalledTimes(1);
+    vi.runAllTimers();
+    expect(read.mock.calls.slice(1)).toEqual([[{ joined: true }]]);
+    readSavedTab('c', false, read);
+    vi.runAllTimers();
+    expect(read).toHaveBeenCalledTimes(3);
+    vi.useRealTimers();
   });
 });
