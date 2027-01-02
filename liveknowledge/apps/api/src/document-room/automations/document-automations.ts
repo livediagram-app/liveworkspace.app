@@ -6,6 +6,7 @@
 import {
   collabIndexRowsFromElements,
   elementsWithoutWaiting,
+  type CollabIndexRows,
   type Element,
 } from '@liveknowledge/document';
 import { KINDS, REVIEW_DUE_EVENT } from '@liveknowledge/document/automations';
@@ -29,18 +30,22 @@ import { documentKit } from './document-kit';
 export const newDocumentAutomations = (room: DocumentRoom): ItemEngine =>
   newRoomEngine(room, { kinds: KINDS, kit: () => documentKit(room) });
 
+/** A stored page's threads and actions as the rules hear them: what only its draft has waits for Save
+ *  (docs/specs/030-knowledgebase/editing.md "Who hears of a comment or an action, and when"). */
+export function collabRowsOf(data: string): CollabIndexRows {
+  const elements = tabElements(data) as Element[];
+  // The body is read again only when it may hold a draft.
+  return collabIndexRowsFromElements(
+    data.includes('"draft":')
+      ? elementsWithoutWaiting({ ...(JSON.parse(data) as object), elements })
+      : elements,
+  );
+}
+
 /** The comment and action triggers' watch over each tab's threads. */
 export const newCollabWatch = (room: DocumentRoom): CollabWatch =>
   newRoomCollabWatch(room, {
-    rows: (data) => {
-      const elements = tabElements(data) as Element[];
-      // The body is read again only when it may hold a draft, whose own threads and actions no rule hears before Save.
-      return collabIndexRowsFromElements(
-        data.includes('"draft":')
-          ? elementsWithoutWaiting({ ...(JSON.parse(data) as object), elements })
-          : elements,
-      );
-    },
+    rows: collabRowsOf,
   });
 
 /** Where the document stands at the index. */
