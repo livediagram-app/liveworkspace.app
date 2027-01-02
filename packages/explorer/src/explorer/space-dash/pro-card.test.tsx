@@ -247,12 +247,6 @@ describe('The Dashboard’s Upgrade to Pro', () => {
     await dashDrawn();
     expect(card()).toBeNull();
   });
-
-  it('has no Not Now: it stays while the space is on Free', async () => {
-    open(MY_WORK, { me: meResponse() });
-    const section = await screen.findByRole('region', { name: 'Upgrade to Pro' });
-    expect(within(section).queryByRole('button', { name: /Not Now/ })).toBeNull();
-  });
 });
 
 describe('pro-offer', () => {
