@@ -333,6 +333,38 @@ export function describeCliRun<Io extends FakeIo>(
       });
     });
 
+    it('write a file from an api path as its bytes, and never to a terminal', async () => {
+      const bytes = Uint8Array.from({ length: 256 }, (_, i) => i);
+      const picture: Route = (_, url) =>
+        url.pathname === '/api/picture'
+          ? new Response(bytes, { headers: { 'Content-Type': 'image/png' } })
+          : undefined;
+      const routes = [capabilities, picture];
+      const piped = signedIn({ routes });
+      expect(await cli(['api', 'GET', '/picture'], piped)).toMatchObject({ code: 0, out: '' });
+      expect(piped.outBytes()).toEqual(bytes);
+
+      const terminal = signedIn({ routes, stdoutIsTTY: true });
+      expect(await cli(['api', 'GET', '/picture'], terminal)).toMatchObject({
+        code: 2,
+        out: '',
+        err: `error: That is a file (image/png, 256 bytes), not text\nhint: ${product} api GET /picture > file\n`,
+      });
+      expect(terminal.outBytes()).toHaveLength(0);
+
+      for (const flag of ['--json', '--json=status']) {
+        const json = signedIn({ routes });
+        const answer = await cli(['api', 'GET', '/picture', flag], json);
+        expect(answer).toMatchObject({ code: 2, out: '' });
+        expect(JSON.parse(answer.err)).toEqual({
+          error: 'usage',
+          message: 'That is a file (image/png, 256 bytes), not text, so --json cannot print it',
+          hint: `${product} api GET /picture > file`,
+        });
+        expect(json.outBytes()).toHaveLength(0);
+      }
+    });
+
     it('refuse a bad method, a URL, a whole-tab save and a missing body file', async () => {
       expect((await cli(['api', 'FETCH', `/${items}`])).err).toContain(
         'FETCH is not one of GET, POST, PUT, PATCH, DELETE',

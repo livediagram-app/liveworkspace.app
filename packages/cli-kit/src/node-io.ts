@@ -77,6 +77,9 @@ export function nodeIo(): CliIo {
   return {
     env: process.env,
     stdout: (text) => void process.stdout.write(text),
+    // A write that fails is the stream's `error`, the entry's to answer (a closed pipe ends quietly).
+    stdoutBytes: (data) =>
+      new Promise((resolve) => void process.stdout.write(data, () => resolve())),
     stderr: (text) => void process.stderr.write(text),
     readStdin,
     stdinIsTTY: Boolean(process.stdin.isTTY),
