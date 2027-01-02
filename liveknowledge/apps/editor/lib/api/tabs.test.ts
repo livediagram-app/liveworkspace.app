@@ -53,7 +53,7 @@ describe('flushDocumentSavesBeacon: the page tree', () => {
     });
     const meta = fetched.mock.calls.find(([url]) => url === '/api/documents/diag-1')!;
     expect(JSON.parse(sentText(meta[1]))).toEqual({
-      name: 'My diagram',
+      // No name: it did not change, and another tab of this browser may have given it a new one since.
       tabs: [
         { id: 'root', folder: 'f', folderColor: null, parent: null },
         { id: 'child', parent: 'root' },
