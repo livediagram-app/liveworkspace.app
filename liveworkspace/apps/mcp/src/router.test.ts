@@ -621,6 +621,22 @@ describe('core verbs', () => {
     ]);
     const capped = await tool('find_items', { kind: 'plan', where: 'trash', limit: 1 });
     expect(capped.structuredContent!.items).toEqual([expect.objectContaining({ ref: 'plan:P1' })]);
+    expect(capped.structuredContent!.more).toContain('plan');
+  });
+
+  it('find_items names the kinds cut at the limit, and only those', async () => {
+    const rows = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `I${i}`, name: 'A' }));
+    answers['livediagram.find_documents'] = () => ({ count: 51, documents: rows(51) });
+    answers['liveplanner.find_projects'] = () => ({ count: 50, projects: rows(50) });
+    const full = (await tool('find_items', { limit: 50 })).structuredContent!;
+    expect(full.count).toBe(100);
+    expect(full.items).toHaveLength(100);
+    expect(full.more).toBe(
+      'Only the first 50 are shown of these kinds, which have more: diagram. ' +
+        'Call find_items again with a narrower query for the rest.',
+    );
+    const asked = calls.filter((c) => c.method === 'tools/call');
+    expect(asked.every((c) => c.args!.limit === 51)).toBe(true);
   });
 
   it('create_item makes a deck from livedocuments’ blank slide deck and answers its ref', async () => {

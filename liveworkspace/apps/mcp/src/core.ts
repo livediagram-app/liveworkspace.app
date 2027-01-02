@@ -120,21 +120,16 @@ function errorText(result: ToolResult): string {
   return result.content.find((c) => c.type === 'text')?.text ?? 'failed';
 }
 
-// An app's Trash narrowed as find_items narrows a library: list_trash takes no query or limit, so the words (each in
-// the name, case aside) and a limit asked for are applied here, or the whole Trash came back whatever was asked.
-function inTrash(
-  items: Record<string, unknown>[],
-  query: unknown,
-  limit: number | undefined,
-): Record<string, unknown>[] {
+// An app's Trash narrowed as find_items narrows a library: list_trash takes no query, so the words (each in the name,
+// case aside) are looked for here, or the whole Trash came back whatever was asked.
+function inTrash(items: Record<string, unknown>[], query: unknown): Record<string, unknown>[] {
   const words = typeof query === 'string' ? query.toLowerCase().split(/\s+/).filter(Boolean) : [];
-  const found = words.length
+  return words.length
     ? items.filter((item) => {
         const name = typeof item.name === 'string' ? item.name.toLowerCase() : '';
         return words.every((word) => name.includes(word));
       })
     : items;
-  return limit ? found.slice(0, limit) : found;
 }
 
 // Where find_items looks besides the library, and how an app's find tool is asked for each.
@@ -148,6 +143,17 @@ const FIND_ASKS: Readonly<Record<string, Record<string, unknown>>> = {
 const SHARED_NOTE =
   'Nothing in the library matches. To search what other people shared with the person, call find_items again with where "shared".';
 
+// At most this many from each app, and when the call gives no limit. An app is asked for one more than is shown, so a
+// list cut short is known without another call (mcp.md "A list cut short says so").
+const FIND_LIMIT_MAX = 50;
+const FIND_LIMIT = 20;
+
+const moreNote = (kinds: readonly string[], limit: number) =>
+  `Only the first ${limit} are shown of these kinds, which have more: ${kinds.join(', ')}. ` +
+  (limit < FIND_LIMIT_MAX
+    ? `Call find_items again with a higher limit (up to ${FIND_LIMIT_MAX}) or a narrower query for the rest.`
+    : 'Call find_items again with a narrower query for the rest.');
+
 async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promise<ToolResult> {
   const kind = typeof args.kind === 'string' ? args.kind : null;
   const asked = kind ? appOfKind(kind) : null;
@@ -158,8 +164,10 @@ async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promi
   const where = args.where ?? 'library';
   if (typeof where !== 'string' || !['library', 'trash', ...Object.keys(FIND_ASKS)].includes(where))
     return refused('where must be one of library, shared, archived, trash.');
-  const limit =
-    typeof args.limit === 'number' ? Math.min(50, Math.max(1, Math.floor(args.limit))) : undefined;
+  const asksLimit = typeof args.limit === 'number';
+  const limit = asksLimit
+    ? Math.min(FIND_LIMIT_MAX, Math.max(1, Math.floor(args.limit as number)))
+    : FIND_LIMIT;
   const answers = await Promise.all(
     specs.map(async (spec) => {
       try {
@@ -169,11 +177,14 @@ async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promi
             : await ctx.call(spec, spec.core.find, {
                 ...(typeof args.query === 'string' && args.query ? { query: args.query } : {}),
                 ...FIND_ASKS[where],
-                ...(limit ? { limit } : {}),
+                limit: limit + 1,
               });
         if (result.isError) return { spec, error: errorText(result) };
         const found = withRefs(spec, result);
-        return { spec, items: where === 'trash' ? inTrash(found, args.query, limit) : found };
+        const matches = where === 'trash' ? inTrash(found, args.query) : found;
+        // The Trash comes whole, and is cut only at a limit that was asked for.
+        const cut = (where !== 'trash' || asksLimit) && matches.length > limit;
+        return { spec, items: cut ? matches.slice(0, limit) : matches, cut };
       } catch (err) {
         if (err instanceof TokenRefused) throw err;
         return { spec, error: err instanceof Error ? err.message : 'failed' };
@@ -181,11 +192,13 @@ async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promi
     }),
   );
   const items = answers.flatMap((a) => a.items ?? []);
+  const cut = answers.filter((a) => a.cut).map((a) => a.spec.kind);
   const failed = answers.filter((a) => a.error).map((a) => ({ kind: a.spec.kind, error: a.error }));
   const missed = where === 'library' && items.length === 0 && typeof args.query === 'string';
   const value = {
     count: items.length,
     items,
+    ...(cut.length ? { more: moreNote(cut, limit) } : {}),
     ...(missed && args.query ? { note: SHARED_NOTE } : {}),
     ...(failed.length ? { failed } : {}),
   };

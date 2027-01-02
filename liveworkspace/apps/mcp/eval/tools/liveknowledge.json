@@ -974,7 +974,7 @@
           "description": "Max results (default 20).",
           "type": "integer",
           "minimum": 1,
-          "maximum": 50
+          "maximum": 51
         },
         "archived": {
           "description": "true: only archived knowledgebases, from every space (never listed otherwise); library names the space.",

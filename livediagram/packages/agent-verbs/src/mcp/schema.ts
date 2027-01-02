@@ -719,7 +719,8 @@ export const findDocumentsShape = {
     .describe(
       "Only documents whose name, or whose folder's name, contains each word of this text (any case).",
     ),
-  limit: z.number().int().min(1).max(50).optional().describe('Max results (default 20).'),
+  // 51: find_items shows at most 50 and asks for one more, to say when there is more (liveworkspace's mcp.md).
+  limit: z.number().int().min(1).max(51).optional().describe('Max results (default 20).'),
   archived: findArchived,
   archivedIn: findArchivedIn,
   shared: findShared,
