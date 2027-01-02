@@ -30,7 +30,7 @@ beforeEach(() => {
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
       if (String(url).endsWith('/events')) {
-        sent.push(JSON.parse(String(init?.body)));
+        sent.push(JSON.parse(init?.body as string) as (typeof sent)[number]);
         return new Response(null, { status: 204 });
       }
       asked.push(String(url));
