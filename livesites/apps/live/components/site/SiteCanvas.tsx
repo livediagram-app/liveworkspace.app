@@ -37,6 +37,15 @@ import { VARIANT_DRAG_TYPE } from './library/library-model';
 import { SectionThreadPins } from './comments/SectionThreadPins';
 import { useSectionThreads } from './comments/useSectionThreads';
 import type { SectionThreadHost } from '@livesites/design/site';
+import { LABEL_BAND } from './device/device-hold';
+import { setHold } from './device/hold-store';
+import { OverPage } from './device/OverPage';
+import { PAGE_FOOT } from './page-foot';
+import { PageLine } from './device/PageLine';
+import { pressInCorner } from './device/corner-press';
+import { shownBody } from './device/shown-body';
+import { SLIM_RING, SlimRing } from './device/SlimRing';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { FRAME_LABEL } from './site-frame';
 import { frameDeviceLabel, frameSize } from './devices';
 import { useSiteView } from './site-view';
@@ -51,9 +60,8 @@ import { useToast } from '@/hooks/ui/useToast';
 import type { TypingEnd } from './typing/typing-session';
 import { holdKeys } from './typing/hold-keys';
 
-/** World layout: a label band above the frame, room under it to scroll past the page's end. */
-export const LABEL_BAND = 40;
-export const PAGE_FOOT = 160;
+/** World layout: a label band above the frame (LABEL_BAND), room under it to scroll past the page's end. */
+export { LABEL_BAND, PAGE_FOOT };
 /** The longest the frame waits unseen for the opening Fit, ms. */
 export const PLACE_WAIT_MS = 1000;
 
@@ -65,22 +73,34 @@ const TEXT_NODES = new Set(['text', 'button', 'link']);
 
 type Hover = { frame: Breakpoint; pageId: string; sectionId: string; box: FramePick['box'] } | null;
 
-export function SiteCanvas({ zoom }: { zoom: number }) {
+/** `over` is the layer above the device, where the page's pins, controls and toolbars go; without one (a canvas drawn
+ *  on its own) they stand straight on the page. */
+export function SiteCanvas({ zoom, over = null }: { zoom: number; over?: HTMLElement | null }) {
   const { site, canEdit, commit } = useSite();
   const compare = useSiteEditor((s) => s.compare);
   const shown = compare ?? site;
   if (!shown) return null;
-  return <SitePageCanvas site={shown} zoom={zoom} canEdit={canEdit && !compare} commit={commit} />;
+  return (
+    <SitePageCanvas
+      site={shown}
+      zoom={zoom}
+      over={over}
+      canEdit={canEdit && !compare}
+      commit={commit}
+    />
+  );
 }
 
 function SitePageCanvas({
   site,
   zoom,
+  over,
   canEdit,
   commit,
 }: {
   site: Site;
   zoom: number;
+  over: HTMLElement | null;
   canEdit: boolean;
   commit: (fn: (s: Site) => Site) => void;
 }) {
@@ -165,6 +185,8 @@ function SitePageCanvas({
       );
       const node = selection.nodeId;
       setSiteEditor({ selection, pageId });
+      // Pressed on the dimmed page outside the device: it comes on screen (device-preview.md).
+      if (pick.at !== undefined) view.reveal(pick.box, pick.at);
       if (pick.detail >= 2 && node && canEdit) {
         // Words only: a double press on a box selects it.
         const el = findNodeType(site, pick.sectionId, node);
@@ -172,7 +194,7 @@ function SitePageCanvas({
           setSiteEditor({ editing: { sectionId: pick.sectionId, nodeId: node } });
       }
     },
-    [site, canEdit, openThread],
+    [site, canEdit, openThread, view],
   );
 
   const onMenu = useCallback(
@@ -236,6 +258,7 @@ function SitePageCanvas({
         fold={size.height}
         device={deviceName}
         zoom={zoom}
+        over={over}
         canEdit={canEdit}
         canComment={canComment}
         canRead={threads.canRead}
@@ -283,6 +306,7 @@ function PageFrame(props: {
   /** The device's name, for the line over the frame. */
   device: string;
   zoom: number;
+  over: HTMLElement | null;
   canEdit: boolean;
   canComment: boolean;
   canRead: boolean;
@@ -346,29 +370,40 @@ function PageFrame(props: {
   const label = Math.min(1 / zoom, 6);
   const title = page.title || 'Untitled Page';
   const width = props.width;
+  // The device round the page (device-preview.md "The device round the page"): held over it by DeviceStage, or the
+  // slim ring on a phone's own editor. Custom keeps the plain sheet and its fold.
+  const phone = useIsMobileViewport();
+  const body = shownBody(useSiteEditor((s) => s.frame));
+  const held = phone ? null : body;
+  const corners = body?.geometry.radii ?? null;
+  const sheet = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = sheet.current;
+    if (!el) return;
+    const measure = () => setHold({ pageHeight: el.offsetHeight });
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const seen = new ResizeObserver(measure);
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
   // A card dragged from the category bar over the frame: where it would land.
   const [drop, setDrop] = useState<DropPlace | null>(null);
   return (
     <div data-site-page={pageId} data-site-frame-shown={bp} style={{ paddingBottom: PAGE_FOOT }}>
       <div className="relative" style={{ height: LABEL_BAND }}>
-        <div
-          data-site-page-label={pageId}
-          className="absolute bottom-0 left-0 flex origin-bottom-left items-baseline gap-2 whitespace-nowrap pb-2.5 text-slate-500 dark:text-slate-400"
-          style={{ transform: `scale(${label})` }}
-        >
-          <span className="text-[13px] font-semibold text-slate-800 dark:text-slate-100">
-            {title}
-          </span>
-          <span aria-hidden>·</span>
-          {/* The device's name alone, no size (Thomas, 2026-12-20: "Home · iPhone SE"). */}
-          <span
-            data-site-frame-label={bp}
-            data-site-frame-device=""
-            className="text-xs font-medium"
+        {/* A held device has its own line, over its body (DeviceStage). */}
+        {held ? null : (
+          <div
+            className="absolute bottom-0 left-0 origin-bottom-left pb-2.5"
+            style={{
+              transform: `scale(${label})`,
+              ...(body ? { bottom: (SLIM_RING - 4) / zoom } : {}),
+            }}
           >
-            {props.device}
-          </span>
-        </div>
+            <PageLine pageId={pageId} title={title} device={props.device} />
+          </div>
+        )}
       </div>
       <div
         className="relative"
@@ -391,6 +426,10 @@ function PageFrame(props: {
         onDragLeave={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrop(null);
         }}
+        // The sheet's own corners are cut away under the body's: a press there is still the page's.
+        onPointerDown={(e) => {
+          if (corners) pressInCorner(e);
+        }}
         onDrop={(e) => {
           setDrop(null);
           const variant = e.dataTransfer.getData(VARIANT_DRAG_TYPE);
@@ -408,7 +447,12 @@ function PageFrame(props: {
           );
         }}
       >
-        <div className="overflow-hidden rounded-[3px] shadow-[0_1px_3px_rgb(15_23_42/0.12),0_12px_32px_rgb(15_23_42/0.10)] ring-1 ring-slate-900/5 dark:shadow-[0_1px_3px_rgb(0_0_0/0.4),0_12px_32px_rgb(0_0_0/0.35)] dark:ring-white/10">
+        <div
+          ref={sheet}
+          data-site-sheet={corners ? 'device' : 'plain'}
+          className={`overflow-hidden ${corners ? '' : PLAIN_SHEET}`}
+          style={corners ? { borderRadius: corners.map((r) => `${r}px`).join(' ') } : undefined}
+        >
           <SiteFrame
             render={drawn}
             breakpoint={bp}
@@ -420,6 +464,8 @@ function PageFrame(props: {
             interactive
             builtWith={builtWith}
             timed={timed}
+            corners={corners}
+            minHeight={held?.size.height}
             onNotice={(rule) => openTimed({ kind: 'card', rule })}
             showHidden
             label={`${title} at ${FRAME_LABEL[bp]} Width${props.device === FRAME_LABEL[bp] ? '' : `, on ${props.device}`}`}
@@ -435,33 +481,9 @@ function PageFrame(props: {
             onTypingMoved={props.onTypingMoved}
           />
         </div>
-        <FoldLine height={props.fold} zoom={zoom} />
-        {props.canRead ? (
-          <SectionThreadPins
-            site={site}
-            pageId={pageId}
-            frame={bp}
-            frameWidth={width}
-            zoom={zoom}
-            hosts={props.hosts}
-            onToggle={(sectionId) => props.onToggleThread(sectionId, { pageId, frame: bp })}
-          />
-        ) : null}
-        {/* The item's controls before the section's toolbar: placed first, so the toolbar steps round them. */}
-        {props.canEdit && !props.commenting && props.selection?.nodeId && selectedHere ? (
-          <ItemControls pageId={pageId} frame={bp} zoom={zoom} />
-        ) : null}
-        {(props.canEdit || props.canComment) &&
-        !props.commenting &&
-        props.selection &&
-        selectedHere ? (
-          <SectionToolbar
-            sectionId={props.selection.sectionId}
-            pageId={pageId}
-            zoom={zoom}
-            frame={bp}
-          />
-        ) : null}
+        {/* The device is the fold: only Custom's plain sheet marks one. */}
+        {body ? null : <FoldLine height={props.fold} zoom={zoom} />}
+        {phone && body ? <SlimRing body={body} zoom={zoom} /> : null}
         {empty ? (
           <EmptyPageCard
             pageId={pageId}
@@ -470,20 +492,55 @@ function PageFrame(props: {
             onHeight={(h) => setEmptyCard((was) => (Math.abs(was - h) < 1 ? was : Math.round(h)))}
           />
         ) : null}
-        {drop ? <DropMarker y={drop.y} words={dropWords(ownBody, drop.index)} zoom={zoom} /> : null}
-        {props.canEdit && !drop && props.hover && addLineFits(width, zoom) ? (
-          <AddSectionLine
-            site={site}
-            pageId={pageId}
-            sectionId={props.hover.sectionId}
-            box={props.hover.box}
-            zoom={zoom}
-          />
-        ) : null}
+        <OverPage into={props.over} width={width}>
+          {props.canRead ? (
+            <SectionThreadPins
+              site={site}
+              pageId={pageId}
+              frame={bp}
+              frameWidth={width}
+              zoom={zoom}
+              hosts={props.hosts}
+              onToggle={(sectionId) => props.onToggleThread(sectionId, { pageId, frame: bp })}
+            />
+          ) : null}
+          {/* The item's controls before the section's toolbar: placed first, so the toolbar steps round them. */}
+          {props.canEdit && !props.commenting && props.selection?.nodeId && selectedHere ? (
+            <ItemControls pageId={pageId} frame={bp} zoom={zoom} />
+          ) : null}
+          {(props.canEdit || props.canComment) &&
+          !props.commenting &&
+          props.selection &&
+          selectedHere ? (
+            <SectionToolbar
+              sectionId={props.selection.sectionId}
+              pageId={pageId}
+              zoom={zoom}
+              frame={bp}
+              over={held ? held.reach.top : 0}
+            />
+          ) : null}
+          {drop ? (
+            <DropMarker y={drop.y} words={dropWords(ownBody, drop.index)} zoom={zoom} />
+          ) : null}
+          {props.canEdit && !drop && props.hover && addLineFits(width, zoom) ? (
+            <AddSectionLine
+              site={site}
+              pageId={pageId}
+              sectionId={props.hover.sectionId}
+              box={props.hover.box}
+              zoom={zoom}
+            />
+          ) : null}
+        </OverPage>
       </div>
     </div>
   );
 }
+
+/** Custom's sheet: small corners, its own shadow and a hairline. A device's body has all three. */
+const PLAIN_SHEET =
+  'rounded-[3px] shadow-[0_1px_3px_rgb(15_23_42/0.12),0_12px_32px_rgb(15_23_42/0.10)] ring-1 ring-slate-900/5 dark:shadow-[0_1px_3px_rgb(0_0_0/0.4),0_12px_32px_rgb(0_0_0/0.35)] dark:ring-white/10';
 
 /** The device's height on the frame (device-preview.md "The frame"): what a visitor sees before scrolling. A quiet
  *  dashed line, its number just inside the frame's right edge at screen size (outside it, Fit's margin beside an open

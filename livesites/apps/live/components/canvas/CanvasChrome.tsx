@@ -20,6 +20,7 @@ import { useRenameCurrentRequest } from '@liveworkspace/workbench/hooks/editor/u
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { contentsClusterLeft } from '@liveworkspace/workbench/lib/contents-sidebar';
 import { toSurfacePx, uiScaleStyle } from '@liveworkspace/workbench/lib/ui-scale';
+import { ScreenStepper } from '@/components/site/device/ScreenStepper';
 import { ViewZoomControls } from '@/components/canvas/view-readers';
 import { ToolbarExplorerButton } from '@/components/chrome/ToolbarExplorerButton';
 import { TopCenterChrome } from '@/components/chrome/TopCenterChrome';
@@ -263,6 +264,9 @@ export function CanvasChrome(props: CanvasChromeProps) {
       {siteTab && !dashboard ? (
         <SiteToolbar hidden={chromeHidden} leading={menuInStrip ? explorerMenuButton : undefined} />
       ) : null}
+
+      {/* The held device's screens (docs/specs/004-interface-design/device-preview.md "Screen 3 of 7"), bottom left. */}
+      {siteTab && !dashboard && !chromeHidden ? <ScreenStepper left={clusterLeft ?? 16} /> : null}
 
       {/* Bottom-right cluster, left to right: Undo / Redo, the pinned bar, Style, then the zoom controls. The buttons
           open their panels as popovers above them (docs/specs/007-editor/live-app.md). */}

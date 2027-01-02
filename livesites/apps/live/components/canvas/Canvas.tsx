@@ -183,6 +183,7 @@ function CanvasView(props: CanvasProps) {
         cursorClass={cursorClass}
         viewportZoom={viewportZoom}
         viewportOffset={viewportOffset}
+        canvasSize={mainSize}
         remoteCursors={props.remoteCursors}
       />
       <CanvasChrome

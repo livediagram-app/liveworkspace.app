@@ -34,6 +34,8 @@ export type FramePick = {
   box: { top: number; left: number; width: number; height: number };
   detail: number;
   shift: boolean;
+  /** How far down the frame the press was, in frame pixels: a pointer's own press alone. */
+  at?: number;
 };
 
 type Props = {
@@ -74,6 +76,11 @@ type Props = {
   /** Draw a section its Visibility switch hides here faded, with a Hidden tag, rather than leave it out (the editor's
    *  canvas alone, site-editor.md "Visibility"). */
   showHidden?: boolean;
+  /** The device's screen corners (device-preview.md "The selection's outline"): the outline of a section that fills
+   *  one turns with it. */
+  corners?: readonly [number, number, number, number] | null;
+  /** The least the page is drawn tall: a held device's screen, so a short page still fills it. */
+  minHeight?: number | undefined;
 };
 
 /** A drawn page's links, buttons and fields take no Tab stop: Tab moves through the editor, not through every link
@@ -163,6 +170,8 @@ function chromeCss(
   pointed: Pointed,
   pressNode: ((sectionId: string, nodeId: string | null) => string | null) | undefined,
   commenting = false,
+  corners: Props['corners'] = null,
+  minHeight: number | undefined = undefined,
 ): string {
   // The hover outlines, faintly, what a press would select: the next level in, or a section not yet selected.
   const hover = pointed
@@ -186,6 +195,15 @@ function chromeCss(
     `@media (prefers-reduced-motion:no-preference){[data-section]::after{transition:border-color ${SELECT_FADE_MS}ms ease-out}[data-node]{transition:${OUTLINE}}${OWN_TRANSITIONS}}`,
     STILL_CSS,
   ];
+  // The editor's alone, as all of these are: the site's own rules and markup never hold the device.
+  if (minHeight) out.push(`.ls-site{min-height:${minHeight}px}`);
+  if (corners) {
+    const [tl, tr, br, bl] = corners;
+    out.push(
+      `.ls-site>[data-section]:first-child::after{border-top-left-radius:${tl}px;border-top-right-radius:${tr}px}`,
+      `.ls-site>[data-section]:last-child::after{border-bottom-right-radius:${br}px;border-bottom-left-radius:${bl}px}`,
+    );
+  }
   if (commenting) out.push(`.ls-site,.ls-site *{cursor:${COMMENT_CURSOR}!important}`);
   if (hover && hover !== node)
     out.push(
@@ -521,8 +539,10 @@ function SiteFrameImpl(props: Props) {
       p.hover,
       latest.current.pressNode,
       props.commenting,
+      props.corners,
+      props.minHeight,
     );
-  }, [props.selectedSection, props.selectedNode, props.commenting]);
+  }, [props.selectedSection, props.selectedNode, props.commenting, props.corners, props.minHeight]);
 
   // Typing into a node: its element becomes editable until it loses focus; its words are then committed.
   useEffect(() => {
@@ -652,7 +672,14 @@ function SiteFrameImpl(props: Props) {
         lastPress.current = { target, x: e.clientX, y: e.clientY, at: Date.now() };
         const detail = again ? Math.max(2, e.detail) : e.detail;
         if (detail >= 2) editPress.current = { x: e.clientX, y: e.clientY, at: Date.now() };
-        props.onPick({ ...target, breakpoint: props.breakpoint, detail, shift: e.shiftKey });
+        const host = hostRef.current.getBoundingClientRect();
+        props.onPick({
+          ...target,
+          breakpoint: props.breakpoint,
+          detail,
+          shift: e.shiftKey,
+          at: (e.clientY - host.top) / scaleOf(),
+        });
       }}
       onDoubleClick={(e) => {
         if (!props.interactive) return;
@@ -694,6 +721,8 @@ function SiteFrameImpl(props: Props) {
             p.hover,
             props.pressNode,
             props.commenting,
+            props.corners,
+            props.minHeight,
           );
         }
         if (props.onHoverSection && hostRef.current) {
@@ -714,6 +743,8 @@ function SiteFrameImpl(props: Props) {
           null,
           props.pressNode,
           props.commenting,
+          props.corners,
+          props.minHeight,
         );
       }}
     />

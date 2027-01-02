@@ -29,6 +29,8 @@ export type ToolbarPlaceInput = {
   visible: { top: number; bottom: number };
   /** The space kept between the toolbar and an edge, in frame px. */
   gap: number;
+  /** What a device's body takes above the page, in frame px (device-preview.md "What is over what"). */
+  over?: number;
 };
 
 export type ToolbarPlace = {
@@ -50,8 +52,10 @@ const overlap = (a: Box, b: Box) => {
 export function placeSectionToolbar(input: ToolbarPlaceInput): ToolbarPlace {
   const { section, size, gap, frameWidth } = input;
   const bottom = section.top + section.height;
+  // At the page's very top the device's body is what it stands above, never on.
+  const lift = section.top < 1 ? (input.over ?? 0) : 0;
   const rows: { where: ToolbarPlace['where']; top: number }[] = [
-    { where: 'above', top: section.top - size.height - gap },
+    { where: 'above', top: section.top - lift - size.height - gap },
     { where: 'inside-top', top: section.top + gap },
     { where: 'below', top: bottom + gap },
     { where: 'inside-bottom', top: bottom - size.height - gap },
@@ -92,7 +96,7 @@ export function placeSectionToolbar(input: ToolbarPlaceInput): ToolbarPlace {
   }
   // Nowhere passes even the hard rules (a tiny section under a selected node): above, at the right, as before.
   return {
-    top: section.top - size.height - gap,
+    top: section.top - lift - size.height - gap,
     left: sides[0]!.left,
     where: 'above',
     side: 'right',

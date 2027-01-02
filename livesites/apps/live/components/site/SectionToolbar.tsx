@@ -75,11 +75,14 @@ export function SectionToolbar({
   pageId,
   zoom,
   frame,
+  over = 0,
 }: {
   sectionId: string;
   pageId: string;
   zoom: number;
   frame: Breakpoint;
+  /** What a held device's body takes above the page, in frame px: over the page's very top, the toolbar clears it. */
+  over?: number;
 }) {
   const { site, canEdit } = useSite();
   const actions = useSectionActions();
@@ -107,7 +110,7 @@ export function SectionToolbar({
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
-    const at = placeOf(el, frame, sectionId, pageId, nodeId, zoom);
+    const at = placeOf(el, frame, sectionId, pageId, nodeId, zoom, over);
     if (!at) return;
     el.style.top = `${at.top}px`;
     el.style.left = `${at.left}px`;
@@ -270,6 +273,7 @@ function placeOf(
   pageId: string,
   nodeId: string | null,
   zoom: number,
+  over: number,
 ) {
   const drawn = frameOf(pageId, frame, zoom || 1);
   const section = drawn?.root.querySelector<HTMLElement>(
@@ -302,5 +306,6 @@ function placeOf(
     blocked,
     visible: { top: -top / scale, bottom: (window.innerHeight - top) / scale },
     gap: 6 / scale,
+    over,
   });
 }
