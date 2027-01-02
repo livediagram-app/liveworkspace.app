@@ -13,9 +13,9 @@
   },
   "dependencies": {
     "@liveworkspace/model-core": "workspace:*",
-    "prosemirror-model": "^1.25.13",
+    "prosemirror-model": "^1.26.0",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.44.4"
+    "prosemirror-view": "^1.45.0"
   },
   "scripts": {
     "lint": "oxlint",
@@ -30,7 +30,7 @@
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
-    "oxlint": "^1.98.0",
+    "oxlint": "^1.99.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }

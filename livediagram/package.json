@@ -27,7 +27,7 @@
     "@liveworkspace/oxlint-config": "workspace:*",
     "@liveworkspace/prettier-config": "workspace:*",
     "esbuild": "^0.28.2",
-    "oxlint": "^1.98.0",
+    "oxlint": "^1.99.0",
     "oxlint-tsgolint": "^7.1.2000",
     "prettier": "^3.10.3",
     "turbo": "^2.11.17",
