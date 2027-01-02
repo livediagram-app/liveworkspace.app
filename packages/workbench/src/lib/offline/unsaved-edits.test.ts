@@ -159,6 +159,29 @@ describe('the last edits as the page goes', () => {
     expect(xOf('t1')).toBe(2);
   });
 
+  // offline-mode.md "Edits made while it moves": the last moment of a Sync, where a page closing beside it can't yet know
+  // the record has gone to the server.
+  it.each([
+    [
+      'sends the record again where a page closed on an edit as it went',
+      { tabs: [tab('t1', 2)] },
+      2,
+    ],
+    ['lets the record go where that page left nothing new', { deletedIds: ['never-there'] }, null],
+  ])('%s', async (_when, change, x) => {
+    const [syncing, closing] = [await open(), await open()];
+    const remove = disk.delete.bind(disk);
+    vi.spyOn(disk, 'delete').mockImplementationOnce((id) => {
+      const gone = remove(id);
+      closing.close(change);
+      return gone;
+    });
+    const found = await syncing.s.offlineDeleteIfUnchanged('o1', (rec) => rec.savedAt === 1);
+    expect(found.outcome).toBe(x === null ? 'deleted' : 'changed');
+    expect(disk.has('o1') ? xOf('t1') : null).toBe(x);
+    expect(kept()).toEqual([]);
+  });
+
   it('go once their own write has landed, and are not wanted if it lands unheard', async () => {
     const p = await open();
     p.flush({ tabs: [tab('t1', 2)] });
