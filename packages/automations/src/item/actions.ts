@@ -303,7 +303,7 @@ const summarise = defineAction<ItemSummarise & ItemPart>({
 });
 
 /** The steps every app has; with `tabTemplates`, Add a Tab from a Template too; `visitor` where a trigger has one. */
-export const sharedActions = (tabTemplates: boolean, visitor: boolean): ActionKind[] => [
+export const sharedActions = (tabTemplates: boolean, visitor = false): ActionKind[] => [
   takeSnapshot,
   revertSnapshot,
   email(visitor),
