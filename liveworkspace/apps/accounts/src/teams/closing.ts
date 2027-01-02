@@ -114,7 +114,7 @@ export async function leaveAllTeams(
       .prepare('UPDATE team_member SET invitedBy = ? WHERE invitedBy = ?')
       .bind(ANONYMISED_PERSON, userId),
     // Which space was their own, and where their files went, is nothing once they have gone.
-    ...['own_space', 'own_space_job', 'default_space'].map((table) =>
+    ...['own_space', 'default_space'].map((table) =>
       db.prepare(`DELETE FROM ${table} WHERE person_id = ?`).bind(userId),
     ),
     // The spaces made for it are named among those that close even when it was out of them, as they may have closed before:

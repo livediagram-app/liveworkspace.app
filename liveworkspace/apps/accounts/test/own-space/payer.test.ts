@@ -126,12 +126,6 @@ const GOES = {
   },
 } as const;
 
-const putsBack = async () => {
-  s.later(60_000);
-  s.queue('put_back');
-  await s.run();
-  expect(s.jobRow()).toMatchObject({ state: 'put_back' });
-};
 /** Where the space is on its way as its person goes. Ada's card pays for it from before, as My Work. */
 const STAGES = {
   'made, and not converted yet': () => s.makesSpace(),
@@ -181,29 +175,6 @@ describe('the person a space was made for, whose card pays for it', () => {
     );
   });
 
-  it('put back, and still in it: goes on paying, once a month, as its owner', async () => {
-    await s.converts();
-    await putsBack();
-    await on(s.now() + HOUR);
-    await on(MONTH + 2 * HOUR);
-    expect(charges().map((charge) => charge.customer)).toEqual(['cus_sub_a', 'cus_sub_a']);
-    expect(await s.tier(`p:${PEOPLE.ada.id}`)).toBe('pro');
-    expect(told()).toEqual([]);
-  });
-
-  it('put back, and closing their account with someone else in it: never charged again', async () => {
-    await s.converts();
-    await s.joins('bea', SPACE, 'ada', 'admin');
-    await putsBack();
-    mails = [];
-    await GOES['closes their account']();
-    await on(s.now() + HOUR);
-    await on(MONTH + 2 * HOUR);
-    expect(charges()).toEqual([{ customer: 'cus_sub_a', at: began }]);
-    const name = s.sql.prepare('SELECT name FROM team WHERE id = ?').get(SPACE)?.['name'] as string;
-    expect(told()).toContain(`${PEOPLE.ada.email}: Your card won’t be charged again for ${name}`);
-  });
-
   it('alone in it, and closing their account: cancelled with it, and nobody is told of a space', async () => {
     await s.converts();
     await GOES['closes their account']();
@@ -233,26 +204,22 @@ describe('the person a space was made for, whose card pays for it', () => {
 describe('another admin’s card on a space made for someone', () => {
   const goes = () => s.asks('bea', 'DELETE', `/teams/${SPACE}/members/${s.memberId('bea', SPACE)}`);
 
-  it.each(['converted', 'put back since'] as const)(
-    '%s: stops as they leave, and the person it was made for is told and never charged',
-    async (stage) => {
-      await s.converts();
-      await s.joins('bea', SPACE, 'ada', 'admin');
-      await pays('bea', `t:${SPACE}`, 'sub_b');
-      if (stage === 'put back since') await putsBack();
-      const name = s.sql.prepare('SELECT name FROM team WHERE id = ?').get(SPACE)?.['name'];
-      expect(name).toEqual(expect.any(String));
-      s.later(DAY);
-      mails = [];
-      expect((await goes()).status).toBe(200);
-      await on(s.now() + HOUR);
-      expect(told().sort()).toEqual([
-        expect.stringMatching(`^${PEOPLE.ada.email}: Pro ends in ${name} on `),
-        `${PEOPLE.bea.email}: Your card won’t be charged again for ${name}`,
-      ]);
-      await on(MONTH + 2 * HOUR);
-      expect(charges().map((charge) => charge.customer)).toEqual(['cus_sub_b']);
-      expect(await s.tier(`t:${SPACE}`)).toBe('free');
-    },
-  );
+  it('stops as they leave, and the person it was made for is told and never charged', async () => {
+    await s.converts();
+    await s.joins('bea', SPACE, 'ada', 'admin');
+    await pays('bea', `t:${SPACE}`, 'sub_b');
+    const name = s.sql.prepare('SELECT name FROM team WHERE id = ?').get(SPACE)?.['name'];
+    expect(name).toEqual(expect.any(String));
+    s.later(DAY);
+    mails = [];
+    expect((await goes()).status).toBe(200);
+    await on(s.now() + HOUR);
+    expect(told().sort()).toEqual([
+      expect.stringMatching(`^${PEOPLE.ada.email}: Pro ends in ${name} on `),
+      `${PEOPLE.bea.email}: Your card won’t be charged again for ${name}`,
+    ]);
+    await on(MONTH + 2 * HOUR);
+    expect(charges().map((charge) => charge.customer)).toEqual(['cus_sub_b']);
+    expect(await s.tier(`t:${SPACE}`)).toBe('free');
+  });
 });

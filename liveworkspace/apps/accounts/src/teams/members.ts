@@ -387,7 +387,7 @@ export async function removeMember(
   // Nobody leaves the last space they have (ending-a-space.md), said before what stops as they go; the write holds to it.
   if (self && !(await hasAnother(db, actor.id, teamId))) return fail(409, 'last_space');
   // While it is being converted, tokens may still be about that don't name it. An admin may take them out all the same.
-  if (self && theirOwn && own.told_at === null && own.ready_at === null)
+  if (self && theirOwn && own.told_at === null && (own.ready_at ?? Infinity) > Date.now())
     return fail(409, 'own_space_not_ready');
   // Who went: the person themselves leaving, an invitation withdrawn, or a member removed.
   const removed = self ? 'self' : target.status === 'joined' ? 'member' : 'invite';

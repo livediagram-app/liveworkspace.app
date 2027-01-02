@@ -2,20 +2,12 @@
 // under `t:my_<x>` from then on, in one batch. So no spend, limit or page ever finds it between the two, and nobody is
 // charged again: the subscription is the same one, only its row's owner changes.
 //
-// It may be run again, by two at once too. The second finds nothing under the old name, and what was kept to put it back
-// is only ever written the first time.
+// It may be run again, by two at once too. The second finds nothing under the old name.
 
 import { liveUntilSql } from '../meters/limits';
-import { COUNTED, KEPT, runSteps, statementsFor, type KeptTable, type Step } from './rows';
+import { COUNTED, runSteps, statementsFor, type Step } from './rows';
 
 const FIRST_TIME = `NOT EXISTS (SELECT 1 FROM own_spaces WHERE person_id = ?3 AND converted_at IS NOT NULL)`;
-
-const keep = (table: KeptTable) => {
-  const { id, columns } = KEPT[table];
-  return `INSERT OR IGNORE INTO own_space_undo (person_id, tbl, owner, id, was)
-    SELECT ?3, '${table}', owner, ${id}, json_object(${columns.map((c) => `'${c}', ${c}`).join(', ')})
-    FROM ${table} WHERE owner IN (?1, ?2) AND ${FIRST_TIME}`;
-};
 
 // Two rows for one space is not a state this service makes, but it must never cost anyone what they paid for. The one
 // kept is live, else a card pays for it, else it lasts longest, else it is the My Work's.
@@ -86,7 +78,6 @@ export async function convertOwnSpace(
   const sql = statementsFor(db, personId, now, ownSpaceId);
   const gone = (table: string) => sql(`DELETE FROM ${table} WHERE owner = ?1`);
   const steps: Step[] = [
-    ...(Object.keys(KEPT) as KeptTable[]).map((table) => sql(keep(table))),
     sql(NAME_ITS_PAYER),
     { counted: 'stopped', statement: sql(STOP_THE_OTHER) },
     { counted: 'customers', statement: sql(MOVE_CUSTOMER) },
@@ -165,29 +156,4 @@ export async function pointOwnSpace(
     SELECT ?3, ?5, CASE WHEN ${held} THEN NULL ELSE ?4 END WHERE 1
     ON CONFLICT (person_id) DO UPDATE SET space_id = excluded.space_id,
       converted_at = COALESCE(own_spaces.converted_at, excluded.converted_at)`).run();
-}
-
-/** What the space made for someone holds, under both names together: the same before and after it is converted.
- *  `plan` is what the job compares (liveworkspace/apps/accounts/src/own-spaces/job.ts). */
-export async function countOwnSpace(
-  db: D1Database,
-  personId: string,
-  now: number,
-): Promise<Record<string, number | string>> {
-  const sum = (table: string) =>
-    `(SELECT COALESCE(SUM(used), 0) FROM ${table} WHERE owner IN (?1, ?2))`;
-  const counts = await statementsFor(
-    db,
-    personId,
-    now,
-  )(
-    `SELECT
-    (SELECT CASE WHEN COUNT(*) > 0 THEN 'pro' ELSE 'free' END FROM subscriptions s WHERE s.owner IN (?1, ?2) AND ${liveUntilSql('s')} > ?4) AS plan,
-    (SELECT COUNT(*) > 0 FROM subscriptions WHERE owner IN (?1, ?2)) AS subscribed,
-    (SELECT COUNT(*) > 0 FROM stripe_customers WHERE owner IN (?1, ?2)) AS customers,
-    ${sum('spend_counters')} AS spend_counters, ${sum('item_usage')} AS item_usage,
-    (SELECT COUNT(DISTINCT gauge || ' ' || key) FROM gauge_entries WHERE owner IN (?1, ?2)) AS gauge_entries,
-    (SELECT COUNT(DISTINCT account || ' ' || day) FROM team_requests WHERE team IN (?1, ?2)) AS requests`,
-  ).first<Record<string, number | string>>();
-  return counts!;
 }

@@ -1,6 +1,6 @@
-// The conversion job with nothing stood in for: accounts', the index's, media's and subscription's own doors and
+// Converting an account with nothing stood in for: accounts', the index's, media's and subscription's own doors and
 // databases, reached over the bindings and keys each really has (accounts to the index and subscription, the index to
-// media). A call is dropped at every point the job makes one, and the account ends converted with everything it had.
+// media). Each call is dropped in turn, and the account ends converted with everything it had.
 import type { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import index from '../../../index/src/index';
@@ -13,9 +13,9 @@ import {
   type TestDb as BillingDb,
 } from '../../../subscription/src/test-sqlite-d1';
 import type { Env } from '../../src/env.ts';
-import { runOwnSpaceJob } from '../../src/own-spaces/job.ts';
 import { callOwnSpace } from '../../src/own-spaces/services.ts';
-import { TOKENS_RUN_OUT_MS } from '../../src/teams/own-space.ts';
+import { tellWaitingOwnSpaces } from '../../src/own-spaces/tell.ts';
+import { ownSpaceStatements, TOKENS_RUN_OUT_MS } from '../../src/teams/own-space.ts';
 import { addUser, testD1 } from '../../src/test-d1.ts';
 
 const ADA = 'user_ada';
@@ -32,7 +32,7 @@ let sql: DatabaseSync;
 let idx: IndexDb;
 let pics: MediaDb;
 let billing: BillingDb;
-/** Every call the job made, and the one to drop (after the service has done it, or before). */
+/** Every call made, and the one to drop (after the service has done it, or before). */
 let calls: string[];
 let drop: { at: number; after: boolean } | null;
 
@@ -122,19 +122,20 @@ const plans = async () =>
   );
 const all = (db: DatabaseSync, table: string) =>
   db.prepare(`SELECT * FROM ${table}`).all() as Record<string, unknown>[];
-const queue = (action = 'convert') =>
-  sql.exec(`INSERT INTO own_space_job (person_id, action, queued_at) VALUES ('${ADA}', '${action}', 1)
-    ON CONFLICT (person_id) DO UPDATE SET action = excluded.action, state = 'queued', tries = 0`);
-const on = () =>
-  sql.exec(`INSERT INTO own_space_switch (name, is_on, changed_at) VALUES ('job', 1, 1)
-    ON CONFLICT (name) DO UPDATE SET is_on = 1`);
-const run = () => runOwnSpaceJob(env.AUTH_DB, callOwnSpace(env));
-const waits = () => vi.setSystemTime((now += TOKENS_RUN_OUT_MS + 1));
-const job = () => all(sql, 'own_space_job')[0]!;
+/** Her space is made, and every token that doesn't name it has run out. */
+const made = async () => {
+  await env.AUTH_DB.batch(
+    ownSpaceStatements(env.AUTH_DB, ADA, SPACE, { now, readyAt: now + TOKENS_RUN_OUT_MS }),
+  );
+  expect(await run()).toEqual({ told: 0, waiting: 0 });
+  expect(await plans()).toEqual(['pro', 'pro']);
+  vi.setSystemTime((now += TOKENS_RUN_OUT_MS + 1));
+};
+const run = () => tellWaitingOwnSpaces(env.AUTH_DB, callOwnSpace(env));
 
 /** She is wholly converted, and Bea is as she was. */
 async function converted() {
-  expect(job(), String(job()['error'])).toMatchObject({ state: 'done' });
+  expect(all(sql, 'own_space')).toMatchObject([{ person_id: ADA, told_at: expect.any(Number) }]);
   expect(idx.sql.prepare('SELECT id, team_id, scope FROM items ORDER BY id').all()).toEqual([
     { id: 'beas', team_id: null, scope: 'p:user_bea' },
     { id: 'one', team_id: SPACE, scope: `t:${SPACE}` },
@@ -152,14 +153,10 @@ async function converted() {
   expect(await plans()).toEqual(['pro', 'pro']);
 }
 
-describe('the whole job over the real services', () => {
-  it('converts an account, Pro at every step, and counts the same before and after', async () => {
+describe('the cron over the real services', () => {
+  it('converts an account, Pro at every step, with everything it had', async () => {
     const used = all(billing.sql, 'spend_counters')[0]!;
-    on();
-    queue();
-    await run();
-    expect(await plans()).toEqual(['pro', 'pro']);
-    waits();
+    await made();
     const real = env.INDEX!;
     env.INDEX = {
       fetch: async (...args: Parameters<Fetcher['fetch']>) => {
@@ -167,58 +164,21 @@ describe('the whole job over the real services', () => {
         return real.fetch(...args);
       },
     } as unknown as Fetcher;
-    await run();
+    expect(await run()).toEqual({ told: 1, waiting: 0 });
     await converted();
     expect(all(billing.sql, 'spend_counters')[0]).toEqual({ ...used, owner: `t:${SPACE}` });
-    const [before, after] = [job()['before'], job()['after']].map((t) => JSON.parse(String(t)));
-    expect(before).toMatchObject({
-      index: { live: 2, folders: 1 },
-      media: { images: 1 },
-      subscription: { plan: 'pro' },
-    });
-    expect({ ...after, index: { ...after.index, old: 0 } }).toMatchObject({
-      index: { live: 2, folders: 1 },
-      media: { images: 1 },
-      subscription: { plan: 'pro' },
-      members: [ADA],
-    });
   });
 
-  // The calls of a run from start to finish, as the test above makes them.
+  // One call a service.
   for (const after of [false, true])
-    for (let at = 0; at < 10; at++)
+    for (let at = 0; at < 3; at++)
       it(`loses nothing when call ${at + 1} ${after ? 'is done and its answer lost' : 'never arrives'}`, async () => {
-        on();
-        queue();
-        await run();
-        waits();
+        await made();
         drop = { at, after };
-        await run();
-        expect(calls.length).toBeGreaterThan(at);
+        expect(await run()).toEqual({ told: 0, waiting: 1 });
+        expect(calls).toHaveLength(3);
         drop = null;
-        await run();
+        expect(await run()).toEqual({ told: 1, waiting: 0 });
         await converted();
       });
-
-  it('puts an account back exactly as it was', async () => {
-    const held = () => [
-      all(idx.sql, 'items'),
-      all(idx.sql, 'folders'),
-      all(pics.sql, 'images'),
-      all(billing.sql, 'subscriptions'),
-      all(billing.sql, 'spend_counters'),
-    ];
-    const before = held();
-    on();
-    queue();
-    await run();
-    waits();
-    await run();
-    await converted();
-    queue('put_back');
-    await run();
-    expect(job()).toMatchObject({ state: 'put_back', error: null });
-    expect(held()).toEqual(before);
-    expect(await plans()).toEqual(['pro', 'pro']);
-  });
 });

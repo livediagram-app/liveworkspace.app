@@ -193,15 +193,12 @@ describe('a file’s bytes', () => {
 });
 
 describe('a My Work', () => {
-  it('keeps its files and their storage converted, and put back', async () => {
+  it('keeps its files and their storage once converted', async () => {
     const id = await uploads('ada');
     await s.converts();
     expect(ownerOf(id)).toBe(OWN);
     const after = await uploads('ada');
     expect(ownerOf(after)).toBe(OWN);
-    for (const file of [id, after]) expect(await bytesFor('ada', file)).toMatch(/^bytes of/);
-    s.queue('put_back');
-    await s.run();
     await filesDaily(s.pics.env, s.now());
     for (const file of [id, after]) {
       expect(ownerOf(file)).toBe(OWN);

@@ -12,7 +12,7 @@ import {
   unfinishedEnds,
   type SpaceEnd,
 } from './space-end';
-import { convertOwnSpace, putBackOwnSpace } from './own-spaces';
+import { convertOwnSpace } from './own-spaces';
 import { BASE, body, call, h, person, useHarness } from './test-support';
 
 useHarness();
@@ -373,12 +373,6 @@ describe('moving them', () => {
     expect(rows().find((r) => r.id === 'live')).toMatchObject({
       scope: `t:my_${BEA}`,
       owner_id: ADA,
-    });
-    await putBackOwnSpace(h.db.env, BEA);
-    expect(h.db.sql.prepare('SELECT owner_id, team_id, scope FROM folders').get()).toEqual({
-      owner_id: BEA,
-      team_id: null,
-      scope: `p:${BEA}`,
     });
   });
 

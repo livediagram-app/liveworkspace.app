@@ -1,9 +1,7 @@
-// What both ways of moving a My Work's rows share (./convert.ts, ./put-back.ts): the binds every statement counts from, and
-// the tables' other columns.
+// What moving a My Work's rows (./convert.ts) is written with: the binds every statement counts from, and its steps.
 
 import { myWorkId } from '@liveworkspace/api-schema/my-work';
 import { personScope, teamScope } from '@liveworkspace/subscription';
-import { SUBSCRIPTION_COLUMNS } from '../subscriptions/store';
 
 /** The statements of one person's batch. Each is written over the same numbered binds: ?1 the rows' owner before
  *  (`p:<x>`), ?2 after (`t:my_<x>`), ?3 the person, ?4 now, ?5 their own space. */
@@ -20,28 +18,6 @@ export function statementsFor(
       .prepare(sql)
       .bind(...binds.slice(0, binds.findLastIndex((_, at) => sql.includes(`?${at + 1}`)) + 1));
 }
-
-/** Each table whose rows are kept in `own_space_undo`: what tells its rows apart under one owner, and its columns. */
-export const KEPT = {
-  subscriptions: { id: `''`, columns: SUBSCRIPTION_COLUMNS.filter((column) => column !== 'owner') },
-  stripe_customers: {
-    id: `''`,
-    columns: [
-      'customer',
-      'open_checkout',
-      'open_checkout_expires',
-      'open_checkout_by',
-      'updated_at',
-    ],
-  },
-  spend_counters: {
-    id: `meter || ' ' || month`,
-    columns: ['meter', 'month', 'used', 'updated_at'],
-  },
-  item_usage: { id: `meter || ' ' || item`, columns: ['meter', 'item', 'used', 'updated_at'] },
-  gauge_entries: { id: `gauge || ' ' || key`, columns: ['gauge', 'key', 'created_at'] },
-} as const;
-export type KeptTable = keyof typeof KEPT;
 
 /** The counted tables: rows of one thing add up. */
 export const COUNTED = [

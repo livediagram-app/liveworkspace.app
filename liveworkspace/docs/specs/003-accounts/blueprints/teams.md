@@ -216,8 +216,8 @@ a row carries the limit into its own `WHERE`, so two at once can't both take the
 ## A person's own space
 
 `teams/own-space.ts`: an ordinary `team` row marked `madeForPerson` 1, and the pointer `own_space`
-([own-space.md](own-space.md)). `makeSignUpSpace` makes both with the account while the `signups` switch is on;
-`ownSpaceStatements` makes them in a batch, for the job and for someone just removed from theirs (`removeMember`, the same
+([own-space.md](own-space.md)). `makeSignUpSpace` makes both with the account;
+`ownSpaceStatements` makes them in a batch, for an account that has none and for someone just removed from theirs (`removeMember`, the same
 write). `IS_OWN(t, person)` is the one test, in SQL, of whether a team is somebody's own, in either form.
 
 - A move to an organisation refuses a marked space (`409 made_for_person`). It is deleted and left by

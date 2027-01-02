@@ -109,11 +109,12 @@ before it deletes: it never deletes a file of a space accounts says is open.
 
 ## Converting the ones from before
 
-Every space made before this is converted by a background job, one account at a time and guests a few at a time, off until it is turned on
-([own-space-runbook.md](own-space-runbook.md)). Until an account is converted it works as before
-([Sharing My Work](accounts.md#sharing-my-work)), and every service reads both forms.
+Every space made before this was converted by a background job, which is gone now that everyone's is (Work Tracker 2079).
+Anything still in the old form works as before ([Sharing My Work](accounts.md#sharing-my-work)), since every service reads
+both forms, and is converted the first time its person is given a space of their own: an account with none at the next
+run, every 15 minutes, and a guest when they come back. A closing account's is converted first.
 
-- **Nothing is rewritten or deleted.** The job changes which space a row says it is in. It never opens a file.
+- **Nothing is rewritten or deleted.** Converting changes which space a row says it is in. It never opens a file.
 - **A file somebody else made becomes theirs.** Until then every file in a My Work is held as its owner's, whoever made it.
   Beside that, the index keeps who made each file for as long as the file exists, whenever it is somebody else. As the space
   converts, each is held as that person's, as in any space: it goes home to them when the space ends. What the owner took
@@ -137,9 +138,6 @@ Every space made before this is converted by a background job, one account at a 
     address was never confirmed can't be told, so theirs stays as it is.
   - A picture that arrives marked later (a guest's, as they sign up) opens within about a day.
   - Someone who is no longer in the space made for them keeps what only they saw there.
-- **It can be put back.** Each row's old owner, team and scope are kept. Putting back restores what hasn't changed since,
-  and leaves the rest where it is, still open to everyone who could open it.
-- **It checks itself.** Files, folders, images, Trash and Archive are counted before and after. A difference puts that
-  account back, stops the job and logs an error.
+- **It can't be put back.** What each row said before is no longer kept.
 
 How it works, table by table, is [the blueprint](blueprints/own-space.md).

@@ -29,10 +29,6 @@ const STAGES = {
     for (const [doc, held] of w.items) if (held.team === null) w.file(doc, SPACE, held.owner);
     for (const move of w.moves) if (move.from.team === null) move.from.team = SPACE;
   },
-  'put back since': async () => {
-    await w.own('convert');
-    await w.own('put_back');
-  },
 };
 
 describe.each(Object.entries(STAGES))('a move settled %s', (_name, reach) => {
@@ -143,8 +139,8 @@ describe('closing an account', () => {
       (r) => r.id,
     );
 
-  it('deletes all of it when it was never converted, or was put back', async () => {
-    for (const steps of [[], ['point'], ['convert', 'put_back']]) {
+  it('deletes all of it when it was never converted', async () => {
+    for (const steps of [[], ['point']]) {
       w.picture(ADA, ['doc']);
       w.picture(`left:${ADA}`, []);
       save(`i${steps.length}`, 'personal', ADA, null);

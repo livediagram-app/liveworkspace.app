@@ -57,8 +57,7 @@ const LONGER_THAN_EVENTS = ` AND b.shared_at < unixepoch() * 1000 - ${EVENT_RETE
 /** SQL: whether other people may have made the item `i`, its owner's as far as anything says. */
 export const UNKNOWN = (i: string) => `(${i}.made_by IS '${UNKNOWN_MAKER}' OR (${i}.made_by IS NULL
     AND ${WAITING(i, LONGER_THAN_EVENTS)}
-    AND (${i}.team_id IS NULL OR EXISTS (SELECT 1 FROM own_space_undo u
-      WHERE u.person_id = ${i}.owner_id AND u.what = 'item' AND u.row_id = ${i}.id))
+    AND ${i}.team_id IS NULL
     AND NOT EXISTS (SELECT 1 ${SAYS(i)})))`;
 
 /** SQL: `made_by` of `items` where nobody else is known to have made it: the mark stays wherever the file goes. */

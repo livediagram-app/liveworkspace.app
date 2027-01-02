@@ -97,7 +97,7 @@ async function readSpaces(
     const payer = row?.provider_ref && isLive(row, now) ? payers.get(row.provider_ref) : undefined;
     return row && payer ? { row, payer } : null;
   };
-  /** Somebody else's card on the person's My Work: it was put back with it (own-spaces/put-back.ts). */
+  /** Somebody else's card on the person's My Work, still under `p:<x>`. */
   const myWorkPayer = () => {
     const paying = mine.startsWith('p:') ? payerFor(personal) : null;
     return paying?.payer.account && paying.payer.account !== caller.userId ? paying : null;

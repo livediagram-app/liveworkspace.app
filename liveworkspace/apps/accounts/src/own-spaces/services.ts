@@ -4,15 +4,11 @@ import { SUBSCRIPTION_API_URL, SUBSCRIPTION_APP_HEADER } from '@liveworkspace/su
 import type { Env } from '../env.ts';
 
 /** `open`: media's alone, what was one person's gallery is everyone's in the space (./galleries.ts). */
-export type OwnSpaceOp = 'convert' | 'put_back' | 'count' | 'point' | 'open';
+export type OwnSpaceOp = 'convert' | 'open';
 export type OwnSpaceService = 'index' | 'media' | 'subscription';
 
-/** What a service answered: its counts, and after `put_back` how much stayed (`left`). */
-export type OwnSpaceAnswer = {
-  counts?: Record<string, unknown>;
-  left?: number;
-  stripe?: string;
-};
+/** What a service answered: that it has it. Nothing here reads more. */
+export type OwnSpaceAnswer = Record<string, unknown>;
 
 export type OwnSpaceCall = (
   service: OwnSpaceService,

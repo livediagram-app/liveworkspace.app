@@ -14,10 +14,10 @@ import { testDb as billingDb } from '../../../subscription/src/test-sqlite-d1';
 import { handleAccountApi } from '../../src/account-api.ts';
 import type { Auth } from '../../src/auth.ts';
 import type { Env } from '../../src/env.ts';
-import { runOwnSpaceJob } from '../../src/own-spaces/job.ts';
 import { callOwnSpace } from '../../src/own-spaces/services.ts';
+import { tellWaitingOwnSpaces } from '../../src/own-spaces/tell.ts';
 import { teamsClaim } from '../../src/teams/reads.ts';
-import { TOKENS_RUN_OUT_MS } from '../../src/teams/own-space.ts';
+import { ownSpaceStatements, TOKENS_RUN_OUT_MS } from '../../src/teams/own-space.ts';
 import { addUser, testD1 } from '../../src/test-d1.ts';
 
 const BASE = 'https://liveworkspace.app';
@@ -202,35 +202,24 @@ export async function ownSpaceStack({ files = false }: { files?: boolean } = {})
   const reads = async (who: Who, id: string) =>
     (await opens(await token(who), 'GET', `/items/${id}`)).status;
 
-  const queue = (action = 'convert', id: string = ADA) =>
-    sql
-      .prepare(
-        `INSERT INTO own_space_job (person_id, action, queued_at) VALUES (?, ?, ?)
-         ON CONFLICT (person_id) DO UPDATE SET action = excluded.action, state = 'queued', tries = 0, error = NULL`,
-      )
-      .run(id, action, now);
-  const jobOn = () =>
-    sql
-      .prepare(
-        `INSERT INTO own_space_switch (name, is_on, changed_at) VALUES ('job', 1, ?)
-         ON CONFLICT (name) DO UPDATE SET is_on = 1`,
-      )
-      .run(now);
-  const run = () => runOwnSpaceJob(d1.db, callOwnSpace(accounts));
-  /** Her space is made, and nothing of hers has moved: as it is for 20 minutes at least. */
-  const makesSpace = async () => {
-    jobOn();
-    queue();
-    await run();
+  /** The cron's word to every service about whoever's space is due. */
+  const tells = () => tellWaitingOwnSpaces(d1.db, callOwnSpace(accounts));
+  /** Their spaces are made, and nothing of theirs has moved: as it is for 20 minutes at least. */
+  const makesSpace = async (...ids: string[]) => {
+    for (const id of ids.length > 0 ? ids : [ADA])
+      await d1.db.batch(
+        ownSpaceStatements(d1.db, id, `my_${id}`, {
+          now,
+          readyAt: now + TOKENS_RUN_OUT_MS,
+          renamed: true,
+        }),
+      );
   };
-  const converts = async () => {
-    await makesSpace();
+  const converts = async (...ids: string[]) => {
+    await makesSpace(...ids);
     later(TOKENS_RUN_OUT_MS + 1);
-    await run();
-    expect(jobRow(), String(jobRow()['error'])).toMatchObject({ state: 'done' });
+    expect(await tells()).toMatchObject({ waiting: 0 });
   };
-  const jobRow = (id: string = ADA) =>
-    sql.prepare('SELECT * FROM own_space_job WHERE person_id = ?').get(id) as Row;
 
   async function joins(who: Who, space: string, by: Who, role = 'member') {
     const sent = await asks(by, 'POST', `/teams/${space}/members`, {
@@ -280,12 +269,9 @@ export async function ownSpaceStack({ files = false }: { files?: boolean } = {})
     opens,
     makes,
     reads,
-    queue,
-    jobOn,
-    run,
+    tells,
     makesSpace,
     converts,
-    jobRow,
     joins,
     memberId,
     picture,

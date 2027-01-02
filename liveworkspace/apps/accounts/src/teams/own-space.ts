@@ -260,7 +260,6 @@ export function guestSpaceStatements(
   db: D1Database,
   guestId: string,
   now: number,
-  guard: Guard = { sql: '1', args: [] },
 ): D1PreparedStatement[] {
   const id = myWorkId(guestId);
   return [
@@ -268,16 +267,16 @@ export function guestSpaceStatements(
     db
       .prepare(
         `INSERT INTO team (id, name, organisation, organisationId, createdAt, updatedAt, rev, madeForPerson)
-         SELECT ?1, '${GUEST_SPACE_NAME}', NULL, NULL, ?2, ?2, ${REV}, 1 WHERE ${guard.sql}
+         SELECT ?1, '${GUEST_SPACE_NAME}', NULL, NULL, ?2, ?2, ${REV}, 1 WHERE 1
          ON CONFLICT (id) DO NOTHING`,
       )
-      .bind(id, now, ...guard.args),
+      .bind(id, now),
     db
       .prepare(
-        `INSERT INTO own_space (person_id, space_id, named, made_at, ready_at) SELECT ?1, ?2, 1, ?3, ?3 WHERE ${guard.sql}
+        `INSERT INTO own_space (person_id, space_id, named, made_at, ready_at) SELECT ?1, ?2, 1, ?3, ?3 WHERE 1
          ON CONFLICT (person_id) DO NOTHING`,
       )
-      .bind(guestId, id, now, ...guard.args),
+      .bind(guestId, id, now),
   ];
 }
 
@@ -319,26 +318,6 @@ export const nameOwnSpaceStatements = (
     .bind(personId),
 ];
 
-/** A space put back under its old name (own-spaces/job.ts) takes its new one again. */
-export const renameAgainStatements = (
-  db: D1Database,
-  personId: string,
-  now: number,
-): D1PreparedStatement[] => [
-  db.prepare(BUMP),
-  db
-    .prepare(
-      `UPDATE team SET name = ${NAME}, updatedAt = ?2, rev = ${REV} WHERE id = 'my_' || ?1 AND madeForPerson = 1
-         AND name = (SELECT old_name FROM own_space_job WHERE person_id = ?1)`,
-    )
-    .bind(personId, now),
-  db
-    .prepare(
-      `UPDATE own_space SET renamed_at = ?2 WHERE person_id = ?1 AND renamed_at IS NULL AND ready_at IS NULL`,
-    )
-    .bind(personId, now),
-];
-
 /** They have seen what their space is called now. */
 export async function seeOwnSpaceName(
   db: D1Database,
@@ -351,52 +330,28 @@ export async function seeOwnSpaceName(
     .run();
 }
 
-export type OwnSpaceSwitch = 'signups' | 'guests' | 'job';
-
-/** Whether one of the switches is on (own-space-runbook.md), and since when. */
-export async function switchedOn(db: D1Database, name: OwnSpaceSwitch): Promise<number | null> {
-  const row = await db
-    .prepare('SELECT is_on, changed_at FROM own_space_switch WHERE name = ?')
-    .bind(name)
-    .first<{ is_on: number; changed_at: number }>();
-  return row?.is_on === 1 ? row.changed_at : null;
-}
-
-/** A switch as a guard, for a write that already has a batch. */
-export const SWITCH_ON = (name: OwnSpaceSwitch) =>
-  `EXISTS (SELECT 1 FROM own_space_switch WHERE name = '${name}' AND is_on = 1)`;
-
-/** A new account's space, in one batch, while sign-ups make them. Nothing it had before names another, so the services
+/** A new account's space, in one batch. Nothing it had before names another, so the services
  *  move in at once. */
 export async function makeSignUpSpace(
   db: D1Database,
   personId: string,
   now = Date.now(),
 ): Promise<void> {
-  await db.batch(
-    ownSpaceStatements(db, personId, myWorkId(personId), {
-      now,
-      readyAt: now,
-      guard: { sql: SWITCH_ON('signups'), args: [] },
-    }),
-  );
+  await db.batch(ownSpaceStatements(db, personId, myWorkId(personId), { now, readyAt: now }));
 }
 
 // Accounts given their space by one cron run, at most.
 const MISSED_PER_RUN = 100;
 
-/** Accounts made since sign-ups began to make spaces whose own was not made then (a failure there is logged and never
- *  stops a sign-up): made now. They have had tokens that don't name it, so nothing moves until those have run out. */
+/** Accounts whose own space was not made as they signed up (a failure there is logged and never stops a sign-up): made now.
+ *  They have had tokens that don't name it, so nothing moves until those have run out. */
 export async function makeMissedSpaces(db: D1Database, now = Date.now()): Promise<number> {
-  const since = await switchedOn(db, 'signups');
-  if (since === null) return 0;
   const { results } = await db
     .prepare(
-      `SELECT u.id FROM "user" u WHERE u.createdAt >= ?
-         AND NOT EXISTS (SELECT 1 FROM own_space o WHERE o.person_id = u.id)
+      `SELECT u.id FROM "user" u WHERE NOT EXISTS (SELECT 1 FROM own_space o WHERE o.person_id = u.id)
          AND u.email NOT LIKE '%.invalid' ORDER BY u.createdAt LIMIT ?`,
     )
-    .bind(new Date(since).toISOString(), MISSED_PER_RUN)
+    .bind(MISSED_PER_RUN)
     .all<{ id: string }>();
   for (const { id } of results) {
     await db.batch(

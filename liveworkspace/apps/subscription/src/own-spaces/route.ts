@@ -1,13 +1,12 @@
 // `POST /internal/own-space` (003-accounts/blueprints/own-space.md "The one call"): accounts converts someone's My Work to
-// an ordinary space here, puts it back, counts it, or says which space is their own now.
+// an ordinary space here, or says which space is their own now.
 
 import { isGuestSpace } from '@liveworkspace/api-schema/own-space';
 import { myWorkId, myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { isOwnerScope, teamScope } from '@liveworkspace/subscription';
 import type { Env } from '../env';
 import { badRequest, json } from '../http';
-import { convertOwnSpace, countOwnSpace, pointOwnSpace } from './convert';
-import { putBackOwnSpace } from './put-back';
+import { convertOwnSpace, pointOwnSpace } from './convert';
 import { nameAtStripe } from './stripe-name';
 
 const isSpaceId = (value: unknown): value is string =>
@@ -27,19 +26,12 @@ export async function handleOwnSpace(
   if (madeFor !== null && madeFor !== personId) return badRequest();
   const db = env.SUBSCRIPTION_DB;
   switch (op) {
-    case 'convert': {
-      const counts = await convertOwnSpace(db, personId, ownSpaceId, now);
-      return json({ ok: true, counts, stripe: await nameAtStripe(env, personId, now) });
-    }
-    case 'put_back': {
-      const counts = await putBackOwnSpace(db, personId, now);
-      return json({ ok: true, counts, stripe: await nameAtStripe(env, personId, now) });
-    }
-    case 'count':
-      return json({ counts: await countOwnSpace(db, personId, now) });
+    case 'convert':
+      await convertOwnSpace(db, personId, ownSpaceId, now);
+      return json({ ok: true, stripe: await nameAtStripe(env, personId, now) });
     case 'point':
       await pointOwnSpace(db, personId, ownSpaceId, now);
-      return json({ ok: true, counts: await countOwnSpace(db, personId, now) });
+      return json({ ok: true });
     default:
       return badRequest();
   }

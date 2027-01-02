@@ -75,7 +75,7 @@ export async function readerOf(env: Env, actor: LibraryActor): Promise<Reader> {
     own,
     ownSpace,
     teams,
-    // What stays in a space put back is still shown to everyone in it, though nobody saves there.
+    // What is in the space made for somebody not converted is shown to everyone in it, though nobody saves there.
     spaces: [...(ownSpace ? [ownSpace] : []), ...others.map((t) => t.id)],
     ownAdmin: !own.converted || claimed?.role === 'admin',
   };

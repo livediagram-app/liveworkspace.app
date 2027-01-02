@@ -15,18 +15,15 @@ import { noteGuestSeen, sweepIdleGuests, GUEST_IDLE_MS } from '../../src/guest-s
 import { mergeGuestInto } from '../../src/guests.ts';
 import { retryPendingPurges } from '../../src/index-purge.ts';
 import { startNewAccount } from '../../src/new-account.ts';
-import { MAX_TRIES } from '../../src/own-spaces/job-row.ts';
-import { runOwnSpaceJob } from '../../src/own-spaces/job.ts';
-import {
-  callOwnSpace,
-  type OwnSpaceCall,
-  type OwnSpaceOp,
-  type OwnSpaceService,
-} from '../../src/own-spaces/services.ts';
+import { callOwnSpace, type OwnSpaceCall } from '../../src/own-spaces/services.ts';
 import { tellWaitingOwnSpaces } from '../../src/own-spaces/tell.ts';
 import { writeProfile } from '../../src/profiles.ts';
 import { teamsClaim } from '../../src/teams/reads.ts';
-import { makeMissedSpaces, TOKENS_RUN_OUT_MS } from '../../src/teams/own-space.ts';
+import {
+  makeMissedSpaces,
+  ownSpaceStatements,
+  TOKENS_RUN_OUT_MS,
+} from '../../src/teams/own-space.ts';
 import { addUser, testD1 } from '../../src/test-d1.ts';
 
 const BASE = 'https://liveworkspace.app';
@@ -60,11 +57,8 @@ let idx: TestDb;
 let signedIn: Who;
 let after: Promise<unknown>[];
 let now: number;
-/** What media and subscription hold for each person, as far as the job looks. */
-let elsewhere: { images: number; plan: string | null; said: string[] };
+/** Accounts' word to the index for real; media and subscription, which are not here, take it. */
 let call: OwnSpaceCall;
-/** Which call to the services fails next, once. */
-let breaks: ((service: OwnSpaceService, op: OwnSpaceOp) => boolean) | null;
 
 const auth = {
   api: {
@@ -93,8 +87,6 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async () => new Response(null, { status: 200 }));
   clearFreshTeamsForTests();
   after = [];
-  breaks = null;
-  elsewhere = { images: 3, plan: 'pro', said: [] };
   const d1 = testD1();
   sql = d1.sql;
   for (const person of Object.values(PEOPLE)) addUser(sql, person);
@@ -121,18 +113,7 @@ beforeEach(() => {
     },
   } as unknown as Env;
   const real = callOwnSpace(accounts);
-  call = async (service, op, who) => {
-    elsewhere.said.push(`${service} ${op}`);
-    if (breaks?.(service, op)) {
-      breaks = null;
-      throw new Error('crash');
-    }
-    if (service === 'index') return real(service, op, who);
-    return {
-      counts: service === 'media' ? { images: elsewhere.images } : { plan: elsewhere.plan },
-      left: 0,
-    };
-  };
+  call = async (service, op, who) => (service === 'index' ? real(service, op, who) : {});
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -200,34 +181,20 @@ const reads = async (who: Who | 'guest', id: string) =>
 const rowOf = (id: string) =>
   idx.sql.prepare('SELECT owner_id, team_id, scope FROM items WHERE id = ?').get(id);
 
-const switches = (name: string, on = 1) =>
-  sql
-    .prepare(
-      `INSERT INTO own_space_switch (name, is_on, changed_at) VALUES (?, ?, ?)
-       ON CONFLICT (name) DO UPDATE SET is_on = excluded.is_on, changed_at = excluded.changed_at`,
-    )
-    .run(name, on, now);
-const queue = (id: string, action = 'convert') =>
-  sql
-    .prepare(
-      `INSERT INTO own_space_job (person_id, action, queued_at) VALUES (?, ?, ?)
-       ON CONFLICT (person_id) DO UPDATE SET action = excluded.action, state = 'queued', tries = 0, error = NULL`,
-    )
-    .run(id, action, now);
-const jobRow = (id: string = ADA) =>
-  sql.prepare('SELECT * FROM own_space_job WHERE person_id = ?').get(id) as Record<
-    'state' | 'before' | 'after' | 'error',
-    string
-  >;
-const run = () => runOwnSpaceJob(accounts.AUTH_DB, call);
+/** An account's space is made, and nothing of theirs has moved yet. */
+const makesSpace = (id: string = ADA) =>
+  accounts.AUTH_DB.batch(
+    ownSpaceStatements(accounts.AUTH_DB, id, `my_${id}`, {
+      now,
+      readyAt: now + TOKENS_RUN_OUT_MS,
+      renamed: true,
+    }),
+  );
 /** An account converted, start to finish. */
 async function converts(id: string = ADA) {
-  switches('job');
-  queue(id);
-  await run();
+  await makesSpace(id);
   later(TOKENS_RUN_OUT_MS + 1);
-  await run();
-  expect(jobRow(id), String(jobRow(id)['error'])).toMatchObject({ state: 'done' });
+  expect(await tellWaitingOwnSpaces(accounts.AUTH_DB, call)).toEqual({ told: 1, waiting: 0 });
 }
 async function joins(who: Who, space: string, by: Who = 'ada', role = 'member') {
   const sent = await asks(by, 'POST', `/teams/${space}/members`, {
@@ -250,23 +217,8 @@ const ownOf = async (who: Who) =>
     renamed: boolean;
   } | null;
 
-describe('with every switch off', () => {
-  it('nothing is made for a new account, a guest or anyone, and the job does nothing', async () => {
-    await startNewAccount(accounts.AUTH_DB, PEOPLE.cy, null);
-    await noteGuestSeen(accounts.AUTH_DB, GUEST);
-    queue(ADA);
-    expect(await run()).toMatchObject({ ran: false });
-    expect(await makeMissedSpaces(accounts.AUTH_DB)).toBe(0);
-    for (const table of ['team', 'own_space'])
-      expect(sql.prepare(`SELECT * FROM ${table}`).all()).toEqual([]);
-    expect(await ownOf('ada')).toBeNull();
-    expect(await teamsClaim(accounts.AUTH_DB, ADA)).toEqual([]);
-  });
-});
-
 describe('signing up', () => {
   const signUp = async (who: Who) => {
-    switches('signups');
     await startNewAccount(accounts.AUTH_DB, PEOPLE[who], null);
     await tellWaitingOwnSpaces(accounts.AUTH_DB, call);
   };
@@ -310,208 +262,36 @@ describe('signing up', () => {
   });
 
   it('that couldn’t make it works meanwhile, and gets it from the cron once older tokens have run out', async () => {
-    switches('signups');
-    sql
-      .prepare(`UPDATE "user" SET createdAt = ? WHERE id = ?`)
-      .run(new Date(now).toISOString(), ADA);
     const old = await token('ada');
     const id = await makes('ada');
     later(60_000);
-    expect(await makeMissedSpaces(accounts.AUTH_DB)).toBe(1);
+    // Everyone without one, whenever they signed up, and nobody twice.
+    expect(await makeMissedSpaces(accounts.AUTH_DB)).toBe(3);
+    expect(await makeMissedSpaces(accounts.AUTH_DB)).toBe(0);
     expect(await tellWaitingOwnSpaces(accounts.AUTH_DB, call)).toEqual({ told: 0, waiting: 0 });
     expect((await opens(old, 'GET', `/items/${id}`)).status).toBe(200);
     later(TOKENS_RUN_OUT_MS);
-    expect(await tellWaitingOwnSpaces(accounts.AUTH_DB, call)).toEqual({ told: 1, waiting: 0 });
+    expect(await tellWaitingOwnSpaces(accounts.AUTH_DB, call)).toEqual({ told: 3, waiting: 0 });
     expect(rowOf(id)).toMatchObject({ team_id: SPACE });
     expect(await reads('ada', id)).toBe(200);
   });
 });
 
-describe('the job', () => {
-  it('waits for every older token to run out before a file moves, and tells them the name once', async () => {
-    const id = await makes('ada');
-    const old = await token('ada');
-    switches('job');
-    queue(ADA);
-    expect(await run()).toMatchObject({ ran: true, made: 1, done: 0 });
-    later(TOKENS_RUN_OUT_MS - 1000);
-    await run();
-    expect(rowOf(id)).toMatchObject({ team_id: null });
-    // By now nobody holds one that doesn't name the space.
-    expect((await opens(old, 'GET', '/items')).status).toBe(401);
-    later(2000);
-    expect(await run()).toMatchObject({ done: 1, failed: 0, stopped: false });
-    expect(rowOf(id)).toMatchObject({ team_id: SPACE });
-    expect(await reads('ada', id)).toBe(200);
-    expect(await ownOf('ada')).toMatchObject({ name: 'Ada’s Space', renamed: true });
-    expect((await asks('ada', 'POST', '/own-space/name-seen')).status).toBe(200);
-    expect(await ownOf('ada')).toMatchObject({ renamed: false });
-    const { before, after: counted } = jobRow();
-    expect(JSON.parse(before)).toMatchObject({ index: { live: 1, old: 1 }, media: { images: 3 } });
-    expect(JSON.parse(counted)).toMatchObject({ index: { live: 1, old: 0 }, members: [ADA] });
-  });
-
-  const steps: [OwnSpaceService, OwnSpaceOp, number][] = [
-    ['index', 'count', 1],
-    ['media', 'count', 1],
-    ['subscription', 'count', 1],
-    ['media', 'convert', 1],
-    ['index', 'convert', 1],
-    ['media', 'convert', 2],
-    ['subscription', 'convert', 1],
-    ['index', 'count', 2],
-    ['subscription', 'count', 2],
-  ];
-  for (const [service, op, nth] of steps)
-    it(`stopped at ${service} ${op} (${nth}), goes on from there and loses nothing`, async () => {
-      const id = await makes('ada');
-      switches('job');
-      queue(ADA);
-      await run();
-      later(TOKENS_RUN_OUT_MS + 1);
-      let seen = 0;
-      const crash = (s: OwnSpaceService, o: OwnSpaceOp) =>
-        s === service && o === op && ++seen === nth;
-      breaks = crash;
-      await run();
-      // Whatever the point it stopped at, she opens her file.
-      expect(await reads('ada', id)).toBe(200);
-      later(1000);
-      await run();
-      expect(jobRow()).toMatchObject({ state: 'done' });
-      expect(rowOf(id)).toMatchObject({ team_id: SPACE });
-      expect(await reads('ada', id)).toBe(200);
-      expect(await reads('bea', id)).toBe(404);
-      // What it was compared with is the count from before anything moved.
-      expect(JSON.parse(jobRow()['before']).index.old).toBe(1);
-    });
-
-  it('puts an account back and turns itself off when a count is lower, leaving the rest alone', async () => {
-    const id = await makes('ada');
-    const beas = await makes('bea');
-    switches('job');
-    queue(ADA);
-    queue(PEOPLE.bea.id);
-    await run();
-    later(TOKENS_RUN_OUT_MS + 1);
-    // A picture gone missing as it converted.
-    const real = call;
-    call = async (service, op, who) => {
-      if (service === 'subscription' && op === 'convert') elsewhere.images = 2;
-      return real(service, op, who);
-    };
-    expect(await run()).toMatchObject({ failed: 1, done: 0, stopped: true });
-    expect(jobRow()['error']).toContain('media.images 3 to 2');
-    expect(rowOf(id)).toMatchObject({ team_id: null, scope: `p:${ADA}` });
-    expect(await reads('ada', id)).toBe(200);
-    expect(rowOf(beas)).toMatchObject({ team_id: null });
-    expect(console.error).toHaveBeenCalled();
-    expect(await run()).toMatchObject({ ran: false });
-  });
-
-  it('takes more of anything as theirs, made while it ran', async () => {
-    switches('job');
-    queue(ADA);
-    await run();
-    later(TOKENS_RUN_OUT_MS + 1);
-    const real = call;
-    call = async (service, op, who) => {
-      const answer = await real(service, op, who);
-      if (service === 'media' && op === 'convert') await makes('ada');
-      return answer;
-    };
-    expect(await run()).toMatchObject({ done: 1, failed: 0 });
-  });
-
-  it('runs once at a time, and stops within one account of being turned off', async () => {
-    switches('job');
-    queue(ADA);
-    queue(PEOPLE.bea.id);
-    await run();
-    later(TOKENS_RUN_OUT_MS + 1);
-    const real = call;
-    let second: Awaited<ReturnType<typeof run>> | null = null;
-    call = async (service, op, who) => {
-      second ??= await run();
-      if (service === 'subscription' && op === 'convert') switches('job', 0);
-      return real(service, op, who);
-    };
-    expect(await run()).toMatchObject({ done: 1, stopped: true });
-    expect(second).toMatchObject({ ran: false });
-    expect(jobRow(PEOPLE.bea.id)).toMatchObject({ state: 'waiting' });
-  });
-
-  it('gives up on an account it can’t reach the services for, and goes on with the others', async () => {
-    const real = call;
-    call = async (service, op, who) => (who.personId === ADA ? null : real(service, op, who));
-    switches('job');
-    queue(ADA);
-    queue(PEOPLE.bea.id);
-    await run();
-    later(TOKENS_RUN_OUT_MS + 1);
-    await run();
-    expect(jobRow()).toMatchObject({ tries: MAX_TRIES, error: 'Error: service_unavailable' });
-    expect(jobRow(PEOPLE.bea.id)).toMatchObject({ state: 'done' });
-  });
-
-  it('counts without changing anything for a dry run', async () => {
-    const id = await makes('ada');
-    switches('job');
-    queue(ADA, 'dry_run');
-    expect(await run()).toMatchObject({ counted: 1 });
-    expect(rowOf(id)).toMatchObject({ team_id: null });
-    expect(sql.prepare('SELECT * FROM own_space').all()).toEqual([]);
-    expect(elsewhere.said.every((s) => s.endsWith('count'))).toBe(true);
-  });
-
-  it('puts one back when asked, whatever was made and whoever joined since, and nobody loses a file', async () => {
-    const before = await makes('ada');
-    await converts();
-    await joins('bea', SPACE);
-    const since = await makes('ada');
-    const beas = await makes('bea', { teamId: SPACE });
-    queue(ADA, 'put_back');
-    expect(await run()).toMatchObject({ putBack: 1 });
-    expect(jobRow()).toMatchObject({ state: 'put_back', error: 'left 2' });
-    expect(rowOf(before)).toMatchObject({ team_id: null });
-    for (const who of ['ada', 'bea'] as const)
-      for (const id of [before, since, beas]) expect(await reads(who, id), who).toBe(200);
-    expect(await reads('cy', before)).toBe(404);
-    // And converts again.
-    queue(ADA);
-    await run();
-    await run();
-    expect(rowOf(before)).toMatchObject({ team_id: SPACE });
-    expect(await reads('bea', before)).toBe(200);
-  });
-
-  it('puts nobody back into a space they were taken out of', async () => {
-    const id = await makes('ada');
-    await converts();
-    await joins('bea', SPACE, 'ada', 'admin');
-    expect(
-      (await asks('bea', 'DELETE', `/teams/${SPACE}/members/${memberId('ada', SPACE)}`)).status,
-    ).toBe(200);
-    queue(ADA, 'put_back');
-    await run();
-    expect(jobRow()).toMatchObject({ state: 'failed', error: 'not_theirs_to_put_back' });
-    expect(rowOf(id)).toMatchObject({ team_id: SPACE });
-    expect(await reads('ada', id)).toBe(404);
-    expect(await reads('bea', id)).toBe(200);
-  });
-
+describe('converting', () => {
   it('keeps everyone in a My Work already shared as they were, and renames it for all of them', async () => {
     const id = await makes('ada');
     await asks('ada', 'POST', '/my-work/share', { accepted: true });
     await joins('bea', SPACE);
     expect(await reads('bea', id)).toBe(200);
     await converts();
+    expect(await ownOf('ada')).toMatchObject({ name: 'Ada’s Space', renamed: true });
+    expect((await asks('ada', 'POST', '/own-space/name-seen')).status).toBe(200);
+    expect(await ownOf('ada')).toMatchObject({ renamed: false });
     for (const who of ['ada', 'bea'] as const) expect(await reads(who, id)).toBe(200);
     expect(await reads('cy', id)).toBe(404);
     expect((await asks('bea', 'GET', '/teams')).body['teams']).toMatchObject([
       { id: SPACE, name: 'Ada’s Space', role: 'member', memberCount: 2 },
     ]);
-    expect(JSON.parse(jobRow()['after']).members).toEqual([ADA, PEOPLE.bea.id]);
   });
 });
 
@@ -666,13 +446,11 @@ describe('closing an account', () => {
 
   it('between its space being made and its files moving takes them all the same', async () => {
     await makes('ada');
-    switches('job');
-    queue(ADA);
-    await run();
+    await makesSpace();
     await closes('ada');
     expect(items()).toEqual([]);
     later(TOKENS_RUN_OUT_MS + 1);
-    await run();
+    await tellWaitingOwnSpaces(accounts.AUTH_DB, call);
     expect(items()).toEqual([]);
   });
 });
@@ -690,7 +468,6 @@ describe('a guest', () => {
       PEOPLE[who].id,
     );
   const arrives = async () => {
-    switches('guests');
     await noteGuestSeen(accounts.AUTH_DB, GUEST);
     await tellWaitingOwnSpaces(accounts.AUTH_DB, call);
   };
@@ -718,7 +495,6 @@ describe('a guest', () => {
   it('who signs up keeps everything, in a space with their own name', async () => {
     await arrives();
     const id = await makes('guest');
-    switches('signups');
     await startNewAccount(accounts.AUTH_DB, PEOPLE.ada, null);
     // The merge comes before the index has heard of the new space.
     expect(await merges('ada')).toBe(true);
@@ -733,24 +509,19 @@ describe('a guest', () => {
   it('who signs in while the account converts loses nothing', async () => {
     await arrives();
     const id = await makes('guest');
-    switches('job');
-    queue(ADA);
-    await run();
+    await makesSpace();
     await merges('ada');
     expect(await reads('ada', id)).toBe(200);
     later(TOKENS_RUN_OUT_MS + 1);
-    await run();
-    expect(jobRow()).toMatchObject({ state: 'done' });
+    expect(await tellWaitingOwnSpaces(accounts.AUTH_DB, call)).toMatchObject({ told: 1 });
     expect(rowOf(id)).toMatchObject({ owner_id: ADA, team_id: SPACE });
     expect(await reads('ada', id)).toBe(200);
   });
 
-  it('converts without a wait, and a merge that fails keeps their space', async () => {
+  it('with work from before they had a space keeps it as they come back, and a merge that fails keeps their space', async () => {
     const id = await makes('guest');
-    switches('job');
-    queue(GUEST);
-    await run();
-    expect(jobRow(GUEST)).toMatchObject({ state: 'done' });
+    expect(rowOf(id)).toMatchObject({ team_id: null });
+    await arrives();
     expect(rowOf(id)).toMatchObject({ team_id: `my_${GUEST}` });
     const real = accounts.INDEX;
     accounts.INDEX = {

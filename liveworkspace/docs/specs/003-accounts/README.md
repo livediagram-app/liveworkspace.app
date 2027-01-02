@@ -8,7 +8,6 @@ Follow the references below only as needed; never upfront.
   mark, whose it is, guests' spaces, and converting the ones from before
 - ./ending-a-space.md - when working on deleting or leaving any space: the last-space rule, where the files go, what
   happens when an account closes, and the default space for new files
-- ./own-space-runbook.md - when converting accounts on staging or production: every step, what good looks like, undo
 - ./organisations.md - when working on organisations: the parent of teams, its admins and members, entering a team
   you are not in, the directory and join requests, a team moving in, merging, its audit log and its routes
 - ./ai-keys.md - when working on AI keys: a space's own provider key, which key is used where, the Settings

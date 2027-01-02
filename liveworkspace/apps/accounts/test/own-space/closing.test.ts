@@ -75,21 +75,6 @@ describe('closing an account whose own space others are in, before it is convert
     expect(s.items().some((item) => item['owner_id'] === ADA)).toBe(false);
   });
 
-  it('leaves them theirs after it was put back', async () => {
-    const adas = await s.makes('ada');
-    s.picture('pic');
-    await s.converts();
-    await s.joins('bea', SPACE, 'ada');
-    s.queue('put_back');
-    await s.run();
-    expect(s.jobRow()).toMatchObject({ state: 'put_back' });
-    expect(s.items()).toMatchObject([{ team_id: null, scope: `p:${ADA}` }]);
-    expect((await close()).status).toBe(200);
-    await s.forgets(ADA);
-    await cronsRun();
-    await keptForBea(adas);
-  });
-
   it('moves the plan it had with it', async () => {
     await subscribe(s.billing.env, `p:${ADA}`, s.now());
     await sharedNotConverted();
@@ -252,9 +237,7 @@ describe('closing an account nobody else is in the space of', () => {
     for (const away of [false, true]) {
       const who = away ? 'bea' : 'ada';
       await s.makes(who);
-      s.jobOn();
-      s.queue('convert', PEOPLE[who].id);
-      await s.run();
+      await s.makesSpace(PEOPLE[who].id);
       s.drop = away ? (sent) => sent.path === 'own-space' : null;
       expect((await close(who)).status).toBe(200);
       s.drop = null;
@@ -317,8 +300,7 @@ describe('closing an account whose My Work other people are in, with nobody aski
     ]);
     for (const id of [hers, his]) expect(await s.reads('bea', id)).toBe(200);
     expect(s.images()).toHaveLength(1);
-    // The job was never on, and nobody else was converted.
-    expect(s.sql.prepare('SELECT * FROM own_space_switch').all()).toEqual([]);
+    // Nobody else was converted.
     expect(s.sql.prepare('SELECT * FROM own_space').all()).toEqual([]);
   });
 

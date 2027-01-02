@@ -249,11 +249,10 @@ liveplanner plan serves by its own grants (`card_image_grants`), which name no t
 (`POST /api/media/internal/own-space`, [own-space.md](../../003-accounts/blueprints/own-space.md#the-one-call)),
 `forget.ts` (an account closed). Migration `0011_own_spaces.sql`:
 
-| Store            | Columns                                                                                                                         |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `own_spaces`     | `person_id` (PK), `space_id` (indexed): the space that is their own; `converted_at`: null while their gallery is kept under `x` |
-| `own_space_undo` | `person_id`, `what` (`image` or `library`), `row_id` (PK); `scope`, `owner`: what the row said before                           |
-| `private_to`     | On `images` and `library_items`: the one account that sees the row when browsing                                                |
+| Store        | Columns                                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `own_spaces` | `person_id` (PK), `space_id` (indexed): the space that is their own; `converted_at`: null while their gallery is kept under `x` |
+| `private_to` | On `images` and `library_items`: the one account that sees the row when browsing                                                |
 
 1. **Names.** `galleryNamed(env, owner, viewer?)`, one read by primary key, at the start of every route that takes an
    owner. It answers `into` (the owner a new row takes), `owners` (every name a row the asker may see is under) and the
@@ -262,16 +261,12 @@ liveplanner plan serves by its own grants (`card_image_grants`), which name no t
 2. **Seen** (`seenSql`, and `seesIn` for one row): private to the viewer, kept under the viewer's bare id, or in the
    space and private to nobody. The list, usage, unused and delete use it; a bare hash finds only what it lets through.
    Totals and the cap count every row under both names.
-3. `convert`, one batch: undo rows, then `x` to `team:my_x` and `left:x` to `left:team:my_x` with `private_to = x`,
+3. `convert`, one batch: `x` to `team:my_x` and `left:x` to `left:team:my_x` with `private_to = x`,
    `personal`/`x` to `team`/`my_x`, then the pointer. A picture whose bytes `team:my_x` already has keeps the name `x`:
    both stay, by their ids, in the one gallery, x's still x's alone. `converted_at` is set once.
-4. `put_back`, one batch: rows with an undo row, still in `team:my_x` and still private to x, go back (not where `x` has
-   the bytes by now), then the undo rows and the pointer go. Nothing when the pointer names another space. `left` counts
-   what is still under the space's name, which goes on being read with `x`.
-5. `point` to another space converts first; to `my_x` alone it only records the pointer. `count` answers `{ counts: {
-images, library, letGo } }`, both forms together; every other op `{ ok: true, counts }`. A guest's id is answered and
+4. `point` to another space converts first; to `my_x` alone it only records the pointer. Every op answers `{ ok: true }`. A guest's id is answered and
    never stored.
-6. `answeredOwner`: every route answers a private picture's owner as its person's bare id.
+5. `answeredOwner`: every route answers a private picture's owner as its person's bare id.
 
 In the apps: `sameGallery` and `personOfGallery` (`one-gallery.ts`) compare the galleries of an item or a move.
 `isOwnPicture(owner, own, claims)`, and `ownsPicture` with a teams reader, say what is a person's own: `foreignImageIds`

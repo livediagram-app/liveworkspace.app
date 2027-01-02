@@ -7,7 +7,7 @@
 // queued in pending_purges, which the 15-minute cron sends to the index (index-purge.ts) to delete every
 // item the guest owns, as a closed account's are.
 import { GUEST_ID } from './ids.ts';
-import { endGuestSpaces, guestSpaceStatements, SWITCH_ON } from './teams/own-space.ts';
+import { endGuestSpaces, guestSpaceStatements } from './teams/own-space.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Longer than any guest token's life (a year at most) and the longest a browser keeps the cookie without a visit.
@@ -28,9 +28,8 @@ export async function noteGuestSeen(db: D1Database, guestId: string, now = Date.
     )
     .bind(guestId, now, DAY_MS)
     .run();
-  // Seen for the first time today: their space with it, while guests get one.
-  if (meta.changes > 0)
-    await db.batch(guestSpaceStatements(db, guestId, now, { sql: SWITCH_ON('guests'), args: [] }));
+  // Seen for the first time today: their space with it.
+  if (meta.changes > 0) await db.batch(guestSpaceStatements(db, guestId, now));
 }
 
 // Deletes what is kept against guest ids unseen for GUEST_IDLE_MS, up to GUEST_SWEEP_LIMIT of them.

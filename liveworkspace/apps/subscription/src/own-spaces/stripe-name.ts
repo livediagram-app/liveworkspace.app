@@ -1,4 +1,4 @@
-// Telling Stripe what a person's own space is called since it was converted, or put back (003-accounts/own-space.md). A
+// Telling Stripe what a person's own space is called since it was converted (003-accounts/own-space.md). A
 // subscription there names its owner in its metadata, and is read by either name (src/spaces.ts `heldSql`), so nothing
 // waits on this: it is done after the rows have moved, and again by the sweep until Stripe has taken it.
 
@@ -75,7 +75,7 @@ export async function nameAtStripe(
       const description = await descriptionFor(env, sub, owner, fetcher);
       if (description) await stripe.call('POST', path, { description });
     }
-    // Unless it was converted or put back meanwhile: then it is that name's turn.
+    // Unless it was converted meanwhile: then it is that name's turn.
     const told = await db
       .prepare(`DELETE FROM own_space_stripe WHERE person_id = ?2 AND ${heldSql('?1')} = ?3`)
       .bind(made, personId, owner)

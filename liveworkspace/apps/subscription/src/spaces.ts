@@ -49,12 +49,12 @@ export function spaceOfOwner(owner: OwnerScope): string {
   return kind === 'person' ? myWorkId(id) : id;
 }
 
-/** An owner as accounts knows it: a My Work put back, or not converted yet, by the space made for its person. */
+/** An owner as accounts knows it: a My Work not converted yet, by the space made for its person. */
 export const atAccounts = (owner: PayerScope): PayerScope =>
   owner.startsWith('p:') ? teamScope(spaceOfOwner(owner as OwnerScope)) : owner;
 
 /** Whether what `account` pays for is a payer's who can leave it, as SQL: not their own My Work, whose going is another
- *  matter (gone-owners.ts). One put back with another admin's card on it is. */
+ *  matter (gone-owners.ts). One with another admin's card on it is. */
 export const canLeaveSql = (owner: string, account: string) =>
   `(${owner} NOT LIKE 'p:%' OR substr(${owner}, 3) != ${account})`;
 
