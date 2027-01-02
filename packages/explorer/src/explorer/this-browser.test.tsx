@@ -291,14 +291,14 @@ describe('Offline in the Explorer', () => {
   it('lists the trashed ones in Offline’s own Trash, and none in My Work’s', async () => {
     const kept = host([local(1), local(2, { trashedAt: Date.now() })]);
     page({ kind: 'trash', offline: true }, kept);
-    const group = await screen.findByRole('region', { name: 'Offline' });
+    const group = await screen.findByRole('region', { name: '1 item' });
     const links = within(group).getAllByRole('link');
     expect(links.map((a) => a.getAttribute('href'))).toEqual(['/project/local-2']);
     expect(group.textContent).toContain('30 days left');
     cleanup();
     page({ kind: 'trash' }, kept);
-    expect(await screen.findByText('Nothing in the Trash right now')).toBeTruthy();
-    expect(screen.queryByRole('region', { name: 'Offline' })).toBeNull();
+    expect(await screen.findByText('Nothing in the Trash')).toBeTruthy();
+    expect(document.querySelector('[data-trash-group]')).toBeNull();
   });
 
   it('lists Offline’s Trash in the order things go, ties by name (Work Tracker 2089)', async () => {
@@ -311,7 +311,7 @@ describe('Offline in the Explorer', () => {
       local(4, { title: 'First', trashedAt: at - 29 * day }),
     ]);
     page({ kind: 'trash', offline: true }, kept);
-    const group = await screen.findByRole('region', { name: 'Offline' });
+    const group = await screen.findByRole('region', { name: '4 items' });
     expect(
       within(group)
         .getAllByRole('link')

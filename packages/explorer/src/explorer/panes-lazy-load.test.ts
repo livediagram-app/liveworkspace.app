@@ -118,10 +118,28 @@ describe('Offline, Details and the lens’s chips', () => {
     const archive = join(src, 'explorer/ArchivePane.tsx');
     expect(importsOf('explorer/ArchivePane')).toEqual([]);
     expect(importsOf('explorer/TrashPane')).toEqual([archive]);
-    expect(importsOf('explorer/ShelfIntro').sort()).toEqual([
-      archive,
-      join(src, 'explorer/TrashPane.tsx'),
+    expect(importsOf('explorer/ShelfIntro')).toEqual([archive]);
+    // The Trash's box and the People tab's boxes, with their pictures (Work Tracker 2188 to 2194): only the Trash's, the
+    // People tab's and the Dashboard's own chunks draw on a picture's ground, and no page's first load.
+    expect(importsOf('explorer/TrashBox')).toEqual([join(src, 'explorer/TrashPane.tsx')]);
+    expect(importsOf('teams/page/PeopleTab')).toEqual([
+      join(src, 'explorer/space-tabs/MyWorkPeople.tsx'),
     ]);
+    expect(importsOf('explorer/space-tabs/MyWorkPeople')).toEqual([]);
+    expect(importsOf('ui/picture-ground').sort()).toEqual(
+      [
+        'explorer/TrashBox.tsx',
+        'explorer/TrashPane.tsx',
+        'explorer/space-dash/ProCard.tsx',
+        'teams/TeamPlan.tsx',
+        'teams/page/GuestInvite.tsx',
+        'teams/page/PeopleTab.tsx',
+        'teams/page/TeamDriveCard.tsx',
+        'teams/page/TeamSideCards.tsx',
+      ]
+        .map((file) => join(src, file))
+        .sort(),
+    );
     // My Work's Usage tab and the usage card (Work Tracker 1633): only the two Usage tabs' own chunks draw the card.
     expect(importsOf('explorer/space-tabs/MyWorkUsage')).toEqual([]);
     expect(importsOf('explorer/space-tabs/UsageCard').sort()).toEqual([
