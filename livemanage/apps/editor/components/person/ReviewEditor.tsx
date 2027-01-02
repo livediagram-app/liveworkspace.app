@@ -33,6 +33,7 @@ import { Field, Wrong } from './Form';
 import * as Icon from './icons';
 import { discIcon, discTint, titleOf } from './kinds';
 import { PeriodDays } from './PeriodDays';
+import { PhoneBar } from './PhoneBar';
 import { SaveNote, SaveWords, useSafeToLeave } from './SaveNote';
 import { ScaleDialog } from './ScaleDialog';
 import { useBand } from './useBand';
@@ -518,11 +519,8 @@ export function ReviewEditor({ review }: { review: ReviewDTO }) {
         </div>
       </div>
       {phone && can('review') ? (
-        <div className="pointer-events-none sticky bottom-0 z-10 -mx-4 mt-auto px-4 pb-3">
-          <div className="pointer-events-auto rounded-[18px] border border-edge bg-card p-2 shadow-[0_10px_30px_rgb(15_35_70/0.22)]">
-            {completeButton('w-full')}
-          </div>
-        </div>
+        // Out past the view's own padding, to the edges of the page.
+        <PhoneBar className="-mx-4 mt-auto -mb-4">{completeButton('w-full')}</PhoneBar>
       ) : null}
     </>
   );

@@ -32,7 +32,7 @@ export const PeriodDays = ({
                 key,
               );
             }}
-            className={`${LINE_FIELD} !px-2.5 !text-sm`}
+            className={`${LINE_FIELD} !px-2.5 sm:!text-sm`}
           />
         )}
       </Field>

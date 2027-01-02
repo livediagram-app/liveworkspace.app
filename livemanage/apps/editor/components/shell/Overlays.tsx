@@ -164,7 +164,7 @@ function Export({ onClose }: { onClose: () => void }) {
     </button>
   );
   return (
-    <Dialog open onClose={onClose} titleId={titleId} size="md">
+    <Dialog open onClose={onClose} titleId={titleId} size="md" phoneSheet="tall">
       <FormHead
         titleId={titleId}
         title={`Export ${person.name}`}
@@ -173,7 +173,7 @@ function Export({ onClose }: { onClose: () => void }) {
         subtitle="Both hold everything, private notes included. Keep them somewhere safe."
         onClose={onClose}
       />
-      <div className="flex flex-col gap-3 p-6 max-sm:p-4">
+      <div className="flex flex-1 flex-col gap-3 p-6 max-sm:p-4">
         {choice('livemanage File', 'Everything in one file, to keep as a copy.', () =>
           save(personFile(person), PERSON_FILE.type, PERSON_FILE.ending),
         )}

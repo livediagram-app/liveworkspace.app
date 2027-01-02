@@ -1,7 +1,7 @@
 # The Editor's Screens
 
 One person is one page, `/person/<id>`, in the frame every editor has: no header bar, the logo at the top left, Share and your
-account in a card at the top right, and a foot with the views (Timeline, Year, then Actions, Journeys, Performance, then Files) as tabs, each with its icon, a line between each group. At the foot's
+account in a card at the top right, and a foot with the views (Timeline, Year, then Actions, Journeys, Performance, then Files) as tabs, each with its icon on a computer, a line between each group. At the foot's
 right are Tools (Search, Automations, and History with Snapshots in it), Settings, Send Feedback, the notification list and
 the appearance. The Share button's words say who can see them. The view you are on is in the address (`#v=year`), and
 `#r=<record>` opens that record on the Timeline.
@@ -16,8 +16,24 @@ it, since the tabs are the open person's. The logo and its Beta badge head it an
 
 The open person's row has the ... menu with everything that can be done to them. On a phone it is beside their name.
 
-It can be resized and folded to portraits, remembered in this browser. Under 1280px it is always portraits. A phone has none:
-the logo and the person's name stand in a row at the top, and the foot's right-hand items are behind More.
+It can be resized and folded to portraits, remembered in this browser. Under 1280px it is always portraits. A phone has none
+([On a phone](#on-a-phone)).
+
+## On a phone
+
+- **The top row** is 56px: the logo, which opens the Apps drawer, the person's name with their ... menu beside it, then Share
+  and the account, or Sign In for someone signed out. Share is there only for who may share. Each is at least 44px to tap. The
+  livemanage wordmark stands beside the logo only where the whole name still fits; past that the name is cut with an ellipsis.
+  Share and the account never give way.
+- **The banner scrolls away** with the page, in every view. It stays at the top only from 640px up, and never on a phone held
+  sideways.
+- **The action bar** (Log Catchup and the others, or a review's Complete Review) is one solid bar the full width of the page,
+  with a line along its top, standing on the foot. Nothing of the page shows under it or through it. It is part of the page's end,
+  so the last card scrolls clear of it. While the on-screen keyboard is up it is out of the way.
+- **The foot** is the one every editor has: the views scroll sideways on the left, by name alone, and Tools and Settings stay on
+  the right. An edge with more views past it fades. The open view is brought into view as the page opens and as it changes. A
+  swipe along it moves only the views. Send Feedback is in the Apps drawer and the appearance in Settings, as in the other apps.
+- **Past the page's own edge** (the iPhone's home bar, Safari's toolbar) the foot's colour carries on.
 
 ## New Person
 
@@ -49,7 +65,7 @@ The main view.
 - **The banner** is this year's mood line: a dot a catchup, a face on the lowest and the latest, and a word on the longest
   gap when a tough one followed it. Until there are catchups on two days it is the band alone.
   Faint contour lines in the person's own colour run behind every banner, quieter behind the name.
-  Every view's banner stays at the top as the page scrolls under it. On the Timeline the mood line scrolls away and the rest stays.
+  From 640px up, every view's banner stays at the top as the page scrolls under it. On the Timeline the mood line scrolls away and the rest stays.
   A shadow fades in under it once the page is passing beneath, and out again at the top. Under it: the portrait, name, job title
   and team, how they relate to you, the rhythm and since when, then Connect File and Log Catchup.
 - **The next catchup**: its day, what to bring up (reminders), what is still open and what was said last time. Start Catchup
@@ -88,7 +104,7 @@ File asks for Sync first. Someone without access to a file sees that they have n
 
 ## A catchup
 
-A panel over the page, whole screen on a phone. The last catchup, reminders and open actions stay beside it. It saves as it
+A panel over the page, whole screen on a phone, on [solid colour](../004-interface-design/person-page.md#behind-a-dialog). The last catchup, reminders and open actions stay beside it. It saves as it
 is typed; Finish Catchup makes it count. Each part of the notes has a switch, Share in Summary, off to begin with.
 
 ## Widths
