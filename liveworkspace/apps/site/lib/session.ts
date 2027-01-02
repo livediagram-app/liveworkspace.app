@@ -2,8 +2,6 @@
 
 import { useSyncExternalStore } from 'react';
 import { accountColourOf, accountPictureOf } from '@liveworkspace/auth-client/account-name';
-import { tellExtension } from '@liveworkspace/auth-client/extension-sign-out';
-import { forgetPushDevice, sessionPushRemover } from '@liveworkspace/auth-client/push-sign-out';
 import { onProfileSaved } from '@liveworkspace/settings-ui/profile-events';
 import { call, displayName, fullNameOf, timeZoneHeader } from './accounts';
 import { pageApp } from './explorer/page-app';
@@ -130,15 +128,13 @@ export function setSessionColour(colour: string | null) {
   if (next !== current.colour) set({ ...current, colour: next });
 }
 
-// Ends the liveworkspace session here. Resolves false when the API refused, leaving it as it was. First, while the
-// session still holds, this browser's phone notifications on liveworkspace.app are forgotten (push.md "Signing out"). Last, with the session
-// ended, the browser extension is told (extension.md "Talking to the sites").
+// Ends the liveworkspace session here. Resolves false when the API refused, leaving it as it was. Its steps
+// (sign-out-steps.ts) are fetched only now, so signing out is in no page's first load; not fetched, nothing has ended.
 export async function signOut(): Promise<boolean> {
-  await forgetPushDevice(sessionPushRemover());
-  const result = await call('/sign-out', {});
-  if (result.ok) {
-    await tellExtension();
-    set({ state: 'out' });
-  }
-  return result.ok;
+  const ended = await import('./sign-out-steps').then(
+    (steps) => steps.endSession(),
+    () => false,
+  );
+  if (ended) set({ state: 'out' });
+  return ended;
 }
