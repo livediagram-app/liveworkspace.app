@@ -65,18 +65,39 @@ slides through it.
   of it reaches the site, its published pages or its exports: they are byte for byte the same with any device shown.
 - **Two finishes**, by the editor's theme: silver in light, graphite in dark. The site's own theme changes nothing on it.
 
+### The strip under the camera
+
+On a real phone held upright, a browser starts a page under the camera and the phone's own status bar. The owner, 2027:
+at the top of a page "the camera pill covers the site's own name", so every site looks broken at the first glance.
+
+- **A device whose camera is cut into its screen** (a pill, a notch or a hole) has, upright, a **strip** across the top
+  of its screen: from the screen's top edge to 11 px under the camera's foot, 62 px on iPhone 17. It is worked out from
+  the row's camera, so a new device has its own. A camera in the body's edge, none at all, and a device on its side have
+  no strip.
+- **At the page's start the page's top rests at the strip's foot**, so the camera covers none of it. A scroll slides the
+  page up through the strip and under the camera.
+- **It is plain**: the background the page has at its top, a gradient's nearest colour or a picture's tint, and no clock,
+  battery or signal.
+- **A screenful is the screen less its strip**: what a visitor's browser shows at once. Previous and Next Screen step by
+  it, "Screen 3 of 7" counts by it, a page shorter than it fills it, and what is brought on screen comes clear of the
+  strip.
+- **The strip is no part of the page.** The page's place on the canvas is the same for every device, so a pin and a
+  person's cursor land on the same spot whichever device each person shows. A press on the strip at the page's start is
+  a press on the bare canvas.
+
 ### The device stays, the page moves
 
 - A scroll up or down moves the page alone; the body keeps its place on the canvas. At the page's start and its end the
-  page stops in the screen, and past them it stretches and springs back with the body, as a page does without one.
+  page stops in the screen, its start at the strip's foot, and past them it stretches and springs back with the body, as a page does without one.
 - A pan to the side takes the body with the page.
 - It is held at every zoom, under 40% too. A body zoomed larger than the canvas is held by its top, and comes up with
   the page at the page's end, so the last words can always be reached.
-- The page outside the screen is **dimmed** and can still be pressed. The selected section is never dimmed, even where
+- The page outside the screen is **dimmed** and can still be pressed, with a faint hairline round it, so a white page
+  still reads as one sheet sliding behind the device. The selected section is never dimmed, even where
   it runs past the screen.
 - **Pressing the dimmed page** selects what was pressed and brings it on screen in the 240 ms glide, or at once under
   reduced motion: the whole of it by the shortest way, or the part pressed of something taller than the screen.
-- A page shorter than the screen fills it, in the site's own background.
+- A page shorter than the screen fills it down from the strip, in the site's own background.
 - **Screen 3 of 7**, in the canvas's bottom left and 45 px high, says which screenful shows, with Previous Screen and
   Next Screen. It shows only on a page longer than the screen.
 
@@ -86,7 +107,8 @@ slides through it.
   press on the page beneath.
 - **The camera** is solid black at rest. While the pointer is on it, or what is hovered, focused or selected reaches
   under it, it is a dashed outline the page shows through.
-- **The selection's outline** follows the screen's corners on the page's first and last sections; square elsewhere.
+- **The selection's outline** follows the screen's corners on the page's first and last sections; square elsewhere, and
+  at the page's start under a strip, whose foot is square.
 
 ### What is over what
 
@@ -104,7 +126,8 @@ stepper, and the page is exactly as wide as without it.
 ### Preview
 
 [Preview](site-editor.md#preview) opens on the device the editor shows, in the same body at its exact screen size,
-scaled down to fit the window and never up. Its bar's Desktop, Tablet and Phone show the editor's device in its own
+scaled down to fit the window and never up. The page's own window is the screen less the strip, its width unchanged, so
+the layout and the breakpoint are the device's; the strip is always there, in the page's background at its top. Its bar's Desktop, Tablet and Phone show the editor's device in its own
 breakpoint and the others' default devices; **Full Window** drops the body and gives the page the window. A device
 picked in the editor beside it shows there too. Changing it never loads the page again, so the scroll is kept. The
 camera stays solid there. Custom keeps its plain width, and a Preview opened on a phone has no body.
@@ -113,27 +136,27 @@ camera stays solid there. Custom keeps its plain width, and a Preview opened on 
 
 CSS px of the device itself. Edges are top, right, bottom, left, the metal band included; r is the screen's corner
 radius and the body's is r plus the edge unless given. Upright; turned, top, right, bottom, left become right, bottom,
-left, top and the camera lands on the left. Laptops and monitors don't turn. The buttons' places are in the rows.
+left, top and the camera lands on the left. The strip is upright only. Laptops and monitors don't turn. The buttons' places are in the rows.
 
-| Device                 | Edges              | r                               | Metal | Camera and marks                                     |
-| ---------------------- | ------------------ | ------------------------------- | ----- | ---------------------------------------------------- |
-| iPhone 17              | 15                 | 62                              | 4.5   | pill 125 × 37, 14 down                               |
-| iPhone 17 Pro Max      | 15, 15.5, 15, 15.5 | 62                              | 5.5   | pill 125 × 37, 14 down                               |
-| iPhone 17e             | 21                 | 47                              | 5     | notch 162 × 33                                       |
-| iPhone SE              | 110, 28, 110, 28   | 2, body 62                      | 4     | home button r 36, earpiece                           |
-| iPhone Duo, Folded     | 14, 14, 14, 24     | 54                              | 5     | pill 112 × 34, 13 down; hinge left                   |
-| Pixel 10               | 22                 | 46                              | 6     | hole 25, 16 down                                     |
-| Galaxy Z Fold7, Folded | 21, 18, 21, 28     | 20, body 30                     | 5     | hole 22, 15 down; hinge left                         |
-| Galaxy S25             | 11, 12.5, 11, 12.5 | 30                              | 4.5   | hole 19, 13 down                                     |
-| iPad Pro 13" and 11"   | 44                 | 26                              | 4     | dot in the right edge                                |
-| iPad                   | 56                 | 22                              | 5     | dot in the right edge                                |
-| iPad mini              | 60                 | 22                              | 5     | dot in the top edge                                  |
-| Galaxy Z Fold7, Open   | 21, 20.5, 21, 20.5 | 16, body 28                     | 4.5   | hole 20, 15 down, 75% across; fold down the middle   |
-| iPhone Duo, Open       | 20                 | 42                              | 5     | none; fold across the middle                         |
-| Laptop                 | 24, 18, 30, 18     | 10, 10, 0, 0, body 24, 24, 4, 4 | 4     | dot in the top edge; base 30 tall, 86 past each side |
-| Desktop                | 18, 18, 44, 18     | 5, body 20                      | 4     | dot in the top edge; neck 250 × 150, foot 470        |
-| Widescreen             | 16, 16, 26, 16     | 4, body 16                      | 4     | neck 180 × 170, foot 600                             |
-| Ultrawide              | 16, 16, 26, 16     | 4, body 16                      | 4     | neck 200 × 170, foot 860                             |
+| Device                 | Edges              | r                               | Metal | Camera and marks                                     | Strip |
+| ---------------------- | ------------------ | ------------------------------- | ----- | ---------------------------------------------------- | ----- |
+| iPhone 17              | 15                 | 62                              | 4.5   | pill 125 × 37, 14 down                               | 62    |
+| iPhone 17 Pro Max      | 15, 15.5, 15, 15.5 | 62                              | 5.5   | pill 125 × 37, 14 down                               | 62    |
+| iPhone 17e             | 21                 | 47                              | 5     | notch 162 × 33                                       | 44    |
+| iPhone SE              | 110, 28, 110, 28   | 2, body 62                      | 4     | home button r 36, earpiece                           | none  |
+| iPhone Duo, Folded     | 14, 14, 14, 24     | 54                              | 5     | pill 112 × 34, 13 down; hinge left                   | 58    |
+| Pixel 10               | 22                 | 46                              | 6     | hole 25, 16 down                                     | 52    |
+| Galaxy Z Fold7, Folded | 21, 18, 21, 28     | 20, body 30                     | 5     | hole 22, 15 down; hinge left                         | 48    |
+| Galaxy S25             | 11, 12.5, 11, 12.5 | 30                              | 4.5   | hole 19, 13 down                                     | 43    |
+| iPad Pro 13" and 11"   | 44                 | 26                              | 4     | dot in the right edge                                | none  |
+| iPad                   | 56                 | 22                              | 5     | dot in the right edge                                | none  |
+| iPad mini              | 60                 | 22                              | 5     | dot in the top edge                                  | none  |
+| Galaxy Z Fold7, Open   | 21, 20.5, 21, 20.5 | 16, body 28                     | 4.5   | hole 20, 15 down, 75% across; fold down the middle   | 46    |
+| iPhone Duo, Open       | 20                 | 42                              | 5     | none; fold across the middle                         | none  |
+| Laptop                 | 24, 18, 30, 18     | 10, 10, 0, 0, body 24, 24, 4, 4 | 4     | dot in the top edge; base 30 tall, 86 past each side | none  |
+| Desktop                | 18, 18, 44, 18     | 5, body 20                      | 4     | dot in the top edge; neck 250 × 150, foot 470        | none  |
+| Widescreen             | 16, 16, 26, 16     | 4, body 16                      | 4     | neck 180 × 170, foot 600                             | none  |
+| Ultrawide              | 16, 16, 26, 16     | 4, body 16                      | 4     | neck 200 × 170, foot 860                             | none  |
 
 ## The devices
 

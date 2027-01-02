@@ -70,17 +70,26 @@ whether it turns), `DEFAULT_DEVICE` per breakpoint (Desktop, iPad Pro 11", iPhon
   `heldTop` is the top chrome's clearance (kept by the last Fit in `hold-store.ts`), `HEADROOM` (56 px: the line, or the
   section toolbar at the page's top) and the body's top edge. `heldZoom` fits the body above `FOOTROOM` (72 px, clear of
   the corner controls); a monitor's stand may come to `STAND_FOOTROOM` (20 px).
+- **The strip** (`stripOf` in `device-body.ts`: the camera's foot and `STRIP_GAP`, 11 px; 0 turned, with no camera or
+  with one in the edge) is `ShownBody.strip`, and `ShownBody.view` the screen less it. The page rests at `Stage.start`,
+  the strip's height under the held screen's top, and the scroll is counted from there, so every step, count and glide
+  is in the view a visitor's browser has. `DeviceStage` draws it over the page and under the body, clipped to the
+  screen's corners and slid up with the page; the sheet's own top corners are square then. Its colour is `pageGround`
+  (`page-ground.ts`): the first ground across the page's top, read from what is drawn when the page changes, never on a
+  scroll.
 - `site-view.ts`: `fit`, `focus` and `section` place the page by `offsetForScroll` while a body is held; `reveal` brings a
   press on the dimmed page on screen and `step` moves a screen. A gliding Fit that follows within 450 ms (the Design panel
   opening) keeps the place they aimed for. `site-scroll-bounds.ts` `heldReach` stops the page in the screen.
 - **Dimming**: a strip per part of the page on the canvas, less the selected section (`dimStrips`), each with the body's
-  outline cut out by a box-shadow's spread. **Corners**: the sheet is clipped to the screen's radii; a press the clip
+  outline cut out by a box-shadow's spread. The sheet has a hairline outside its edge (`HELD_SHEET`), which the dimming
+  doesn't reach. **Corners**: the sheet is clipped to the screen's radii; a press the clip
   drops is handed to the section beneath (`corner-press.ts`).
 - **Cost**: a scroll changes no node of the body. The shadow is drawn once at the device's size and scaled on its own
   layer, as drawing its blur at each step of a zoom was most of that step; the SVG is drawn at its shown size. Antenna
   lines and the light on buttons go under 50%. The drawing is its own chunk (`next/dynamic`).
 - **Preview** (`preview-device.ts` `previewView`): one tree for a body, a width and the full window, so the iframe is
-  resized and never loaded again; `useKeptFrame` follows the editor's stored device.
+  resized and never loaded again; the iframe is the view, under the strip, which `PreviewFrame` fills by `pageGround`
+  each time a document is drawn; `useKeptFrame` follows the editor's stored device.
 - Tests: `device/*.test.ts(x)`, `site-view.test.tsx`, `preview/*.test.ts(x)`, `e2e/device-body.spec.ts`, and the
   package's `device-body.test.ts`.
 
