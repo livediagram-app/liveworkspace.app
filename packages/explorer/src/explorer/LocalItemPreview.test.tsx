@@ -1,5 +1,5 @@
 // An Offline item's picture (LocalItemPreview.tsx, one-explorer.md "Offline previews"): the drawing its app keeps in
-// this browser, with the Offline mark on its corner, else Offline's picture; a host that can draw is asked for a
+// this browser, with the Offline mark on its corner, else its app's logo; a host that can draw is asked for a
 // missing or stale one, once per change, and its answer is kept for every Explorer on the origin.
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { IDBFactory } from 'fake-indexeddb';
@@ -72,7 +72,7 @@ afterEach(() => {
 });
 
 describe('an Offline item’s picture', () => {
-  it('is Offline’s picture while nothing is kept and the host can’t draw', async () => {
+  it('is its app’s logo while nothing is kept and the host can’t draw', async () => {
     writeThisBrowserStore(APP, { items: [local(1)], folders: [] });
     render(<Live />);
     const picture = await pictureOf('item-1');

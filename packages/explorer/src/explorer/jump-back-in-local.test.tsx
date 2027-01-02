@@ -96,7 +96,35 @@ beforeEach(() =>
     JSON.stringify(['my-work', 'this-browser']),
   ),
 );
-afterEach(() => localStorage.clear());
+afterEach(() => {
+  vi.restoreAllMocks();
+  localStorage.clear();
+});
+
+it('says Offline with the mark on the logo in Before That, whose row has no words for it', async () => {
+  // A roomy pane: Continue stands beside its words, with Before That under it.
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+    () => new DOMRect(0, 0, 1366, 900),
+  );
+  home(
+    {
+      items: [
+        local({ lastOpenedAt: Date.now() }),
+        local({ id: 'local-2', title: 'Local 2', lastOpenedAt: Date.now() - 60_000 }),
+      ],
+    },
+    createFakeIndex({
+      items: madeLater(),
+      layout: { main: ['continue', 'pinned', 'recent'], side: [] },
+    }),
+  );
+  const main = (await screen.findByRole('link', { name: 'Continue Local 1' })).closest('div.p-2')!;
+  expect(main.querySelector('[data-local-preview]')).toBeTruthy();
+  expect(main.querySelector('[data-offline-mark]')).toBeNull();
+  const list = await screen.findByRole('list', { name: 'Before That' });
+  const before = within(list).getByRole('link', { name: 'Local 2' });
+  expect(before.querySelector('[data-local-preview] [data-offline-mark]')).toBeTruthy();
+});
 
 describe("an offline card in Home's Recent", () => {
   it('is the same card as the index’s: its frame, a thumbnail area, its name and a line with the badge', async () => {
@@ -119,10 +147,12 @@ describe("an offline card in Home's Recent", () => {
     expect(mine.querySelector('[data-this-browser]')).toBeTruthy();
     expect(mine.textContent).toContain('Opened');
     expect(mine.getAttribute('draggable')).toBe('true');
-    // Its picture is the browser it lives in, in its own app's accent, not the badge's tone.
+    // Its picture is its app's logo, in that app's own accent, not the badge's tone.
     const preview = mine.querySelector<HTMLElement>('[data-local-preview]')!;
     expect(preview.getAttribute('data-local-preview')).toBe('liveplanner');
     expect(preview.style.getPropertyValue('--local-accent')).toBe('#8b5cf6');
+    // Its line says Offline, so the logo stands alone.
+    expect(preview.querySelector('[data-offline-mark]')).toBeNull();
   });
 
   it('opens Offline’s menu from ⋯ and a right-click: Open and Sync, no Delete where the page can’t', async () => {
