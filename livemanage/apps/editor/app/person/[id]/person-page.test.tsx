@@ -5,12 +5,15 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfirmProvider } from '@liveworkspace/workbench/hooks/ui/useConfirm';
 import { ToastProvider } from '@/hooks/ui/useToast';
+import { FakeSocket } from '@/test/live-sockets';
 import { FULL, ME, wide } from '@/test/on-screen';
 import Page from './person-page';
 
 type Account = { accountUserId: string | null; accountDisplayName: string; authLoaded: boolean };
 const net = vi.hoisted(() => ({
   ask: vi.fn(),
+  /** Asking to be told of changes: nobody is, unless a test says so. */
+  ticket: vi.fn<(url: string) => Promise<Response>>(),
   openLink: vi.fn(),
   kept: vi.fn(async () => false),
   index: {
@@ -34,6 +37,11 @@ vi.mock('@/lib/person/client', async (real) => ({
   ...(await real<object>()),
   askPerson: net.ask,
   openLink: net.openLink,
+}));
+vi.mock('@/lib/api/core', async (real) => ({
+  ...(await real<object>()),
+  apiFetch: net.ticket,
+  apiHeaders: async () => ({}),
 }));
 vi.mock('@/lib/offline/kept', async (real) => ({
   ...(await real<object>()),
@@ -98,6 +106,7 @@ beforeEach(() => {
   localStorage.clear();
   account = SAM;
   net.ask.mockReset().mockResolvedValue(person());
+  net.ticket.mockReset().mockImplementation(async () => new Response('{}', { status: 404 }));
   net.openLink.mockReset();
   net.kept.mockReset().mockResolvedValue(false);
 });
@@ -240,5 +249,94 @@ describe('when they can’t be shown', () => {
     show('/person/p1');
     expect(await screen.findByRole('heading', { level: 1, name: 'Priya Nair' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: /Inbox/ })).toBeNull();
+  });
+});
+
+describe('changed somewhere else while it is open', () => {
+  /** The server has `next`, and says something changed. */
+  async function changed(next: (was: ReturnType<typeof person>) => void, savedAt = 2) {
+    const now = person();
+    now.body.savedAt = savedAt;
+    next(now);
+    net.ask.mockResolvedValue(now);
+    await waitFor(() => expect(FakeSocket.open().length).toBeGreaterThan(0));
+    net.ask.mockClear();
+    act(() => {
+      for (const socket of FakeSocket.open()) socket.say(`changed:${savedAt}`);
+    });
+    await waitFor(() => expect(net.ask).toHaveBeenCalled());
+  }
+  const rename = (was: ReturnType<typeof person>) => void (was.body.name = 'Priya Shah');
+  beforeEach(() => {
+    FakeSocket.install();
+    net.ticket.mockImplementation(async () =>
+      Response.json({ path: '/live/p1?t=1', lastsMs: 600_000 }),
+    );
+  });
+
+  it('shows their new name, colour and browser tab with no refresh', async () => {
+    show('/person/p1');
+    await screen.findByRole('heading', { level: 1, name: 'Priya Nair' });
+    await changed((was) => {
+      rename(was);
+      was.body.details.title = 'Head of Design';
+      was.body.details.style = { ...was.body.details.style, colour: 'teal' as never };
+    });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Priya Shah' })).toBeTruthy();
+    expect(document.title).toBe('Priya Shah | livemanage');
+    expect(screen.getAllByText(/Head of Design/).length).toBeGreaterThan(0);
+    expect(document.querySelector('[data-person-colour="teal"]')).not.toBeNull();
+  });
+
+  it('keeps every word being typed in a note', async () => {
+    show('/person/p1#r=m1');
+    const notes = await screen.findByLabelText<HTMLTextAreaElement>('Notes');
+    notes.focus();
+    fireEvent.change(notes, { target: { value: 'Half a sent' } });
+    await changed((was) => {
+      rename(was);
+      const row = was.body.records.find((r) => r.id === 'm1')!;
+      row.version = 2;
+      Object.assign(row.record, { text: 'Written by Claude' });
+    });
+    await waitFor(() => expect(document.title).toBe('Priya Shah | livemanage'));
+    // The same box, with the writer still in it.
+    expect(screen.getByLabelText('Notes')).toBe(notes);
+    expect(notes.value).toBe('Half a sent');
+    expect(document.activeElement).toBe(notes);
+    // Who wins is asked as it always was.
+    expect(screen.getByRole('button', { name: 'Keep Mine' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Use Theirs' }));
+    expect(screen.getByLabelText<HTMLTextAreaElement>('Notes').value).toBe('Written by Claude');
+  });
+
+  it('says so and shows nothing more once they can’t be opened, and stops listening', async () => {
+    show('/person/p1');
+    await screen.findByRole('heading', { level: 1, name: 'Priya Nair' });
+    await waitFor(() => expect(FakeSocket.open().length).toBeGreaterThan(0));
+    net.ask.mockResolvedValue(refused(410));
+    net.ticket.mockImplementation(async () => new Response('{}', { status: 410 }));
+    act(() => {
+      for (const socket of FakeSocket.open()) socket.drop(4005);
+    });
+    expect(await screen.findByText(/deleted/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('Priya');
+    expect(FakeSocket.open()).toEqual([]);
+  });
+
+  it('someone opened by a pass listens to them alone, and someone kept here to nothing', async () => {
+    show('/person/p1?s=CODE');
+    await screen.findByRole('heading', { level: 1, name: 'Priya Nair' });
+    await waitFor(() => expect(FakeSocket.open()).toHaveLength(1));
+    expect(net.ticket.mock.calls.map(([url]) => url)).toEqual(['/api/persons/p1/live']);
+    cleanup();
+    net.ticket.mockClear();
+    FakeSocket.install();
+    net.kept.mockResolvedValue(true);
+    show('/person/p1');
+    await screen.findByRole('heading', { level: 1, name: 'Priya Nair' });
+    await act(async () => {});
+    expect(net.ticket).not.toHaveBeenCalled();
+    expect(FakeSocket.all).toEqual([]);
   });
 });

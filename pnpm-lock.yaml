@@ -6207,9 +6207,15 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@livemanage/agent-verbs':
+        specifier: workspace:*
+        version: link:../../packages/agent-verbs
       '@livemanage/tailwind-config':
         specifier: workspace:*
         version: link:../../packages/tailwind-config
+      '@liveworkspace/api-client':
+        specifier: workspace:*
+        version: link:../../../packages/api-client
       '@liveworkspace/next-config':
         specifier: workspace:*
         version: link:../../../packages/next-config
