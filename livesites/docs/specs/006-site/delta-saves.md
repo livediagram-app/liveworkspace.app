@@ -146,6 +146,8 @@ that lands removes it. On the next load of that tab for the same person:
   load keeps those edits, and the draft is removed;
 - somebody saved the tab since: the draft is removed and a warning toast says "Couldn't apply your last unsaved edit to
   “Tab name”: the tab changed since."
+  The toast stays up until it is closed and has a **Copy Edit** button, which copies what the draft added or changed: it is
+  the only copy left. So does one that came back to a tab already edited since it loaded.
 
 A draft is kept even when the flush can send nothing (a signed-in session whose token lapsed): the edit
 comes back on the next load once signed in again. A draft over 4,000,000 characters is not kept. A browser without IndexedDB keeps no drafts and works as before.
