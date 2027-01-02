@@ -3,7 +3,7 @@
 // Connect File in a start screen's sidebar (liveworkspace/docs/specs/004-index/connected-tabs.md
 // "Connecting"): the rail's foot entry, pinned to the very bottom of the rail under a hairline, apart from the
 // categories (it brings a file from another app, not a way to start this one). On a phone, where the rail is a row of
-// chips, it is one more chip. Drawn like a rail row, in the start panel's own colours, on one line: every app's logo
+// chips, it is one more chip. Drawn like a rail row, in the start panel's own colours, on one line: every such app's logo
 // fanned where a row's icon goes, to say where the files come from (the host's too: its other files connect as well),
 // then its name. A press opens Connect File's wizard (Work Tracker 1842), so it is never marked chosen. An app's own
 // foot entries (`children`, liveplanner's Import) follow it in the same group.
@@ -12,7 +12,8 @@ import { BrandMark } from '@liveworkspace/brand';
 import type { App } from '@liveworkspace/index-client';
 import { RailFoot, RailFootButton, type RailFootColours } from '../start/RailFoot';
 
-// Every app's logo in the row's icon slot, in the same order in every app.
+// Every connectable app's logo in the row's icon slot, in the same order in every app. Not livemanage's: a person's
+// file is private and never shows inside another app.
 const FAN: readonly App[] = [
   'livediagram',
   'liveplanner',

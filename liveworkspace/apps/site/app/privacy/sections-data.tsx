@@ -67,16 +67,15 @@ export const DATA_SECTIONS: LegalSection[] = [
             while you are the only one in it. The first time you invite a person or turn on its join
             link, we ask you first, and nobody is added until you agree. From then on, everyone in
             it can see and edit everything in it, including what you made while you were alone in
-            it, and can see your name, your email address and who else is in it. They never see your
-            Inbox, your settings, your AI key, anything in another space, or anything you archived
-            before spaces had an Archive of their own, unless you bring it back. Pictures already in
-            your gallery when your space changed over from My Work (see below) stay visible only to
-            you there. Pictures added since show to everyone in the space, and a picture placed in a
-            document shows to everyone who can open it. What people make in the space stays in it.
-            Nobody owns it: any admin can change what people can do in it or remove them, you
-            included, and someone removed loses access within 15 minutes. If you are removed from
-            the only space you have, you get a new, empty one. We keep the same details about the
-            people in it as about a team&rsquo;s members.
+            it, its Archive and every picture in its gallery, and can see your name, your email
+            address and who else is in it. They never see your Inbox, your settings, your AI key or
+            anything in another space. If people were already in your space when it changed over
+            from My Work (see below), we email you a week before they can see the pictures you had
+            in your gallery until then. A picture placed in a document shows to everyone who can
+            open it. What people make in the space stays in it. Nobody owns it: any admin can change
+            what people can do in it or remove them, you included, and someone removed loses access
+            within 15 minutes. If you are removed from the only space you have, you get a new, empty
+            one. We keep the same details about the people in it as about a team&rsquo;s members.
           </li>
           <li>
             <strong>Your default space.</strong> If you choose a space for your new files other than
@@ -85,10 +84,9 @@ export const DATA_SECTIONS: LegalSection[] = [
           </li>
           <li>
             <strong>If your own space is still called My Work.</strong> Accounts made before spaces
-            had names see My Work until theirs changes over, which happens by itself and gives
-            nobody new access. Until then it is yours, not shared equally: nobody can remove you
-            from it, what the people you add make there is yours, and they never see your image
-            gallery.
+            had names see My Work until theirs changes over, which happens by itself and adds nobody
+            to it. Until then it is yours, not shared equally: nobody can remove you from it, what
+            the people you add make there is yours, and they never see your image gallery.
           </li>
           <li>
             <strong>API tokens, if you create them.</strong> We store a one-way hash of each token
@@ -377,6 +375,14 @@ export const DATA_SECTIONS: LegalSection[] = [
               <li>
                 <strong>livehuddle&rsquo;s Write With AI</strong>, when you wrap up a call started
                 from a document, sends the notes on the Space&rsquo;s boards.
+              </li>
+              <li>
+                <strong>livemanage&rsquo;s drafts</strong>, each only when the owner or an editor
+                presses for it. Preparing a catchup sends the person&rsquo;s latest records and open
+                reminders. Tidying notes or finding actions sends those notes. Drafting a review
+                sends the records from its period. Generating one field sends what is on the form
+                and, where useful, their records. Planning a journey sends what was typed and their
+                job role. The person&rsquo;s name, email and photo are never added.
               </li>
               <li>
                 <strong>liveknowledge.</strong> Ask, Draft a Page and the background check for pages

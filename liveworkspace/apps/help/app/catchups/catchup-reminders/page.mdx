@@ -1,0 +1,38 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { RemindersScene } from '@/editions/livemanage/components/illustrations/catchups';
+
+export const metadata = helpMetadata({
+  title: 'Reminders',
+  description:
+    'Leave yourself a note for the next catchup in livemanage, tick it off there or move it on to the one after.',
+  path: '/help/catchups/catchup-reminders/',
+});
+
+<ArticleLayout path="catchups/catchup-reminders" title="Reminders" description="Set something to bring up and it waits in the next catchup until you tick it, or move it on to the one after." categoryTitle="Catchups" categorySlug="catchups">
+
+A reminder is something to bring up with the person: ask how the course went, say thank you for the weekend. It belongs to the person and not to one catchup.
+
+<Figure caption="A reminder stays until it is ticked or moved on.">
+  <RemindersScene />
+</Figure>
+
+## Set One
+
+At the foot of a catchup, type it where it says "Add a reminder for next time". Between catchups, press the three dots beside the person in the sidebar, or beside their name on a phone, and choose **Add Reminder**.
+
+## In the Next Catchup
+
+Your reminders are beside you when the catchup starts. For each one:
+
+- **Tick it** when you have brought it up. It is done.
+- **Next Time** moves it on if there was no time. It waits for the catchup after.
+- **Leave it** and it is still there next time. A reminder never disappears by itself.
+
+## Reminder or Action?
+
+A reminder is something to **say**. An [action](/help/catchups/person-actions/) is something to **do**, with someone to do it and a date.
+
+A reminder does not send a notification, and it is never in the [summary email](/help/catchups/summary-email/). A person can have up to 200 reminders.
+
+</ArticleLayout>

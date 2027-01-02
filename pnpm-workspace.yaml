@@ -26,3 +26,6 @@ packages:
   - 'livesites'
   - 'livesites/apps/*'
   - 'livesites/packages/*'
+  - 'livemanage'
+  - 'livemanage/apps/*'
+  - 'livemanage/packages/*'

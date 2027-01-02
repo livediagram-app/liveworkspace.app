@@ -1,0 +1,46 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { MeetingAndCommentScene } from '@/editions/livemanage/components/illustrations/person';
+
+export const metadata = helpMetadata({
+  title: 'Meetings and Comments',
+  description:
+    'Add a meeting or a short comment to a person’s Timeline in livemanage, for what does not belong in a catchup.',
+  path: '/help/people/meetings-and-comments/',
+});
+
+<ArticleLayout path="people/meetings-and-comments" title="Meetings and Comments" description="Keep a meeting worth remembering, or a line about someone, on their timeline. Nobody else is invited, involved or told." categoryTitle="People" categorySlug="people">
+
+Not everything is a catchup or a performance entry. Two lighter records cover the rest.
+
+<Figure caption="A meeting and a comment on the Timeline.">
+  <MeetingAndCommentScene />
+</Figure>
+
+## A Meeting
+
+A meeting has a date, a title, notes and [actions](/help/catchups/person-actions/). With AI on, **Find Actions With AI** picks the actions out of your notes. Use it for something the person took part in that you want to remember, such as a presentation or a decision they led.
+
+It is a note about a meeting, not a calendar event. **Nobody else is involved or told**, and it does not send invites. If you want to talk to the person, [plan a catchup](/help/catchups/next-catchup/).
+
+## A Comment
+
+A comment is a date and some text: the quickest thing to add. A Participant on a shared file can add comments too, and change or remove their own. See [Sharing Roles](/help/collaboration/person-roles/).
+
+A comment here is a record about the person. It is not a discussion thread, and it does not notify anyone.
+
+## Add One
+
+For a quick comment about today, type in the "What happened" box on the Timeline and press **Enter**, or **Post Comment**.
+
+To choose another day, press **Meeting** or **Comment** in the "What happened" row on the Timeline. On a phone they are **Add Meeting** and **Add Comment**.
+
+## Generate With AI
+
+The sparkles at the top right of a notes field write it for you, from its title, what you have typed and their earlier records. With nothing typed yet, a meeting gets questions to ask. For a comment it uses only your words. **Undo** puts back what was there. Check it before you save: it is a draft.
+
+## In a Review
+
+Both are pulled into a [review](/help/reviews/review-evidence/) when their date falls in its period, and either can be pinned.
+
+</ArticleLayout>

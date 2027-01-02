@@ -123,8 +123,12 @@ describe('the library store', () => {
     const db = withDesign();
     await putComponent(db.env, main('c1'));
     const row = (await readComponentRow(db.env, 'c1'))!;
-    expect(await swapComponent(db.env, main('c1', 11, { name: 'B' }), row.data)).toBe(true);
-    expect(await swapComponent(db.env, main('c1', 12, { name: 'C' }), row.data)).toBe(false);
+    expect(await swapComponent(db.env, main('c1', 11, { name: 'B' }), row.main.updatedAt)).toBe(
+      true,
+    );
+    expect(await swapComponent(db.env, main('c1', 12, { name: 'C' }), row.main.updatedAt)).toBe(
+      false,
+    );
     expect((await readComponentRow(db.env, 'c1'))?.main.name).toBe('B');
   });
 

@@ -79,8 +79,13 @@ async function actOnCheckout(
   }
   const held = await readSubscription(db, session.owner);
   const took = held && isLive(held, now) ? held : null;
-  // Someone's card pays already: said of a link closed as theirs was opened too, which is why it closed.
-  const paid = took && !mayAddCard(took, await payerOf(db, took), session.created_by, now);
+  // Someone's card pays already, or has since this was opened: said of a link closed as theirs was opened too, which is why
+  // it closed.
+  const payer = await payerOf(db, took);
+  const paid =
+    took &&
+    ((payer?.account && payer.created_at >= session.created_at) ||
+      !mayAddCard(took, payer, session.created_by, now));
   if (session.expires_at <= now) return paid ? refusal('already_subscribed') : notFound();
   // The link was made by an admin of the team then: paying needs them to be one still.
   const demoted = await teamBillingRefusal(env, session.owner, session.created_by, now);
@@ -120,6 +125,7 @@ async function actOnCheckout(
         account: session.created_by,
         customer: null,
         since: session.created_at,
+        told: true,
       },
       now,
     ),

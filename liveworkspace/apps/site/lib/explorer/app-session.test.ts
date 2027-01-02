@@ -24,9 +24,11 @@ function sharedNames(byProduct: Record<string, string>): Record<string, string[]
  * imported: the routes module is a Worker's, with Worker-only imports the site's tests do not load.
  */
 function apiCookie(product: string, field: 'pkceCookie' | 'refreshCookie'): string {
-  const source = readFileSync(resolve(ROOT, product, 'apps/api/src/routes/auth.ts'), 'utf8');
+  // livemanage's sit beside its other platform routes.
+  const file = product === 'livemanage' ? 'workspace.ts' : 'auth.ts';
+  const source = readFileSync(resolve(ROOT, product, 'apps/api/src/routes', file), 'utf8');
   const found = source.split('\n').find((line) => line.trimStart().startsWith(`${field}: '`));
-  if (!found) throw new Error(`${product}: no ${field} in apps/api/src/routes/auth.ts`);
+  if (!found) throw new Error(`${product}: no ${field} in apps/api/src/routes/${file}`);
   return found.slice(found.indexOf("'") + 1, found.lastIndexOf("'"));
 }
 
@@ -39,7 +41,7 @@ const refresh = Object.fromEntries(
 );
 
 describe('every product has its own auth cookies', () => {
-  it('covers all seven products', () => {
+  it('covers all eight products', () => {
     expect(Object.keys(hints).sort()).toEqual(
       [
         'livedesign',
@@ -49,6 +51,7 @@ describe('every product has its own auth cookies', () => {
         'liveknowledge',
         'liveplanner',
         'livesites',
+        'livemanage',
       ].sort(),
     );
   });

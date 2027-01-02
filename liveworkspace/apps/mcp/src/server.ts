@@ -54,7 +54,7 @@ export type RequestEnv = Env & { REQUEST?: RequestState };
 export const INSTRUCTIONS =
   'One connection to the person’s liveworkspace apps: diagrams (livediagram), docs (livedocuments: slide ' +
   'decks, articles, infographics), plans (liveplanner: boards of cards, sheets, forms), designs (livedesign), ' +
-  'knowledgebases (liveknowledge) and sites (livesites: websites). Every item is named by a ref, "<kind>:<id>". Start with find_items to find ' +
+  'knowledgebases (liveknowledge), sites (livesites: websites) and people (livemanage: private notes on someone the person works with; read only what the task needs). Every item is named by a ref, "<kind>:<id>". Start with find_items to find ' +
   'something, or create_item to make something (in a folder or space: list_folders); read_item reads it, move_item files it elsewhere. To change what is inside an item (boxes and ' +
   'arrows, slides, article text, cards, sheet cells, knowledgebase pages), list_app_tools names that kind’s ' +
   'editing tools; read_with_app_tool runs one that only reads, change_with_app_tool one that changes something. Asked what a team’s knowledgebase says, search its pages ' +

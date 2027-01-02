@@ -2,9 +2,9 @@
 // 1375): another app's file shown live and read-only, its link and snapshot kept on the slot's content as the canvas
 // apps keep them on their Embed element (@liveworkspace/element-model live-item.ts). Empty until an Editor chooses.
 import {
+  coarsePosterOf,
   isLiveItem,
   isLiveName,
-  isLivePoster,
   isLiveTab,
   isLiveTabFixed,
   type LiveItem,
@@ -25,11 +25,12 @@ export type DashboardEmbedContent = {
 export function readDashboardEmbed(c: Record<string, unknown>): DashboardEmbedContent | undefined {
   if (c['type'] !== 'embed') return undefined;
   const item = c['liveItem'];
+  const poster = coarsePosterOf(c['livePoster']);
   return {
     type: 'embed',
     ...(isLiveItem(item) ? { liveItem: { app: item.app, itemId: item.itemId } } : {}),
     ...(isLiveName(c['liveName']) ? { liveName: c['liveName'] } : {}),
-    ...(isLivePoster(c['livePoster']) ? { livePoster: c['livePoster'] } : {}),
+    ...(poster ? { livePoster: poster } : {}),
     ...(isLiveTab(c['liveTab'])
       ? {
           liveTab: { id: c['liveTab'].id, name: c['liveTab'].name },
@@ -71,3 +72,11 @@ export function dashboardEmbedAtTab(
   if (!tab) return rest;
   return { ...rest, liveTab: tab, ...(fixed ? { liveTabFixed: true as const } : {}) };
 }
+
+/** What an embed is drawn as in an export: the file's own picture (`pictures`, by its id) when whoever exports was given
+ *  it, else the coarse one the slot keeps. */
+export const dashboardEmbedPicture = (
+  embed: Pick<DashboardEmbedContent, 'liveItem' | 'livePoster'>,
+  pictures: ReadonlyMap<string, string> | undefined,
+): string | undefined =>
+  (embed.liveItem && pictures?.get(embed.liveItem.itemId)) ?? coarsePosterOf(embed.livePoster);

@@ -50,7 +50,15 @@ export {
 } from './images/image-limits';
 export { RowAppLogo, rowAppName } from './RowAppLogo';
 export { ADD_CARD_LABEL, PayerNotice } from './payer/PayerNotice';
-export { askPayer, mayManageBilling, payerLine, payerNotice, type Paid } from './payer/payer-copy';
+export { BillingDialog } from './payer/lazy-billing-dialog';
+export {
+  askPayer,
+  mayManageBilling,
+  mayOpenBilling,
+  payerLine,
+  payerNotice,
+  type Paid,
+} from './payer/payer-copy';
 export { PRIVACY_LABEL, TermsConsent } from './TermsConsent';
 export {
   ComparisonGrid,

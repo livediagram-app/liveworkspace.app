@@ -42,7 +42,7 @@ import { dashboardViewElementOf, newViewDashboard, withViewRow } from './dashboa
 import type { SuggestedDashboard } from '@/lib/suggested-dashboards';
 import { markPlacedHere } from '@/lib/setup-dialog-store';
 import { askEmbedFile } from '@/lib/embed-open-store';
-import { isLivePoster } from '@liveworkspace/element-model/live-item';
+import { coarsePosterOf } from '@liveworkspace/element-model/live-item';
 
 const newId = () => crypto.randomUUID();
 
@@ -314,7 +314,7 @@ export function usePlanTabActions({
   );
   const refreshEmbedPoster = useCallback<PlanTabActions['refreshEmbedPoster']>(
     (slotId, poster) => {
-      if (!isLivePoster(poster)) return;
+      if (!coarsePosterOf(poster)) return;
       tickTabs((ts) => {
         const tab = ts.find((t) => t.id === activeId);
         if (!tab || tab.locked) return ts;

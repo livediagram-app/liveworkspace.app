@@ -71,10 +71,11 @@ const EXPECTED: Record<App, { labels: string[]; queries: string[] }> = {
       'category=blog',
     ],
   },
+  livemanage: { labels: ['Person'], queries: ['category=person'] },
 };
 
 // Each app ticked alone in Which apps (Work Tracker 1831): its best blank options, best first (BEST_BLANKS). The
-// apps with four show them all; liveknowledge has one, so three other apps fill the gap.
+// apps with four show them all; liveknowledge and livemanage have one, so three other apps fill the gap.
 const BEST: Record<App, string[]> = {
   livediagram: ['Flowchart', 'Whiteboard', 'Mind Map', 'Workshop'],
   liveplanner: ['Board', 'Sheet', 'Form', 'Dashboard'],
@@ -83,8 +84,9 @@ const BEST: Record<App, string[]> = {
   livehuddle: ['Virtual Office', 'All-Hands Hall', 'Team Pod', 'Coworking Space'],
   liveknowledge: ['Knowledgebase'],
   livesites: ['Website', 'Blog', 'Landing Page', 'Portfolio'],
+  livemanage: ['Person'],
 };
-const FOUR = APPS.filter((a) => a !== 'liveknowledge');
+const FOUR = APPS.filter((a) => a !== 'liveknowledge' && a !== 'livemanage');
 
 const tilesOf = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-work-kind]')];
 
@@ -267,6 +269,7 @@ describe('WorkKinds', () => {
       'Space',
       'Knowledgebase',
       'Site',
+      'Person',
     ]);
     // An empty pick is taken as none ticked: every other app's best fills the set.
     expect(workTiles([]).every((t) => t.extra)).toBe(true);
@@ -283,37 +286,40 @@ describe('WorkKinds', () => {
     expect(new Set(shapes).size).toBe(1);
     for (const app of FOUR) expect(WORK_KINDS[app]).toHaveLength(WORK_KINDS_PER_APP);
     expect(WORK_KINDS.liveknowledge).toHaveLength(1);
+    expect(WORK_KINDS.livemanage).toHaveLength(1);
   });
 
-  it('lays an app’s four two by two once the hero is wide, and All’s seven three to a row, Start a Project beside the seventh', () => {
+  it('lays an app’s four two by two once the hero is wide, and All’s eight three to a row, the last two centred', () => {
     const { container: one } = render(
       <WorkKinds app="livehuddle" apps={['livehuddle']} startHref={href} />,
     );
-    expect(one.querySelector('ul')!.className).toContain('grid-cols-4 gap-2 @4xl:grid-cols-2');
+    expect(one.querySelector('ul')!.className).toContain('grid-cols-4 gap-2');
+    expect(one.querySelector('ul')!.className).toContain('@4xl:grid-cols-2');
     const { container: all } = render(<WorkKinds app="livehuddle" apps={null} startHref={href} />);
     const grid = all.querySelector('ul')!.className;
     expect(grid).toContain('grid-cols-6');
     expect(grid).not.toContain('@4xl:grid-cols');
-    // Seven tiles, three to a row: the seventh never alone, Start a Project fills its row as a card.
+    // Eight tiles, three to a row: the last two stand centred, and Start a Project keeps its bar under the grid.
     const cells = [...all.querySelectorAll('ul > li')].map((li) => li.className);
     expect(cells).toHaveLength(8);
-    expect(cells.slice(0, 7).every((c) => c.includes('col-span-2'))).toBe(true);
-    expect(cells[7]).toContain('col-span-4');
-    expect(all.querySelector('ul [data-work-kits="card"]')).not.toBeNull();
+    expect(cells.every((c) => c.includes('col-span-2'))).toBe(true);
+    expect(cells[6]).toContain('col-start-2');
+    expect(all.querySelector('ul [data-work-kits="card"]')).toBeNull();
     expect(all.querySelectorAll('[data-work-kits]')).toHaveLength(1);
     expect(one.querySelector('[data-work-kits=""]')).not.toBeNull();
     // Every tile is the same tile as an app's own; only the grid, and on a phone the name's size, differ.
     const tileClass = (root: HTMLElement) => root.querySelector('[data-work-kind]')!.className;
     expect(tileClass(all)).toBe(tileClass(one));
-    expect(all.querySelector('[data-work-kind] span')!.className).toContain('text-[11px]');
-    expect(one.querySelector('[data-work-kind] span')!.className).toContain('text-xs');
+    // Small names in a narrow hero in either; All's small again beside the hero's words.
+    expect(all.querySelector('[data-work-kind] span')!.className).toContain('@4xl:text-[11px]');
+    expect(one.querySelector('[data-work-kind] span')!.className).not.toContain('@4xl:text-');
   });
 
   it('shows one per app in no app, each in that app’s colours and named by its kind', () => {
     const { container } = render(<WorkKinds app="liveplanner" apps={null} startHref={href} />);
     const tiles = tilesOf(container);
     expect(tiles.map((t) => t.getAttribute('data-work-app'))).toEqual([...APPS]);
-    expect(tiles).toHaveLength(7);
+    expect(tiles).toHaveLength(8);
     expect(tiles.map((t) => t.textContent)).toEqual([
       'Canvas',
       'Plan',
@@ -322,6 +328,7 @@ describe('WorkKinds', () => {
       'Space',
       'Knowledgebase',
       'Site',
+      'Person',
     ]);
     expect(tiles.map((t) => t.getAttribute('href'))).toEqual(
       APPS.map((app) => href(app, EXPECTED[app].queries[0]!)),
@@ -410,10 +417,8 @@ describe('Start a Project', () => {
       const link = screen.getByRole('link', { name: /^Start a Project/ });
       expect(link.getAttribute('href')).toMatch(/\/kits$/);
       expect(link.textContent).toContain('Connected files across many apps');
-      // After the tiles, not beside the heading: a bar under them, or, filling a lone tile's row (All's seven), the
-      // grid's last card.
-      if (apps === null) expect(container.querySelector('ul > li:last-child a')).toBe(link);
-      else expect(container.querySelector('ul')!.nextElementSibling).toBe(link);
+      // After the tiles, not beside the heading: a bar under them.
+      expect(container.querySelector('ul')!.nextElementSibling).toBe(link);
       unmount();
     }
   });
@@ -426,7 +431,7 @@ describe('Start a Project', () => {
 describe('the item a kind makes at once', () => {
   it('names one kind in each app that makes a template, or liveknowledge’s structure, and nothing for the rest', () => {
     const making = APPS.map((app) => WORK_KINDS[app].filter((k) => k.makes));
-    expect(making.map((kinds) => kinds.length)).toEqual([1, 1, 1, 1, 1, 1, 1]);
+    expect(making.map((kinds) => kinds.length)).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
     expect(making.map((kinds) => workKindMakeQuery(kinds[0]!))).toEqual([
       'template=flowchart',
       'template=kanban',
@@ -435,6 +440,7 @@ describe('the item a kind makes at once', () => {
       'template=virtual-office',
       'structure=company-knowledgebase',
       'template=blank-wireframe-browser',
+      'template=blank-person',
     ]);
     expect(workKindMakeQuery(WORK_KINDS.livediagram[1]!)).toBeNull();
   });
@@ -450,7 +456,7 @@ describe('the tiles’ hover, press and focus', () => {
       ...container.querySelectorAll<HTMLElement>('a[data-work-kind]'),
       screen.getByRole('link', { name: /^Start a Project/ }),
     ];
-    expect(links).toHaveLength(8);
+    expect(links).toHaveLength(9);
     for (const link of links) {
       const c = link.className;
       expect(c).not.toMatch(/translate/);

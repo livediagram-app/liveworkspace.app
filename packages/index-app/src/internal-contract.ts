@@ -95,6 +95,12 @@ export type ExportQuery = {
 export const EXPORT_VIEW_HEADER = 'X-Preview-View';
 export const EXPORT_SITE_VIEW = 'site';
 
+/** The drawing rules an app draws by, said beside every drawing, so the caller keeps none drawn by earlier ones. Moved on
+ *  when what a drawing may show changes. 2: an embedded file's picture is coarse (liveworkspace/docs/specs/004-index/
+ *  live-embeds.md "The snapshot picture"). */
+export const EXPORT_RULES_HEADER = 'X-Drawing-Rules';
+export const EXPORT_DRAWING_RULES = '2';
+
 export type ExportResult =
   | { status: 'ok'; body: string | Uint8Array; contentType: string; version: number }
   | { status: 'empty'; version: number }

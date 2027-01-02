@@ -43,8 +43,17 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
 - A double press on words (a text, a button, a link) types into them in place in one gesture, however deep the
   selection was (a double press on a heading of a section that is not selected types into the heading), the word
   under the pointer selected as in any text field (Enter on a selected node selects all its words instead); a double
-  press on anything else selects the deepest part under the pointer. Enter (Shift+Enter for a new line in a
-  paragraph) or a press elsewhere keeps the words, Escape puts them back. Words are the page's at every breakpoint.
+  press on anything else selects the deepest part under the pointer. In a heading, a button or a
+  link, Enter or a press elsewhere keeps the words. In other text (a paragraph, the small line above a heading, a figure
+  such as a price) Enter adds a new line, and a press elsewhere keeps them. Shift+Enter adds a new line in a heading
+  too; a button's and a link's words stay one line. Escape puts the words back. Words are the page's at every
+  breakpoint.
+- Words are kept as they were typed, whatever capitals their style shows them in. The small line above a heading shows
+  in capitals: "r1 away" typed there still shows as "R1 AWAY", is saved as "r1 away", and reads that way again if the
+  style later changes. Line breaks and blank lines are kept (at most one blank line in a row). Opening words and
+  leaving without typing changes nothing, and Escape puts back the words as they were, in their own capitals, with
+  what is drawn among them (a link's logo, a Rise heading's moving words). While they are typed into, words select as
+  in any text field: Mod+A takes all of them, and a drag the ones it passes.
 - The page's header and footer are the site's: drawn on every page, edited once.
 - **Page transitions on the canvas** (Thomas, 2026-12-29: "the new page style transitions should also take effect in
   the editor when changing page"): changing page in the editor (the Pages sidebar, its rail, the phone's Pages sheet,
@@ -354,7 +363,7 @@ The two sidebars join the cards at the top corners the way livedocuments' Conten
 
 The site's structure, always there on a desktop (Thomas, 2026-12-20: "a permanent left sidebar, for pages ... to
 show a website structure", rather than a document's pages flowing one after another). It replaces the Pages pop-over and the toolbar's
-Pages button. The logo that heads it carries the **Beta** badge beside it (`BetaBadge` from `@livesites/ui`), as the
+Pages button. The logo that heads it carries the **Beta** badge beside it (`BetaBadge` from `@liveworkspace/ui`), as the
 landing page's header does (Thomas, 2026-12-29: 'Add a "BETA" badge next to the logo in the landing page and the
 editor').
 

@@ -127,6 +127,16 @@ describe('what a move to another space says first', () => {
     expect(updates(index)).toEqual([]);
   });
 
+  it('says how many people go, and what everyone in the team will read', async () => {
+    const index = launch();
+    Object.assign(index.folderPlan, { people: 3 });
+    const { dialog } = await toSales(index);
+    const said = await within(dialog).findByText(/^3 people go with it\./);
+    expect(said.textContent.replace(/[\u2068\u2069]/g, '')).toContain(
+      'Everyone in Sales, now and in future, will see everything about each of them',
+    );
+  });
+
   it('goes back to the places', async () => {
     const { dialog } = await toSales(launch());
     await within(dialog).findByText(/412 files/);

@@ -236,6 +236,7 @@ describe('the internal door', () => {
       'livedocuments.app',
       'livehuddle.app',
       'liveknowledge.app',
+      'livemanage.app',
       'liveplanner.app',
       'livesites.app',
     ]);

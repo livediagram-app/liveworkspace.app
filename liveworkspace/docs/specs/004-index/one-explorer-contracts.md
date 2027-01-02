@@ -6,20 +6,20 @@ side imports, so a change here is a change there.
 
 ## Names
 
-| Term   | Meaning                                                                                       |
-| ------ | --------------------------------------------------------------------------------------------- |
-| item   | One Canvas, Plan, Document, Design, Space, Knowledgebase or Site. Its id is a UUID the index  |
-|        | gives it when it is made.                                                                     |
-| app    | `livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `livehuddle`, `liveknowledge` or |
-|        | `livesites` (below).                                                                          |
-| kind   | `canvas`, `plan`, `document`, `design`, `space`, `knowledgebase` or `site`: one per app, the  |
-|        | word people see.                                                                              |
-| person | Who is asking: an account (`user_…`) or a guest (`guest_…`). The same id in every app.        |
-| index  | The service at `liveworkspace.app/api/index` and its database. The only record of everything  |
-|        | about an item except its content.                                                             |
-| grant  | A short-lived token, signed by the index, saying a person (or a link visitor) may open an     |
-|        | item at a level.                                                                              |
-| level  | `view` < `participate` < `edit`, as every app uses.                                           |
+| Term   | Meaning                                                                                                |
+| ------ | ------------------------------------------------------------------------------------------------------ |
+| item   | One Canvas, Plan, Document, Design, Space, Knowledgebase, Site or Person. Its id is a UUID the index   |
+|        | gives it when it is made.                                                                              |
+| app    | `livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `livehuddle`, `liveknowledge`,            |
+|        | `livesites` or `livemanage` (below).                                                                   |
+| kind   | `canvas`, `plan`, `document`, `design`, `space`, `knowledgebase`, `site` or `person`: one per app, the |
+|        | word people see.                                                                                       |
+| person | Who is asking: an account (`user_…`) or a guest (`guest_…`). The same id in every app.                 |
+| index  | The service at `liveworkspace.app/api/index` and its database. The only record of everything           |
+|        | about an item except its content.                                                                      |
+| grant  | A short-lived token, signed by the index, saying a person (or a link visitor) may open an              |
+|        | item at a level.                                                                                       |
+| level  | `view` < `participate` < `edit`, as every app uses.                                                    |
 
 liveknowledge (its kind `knowledgebase`, a person's "Knowledgebase") is an app since its registration
 ([liveknowledge's platform registration](../../../../liveknowledge/docs/specs/016-platform/platform-registration.md)): every link level
@@ -34,6 +34,13 @@ level (Editor, Participant, Viewer), Editor the default, as livedesign, which it
 `site` and its editor route `/site/<id>`. The `items` table takes `livesites` and `site` since
 the third rebuild (`0045_items_livesites.sql`, rehearsed on a production export before it deploys:
 [blueprints/items.md](blueprints/items.md#rebuilding-items)), and nothing pushes one until `INDEX_KEY_LIVESITES` is set.
+
+livemanage (its kind `person`, a person's "Person") is an app since its registration
+([livemanage's platform registration](../../../../livemanage/docs/specs/016-platform/platform-registration.md)): every link level (Editor, Participant,
+Viewer), **Viewer** the default, as what is shared is a private record. Its apiNoun is `person` and its editor route
+`/person/<id>`. The `items` table takes `livemanage` and `person` since the fourth rebuild (`0054_items_livemanage.sql`, to be
+rehearsed on a production export before it deploys: [blueprints/items.md](blueprints/items.md#rebuilding-items)), and nothing
+pushes one until `INDEX_KEY_LIVEMANAGE` is set. The index is told how many records a file holds, never what is in one.
 
 livehuddle (its kind `space`, a person's "Space") was registered before its launch
 ([Registered before launch](../002-architecture/integrating-an-app.md#registered-before-launch)) and is listed since
@@ -420,11 +427,11 @@ space, out of its lists, and closed to opening and editing until it is brought b
   event with `{archived: '1'}` is recorded, in its team's audit log too. The app is told to end the sessions its links
   admitted (`POST <app>/api/internal/items/:id/revoke`).
 - **A file only its maker sees there.** What was archived before each space had an Archive had been taken to its
-  maker's own Archived, whichever space it came from. It is in the Archive of that person's own space, and stays **theirs
-  alone**, whoever else is in that space, until they bring it back. It is told apart by its scope, `a:<owner>` with no
+  maker's own Archived, whichever space it came from. It is in the Archive of that person's own space, which the cron
+  makes it part of for everyone there ([own-space.md](../003-accounts/own-space.md#converting-the-ones-from-before)). Until
+  then it is **theirs alone**. It is told apart by its scope, `a:<owner>` with no
   `p:` or `t:` in it, and by `archivedAlone: true` on the item. Nobody who was not already its maker is ever answered for
-  one: every door is `404`, and no list, search, count or Trash of theirs holds it. What a deleted team's Archive gives back
-  is kept the same way ("A deleted team"). Nothing new is put there otherwise.
+  one: every door is `404`, and no list, search, count or Trash of theirs holds it. Nothing new is put there.
 - `view=archived` lists what is archived in every space the person is in, or in the `team` filter's alone (`personal`
   for their own space, with what is theirs alone there), newest change first, with `app` and the lens. `view=search`
   includes the Archive of each space it searches. Every other list leaves archived items out: their scope is in none, and
@@ -661,6 +668,9 @@ steps, dueAt?, audience, people?, mine?, counts?, teams?}], admin, name}`. An ac
     `{admin, teams: [{id, name, members}]}` (a team's one team, or every live team of the organisation; `members` their
     joined account ids, at most 2,000 a team); `admin` for a team's admin role or its organisation's admin, and for an
     organisation's admin. 404 for someone in none of it.
+  - **`?own=1`**: the open courses of the live knowledgebases in the person's own space, converted or not, as a team's are:
+    accounts is asked who is in it, and everyone in it is counted. Where accounts holds no record of it they are alone in
+    it, and its admin. `name` is empty. livemanage's Journeys reads it, and a team's, to offer a course as a step.
   - At most `SPACE_COURSES_MAX` (200), the person's own not yet passed first, then by due date.
 
 ## Closing an account
@@ -776,9 +786,8 @@ whoever deleted the team** (owner, 2026-12-25).
   until accounts has said which it is. Someone deleting **their own space** chooses instead what happens to the files they
   made in it: moved to another of their spaces, or deleted for good
   ([ending-a-space.md](../003-accounts/ending-a-space.md#where-the-files-go)).
-- **What was in its Archive** goes to whoever made it the same way, in their own space's Archive: still archived, and theirs alone
-  there whoever else is in it ("Archived", "A file only its maker sees there"), since nobody chose to show it to
-  them. A team left holding only an Archive is found by the cron as any other.
+- **What was in its Archive** goes to whoever made it the same way, in their own space's Archive, still archived,
+  for everyone in that space. A team left holding only an Archive is found by the cron as any other.
 - **Folders**: the team's folders go once it holds no item. A folder is the team's, filled by several people, so no one
   person's space takes it; an item leaving a team lands in no folder for the same reason.
 - **Who deleted it**: whoever pressed Delete Team, an organisation's admin from outside the team included, or the last
@@ -934,9 +943,8 @@ have `owner_id` the owner, `team_id` null, scope `p:<owner>`.
 - **Its id on the wire** is `my_<ownerId>` too (`myWorkId` and `myWorkOwner` in `@liveworkspace/api-schema`), the only id a
   `teams` claim, an `X-Index-Teams` or a `team=` names it by. No row stores it until the account is converted.
 - **Access.** A person whose teams hold `my_<ownerId>` edits every item and folder of that owner's whose `team_id` is
-  null, as a joined member edits a team's. Nothing else of the owner's: not what they archived before each space had an
-  Archive (theirs alone, scope `a:<owner>`), not another space's, not an item shared with them, and none of what is a
-  person's rather than a space's (their Inbox, history, settings, kits and picture gallery).
+  null, as a joined member edits a team's. Nothing else of the owner's: not another space's, not an item shared with them, and none of what is a
+  person's rather than a space's (their Inbox, history, settings, kits and, until it is converted, picture gallery).
 - **As its scope.** `my_<ownerId>` reads as both scopes, `p:<ownerId>` and `t:my_<ownerId>`, in every list, search,
   dashboard, Trash and folder tree (`scopesOfSpace`), so a member finds it wherever they find a team, before and after.
 - **Making and moving there.** An item or folder a member makes in it, or moves into it, is the owner's (`owner_id` the

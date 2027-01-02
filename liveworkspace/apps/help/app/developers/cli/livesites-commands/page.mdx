@@ -27,7 +27,7 @@ livesites site outline "Harbour & Hearth" --ref /menu                      # one
 livesites site layouts features                                            # what each layout of a section kind holds; or one: features.list
 livesites site change "Harbour & Hearth" --changes site.json               # up to 50 changes as one edit
 livesites site change "Harbour & Hearth" --preset night                    # a Style preset
-livesites site publish "Harbour & Hearth" --name harbour                   # publish to livesites.app/live/harbour; --unpublish takes it down
+livesites site publish "Harbour & Hearth" --name harbour                   # publish to livesites.app/live/<name>; --unpublish takes it down
 ```
 
 `site outline` prints the site as the editor holds it: each page with its address and its sections (their layout and headline), the header and footer, the theme with any colour pairs that fail the contrast check, connected content, and whether the site is live and at what address. `--ref` prints one page or section in full, every word of it, with the id of each part. When a page is longer than `--budget`, its longest texts are shortened first and the last lines say so. Parts still holding a layout's sample words or pictures are marked `SAMPLE`.

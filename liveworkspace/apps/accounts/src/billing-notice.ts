@@ -11,7 +11,13 @@ import type { Env } from './env.ts';
 import { readerTimeZone } from './send-window.ts';
 import type { LeavingStep } from './teams/leaving.ts';
 
-export const BILLING_NOTICES = ['stopped', 'card_needed', 'reminder'] as const;
+export const BILLING_NOTICES = [
+  'stopped',
+  'card_needed',
+  'reminder',
+  'admins_may_manage',
+  'cancelled',
+] as const;
 export type BillingNoticeKind = (typeof BILLING_NOTICES)[number];
 
 /** What was paid for: a space, or an organisation for its spaces. */
@@ -44,6 +50,12 @@ function compose(baseUrl: string, { subject, paragraphs, action, footer }: Lette
   });
   return { subject, text, html };
 }
+
+/** Where its billing is: an organisation's own tab, or Settings for a space. */
+const billingHref = (base: string, paid: Paid) =>
+  paid.organisation
+    ? `${base}/explorer/organisation?id=${encodeURIComponent(paid.id)}&tab=billing`
+    : `${base}/explorer?settings=subscription`;
 
 /** To the person who paid: what stops, when, and that nothing more is taken. */
 export function cardStoppedEmail(
@@ -115,11 +127,55 @@ export function cardNeededEmail(
     ],
     action: {
       label: 'Add a Card',
-      href: paid.organisation
-        ? `${base}/explorer/organisation?id=${encodeURIComponent(paid.id)}&tab=billing`
-        : `${base}/explorer?settings=subscription`,
+      href: billingHref(base, paid),
     },
     footer: `You’re receiving this because you’re an admin of ${paid.name}.`,
+  });
+}
+
+/** To the person whose card pays: what the other admins may do, and from when. */
+export function adminsMayManageEmail(baseUrl: string, paid: Paid, day: string) {
+  const base = withoutTrailingSlashes(baseUrl);
+  const where = paid.organisation ? 'organisation' : 'space';
+  return compose(baseUrl, {
+    subject: `From ${day}, other admins can cancel Pro in ${paid.name}`,
+    paragraphs: [
+      `Your card pays for Pro in ${paid.name}. From ${day}, the ${where}’s other admins will be able to cancel it, or pay with their own card instead of yours.`,
+      `They can already see what it costs. They’ll never see your card, your address or your invoices, and they can’t charge your card for anything else.`,
+      `There’s nothing you need to do. If you’d rather somebody couldn’t, change their role before then.`,
+    ],
+    action: {
+      label: 'See Who’s an Admin',
+      href: paid.organisation
+        ? `${base}/explorer/organisation?id=${encodeURIComponent(paid.id)}`
+        : `${base}/explorer/team?id=${encodeURIComponent(paid.id)}&tab=people`,
+    },
+    footer: `You’re receiving this because your card pays for ${paid.name}.`,
+  });
+}
+
+/** To the person whose card pays: who cancelled it, the day it ends, and how to resume it while they may. */
+export function cancelledEmail(
+  baseUrl: string,
+  paid: Paid,
+  day: string,
+  { by, mayResume }: { by: string | null; mayResume: boolean },
+) {
+  const base = withoutTrailingSlashes(baseUrl);
+  const who = by ? `${by}, another admin,` : 'Another admin';
+  return compose(baseUrl, {
+    subject: `Pro was cancelled in ${paid.name}`,
+    paragraphs: [
+      `${who} cancelled Pro in ${paid.name}. It stays on until ${day}.`,
+      ...(mayResume
+        ? [
+            `Your card won’t be charged for it again unless it’s resumed.`,
+            `To keep Pro on your card, open Manage Billing and resume it before then. If nobody does, or adds their own card, ${paid.name} goes back to Free.`,
+          ]
+        : [`Your card won’t be charged for it again.`]),
+    ],
+    action: mayResume ? { label: 'Manage Billing', href: billingHref(base, paid) } : undefined,
+    footer: `You’re receiving this because your card pays for ${paid.name}.`,
   });
 }
 
@@ -154,11 +210,28 @@ const ADMINS = {
     WHERE a.organisationId = ?1 AND u.emailVerified = 1 AND u.id != ?2 LIMIT 50`,
 };
 
+// Whoever else may cancel it: in a space, those who run its organisation too, as they may enter it.
+const OTHER_ADMIN = {
+  team: `SELECT 1 AS found FROM team_member WHERE teamId = ?1 AND status = 'joined' AND role = 'admin' AND userId != ?2
+    UNION SELECT 1 FROM organisation_admin a JOIN team t ON t.organisationId = a.organisationId
+    WHERE t.id = ?1 AND a.userId != ?2 LIMIT 1`,
+  organisation: `SELECT 1 AS found FROM organisation_admin WHERE organisationId = ?1 AND userId != ?2 LIMIT 1`,
+};
+
 /** Sends one, and answers how many people were sent it. Throws only when it failed for every one of them, so whoever
  *  asked may ask again with nobody hearing twice. */
 export async function sendBillingNotice(
   env: Env,
-  notice: { kind: BillingNoticeKind; owner: string; payer: string; endsAt: number; free: boolean },
+  notice: {
+    kind: BillingNoticeKind;
+    owner: string;
+    payer: string;
+    endsAt: number;
+    free: boolean;
+    /** `cancelled`'s: who cancelled it, and whether the payer may resume it. */
+    by?: string;
+    mayResume?: boolean;
+  },
 ): Promise<number> {
   const db = env.AUTH_DB;
   const paid = await paidFor(db, notice.owner);
@@ -177,7 +250,28 @@ export async function sendBillingNotice(
   const was = payer ? await payerWas(db, paid, notice.payer) : 'closed';
   let to: Reader[];
   let letter: (reader: Reader) => ReturnType<typeof compose>;
-  if (notice.kind === 'stopped') {
+  if (notice.kind === 'admins_may_manage') {
+    const other = await db
+      .prepare(OTHER_ADMIN[paid.organisation ? 'organisation' : 'team'])
+      .bind(paid.id, notice.payer)
+      .first();
+    to = other && payer?.verified ? [payer] : [];
+    letter = (reader) => adminsMayManageEmail(env.BASE_URL, paid, dayFor(reader));
+  } else if (notice.kind === 'cancelled') {
+    const by = await db
+      .prepare(
+        `SELECT COALESCE(NULLIF(p.name, ''), NULLIF(u.name, '')) AS name
+         FROM "user" u LEFT JOIN profile p ON p.owner_id = u.id WHERE u.id = ?`,
+      )
+      .bind(notice.by ?? '')
+      .first<{ name: string | null }>();
+    to = payer?.verified ? [payer] : [];
+    letter = (reader) =>
+      cancelledEmail(env.BASE_URL, paid, dayFor(reader), {
+        by: by?.name ?? null,
+        mayResume: notice.mayResume === true,
+      });
+  } else if (notice.kind === 'stopped') {
     // Someone whose account is closed was told as it closed (`billingLeavingStep`).
     to = payer?.verified ? [payer] : [];
     letter = (reader) => cardStoppedEmail(env.BASE_URL, paid, dayFor(reader), was);

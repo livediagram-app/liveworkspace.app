@@ -83,6 +83,7 @@ describe('CTA_SOURCES', () => {
       'Community.HeaderDraw',
       'Community.HeaderIllustration',
       'Community.HeaderSession',
+      'Example.StartYourOwn',
     ]);
   });
 

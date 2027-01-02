@@ -1,6 +1,7 @@
 // A site's free address (docs/specs/040-publishing/publishing.md "The address", hosting.md "Reserved names"): the
 // rules a name meets, the reserved list, and a suggestion from the site's name. Pure; the api claims it atomically.
 
+import { EXAMPLE_SITE_NAMES } from '@livesites/api-schema/publish';
 import { trimEdges } from '@livesites/design/site';
 import { lookalikeBrand } from './checks/lookalike';
 
@@ -8,7 +9,9 @@ export const NAME_MIN = 3;
 export const NAME_MAX = 63;
 
 /** Names the platform uses or that would mislead (hosting.md "Reserved names"). */
-export const RESERVED_NAMES: ReadonlySet<string> = new Set([
+export const RESERVED_NAMES: ReadonlySet<string> = new Set<string>([
+  // The example sites the landing page shows, answered by the host itself (hosting.md "Example sites").
+  ...EXAMPLE_SITE_NAMES,
   'www',
   'staging',
   'mcp',
@@ -73,6 +76,7 @@ export const RESERVED_NAMES: ReadonlySet<string> = new Set([
   'test',
   'localhost',
   'livesites',
+  'livemanage',
   'liveworkspace',
   'livediagram',
   'liveplanner',

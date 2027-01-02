@@ -4,6 +4,7 @@
 import { act, fireEvent, render } from '@testing-library/react';
 import { useRef, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { startDrag } from './drag-session';
 import { layoutRect, useFlip, usePointerDrag } from './motion';
 
 type Box = { x: number; y: number };
@@ -99,7 +100,9 @@ function Columns({ onDrop }: { onDrop: (place: string | null) => void }) {
     onDrop,
   });
   const markPlaces = useFlip(root, [at]);
-  const piece = <div key="a" data-flip="a" onPointerDown={(e) => begin(e, find()!, find)} />;
+  const piece = (
+    <div key="a" data-flip="a" onPointerDown={(e) => begin(startDrag, e, find()!, find)} />
+  );
   return (
     <div ref={root} data-testid="root" onClick={markPlaces}>
       <div>{at === 'left' ? piece : null}</div>

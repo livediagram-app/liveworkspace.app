@@ -4,7 +4,7 @@ Status: shipped (Work Tracker 1434)
 
 ## What
 
-The eight apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites, and the Explorer on
+The nine apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites, livemanage, and the Explorer on
 liveworkspace.app) share most of what a person does to a whole item: share it, rename it, duplicate it, move it to the
 Trash, restore it, export it, search, open something recent and copy its link. Someone moving between two apps meets
 each of these in the same place, under the same name, on the same key, and is told it worked in the same way. The

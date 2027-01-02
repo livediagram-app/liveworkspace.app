@@ -1,9 +1,9 @@
-// A live embed's redrawn snapshot, written outside undo history (liveworkspace/docs/specs/004-index/live-embeds.md
+// A live embed's redrawn coarse picture, written outside undo history (liveworkspace/docs/specs/004-index/live-embeds.md
 // "Kept fresh"): through the editor's tick, as a custom colour is, so autosave keeps it and collaborators get it, and
 // no undo step is added. One tab-walk per write; a tab without the element, or an element already showing that
 // picture, is handed back as it was, so nothing saves.
 import { useCallback } from 'react';
-import { isLivePoster } from '@liveworkspace/element-model/live-item';
+import { isCoarsePicture } from '@liveworkspace/model-core/coarse-picture';
 
 type PosterElement = { id: string; type: string; embedProvider?: string; livePoster?: string };
 type PosterTab = { elements: readonly PosterElement[] };
@@ -14,7 +14,7 @@ export function withLivePosterIn<T extends PosterTab>(
   elementId: string,
   poster: string,
 ): T[] {
-  if (!isLivePoster(poster)) return tabs as T[];
+  if (!isCoarsePicture(poster)) return tabs as T[];
   let changed = false;
   const next = tabs.map((tab) => {
     const i = tab.elements.findIndex((el) => el.id === elementId);

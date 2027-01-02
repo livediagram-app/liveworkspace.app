@@ -225,7 +225,9 @@ previews/<app>/<itemId>/<view>-<tab>[-<appearance>].svg   view: full | public | 
 previews/<app>/<itemId>/<view>-<tab>.png   the share card drawn from the SVG beside it
 ```
 
-Each object carries `v` (the item version it is fresh for), `av` (the app's own content version it was drawn at)
+Each object carries `v` (the item version it is fresh for), `av` (the app's own content version it was drawn at), `r`
+(the drawing rules its app said it drew by, `X-Drawing-Rules`: one from earlier rules, or a card made from one, is drawn
+again and never served; 2 draws an [embedded file's picture](../004-index/live-embeds.md#the-snapshot-picture) coarse)
 and `e: '1'` for "nothing to draw" (a zero-byte object, so an empty item is asked of its app once per change, not on
 every view). A card carries the `av` of the drawing it was made from.
 

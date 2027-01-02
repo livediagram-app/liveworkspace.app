@@ -179,7 +179,7 @@ media/<id>" alt="" ...></div>` placed by its focus (`object-position: 50% <focus
   `<figure class="zone zone-embed align-<..>">` (`publishedEmbedHtml` in `publish-embed.ts`) instead of P31's SVG: a
   name row (the app's mark, `brandMarkSvg`, ids prefixed per figure, and the escaped `liveName`, else "Untitled
   <kind>"), then for a shown embed its picture (P43: `<picture>` of its kept vector preview, else an
-  `<img class="embed-picture embed-poster" src="<poster>">` of a valid `livePoster`, `alt="<name>" width height`)
+  `<img class="embed-picture embed-poster" src="<poster>">` of a coarse `livePoster`, `alt="<name>" width height`)
   drawn whole (`object-fit: contain` on the zone's shape), else the placeholder `<p class="embed-note">` ("Only people
   with access can see this <kind>." for an embed not shown, "A <app> file, shown live to people with access." for a
   shown one with no picture), then **Open in <App>** (`<a href="<item address>" target="_blank" rel="noopener
@@ -191,7 +191,7 @@ noreferrer">`, the address `appItemHref(app, itemId, host)` from `@liveworkspace
   error, or no `INDEX_KEY`), nothing is shown; after an error the batch's pages that hold an embed are marked dirty
   again (`published_dirty`), so the next read draws them again (`[publishing] embed_scopes_failed`). A site published before this rule is drawn
   again once: the room's schema step 49 (`publishedEmbedsRedrawStep`) marks every published page dirty, adding no
-  table.
+  table; step 56 does so once more, so each kept picture is drawn by the current drawing rules.
 - **P43 An embedded file's picture** (verifier's rework of 1609: the 480 px poster stretched soft across the card).
   After a batch's scopes (P42), `drawEmbedPictures` (`embed-pictures.ts`) asks the media service, for each shown file
   not yet drawn in this refresh, `embedPreview(documentId, itemId, 'light' | 'dark')`

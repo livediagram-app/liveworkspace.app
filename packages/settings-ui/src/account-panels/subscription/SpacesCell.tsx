@@ -1,6 +1,9 @@
 'use client';
 
+import { useState } from 'react';
+import type { OwnerScope } from '@liveworkspace/subscription';
 import {
+  BillingDialog,
   spacesOf,
   useBilling,
   useSubscription,
@@ -22,9 +25,11 @@ export function SubscriptionSpacesCell() {
   const upgrade = useUpgrade();
   const portal = usePortal();
   const billing = useBilling();
+  const [managing, setManaging] = useState<OwnerScope | null>(null);
   if (load.status !== 'ready')
     return <CellFallback load={load} lead skeleton={<CellSkeleton rows={3} />} />;
   const spaces = spacesOf(load.me);
+  const managed = spaces.find((space) => space.owner === managing);
   // A refusal under the list says whose it was.
   const refused = spaces.find((space) => space.owner === portal.failed)?.name;
 
@@ -45,11 +50,20 @@ export function SubscriptionSpacesCell() {
                 ? window.location.assign(host.organisationHref(space.paidBy))
                 : portal.open(space.owner)
             }
+            onOpenBilling={() => setManaging(space.owner)}
             onAddCard={() => portal.addCard(space.owner)}
             onDismissEnded={() => billing?.dismissEnded(space.owner)}
           />
         ))}
       </ul>
+      {managed ? (
+        <BillingDialog
+          owner={managed.owner}
+          name={managed.name}
+          paid={managed.summary}
+          onClose={() => setManaging(null)}
+        />
+      ) : null}
       {portal.error ? (
         <div className="px-4 pb-4">
           <ErrorNote>{refused ? `${refused}: ${portal.error}` : portal.error}</ErrorNote>

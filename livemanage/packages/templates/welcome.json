@@ -1,0 +1,40 @@
+{
+  "app": "livemanage",
+  "pillFree": "Free and open source",
+  "startBlankHref": "/new?start=blank",
+  "allTemplatesHref": "/new",
+  "searchHref": "/new?q=",
+  "fan": ["direct-report", "new-starter", "mentee"],
+  "blanks": [
+    {
+      "id": "blank-person",
+      "name": "Blank Person",
+      "description": "A name and an empty timeline.",
+      "href": "/new?template=blank-person",
+      "svg": "<svg width=\"80\" height=\"50\" viewBox=\"0 0 80 50\" aria-hidden=\"true\"><rect width=\"80\" height=\"50\" fill=\"#faf9f6\"/><rect width=\"80\" height=\"22\" fill=\"#664b00\"/><rect x=\"6\" y=\"15\" width=\"13\" height=\"13\" rx=\"3.5\" fill=\"#fde68a\" stroke=\"#ffffff\" stroke-width=\"1\"/><circle cx=\"12.5\" cy=\"20\" r=\"2.3\" fill=\"#7d5a00\"/><path d=\"M8.6 27.2a3.9 3.9 0 0 1 7.8 0\" fill=\"#7d5a00\"/><rect x=\"24\" y=\"27\" width=\"50\" height=\"16\" rx=\"3\" fill=\"#ffffff\" stroke=\"#e2d9b8\" stroke-width=\"0.7\" stroke-dasharray=\"2 1.6\"/><path d=\"M49 32v6M46 35h6\" stroke=\"#a88a20\" stroke-width=\"1.1\" stroke-linecap=\"round\"/></svg>"
+    }
+  ],
+  "popular": [
+    {
+      "id": "direct-report",
+      "name": "Direct Report",
+      "description": "Every two weeks, with three things to open with.",
+      "href": "/new?template=direct-report",
+      "svg": "<svg width=\"80\" height=\"50\" viewBox=\"0 0 80 50\" aria-hidden=\"true\"><rect width=\"80\" height=\"50\" fill=\"#faf9f6\"/><rect width=\"80\" height=\"22\" fill=\"#664b00\"/><path d=\"M0 13C10 13 10 8 20 8S30 11 40 11 50 5 60 5 70 8 80 7\" fill=\"none\" stroke=\"#fde68a\" stroke-width=\"1.2\"/><rect x=\"6\" y=\"15\" width=\"13\" height=\"13\" rx=\"3.5\" fill=\"#fde68a\" stroke=\"#ffffff\" stroke-width=\"1\"/><circle cx=\"12.5\" cy=\"20\" r=\"2.3\" fill=\"#7d5a00\"/><path d=\"M8.6 27.2a3.9 3.9 0 0 1 7.8 0\" fill=\"#7d5a00\"/><rect x=\"24\" y=\"27.0\" width=\"3\" height=\"3\" rx=\"0.9\" fill=\"#f5c518\"/><rect x=\"30\" y=\"27.6\" width=\"42.0\" height=\"1.8\" rx=\"0.9\" fill=\"#cbd5e1\"/><rect x=\"24\" y=\"32.4\" width=\"3\" height=\"3\" rx=\"0.9\" fill=\"#f5c518\"/><rect x=\"30\" y=\"33.0\" width=\"33.6\" height=\"1.8\" rx=\"0.9\" fill=\"#cbd5e1\"/><rect x=\"24\" y=\"37.8\" width=\"3\" height=\"3\" rx=\"0.9\" fill=\"#f5c518\"/><rect x=\"30\" y=\"38.4\" width=\"37.8\" height=\"1.8\" rx=\"0.9\" fill=\"#cbd5e1\"/></svg>"
+    },
+    {
+      "id": "new-starter",
+      "name": "New Starter",
+      "description": "Every week, with what matters in the first month.",
+      "href": "/new?template=new-starter",
+      "svg": "<svg width=\"80\" height=\"50\" viewBox=\"0 0 80 50\" aria-hidden=\"true\"><rect width=\"80\" height=\"50\" fill=\"#faf9f6\"/><rect width=\"80\" height=\"22\" fill=\"#664b00\"/><path d=\"M0 16C10 16 10 13 20 13S30 10 40 10 50 7 60 7 70 5 80 5\" fill=\"none\" stroke=\"#fde68a\" stroke-width=\"1.2\"/><rect x=\"6\" y=\"15\" width=\"13\" height=\"13\" rx=\"3.5\" fill=\"#fde68a\" stroke=\"#ffffff\" stroke-width=\"1\"/><circle cx=\"12.5\" cy=\"20\" r=\"2.3\" fill=\"#7d5a00\"/><path d=\"M8.6 27.2a3.9 3.9 0 0 1 7.8 0\" fill=\"#7d5a00\"/><rect x=\"24\" y=\"27.0\" width=\"3\" height=\"3\" rx=\"0.9\" fill=\"#f5c518\"/><rect x=\"30\" y=\"27.6\" width=\"42.0\" height=\"1.8\" rx=\"0.9\" fill=\"#cbd5e1\"/><rect x=\"24\" y=\"32.4\" width=\"3\" height=\"3\" rx=\"0.9\" fill=\"#f5c518\"/><rect x=\"30\" y=\"33.0\" width=\"29.4\" height=\"1.8\" rx=\"0.9\" fill=\"#cbd5e1\"/><rect x=\"24\" y=\"37.8\" width=\"3\" height=\"3\" rx=\"0.9\" fill=\"#f5c518\"/><rect x=\"30\" y=\"38.4\" width=\"39.9\" height=\"1.8\" rx=\"0.9\" fill=\"#cbd5e1\"/><rect x=\"24\" y=\"43.2\" width=\"3\" height=\"3\" rx=\"0.9\" fill=\"#f5c518\"/><rect x=\"30\" y=\"43.8\" width=\"35.7\" height=\"1.8\" rx=\"0.9\" fill=\"#cbd5e1\"/></svg>"
+    },
+    {
+      "id": "mentee",
+      "name": "Mentee",
+      "description": "Once a month, starting from what they want out of it.",
+      "href": "/new?template=mentee",
+      "svg": "<svg width=\"80\" height=\"50\" viewBox=\"0 0 80 50\" aria-hidden=\"true\"><rect width=\"80\" height=\"50\" fill=\"#faf9f6\"/><rect width=\"80\" height=\"22\" fill=\"#664b00\"/><path d=\"M0 10C14 10 14 6 27 6S40 10 54 10 68 7 80 7\" fill=\"none\" stroke=\"#fde68a\" stroke-width=\"1.2\"/><rect x=\"6\" y=\"15\" width=\"13\" height=\"13\" rx=\"3.5\" fill=\"#fde68a\" stroke=\"#ffffff\" stroke-width=\"1\"/><circle cx=\"12.5\" cy=\"20\" r=\"2.3\" fill=\"#7d5a00\"/><path d=\"M8.6 27.2a3.9 3.9 0 0 1 7.8 0\" fill=\"#7d5a00\"/><rect x=\"24\" y=\"27.0\" width=\"3\" height=\"3\" rx=\"0.9\" fill=\"#f5c518\"/><rect x=\"30\" y=\"27.6\" width=\"33.6\" height=\"1.8\" rx=\"0.9\" fill=\"#cbd5e1\"/><rect x=\"24\" y=\"32.4\" width=\"3\" height=\"3\" rx=\"0.9\" fill=\"#f5c518\"/><rect x=\"30\" y=\"33.0\" width=\"29.4\" height=\"1.8\" rx=\"0.9\" fill=\"#cbd5e1\"/></svg>"
+    }
+  ]
+}

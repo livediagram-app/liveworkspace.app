@@ -1,3 +1,4 @@
+import { describeStoredEmbedPictures } from '@liveworkspace/api-core/testing/embed-pictures-suite';
 import { itemStoreKit, count } from '@liveworkspace/api-core/testing/item-store-kit';
 import { describeItemInternal } from '@liveworkspace/api-core/testing/item-internal-suite';
 import { describeItemSpeed } from '@liveworkspace/api-core/testing/item-speed-suite';
@@ -40,6 +41,8 @@ const kit = itemStoreKit({
   shape: 'signpost',
 });
 const { box, create, indexCalls, world } = kit;
+
+describeStoredEmbedPictures(kit, { embeds: false });
 const media = { serviceFor: mediaServiceFor, images: mediaImages, owner: mediaOwner };
 
 describeItemStore(kit, {

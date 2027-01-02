@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { listedApps } from '@/lib/apps';
 import { AppLogo } from './AppLogo';
 import { AppTour, type AppTourSite } from './AppTour';
+import { TimelineScene as PeopleScene } from '@livemanage/ui/scene/timeline';
 import { SiteScene } from './SiteScene';
 
 const CheckIcon = lucideGlyph(lucideCheck, 16);
@@ -28,6 +29,7 @@ const LABELS: Record<AppTourSite, string> = {
 // An app whose tour is not cut yet shows a drawing of its work in the tour's place, until it is.
 export const SCENES: Partial<Record<string, ReactNode>> = {
   livesites: <SiteScene />,
+  livemanage: <PeopleScene />,
 };
 
 const hasTour = (name: string): name is AppTourSite => name in TOURS;

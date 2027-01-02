@@ -28,4 +28,5 @@ export const DEVICE_PREFERENCES = {
   'livehuddle.app': keysFor('livehuddle'),
   'liveknowledge.app': keysFor('liveknowledge'),
   'livesites.app': keysFor('livesites'),
+  'livemanage.app': keysFor('livemanage'),
 } as const satisfies Record<string, DevicePreferenceKeys>;

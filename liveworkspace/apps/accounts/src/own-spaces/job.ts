@@ -1,7 +1,8 @@
 // Converting the accounts from before (liveworkspace/docs/specs/003-accounts/own-space.md "Converting the ones from
 // before"; the owner's steps are own-space-runbook.md). The cron runs it, for the accounts own_space_job names and only
-// while the `job` switch is on. One account at a time, each step safe to repeat, its place kept in its row, so a run that
-// stops anywhere is carried on by the next. Any count that doesn't match puts that account back and turns the job off.
+// while the `job` switch is on. One account at a time, guests a few at a time, each step safe to repeat, its place kept in
+// its row, so a run that stops anywhere is carried on by the next. Any count that doesn't match puts that account back and
+// turns the job off.
 import { myWorkId } from '@liveworkspace/api-schema/my-work';
 import { BUMP, REV } from '../teams/shared.ts';
 import { MAX_TRIES } from './job-row.ts';
@@ -20,6 +21,12 @@ export const RUN_MS = 4 * 60_000;
 const LEASE_MS = 10 * 60_000;
 // Spaces made in one run: they only wait after it, so more at once saves waiting.
 const MAKE_PER_RUN = 500;
+/** Guests converted side by side: nearly all their time is waiting for an answer. Each waits for one thing at a time, and
+ *  a Worker may wait for six at once, so one is left over. */
+export const GUESTS_AT_ONCE = 5;
+/** Guests in one run. Each costs about 11 requests, and with the spaces made and the services told a run stays well under
+ *  the 10,000 a Worker may make. */
+export const GUESTS_PER_RUN = 600;
 
 type JobRow = {
   person_id: string;
@@ -74,26 +81,38 @@ export async function runOwnSpaceJob(
     .run();
   if (!held.meta.changes) return run;
   run.ran = true;
+  let guests = 0;
   try {
     run.made = await makeSpaces(db, began);
-    for (;;) {
+    while (guests < GUESTS_PER_RUN) {
       const now = clock();
       if (now - began >= RUN_MS) break;
-      // Asked before every account, so turning the job off stops it within one.
+      // Asked before every account, or few guests, so turning the job off stops it within those.
       if ((await switchedOn(db, 'job')) === null) {
         run.stopped = true;
         break;
       }
-      const row = await nextRow(db, now);
-      if (!row) break;
-      const outcome = await one(db, call, row, clock);
-      if (outcome === 'mismatch') {
-        run.failed++;
-        run.stopped = true;
-        await turnOff(db, clock());
-        break;
+      const rows = await nextRows(db, now);
+      if (rows.length === 0) break;
+      if (isGuestToConvert(rows[0]!)) guests += rows.length;
+      // All of them finish, whatever happens to one: none is left half way for a fault that isn't its own.
+      const settled = await Promise.allSettled(
+        rows.map(async (row) => {
+          const outcome = await one(db, call, row, clock);
+          if (outcome === 'mismatch') await turnOff(db, clock());
+          return outcome;
+        }),
+      );
+      for (const result of settled) {
+        if (result.status === 'rejected') continue;
+        if (result.value === 'mismatch') {
+          run.failed++;
+          run.stopped = true;
+        } else run[result.value]++;
       }
-      run[outcome]++;
+      const broken = settled.find((result) => result.status === 'rejected');
+      if (broken) throw broken.reason;
+      if (run.stopped) break;
     }
   } finally {
     await db.prepare(`UPDATE own_space_switch SET lease_until = NULL WHERE name = 'job'`).run();
@@ -150,18 +169,24 @@ async function makeSpaces(db: D1Database, now: number): Promise<number> {
   return made;
 }
 
-/** The next account to work on: one part way first, then one whose wait is over, a count or a put back asked for. A
- *  guest's token is that guest whatever it says, so a guest never waits. */
-const nextRow = (db: D1Database, now: number): Promise<JobRow | null> =>
-  db
+const isGuestToConvert = (row: JobRow): boolean =>
+  row.action === 'convert' && row.person_id.startsWith('guest_');
+
+/** What to work on next: one part way first, then one whose wait is over, a count or a put back asked for. A guest's token
+ *  is that guest whatever it says, so a guest never waits. One account, or the guests to convert that come next. */
+async function nextRows(db: D1Database, now: number): Promise<JobRow[]> {
+  const { results } = await db
     .prepare(
       `SELECT person_id, action, state, made_at, before, ms, tries FROM own_space_job
        WHERE tries < ?2 AND (state = 'converting' OR (state = 'waiting' AND (made_at <= ?1 OR substr(person_id, 1, 6) = 'guest_'))
          OR (state = 'queued' AND action <> 'convert'))
-       ORDER BY tries, state, queued_at, person_id LIMIT 1`,
+       ORDER BY tries, state, queued_at, person_id LIMIT ?3`,
     )
-    .bind(now - TOKENS_RUN_OUT_MS, MAX_TRIES)
-    .first<JobRow>();
+    .bind(now - TOKENS_RUN_OUT_MS, MAX_TRIES, GUESTS_AT_ONCE)
+    .all<JobRow>();
+  const others = results.findIndex((row) => !isGuestToConvert(row));
+  return others < 0 ? results : results.slice(0, Math.max(others, 1));
+}
 
 type Outcome = 'done' | 'putBack' | 'counted' | 'failed' | 'mismatch';
 
@@ -270,7 +295,8 @@ export function differences(before: Counts, after: Counts): string[] {
   const wrong: string[] = [];
   for (const service of ['index', 'media'] as const)
     for (const [name, n] of Object.entries(before[service])) {
-      if (typeof n !== 'number' || name === 'old') continue;
+      // `alone` is counted in `archived` too, which those files join as the space converts.
+      if (typeof n !== 'number' || name === 'old' || name === 'alone') continue;
       const now = after[service][name];
       if (typeof now !== 'number' || now < n) wrong.push(`${service}.${name} ${n} to ${now}`);
     }

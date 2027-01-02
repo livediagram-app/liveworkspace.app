@@ -19,6 +19,7 @@ export const SUBSCRIPTION_APPS = [
   'livehuddle.app',
   'liveknowledge.app',
   'livesites.app',
+  'livemanage.app',
   'liveworkspace.app',
 ] as const;
 export type SubscriptionApp = (typeof SUBSCRIPTION_APPS)[number];
@@ -166,6 +167,8 @@ export type SpacePayer = {
   manage: boolean;
   /** Whether the reader may add a card of their own. */
   addCard: boolean;
+  /** Whether the reader, another admin, may cancel it. A service from before that says nothing. */
+  cancel?: boolean;
   /** When a card added now is first charged, in ms: the day the paid period ends. Null for at once, when no paid period
    *  is left, and where none may be added. */
   chargedFrom: number | null;

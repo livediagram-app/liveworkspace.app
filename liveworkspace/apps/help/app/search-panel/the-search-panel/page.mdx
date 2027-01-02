@@ -28,7 +28,11 @@ The **search panel** is the fastest way to get anywhere in <AppName />. It is on
 
 <NotFor app="livediagram,liveknowledge">
 
+<NotFor app="livemanage">
+
 The same panel finds a <Noun /> from the Explorer and <Per liveplanner="a tab inside the plan you have open" livesites="a tab inside the site you have open" all="an element on the canvas" />.<ForApps app="livedesign,livedocuments,livehuddle"> In the editor it can act on the canvas too.</ForApps><ForApps app="livesites"> In the editor it can run commands too.</ForApps>
+
+</NotFor>
 
 </NotFor>
 
@@ -90,7 +94,13 @@ Actions, settings and help articles also match on related words, and when you ty
   <LivehuddleSearchOverview />
 </Figure>
 
-<NotFor app="liveknowledge">
+<ForApps app="livemanage">
+
+**In a person's file**, the panel searches your people and your teams' by **name**, then your **Teams**, and **Every App**: what else you can open in liveworkspace, each marked with its app's logo. **Actions**, **Settings**, **Help** and **Blog** follow. What is written in a person's file is never searched: not a note, a theme, an action or a review.
+
+</ForApps>
+
+<NotFor app="liveknowledge,livemanage">
 
 **In the editor**, the panel searches:
 
@@ -134,16 +144,29 @@ In the editor the panel does more than jump around:
 
 <NotFor app="liveknowledge,liveplanner,livesites">
 
+<NotFor app="livemanage">
+
 - **[Add to the canvas](/help/search-panel/the-search-panel/search-add-to-canvas/):** search the palette and drop a shape or icon straight onto the canvas.
+
+</NotFor>
 
 </NotFor>
 
 <NotFor app="liveknowledge">
 
+<NotFor app="livemanage">
+
 - **[Create a new tab](/help/search-panel/the-search-panel/search-create-tab/):** an action result that <Per liveplanner="adds a fresh tab and opens Start Planning on it" all="spins up a fresh tab" />.
+
+</NotFor>
+
 - **[Run <Per liveplanner="a command" all="any command" />](/help/search-panel/the-search-panel/command-palette/):** type an action's name (undo, <ForApps app="liveplanner">rename, </ForApps>export, settings) and run it. The panel doubles as a command palette on `⌘K`.
 
+<NotFor app="livemanage">
+
 These only appear once you have typed something, and only inside a <Noun />.<NotFor app="liveplanner,livesites"> Commands include <Per livehuddle="auto-align" all="auto layout" />, and you can also <Per livehuddle="switch between Edit and Walk" all="pick up a canvas tool" />.</NotFor>
+
+</NotFor>
 
 </NotFor>
 
@@ -208,9 +231,15 @@ Results are ordered by group, and the very first match is preselected, so for th
 
 <NotFor app="liveknowledge">
 
+<NotFor app="livemanage">
+
 That means opening a <Noun /><NotFor app="livediagram"> or folder</NotFor>, switching to a tab, <NotFor app="liveplanner">selecting an element, </NotFor>or <Per livediagram="opening a team's page in the Explorer" all="jumping to a team" />.
 
 </NotFor>
+
+</NotFor>
+
+<NotFor app="livemanage">
 
 ## Ask AI from search
 
@@ -224,9 +253,15 @@ On a phone or tablet there is no `Tab` key: tap the **Ask AI** button next to th
 
 If there is no AI to ask, the Ask AI row says why, for example **Sign in to ask AI.** or **Ask AI needs a connection.**, and `Tab` moves around the panel as usual. Answers use the same AI and limits as Ask everywhere else.
 
+</NotFor>
+
 ## Read-only views
 
+<NotFor app="livemanage">
+
 Search only navigates, so it works in a view-only <Noun /> too: you can still find and jump to tabs<NotFor app="liveknowledge,liveplanner,livesites"> and elements</NotFor>. The command palette keeps only the actions that do not change the <Noun />.<NotFor app="liveknowledge,liveplanner,livesites"> **Add to canvas** results are not offered there.</NotFor><NotFor app="liveknowledge"> See [The Command Palette](/help/search-panel/the-search-panel/command-palette/#in-read-only-views).</NotFor>
+
+</NotFor>
 
 <NotFor app="liveknowledge,liveplanner,livesites">
 

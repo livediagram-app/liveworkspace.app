@@ -45,6 +45,12 @@ describe('the status page’s services', () => {
     );
   });
 
+  it('promises no live cursors for livemanage, which has none', () => {
+    const rooms = groups.flatMap((g) => g.services).filter((x) => x.name === 'Realtime rooms');
+    const about = (app: string) => rooms.find((x) => x.id === `${app}:realtime`)!.description;
+    expect(about('livemanage')).not.toMatch(/cursor/i);
+    expect(about('liveplanner')).toMatch(/cursor/i);
+  });
   it('gives every app its API, realtime rooms, editor, marketing site and router, and no MCP row of its own', () => {
     for (const group of groups.slice(1)) {
       const names = group.services.map((s) => s.name);
@@ -120,18 +126,18 @@ describe('the status page’s services', () => {
     );
   });
 
-  it('keeps one round small: 31 probes, under a Worker’s 50 subrequests with room to spare', () => {
-    expect(probedServices(groups)).toHaveLength(31);
+  it('keeps one round small: 34 probes, under a Worker’s 50 subrequests with room to spare', () => {
+    expect(probedServices(groups)).toHaveLength(34);
     expect(probedServices(groups).length).toBeLessThan(40);
-    expect(allServices(groups).filter((s) => s.check.mode !== 'skipped')).toHaveLength(45);
+    expect(allServices(groups).filter((s) => s.check.mode !== 'skipped')).toHaveLength(50);
   });
 });
 
 describe('the page’s groups', () => {
-  it('show livesites on staging and in production, last, as every other app is', () => {
+  it('show livemanage on staging and in production, last, as every other app is', () => {
     for (const env of ['production', 'staging', 'development'] as const) {
       expect(shownStatusGroups(env)).toEqual(statusGroups(env));
-      expect(shownStatusGroups(env).at(-1)!.id).toBe('livesites');
+      expect(shownStatusGroups(env).at(-1)!.id).toBe('livemanage');
     }
   });
 });

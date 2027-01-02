@@ -127,7 +127,7 @@ export function DomainDetailArt() {
   );
   return (
     <Art>
-      {bar(18, 'livesites.app/live/harbour', false)}
+      {bar(18, 'livesites.app/live/harbourandhearth', false)}
       {bar(58, 'harbourandhearth.co.uk', true)}
       <rect
         x={190}

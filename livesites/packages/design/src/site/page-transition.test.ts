@@ -117,7 +117,9 @@ describe('pageTransitionCss', () => {
 
   it('holds the header still: its own group, shown at once', () => {
     const css = pageTransitionCss(base({ transition: 'fade' }));
-    expect(css).toContain(`.ls-site header.ls-sec{view-transition-name:${HEADER_TRANSITION_NAME}}`);
+    expect(css).toContain(
+      `.ls-site header.ls-sec{view-transition-name:${HEADER_TRANSITION_NAME};z-index:20}`,
+    );
     expect(css).toContain(`::view-transition-old(${HEADER_TRANSITION_NAME}){display:none}`);
     expect(css).toContain(`::view-transition-group(${HEADER_TRANSITION_NAME})`);
   });

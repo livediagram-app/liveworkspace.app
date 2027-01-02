@@ -12,6 +12,8 @@ describe('the assistant bubble before connecting', () => {
     const text = renderToStaticMarkup(<ToolsPhone me={me} />)
       .replace(/<[^>]*>/g, '')
       .replace(/\s+/g, ' ');
-    expect(text).toContain('your diagrams, plans, documents, designs, knowledgebases and sites.');
+    expect(text).toContain(
+      'your diagrams, plans, documents, designs, knowledgebases, sites and people.',
+    );
   });
 });

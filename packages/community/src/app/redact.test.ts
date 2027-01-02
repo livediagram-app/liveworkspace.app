@@ -1,3 +1,4 @@
+import { COARSE_PICTURE, SHARP_PICTURE } from '@liveworkspace/model-core/testing/pictures';
 import { describe, expect, it } from 'vitest';
 import {
   redactElementsForCommunity,
@@ -81,23 +82,24 @@ describe('redactElementsForCommunity', () => {
     expect(frozen).toEqual({ id: 'svc', type: 'shape', fillColor: '#fff1f2' });
   });
 
-  it("drops a live embed's link and keeps its snapshot", () => {
+  it("drops a live embed's link and name, and keeps its coarse picture", () => {
     const embed = {
       id: 'embed',
       type: 'video',
       embedProvider: 'live',
       liveItem: { app: 'liveplanner', itemId: 'plan_secret' },
       liveName: 'Roadmap',
-      livePoster: 'data:image/webp;base64,AAAA',
+      livePoster: COARSE_PICTURE,
     };
     const [frozen] = redactElementsForCommunity([embed]);
     expect(frozen).toEqual({
       id: 'embed',
       type: 'video',
       embedProvider: 'live',
-      liveName: 'Roadmap',
-      livePoster: 'data:image/webp;base64,AAAA',
+      livePoster: COARSE_PICTURE,
     });
+    const [older] = redactElementsForCommunity([{ ...embed, livePoster: SHARP_PICTURE }]);
+    expect(older).toEqual({ id: 'embed', type: 'video', embedProvider: 'live' });
   });
 
   it("drops a Screen's file link and its tab, keeping its name (Work Tracker 1427)", () => {
@@ -113,11 +115,12 @@ describe('redactElementsForCommunity', () => {
     expect(frozen).toEqual({ id: 's1', type: 'shape', shape: 'screen', liveName: 'Roadmap' });
   });
 
-  it("drops a Dashboard Embed File's link and keeps its snapshot (Work Tracker 1375)", () => {
+  it("drops a Dashboard Embed File's link and name, and keeps its coarse picture (Work Tracker 1375)", () => {
     const embed = {
       type: 'embed',
       liveItem: { app: 'livediagram', itemId: 'canvas_secret' },
       liveName: 'Architecture',
+      livePoster: COARSE_PICTURE,
     };
     const tab = {
       elements: [],
@@ -128,7 +131,7 @@ describe('redactElementsForCommunity', () => {
     const out = redactTabForCommunity(tab);
     expect(out.dashboard!.rows![0]!.slots![0]!.content).toEqual({
       type: 'embed',
-      liveName: 'Architecture',
+      livePoster: COARSE_PICTURE,
     });
     expect(out.dashboard!.rows![0]!.slots![1]).toEqual({ id: 's2' });
     expect(JSON.stringify(out)).not.toContain('canvas_secret');

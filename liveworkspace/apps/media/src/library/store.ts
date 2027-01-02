@@ -36,8 +36,20 @@ export type LibraryRow = {
 
 type SummaryRow = Omit<LibraryRow, 'elements' | 'images' | 'created_by' | 'legacy_ref'>;
 
-const SUMMARY_COLUMNS =
-  'id, scope, scope_id, folder, title, width, height, kinds, preview, app, private_to, created_at, updated_at';
+// An item keeps no picture of a file embedded in it (live-embeds.md "The snapshot picture"). One saved with such a
+// picture was drawn with it too, so it shows its kinds and not that drawing.
+const PREVIEW_COLUMN = `CASE WHEN instr(elements, '"livePoster"') > 0 THEN NULL ELSE preview END AS preview`;
+
+/** Elements as an item keeps and gives them: an embedded file's link and name, never its picture. */
+export function withoutFilePictures(elements: readonly unknown[]): unknown[] {
+  return elements.map((el) => {
+    if (typeof el !== 'object' || el === null || !('livePoster' in el)) return el;
+    const { livePoster: _poster, ...rest } = el;
+    return rest;
+  });
+}
+
+const SUMMARY_COLUMNS = `id, scope, scope_id, folder, title, width, height, kinds, ${PREVIEW_COLUMN}, app, private_to, created_at, updated_at`;
 
 function parseList(json: string): string[] {
   try {
@@ -61,7 +73,9 @@ export function rowToSummary(row: SummaryRow, reader: Reader): LibraryItemSummar
     width: row.width,
     height: row.height,
     kinds: parseList(row.kinds),
-    preview: row.preview,
+    // A row read whole (one just saved, renamed) by the same rule as the list's column.
+    preview:
+      'elements' in row && String(row.elements).includes('"livePoster"') ? null : row.preview,
     app: row.app,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -72,7 +86,7 @@ export function rowToSummary(row: SummaryRow, reader: Reader): LibraryItemSummar
 export function rowElements(row: Pick<LibraryRow, 'id' | 'elements'>): unknown[] {
   try {
     const value: unknown = JSON.parse(row.elements);
-    if (Array.isArray(value)) return value;
+    if (Array.isArray(value)) return withoutFilePictures(value);
   } catch {
     // Logged below.
   }
