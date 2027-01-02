@@ -47,6 +47,8 @@ const NO_HELP: Readonly<Record<string, string>> = {};
 // Files that place the close by hand rather than through the pill, each with why.
 const OWN_CLOSE: Readonly<Record<string, string>> = {
   'packages/ui/src/dialog/HeaderCloseWell.tsx': 'the pill itself',
+  'packages/explorer/src/explorer/space-dash/ProCard.tsx':
+    'takes a card off the Dashboard (close-button.md "On a card in the brand’s colour"), no header with a Help',
 };
 
 function sources(dir: string, out: string[] = []): string[] {

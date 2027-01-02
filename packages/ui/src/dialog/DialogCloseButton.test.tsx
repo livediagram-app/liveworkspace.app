@@ -28,6 +28,9 @@ describe('DialogCloseButton', () => {
     expect(c).toMatch(/\bbg-white\/10\b/);
     expect(c).toMatch(/\btext-white\b/);
     expect(c).not.toMatch(/bg-slate-900/);
+    // The brand's ring would be lost on a dark bar or the brand's own colour.
+    expect(c).toMatch(/focus-visible:outline-white/);
+    expect(c).not.toMatch(/outline-brand/);
   });
 
   it('closes through the sheet, which slides out before the handler runs', () => {
