@@ -1,7 +1,7 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { ConfirmDialog, Dialog } from '@liveworkspace/ui';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MenuActionRow, PortalMenu, placeMenu } from './Menu';
 import { ToastProvider, useToast, type ToastApi } from './Toasts';
 
@@ -201,5 +201,143 @@ describe('PortalMenu', () => {
     expect(menu.style.top).toBe('4px');
     expect(menu.style.maxHeight).toBe('');
     anchor.remove();
+  });
+});
+
+// Work Tracker 2244: "I can't seem to close the drawer when I drag the bar at the top."
+describe('PortalMenu as a phone’s Create sheet', () => {
+  const PHONE = '(max-width: 639px)';
+  let phone = true;
+  const turned = new Set<() => void>();
+  beforeEach(() => {
+    phone = true;
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      get matches() {
+        return phone && query === PHONE;
+      },
+      addEventListener: (_: string, run: () => void) => turned.add(run),
+      removeEventListener: (_: string, run: () => void) => turned.delete(run),
+    }));
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    turned.clear();
+  });
+
+  const under = vi.fn();
+  function Page() {
+    const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+    return (
+      <>
+        <button type="button" onClick={(e) => setAnchor(e.currentTarget)}>
+          Create
+        </button>
+        <button type="button" onClick={under}>
+          Under
+        </button>
+        {anchor ? (
+          <PortalMenu anchor={anchor} onClose={() => setAnchor(null)} label="Create" create>
+            <MenuActionRow label="New Plan" icon={null} onClick={() => {}} />
+            <MenuActionRow label="New Folder" icon={null} onClick={() => {}} />
+          </PortalMenu>
+        ) : null}
+      </>
+    );
+  }
+  const openSheet = async () => {
+    render(<Page />);
+    const trigger = screen.getByRole('button', { name: 'Create' });
+    fireEvent.click(trigger);
+    const menu = await screen.findByRole('menu', { name: 'Create' });
+    return { trigger, menu, handle: menu.querySelector<HTMLElement>('[data-sheet-handle]')! };
+  };
+  const scrim = () => document.querySelector<HTMLElement>('[data-menu-scrim]')!;
+  const gone = () => waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+  const dragBy = (el: Element, dy: number) => {
+    fireEvent.pointerDown(el, { clientY: 300, pointerId: 1 });
+    fireEvent.pointerMove(el, { clientY: 300 + dy, pointerId: 1 });
+    fireEvent.pointerUp(el, { clientY: 300 + dy, pointerId: 1 });
+  };
+
+  it('is dragged shut by its bar, covering the page until it is gone, and hands focus back', async () => {
+    const { trigger, menu, handle } = await openSheet();
+    dragBy(handle, 200);
+    expect(menu.style.transform).toBe('translateY(calc(100% + 24px))');
+    // The press that ends the drag reaches the dimmed page at most.
+    fireEvent.click(scrim());
+    expect(screen.getByRole('menu')).toBe(menu);
+    await gone();
+    expect(document.activeElement).toBe(trigger);
+    expect(under).not.toHaveBeenCalled();
+  });
+
+  it('is dragged by its heading too, a short drag springing back', async () => {
+    const { menu } = await openSheet();
+    const heading = screen.getAllByText('Create').find((el) => menu.contains(el))!;
+    fireEvent.pointerDown(heading, { clientY: 300, pointerId: 1 });
+    fireEvent.pointerMove(heading, { clientY: 310, pointerId: 1 });
+    expect(menu.style.transform).toBe('translateY(10px)');
+    fireEvent.pointerUp(heading, { clientY: 310, pointerId: 1 });
+    expect(screen.getByRole('menu')).toBe(menu);
+  });
+
+  it('is pulled shut from the top of its rows, which alone scroll', async () => {
+    const { trigger, menu } = await openSheet();
+    const rows = menu.querySelector<HTMLElement>('[data-menu-sheet-rows]')!;
+    expect(rows.className).toContain('overflow-y-auto');
+    expect(menu.className).not.toContain('overflow-y-auto');
+    const row = screen.getByRole('menuitem', { name: 'New Plan' });
+    expect(rows.contains(row)).toBe(true);
+    const point = (clientY: number) => ({
+      changedTouches: [{ identifier: 0, clientX: 50, clientY, target: row }],
+    });
+    fireEvent.touchStart(row, point(300));
+    fireEvent.touchMove(row, point(310));
+    fireEvent.touchMove(row, point(500));
+    fireEvent.touchEnd(row, point(500));
+    await gone();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('closes by Escape, by a tap on the page behind and by a Close only a screen reader meets', async () => {
+    const { trigger } = await openSheet();
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await gone();
+    expect(document.activeElement).toBe(trigger);
+
+    fireEvent.click(trigger);
+    await screen.findByRole('menu');
+    fireEvent.pointerDown(scrim());
+    fireEvent.click(scrim());
+    await gone();
+
+    fireEvent.click(trigger);
+    const menu = await screen.findByRole('menu');
+    const close = screen.getByRole('button', { name: 'Close' });
+    expect(menu.contains(close)).toBe(false);
+    // The arrow keys keep to the rows.
+    fireEvent.keyDown(menu, { key: 'End' });
+    expect(document.activeElement?.textContent).toContain('New Folder');
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    expect(document.activeElement?.textContent).toContain('New Plan');
+    fireEvent.click(close);
+    await gone();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('becomes an anchored menu with nothing left of the drag when the phone is turned wide', async () => {
+    const { handle } = await openSheet();
+    fireEvent.pointerDown(handle, { clientY: 300, pointerId: 1 });
+    fireEvent.pointerMove(handle, { clientY: 340, pointerId: 1 });
+    act(() => {
+      phone = false;
+      turned.forEach((run) => run());
+    });
+    const menu = screen.getByRole('menu', { name: 'Create' });
+    expect(menu.hasAttribute('data-menu-sheet')).toBe(false);
+    expect(menu.style.transform).toBe('');
+    expect(menu.style.animation).toBe('');
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+    expect(document.activeElement?.textContent).toContain('New Plan');
   });
 });
