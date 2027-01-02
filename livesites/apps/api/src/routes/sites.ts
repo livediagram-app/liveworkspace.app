@@ -8,7 +8,7 @@ import {
   createItemStart,
   createItemTabs,
 } from '@liveworkspace/api-core/routes/item-doors';
-import { withSpaceTold } from '@liveworkspace/api-kit/redact-item';
+import { teamsWithGrant, withSpaceTold } from '@liveworkspace/api-kit/redact-item';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import type { Tab } from '@livesites/design';
 import { isValidTab, migrateIncomingTab } from '@livesites/design';
@@ -292,7 +292,7 @@ export async function handleSiteRequest(ctx: SiteRouteContext): Promise<Response
       // (docs/specs/025-community/community.md); a tab-scoped visitor
       // (docs/specs/013-workspace/tab-scoped-share-links.md) sees the other tabs locked.
       const caller = ctx.resolveOwner();
-      const reader = redactSiteForReader(d, caller, ctx.teams);
+      const reader = redactSiteForReader(d, caller, teamsWithGrant(ctx.teams, ctx.grant));
       // Its space's own read carries the post's state, for the header's Public badge after a reload.
       const seen =
         caller !== null && grant.shareCode === null
@@ -346,7 +346,11 @@ export async function handleSiteRequest(ctx: SiteRouteContext): Promise<Response
       // change_tabs, as a site has one tab).
       if (ctx.token && liveDoc && (name !== existing.name || order))
         ctx.waitUntil?.(relaySiteRename(env, id, liveDoc.name, liveDoc.tabs));
-      return json({ site: liveDoc ? redactSiteForReader(liveDoc, owner, ctx.teams) : liveDoc });
+      return json({
+        site: liveDoc
+          ? redactSiteForReader(liveDoc, owner, teamsWithGrant(ctx.teams, ctx.grant))
+          : liveDoc,
+      });
     }
   }
 

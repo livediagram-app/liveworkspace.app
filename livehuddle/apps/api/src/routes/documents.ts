@@ -8,7 +8,7 @@ import {
   createItemStart,
   createItemTabs,
 } from '@liveworkspace/api-core/routes/item-doors';
-import { withSpaceTold } from '@liveworkspace/api-kit/redact-item';
+import { teamsWithGrant, withSpaceTold } from '@liveworkspace/api-kit/redact-item';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import type { Tab } from '@livehuddle/document';
 import { isValidTab, migrateIncomingTab } from '@livehuddle/document';
@@ -287,7 +287,7 @@ export async function handleDocumentRequest(ctx: DocumentRouteContext): Promise<
       // Redacted for every non-owner (redact-document.ts); a Community visitor sees the post's redactions; a
       // tab-scoped visitor (docs/specs/013-workspace/tab-scoped-share-links.md) sees the other tabs locked.
       const caller = ctx.resolveOwner();
-      const reader = redactDocumentForReader(d, caller, ctx.teams);
+      const reader = redactDocumentForReader(d, caller, teamsWithGrant(ctx.teams, ctx.grant));
       // Its space's own read carries the post's state, for the header's Public badge after a reload.
       const seen =
         caller !== null && grant.shareCode === null
@@ -356,7 +356,9 @@ export async function handleDocumentRequest(ctx: DocumentRouteContext): Promise<
         ctx.waitUntil?.(relayDocumentRename(env, id, liveDoc.name, liveDoc.tabs));
       // Redacted like the GET: an edit-role share visitor passes gateEdit (see redact-document.ts).
       return json({
-        document: liveDoc ? redactDocumentForReader(liveDoc, owner, ctx.teams) : liveDoc,
+        document: liveDoc
+          ? redactDocumentForReader(liveDoc, owner, teamsWithGrant(ctx.teams, ctx.grant))
+          : liveDoc,
       });
     }
   }

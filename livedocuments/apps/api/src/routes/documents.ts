@@ -8,7 +8,7 @@ import {
   createItemStart,
   createItemTabs,
 } from '@liveworkspace/api-core/routes/item-doors';
-import { withSpaceTold } from '@liveworkspace/api-kit/redact-item';
+import { teamsWithGrant, withSpaceTold } from '@liveworkspace/api-kit/redact-item';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import type { Tab } from '@livedocuments/document';
 import { isValidTab, migrateIncomingTab, wrongAlignIn } from '@livedocuments/document';
@@ -307,7 +307,7 @@ export async function handleDocumentRequest(ctx: DocumentRouteContext): Promise<
       // (docs/specs/025-community/community.md); a tab-scoped visitor
       // (docs/specs/013-workspace/tab-scoped-share-links.md) sees the other tabs locked.
       const caller = ctx.resolveOwner();
-      const reader = redactDocumentForReader(d, caller, ctx.teams);
+      const reader = redactDocumentForReader(d, caller, teamsWithGrant(ctx.teams, ctx.grant));
       // Its space's own read carries the post's state, for the header's Public badge after a reload.
       const seen =
         caller !== null && grant.shareCode === null
@@ -382,7 +382,9 @@ export async function handleDocumentRequest(ctx: DocumentRouteContext): Promise<
       if (ctx.token && liveDoc && (name !== existing.name || order))
         ctx.waitUntil?.(relayDocumentRename(env, id, liveDoc.name, liveDoc.tabs));
       return json({
-        document: liveDoc ? redactDocumentForReader(liveDoc, owner, ctx.teams) : liveDoc,
+        document: liveDoc
+          ? redactDocumentForReader(liveDoc, owner, teamsWithGrant(ctx.teams, ctx.grant))
+          : liveDoc,
       });
     }
   }

@@ -112,11 +112,18 @@ beforeEach(() => {
 const call = (
   method: string,
   path: string,
-  opts: { body?: unknown; user?: string; token?: boolean; email?: string | null } = {},
+  opts: {
+    body?: unknown;
+    user?: string;
+    token?: boolean;
+    email?: string | null;
+    team?: string;
+  } = {},
 ) => {
   const user = opts.user ?? ME;
+  const team = opts.team ?? TEAM;
   return handleTeamNotifyRoutes(
-    makeTestRouteContext(method, `/api/teams/${TEAM}/${path}`, {
+    makeTestRouteContext(method, `/api/teams/${team}/${path}`, {
       owner: user,
       accountUserId: opts.token ? null : user,
       verifiedUserId: user,
@@ -124,7 +131,7 @@ const call = (
       body: opts.body,
       ...(opts.token ? { token: { id: 'tok_1' } } : {}),
     }),
-    TEAM,
+    team,
     user,
   ) as Promise<Response>;
 };
@@ -430,5 +437,66 @@ describe('POST notify-mention', () => {
     expect((await mention({ mentions: many.slice(1) })).status).toBe(202);
     expect((await mention({ mentions: many })).status).toBe(400);
     expect(room.notifyMention).toHaveBeenCalledTimes(2);
+  });
+});
+
+// liveworkspace/docs/specs/003-accounts/own-space.md "Who is offered, and who is told": Ada's own space, which I am in
+// and Bob was removed from.
+describe('a canvas in a person’s own space', () => {
+  const SPACE = 'my_user_ada';
+  beforeEach(() => {
+    people.set(SPACE, [person('s-ada', 'user_ada'), person('s-me', ME), person('s-cy', 'user_cy')]);
+    grants.set('hers', grant('hers', { team: SPACE, owner: 'user_ada' }));
+  });
+  const mention = (user: string, ids: string[]) =>
+    call('POST', 'notify-mention', {
+      team: SPACE,
+      user,
+      body: {
+        documentId: 'hers',
+        commentText: 'look',
+        mentions: ids.map((userId) => ({ userId })),
+      },
+    });
+  const assign = (user: string, assigneeUserId: string) =>
+    call('POST', 'notify-action', {
+      team: SPACE,
+      user,
+      body: { documentId: 'hers', assigneeUserId, actionName: 'Ship it' },
+    });
+
+  it('tells its owner and its members, whoever of them asks', async () => {
+    expect((await mention(ME, ['user_ada', 'user_cy'])).status).toBe(202);
+    expect((await mention('user_ada', [ME])).status).toBe(202);
+    expect(
+      room.notifyMention.mock.calls.map(([a]) =>
+        (a as { recipients: TeamPerson[] }).recipients.map((p) => p.id),
+      ),
+    ).toEqual([['s-ada', 's-cy'], ['s-me']]);
+    for (const [by, to] of [
+      [ME, 'user_ada'],
+      [ME, 'user_cy'],
+      ['user_ada', ME],
+    ] as const)
+      expect((await assign(by, to)).status).toBe(202);
+    expect(room.notifyAction).toHaveBeenCalledTimes(3);
+    expect(room.notifyAction).toHaveBeenCalledWith(
+      expect.objectContaining({ assigneeCanOpen: true }),
+    );
+  });
+
+  it('tells and takes nothing of somebody removed or never in it, its owner once removed too', async () => {
+    for (const id of ['user_bob', 'user_stranger']) {
+      expect((await mention(ME, [id])).status).toBe(202);
+      expect((await assign(ME, id)).status).toBe(404);
+      expect((await mention(id, [ME])).status).toBe(403);
+      expect((await assign(id, ME)).status).toBe(403);
+    }
+    people.set(SPACE, [person('s-me', ME)]);
+    await mention(ME, ['user_ada']);
+    expect((await assign(ME, 'user_ada')).status).toBe(404);
+    expect((await assign('user_ada', ME)).status).toBe(403);
+    expect(room.notifyMention).not.toHaveBeenCalled();
+    expect(room.notifyAction).not.toHaveBeenCalled();
   });
 });

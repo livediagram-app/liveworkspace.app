@@ -1,5 +1,6 @@
 import { describeCommentEmails } from '@liveworkspace/api-core/testing/comment-emails-suite';
 import type { NoticeComment } from '@liveworkspace/api-core/testing/team-notices-kit';
+import { describeOwnSpaceNotices } from '@liveworkspace/api-core/testing/own-space-notices-suite';
 import { describeTeamNotices } from '@liveworkspace/api-core/testing/team-notices-suite';
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 import { vi } from 'vitest';
@@ -84,3 +85,5 @@ describeTeamNotices({
   testShareLink,
   commented,
 });
+
+describeOwnSpaceNotices({ ...notices, testShareLink, commented });

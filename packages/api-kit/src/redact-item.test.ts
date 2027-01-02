@@ -7,6 +7,7 @@ import {
   presentationForCommunity,
   redactItemForCommunity,
   redactItemForReader,
+  teamsWithGrant,
   redactItemForScope,
   withSpaceTold,
 } from './redact-item';
@@ -232,5 +233,37 @@ describe('an item’s space, as each reader is told of it', () => {
       expect(
         JSON.stringify(redactItemForReader({ ...item, shareCode: null }, reader, null).teamId),
       ).toBe('null');
+  });
+});
+
+describe('a claim with the grant on the request', () => {
+  const SPACE = 'my_user_ada';
+  const grant = { team: SPACE, shareCode: null, sub: 'user_bea' };
+  const item = { ...liveDoc, ownerId: 'user_ada', teamId: SPACE };
+  const told = (
+    caller: string | null,
+    teams: Parameters<typeof teamsWithGrant>[0],
+    on: typeof grant,
+  ) => redactItemForReader(item, caller, teamsWithGrant(teams, on as never)).teamId;
+
+  it('names the space to somebody let in since their token was minted', () => {
+    const before = [{ id: 'my_user_bea', own: true as const }];
+    expect(redactItemForReader(item, 'user_bea', before).teamId).toBeNull();
+    expect(told('user_bea', before, grant)).toBe(SPACE);
+    expect(told('user_bea', null, grant)).toBe(SPACE);
+  });
+
+  it('names none to whoever’s own it is, nor to anybody a share link let in', () => {
+    expect(told('user_ada', null, { ...grant, sub: 'user_ada' })).toBeNull();
+    for (const who of ['user_cy', 'guest_g', null])
+      expect(told(who, null, { ...grant, shareCode: 'CODE2345' as never })).toBeNull();
+    expect(told(null, null, { ...grant, sub: 'link:CODE2345' })).toBeNull();
+  });
+
+  it('is the claim as it was when the grant adds nothing', () => {
+    const teams = [{ id: SPACE }];
+    expect(teamsWithGrant(teams, grant)).toBe(teams);
+    expect(teamsWithGrant(teams, null)).toBe(teams);
+    expect(teamsWithGrant(teams, { ...grant, team: null })).toBe(teams);
   });
 });

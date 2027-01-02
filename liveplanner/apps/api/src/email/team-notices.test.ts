@@ -1,4 +1,5 @@
 import { describeCommentEmails } from '@liveworkspace/api-core/testing/comment-emails-suite';
+import { describeOwnSpaceNotices } from '@liveworkspace/api-core/testing/own-space-notices-suite';
 import { describeTeamNotices } from '@liveworkspace/api-core/testing/team-notices-suite';
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 import {
@@ -227,3 +228,5 @@ describe('a mention in a plan', () => {
     expect(sent()).toHaveLength(60);
   });
 });
+
+describeOwnSpaceNotices({ ...notices, testShareLink, commented });

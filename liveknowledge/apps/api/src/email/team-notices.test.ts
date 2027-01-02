@@ -1,4 +1,5 @@
 import { describeCommentEmails } from '@liveworkspace/api-core/testing/comment-emails-suite';
+import { describeOwnSpaceNotices } from '@liveworkspace/api-core/testing/own-space-notices-suite';
 import { describeTeamNotices } from '@liveworkspace/api-core/testing/team-notices-suite';
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 import {
@@ -114,3 +115,5 @@ describe('the due day of an action assigned', () => {
     expect(sent()).toEqual([]);
   });
 });
+
+describeOwnSpaceNotices({ ...notices, testShareLink, commented });

@@ -3,6 +3,7 @@
 // Trash are the index's (liveworkspace/docs/specs/004-index/one-explorer.md); the doors an API client still calls for those are
 // answered from it (project-index-routes.ts).
 
+import { teamsWithGrant } from '@liveworkspace/api-kit/redact-item';
 import {
   createItemDoors,
   createItemStart,
@@ -140,7 +141,7 @@ export async function handlePlanRequest(ctx: PlanRouteContext): Promise<Response
       // (docs/specs/025-community/community.md "Viewing a post's plan"); a tab-scoped visitor
       // (docs/specs/013-workspace/tab-scoped-share-links.md) sees the other tabs locked.
       const caller = ctx.resolveOwner();
-      const reader = redactProjectForReader(d, caller, ctx.teams);
+      const reader = redactProjectForReader(d, caller, teamsWithGrant(ctx.teams, ctx.grant));
       // Its space's own read carries the post's state, for the header's Public badge after a reload.
       const seen =
         caller !== null && grant.shareCode === null
@@ -188,7 +189,9 @@ export async function handlePlanRequest(ctx: PlanRouteContext): Promise<Response
       if (ctx.token && liveDoc && (name !== existing.name || order))
         ctx.waitUntil?.(relayProjectRename(env, id, liveDoc.name, liveDoc.tabs));
       return json({
-        project: liveDoc ? redactProjectForReader(liveDoc, owner, ctx.teams) : liveDoc,
+        project: liveDoc
+          ? redactProjectForReader(liveDoc, owner, teamsWithGrant(ctx.teams, ctx.grant))
+          : liveDoc,
       });
     }
   }
