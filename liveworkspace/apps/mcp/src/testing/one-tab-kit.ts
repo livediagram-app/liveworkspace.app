@@ -136,7 +136,7 @@ export async function oneTabWorld(app: AppId, contents: { open: unknown; hidden:
       verifiedUserId: who,
       token: { id: 'tok_1', readOnly: false },
       headers: Object.fromEntries(request.headers),
-      grant,
+      grant: { ...grant, team: null, sub: who },
       waitUntil: (p: Promise<unknown>) => void waiting.push(p.catch(() => {})),
       ...(text ? { body: JSON.parse(text) as unknown } : {}),
     };
