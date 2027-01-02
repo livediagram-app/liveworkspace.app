@@ -17,6 +17,7 @@ import {
   type Signer,
 } from '../test-kit';
 import { testDb, type TestDb } from '../test-sqlite-d1';
+import { oldForm } from './testing';
 
 const START = Date.UTC(2027, 0, 10, 12);
 const MONTH = Date.UTC(2027, 1, 10, 12);
@@ -112,7 +113,7 @@ it('ends nothing for a closed account while nobody can say what became of its sp
   expect((await row())?.state).toBe('ended');
 });
 
-describe('put back with another admin’s card on it', () => {
+describe('in the old form with another admin’s card on it', () => {
   beforeEach(async () => {
     await tell('convert');
     const session = await opens('user_bea', NEW);
@@ -121,7 +122,7 @@ describe('put back with another admin’s card on it', () => {
       body: JSON.stringify({ action: 'pay' }),
     });
     expect(paid.status).toBe(200);
-    await tell('put_back');
+    oldForm(db.sql);
   });
 
   it('is told of as she closes her account, by the name accounts has for it, until the day it ends', async () => {
@@ -141,10 +142,10 @@ describe('put back with another admin’s card on it', () => {
   });
 });
 
-it('closes the mock’s checkout an admin had open for a space since put back, as they leave', async () => {
+it('closes the mock’s checkout an admin had open for a space in the old form, as they leave', async () => {
   await tell('convert');
   const session = await opens('user_bea', NEW);
-  await tell('put_back');
+  oldForm(db.sql);
   expect((await call(db.env, session)).status).toBe(200);
   await leaves('user_bea');
   expect((await call(db.env, session)).status).toBe(404);
@@ -185,7 +186,7 @@ describe('Stripe’s name for it', () => {
   it('is left alone for one that is over there, or that it no longer has', async () => {
     expect(await converts({ status: 'canceled' })).toBe('done');
     expect(stripe.state.subscriptions.get('sub_1')!.metadata.owner).toBe(OLD);
-    await tell('put_back');
+    oldForm(db.sql);
     stripe.state.subscriptions.clear();
     expect((await tell('convert')).stripe).toBe('done');
     expect(due()).toEqual([]);
@@ -202,9 +203,10 @@ describe('Stripe’s name for it', () => {
 
   it('waits while this Worker has no Stripe to tell', async () => {
     await converts();
+    oldForm(db.sql);
     delete db.env.STRIPE_SECRET_KEY;
-    expect((await tell('put_back')).stripe).toBe('pending');
+    expect((await tell('convert')).stripe).toBe('pending');
     expect(due()).toEqual([{ person_id: 'user_ada' }]);
-    expect((await row())?.owner).toBe(OLD);
+    expect((await row())?.owner).toBe(NEW);
   });
 });

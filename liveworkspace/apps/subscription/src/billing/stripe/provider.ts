@@ -125,7 +125,7 @@ export function stripeProvider(
           if (paid) return 'already_subscribed';
         }
         // Their own customer or a new one, never the last payer's: a customer's card and invoices are its person's.
-        // A My Work's is its owner's, but for one put back after another admin's card paid for it.
+        // A My Work's is its owner's, unless another admin's card paid for it.
         const mine =
           start.owner.startsWith('p:') &&
           held?.customer &&

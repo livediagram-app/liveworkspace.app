@@ -1,6 +1,6 @@
 // A My Work becomes an ordinary space (003-accounts/own-space.md), through the Worker's own doors and against a Stripe that
 // bills as time passes. What is checked is the money and the use: that nobody is charged again or loses Pro on the way,
-// that nothing used is lost or counted twice, and that all of it can be put back.
+// and that nothing used is lost or counted twice.
 import {
   limitsFor,
   type Entitlement,
@@ -18,6 +18,7 @@ import { SUBSCRIPTION_COLUMNS } from '../subscriptions/store';
 import { sweepSubscriptions } from '../sweep';
 import { accountsStub, asApp, call, DAY, fromPage, rowOf, signer, type Signer } from '../test-kit';
 import { testDb, type TestDb } from '../test-sqlite-d1';
+import { oldForm } from './testing';
 
 const START = Date.UTC(2027, 0, 10, 12);
 const MONTH = Date.UTC(2027, 1, 10, 12);
@@ -77,11 +78,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-type Told = {
-  ok?: boolean;
-  counts: Record<string, number> & { plan?: string };
-  stripe?: string;
-};
+type Told = { ok: true; stripe?: string };
 async function tell(op: string, ownSpaceId = 'my_user_ada', personId = 'user_ada'): Promise<Told> {
   const body = { personId, ownSpaceId, op };
   const res = await asApp(db.env, '/own-space', body, 'liveworkspace.app', 'lw-key');
@@ -186,24 +183,10 @@ describe('converting a My Work that is on Pro', () => {
   });
 
   it('moves every row, takes no new payment and leaves it on Pro', async () => {
-    const before = await tell('count');
-    expect(before.counts).toMatchObject({ plan: 'pro', spend_counters: 40, requests: 1 });
     const charges = [...stripe.state.charges];
     const said = await tell('convert');
-    expect(said).toEqual({
-      ok: true,
-      counts: {
-        stopped: 0,
-        customers: 1,
-        subscriptions: 1,
-        payers: 1,
-        spend_counters: 1,
-        item_usage: 1,
-        gauge_entries: 1,
-        requests: 1,
-      },
-      stripe: 'done',
-    });
+    expect(said).toEqual({ ok: true, stripe: 'done' });
+    for (const table of TABLES) expect(rows(`SELECT * FROM ${table}`), table).toHaveLength(1);
     expect(new Set(ownersIn())).toEqual(new Set([NEW]));
     for (const owner of [OLD, NEW])
       expect(await entitlement(owner)).toEqual({
@@ -214,8 +197,6 @@ describe('converting a My Work that is on Pro', () => {
       });
     expect(await spend(OLD)).toMatchObject({ ok: true, used: 41, tier: 'pro' });
     expect(await spend(NEW)).toMatchObject({ ok: true, used: 42, tier: 'pro' });
-    // The job compares these: only what was used meanwhile is new.
-    expect((await tell('count')).counts).toEqual({ ...before.counts, spend_counters: 42 });
     expect(stripe.state.charges).toEqual(charges);
     expect(stripe.callsTo('POST', '/checkout/sessions')).toHaveLength(1);
     expect(stripe.state.subscriptions.get('sub_a')).toMatchObject({
@@ -231,15 +212,12 @@ describe('converting a My Work that is on Pro', () => {
   });
 
   it('changes nothing done twice, nor by two at once', async () => {
-    const [first, second] = await Promise.all([tell('convert'), tell('convert')]);
-    expect(first.counts.subscriptions! + second.counts.subscriptions!).toBe(1);
+    await Promise.all([tell('convert'), tell('convert')]);
     const after = everything();
     expect(after.spend_counters).toMatchObject([{ owner: NEW, used: 40 }]);
-    expect((await tell('convert')).counts).toMatchObject({ subscriptions: 0, spend_counters: 0 });
+    await tell('convert');
     expect(everything()).toEqual(after);
-    // What it was is still kept as it was the first time.
-    await tell('put_back');
-    expect(new Set(ownersIn())).toEqual(new Set([OLD]));
+    expect(new Set(ownersIn())).toEqual(new Set([NEW]));
   });
 
   it('is Pro at every step: a spend in the same moment finds it under one name or the other', async () => {
@@ -266,7 +244,8 @@ describe('converting a My Work that is on Pro', () => {
     expect((await tell('convert')).stripe).toBe('done');
     expect(stripe.state.subscriptions.get('sub_a')!.metadata.owner).toBe(NEW);
 
-    await tell('put_back');
+    oldForm(db.sql);
+    stripe.state.subscriptions.get('sub_a')!.metadata.owner = OLD;
     stripe.state.down = true;
     expect((await tell('convert')).stripe).toBe('pending');
     stripe.state.down = false;
@@ -275,50 +254,6 @@ describe('converting a My Work that is on Pro', () => {
     const calls = stripe.state.calls.length;
     expect((await tell('convert')).stripe).toBe('done');
     expect(stripe.state.calls).toHaveLength(calls);
-  });
-
-  it('is put back exactly as it was', async () => {
-    const back = everything();
-    for (let times = 0; times < 2; times++) {
-      await tell('convert');
-      const said = await tell('put_back');
-      expect(said).toMatchObject({ ok: true, stripe: 'done', counts: { subscriptions: 1 } });
-      expect(everything()).toEqual(back);
-    }
-    expect(new Set(ownersIn())).toEqual(new Set([OLD]));
-    expect(back.spend_counters).toMatchObject([{ used: 40, updated_at: START }]);
-    expect(back.team_requests).toMatchObject([{ name: 'Cy', note: 'Us?' }]);
-    expect(stripe.state.subscriptions.get('sub_a')).toMatchObject({
-      metadata: { owner: OLD },
-      description: 'Pro: My Work',
-    });
-    for (const table of ['own_spaces', 'own_space_undo', 'own_space_stripe'])
-      expect(rows(`SELECT * FROM ${table}`), table).toEqual([]);
-    expect(await spend(NEW)).toMatchObject({ used: 41, tier: 'pro' });
-    // Done again, there is nothing to put back.
-    expect((await tell('put_back')).counts).toMatchObject({ subscriptions: 0, spend_counters: 0 });
-    expect(row(OLD)?.state).toBe('active');
-  });
-
-  it('is put back with what was used, published, taken down and paid since', async () => {
-    await publish(OLD, 'plan_2');
-    await tell('convert');
-    await spend(NEW, 5);
-    await publish(NEW, 'plan_3');
-    await publish(NEW, 'plan_1', 'remove');
-    await on(MONTH + 2 * HOUR);
-    await spend(NEW, 7);
-    await tell('put_back');
-    expect(rows('SELECT owner, month, used FROM spend_counters ORDER BY month')).toEqual([
-      { owner: OLD, month: '2027-01', used: 45 },
-      { owner: OLD, month: '2027-02', used: 7 },
-    ]);
-    expect(rows('SELECT owner, key FROM gauge_entries ORDER BY key')).toEqual([
-      { owner: OLD, key: 'plan_2' },
-      { owner: OLD, key: 'plan_3' },
-    ]);
-    expect(row(OLD)).toMatchObject({ state: 'active', period_start: MONTH });
-    expect((await entitlement(NEW)).tier).toBe('pro');
   });
 
   it('names its owner as who pays, so no other admin can open their billing page', async () => {
@@ -336,8 +271,8 @@ describe('converting a My Work that is on Pro', () => {
     const bea = await as('user_bea', '/portal', { owner: NEW, returnTo: BACK });
     expect(bea).toMatchObject({ status: 403, body: { error: 'not_payer' } });
     expect((await as('user_cy', '/portal', { owner: NEW, returnTo: BACK })).status).toBe(403);
-    // Still so if it is put back with somebody else's card on it by then.
-    await tell('put_back');
+    // Still so in the old form, with somebody else's card on it.
+    oldForm(db.sql);
     db.sql.exec("UPDATE subscription_payers SET account = 'user_bea'");
     const ada = await as('user_ada', '/portal', { owner: OLD, returnTo: BACK });
     expect(ada.body.error).toBe('not_payer');
@@ -365,8 +300,6 @@ describe('converting a My Work that is on Pro', () => {
       { customer: 'cus_sub_a', amount: 1800 },
       { customer: 'cus_sub_b', amount: 1200 },
     ]);
-    // Out of the space made for her, putting it back would let her in to its billing: nothing is.
-    expect((await tell('put_back', 'team_z')).counts.subscriptions).toBe(0);
     expect(row(NEW)?.provider_ref).toBe('sub_b');
   });
 
@@ -403,7 +336,7 @@ describe('Stripe’s word, read while the space is being converted', () => {
     expect(rows('SELECT owner, state FROM subscriptions')).toEqual([
       { owner: NEW, state: 'active' },
     ]);
-    await tell('put_back');
+    oldForm(db.sql);
     stripe.state.subscriptions.get('sub_a')!.cancel_at_period_end = true;
     // After the row was read, before it is written.
     convertsAt(2);
@@ -438,7 +371,7 @@ describe('a checkout opened before and paid after', () => {
     expect(stripe.state.sessions.get(session)!.status).toBe('expired');
   });
 
-  it('works at the mock’s too, and back the other way', async () => {
+  it('works at the mock’s too', async () => {
     Object.assign(db.env, { BILLING_PROVIDER: 'mock', ENVIRONMENT: 'development' });
     const { body } = await as<RedirectResponse>('user_ada', '/checkout', {
       owner: OLD,
@@ -448,13 +381,11 @@ describe('a checkout opened before and paid after', () => {
     await tell('convert');
     expect((await as('user_ada', session, { action: 'pay' })).status).toBe(200);
     expect(row(NEW)).toMatchObject({ state: 'active', provider: 'mock' });
-    await tell('put_back');
-    expect(row(OLD)).toMatchObject({ state: 'active', provider: 'mock' });
   });
 });
 
 describe('rows under both names', () => {
-  it('adds what each used, and takes it apart again exactly, with what was used since', async () => {
+  it('adds what each used', async () => {
     uses('spend_counters', OLD, '2027-01', 10);
     uses('spend_counters', NEW, '2027-01', 4);
     uses('spend_counters', NEW, '2026-12', 9);
@@ -475,11 +406,7 @@ describe('rows under both names', () => {
       db.sql
         .prepare('INSERT INTO stripe_customers (owner, customer, updated_at) VALUES (?, ?, 1)')
         .run(owner, customer);
-    const before = everything();
-    const counted = (await tell('count')).counts;
-    expect(counted).toMatchObject({ spend_counters: 23, item_usage: 5, gauge_entries: 3 });
     await tell('convert');
-    expect((await tell('count')).counts).toEqual(counted);
     expect(rows('SELECT owner, month, used FROM spend_counters ORDER BY month DESC')).toEqual([
       { owner: NEW, month: '2027-01', used: 14 },
       { owner: NEW, month: '2026-12', used: 9 },
@@ -487,17 +414,13 @@ describe('rows under both names', () => {
     expect(rows('SELECT owner, customer FROM stripe_customers')).toEqual([
       { owner: NEW, customer: 'cus_old' },
     ]);
-    await tell('put_back');
-    expect(everything()).toEqual(before);
-
-    await tell('convert');
-    await spend(NEW, 6);
-    await tell('put_back');
-    expect(
-      rows("SELECT owner, used FROM spend_counters WHERE month = '2027-01' ORDER BY owner"),
-    ).toEqual([
-      { owner: OLD, used: 16 },
-      { owner: NEW, used: 4 },
+    expect(rows('SELECT owner, item, used FROM item_usage')).toEqual([
+      { owner: NEW, item: 'plan_1', used: 5 },
+    ]);
+    expect(rows('SELECT owner, key FROM gauge_entries ORDER BY key')).toEqual([
+      { owner: NEW, key: 'both' },
+      { owner: NEW, key: 'mine' },
+      { owner: NEW, key: 'theirs' },
     ]);
   });
 
@@ -518,17 +441,13 @@ describe('rows under both names', () => {
         { owner: NEW, provider_ref: kept, created_at: START - 90 * DAY },
       ]);
       expect((await entitlement(NEW)).tier).toBe('pro');
-      // Never lost by being put back either.
-      await tell('put_back');
-      expect(row(OLD)?.provider_ref).toBe(kept);
-      expect((await entitlement(NEW)).tier).toBe('pro');
     });
 
   it('stops the other of two paid for from renewing, and says so', async () => {
     insertRow(OLD, { ...live, provider_ref: 'sub_old', period_end: START + 40 * DAY });
     insertRow(NEW, { ...live, provider_ref: 'sub_new' });
     for (const id of ['sub_old', 'sub_new']) stripe.put(stripeSub(OLD, START, { id }));
-    expect((await tell('convert')).counts.stopped).toBe(1);
+    await tell('convert');
     expect(console.error).toHaveBeenCalledWith(
       expect.stringContaining('two paid subscriptions'),
       expect.anything(),
@@ -669,7 +588,7 @@ describe('an account that closes', () => {
       expect(sub).toMatchObject({ status: 'active', cancel_at_period_end: true });
       expect((await entitlement(NEW)).tier).toBe('pro');
       accounts.state.teams.my_user_ada = people;
-      for (const table of [...TABLES, 'own_spaces', 'own_space_undo', 'own_space_stripe'])
+      for (const table of [...TABLES, 'own_spaces', 'own_space_stripe'])
         db.sql.exec(`DELETE FROM ${table}`);
     }
   });
@@ -716,7 +635,7 @@ describe('someone taken out of the space made for them, before this service hear
   });
 });
 
-describe('a space put back with another admin’s card on it', () => {
+describe('a My Work in the old form with another admin’s card on it', () => {
   const nudge = (user: string) =>
     call(db.env, '/owners-gone', { method: 'POST', body: JSON.stringify({ people: [user] }) });
   const leaves = (user: string) => {
@@ -731,7 +650,7 @@ describe('a space put back with another admin’s card on it', () => {
     await tell('convert');
     stripe.complete(await opens('user_bea', NEW), { id: 'sub_b' });
     await hears('sub_b', 'checkout.session.completed');
-    await tell('put_back');
+    oldForm(db.sql);
     expect(row(OLD)?.provider_ref).toBe('sub_b');
     const payer = async () => (await as<MeResponse>('user_ada', '/me')).body.personal.payer;
     expect(await payer()).toMatchObject({ who: 'other', name: 'Bea Lee', manage: false });
@@ -754,7 +673,7 @@ describe('a space put back with another admin’s card on it', () => {
   it('closes the checkout they had open when they leave', async () => {
     await tell('convert');
     const session = await opens('user_bea', NEW);
-    await tell('put_back');
+    oldForm(db.sql);
     await leaves('user_bea');
     expect(stripe.state.sessions.get(session)!.status).toBe('expired');
   });
@@ -763,7 +682,7 @@ describe('a space put back with another admin’s card on it', () => {
 describe('the call itself', () => {
   const asked = (body: unknown, app = 'liveworkspace.app', key = 'lw-key') =>
     asApp(db.env, '/own-space', body, app, key);
-  const good = { personId: 'user_ada', ownSpaceId: 'my_user_ada', op: 'count' };
+  const good = { personId: 'user_ada', ownSpaceId: 'my_user_ada', op: 'point' };
 
   it('is accounts’ alone, and well formed', async () => {
     expect((await asked(good)).status).toBe(200);
@@ -773,6 +692,7 @@ describe('the call itself', () => {
       null,
       {},
       { ...good, op: 'delete' },
+      { ...good, op: 'put_back' },
       { ...good, personId: 'a b' },
       { ...good, ownSpaceId: '' },
       { ...good, ownSpaceId: 'my_user_bea' },

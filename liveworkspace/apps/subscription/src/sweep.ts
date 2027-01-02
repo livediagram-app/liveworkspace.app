@@ -55,7 +55,7 @@ type SweepResult = {
   organisations: number;
   /** Subscriptions ended because their owner is gone. */
   gone: number;
-  /** Spaces converted or put back that Stripe took the new name of (src/own-spaces/stripe-name.ts). */
+  /** Spaces converted that Stripe took the new name of (src/own-spaces/stripe-name.ts). */
   named: number;
   /** What was done about whose card pays (src/payers/leaving.ts). */
   payers: PayersSwept;
