@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/lib/api/core';
 import type { NewPersonAsk } from '@/lib/person/client';
+import { wrongOn } from '@/test/on-screen';
 import NewPerson from './NewPerson';
 
 type Account = { accountUserId: string | null; accountDisplayName: string; authLoaded: boolean };
@@ -32,7 +33,6 @@ vi.mock('@/lib/explorer-host', () => {
 const NONE = vi.hoisted(() => []);
 const kept = vi.hoisted(() => ({ list: vi.fn(async (): Promise<object[]> => []) }));
 vi.mock('@/lib/offline/kept', () => ({ listKept: kept.list, inboxSnapshot: {} }));
-vi.mock('./Behind', () => ({ Behind: () => <div data-testid="behind" /> }));
 vi.mock('@/hooks/persistence/useGuestReady', () => ({ useGuestReady: () => true }));
 vi.mock('@/lib/api/team-people', () => ({
   apiTeamMembers: async () => [
@@ -72,10 +72,10 @@ const inTeam = (value: string) => fireEvent.change(team(), { target: { value } }
 it('needs a name and a team', async () => {
   render(<NewPerson />);
   press('Next');
-  expect((await screen.findByRole('alert')).textContent).toMatch(/name first/);
+  expect(wrongOn(name())).toBe('Add their name.');
   fireEvent.change(name(), { target: { value: '  Priya Nair ' } });
   press('Next');
-  expect(screen.getByRole('alert').textContent).toMatch(/team first/);
+  expect(wrongOn(team())).toBe('Add their team.');
   inTeam('Payments');
   create();
   await waitFor(() => expect(net.createPerson).toHaveBeenCalled());
@@ -84,9 +84,71 @@ it('needs a name and a team', async () => {
   expect(ask).toMatchObject({ teamId: null, file: { name: 'Priya Nair', records: [] } });
 });
 
+it('says nothing before the first try, then marks each field at fault and goes to the first', () => {
+  render(<NewPerson />);
+  const email = screen.getByLabelText<HTMLInputElement>(/^Email/);
+  fireEvent.change(email, { target: { value: 'tom@' } });
+  fireEvent.change(role(), { target: { value: 'Falconer' } });
+  for (const field of [name(), team(), email]) expect(wrongOn(field)).toBeNull();
+  press('Next');
+  expect([name(), team(), email].map(wrongOn)).toEqual([
+    'Add their name.',
+    'Add their team.',
+    'Type the whole email address.',
+  ]);
+  expect(document.activeElement).toBe(name());
+  // Said on the fields alone: nothing at the foot, and no alert talking over them.
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.getAllByText(/^(Add their|Type the whole)/)).toHaveLength(3);
+  expect(role().getAttribute('aria-invalid')).toBeNull();
+  // Nothing typed is lost.
+  expect([email.value, role().value]).toEqual(['tom@', 'Falconer']);
+});
+
+it('clears each as it is put right, and says it again only for another try', () => {
+  render(<NewPerson />);
+  const email = screen.getByLabelText<HTMLInputElement>(/^Email/);
+  fireEvent.change(email, { target: { value: 'tom' } });
+  press('Next');
+  fireEvent.change(name(), { target: { value: 'T' } });
+  expect(wrongOn(name())).toBeNull();
+  expect(wrongOn(team())).toBe('Add their team.');
+  fireEvent.change(name(), { target: { value: '' } });
+  expect(wrongOn(name())).toBeNull();
+  fireEvent.change(email, { target: { value: 'tom@example' } });
+  expect(wrongOn(email)).not.toBeNull();
+  fireEvent.change(email, { target: { value: 'tom@example.com' } });
+  expect(wrongOn(email)).toBeNull();
+  press('Next');
+  expect(wrongOn(name())).toBe('Add their name.');
+});
+
+it('opens no list over what is wrong as it goes to a field, and opens one when pressed', () => {
+  render(<NewPerson />);
+  fireEvent.change(name(), { target: { value: 'Tom' } });
+  press('Next');
+  expect(document.activeElement).toBe(team());
+  expect(screen.queryByRole('listbox')).toBeNull();
+  fireEvent.click(team());
+  expect(options()).toEqual(['SStorefront']);
+});
+
+it('says a save failed beside the buttons, and keeps what was typed', async () => {
+  net.createPerson.mockReset().mockRejectedValue(new Error('offline'));
+  render(<NewPerson />);
+  fireEvent.change(name(), { target: { value: 'Tom' } });
+  inTeam('Payments');
+  create();
+  const said = await screen.findByRole('alert');
+  expect(said.textContent).toMatch(/didn’t save/);
+  expect(said.closest('footer')).not.toBeNull();
+  press('Back');
+  expect((name() as HTMLInputElement).value).toBe('Tom');
+});
+
 it('copies a teammate’s name, email and team once, and keeps no link to their account', async () => {
   render(<NewPerson />);
-  await waitFor(() => expect(name().getAttribute('placeholder')).toMatch(/from your teams/));
+  await waitFor(() => expect(name().getAttribute('placeholder')).toMatch(/pick a teammate/));
   fireEvent.change(name(), { target: { value: 'ol' } });
   expect(within(screen.getByRole('listbox')).getAllByRole('option')).toHaveLength(2);
   fireEvent.keyDown(name(), { key: 'Enter' });
@@ -103,7 +165,7 @@ it('copies a teammate’s name, email and team once, and keeps no link to their 
 
 it('moves through the list with the keys, and Escape only closes the list', async () => {
   render(<NewPerson />);
-  await waitFor(() => expect(name().getAttribute('placeholder')).toMatch(/from your teams/));
+  await waitFor(() => expect(name().getAttribute('placeholder')).toMatch(/pick a teammate/));
   fireEvent.change(name(), { target: { value: 'ola' } });
   fireEvent.keyDown(name(), { key: 'ArrowDown' });
   expect(
@@ -174,7 +236,7 @@ it('says what is wrong with an email before the next step', () => {
   inTeam('Payments');
   fireEvent.change(screen.getByLabelText(/^Email/), { target: { value: 'tom@' } });
   press('Next');
-  expect(screen.getByRole('alert').textContent).toMatch(/whole email address/);
+  expect(wrongOn(screen.getByLabelText(/^Email/))).toBe('Type the whole email address.');
   expect(screen.queryByRole('button', { name: 'Create Person' })).toBeNull();
 });
 
@@ -325,7 +387,7 @@ describe('Team', () => {
 
 it('opens no list for the focus the page gives the name field', async () => {
   render(<NewPerson />);
-  await waitFor(() => expect(name().getAttribute('placeholder')).toMatch(/from your teams/));
+  await waitFor(() => expect(name().getAttribute('placeholder')).toMatch(/pick a teammate/));
   expect(document.activeElement).toBe(name());
   expect(screen.queryByRole('listbox')).toBeNull();
 });
@@ -339,14 +401,19 @@ describe('on a phone', () => {
       removeEventListener: () => {},
     }));
 
-  it('draws nothing behind the form', () => {
+  it('has nothing behind the form, where a computer has one solid colour, the one chosen', () => {
     phone();
     render(<NewPerson />);
-    expect(screen.queryByTestId('behind')).toBeNull();
+    expect(document.body.dataset.modalGround).toBeUndefined();
     cleanup();
     vi.unstubAllGlobals();
     render(<NewPerson />);
-    expect(screen.getByTestId('behind')).toBeTruthy();
+    expect(document.body.dataset.modalGround).toBe('gold');
+    fireEvent.change(name(), { target: { value: 'Tom' } });
+    inTeam('Payments');
+    press('Next');
+    press('Ocean');
+    expect(document.body.dataset.modalGround).toBe('ocean');
   });
 
   it('fixes nothing in place, and keeps the bar, the fields, the note and the buttons in that order', () => {

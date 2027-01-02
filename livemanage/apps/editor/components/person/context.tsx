@@ -59,8 +59,6 @@ export type PersonPage = {
   as: AskAs;
   /** Kept in this browser alone. */
   offline: boolean;
-  /** Not made yet: New Person draws them behind its form, so nothing is asked of the server about them. */
-  draft?: boolean;
   today: string;
   view: View;
   setView: (view: View) => void;

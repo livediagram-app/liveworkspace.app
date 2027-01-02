@@ -21,34 +21,34 @@ export function RoleField({
   const { used, common, all } = useJobRoles(accountUserId ?? null);
   const found = suggest([used, value.trim() ? all : common], value);
   return (
-    <Field label="Job Role">
+    <Field
+      label="Job Role"
+      note={compact ? null : <Quiet>Suggests journeys that suit them.</Quiet>}
+    >
       {(id) => (
-        <>
-          <PickField
-            id={id}
-            tall={!compact}
-            value={value}
-            found={unlessSaid(found, value)}
-            offers={all.length + used.length > 0}
-            heading="Job Roles"
-            placeholder={compact ? 'Pick or type a role' : 'Pick a role, or type one'}
-            maxLength={200}
-            onType={onChange}
-            onPick={(role) => onChange(role.name)}
-          >
-            {(role) => (
-              <>
-                <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">
-                  {role.name}
-                </span>
-                {role.used ? (
-                  <span className="shrink-0 text-[13px] text-muted">Used Before</span>
-                ) : null}
-              </>
-            )}
-          </PickField>
-          {compact ? null : <Quiet>Suggests journeys that suit them.</Quiet>}
-        </>
+        <PickField
+          id={id}
+          tall={!compact}
+          value={value}
+          found={unlessSaid(found, value)}
+          offers={all.length + used.length > 0}
+          heading="Job Roles"
+          placeholder={compact ? 'Pick or type a role' : 'Pick a role, or type one'}
+          maxLength={200}
+          onType={onChange}
+          onPick={(role) => onChange(role.name)}
+        >
+          {(role) => (
+            <>
+              <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">
+                {role.name}
+              </span>
+              {role.used ? (
+                <span className="shrink-0 text-[13px] text-muted">Used Before</span>
+              ) : null}
+            </>
+          )}
+        </PickField>
       )}
     </Field>
   );

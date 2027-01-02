@@ -59,11 +59,16 @@ function AddCourse({
   );
 }
 
+export const NO_NAME = 'Name this journey.';
+
 export function JourneyFields({
   journey,
+  wrong,
   onChange,
 }: {
   journey: Journey;
+  /** What is wrong with its name. */
+  wrong: string | undefined;
   onChange: (next: (now: Journey) => Journey) => void;
 }) {
   const [added, setAdded] = useState<string | null>(null);
@@ -85,17 +90,18 @@ export function JourneyFields({
   const full = stepsOf(journey).length >= RECORD_LIMITS.steps;
   return (
     <>
-      <div className="flex items-end gap-4">
+      <div className="flex items-start gap-4">
         <span className="max-sm:hidden">
           <IconBox tint={tint} size={72}>
             <Mark size={32} />
           </IconBox>
         </span>
         <div className="grid min-w-0 flex-1 gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
-          <Field label="Name">
-            {(field) => (
+          <Field label="Name" wrong={wrong}>
+            {(field, told) => (
               <input
                 id={field}
+                {...told}
                 value={journey.title}
                 maxLength={200}
                 onChange={(e) => onChange((now) => ({ ...now, title: e.target.value }))}

@@ -10,27 +10,34 @@ import { WhoField } from './ActionsField';
 import { WhereTheyGo } from './ActionsTo';
 import { GlyphButton, LINE_FIELD, Quiet } from './bits';
 import { firstName, usePersonPage } from './context';
+import { useProblems } from './field-errors';
 import { Field, FormDialog } from './Form';
 import * as Icon from './icons';
 import { useOpenedOn } from './SaveNote';
 import { useDeleteRecord } from './useDeleteRecord';
 
+export const NO_ACTION = 'Say what will be done.';
+
 export function ActionFields({
   action,
+  wrong,
   onChange,
   about = '',
 }: {
   action: Action;
+  /** What is wrong with its words. */
+  wrong: string | undefined;
   onChange: (action: Action) => void;
   /** More on what it is, under its words. */
   about?: string;
 }) {
   return (
     <>
-      <Field label="What Will Be Done">
-        {(id) => (
+      <Field label="What Will Be Done" wrong={wrong}>
+        {(id, told) => (
           <input
             id={id}
+            {...told}
             value={action.text}
             maxLength={500}
             onChange={(e) => onChange({ ...action, text: e.target.value })}
@@ -82,8 +89,8 @@ export function ActionDialog({ id, onClose }: { id: string | null; onClose: () =
   const { version, newer, conflict } = useOpenedOn(row, busy, (theirs) => {
     if (theirs.kind === 'action') setAction(theirs.actions[0]);
   });
+  const problems = useProblems({ text: !action.text.trim() && NO_ACTION });
   if (id && !held) return null;
-  const ready = action.text.trim() !== '';
   const save = async () => {
     setBusy(true);
     const record: SoloAction = {
@@ -120,12 +127,13 @@ export function ActionDialog({ id, onClose }: { id: string | null; onClose: () =
         ) : null
       }
       save={id ? 'Save' : 'Add Action'}
-      disabled={busy || !ready || newer}
+      disabled={busy || newer}
+      problems={problems}
       onSave={() => void save()}
       onClose={onClose}
     >
       {conflict}
-      <ActionFields action={action} onChange={setAction} />
+      <ActionFields action={action} wrong={problems.of('text')} onChange={setAction} />
       {id ? null : <WhereTheyGo />}
     </FormDialog>
   );

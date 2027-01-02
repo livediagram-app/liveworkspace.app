@@ -14,7 +14,7 @@ import { refusalWords } from '@/lib/person/usePerson';
 import { track } from '@/lib/telemetry';
 import { ActionRows, useWhose } from './ActionRows';
 import { WhereTheyGo } from './ActionsTo';
-import { ViewPage } from './Banner';
+import { ViewButton, ViewPage } from './Banner';
 import { Card, Fold, IconBox, LINE_FIELD, Press, Quiet, Ring, TickBox, type Tint } from './bits';
 import { firstName, useCan, usePersonPage } from './context';
 import * as Icon from './icons';
@@ -245,6 +245,7 @@ export function ActionsView() {
             ? 'Everyone’s Actions'
             : `${firstName(people.find(([other]) => other === who)?.[1] ?? '')}’s Actions`
       }
+      several={everyone}
       actions={
         <>
           {everyone ? (
@@ -256,7 +257,7 @@ export function ActionsView() {
                 // Something here may have been ticked since it was read.
                 void load();
               }}
-              className={`${LINE_FIELD} !w-auto min-w-44 cursor-pointer`}
+              className={`${LINE_FIELD} min-w-0 flex-1 cursor-pointer sm:!w-auto sm:min-w-44 sm:flex-none`}
             >
               <option value={person.id}>{person.name}</option>
               <option value="all">Everyone</option>
@@ -268,10 +269,12 @@ export function ActionsView() {
             </select>
           ) : null}
           {here && can('edit') ? (
-            <Press look="own" onClick={() => open({ kind: 'action', id: null })}>
-              <Icon.Plus />
-              Add Action
-            </Press>
+            <ViewButton
+              icon={<Icon.Plus />}
+              name="Add Action"
+              word="Action"
+              onClick={() => open({ kind: 'action', id: null })}
+            />
           ) : null}
         </>
       }

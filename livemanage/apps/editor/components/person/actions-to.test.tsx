@@ -49,6 +49,7 @@ function Field({ start = null }: { start?: Where | null }) {
     <ActionsTo
       value={value}
       board={board}
+      wrong={undefined}
       onBoard={setBoard}
       onChange={(next) => {
         said.push(next);

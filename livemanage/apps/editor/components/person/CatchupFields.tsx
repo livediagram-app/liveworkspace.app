@@ -13,6 +13,7 @@ import { useId, useState } from 'react';
 import { track } from '@/lib/telemetry';
 import { Face, FEELINGS, GlyphButton, LINE_FIELD, Press } from './bits';
 import { firstName, usePersonPage } from './context';
+import { FieldError, told, useProblems } from './field-errors';
 import { GoodOrBad } from './GoodOrBad';
 import * as Icon from './icons';
 import { WriteWithAi } from './WriteWithAi';
@@ -135,6 +136,8 @@ export function SaveAsPerformance({
   const [good, setGood] = useState(true);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const id = useId();
+  const problems = useProblems({ title: !title.trim() && 'Say what was done.' });
   if (!open)
     return (
       <Press look="text" className="self-start" onClick={() => setOpen(true)}>
@@ -143,7 +146,7 @@ export function SaveAsPerformance({
       </Press>
     );
   const save = async () => {
-    if (busy || !title.trim()) return;
+    if (busy || problems.stop()) return;
     setBusy(true);
     const catchup = await ensureId();
     const saved =
@@ -167,6 +170,9 @@ export function SaveAsPerformance({
   };
   return (
     <form
+      ref={problems.root}
+      data-field=""
+      noValidate
       className="flex flex-wrap items-center gap-2 rounded-xl bg-blue p-3"
       onSubmit={(e) => {
         e.preventDefault();
@@ -174,19 +180,23 @@ export function SaveAsPerformance({
       }}
     >
       <GoodOrBad good={good} onChange={setGood} />
-      <input
-        aria-label="Performance"
-        placeholder="What was done"
-        value={title}
-        maxLength={RECORD_LIMITS.title}
-        autoFocus
-        onChange={(e) => setTitle(e.target.value)}
-        className={`${LINE_FIELD} min-w-52 flex-1`}
-      />
+      <div className="flex min-w-52 flex-1 flex-col gap-2">
+        <input
+          aria-label="Performance"
+          placeholder="What was done"
+          value={title}
+          maxLength={RECORD_LIMITS.title}
+          autoFocus
+          onChange={(e) => setTitle(e.target.value)}
+          {...told(id, problems.of('title'))}
+          className={LINE_FIELD}
+        />
+        <FieldError id={id}>{problems.of('title')}</FieldError>
+      </div>
       <Press look="plain" onClick={() => setOpen(false)}>
         Cancel
       </Press>
-      <Press look="own" type="submit" className="!min-h-11" disabled={busy || !title.trim()}>
+      <Press look="own" type="submit" className="!min-h-11" disabled={busy}>
         Save
       </Press>
     </form>

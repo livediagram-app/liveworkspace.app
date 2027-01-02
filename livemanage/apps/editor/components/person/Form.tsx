@@ -7,29 +7,37 @@ import { createContext, useId, type ReactNode } from 'react';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import type { HelpArticleKey } from '@/lib/help-articles';
 import { IconBox, Press, type Tint } from './bits';
+import { FieldError, told, WRONG_LINE, WrongWords, type Problems, type Told } from './field-errors';
 
 export const Field = ({
   label,
+  wrong,
+  note,
   children,
 }: {
   label: string;
-  children: (id: string) => ReactNode;
+  /** What is wrong with it, in words. It stands where the note does. */
+  wrong?: string | undefined;
+  note?: ReactNode;
+  /** The control itself, which takes `told` where it can be wrong. */
+  children: (id: string, told: Told) => ReactNode;
 }) => {
   const id = useId();
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div data-field="" className="flex min-w-0 flex-col gap-2">
       <label htmlFor={id} className="text-sm font-semibold text-ink">
         {label}
       </label>
-      {children(id)}
+      {children(id, told(id, wrong))}
+      {wrong ? <FieldError id={id}>{wrong}</FieldError> : note}
     </div>
   );
 };
 
-/** What is wrong, under what it is about. */
+/** What went wrong that belongs to no field. */
 export const Wrong = ({ children }: { children: ReactNode }) => (
-  <p role="alert" className="text-sm font-medium text-bad-ink">
-    {children}
+  <p role="alert" className={WRONG_LINE}>
+    <WrongWords>{children}</WrongWords>
   </p>
 );
 
@@ -72,7 +80,12 @@ export function Choice<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="group" aria-label={label} className={`flex flex-wrap gap-2 ${className}`}>
+    <div
+      role="group"
+      aria-label={label}
+      // Four that don't fit in a row are two and two, never three and one.
+      className={`flex flex-wrap gap-2 ${options.length === 4 ? 'max-[389px]:grid max-[389px]:grid-cols-2' : ''} ${className}`}
+    >
       {options.map((option) => (
         <button
           key={option.value}
@@ -166,6 +179,7 @@ export function FormDialog({
   aside,
   save,
   disabled = false,
+  problems,
   onSave,
   onClose,
   children,
@@ -177,7 +191,10 @@ export function FormDialog({
   size?: 'md' | 'lg' | '3xl';
   aside?: ReactNode;
   save: string | null;
+  /** Busy, or waiting on an answer. What is missing is `problems`, and never greys it out. */
   disabled?: boolean;
+  /** What keeps it from being saved, each said on its field. */
+  problems?: Pick<Problems<never, HTMLFormElement>, 'root' | 'stop'>;
   onSave: () => void;
   onClose: () => void;
   children: ReactNode;
@@ -201,10 +218,12 @@ export function FormDialog({
         onClose={onClose}
       />
       <form
+        ref={problems?.root}
+        noValidate
         className="flex min-h-0 flex-1 flex-col"
         onSubmit={(e) => {
           e.preventDefault();
-          if (save && !disabled) onSave();
+          if (save && !disabled && !problems?.stop()) onSave();
         }}
       >
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6 max-sm:p-4">

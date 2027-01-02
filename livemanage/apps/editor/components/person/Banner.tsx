@@ -17,7 +17,7 @@ import { useCan, usePersonPage, type Over } from './context';
 import * as Icon from './icons';
 import { MoodRibbon } from './MoodRibbon';
 import { PersonFace } from './Photo';
-import type { Band } from './useBand';
+import { useBand, type Band } from './useBand';
 import { useLifted } from './useLifted';
 
 /** The last twelve months' catchups, along the banner. One day alone is no line yet, so it has none. */
@@ -240,29 +240,75 @@ export function SlimBanner({ children }: { children?: ReactNode }) {
 }
 
 /** What a view is, and what can be added to it. */
-const ViewTitle = ({ title, children }: { title: string; children?: ReactNode }) => (
-  <div className="flex flex-wrap items-center gap-3">
-    <h2 className="min-w-0 flex-1 basis-60 text-xl font-semibold tracking-tight text-ink">
+const ViewTitle = ({
+  title,
+  several,
+  children,
+}: {
+  title: string;
+  several: boolean;
+  children?: ReactNode;
+}) => (
+  <div className={`flex items-center gap-3 ${several ? 'flex-wrap' : 'sm:flex-wrap'}`}>
+    <h2
+      className={`min-w-0 flex-1 text-xl font-semibold tracking-tight wrap-anywhere text-ink sm:basis-60 ${several ? 'basis-60' : 'max-sm:leading-6'}`}
+    >
       {title}
     </h2>
-    <div className="flex gap-3 max-sm:w-full max-sm:flex-wrap empty:hidden">{children}</div>
+    <div className={`flex shrink-0 gap-3 empty:hidden ${several ? 'max-sm:w-full' : ''}`}>
+      {children}
+    </div>
   </div>
 );
+
+/** The one thing to add to a view. On a phone it is a plus and a word, so that it fits beside the view's name. */
+export function ViewButton({
+  icon,
+  name,
+  word,
+  className = '',
+  onClick,
+}: {
+  icon: ReactNode;
+  name: string;
+  /** A phone's: part of the name, which stays what a screen reader says. */
+  word: string;
+  className?: string;
+  onClick: () => void;
+}) {
+  const phone = useBand() === 'phone';
+  return (
+    <Press
+      look="own"
+      className={className}
+      onClick={onClick}
+      {...(phone ? { 'aria-label': name } : {})}
+    >
+      {phone ? <Icon.Plus /> : icon}
+      {phone ? word : name}
+    </Press>
+  );
+}
 
 /** A view under its slim banner: its title, what can be added to it, and what it holds. */
 export const ViewPage = ({
   title,
   actions,
+  several = false,
   children,
 }: {
   title: string;
   actions: ReactNode;
+  /** More than one: on a phone they share a row under the title. */
+  several?: boolean;
   children: ReactNode;
 }) => (
   <>
     <SlimBanner />
     <div className="flex flex-1 flex-col gap-4 px-6 pt-4 pb-10 max-sm:p-4 min-[2260px]:px-10">
-      <ViewTitle title={title}>{actions}</ViewTitle>
+      <ViewTitle title={title} several={several}>
+        {actions}
+      </ViewTitle>
       {children}
     </div>
   </>

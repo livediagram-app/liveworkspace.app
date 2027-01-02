@@ -2,7 +2,10 @@
 import type { Level, PersonFile } from '@livemanage/people';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FULL, onScreen, wide } from '@/test/on-screen';
+import { FULL, onPhone, onScreen, wide, wrongOn } from '@/test/on-screen';
+import { ActionsView } from './ActionsView';
+import { FilesView } from './FilesView';
+import { JourneysView } from './JourneysView';
 import { PerformanceView } from './PerformanceView';
 import { TimelineView } from './TimelineView';
 import { YearView } from './YearView';
@@ -96,8 +99,11 @@ describe('a review', () => {
     wide(1300);
     const page = onScreen(<PerformanceView />, { file: { ...FULL, reviews: [REVIEW] } });
     press('Complete Review');
-    expect(screen.getByRole('alert').textContent).toMatch(/Choose a rating/);
+    const rating = screen.getByRole('group', { name: 'Your rating' });
+    expect(wrongOn(rating)).toMatch(/Choose a rating/);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: '1, Well Below' }));
     press('4, Strong');
+    expect(wrongOn(rating)).toBeNull();
     fireEvent.change(screen.getByLabelText('Strengths'), { target: { value: 'Calm under load' } });
     press('Complete Review');
     await waitFor(() => expect(page.file().reviews[0]?.status).toBe('completed'));
@@ -128,5 +134,37 @@ describe('a review', () => {
     for (const pin of screen.getAllByRole('button', { name: /^Pin / }))
       expect(pin.hasAttribute('disabled')).toBe(true);
     expect(screen.getByLabelText<HTMLInputElement>('Review title').readOnly).toBe(true);
+  });
+});
+
+describe('on a phone', () => {
+  const rowOf = (el: HTMLElement) => el.closest('div')!;
+
+  it.each([
+    ['a review', [REVIEW]],
+    ['a completed one', [{ ...REVIEW, status: 'completed' as const }]],
+  ])('Export shares its row with the status of %s, and Delete the title’s', (_, reviews) => {
+    onPhone();
+    onScreen(<PerformanceView />, { file: { ...FULL, reviews } });
+    const row = within(rowOf(screen.getByRole('button', { name: 'Export' })));
+    expect(row.getByText('Saved')).toBeTruthy();
+    expect(row.getAllByText(/Draft|Completed/).length).toBeGreaterThan(0);
+    const title = within(rowOf(screen.getByLabelText('Review title')));
+    expect(title.getByRole('button', { name: 'Delete Review' })).toBeTruthy();
+  });
+
+  it.each([
+    ['Performance', <PerformanceView key="p" />, 'Start a Review', 'Review'],
+    ['Journeys', <JourneysView key="j" />, 'Start a Journey', 'Journey'],
+    ['Actions', <ActionsView key="a" />, 'Add Action', 'Action'],
+    ['Files', <FilesView key="f" />, 'Create New File', 'New File'],
+  ])('%s has a short button with its whole name for a screen reader', (_, view, name, word) => {
+    onPhone();
+    onScreen(view, { file: FULL, offline: true });
+    expect(screen.getAllByRole('button', { name })[0]!.textContent).toBe(word);
+    cleanup();
+    wide(1300);
+    onScreen(view, { file: FULL, offline: true });
+    expect(screen.getAllByRole('button', { name })[0]!.textContent).toBe(name);
   });
 });

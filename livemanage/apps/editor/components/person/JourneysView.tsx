@@ -24,7 +24,7 @@ import { useTick } from '@/lib/person/useTick';
 import { useJourneyChange } from '@/lib/person/useJourneyChange';
 import { track } from '@/lib/telemetry';
 import { useWhose } from './ActionRows';
-import { ViewPage } from './Banner';
+import { ViewButton, ViewPage } from './Banner';
 import {
   Card,
   Fold,
@@ -344,10 +344,12 @@ export function JourneysView() {
       title={`${firstName(person.name)}’s Journeys`}
       actions={
         can('edit') ? (
-          <Press look="own" onClick={() => open({ kind: 'start-journey' })}>
-            <Icon.Journey />
-            Start a Journey
-          </Press>
+          <ViewButton
+            icon={<Icon.Journey />}
+            name="Start a Journey"
+            word="Journey"
+            onClick={() => open({ kind: 'start-journey' })}
+          />
         ) : null
       }
     >

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { track } from '@/lib/telemetry';
 import { Card, Press, tintClass, Whose } from './bits';
 import { firstName, useCan, usePersonPage, type Over } from './context';
+import * as Icon from './icons';
 import { KINDS } from './kinds';
 import { PhoneBar } from './PhoneBar';
 
@@ -99,11 +100,11 @@ export function ComposerBar() {
   const [first, ...rest] = useKinds();
   if (!first) return null;
   return (
-    <PhoneBar>
+    <PhoneBar small={{ icon: <Icon.Plus size={18} />, word: 'Add', width: 88 }}>
       <Press
         look="own"
-        // At 320px the four still fit side by side.
-        className="flex-1 max-[359px]:!gap-1.5 max-[359px]:!px-1.5"
+        // At 320px they all still fit side by side: first the icons beside it narrow, then its own goes.
+        className="h-12 min-w-0 flex-1 max-[419px]:!gap-1.5 max-[419px]:!px-2 max-[374px]:!text-sm max-[374px]:[&>svg]:hidden"
         onClick={() => open(newRecord(first))}
       >
         {KINDS[first].icon(18)}
@@ -115,7 +116,7 @@ export function ComposerBar() {
           type="button"
           aria-label={`Add ${KINDS[kind].word}`}
           onClick={() => open(newRecord(kind))}
-          className={`flex size-12 shrink-0 max-[359px]:size-11 cursor-pointer items-center justify-center rounded-xl transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-own-ink active:brightness-90 dark:hover:brightness-110 ${tintClass(KINDS[kind].tint)}`}
+          className={`flex h-12 w-12 max-[419px]:w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-own-ink active:brightness-90 dark:hover:brightness-110 ${tintClass(KINDS[kind].tint)}`}
         >
           {KINDS[kind].icon(20)}
         </button>

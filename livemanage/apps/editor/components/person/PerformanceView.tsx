@@ -5,8 +5,8 @@ import { EmptyState } from '@liveworkspace/ui';
 import { longDay } from '@/lib/person/dates';
 import { performance } from '@/lib/person/reading';
 import { newestReview } from '@/lib/person/review';
-import { ViewPage } from './Banner';
-import { Card, CardTitle, IconBox, Press } from './bits';
+import { ViewButton, ViewPage } from './Banner';
+import { Card, CardTitle, IconBox } from './bits';
 import { firstName, useCan, usePersonPage } from './context';
 import * as Icon from './icons';
 import { discIcon, discTint } from './kinds';
@@ -76,10 +76,12 @@ export function PerformanceView() {
       title={`${firstName(person.name)}’s Performance`}
       actions={
         can('review') ? (
-          <Press look="own" onClick={() => open({ kind: 'review' })}>
-            <Icon.Star />
-            Start a Review
-          </Press>
+          <ViewButton
+            icon={<Icon.Star />}
+            name="Start a Review"
+            word="Review"
+            onClick={() => open({ kind: 'review' })}
+          />
         ) : null
       }
     >

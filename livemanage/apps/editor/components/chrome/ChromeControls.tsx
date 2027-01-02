@@ -23,6 +23,14 @@ import {
 } from '@liveworkspace/workbench/components/chrome/tab-bar-icons';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 
+/** A phone's foot has only Tools and Settings here, so each takes its 44px by 44px from the side with no neighbour, and
+ *  from above, as the screen ends below (livemanage/docs/specs/004-interface-design/person-page.md). Nothing is drawn larger. */
+const PHONE_PADS = [
+  'max-sm:pointer-coarse:[&_button]:before:!-top-3 max-sm:pointer-coarse:[&_button]:before:!-bottom-1',
+  'max-sm:pointer-coarse:[&_button:not([data-chrome-settings])]:before:!-left-3',
+  'max-sm:pointer-coarse:[&_[data-chrome-settings]]:before:!-right-3',
+].join(' ');
+
 export function ChromeControls({
   labelled,
   onOpenSearch,
@@ -44,7 +52,7 @@ export function ChromeControls({
   const automations = useAutomationsToolsItem();
   const appearance = useAppearance();
   return (
-    <div data-chrome-controls="" className={CHROME_CLUSTER}>
+    <div data-chrome-controls="" className={`${CHROME_CLUSTER} ${PHONE_PADS}`}>
       <ChromeToolsMenu app="livemanage" labelled={labelled} items={[search, automations]} />
       <ChromeSettingsButton
         onOpen={onOpenSettings}

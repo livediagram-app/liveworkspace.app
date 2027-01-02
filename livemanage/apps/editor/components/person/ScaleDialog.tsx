@@ -1,12 +1,13 @@
 'use client';
 
 import { DEFAULT_SCALE, SCALE_LABEL_MAX } from '@livemanage/people';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useToast } from '@/hooks/ui/useToast';
 import { refusalWords } from '@/lib/person/usePerson';
 import { track } from '@/lib/telemetry';
-import { GlyphButton, LINE_FIELD, Press, Quiet } from './bits';
+import { GlyphButton, LINE_FIELD, Press } from './bits';
 import { usePersonPage } from './context';
+import { FieldError, told, useProblems } from './field-errors';
 import { FormDialog } from './Form';
 import { scaleHeroArt } from './hero-art';
 import * as Icon from './icons';
@@ -18,12 +19,19 @@ export function ScaleDialog({ onClose }: { onClose: () => void }) {
   const [labels, setLabels] = useState<string[]>([...person.details.scale]);
   const [limited, setLimited] = useState(false);
   const typed = labels.map((l) => l.trim());
-  const twice = new Set(typed.map((l) => l.toLowerCase())).size < typed.length;
-  const wrong = typed.some((l) => !l)
-    ? 'Give every step a word.'
-    : twice
-      ? 'Each step needs its own word.'
-      : null;
+  const id = useId();
+  const lower = typed.map((l) => l.toLowerCase());
+  // By place, as a step is known by it.
+  const problems = useProblems(
+    Object.fromEntries(
+      lower.map((word, i) => [
+        `${i}`,
+        !word
+          ? 'Give this step a word.'
+          : lower.indexOf(word) < i && 'Use a word no other step has.',
+      ]),
+    ),
+  );
   const save = async () => {
     const answer = await act('PATCH', '', { details: { scale: typed } });
     if (answer.ok) {
@@ -40,24 +48,31 @@ export function ScaleDialog({ onClose }: { onClose: () => void }) {
       help="scales"
       subtitle="From 2 to 10 steps, lowest first. Completed reviews keep the scale they were rated on."
       save="Save Scale"
-      disabled={!!wrong}
+      problems={problems}
       onSave={() => void save()}
       onClose={onClose}
     >
       {limited ? <PlanLimit limitKey="ownRatingScale" used={0} /> : null}
       {labels.map((label, i) => (
         // A step is known by its place, which is its rating.
-        <div key={i} className="flex items-center gap-2">
-          <span aria-hidden className="w-6 text-center text-[15px] font-semibold text-ink">
+        <div key={i} data-field="" className="flex items-start gap-2">
+          <span
+            aria-hidden
+            className="w-6 text-center text-[15px] leading-11 font-semibold text-ink"
+          >
             {i + 1}
           </span>
-          <input
-            aria-label={`Step ${i + 1}`}
-            value={label}
-            maxLength={SCALE_LABEL_MAX}
-            onChange={(e) => setLabels(labels.map((l, at) => (at === i ? e.target.value : l)))}
-            className={LINE_FIELD}
-          />
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <input
+              aria-label={`Step ${i + 1}`}
+              {...told(`${id}-${i}`, problems.of(`${i}`))}
+              value={label}
+              maxLength={SCALE_LABEL_MAX}
+              onChange={(e) => setLabels(labels.map((l, at) => (at === i ? e.target.value : l)))}
+              className={LINE_FIELD}
+            />
+            <FieldError id={`${id}-${i}`}>{problems.of(`${i}`)}</FieldError>
+          </div>
           <GlyphButton
             label={`Remove step ${i + 1}`}
             disabled={labels.length <= 2}
@@ -78,7 +93,6 @@ export function ScaleDialog({ onClose }: { onClose: () => void }) {
           Use 1 to 5
         </Press>
       </div>
-      {wrong ? <Quiet>{wrong}</Quiet> : null}
     </FormDialog>
   );
 }

@@ -17,6 +17,7 @@
   --okay-ink: #92400e;
   --bad: #fde3d3;
   --bad-ink: #b42318;
+  --wrong: #c81e1e;
   --rate-low: #fecaca;
   --rate-mid: #fef0b8;
   --rate-high: #b5f0cc;
@@ -44,6 +45,7 @@
   --okay-ink: #fde68a;
   --bad: #54210f;
   --bad-ink: #fdba9b;
+  --wrong: #fa5c4b;
   --rate-low: #6b1f1f;
   --rate-mid: #55400a;
   --rate-high: #0c5238;
@@ -72,6 +74,7 @@
   --color-okay-ink: var(--okay-ink);
   --color-bad: var(--bad);
   --color-bad-ink: var(--bad-ink);
+  --color-wrong: var(--wrong);
   --color-blue: var(--blue);
   --color-blue-ink: var(--blue-ink);
   --color-teal: var(--teal);
@@ -383,6 +386,63 @@
   :root:has([data-modal-ground] > :is([data-dialog-backdrop], .modal-ground)),
   [data-modal-ground]:has(> :is([data-dialog-backdrop], .modal-ground)) {
     background-color: var(--card);
+  }
+}
+
+/* A phone's action bar, whole or one small button (person-page.md "The Action Bar on a Phone"). Both are always there, one
+ * over the other, and the bar is clipped down to where the button is: nothing is laid out again as it changes. */
+[data-phone-bar] {
+  --bar-side: max(1rem, env(safe-area-inset-right));
+}
+.phone-bar-whole {
+  /* A pixel past its foot, for its shadow there. */
+  clip-path: inset(0 0 -1px 0 round 0);
+}
+[data-phone-bar='small'] .phone-bar-whole {
+  clip-path: inset(
+    9px var(--bar-side) 8px calc(100% - var(--bar-side) - var(--small-width)) round 12px
+  );
+  opacity: 0;
+}
+[data-phone-bar='small'] .phone-bar-whole > * {
+  opacity: 0;
+}
+.phone-bar-small {
+  right: var(--bar-side);
+  width: var(--small-width);
+  box-shadow:
+    0 1px 2px rgb(8 18 38 / 0.16),
+    0 6px 18px rgb(8 18 38 / 0.22);
+}
+.dark .phone-bar-small {
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.3),
+    0 6px 18px rgb(0 0 0 / 0.5);
+}
+[data-phone-bar='whole'] .phone-bar-small {
+  opacity: 0;
+}
+/* Set only where motion is wanted: a delay would hold the change back even with no time to take. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.reduce-motion) .phone-bar-whole {
+    transition: clip-path var(--transition-duration-long) cubic-bezier(0.3, 0.8, 0.3, 1);
+  }
+  :root:not(.reduce-motion) .phone-bar-whole > * {
+    transition: opacity var(--transition-duration-micro) ease-out 100ms;
+  }
+  :root:not(.reduce-motion) .phone-bar-small {
+    transition: opacity 100ms ease-out;
+  }
+  :root:not(.reduce-motion) [data-phone-bar='small'] .phone-bar-whole {
+    transition:
+      clip-path var(--transition-duration-long) cubic-bezier(0.3, 0.8, 0.3, 1),
+      opacity 50ms linear 200ms;
+  }
+  :root:not(.reduce-motion) [data-phone-bar='small'] .phone-bar-whole > * {
+    transition: opacity 80ms ease-out;
+  }
+  :root:not(.reduce-motion) [data-phone-bar='small'] .phone-bar-small {
+    transition: opacity 130ms ease-out 50ms;
   }
 }
 

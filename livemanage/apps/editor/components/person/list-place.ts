@@ -23,18 +23,28 @@ const SHORT = 220;
 
 type Span = { top: number; bottom: number };
 
+/** A list with more below ends part of the way down a row, which shows that it scrolls. `rows` are from the list's own top. */
+export function cutRow(height: number, rows: readonly Span[]): number {
+  const half = rows.map((row) => (row.top + row.bottom) / 2).findLast((middle) => middle <= height);
+  return half && half >= LEAST ? half : height;
+}
+
 /** The list's top and height beside `field`, in what can be seen, for a list `wants` tall. Over the field it clears its label. */
 export function placeList(
   field: Span,
   labelTop: number,
   seen: Span,
   wants: number,
+  /** Where the form that scrolls begins: over the field, the list never covers what stands above that. */
+  formTop = seen.top,
+  rows: readonly Span[] = [],
 ): { top: number; height: number } {
   const want = Math.min(wants, MOST);
   const under = seen.bottom - EDGE - field.bottom - GAP;
-  const over = labelTop - GAP - seen.top - EDGE;
+  const over = labelTop - GAP - Math.max(seen.top, formTop) - EDGE;
   const above = under < Math.min(want, ENOUGH) && over > under;
-  const height = Math.min(want, Math.max(LEAST, above ? over : under));
+  const fits = Math.min(want, Math.max(LEAST, above ? over : under));
+  const height = fits < wants ? cutRow(fits, rows) : fits;
   return { top: above ? labelTop - GAP - height : field.bottom + GAP, height };
 }
 
@@ -49,7 +59,7 @@ export const scrollFor = (field: Span, labelTop: number, seen: Span, wants: numb
   );
 
 /** The nearest part of the page that scrolls `el`. */
-function scrollerOf(el: HTMLElement): HTMLElement | null {
+export function scrollerOf(el: HTMLElement): HTMLElement | null {
   for (let at = el.parentElement; at && at !== document.body; at = at.parentElement)
     if (at.scrollHeight > at.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(at).overflowY))
       return at;
@@ -66,8 +76,19 @@ const wantsOf = (list: HTMLElement) => list.scrollHeight + list.offsetHeight - l
 
 function put(field: HTMLInputElement, list: HTMLElement, band: VisualViewportBand | null) {
   const at = field.getBoundingClientRect();
-  const { top, height } = placeList(at, labelTopOf(field), seenIn(band), wantsOf(list));
   const clip = scrollerOf(field)?.getBoundingClientRect();
+  const rows = [...list.querySelectorAll<HTMLElement>('[role="option"]')].map((row) => ({
+    top: row.offsetTop,
+    bottom: row.offsetTop + row.offsetHeight,
+  }));
+  const { top, height } = placeList(
+    at,
+    labelTopOf(field),
+    seenIn(band),
+    wantsOf(list),
+    clip?.top,
+    rows,
+  );
   Object.assign(list.style, {
     top: `${top}px`,
     left: `${at.left}px`,
@@ -79,10 +100,10 @@ function put(field: HTMLInputElement, list: HTMLElement, band: VisualViewportBan
 }
 
 /** Keeps `list` beside `field` while it shows. It is drawn in the browser's top layer, so no form that scrolls cuts it off and it
- *  stays inside its dialog for a screen reader. `count` is how many rows it has. */
+ *  stays inside its dialog for a screen reader. `holds` changes with what makes it taller or shorter. */
 export function useListPlace(
   shown: boolean,
-  count: number,
+  holds: string,
   field: RefObject<HTMLInputElement | null>,
   list: RefObject<HTMLDivElement | null>,
 ): void {
@@ -132,5 +153,5 @@ export function useListPlace(
       window.removeEventListener('scroll', scrolled, { capture: true });
       window.removeEventListener('resize', again);
     };
-  }, [shown, count, band, field, list]);
+  }, [shown, holds, band, field, list]);
 }

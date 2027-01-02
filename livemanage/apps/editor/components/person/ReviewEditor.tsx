@@ -29,7 +29,8 @@ import { track } from '@/lib/telemetry';
 import { ReviewWithAi } from './AiDraft';
 import { Card, CardTitle, GlyphButton, IconBox, NOTE_FIELD, Pill, Press, Quiet } from './bits';
 import { useCan, recordOver, usePersonPage } from './context';
-import { Field, Wrong } from './Form';
+import { FieldError, showAlert, told, useProblems, WRONG_BOX } from './field-errors';
+import { Field } from './Form';
 import * as Icon from './icons';
 import { discIcon, discTint, titleOf } from './kinds';
 import { PeriodDays } from './PeriodDays';
@@ -223,13 +224,13 @@ function Rating({
   review,
   written,
   locked,
-  missing,
+  wrong,
   onRate,
 }: {
   review: ReviewDTO;
   written: Written;
   locked: boolean;
-  missing: boolean;
+  wrong: string | undefined;
   onRate: (rating: number | null) => void;
 }) {
   const { person } = usePersonPage();
@@ -243,8 +244,9 @@ function Rating({
     scale: scaleOf(before, person.details.scale),
   };
   const moved = was && compareReviews({ rating, scale }, was);
+  const id = `rating-${review.id}`;
   return (
-    <div className="@container flex flex-col gap-2.5">
+    <div data-field="" className="@container flex flex-col gap-2.5">
       <div className="flex min-h-11 items-center justify-between gap-3">
         <h3 className="text-sm font-semibold text-ink">Your Rating</h3>
         {can('review') && !locked && !review.scale ? (
@@ -257,7 +259,9 @@ function Rating({
       <div
         role="group"
         aria-label="Your rating"
-        className="grid gap-2"
+        data-wrong={wrong ? '' : undefined}
+        aria-describedby={told(id, wrong)['aria-describedby']}
+        className={`grid gap-2 ${wrong ? `${WRONG_BOX} mb-1` : ''}`}
         style={{ gridTemplateColumns: `repeat(${Math.min(scale.length, 5)}, minmax(0, 1fr))` }}
       >
         {scale.map((label, i) => {
@@ -287,7 +291,7 @@ function Rating({
       {rating && rating > scale.length ? (
         <Quiet>{`It was rated ${rating}, on a scale with more steps than this one. Choose a rating again.`}</Quiet>
       ) : null}
-      {missing && !rating ? <Wrong>Choose a rating before you complete it.</Wrong> : null}
+      <FieldError id={id}>{wrong}</FieldError>
       {was?.rating ? (
         <p className="text-[13px] text-muted">
           {moved && moved.change !== 0
@@ -313,7 +317,6 @@ export function ReviewEditor({ review }: { review: ReviewDTO }) {
   const can = useCan();
   const band = useBand();
   const phone = band === 'phone';
-  const [missing, setMissing] = useState(false);
   const saving: Autosave<Written> = useAutosave<Written>(
     { value: { content: review.content, status: review.status }, version: review.version },
     async (value, version): Promise<SaveAnswer<Written>> => {
@@ -353,9 +356,16 @@ export function ReviewEditor({ review }: { review: ReviewDTO }) {
       to === 'completed' ? 'Completed' : to === 'draft' ? 'Draft' : 'InProgress',
     );
     change((now) => ({ ...now, status: to }));
-    void saving.flush();
+    void saving.flush().then((ok) => {
+      if (!ok) showAlert(problems.root.current);
+    });
   };
-  const complete = () => (content.rating ? move('completed') : setMissing(true));
+  const problems = useProblems<'rating', HTMLDivElement>({
+    rating: !content.rating && 'Choose a rating before you complete it.',
+  });
+  const complete = () => {
+    if (!problems.stop()) move('completed');
+  };
   const download = () =>
     downloadBlob(
       new Blob([reviewText(person, { ...review, content })], { type: 'text/markdown' }),
@@ -372,6 +382,42 @@ export function ReviewEditor({ review }: { review: ReviewDTO }) {
         Complete Review
       </Press>
     );
+  const titleField = (
+    <input
+      aria-label="Review title"
+      value={content.title}
+      placeholder="Review"
+      maxLength={200}
+      readOnly={locked}
+      onChange={(e) => set({ title: e.target.value })}
+      className="field-sizing-content max-w-full min-w-24 rounded-md bg-transparent text-[22px] leading-tight font-semibold tracking-tight text-ink outline-none focus-visible:outline-2 focus-visible:outline-own-ink"
+    />
+  );
+  const statusField = locked ? (
+    <Pill tint={status === 'completed' ? 'good' : 'okay'}>{STATUS_WORDS[status]}</Pill>
+  ) : (
+    <select
+      aria-label="Review status"
+      value={status}
+      onChange={(e) => move(e.target.value as ReviewStatus)}
+      className="field-sizing-content h-7 shrink-0 cursor-pointer appearance-none rounded-full bg-okay px-3 text-[13px] font-semibold text-okay-ink focus-visible:outline-2 focus-visible:outline-own-ink"
+    >
+      <option value="draft">Draft</option>
+      <option value="in-progress">In Progress</option>
+    </select>
+  );
+  const saved = (
+    <p className="text-[13px] text-muted">
+      <SaveWords state={saving.state} />
+    </p>
+  );
+  const exportButton = (
+    <Press look="plain" onClick={download}>
+      <Icon.Export />
+      Export
+    </Press>
+  );
+  const deleteButton = can('review') ? <DeleteReview review={review} /> : null;
   const period = <PeriodFields content={content} locked={locked} onChange={set} />;
   const pulled = pulledIn(person, content).evidence.length;
   const evidence = (
@@ -380,6 +426,7 @@ export function ReviewEditor({ review }: { review: ReviewDTO }) {
   return (
     <>
       <div
+        ref={problems.root}
         className={
           band === 'desktop' || band === 'wide'
             ? `grid items-start gap-5 ${band === 'wide' ? 'grid-cols-[380px_minmax(0,1fr)_480px] !gap-7' : 'grid-cols-[320px_minmax(0,1fr)_330px]'}`
@@ -428,55 +475,42 @@ export function ReviewEditor({ review }: { review: ReviewDTO }) {
           aria-label="Review"
           className={`flex flex-col gap-5 !p-7 max-sm:!border-0 max-sm:!bg-transparent max-sm:!p-0 max-sm:!shadow-none ${phone ? 'contents' : ''}`}
         >
-          <div className="flex flex-wrap items-start gap-3">
-            <div className="min-w-68 flex-1 max-sm:min-w-0 max-sm:basis-full">
-              <div className="flex items-center gap-2.5">
-                <input
-                  aria-label="Review title"
-                  value={content.title}
-                  placeholder="Review"
-                  maxLength={200}
-                  readOnly={locked}
-                  onChange={(e) => set({ title: e.target.value })}
-                  className="field-sizing-content max-w-full min-w-24 rounded-md bg-transparent text-[22px] leading-tight font-semibold tracking-tight text-ink outline-none focus-visible:outline-2 focus-visible:outline-own-ink"
-                />
-                {locked ? (
-                  <Pill tint={status === 'completed' ? 'good' : 'okay'}>
-                    {STATUS_WORDS[status]}
-                  </Pill>
-                ) : (
-                  <select
-                    aria-label="Review status"
-                    value={status}
-                    onChange={(e) => move(e.target.value as ReviewStatus)}
-                    className="field-sizing-content h-7 shrink-0 cursor-pointer appearance-none rounded-full bg-okay px-3 text-[13px] font-semibold text-okay-ink focus-visible:outline-2 focus-visible:outline-own-ink"
-                  >
-                    <option value="draft">Draft</option>
-                    <option value="in-progress">In Progress</option>
-                  </select>
-                )}
+          {phone ? (
+            <div className="flex flex-col">
+              <div className="flex items-center justify-between gap-2">
+                {titleField}
+                {deleteButton ? <span className="-mr-2.5">{deleteButton}</span> : null}
               </div>
-              <p className="mt-0.5 text-[13px] text-muted">
-                <SaveWords state={saving.state} />
-              </p>
+              <div className="flex items-center gap-2.5">
+                {statusField}
+                {saved}
+                <span className="ml-auto">{exportButton}</span>
+              </div>
             </div>
-            {/* One group, so a narrow card never drops the last of them alone. */}
-            <div className="ml-auto flex shrink-0 items-center gap-2">
-              <Press look="plain" onClick={download}>
-                <Icon.Export />
-                Export
-              </Press>
-              {phone ? null : completeButton()}
-              {can('review') ? <DeleteReview review={review} /> : null}
+          ) : (
+            <div className="flex flex-wrap items-start gap-3">
+              <div className="min-w-68 flex-1">
+                <div className="flex items-center gap-2.5">
+                  {titleField}
+                  {statusField}
+                </div>
+                <div className="mt-0.5">{saved}</div>
+              </div>
+              {/* One group, so a narrow card never drops the last of them alone. */}
+              <div className="ml-auto flex shrink-0 items-center gap-2">
+                {exportButton}
+                {completeButton()}
+                {deleteButton}
+              </div>
             </div>
-          </div>
+          )}
           <SaveNote saving={saving} />
           <div className={phone ? 'order-2' : ''}>
             <Rating
               review={review}
               written={written}
               locked={locked}
-              missing={missing}
+              wrong={problems.of('rating')}
               onRate={(rating) => set({ rating })}
             />
           </div>
@@ -521,7 +555,12 @@ export function ReviewEditor({ review }: { review: ReviewDTO }) {
       </div>
       {phone && can('review') ? (
         // Out past the view's own padding, to the edges of the page.
-        <PhoneBar className="-mx-4 mt-auto -mb-4">{completeButton('w-full')}</PhoneBar>
+        <PhoneBar
+          small={{ icon: <Icon.Check size={17} />, word: 'Review', width: 108 }}
+          className="-mx-4 mt-auto -mb-4"
+        >
+          {completeButton('h-12 flex-1')}
+        </PhoneBar>
       ) : null}
     </>
   );

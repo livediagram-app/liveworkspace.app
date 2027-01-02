@@ -23,7 +23,7 @@ async function teamOf(page: Page, admin: Someone, ...others: Someone[]) {
 
 const pick = async (page: Page, who: Someone) => {
   const name = page.getByRole('combobox', { name: 'Name' });
-  await expect(name).toHaveAttribute('placeholder', 'Type a name, or pick from your teams');
+  await expect(name).toHaveAttribute('placeholder', 'Type a name or pick a teammate');
   await name.fill(who.email.slice(0, 8));
   await page.getByRole('option', { name: new RegExp(who.email) }).click();
 };

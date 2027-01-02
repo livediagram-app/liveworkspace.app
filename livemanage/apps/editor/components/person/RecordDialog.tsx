@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { track } from '@/lib/telemetry';
 import { ActionsField, actionsFrom, writtenActions } from './ActionsField';
 import { TidyWithAi } from './AiDraft';
+import { useProblems } from './field-errors';
 import { Field, FormDialog } from './Form';
 import { recordHeroArt } from './hero-art';
 import { GoodOrBad } from './GoodOrBad';
@@ -43,6 +44,7 @@ const blank = (kind: Short['kind'], date: string): Short => {
 };
 
 const TITLES = { performance: 'What Happened', meeting: 'What It Was About' } as const;
+const MISSING = { performance: 'Say what happened.', meeting: 'Say what it was about.' } as const;
 const EXAMPLES = {
   performance: 'Led the checkout migration',
   meeting: 'Peak season planning',
@@ -72,7 +74,10 @@ export function RecordDialog({
   const mayEdit = row
     ? can(kind === 'comment' ? 'edit-comment' : 'edit', { mine: row.mine })
     : can(kind === 'comment' ? 'comment' : 'edit');
-  const ready = record.kind === 'comment' ? record.text.trim() : record.title.trim();
+  const problems = useProblems({
+    title: record.kind !== 'comment' && !record.title.trim() && MISSING[record.kind],
+    text: record.kind === 'comment' && !record.text.trim() && 'Write your comment.',
+  });
   const set = (next: Partial<Performance>) => setRecord((now) => ({ ...now, ...next }) as Short);
   const save = async () => {
     setBusy(true);
@@ -109,7 +114,8 @@ export function RecordDialog({
         ) : null
       }
       save={mayEdit ? (row ? 'Save' : `Add ${word}`) : null}
-      disabled={!ready || busy || newer}
+      disabled={busy || newer}
+      problems={problems}
       onSave={() => void save()}
       onClose={onClose}
     >
@@ -120,10 +126,11 @@ export function RecordDialog({
           <GoodOrBad good={record.good} onChange={(good) => set({ good })} />
         ) : null}
         {record.kind === 'comment' ? null : (
-          <Field label={TITLES[record.kind]}>
-            {(id) => (
+          <Field label={TITLES[record.kind]} wrong={problems.of('title')}>
+            {(id, told) => (
               <input
                 id={id}
+                {...told}
                 value={record.title}
                 maxLength={RECORD_LIMITS.title}
                 placeholder={EXAMPLES[record.kind]}
@@ -147,8 +154,8 @@ export function RecordDialog({
             />
           )}
         </Field>
-        <Field label={record.kind === 'comment' ? 'Comment' : 'Notes'}>
-          {(id) => (
+        <Field label={record.kind === 'comment' ? 'Comment' : 'Notes'} wrong={problems.of('text')}>
+          {(id, told) => (
             <WriteWithAi
               field={record.kind}
               name={record.kind === 'comment' ? 'Comment' : 'Notes'}
@@ -170,6 +177,7 @@ export function RecordDialog({
             >
               <textarea
                 id={id}
+                {...told}
                 value={record.text}
                 maxLength={RECORD_LIMITS.text}
                 onChange={(e) => set({ text: e.target.value })}

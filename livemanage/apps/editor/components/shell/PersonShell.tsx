@@ -69,19 +69,18 @@ const VIEW_WORDS: Readonly<Record<View, string>> = {
  *  team, and again as a move saves (`moves`), which may be after the Explorer closed. The file's own answer may be a
  *  minute behind. Where the two differ, the wider one is said. */
 function useWhoCanOpen(moving: boolean, moves: number) {
-  const { person, as, offline, draft, over } = usePersonPage();
-  const unlisted = offline || !!draft;
+  const { person, as, offline, over } = usePersonPage();
   const [shareable, setShareable] = useState(!!as.shareCode);
   useItemShareState({
     itemId: person.id,
-    serverStored: !unlisted,
+    serverStored: !offline,
     sessionShareCode: as.shareCode ?? null,
     shareDialogOpen: over?.kind === 'share',
     setShareable,
   });
   const password = useCallback(() => as.password ?? null, [as.password]);
   const item = useOpenItem(indexClient, person.id, as.shareCode ?? null, password, {
-    offline: unlisted,
+    offline,
     open: !moving && !over,
     changes: moves,
   });
@@ -99,9 +98,9 @@ const VIEW_ICONS: Readonly<Record<View, ReactNode>> = {
 
 /** How many actions are still open, in red once any is overdue. */
 function OpenCount() {
-  const { person, today, draft } = usePersonPage();
+  const { person, today } = usePersonPage();
   const open = openActions(person);
-  if (draft || open.length === 0) return null;
+  if (open.length === 0) return null;
   const late = open.filter(({ action }) => isOverdue(action, today)).length;
   return (
     <CountBadge
@@ -171,24 +170,24 @@ function WithSnapshots({ children }: { children: ReactNode }) {
 }
 
 export function PersonShell({ children }: { children: ReactNode }) {
-  const { person, as, offline, draft, setView, open, over } = usePersonPage();
+  const { person, as, offline, setView, open, over } = usePersonPage();
   const can = useCan();
   const [explorer, setExplorer] = useState<HTMLElement | null>(null);
   const [moves, setMoves] = useState(0);
   const moved = useCallback(() => setMoves((n) => n + 1), []);
   const { shareable, teamId } = useWhoCanOpen(explorer !== null, moves);
   const phone = useIsMobileViewport();
-  useModalGround(draft ? null : person.details.style.colour);
+  useModalGround(person.details.style.colour);
   useAiSourceScope({
-    itemId: offline || draft ? null : person.id,
-    teamId: offline || draft ? null : teamId,
+    itemId: offline ? null : person.id,
+    teamId: offline ? null : teamId,
     own: person.level === 'owner',
-    accountId: offline || draft ? null : as.who.id || null,
+    accountId: offline ? null : as.who.id || null,
   });
   const team = useSharedSpace(teamId) !== null;
   useEffect(() => {
-    if (!offline && !draft) sayItemOwner(person.id, person.ownerId);
-  }, [offline, draft, person.id, person.ownerId]);
+    if (!offline) sayItemOwner(person.id, person.ownerId);
+  }, [offline, person.id, person.ownerId]);
   const labelled = useButtonLabelsSetting();
   const sidebar = usePeopleSidebar();
   const { syncToCloud } = useOfflineMoves();
@@ -207,7 +206,7 @@ export function PersonShell({ children }: { children: ReactNode }) {
   const rows = useMoreRows();
 
   useEffect(() => {
-    if (draft || over) return;
+    if (over) return;
     const press = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !e.shiftKey && !e.altKey) {
         e.preventDefault();
@@ -216,7 +215,7 @@ export function PersonShell({ children }: { children: ReactNode }) {
     };
     window.addEventListener('keydown', press);
     return () => window.removeEventListener('keydown', press);
-  }, [draft, over]);
+  }, [over]);
 
   const command = (name: string, run: () => void, keywords = ''): Command => ({
     id: name,
@@ -329,7 +328,7 @@ export function PersonShell({ children }: { children: ReactNode }) {
             </footer>
           </div>
         </div>
-        {draft ? null : <ItemTools />}
+        <ItemTools />
         {inbox.notices}
         {explorer ? (
           <Explorer anchor={explorer} onMoved={moved} onClose={() => setExplorer(null)} />

@@ -7,7 +7,7 @@ import { API_BASE, apiFetch, apiHeaders } from '@/lib/api/core';
 import { useCan, usePersonPage } from './context';
 
 export function usePersonSnapshots() {
-  const { person, as, offline, draft } = usePersonPage();
+  const { person, as, offline } = usePersonPage();
   const can = useCan();
   const { shareCode } = as;
   const { id: viewerId } = as.who;
@@ -16,7 +16,7 @@ export function usePersonSnapshots() {
     [viewerId, shareCode],
   );
   return useItemSnapshotsDoor({
-    allowed: !offline && !draft && can('edit'),
+    allowed: !offline && can('edit'),
     itemUrl: `${API_BASE}/persons/${encodeURIComponent(person.id)}`,
     noun: 'person',
     viewerId,

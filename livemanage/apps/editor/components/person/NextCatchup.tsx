@@ -124,7 +124,9 @@ export function NextCatchup({ stacked }: { stacked: boolean }) {
   const anything = waiting.length > 0 || still.length > 0 || !!last;
   const day = draft?.record.date ?? next?.date ?? today;
   const start = can('edit') ? (
-    <div className={`flex gap-2.5 ${stacked ? 'flex-wrap *:flex-1' : ''}`}>
+    <div
+      className={`flex gap-2.5 ${stacked ? 'flex-wrap *:flex-1 max-[359px]:*:!px-3 max-[359px]:[&_svg]:hidden' : ''}`}
+    >
       {draft ? null : (
         <Press look="plain" onClick={() => open({ kind: 'details', plan: true })}>
           <Icon.Meeting size={17} />
