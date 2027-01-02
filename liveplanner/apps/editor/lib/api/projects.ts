@@ -1,6 +1,5 @@
 // Plan-level calls: load, create and save-meta, the shared-tabs summary, the snapshot, and the room ticket. Listing,
 // copying, deleting and sharing plans are the index's (@liveworkspace/workbench/lib/index-client.ts, the shared Explorer).
-import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import { withPreviewReader } from '@liveworkspace/media/preview-reader';
 import { isPasswordRefusal } from '@liveworkspace/workbench/lib/api/core';
 import type { ItemCreate, ItemTypeCatalogue } from '@liveplanner/items';
@@ -19,6 +18,7 @@ import type { Project, ProjectResponse, ProjectSummary } from '@liveplanner/api-
 import type { Tab } from '@liveplanner/project';
 import type { StarterRulesAsk } from './starter-rules-ask';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
+import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import { isOfflineId, offlineLoadProject, offlineSaveProjectMeta } from '../offline/offline-store';
 import { createOrResumeItem, type CreatedOrResumed, IndexError } from '@liveworkspace/index-client';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';

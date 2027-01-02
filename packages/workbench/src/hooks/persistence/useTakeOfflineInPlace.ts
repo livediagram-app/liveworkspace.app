@@ -33,32 +33,32 @@ export function createTakeOfflineInPlace({
   SYNC_SAVE_WAIT_MS,
 }: TakeOfflineInPlaceDeps) {
   return function useTakeOfflineInPlace(deps: {
-    documentId: string | null;
+    itemId: string | null;
     ownerId: string;
     hasUnsavedChanges: () => boolean;
-    setDocumentServerStored: (stored: boolean) => void;
-    refreshDocumentList: (ownerId: string) => void;
+    setServerStored: (stored: boolean) => void;
+    refreshList: (ownerId: string) => void;
   }): () => Promise<void> {
     const latest = useLatest(deps);
     return async () => {
-      const { documentId, ownerId, hasUnsavedChanges } = latest.current;
-      if (!documentId || ownerId === 'self') return;
+      const { itemId, ownerId, hasUnsavedChanges } = latest.current;
+      if (!itemId || ownerId === 'self') return;
       const deadline = Date.now() + SYNC_SAVE_WAIT_MS;
       while (hasUnsavedChanges()) {
         if (Date.now() > deadline) throw new SyncStillSavingError();
         await new Promise((r) => setTimeout(r, SAVE_POLL_MS));
       }
-      latest.current.setDocumentServerStored(false);
+      latest.current.setServerStored(false);
       try {
-        await takeCloudOffline(documentId, ownerId, null, () => latest.current.hasUnsavedChanges());
+        await takeCloudOffline(itemId, ownerId, null, () => latest.current.hasUnsavedChanges());
       } catch (e) {
         // Kept here as well, and so saved here.
-        if (!(e instanceof BothCopiesError)) latest.current.setDocumentServerStored(true);
+        if (!(e instanceof BothCopiesError)) latest.current.setServerStored(true);
         throw e;
       }
       // A template picked now has no server folder to go to.
-      if (readTemplatePick()?.itemId === documentId) handTemplatePick(null);
-      latest.current.refreshDocumentList(ownerId);
+      if (readTemplatePick()?.itemId === itemId) handTemplatePick(null);
+      latest.current.refreshList(ownerId);
       debugLog('[offline] taken offline in place');
       trackTakenOffline();
     };

@@ -22,12 +22,12 @@ export function useTakeOfflineInPlace(deps: {
 }): () => Promise<void> {
   const { projectId, ownerId } = deps;
   return useTakeItemOffline({
-    documentId: projectId,
+    itemId: projectId,
     ownerId,
     hasUnsavedChanges: () =>
       // A card or sheet change still waiting to be sent, too.
       deps.hasUnsavedChanges() || (projectId !== null && planChangesWait(projectId, ownerId)),
-    setDocumentServerStored: deps.setProjectServerStored,
-    refreshDocumentList: deps.refreshProjectList,
+    setServerStored: deps.setProjectServerStored,
+    refreshList: deps.refreshProjectList,
   });
 }

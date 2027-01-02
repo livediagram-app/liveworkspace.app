@@ -21,10 +21,10 @@ export function useTakeOfflineInPlace(deps: {
 }): () => Promise<void> {
   const { siteId, ownerId } = deps;
   return useTakeItemOffline({
-    documentId: siteId,
+    itemId: siteId,
     ownerId,
     hasUnsavedChanges: deps.hasUnsavedChanges,
-    setDocumentServerStored: deps.setSiteServerStored,
-    refreshDocumentList: deps.refreshSiteList,
+    setServerStored: deps.setSiteServerStored,
+    refreshList: deps.refreshSiteList,
   });
 }

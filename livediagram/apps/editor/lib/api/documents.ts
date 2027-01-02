@@ -1,6 +1,5 @@
 // Canvas-level calls: load, create and save-meta, the shared-tabs summary, the snapshot, and the room ticket.
 // Listing, copying, deleting and sharing canvases are the index's (@liveworkspace/workbench/lib/index-client.ts, the shared Explorer).
-import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import { withPreviewReader } from '@liveworkspace/media/preview-reader';
 import { isPasswordRefusal } from '@liveworkspace/workbench/lib/api/core';
 import {
@@ -17,6 +16,7 @@ import type { Appearance, Tab } from '@livediagram/document';
 import { createOrResumeItem, type CreatedOrResumed, IndexError } from '@liveworkspace/index-client';
 import { ITEM_GRANT_HEADER } from '@liveworkspace/index-client/browser';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
+import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import {
   isOfflineId,
   isOfflineIdSync,

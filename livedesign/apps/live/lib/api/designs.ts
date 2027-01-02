@@ -1,6 +1,5 @@
 // Design-level calls: load, create and save-meta, the shared-tabs summary, the snapshot, and the room ticket. Listing,
 // copying, deleting and sharing designs are the index's (@liveworkspace/workbench/lib/index-client.ts, the shared Explorer).
-import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import { withPreviewReader } from '@liveworkspace/media/preview-reader';
 import { isPasswordRefusal } from '@liveworkspace/workbench/lib/api/core';
 import {
@@ -15,6 +14,7 @@ import {
 import type { LiveDoc, DesignResponse, DesignSummary } from '@livedesign/api-schema';
 import type { Tab } from '@livedesign/design';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
+import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import { isOfflineId, offlineLoadDesign, offlineSaveDesignMeta } from '../offline/offline-store';
 import { createOrResumeItem, type CreatedOrResumed, IndexError } from '@liveworkspace/index-client';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';

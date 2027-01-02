@@ -1,6 +1,5 @@
 // Document-level calls: load, create and save-meta, the shared-tabs summary, the snapshot, and the room ticket.
 // Listing, copying, deleting and sharing documents are the index's (@liveworkspace/workbench/lib/index-client.ts, the shared Explorer).
-import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import { withPreviewReader } from '@liveworkspace/media/preview-reader';
 import { setKnowledgeTier } from '@/lib/knowledge-tier';
 import { isPasswordRefusal } from '@liveworkspace/workbench/lib/api/core';
@@ -17,6 +16,7 @@ import {
 import type { LiveDoc, DocumentResponse, DocumentSummary } from '@liveknowledge/api-schema';
 import type { KnowledgeStyle, Tab } from '@liveknowledge/document';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
+import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import {
   isOfflineId,
   offlineLoadDocument,

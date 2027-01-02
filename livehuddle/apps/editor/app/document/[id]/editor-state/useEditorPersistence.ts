@@ -209,11 +209,11 @@ export function useEditorPersistence({
   });
   // Take Offline in place, for the start screen's switch (docs/specs/006-document/offline-mode.md "Taking offline in place").
   const takeOfflineInPlace = useTakeOfflineInPlace({
-    documentId,
+    itemId: documentId,
     ownerId: selfParticipant.id,
     hasUnsavedChanges,
-    setDocumentServerStored: realtime.setDocumentServerStored,
-    refreshDocumentList: () => refreshDocumentList(),
+    setServerStored: realtime.setDocumentServerStored,
+    refreshList: () => refreshDocumentList(),
   });
   // Either move made in another tab of this browser: this one follows it in place.
   useFollowMove({
