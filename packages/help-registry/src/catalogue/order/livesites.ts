@@ -89,7 +89,7 @@ export const ORDER: readonly string[] = [
   'collaboration/live-presence',
   'explorer/explorer-page',
   'explorer/explorer-panel',
-  'explorer/list-and-card-views',
+  'explorer/card-and-details-views',
   'explorer/home',
   'explorer/activity',
   'explorer/recent',

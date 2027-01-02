@@ -7,39 +7,77 @@ import { Scene, Panel, Dialog, Button, Label } from '../primitives';
 import { capital } from '../noun';
 import { Switch } from './settings-dialog';
 
-/** The Trash view's list: how many it holds and Empty Trash, then each row with when it was deleted, the days it has
- *  left, Restore and Delete Forever. */
+/** A space's Trash in Details View (explorer TrashPane, DetailsView): how many it holds and Empty Trash, then the table:
+ *  each item's name, the day it was deleted, a meter of the days it has left, Restore and the Delete Forever bin. */
 export function TrashView({ noun }: { noun: string }) {
-  const rows: [string, string][] = [
-    ['Service map', 'Deleted 2 Oct · 25 days left'],
-    [`Untitled ${noun}`, 'Moved here 1 Oct because it was empty · 24 days left'],
+  const rows: [string, string, string, number][] = [
+    [`Untitled ${noun}`, '1 Oct, was empty', 'Deletes in 24 days', 0.8],
+    ['Service map', '2 Oct', 'Deletes in 25 days', 0.84],
   ];
   return (
     <Scene w={420} h={156} bg="plain">
       <Panel x={14} y={14} w={392} h={128}>
-        <Label x={30} y={36} size={11} weight={700} tone="strong">
+        <Label x={28} y={32} size={11} weight={700} tone="strong">
           {`${rows.length} items`}
         </Label>
-        <Label x={392} y={36} anchor="end" size={10} weight={600} tone="muted">
+        <Label x={392} y={32} anchor="end" size={10} weight={600} tone="muted">
           Empty Trash
         </Label>
-        <line x1={14} y1={52} x2={406} y2={52} className="stroke-slate-200" strokeWidth={0.75} />
-        {rows.map(([name, meta], i) => {
-          const y = 58 + i * 42;
+        <rect x={14.5} y={46} width={391} height={20} className="fill-slate-50" />
+        <line x1={14} y1={46} x2={406} y2={46} className="stroke-slate-200" strokeWidth={0.75} />
+        <line x1={14} y1={66} x2={406} y2={66} className="stroke-slate-200" strokeWidth={0.75} />
+        {(
+          [
+            [28, 'Name'],
+            [134, 'Deleted'],
+            [216, 'Time Left'],
+          ] as const
+        ).map(([x, label]) => (
+          <Label key={label} x={x} y={56} size={9} weight={600} tone="muted">
+            {label}
+          </Label>
+        ))}
+        {rows.map(([name, deleted, left, fill], i) => {
+          const y = 84 + i * 36;
           return (
             <g key={name}>
-              <rect x={28} y={y + 6} width={22} height={22} rx={5} className="fill-slate-100" />
-              <Label x={60} y={y + 11} size={11} weight={600} tone="strong">
+              {i > 0 ? (
+                <line
+                  x1={14}
+                  y1={y - 18}
+                  x2={406}
+                  y2={y - 18}
+                  className="stroke-slate-100"
+                  strokeWidth={0.75}
+                />
+              ) : null}
+              <Label x={28} y={y} size={10.5} weight={600} tone="strong">
                 {name}
               </Label>
-              <Label x={60} y={y + 31} size={10} tone="muted">
-                {meta}
+              <Label x={134} y={y} size={9} tone="muted">
+                {deleted}
               </Label>
-              {/* Restore and Delete Forever sit together at the right, on the name's line. */}
-              <Button x={220} y={y} w={58} h={18} label="Restore" />
-              <Label x={392} y={y + 10} anchor="end" size={10} weight={600} tone="muted">
-                Delete Forever
+              <rect x={216} y={y - 2} width={20} height={4} rx={2} className="fill-slate-200" />
+              <rect
+                x={216}
+                y={y - 2}
+                width={20 * fill}
+                height={4}
+                rx={2}
+                className="fill-slate-400"
+              />
+              <Label x={241} y={y} size={9} tone="muted">
+                {left}
               </Label>
+              <Button x={324} y={y - 9} w={50} h={18} label="Restore" />
+              {/* The Delete Forever bin. */}
+              <path
+                d={`M382 ${y - 4} h10 M385 ${y - 4} v-2 h4 v2 M383.5 ${y - 4} l0.7 9 h5.6 l0.7 -9`}
+                className="fill-none stroke-slate-500"
+                strokeWidth={1}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </g>
           );
         })}

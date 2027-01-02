@@ -159,7 +159,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'alignment-guides': '#22c55e',
   'toolbar-layout': '#0ea5e9',
   // Explorer section guides
-  'list-and-card-views': '#0ea5e9',
+  'card-and-details-views': '#0ea5e9',
   home: '#8b5cf6',
   activity: '#f43f5e',
   folders: '#f59e0b',
