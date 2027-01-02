@@ -339,7 +339,7 @@ export default function NewPerson() {
                     {accountUserId ? null : (
                       <a
                         href={authHrefWithReturn('/sign-in/', `/new${window.location.search}`)}
-                        className="font-semibold text-own-ink underline"
+                        className="font-semibold whitespace-nowrap text-own-ink underline"
                       >
                         Sign in
                       </a>

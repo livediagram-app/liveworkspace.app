@@ -131,7 +131,8 @@ export function PickField<T extends { key: string }>({
       setOpen(false);
     }
   };
-  // The field keeps the focus, and so the keyboard, while the list is used.
+  // The field keeps the focus, and so the keyboard, while the list is used. On `mousedown` alone: preventing `pointerdown`
+  // too loses a tap's click in WebKit, and so the pick.
   const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
   const row = (i: number) => ({
     id: `${listId}-${i}`,
@@ -200,7 +201,6 @@ export function PickField<T extends { key: string }>({
           id={listId}
           role="listbox"
           aria-label={heading}
-          onPointerDown={keepFocus}
           onMouseDown={keepFocus}
           className="fixed inset-auto z-10 m-0 flex flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-[14px] border border-edge bg-card p-1.5 text-ink shadow-[0_12px_32px_rgb(8_18_38/0.16)] dark:shadow-[0_12px_32px_rgb(0_0_0/0.5)]"
         >

@@ -285,6 +285,14 @@ describe('Job Role', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
+  it('keeps the focus by mousedown alone, as a prevented pointerdown loses a tap’s click in WebKit', () => {
+    render(<NewPerson />);
+    fireEvent.focus(role());
+    const row = within(screen.getByRole('listbox')).getAllByRole('option')[0]!;
+    // false: the event was cancelled.
+    expect(fireEvent.pointerDown(row)).toBe(true);
+    expect(fireEvent.mouseDown(row)).toBe(false);
+  });
   it('moves the highlight for a mouse, and not for a finger that may be scrolling', async () => {
     render(<NewPerson />);
     fireEvent.change(role(), { target: { value: 'recep' } });
