@@ -14,7 +14,7 @@ import {
   type PublishContext,
 } from './publish-service';
 import { publishStatus } from './publish-status';
-import { inTurn, runPublish } from './run-publish';
+import { inTurn, runPublish, type PublishingRule } from './run-publish';
 import { fontsFetch, memoryBucket, pngHeader, testRegistry } from './testing';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -418,4 +418,112 @@ it('a site with nothing stored any more has only its files to go', async () => {
     await clearPublished('site-1', { registry: w.registry.api, bucket: w.bucket, db: null }),
   ).toBe('cleared');
   expect(w.mine()).toEqual([]);
+});
+
+describe('a publish that never goes live, after the files were deleted', () => {
+  // Its uploads are under a site with no build: the next daily run must take them, with nothing to run after a crash.
+  async function cleared() {
+    const w = await unpublished();
+    expect(await w.clear()).toBe('cleared');
+    return w;
+  }
+  const due = (w: Awaited<ReturnType<typeof cleared>>) => w.registry.core.filesDue(10);
+  const failingCheck = (w: Awaited<ReturnType<typeof cleared>>) => {
+    const real = w.pc.pictures.media;
+    // One picture can't be had, once the others have been copied.
+    w.pc.pictures.media = async (id, from) => (id === 'img-hero' ? null : real(id, from));
+    return () => (w.pc.pictures.media = real);
+  };
+  const failingUpload = (w: Awaited<ReturnType<typeof cleared>>) => {
+    const real = w.bucket.put.bind(w.bucket);
+    (w.bucket as { put: unknown }).put = async (...args: Parameters<typeof real>) => {
+      if (String(args[0]).endsWith('menu/index.html')) throw new Error('storage');
+      return real(...args);
+    };
+    return () => ((w.bucket as { put: unknown }).put = real);
+  };
+
+  it('leaves nothing for good when a check stops it', async () => {
+    const w = await cleared();
+    failingCheck(w);
+    await expect(w.press('harbour')).rejects.toMatchObject({ error: 'checks_failed' });
+    expect(w.mine()).not.toEqual([]);
+    expect(due(w)).toEqual(['site-1']);
+    expect(await w.clear()).toBe('cleared');
+    expect(w.mine()).toEqual([]);
+    expect(due(w)).toEqual([]);
+  });
+
+  it('is due again before its first file is written, so a Worker that dies leaves nothing either', async () => {
+    const w = await cleared();
+    const real = w.bucket.put.bind(w.bucket);
+    const dueAtWrite: boolean[] = [];
+    (w.bucket as { put: unknown }).put = async (...args: Parameters<typeof real>) => {
+      if (String(args[0]).startsWith('sites/site-1/')) dueAtWrite.push(due(w).includes('site-1'));
+      return real(...args);
+    };
+    failingUpload(w);
+    await expect(w.press('harbour')).rejects.toThrow('storage');
+    expect(dueAtWrite.length).toBeGreaterThan(0);
+    expect(dueAtWrite).not.toContain(false);
+    expect(w.mine()).not.toEqual([]);
+    expect(await w.clear()).toBe('cleared');
+    expect(w.mine()).toEqual([]);
+  });
+
+  it('keeps every file of a retry that goes live, which the daily run then leaves alone', async () => {
+    const w = await cleared();
+    const mend = failingCheck(w);
+    await expect(w.press('harbour')).rejects.toThrow();
+    mend();
+    await w.press('harbour');
+    expect(due(w)).toEqual([]);
+    expect(await w.clear()).toBe('kept');
+    w.whole();
+  });
+
+  it('is not swept while the retry is under way', async () => {
+    const w = await cleared();
+    const mend = failingCheck(w);
+    await expect(w.press('harbour')).rejects.toThrow();
+    mend();
+    const retry = w.press('harbour');
+    expect(await w.clear()).toBe('busy');
+    await retry;
+    expect(await w.clear()).toBe('kept');
+    w.whole();
+  });
+
+  it('has a retry wait for the daily run taking what it left, and end whole', async () => {
+    const w = await cleared();
+    const mend = failingCheck(w);
+    await expect(w.press('harbour')).rejects.toThrow();
+    mend();
+    const slow = w.hold();
+    const sweeping = w.clear();
+    await slow.begun;
+    const retry = w.press('harbour');
+    await new Promise((r) => setTimeout(r, 20));
+    slow.open();
+    expect(await sweeping).toBe('cleared');
+    await retry;
+    expect(due(w)).toEqual([]);
+    w.whole();
+  });
+
+  it('is the same for a rule’s publish', async () => {
+    const w = await cleared();
+    failingUpload(w);
+    await expect(
+      runPublish(
+        {} as SiteEnv,
+        w.pc,
+        { ...WHO, name: 'harbour', rule: { key: 'r1', name: 'Every Friday' } as PublishingRule },
+        () => {},
+      ),
+    ).rejects.toThrow('storage');
+    expect(w.mine()).not.toEqual([]);
+    expect(await w.clear()).toBe('cleared');
+    expect(w.mine()).toEqual([]);
+  });
 });

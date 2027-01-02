@@ -591,6 +591,10 @@ export class RegistryCore {
     await this.syncSite(siteId);
     return true;
   }
+  filesComing(siteId: string): void {
+    this.ensure();
+    this.leavings.filesComing(siteId);
+  }
   filesDeleted(siteId: string): void {
     this.ensure();
     this.leavings.filesDeleted(siteId);

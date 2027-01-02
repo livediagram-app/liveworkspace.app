@@ -92,6 +92,7 @@ export function registryApiOf(core: RegistryCore): RegistryApi {
     settleHostname: async (cf, gone) => core.settleHostname(cf, gone),
     filesDue: async (n) => core.filesDue(n),
     claimFiles: (id) => core.claimFiles(id),
+    filesComing: async (id) => core.filesComing(id),
     filesDeleted: async (id) => core.filesDeleted(id),
     filesLater: async (id) => core.filesLater(id),
     dropOldReports: async () => core.dropOldReports(),

@@ -87,6 +87,7 @@ export type RegistryApi = {
       | 'settleHostname'
       | 'filesDue'
       | 'claimFiles'
+      | 'filesComing'
       | 'filesDeleted'
       | 'filesLater'
       | 'dropOldReports'
@@ -256,6 +257,9 @@ export async function publishSite(
             reason: check.reason,
           });
   }
+
+  // Before the first file is written: one that fails, stops or dies from here leaves nothing for good.
+  if (filesDeleted(reg)) await pc.registry.filesComing(pc.siteId);
 
   const { built, left } = await builtWith(pc, reg, input, emit);
   const buildId = await sendLive(

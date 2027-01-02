@@ -19,8 +19,9 @@ export class RegistryLeavings {
 
   // ---- Published files ------------------------------------------------------------------------------------------------
 
-  // Unpublished now, and for 30 days by both clocks: since it was, and since its files may count from. One whose
-  // deletion stopped part way has no build any more, and is still due.
+  // Unpublished now, and for 30 days by both clocks: since it was, and since its files may count from. `clearing`: it
+  // may have files with no build to point at (a deletion that stopped part way, or a publish after one that hasn't
+  // gone live), and is due all the same.
   private static readonly DUE = `state = 'unpublished' AND unpublished_at IS NOT NULL
     AND MAX(unpublished_at, COALESCE(files_from, 0)) <= ? AND (build_id IS NOT NULL OR clearing = 1)`;
 
@@ -49,6 +50,12 @@ export class RegistryLeavings {
       siteId,
     );
     return true;
+  }
+
+  /** A publish is about to put files under a site that has none. Until it goes live (which clears this) they are the
+   *  daily run's to delete, whatever becomes of the publish. */
+  filesComing(siteId: string): void {
+    this.sql.run('UPDATE sites SET clearing = 1 WHERE site_id = ? AND build_id IS NULL', siteId);
   }
 
   /** A site's files are gone. */

@@ -119,6 +119,9 @@ export class SiteRegistry extends DurableObject<Env> {
   claimFiles(siteId: string) {
     return this.core.claimFiles(siteId);
   }
+  filesComing(siteId: string) {
+    return this.core.filesComing(siteId);
+  }
   filesDeleted(siteId: string) {
     return this.core.filesDeleted(siteId);
   }
