@@ -155,12 +155,14 @@ interface ValueKind {
 }
 ```
 
-`defineItemKinds({ itemWord, collab, tabTemplates, triggers?, conditions?, actions?, values?, unavailableSteps? })`
+`defineItemKinds({ itemWord, collab, tabTemplates, triggers?, conditions?, actions?, values?, unavailableSteps?, hidden? })`
 answers `ItemKinds`: the shared kinds below and the app's own, as lists (`triggers`, `conditions`, `actions`,
 `values`) and lookups (`trigger(kind)`, `condition(kind)`, `action(kind)`, `value(name)`, `unavailable(kind)`). A kind
 registered twice throws. `unavailableSteps` lists the steps the app no longer offers, each `{ kind, name, reason }`
 (automations.md "A step an app no longer offers"): `unavailable(kind)` answers one only when no action of that kind
-is registered, and a kind both offered and listed throws. An app writes each
+is registered, and a kind both offered and listed throws. `hidden` names shared triggers and steps the app has no use for:
+each keeps its definition, so a saved rule reads and runs, and `offered(kinds)`, which the pickers, the format and the
+agents' enum read, leaves it out. An app writes each
 definition through `defineTrigger`, `defineCondition` or `defineAction`, which type its functions over its own part.
 
 ### The shared kinds
@@ -269,7 +271,15 @@ text is cleaned of links the person did not write). `summariseRequest(text)` (th
 
 `ItemTemplate<Id, Category>` is stage 1's template over `ItemTemplateItem` (the outline's names and the saver's time
 zone), with picks `tab`, `snapshot`, `connection`, `template` and `person`; `itemPicksLeft(body, picks)`. The package
-ships no template.
+ships no template. A template may also carry `words`, `questions`, `needs` and `follow`.
+
+**Questions (questions.ts).** `ItemQuestion { id, kind, label, at, sets, optional? }` names the part of the rule it is
+about by its path (`trigger`, `steps.0`, `steps.0.then.0`, `steps.0.conditions.0`) and the fields it fills.
+`questionPart` and `withPart` read and change that part; `leftToAnswer` is what is still empty; `withoutUnasked` drops the
+part of an optional one left open. `startTemplate(template, item, answers)` sets answers in place as an agent gives them,
+an object of the fields or a lone field's value, then the template's `follow` (words that name the dates answered).
+`templatesOn(templates, rules, item)` is which ones the rules do already: by name, or by a trigger and steps no other
+template shares.
 
 `rulesForFile(rules)` keeps each rule's body and whether it was on. `rulesFromFile(value, kinds, { stamp, tabs?,
 copy? })` reads them back through the check: new ids, tab ids remapped by `tabs` (one the map lacks is left empty),
@@ -535,10 +545,13 @@ packages/agent-verbs/src/
   rules/rule-refusals.ts    createRuleRefusal: the routes' codes in words, the rest the product's apiRefusalOf
   rules/rule-read.ts        readRuleListing: one read of the list (it carries the tabs and people), one of the runs
   rules/rule-changes.ts     applyRuleChanges: the changes in order over the list read once, a refusal stopping them
+  rules/rule-starters.ts    an app's ready-made rules (RuleProduct.starters): listedStarters, and starterBody, a
+                            template's rule with its answers, as `start` adds it
   rules/rule-run.ts         createRuleRun(binding, apiRefusalOf): the three above bound to a product
   mcp/rule-tools.ts         createRuleTools(binding, idKey): list_rules and change_rules, the format itemRuleFormat
-                            writes, spelled out once on add's rule (set and test point at it)
-  verbs/rule.ts             createRuleVerbs: the CLI's rule verbs; ruleGuide, the `guide rules` topic
+                            writes, spelled out once on add's rule (set and test point at it); `templates`
+                            and `start` only with starters
+  verbs/rule.ts             createRuleVerbs: the CLI's rule verbs (`templates` and `start` with starters); ruleGuide, the `guide rules` topic
 ```
 
 Each app's `packages/agent-verbs/src/rules/index.ts` binds `RULE_PRODUCT` (its `AGENT_PRODUCT`, its `KINDS`, its

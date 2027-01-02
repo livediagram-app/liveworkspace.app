@@ -145,9 +145,15 @@ export interface ItemAutomationsKitInput {
     categories: readonly { id: string; name: string }[];
     tones?: Readonly<Record<string, SceneTone>>;
     scenes?: Readonly<Record<string, ItemVignette>>;
+    /** What makes the gallery suggest (ui.md "The suggesting gallery"). `rulePicture(body, kinds, own)`
+     *  (rule-picture.ts) draws a rule as its row of icons, the shared kinds worded already. */
+    guided?: GuidedTemplates;
   };
   /** Describe a Rule's example chips and the box's placeholder. */
-  describe: { examples: readonly { label: string; text: string }[]; placeholder: string };
+  describe: {
+    examples: readonly { label: string; text: string; template?: string }[];
+    placeholder: string;
+  };
   /** The help article's button in the Rules tab's empty state ("How Rules Work"). */
   helpButton: ReactNode;
   /** The index's client, for the item's connections. */

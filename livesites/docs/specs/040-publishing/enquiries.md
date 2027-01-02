@@ -23,7 +23,8 @@ a channel, a Space, a web address.
 
 **Sent once.** The enquiry's id is the post's own id, so a second press or a refresh is the same enquiry. Each place is
 noted as it is tried, so one already reached is never sent to again by itself. An email that left with no answer about
-whether it arrived is not sent again by itself either: the enquiry says so, and a person may send it on.
+whether it arrived is not sent again by itself either: the enquiry says so, and a person may send it on. What a rule
+sends after a Wait is a place of its own, so Follow Up if Nobody Has Replied reaches someone who already had the answer.
 
 **Nothing waits for ever.** An enquiry older than 2 minutes with no result (the site restarted, the queue was full) is
 started again, looked for every 10 minutes. The site is woken for that only while one waits.
@@ -59,6 +60,7 @@ run however many places.
 - **It is found by what it does**: its trigger and this section's id. The switches in the form's settings change it only
   while it is plain steps in a row, each a place. With a condition, an If / Else, a Wait or any other step, or with two rules
   for the form, the settings list where answers go and offer **Open Rule**. They never rewrite a rule they can't show.
+  A rule that sends nothing until a Wait is past (Follow Up if Nobody Has Replied) doesn't count as a second one.
 - **Switched off on purpose stays off.** The site remembers that a form has had its rule, so deleting the rule, or
   turning every place off, is never undone by opening the site again.
 - **If one step fails, the others still go.** For this trigger alone. The run is then Failed, and ten in a row pause

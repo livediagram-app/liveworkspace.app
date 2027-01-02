@@ -592,11 +592,13 @@ once for every product with item rules (`@liveworkspace/agent-verbs/mcp/rule-too
 `@liveworkspace/agent-verbs/rules`) with this product's kinds, so the rule format in the tool is this product's
 triggers, conditions, steps and values.
 
-- **`list_rules`**: `{ siteId, rule?, runs?, limit? }`. Read. Every rule in order with its sentence, on or off,
+- **`list_rules`**: `{ siteId, rule?, runs?, limit?, templates? }`. Read. Every rule in order with its sentence, on or off,
   paused, needs attention, last run, runs this week and next run, and the site's tabs and people; `rule` (an id or
-  exact name) adds its whole body, `runs: true` the recent Audit Trail (20, up to 50). A read-only token may call it.
+  exact name) adds its whole body, `runs: true` the recent Audit Trail (20, up to 50), `templates: true`
+  the gallery's ready-made rules with what each asks. A read-only token may call it.
 - **`change_rules`**: `{ siteId, changes }`. Destructive (it deletes rules). Up to 20 changes in order: `add {rule}`,
-  `set {rule, …}`, `on`, `off`, `duplicate` and `delete {rule}`, `test {rule, tab?}` and `run {rule, tab?}`. Tabs and
+  `set {rule, …}`, `on`, `off`, `duplicate` and `delete {rule}`, `test {rule, tab?}` and `run {rule, tab?}`, and
+  `start {template, answers?, name?, timeZone?}`, a ready-made rule with its answers. Tabs and
   people may be named by id or name. A refusal is a tool error in words, naming what was applied before it: an
   Editor of the whole site only (`automations_need_editor`), a read-only token (`read_only_token`), Revert to Snapshot
   saved only by a person (`automation_needs_a_person`), a rule that does not read (the engine's path and reason), the

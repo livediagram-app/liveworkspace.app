@@ -237,6 +237,7 @@ a baseline pass.
 | `…/automations/automation-runs.test.ts`         | Scheduled, revert, a saved Add a Tab loaded, skipped and refused, email, Summarise, a hook            |
 | `…/automations/rules-file.test.ts`              | the file, an import, Make a Copy                                                                      |
 | `…/automations/kit.test.ts`                     | the outline, the text, no `owns`, no `addTab`, email to a person                                      |
+| `…/automations/site-templates.test.ts`          | every template from its answers to what it did, in the real room; who may turn one on                 |
 | `apps/api/test/workerd-automations/`            | the real room on workerd                                                                              |
 
 The workerd test runs the real `SiteRoom` through the platform's harness
@@ -266,10 +267,13 @@ apps/live/components/automations/
   SiteAutomationsScreen.tsx  lazy: AutomationsKitProvider + AutomationsDialog over the kit
   SiteAutomationsGate.tsx    lazy: AutomationsSyncGate with the workbench's SyncGateDialog over SyncSitePrompt
   site-kit.tsx               SITE_AUTOMATIONS_KIT (defineItemAutomationsKit), the describe examples
+  site-guided.tsx            SITE_GUIDED: what makes the gallery suggest, "Templates" below
+  site-picture-kinds.ts      sitePicture: a rule as a row of icons, in the site's words
   site-scenes.tsx            the own triggers' and steps' vignettes
   site-refs.ts               the open site's sections and sources, held while neither changes
   website-panels.tsx         the panels of Connected Content Changed, Changes Waiting, Show or Hide a Section
 apps/live/components/shortcuts/   "Shortcuts" below
+apps/live/components/offers/      "Offers" below
 apps/live/components/dialogs/SyncSitePrompt.tsx  `title` and `signInHref` (Sign In in place of Sync Site)
 apps/live/components/dialogs/ShareOfflineGate.tsx  the workbench's SyncGateDialog over SyncSitePrompt
 apps/live/components/chrome/ChromeControls.tsx     the Tools row (useAutomationsToolsItem), after Search
@@ -307,8 +311,8 @@ the same view; `name` falls back to "Untitled site".
 | `own.triggers` | `agent_changed`: picture and `TabTriggerPanel`; the website's four                        |
 | `own.actions`  | Publish Site (a note: what goes, as whom, never a first publish); Show or Hide a Section  |
 | `useOwned`     | `useSiteRefs`, so a rule naming a section or source now gone says so before the api does  |
-| `templates`    | `SITE_TEMPLATES`, `TEMPLATE_CATEGORIES`; pictures composed (`ItemTemplateScene`)          |
-| `describe`     | three examples and a placeholder for a site                                               |
+| `templates`    | `SITE_TEMPLATES`, `TEMPLATE_CATEGORIES`; `guided`: `SITE_GUIDED`                          |
+| `describe`     | four of the templates in a person's words, each naming its `template`                     |
 | `helpButton`   | `HelpArticleLink article="automations" variant="button" label="How Rules Work"`           |
 | the rest       | as livediagram's: `indexClient`, `useAuthHrefs().signInHref`, `WEBHOOK_SIGNATURE_HEADER`  |
 
@@ -318,13 +322,50 @@ the same view; `name` falls back to "Untitled site".
 
 ### Templates
 
-`SITE_TEMPLATES` is the spec's table in its order, each `ItemTemplate` building a fresh body in the person's time
-zone. Picks: `steps.0: connection` for Feedback to Slack, Tell Slack When This Changes, Access
-Requests to Slack and Tell Slack When a Publish Fails; the section of Put an Offer Up and Take It Down; the part of Event Finished and Update From a Plan; `steps.1: connection` for Ready for Build; none else. Ids: `publish-friday`, `republish-content`,
-`publish-approved`, `tell-me-live`, `publish-failed`, `changes-waiting`, `offer-dates`, `holidays`, `sale`, `event-finished`, `update-from-plan`, `feedback-slack`, `feedback-done`,
-`ready-for-build`, `slack-on-change`, `snapshot-friday`, `weekly-summary`, `agent-edits`,
-`still-current`, `access-slack`. Categories: `website` Run the Website, `feedback` Feedback and Handoff, `loop` Stay in the Loop, `safe` Keep It
-Safe, `library` Agents.
+`SITE_TEMPLATES` (`packages/design/src/automations/templates.ts`) is the spec's table in its order, each an `ItemTemplate`
+building a fresh body in the person's time zone, with the `words` it is searched by, its `questions` and its `needs`. An
+id is its telemetry type, so each stays short. Dates start at the next Christmas, the next June or tomorrow
+(`nextDayOfYear`, `addDays`).
+
+| Category                | Ids                                                                                                                                            |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `publishing` Publishing | `publish-friday`, `publish-approved`, `tell-me-live`, `changes-waiting`, `publish-tell`, `publish-webhook`                                     |
+| `enquiries` Enquiries   | `enquiry-email`, `enquiry-card`, `enquiry-slack`, `enquiry-person`, `enquiry-follow`                                                           |
+| `dates` Dates           | `holidays`, `sale`, `event-finished`, `summer-hours`                                                                                           |
+| `fresh` Fresh Content   | `republish-content`, `update-from-plan`, `share-news`, `month-record`, `still-current`                                                         |
+| `watching` Watching     | `problem-found`, `publish-failed`, `weekly-summary`, `snapshot-friday`, `snapshot-quiet`, `reset-practice`                                     |
+| `teamwork` Teamwork     | `feedback-slack`, `feedback-done`, `thread-sorted`, `jobs-plan`, `job-done`, `welcome-editors`, `access-slack`, `agent-edits`, `version-notes` |
+
+- **Which come first** (`suggest.ts`): `FIRST_FOR`, three a kind of site; `suggestedFor(kind, { on, form, offered })`
+  gives the place of one that is on to the next in its group. The kind is `siteKindOf(settings.template)`, a table of two
+  words a template in `@livesites/templates/site/kinds` (held to the templates by `site-kinds.test.ts`), as the templates
+  themselves are far too heavy to load for it.
+- **The gallery's own half** (`components/automations/site-guided.tsx`, `SITE_GUIDED`): the suggestion, the groups' icons,
+  the search's words, the needs `form` and `connected` (each goes to the add bar's flyout, `requestBarFlyout`), and the
+  questions only a site asks: `part` (the page to press, `PickWindow`), `answer_plan`, `source`. `useGuess` starts Event
+  Finished on the button that books (`bookingButton`) and Update From a Plan on the one plan shown.
+- **The picture** (`site-picture-kinds.ts`): `sitePicture(body)`, the site's kinds in a word or two each over the
+  platform's `rulePicture`. The gallery, the offers and the dashboard draw the same one.
+- **The three with dates** open in the timed changes' window: `timed/open-with-dates.ts`, from the gallery's `open` and
+  from the offers.
+- **Not a site's**: `NOT_A_SITES` (`tab_added`, `tab_removed`, `site_publish`), the registry's `hidden`.
+
+### Offers
+
+`apps/live/components/offers/` (automations.md "Offered where it helps"), each place one line over `lazy.ts`.
+
+| File                  | Holds                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `lazy.ts`             | the four doors, a chunk each; nothing else (`offers-lazy.test.ts`)                                           |
+| `use-offers.ts`       | the site's rules (the list the shortcuts share), which templates are on (`templatesOn`), what may be offered |
+| `OfferRows.tsx`       | a template a row: icon, name, sentence                                                                       |
+| `PublishOffers.tsx`   | the Publish panel's, only while `allQuiet`; the holidays first from October (`holidaysAhead`)                |
+| `PlaceOffers.tsx`     | under Where Answers Go, and in Connect Content                                                               |
+| `DashboardOffers.tsx` | the card, and `nextRuleWords` once all are on                                                                |
+
+`useOffers` is null without `AutomationsAccess`, and while the rules are loading or refused. It asks for nothing of its
+own: the list is the one read the shortcuts make, and a form's state is what the Publish panel has read already
+(`useKnownForms`). One opened from a place is the template's window alone (`{ view: 'templates', start, alone: true }`).
 
 ### The door
 
@@ -390,26 +431,29 @@ anyone but a signed-in Editor of the whole site.
 
 ### Editor tests
 
-| File                                                     | Holds                                                                |
-| -------------------------------------------------------- | -------------------------------------------------------------------- |
-| `packages/design/src/automations/templates.test.ts`      | the twenty; each reads once picked; exactly its picks left           |
-| `components/automations/site-automations-lazy.test.ts`   | the editor's first load reaches the door and `…/item/plumbing` alone |
-| `components/automations/site-item.test.tsx`              | the view, its people, its identity through an edit                   |
-| `components/automations/site-plumbing.test.ts`           | every event's call; the routes' address                              |
-| `components/automations/site-automations-roles.test.tsx` | the row by share role, each gate's dialog, the scope's identity      |
-| `components/automations/site-scenes.test.tsx`            | each own trigger's picture; the kit builds; the describe examples    |
-| `lib/telemetry-coverage.test.ts`                         | the new pairs in the manifest                                        |
+| File                                                       | Holds                                                                                                               |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `packages/design/src/automations/templates.test.ts`        | the thirty-five; every trigger and step used; each reads once answered                                              |
+| `packages/design/src/automations/suggest.test.ts`          | which come first, for each kind of site                                                                             |
+| `components/automations/site-guided.test.tsx`              | every template opened over the site's kit, each question asked; what is missing; the examples build their templates |
+| `components/offers/offers.test.tsx`, `offers-lazy.test.ts` | each place, when and to whom; what the first load reaches                                                           |
+| `components/automations/site-automations-lazy.test.ts`     | the editor's first load reaches the door and `…/item/plumbing` alone                                                |
+| `components/automations/site-item.test.tsx`                | the view, its people, its identity through an edit                                                                  |
+| `components/automations/site-plumbing.test.ts`             | every event's call; the routes' address                                                                             |
+| `components/automations/site-automations-roles.test.tsx`   | the row by share role, each gate's dialog, the scope's identity                                                     |
+| `components/automations/site-scenes.test.tsx`              | each own trigger's picture; the kit builds; the describe examples                                                   |
+| `lib/telemetry-coverage.test.ts`                           | the new pairs in the manifest                                                                                       |
 
 ## Agents
 
 The shared rule tools ([item-engine.md "Agents"](../../../../../liveworkspace/docs/specs/018-automations/blueprints/item-engine.md#agents))
 bound in this product's agent-verbs package:
 
-| File                                         | Holds                                                                                                                     |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `packages/agent-verbs/src/rules/index.ts`    | `RULE_PRODUCT` (`AGENT_PRODUCT`, `KINDS` from `@livesites/design/automations`, `TEMPLATES`'s kinds and titles), `ruleRun` |
-| `packages/agent-verbs/src/mcp/rule-tools.ts` | `mcpListRules`, `mcpChangeRules` (`createRuleTools`), in `MCP_TOOL_VERBS`                                                 |
-| `packages/agent-verbs/src/rules/index.ts`    | also `ruleVerbs`, the `rule` verbs (`createRuleVerbs` over its addressing), in `VERBS`; `guide rules`                     |
+| File                                         | Holds                                                                                                                                                                                                                                                                             |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/agent-verbs/src/rules/index.ts`    | `RULE_PRODUCT` (`AGENT_PRODUCT`, `KINDS` from `@livesites/design/automations`, `TEMPLATES`'s kinds and titles, and `SITE_TEMPLATES` as `starters`, which gives `list_rules` its `templates`, `change_rules` its `start` and the CLI `rule templates` and `rule start`), `ruleRun` |
+| `packages/agent-verbs/src/mcp/rule-tools.ts` | `mcpListRules`, `mcpChangeRules` (`createRuleTools`), in `MCP_TOOL_VERBS`                                                                                                                                                                                                         |
+| `packages/agent-verbs/src/rules/index.ts`    | also `ruleVerbs`, the `rule` verbs (`createRuleVerbs` over its addressing), in `VERBS`; `guide rules`                                                                                                                                                                             |
 
 `apps/mcp/src/rule-tools.ts` registers the two tools; `apps/cli` maps them to `rule ls` and `rule set` in its tool
 names and names `rule` on the top help's last line. Tests: `packages/agent-verbs/src/verbs/rule.test.ts` (catalogue, format, listing, a
