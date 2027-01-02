@@ -9,7 +9,7 @@ import { TURNSTILE_ORIGIN } from '@/lib/turnstile';
 import { siteAppearanceBootScript } from '@/lib/appearance/appearance-keys';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { firstTouchBootScript } from '@liveworkspace/attribution';
-import { CONSENT_PREFERENCE_KEYS } from '@/lib/consent';
+import { CONSENT_PREFERENCE_KEYS } from '@/lib/consent-keys';
 
 // liveworkspace.app (liveworkspace/docs/specs/010-site/site.md). Trusted Types before anything else: the default
 // policy and the violation log, and this site's own scripts, under its asset prefix (next.config.ts),
