@@ -27,6 +27,7 @@ import {
   type DashProOffer,
 } from './pro-offer';
 import { GlobeIcon, SparkleIcon } from '../../ui/icons';
+import { OFFER_GROUND, OfferLights } from '../../ui/picture-ground';
 import { HistoryIcon, ImageIcon } from '../../ui/library-icons';
 
 export function ProCard({
@@ -164,21 +165,10 @@ function ProCardBody({
     <section
       aria-label={UPGRADE_LABEL}
       data-space-dash-pro={organisation ? 'organisation' : offer.kind}
-      className={`relative isolate flex flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-800 p-5 text-white shadow-[0_18px_40px_-18px_color-mix(in_srgb,var(--color-brand-700)_70%,transparent)] ring-1 ring-white/10 ${className}`}
+      className={`relative isolate flex flex-col overflow-hidden rounded-2xl p-5 ${OFFER_GROUND} shadow-[0_18px_40px_-18px_color-mix(in_srgb,var(--color-brand-700)_70%,transparent)] ring-1 ring-white/10 ${className}`}
     >
       {/* Light behind it: two soft glows and a faint grid, so it reads as the one card that offers something. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-20 -top-24 -z-10 size-64 rounded-full bg-fuchsia-400/30 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-28 -left-16 -z-10 size-64 rounded-full bg-sky-400/20 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 opacity-[0.08] [background-image:linear-gradient(white_1px,transparent_1px),linear-gradient(90deg,white_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]"
-      />
+      <OfferLights glow="bg-fuchsia-400/30" />
       <div className="flex items-center gap-2">
         <span className="inline-flex h-6 items-center gap-1 rounded-full bg-white/15 px-2.5 text-[11px] font-semibold uppercase tracking-wider ring-1 ring-white/25 backdrop-blur">
           <SparkleIcon />

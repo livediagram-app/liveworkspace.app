@@ -11,7 +11,10 @@ import {
   teamDriveCopy,
   teamDriveSeen,
   teamDriveError,
+  teamDriveExpected,
+  teamDriveMood,
   teamDriveNeedsPro,
+  teamDrivePicture,
   teamDriveRowOf,
   teamDriveSince,
   teamDriveStatusOptions,
@@ -250,5 +253,56 @@ describe('teamDriveSeen', () => {
       teamDriveSeen({ kind: 'member', connection: { ...member, paused: false } as never }),
     ).not.toBe(teamDriveSeen({ kind: 'member', connection: { ...member, paused: true } as never }));
     expect(teamDriveSeen({ kind: 'member', connection: null })).toBe('none');
+  });
+});
+
+// Work Tracker 2188: the picture over the card for each plan, connection and pause.
+describe('the card’s picture', () => {
+  const at = (over: Partial<TeamDriveConnection>): TeamDriveRow => ({
+    kind: 'connected',
+    connection: { ...C, ...over },
+  });
+  it.each([
+    ['not set up', { kind: 'not_connected', included: true }, 'quiet', false],
+    ['still asking', { kind: 'checking' }, 'quiet', false],
+    ['on Free', { kind: 'not_connected', included: false }, 'offer', false],
+    ['syncing', at({}), 'calm', false],
+    ['back on Free', at({ reason: 'plan' }), 'offer', true],
+    ['paused by an admin', at({ reason: 'admin' }), 'quiet', true],
+    ['needing its connector', at({ reason: 'revoked', status: 'needs_reconnect' }), 'warn', true],
+    ['its connector no longer an admin', at({ reason: 'admin_left' }), 'warn', true],
+    ['not read', { kind: 'unreachable' }, 'warn', true],
+  ] as [string, TeamDriveRow, string, boolean][])('%s', (_, row, tone, stopped) => {
+    expect(teamDrivePicture(row, false)).toEqual({ tone, stopped });
+  });
+
+  it('warns while Google Drive can’t be reached, and shows a member a sync on or held', () => {
+    expect(teamDrivePicture(at({}), true)).toEqual({ tone: 'warn', stopped: true });
+    const member = (paused: boolean): TeamDriveRow => ({
+      kind: 'member',
+      connection: {
+        view: 'member',
+        connected: true,
+        paused,
+        connectedBy: { name: 'Ann', you: false },
+      },
+    });
+    expect(teamDrivePicture(member(false), false)).toEqual({ tone: 'calm', stopped: false });
+    expect(teamDrivePicture(member(true), false)).toEqual({ tone: 'calm', stopped: true });
+  });
+
+  it('says how each status reads beside its words', () => {
+    const mood = (text: string, warn = false) => teamDriveMood({ text, warn });
+    expect(mood('Syncing…')).toBe('live');
+    expect(mood('Copying 3 of 12…')).toBe('live');
+    expect(mood('Last synced 2 min ago')).toBe('good');
+    expect(mood('Not connected')).toBe('plain');
+    expect(mood('Paused', true)).toBe('warn');
+  });
+
+  it('expects what the page already knows', () => {
+    expect(teamDriveExpected(true, true)).toBe('synced');
+    expect(teamDriveExpected(false, true)).toBe('pro');
+    expect(teamDriveExpected(false, false)).toBe('setup');
   });
 });
