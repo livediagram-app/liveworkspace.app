@@ -2,7 +2,12 @@
 // Dashboard"), with no React: the most used pictures, the storage split by format, the people and what each is doing,
 // the words for a count, a time and an event. Each runs once per change of its inputs, never per render.
 
-import type { ItemEditor, SpaceActivityType, SpaceDashCount } from '@liveworkspace/index-client';
+import type {
+  ItemEditor,
+  SpaceActivityType,
+  SpaceDashCount,
+  SpaceDashFiles,
+} from '@liveworkspace/index-client';
 import { isTrashExpired, trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
 import { agentForPerson } from '@liveworkspace/ui/agent-for-person';
 import { dateFormat, TIME } from '@liveworkspace/ui/date-format';
@@ -57,8 +62,8 @@ export function topImages(
   return { top: ranked.slice(0, max), items: placing.size };
 }
 
-/** The formats the storage bar names, in its order; the rest are Other. */
-export const STORAGE_FORMATS = ['PNG', 'JPEG', 'SVG', 'GIF', 'WebP', 'Other'] as const;
+/** What the storage bar names, in its order: each format of picture, the rest as Other, then the space's own files. */
+export const STORAGE_FORMATS = ['PNG', 'JPEG', 'SVG', 'GIF', 'WebP', 'Other', 'Files'] as const;
 export type StorageFormat = (typeof STORAGE_FORMATS)[number];
 
 function formatOf(image: GalleryImage): StorageFormat {
@@ -81,8 +86,11 @@ export type StorageSplit = {
   parts: { format: StorageFormat; bytes: number }[];
 };
 
-/** The space's pictures' bytes, all told and by format. */
-export function storageSplit(images: readonly GalleryImage[]): StorageSplit {
+/** The space's bytes, all told and by format: its pictures', then the files it keeps (none known from an older index). */
+export function storageSplit(
+  images: readonly GalleryImage[],
+  files: SpaceDashFiles = { count: 0, bytes: 0 },
+): StorageSplit {
   const by = new Map<StorageFormat, number>();
   let total = 0;
   for (const image of images) {
@@ -91,9 +99,10 @@ export function storageSplit(images: readonly GalleryImage[]): StorageSplit {
     const format = formatOf(image);
     by.set(format, (by.get(format) ?? 0) + bytes);
   }
+  if (files.bytes > 0) by.set('Files', files.bytes);
   return {
-    total,
-    count: images.length,
+    total: total + files.bytes,
+    count: images.length + files.count,
     parts: STORAGE_FORMATS.flatMap((format) => {
       const bytes = by.get(format) ?? 0;
       return bytes > 0 ? [{ format, bytes }] : [];

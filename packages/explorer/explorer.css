@@ -6,6 +6,8 @@
 @source './src';
 /* The shared design system it draws with (@liveworkspace/ui): buttons, count badges, empty states, hover cards. */
 @source '../ui/src';
+/* A file opened over the Explorer (@liveworkspace/file-viewer). */
+@source '../file-viewer/src';
 /* The Share dialog's Community tab (@liveworkspace/community-ui). */
 @source '../community-ui/src';
 

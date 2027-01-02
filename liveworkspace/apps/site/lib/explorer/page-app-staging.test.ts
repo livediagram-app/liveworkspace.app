@@ -3,11 +3,11 @@
 // The Explorer on staging.liveworkspace.app, which has no app of its own: every link to an app (an item, New, a
 // template, a share link) goes to that app's staging origin, never production's (Work Tracker 1446).
 import { describe, expect, it } from 'vitest';
-import type { Item } from '@liveworkspace/index-client';
+import type { App, Item } from '@liveworkspace/index-client';
 import { appOrigin, pageApp } from './page-app';
 import { appItemHref, itemHref, newItemHref, shareUrl, startHref } from './host';
 
-const item = { app: 'liveplanner', id: 'p1' } as Item;
+const item = { app: 'liveplanner', id: 'p1' } as Item & { app: App };
 
 describe('the Explorer on staging', () => {
   it('has no app of its own', () => {

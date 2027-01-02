@@ -39,6 +39,11 @@ import { keyInToastStack } from './toast/toast-keys';
 //      One Escape does one thing. Pass false only for a surface that
 //      wants the editor to act on the same press too.
 //
+//   `when`: asked at each press; false leaves the key alone, for whatever
+//      is listening after it. For a full-screen viewer that takes its
+//      Escape in the capture phase: a dialog opened over it must still
+//      hear its own.
+//
 // `onEscape` is captured through a ref so the hook doesn't re-bind
 // the listener on every render that produces a fresh callback
 // identity (same trick as useClickOutside).
@@ -48,6 +53,7 @@ type UseEscapeOptions = {
   capture?: boolean;
   stopPropagation?: boolean;
   preventDefault?: boolean;
+  when?: () => boolean;
 };
 
 export function useEscape(onEscape: () => void, options: UseEscapeOptions = {}): void {
@@ -56,10 +62,13 @@ export function useEscape(onEscape: () => void, options: UseEscapeOptions = {}):
     capture = false,
     stopPropagation = false,
     preventDefault = true,
+    when,
   } = options;
   const cbRef = useRef(onEscape);
+  const whenRef = useRef(when);
   useEffect(() => {
     cbRef.current = onEscape;
+    whenRef.current = when;
   });
 
   useEffect(() => {
@@ -72,6 +81,7 @@ export function useEscape(onEscape: () => void, options: UseEscapeOptions = {}):
       if (isComposingKey(e)) return;
       // Pressed in a toast: the toast's Escape (toast-keys.ts), never this surface's.
       if (keyInToastStack(e)) return;
+      if (whenRef.current && !whenRef.current()) return;
       if (stopPropagation) e.stopPropagation();
       if (preventDefault) e.preventDefault();
       cbRef.current();

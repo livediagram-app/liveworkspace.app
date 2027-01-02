@@ -15,6 +15,8 @@ describe('PopoverScrim', () => {
       expect(scrim.className.split(' ')).toContain(c);
     expect(scrim.className).toMatch(/bg-slate-900\/\d+/);
     expect(scrim.className).toMatch(/dark:bg-slate-950\/\d+/);
+    // Out of the way while a file is dragged out of the Explorer's panel, onto the page under it.
+    expect(scrim.className).toContain('[[data-file-dragging]_&]:pointer-events-none');
   });
 
   it('stands the page’s keys down while it is up, and gives them back once it goes', () => {

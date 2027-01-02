@@ -430,7 +430,7 @@ const SCENES: Record<GalleryWidget, (tone: Tone) => ReactNode> = {
       </span>
     </>
   ),
-  // Image Storage: a ring of how much of the space's room is used.
+  // File Storage: a ring of how much of the space's room is used.
   storage: (tone) => (
     <span className={`${PANEL} flex items-center gap-2 p-1.5 pr-2.5`}>
       <svg viewBox="0 0 24 24" className="size-8 -rotate-90" aria-hidden>

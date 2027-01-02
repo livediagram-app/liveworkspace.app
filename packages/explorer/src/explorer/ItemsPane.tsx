@@ -11,6 +11,8 @@ import { MoreFailed } from './MoreFailed';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
 import type { TrashSpace } from '../drag/drag';
+import { useShownFiles } from '../files/context';
+import { PaneDropCover, useFileDrop } from '../files/FileDrop';
 import { createAt } from './NewChoices';
 import { folderPath, type FolderStore } from '../data/useFolders';
 import { useItemList } from '../data/useItemList';
@@ -71,7 +73,7 @@ import { useRootPlace } from './root-place';
 
 export function ItemsPane({ view }: { view: ItemsView }) {
   const ctx = useExplorer();
-  const { client, overlay, epoch, folders, words, onCreate, viewerId, only, apps, returns } = ctx;
+  const { client, overlay, epoch, returns, folders, words, onCreate, viewerId, only, apps } = ctx;
   const [mode, setMode] = useViewMode();
   const phone = useIsPhone();
   // Details draws from its own chunk: a list that opens in it fetches the code while its items load.
@@ -167,6 +169,10 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   const ownRoot = useRootPlace(null);
   const newPlace = view.kind === 'all' ? ownRoot : place;
   const createItem = newPlace && !teamGone ? createAt(onCreate, newPlace) : undefined;
+  // Files go where New does, and are dropped only on a pane that lists that place (Recent and Search list others').
+  const uploadTo = teamGone ? null : newPlace;
+  const dropPlace = FOLDER_VIEWS.has(view.kind) ? uploadTo : null;
+  const fileDrop = useFileDrop(dropPlace);
 
   // More's Archived also lists what is archived Offline (its own group below); only both empty is empty, and only once
   // Offline's has been read.
@@ -201,6 +207,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     () => (teamRoot && librarySort === 'name' ? sortLibrary(state.items, 'name') : state.items),
     [teamRoot, librarySort, state.items],
   );
+  useShownFiles(libraryItems);
   // A space's root (a team's, My Work's) counts for its Files tab.
   const spaceRoot = teamRoot || view.kind === 'all';
   const read = spaceRoot && !lensOn && !state.loading && !state.error;
@@ -340,6 +347,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       // The header's Create's own rows (Work Tracker 1784): New Folder wherever the header offers it.
       onCreateFolder={createFolder}
       folderLabel={folderLabel}
+      uploadTo={uploadTo}
       title={elsewhere?.title}
       description={elsewhere?.description}
     >
@@ -394,13 +402,14 @@ export function ItemsPane({ view }: { view: ItemsView }) {
         body
       );
     return (
-      <div ref={root} data-explorer-view={view.kind}>
+      <div ref={root} data-explorer-view={view.kind} {...fileDrop.handlers}>
         <SpacePage space={{ team: view.id }} tab="files" filesCount={libraryTabCount}>
           <PaneHeader
             leading={kindRow}
             onCreateItem={createItem}
             onCreateFolder={createFolder}
             folderLabel={folderLabel}
+            uploadTo={uploadTo}
             createLabel="New"
             viewMode={teamMode}
             onSetViewMode={setMode}
@@ -435,7 +444,10 @@ export function ItemsPane({ view }: { view: ItemsView }) {
               words={words}
             />
           ) : null}
-          {teamBody}
+          <div className="relative">
+            {teamBody}
+            <PaneDropCover over={fileDrop.over} place={dropPlace} />
+          </div>
           {state.moreFailed && !state.error ? (
             <MoreFailed onRetry={state.retryMore} loading={state.loadingMore} />
           ) : null}
@@ -468,6 +480,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
         onCreateItem={createItem}
         onCreateFolder={createFolder}
         folderLabel={folderLabel}
+        uploadTo={uploadTo}
         viewMode={teamGone ? undefined : (trashMode ?? (layouts ? mode : undefined))}
         onSetViewMode={!teamGone && (layouts || trashMode) ? setMode : undefined}
         viewModes={trashMode ? TRASH_VIEW_MODES : undefined}
@@ -503,7 +516,10 @@ export function ItemsPane({ view }: { view: ItemsView }) {
           more={state.hasMore}
         />
       ) : null}
-      {body}
+      <div className="relative">
+        {body}
+        <PaneDropCover over={fileDrop.over} place={dropPlace} />
+      </div>
       {/* Kept in this browser, so it shows even when the account's list can't load (offline). */}
       {archivedView && !state.loading ? (
         <>
@@ -517,7 +533,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     </>
   );
   return (
-    <div ref={root} data-explorer-view={view.kind}>
+    <div ref={root} data-explorer-view={view.kind} {...fileDrop.handlers}>
       {spaceTab ? (
         <SpacePage
           space={spaceTab.space}

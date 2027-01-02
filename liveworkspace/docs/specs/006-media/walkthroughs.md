@@ -472,7 +472,7 @@ controls have room (owner, 2026-11-17). It lists every walkthrough the person re
   walkthroughs of up to 5 minutes. Pro keeps 250, up to 30 minutes." with See Pro. The figures come with the
   list: `GET /app/walkthroughs?owner=` also answers `limits` (`{ maxMs, stored, storedLimit, owner, storedOwner }`,
   the person's own tier, never an item's), which each app's door passes on for `?mine=1`. With Pro off there are no
-  `limits` and nothing is drawn. The Image Gallery shows the same for Image Storage ([media.md](media.md) "With Pro
+  `limits` and nothing is drawn. The Image Gallery shows the same for File Storage ([media.md](media.md) "With Pro
   on").
 
 liveworkspace.app's Explorer shows the page for the app it is on, read by the workspace token as the other Library

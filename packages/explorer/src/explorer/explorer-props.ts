@@ -1,5 +1,6 @@
 // What a host hands <Explorer> (Explorer.tsx), which re-exports the type.
 
+import type { FilesHost } from '../files/host';
 import type { SpaceLayoutsHost } from './space-dash/space-layouts-context';
 import { type ComponentType, type ReactNode } from 'react';
 import type { App, IndexClient, Item } from '@liveworkspace/index-client';
@@ -164,6 +165,9 @@ export type ExplorerProps = {
   /** liveworkspace accounts, for people's names (the Owner column, the Inbox, History: one cache). On
    *  liveworkspace.app: `createExplorerAccounts()`. Without it those go unsaid. */
   accounts?: ExplorerAccounts | null;
+  /** Adding and opening files (@liveworkspace/explorer/files): keep it stable between renders. Without it files are listed,
+   *  each a link to its own page. */
+  files?: FilesHost | null;
   /** Whether the person is signed in; a guest is nudged to sign in for Teams. Signed in when omitted. */
   signedIn?: boolean;
   /** Where a guest signs in (the Teams nudge). */

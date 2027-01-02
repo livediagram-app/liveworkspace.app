@@ -1,4 +1,10 @@
-import { LUCIDE_WORK, RESVG_WORKS, type EmbeddedWork } from '@liveworkspace/licences/tables';
+import {
+  PDF_DECODER_WORKS,
+  PDF_EMSCRIPTEN_WORK,
+  LUCIDE_WORK,
+  RESVG_WORKS,
+  type EmbeddedWork,
+} from '@liveworkspace/licences/tables';
 
 // The works the bundlers cannot see into, as in every product's table: every emitted binary asset
 // must match at least one entry.
@@ -33,4 +39,7 @@ export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
   },
   // The site draws the apps' icons from packages/icons, whose Lucide geometry is vendored source.
   LUCIDE_WORK,
+  // The Explorer's file viewer's PDF decoders (packages/file-viewer).
+  ...PDF_DECODER_WORKS,
+  PDF_EMSCRIPTEN_WORK,
 ];

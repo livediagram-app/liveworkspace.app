@@ -1,5 +1,6 @@
 'use client';
 
+import { LinkedFileHost } from '@liveworkspace/workbench/components/linked-file/LinkedFileHost';
 import { RemoveBackgroundBar } from '@liveworkspace/workbench/components/canvas/RemoveBackgroundBar';
 import { withArticle } from '@livedesign/ui';
 import dynamic from 'next/dynamic';
@@ -87,6 +88,9 @@ export function EditorElementDialogs() {
     designId,
     applyElementLink,
     applyLiveEmbed,
+    imageContext,
+    placeLinkedFile,
+    replaceLinkedFile,
     setLinkPickerOpenForId,
     cellLinkPickerOpenFor,
     applyCellLink,
@@ -232,6 +236,17 @@ export function EditorElementDialogs() {
           onClose={() => setLinkPickerOpenForId(null)}
         />
       ) : null}
+      {/* A file's chooser and its viewer, opened from wherever they are asked for (liveworkspace/docs/specs/004-index/
+          linked-files.md). */}
+      <LinkedFileHost
+        elements={activeTab.elements}
+        canPlace={!!placeLinkedFile}
+        canReplace={(id) =>
+          !!imageContext?.onOpenPicker && activeTab.elements.some((el) => el.id === id)
+        }
+        onPlace={(file) => placeLinkedFile?.(file)}
+        onReplace={replaceLinkedFile}
+      />
       {/* Placing an Embed File opens it at once (live-embeds.md "Making one"). */}
       <EmbedFileOnPlace
         elements={activeTab.elements}

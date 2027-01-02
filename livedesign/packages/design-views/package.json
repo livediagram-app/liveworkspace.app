@@ -20,7 +20,8 @@
     "@livedesign/api-schema": "workspace:*",
     "@livedesign/design": "workspace:*",
     "@livedesign/photo-engine": "workspace:*",
-    "@livedesign/templates": "workspace:*"
+    "@livedesign/templates": "workspace:*",
+    "@liveworkspace/element-model": "workspace:^"
   },
   "devDependencies": {
     "@liveworkspace/oxlint-config": "workspace:*",

@@ -71,6 +71,7 @@ export type { HelpHref } from './explorer/context';
 // The icon an item's row or card draws when its host has no picture for it, for a host's own fallback.
 export { ItemIcon } from './ui/icons';
 export type {
+  AnyItemHref,
   ItemHref,
   ItemPlace,
   ItemRef,

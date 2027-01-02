@@ -665,6 +665,12 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <Prims prims={lucideFolder} />
     </Glyph>
   ),
+  'uploaded-files': (
+    <Glyph>
+      <path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z" />
+      <path d="M13 3v6h6M12 17.5v-5M9.5 15l2.5-2.5 2.5 2.5" />
+    </Glyph>
+  ),
   'team-spaces': (
     <Glyph>
       <circle cx="9" cy="9" r="3" />

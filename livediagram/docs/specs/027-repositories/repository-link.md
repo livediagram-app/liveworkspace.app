@@ -362,7 +362,7 @@ of the two, as a pull request's diff does.
     show. Whether a change shows is asked of the renderer that draws the pictures, never kept as a list of its own.
   - **A line** names the shape by its words, or by its kind when it has none (an arrow also by the two shapes it joins),
     then what changed by the name a person would use in the editor, then the old words and the new ones: **Subscription
-    Worker**, note: image storage limit, now file storage limit. Words that were not there before read "note added:" and
+    Worker**, note: photo storage limit, now file storage limit. Words that were not there before read "note added:" and
     words taken away "note removed:". What has no words to quote (a comment thread, a position) is said to have changed.
     A detail with no plain name is called "other details".
   - **Long words** are shortened around the place they differ, so the difference is always in view.

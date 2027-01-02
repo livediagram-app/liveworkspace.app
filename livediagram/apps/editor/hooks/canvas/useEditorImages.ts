@@ -180,7 +180,8 @@ export function useEditorImages(deps: EditorImagesDeps) {
       els.map((el) => {
         if (el.id !== elementId || !isBoxed(el) || el.type !== 'image') return el;
         // A cut-out's original belonged to the old picture (liveworkspace/docs/specs/011-workbench/remove-background.md).
-        const { credit: _old, originalImageId: _original, ...rest } = el;
+        const { linkedFile: _file, credit: _old, originalImageId: _original, ...rest } = el;
+        void _file;
         void _old;
         void _original;
         return {

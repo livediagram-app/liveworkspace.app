@@ -43,7 +43,7 @@ STRIPE_PRICE_PRO = "price_1UhVeTE6jpyGAZ14sdjy9u8i"
 # Sold once and never again: the £8 Pro for one person, still Pro for whoever is on it (comma separated).
 STRIPE_PRICE_LEGACY = "price_1UhVeSE6jpyGAZ14D6zGetPP"
 STRIPE_PORTAL_CONFIGURATION = "bpc_1UhVeUE6jpyGAZ14xHVcFBOd"
-# Where media answers what each owner holds (Image Storage, Walkthroughs Stored), with the key the two Workers share
+# Where media answers what each owner holds (File Storage, Walkthroughs Stored), with the key the two Workers share
 # (src/media-usage.ts). The service binding below is used when it is there.
 MEDIA_URL = "https://www.liveworkspace.app/api/media"
 # Where the mock checkout and portal pages live: the site.

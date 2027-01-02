@@ -97,13 +97,16 @@ apps/index/src/webhooks/      connections (once webhooks): the routes, the outbo
   the moves between spaces since then, oldest first, 100 a page, `{ moves: [{ at, id, app, item, from: { team, owner } }],
 next: { at, id }, more }`, from the `moved` events it keeps for 30 days. `next` never passes a minute ago, so a move
   still being written is not missed. After every move between spaces the index calls the service's `POST /app/moves` through
-  its `MEDIA` binding, with the same key, so pictures follow their file
+  its `MEDIA` binding, with the same key, so pictures and uploaded files follow
   ([media.md](../006-media/media.md#pictures-follow-their-file)); a failed call is logged, and the 15-minute cron calls again. And on `POST /internal/embed-items { app, host, id }`: whether one file stands in an app's item's
   own scope, before the service draws it for that app ([one-explorer-contracts.md](one-explorer-contracts.md), after
-  `embed-scopes`). Nothing else is read or written.
+  `embed-scopes`). For uploaded files ([files.md](../006-media/files.md#the-two-services)): `POST /internal/files` and
+  `/internal/files/:id` make a file's item and note what was learnt of it, `POST /internal/file-read` says whether an address
+  still reads its file, and a browser's upload is asked about as its person on `POST /files/place`. Nothing else is read or
+  written.
 
 - **The data export's service** ([data-export.md](../003-accounts/data-export.md#the-index)), with `INDEX_KEY_EXPORT`,
-  acting for an account with `X-Index-App: export` and `X-Index-Person`, on `GET /items` alone (anything else answers
+  acting for an account with `X-Index-App: export` and `X-Index-Person`, on `GET /items` and `GET /items/:id/file` (anything else answers
   `404`). Its lists are every app's (an `app` filter it sends still applies) and narrowed to one scope: the person's
   personal items, or the one team `X-Index-Teams` names (accounts checked the person is its admin before the export
   started; the index does not ask again); a `team` filter, `view=shared` and `any` play no part. A guest id answers

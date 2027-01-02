@@ -10,7 +10,7 @@ import {
   isPrivateFile,
   parseShareDomains,
   suggestedShareDomain,
-  type App,
+  type ItemApp,
   type ShareSignInRule,
 } from '@liveworkspace/index-client';
 import type { Person } from './auth';
@@ -32,7 +32,7 @@ const domainsOf = (stored: string | null): string[] =>
 
 /** The stored rule as the wire has it. A private file (a person's) asks for an account whatever is stored. */
 export function ruleOf(
-  app: App,
+  app: ItemApp,
   columns: Partial<SignInColumns> | null | undefined,
 ): ShareSignInRule {
   const domains = domainsOf(columns?.domains ?? null);
@@ -41,8 +41,10 @@ export function ruleOf(
 }
 
 /** Whether a rule holds anyone back at all. */
-export const ruleIsOn = (app: App, columns: Partial<SignInColumns> | null | undefined): boolean =>
-  ruleOf(app, columns).requireAccount;
+export const ruleIsOn = (
+  app: ItemApp,
+  columns: Partial<SignInColumns> | null | undefined,
+): boolean => ruleOf(app, columns).requireAccount;
 
 // How the rule refuses: a guest or nobody is asked to sign in, an account at another domain is told it can't open
 // it. Both name the domains (and nothing else of the item), so the visitor's page can say who it is for.
@@ -53,7 +55,7 @@ const domainNotAllowed = (domains: string[]) =>
 
 /** Whether this person passes the rule: null when they do (or there is none), else the refusal to send. */
 export function signInRefusal(
-  app: App,
+  app: ItemApp,
   columns: Partial<SignInColumns> | null | undefined,
   person: Person | null,
 ): Response | null {
@@ -67,7 +69,7 @@ export function signInRefusal(
 
 /** Whether this person passes the rule, for a read that leaves out what it can't open (lookup.ts). */
 export const passesSignIn = (
-  app: App,
+  app: ItemApp,
   columns: Partial<SignInColumns> | null | undefined,
   person: Person | null,
 ) => signInRefusal(app, columns, person) === null;

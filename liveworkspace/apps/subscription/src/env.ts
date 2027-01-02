@@ -56,7 +56,7 @@ export interface Env {
   // billing changes are refused (`accounts_unavailable`): a team's billing never rests on a token's claim alone.
   ACCOUNTS_CLIENT_ID?: string;
   ACCOUNTS_CLIENT_SECRET?: string;
-  // Media, asked what each owner holds (Image Storage, Walkthroughs Stored) when a person reads their usage
+  // Media, asked what each owner holds (File Storage, Walkthroughs Stored) when a person reads their usage
   // (src/media-usage.ts), with the key the two already share (SUBSCRIPTION_KEY_LIVEWORKSPACE, media's
   // SUBSCRIPTION_KEY). MEDIA is the service binding; without it MEDIA_URL (`<SITE_ORIGIN>/api/media` when unset) is
   // fetched. When media cannot answer, those two figures are left out, never guessed.

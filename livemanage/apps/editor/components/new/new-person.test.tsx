@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/lib/api/core';
 import type { NewPersonAsk } from '@/lib/person/client';
 import NewPerson from './NewPerson';
@@ -30,6 +30,9 @@ vi.mock('@/lib/explorer-host', () => {
   };
 });
 const NONE = vi.hoisted(() => []);
+const kept = vi.hoisted(() => ({ list: vi.fn(async (): Promise<object[]> => []) }));
+vi.mock('@/lib/offline/kept', () => ({ listKept: kept.list, inboxSnapshot: {} }));
+vi.mock('./Behind', () => ({ Behind: () => <div data-testid="behind" /> }));
 vi.mock('@/hooks/persistence/useGuestReady', () => ({ useGuestReady: () => true }));
 vi.mock('@/lib/api/team-people', () => ({
   apiTeamMembers: async () => [
@@ -41,10 +44,12 @@ vi.mock('@/lib/api/team-people', () => ({
 
 const at = (query: string) => window.history.replaceState(null, '', `/new${query}`);
 beforeEach(() => {
+  vi.unstubAllGlobals();
   // jsdom has none.
   Element.prototype.scrollIntoView = () => {};
   at('');
   account = SAM;
+  kept.list.mockReset().mockResolvedValue([]);
   net.createPerson.mockReset().mockReturnValue(new Promise(() => {}));
   net.createKept.mockReset().mockReturnValue(new Promise(() => {}));
 });
@@ -55,6 +60,12 @@ const create = () => {
   press('Create Person');
 };
 const name = () => screen.getByRole('combobox', { name: 'Name' });
+const role = () => screen.getByRole<HTMLInputElement>('combobox', { name: 'Job Role' });
+const options = () =>
+  within(screen.getByRole('listbox'))
+    .getAllByRole('option')
+    .map((row) => row.textContent);
+const chosen = () => within(screen.getByRole('listbox')).queryByRole('option', { selected: true });
 const team = () => screen.getByRole<HTMLInputElement>('combobox', { name: 'Team' });
 const inTeam = (value: string) => fireEvent.change(team(), { target: { value } });
 
@@ -177,4 +188,179 @@ it('opens the one it made when only the answer was lost', async () => {
   await waitFor(() => expect(net.askPerson).toHaveBeenCalled());
   await new Promise((done) => setTimeout(done, 20));
   expect(screen.queryByRole('alert')).toBeNull();
+});
+
+const keptAs = (ownerId: string, title: string) => ({
+  person: { head: { ownerId, details: { title } } },
+});
+
+describe('Job Role', () => {
+  it('opens on focus with common roles from across industries, and nothing chosen', async () => {
+    render(<NewPerson />);
+    fireEvent.focus(role());
+    expect(await screen.findByRole('option', { name: 'Hotel Receptionist' })).toBeTruthy();
+    expect(options()).toHaveLength(8);
+    expect(chosen()).toBeNull();
+    expect(role().getAttribute('aria-activedescendant')).toBeNull();
+    fireEvent.keyDown(role(), { key: 'Enter' });
+    expect(role().value).toBe('');
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('narrows as it is typed, in eight rows at most, and saves the one picked', async () => {
+    render(<NewPerson />);
+    fireEvent.change(name(), { target: { value: 'Tom' } });
+    inTeam('Payments');
+    fireEvent.change(role(), { target: { value: 'man' } });
+    await screen.findByRole('option', { name: 'Bar Manager' });
+    expect(options()).toHaveLength(8);
+    fireEvent.change(role(), { target: { value: 'recep' } });
+    expect(options()).toEqual([
+      'Receptionist',
+      'Hotel Receptionist',
+      'Medical Receptionist',
+      'Use “recep” as typed',
+    ]);
+    fireEvent.click(screen.getByRole('option', { name: 'Hotel Receptionist' }));
+    expect(role().value).toBe('Hotel Receptionist');
+    create();
+    await waitFor(() => expect(net.createPerson).toHaveBeenCalled());
+    expect(net.createPerson.mock.calls[0]![1].file.details.title).toBe('Hotel Receptionist');
+  });
+
+  it('keeps a role that isn’t in the list as it was typed', async () => {
+    render(<NewPerson />);
+    fireEvent.change(name(), { target: { value: 'Tom' } });
+    inTeam('Payments');
+    fireEvent.change(role(), { target: { value: 'Falconer' } });
+    fireEvent.blur(role());
+    create();
+    await waitFor(() => expect(net.createPerson).toHaveBeenCalled());
+    expect(net.createPerson.mock.calls[0]![1].file.details.title).toBe('Falconer');
+  });
+
+  it('offers roles already given to their own people first, and never another account’s', async () => {
+    kept.list.mockResolvedValue([
+      keptAs('user_sam', 'Night Porter'),
+      keptAs('', 'Dog Walker'),
+      keptAs('user_other', 'Secret Agent'),
+      keptAs('user_sam', ' '),
+    ]);
+    render(<NewPerson />);
+    fireEvent.focus(role());
+    await screen.findByRole('option', { name: /Night Porter/ });
+    await waitFor(() => expect(options()).toHaveLength(8));
+    expect(options().slice(0, 2)).toEqual(['Dog WalkerUsed Before', 'Night PorterUsed Before']);
+    fireEvent.change(role(), { target: { value: 'secret' } });
+    expect(screen.queryByRole('option', { name: /Secret Agent/ })).toBeNull();
+  });
+
+  it('is plain typing when this browser’s people can’t be read', async () => {
+    kept.list.mockRejectedValue(new Error('no store'));
+    render(<NewPerson />);
+    fireEvent.change(role(), { target: { value: 'nurse' } });
+    expect(await screen.findByRole('option', { name: 'Registered Nurse' })).toBeTruthy();
+  });
+
+  it('tells a screen reader how many there are, and when there are none', async () => {
+    render(<NewPerson />);
+    fireEvent.change(role(), { target: { value: 'recep' } });
+    expect(await screen.findByText('3 suggestions')).toBeTruthy();
+    fireEvent.change(role(), { target: { value: 'zzz' } });
+    expect(screen.getByText('No suggestions').getAttribute('role')).toBe('status');
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('wraps with the arrows, and a press elsewhere puts the list away', async () => {
+    render(<NewPerson />);
+    fireEvent.change(role(), { target: { value: 'recep' } });
+    await screen.findByRole('option', { name: 'Hotel Receptionist' });
+    const on = () => chosen()?.textContent;
+    expect(on()).toBe('Receptionist');
+    fireEvent.keyDown(role(), { key: 'ArrowUp' });
+    expect(on()).toMatch(/as typed/);
+    fireEvent.keyDown(role(), { key: 'ArrowDown' });
+    expect(on()).toBe('Receptionist');
+    fireEvent.pointerDown(screen.getByRole('heading', { name: 'New Person' }));
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('keeps the focus by mousedown alone, as a prevented pointerdown loses a tap’s click in WebKit', () => {
+    render(<NewPerson />);
+    fireEvent.focus(role());
+    const row = within(screen.getByRole('listbox')).getAllByRole('option')[0]!;
+    // false: the event was cancelled.
+    expect(fireEvent.pointerDown(row)).toBe(true);
+    expect(fireEvent.mouseDown(row)).toBe(false);
+  });
+  it('moves the highlight for a mouse, and not for a finger that may be scrolling', async () => {
+    render(<NewPerson />);
+    fireEvent.change(role(), { target: { value: 'recep' } });
+    const row = await screen.findByRole('option', { name: 'Hotel Receptionist' });
+    fireEvent.pointerMove(row, { pointerType: 'touch' });
+    expect(row.getAttribute('aria-selected')).toBe('false');
+    fireEvent.pointerMove(row, { pointerType: 'mouse' });
+    expect(row.getAttribute('aria-selected')).toBe('true');
+  });
+});
+
+describe('Team', () => {
+  it('offers the account’s teams as it takes focus', () => {
+    render(<NewPerson />);
+    fireEvent.focus(team());
+    expect(options()).toEqual(['SStorefront']);
+  });
+
+  it('is plain typing with no list, no error and nothing said when signed out', () => {
+    account = { ...SAM, accountUserId: null };
+    render(<NewPerson />);
+    fireEvent.focus(team());
+    inTeam('Store');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(screen.queryByText('No suggestions')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(team().value).toBe('Store');
+  });
+});
+
+it('opens no list for the focus the page gives the name field', async () => {
+  render(<NewPerson />);
+  await waitFor(() => expect(name().getAttribute('placeholder')).toMatch(/from your teams/));
+  expect(document.activeElement).toBe(name());
+  expect(screen.queryByRole('listbox')).toBeNull();
+});
+
+describe('on a phone', () => {
+  const phone = () =>
+    vi.stubGlobal('matchMedia', (media: string) => ({
+      matches: media.includes('max-width: 639'),
+      media,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+
+  it('draws nothing behind the form', () => {
+    phone();
+    render(<NewPerson />);
+    expect(screen.queryByTestId('behind')).toBeNull();
+    cleanup();
+    vi.unstubAllGlobals();
+    render(<NewPerson />);
+    expect(screen.getByTestId('behind')).toBeTruthy();
+  });
+
+  it('fixes nothing in place, and keeps the bar, the fields, the note and the buttons in that order', () => {
+    phone();
+    account = { ...SAM, accountUserId: null };
+    render(<NewPerson />);
+    const form = screen.getByRole('dialog').querySelector('form')!;
+    expect([...form.children].map((part) => part.tagName)).toEqual(['HEADER', 'DIV', 'FOOTER']);
+    expect(
+      [...form.querySelectorAll('[class]')].filter((el) => /\b(sticky|fixed)\b/.test(el.className)),
+    ).toEqual([]);
+    const [, body, foot] = form.children;
+    expect(body!.className).toMatch(/phone:overflow-visible/);
+    expect(foot!.className).toMatch(/phone:mt-auto/);
+    expect(foot!.firstElementChild!.textContent).toMatch(/^Their records stay in this browser/);
+  });
 });

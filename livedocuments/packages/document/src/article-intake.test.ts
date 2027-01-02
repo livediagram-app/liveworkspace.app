@@ -95,6 +95,14 @@ describe('an object zone fitted to a tall object', () => {
     expect(plan.width).toBe(100);
     expect(plan.scale).toBeCloseTo(ARTICLE_ZONE_MAX / 6000);
   });
+
+  it("starts a linked file's frame at the left of the writing, and leaves a photo in the middle", () => {
+    const linked = (group: 'pdf' | 'image') =>
+      ({ ...tall(420, 300), linkedFile: { id: 'f1', name: 'Plan', group } }) as Element;
+    expect(zonePlanFor([linked('pdf')], [], 640).align).toBe('left');
+    expect(zonePlanFor([linked('image')], [], 640).align).toBeUndefined();
+    expect(zonePlanFor([tall(420, 300)], [], 640).align).toBeUndefined();
+  });
 });
 
 // A zone taller than a page's text area could never sit on a page: every zone is held to it.

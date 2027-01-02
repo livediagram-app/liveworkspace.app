@@ -217,3 +217,58 @@ export const FEATHER_WORK: EmbeddedWork = {
   },
   texts: [{ label: 'LICENSE', file: 'feather-4.29.2-LICENSE.txt' }],
 };
+
+// PDF.js's decoders for scanned black-and-white pages (JBIG2, PDFium's decoder) and JPEG 2000 pictures (OpenJPEG),
+// compiled to WebAssembly and shipped in pdfjs-dist 6.5.438 with PDF.js's own glue: in every app whose Explorer opens
+// files (liveworkspace/docs/specs/006-media/file-viewer.md), through @liveworkspace/file-viewer, and in livedocuments'
+// PDF import. Each product spreads these into its embedded works.
+const PDF_JBIG2_WASM = /^jbig2\.[\w-]+\.wasm$/;
+const PDF_OPENJPEG_WASM = /^openjpeg\.[\w-]+\.wasm$/;
+
+/** Both, for the trigger of a product's Emscripten entry: Emscripten compiled them. */
+export const PDF_WASM = new RegExp(`${PDF_JBIG2_WASM.source}|${PDF_OPENJPEG_WASM.source}`);
+
+export const PDF_DECODER_WORKS: readonly EmbeddedWork[] = [
+  {
+    id: 'pdfium-jbig2',
+    name: 'PDFium JBIG2 decoder',
+    version: 'pdfjs-dist 6.5.438',
+    licence: 'BSD-3-Clause',
+    carrier: 'pdfjs-dist (WebAssembly)',
+    homepage: 'https://pdfium.googlesource.com/pdfium',
+    trigger: { assets: PDF_JBIG2_WASM },
+    texts: [
+      { label: 'LICENSE', package: 'pdfjs-dist', path: 'wasm/LICENSE_JBIG2' },
+      { label: 'LICENSE (PDF.js build)', package: 'pdfjs-dist', path: 'wasm/LICENSE_PDFJS_JBIG2' },
+    ],
+  },
+  {
+    id: 'openjpeg',
+    name: 'OpenJPEG',
+    version: 'pdfjs-dist 6.5.438',
+    licence: 'BSD-2-Clause',
+    carrier: 'pdfjs-dist (WebAssembly)',
+    homepage: 'https://www.openjpeg.org',
+    trigger: { assets: PDF_OPENJPEG_WASM },
+    texts: [
+      { label: 'LICENSE', package: 'pdfjs-dist', path: 'wasm/LICENSE_OPENJPEG' },
+      {
+        label: 'LICENSE (PDF.js build)',
+        package: 'pdfjs-dist',
+        path: 'wasm/LICENSE_PDFJS_OPENJPEG',
+      },
+    ],
+  },
+];
+
+/** Emscripten's runtime in those two, for a product that ships no other module it compiled. */
+export const PDF_EMSCRIPTEN_WORK: EmbeddedWork = {
+  id: 'emscripten',
+  name: 'Emscripten runtime',
+  version: '3.x',
+  licence: 'MIT OR NCSA',
+  carrier: 'WebAssembly modules compiled with Emscripten',
+  homepage: 'https://github.com/emscripten-core/emscripten',
+  trigger: { assets: PDF_WASM },
+  texts: [{ label: 'LICENSE', file: 'emscripten-3.1.28-LICENSE.txt' }],
+};

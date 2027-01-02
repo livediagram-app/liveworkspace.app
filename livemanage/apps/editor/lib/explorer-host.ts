@@ -2,8 +2,8 @@
 
 // What the shared Explorer, Share dialog and Inbox ask of livemanage.
 import type {
+  AnyItemHref,
   InboxHost,
-  ItemHref,
   Placement,
   ShareTelemetry,
   ShareUrl,
@@ -11,7 +11,9 @@ import type {
 } from '@liveworkspace/explorer';
 import { appLibraryHosts, placeHash } from '@liveworkspace/explorer';
 import type { OrganiseTelemetry, ShareHelpHref } from '@liveworkspace/explorer';
+import { fileHref } from '@liveworkspace/explorer/files';
 import { createInboxActions } from '@liveworkspace/explorer/inbox-actions';
+import { isApp } from '@liveworkspace/index-client';
 import { ownSpaceOfToken, teamsOfToken } from '@liveworkspace/index-client/browser';
 import { APP_ITEMS, siteOfApp, siteUrlHere } from '@liveworkspace/sites';
 import { sayTokenOwnSpace } from '@liveworkspace/ui/own-space';
@@ -23,7 +25,9 @@ import { helpArticleHref } from './help-articles';
 import { inboxRows } from './offline/kept';
 import { track } from './telemetry';
 
-export const itemHref: ItemHref = (item, at) => {
+/** An item's address: a person's here, another app's on its site, and an uploaded file's, which is no app's. */
+export const itemHref: AnyItemHref = (item, at) => {
+  if (!isApp(item.app)) return fileHref(item);
   const origin = item.app === 'livemanage' ? '' : siteUrlHere(siteOfApp(item.app));
   const query = item.sharedVia ? `?s=${encodeURIComponent(item.sharedVia)}` : '';
   return `${origin}${APP_ITEMS[item.app].itemPath}${encodeURIComponent(item.id)}${query}${placeHash(at)}`;

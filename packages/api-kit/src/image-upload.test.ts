@@ -119,7 +119,7 @@ describe('imageUploadAllowance', () => {
     }
   });
 
-  it('lends the owner’s Largest Image only on a grant to add to the item: an Editor’s or a Participant’s', async () => {
+  it('lends the owner’s picture ceiling only on a grant to add to the item: an Editor’s or a Participant’s', async () => {
     // A Community post's public link is always `view` (the index refuses any other level for one), so a visitor from
     // the Community, like any viewer by link, is lent nothing. A link the owner made to edit or take part is the
     // owner's own grant, and lends the size for uploads into that item. Every tier takes the same size today, so who

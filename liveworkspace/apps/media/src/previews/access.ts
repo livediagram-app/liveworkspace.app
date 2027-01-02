@@ -3,10 +3,10 @@
 
 import {
   INDEX_API_URL,
-  isApp,
+  isItemApp,
   SHARE_CODE_HEADER,
   SHARE_PASSWORD_HEADER,
-  type App,
+  type ItemApp,
   type ItemRead,
   type ShareResolution,
 } from '@liveworkspace/index-client';
@@ -16,7 +16,7 @@ import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 
 // What a preview needs to know about its item, as the caller reaches it.
 export type PreviewItem = {
-  app: App;
+  app: ItemApp;
   id: string;
   title: string;
   // The index's last change of the item: the version a stored preview must be fresh for.
@@ -81,7 +81,7 @@ function previewItem(
   publicCode: string | null,
   site: boolean,
 ): PreviewItem | 'denied' {
-  if (!isApp(item.app)) return 'denied';
+  if (!isItemApp(item.app)) return 'denied';
   return {
     app: item.app,
     id: item.id,

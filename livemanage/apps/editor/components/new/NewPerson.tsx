@@ -12,6 +12,7 @@ import { BLANK_STARTER, startedFrom, STARTERS, starterOf } from '@livemanage/tem
 import { Spinner } from '@liveworkspace/ui';
 import { authHrefWithReturn } from '@liveworkspace/workbench/components/chrome/auth-routes';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
 import { ImageUploadError } from '@liveworkspace/workbench/lib/upload-image';
 import { useId, useState, type FormEvent } from 'react';
@@ -57,8 +58,17 @@ const failedWords = (err: unknown) =>
 
 const STEPS = { person: 'Step 1 of 2: The Person', style: 'Step 2 of 2: Their Style' } as const;
 
-/** The step just arrived at takes focus, as the button that was pressed is gone. */
-const takeFocus = (step: HTMLElement | null) => step?.focus();
+/** The step just arrived at takes focus, as the button that was pressed is gone, and is read from its top. */
+const takeFocus = (step: HTMLElement | null) => {
+  step?.focus({ preventScroll: true });
+  for (let at = step?.parentElement; at; at = at.parentElement) at.scrollTop = 0;
+};
+
+/** On a phone the form is the page: the whole screen, scrolling as one. On a desktop, the dialog it is. */
+const PAGE =
+  '!max-w-[600px] max-h-[calc(100dvh-2rem)] overflow-y-auto phone:h-full phone:!max-h-full phone:w-full phone:!max-w-none phone:overscroll-contain phone:rounded-none phone:border-0 phone:shadow-none';
+const SIDES =
+  'px-[30px] phone:px-[max(1.25rem,env(safe-area-inset-left),env(safe-area-inset-right))]';
 
 export default function NewPerson() {
   const titleId = useId();
@@ -80,6 +90,7 @@ export default function NewPerson() {
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState<string | null>(null);
   const countCreated = useCtaAttribution();
+  const phone = useIsMobileViewport();
 
   const starter = starterOf(starterId)!;
   const teamId = asked.get('team');
@@ -153,33 +164,36 @@ export default function NewPerson() {
     );
   }
   return (
-    <main>
-      <Behind
-        id={id}
-        name={name}
-        details={startedFrom(starter, name, asGiven).details}
-        photo={photo}
-        who={{ id: accountUserId ?? '', name: accountDisplayName ?? '' }}
-        teamId={here ? null : teamId}
-        offline={here}
-      />
+    <main className="min-h-dvh phone:bg-white phone:dark:bg-slate-900">
+      {phone ? null : (
+        <Behind
+          id={id}
+          name={name}
+          details={startedFrom(starter, name, asGiven).details}
+          photo={photo}
+          who={{ id: accountUserId ?? '', name: accountDisplayName ?? '' }}
+          teamId={here ? null : teamId}
+          offline={here}
+        />
+      )}
       <Dialog
         open
         onClose={leave}
         titleId={titleId}
         size="xl"
         initialFocus="container"
-        className="!max-w-[600px]"
+        phoneSheet={false}
+        className={PAGE}
       >
         <form
           onSubmit={(e) => void save(e)}
           noValidate
           data-person-colour={style.colour}
-          className="flex min-h-0 flex-col"
+          className="flex min-h-0 flex-col phone:min-h-full phone:shrink-0"
         >
-          <header className="person-banner relative h-[124px] shrink-0 overflow-hidden max-sm:h-24">
+          <header className="person-banner relative box-content h-[124px] shrink-0 overflow-hidden phone:h-24 phone:pt-[env(safe-area-inset-top)]">
             <MoodRibbon points={RIBBON} height={124} />
-            <div className="absolute bottom-5 left-[30px] text-white max-sm:bottom-3.5 max-sm:left-5">
+            <div className="absolute bottom-5 left-[30px] text-white phone:bottom-3.5 phone:left-[max(1.25rem,env(safe-area-inset-left))]">
               <p
                 aria-live="polite"
                 className="mb-1 w-fit rounded-full bg-[rgb(6_16_36/0.6)] px-2.5 py-0.5 text-[13px] font-semibold"
@@ -191,7 +205,9 @@ export default function NewPerson() {
               </h1>
             </div>
           </header>
-          <div className="flex min-h-0 flex-1 flex-col gap-[18px] overflow-y-auto px-[30px] py-6 max-sm:px-5">
+          <div
+            className={`flex min-h-0 flex-1 flex-col gap-[18px] overflow-y-auto py-6 phone:flex-none phone:overflow-visible ${SIDES}`}
+          >
             {shared ? (
               <p className="rounded-xl bg-okay px-4 py-3 text-sm leading-snug text-okay-ink">
                 {`Everyone in ${team?.name ?? (own ? ownSpace : 'the team')} will see everything about them: every catchup and how it felt, performance, reviews, meetings, journeys, actions and comments.`}
@@ -309,7 +325,9 @@ export default function NewPerson() {
             )}
             {wrong ? <Wrong>{wrong}</Wrong> : null}
           </div>
-          <footer className="flex flex-wrap items-center gap-2.5 px-[30px] pt-1 pb-[max(1.625rem,env(safe-area-inset-bottom))] max-sm:px-5">
+          <footer
+            className={`flex flex-wrap items-center gap-2.5 pt-1 pb-[max(1.625rem,env(safe-area-inset-bottom))] phone:mt-auto phone:pb-[calc(1.25rem+env(safe-area-inset-bottom))] ${SIDES}`}
+          >
             <p className="flex min-w-48 flex-1 items-center gap-2 text-sm leading-snug text-body">
               <span aria-hidden className="shrink-0 text-good-ink">
                 <Icon.Private />
@@ -321,7 +339,7 @@ export default function NewPerson() {
                     {accountUserId ? null : (
                       <a
                         href={authHrefWithReturn('/sign-in/', `/new${window.location.search}`)}
-                        className="font-semibold text-own-ink underline"
+                        className="font-semibold whitespace-nowrap text-own-ink underline"
                       >
                         Sign in
                       </a>

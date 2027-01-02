@@ -1,7 +1,7 @@
 // What the service's browser routes answer (liveworkspace/docs/specs/005-drive/drive.md "The service"), shared by the service and
 // the UI (a space's Google Drive card, the site's /drive pages, the Explorer's marks).
 
-import type { AppName } from './formats';
+import type { AppName, MirrorApp } from './formats';
 
 export const DRIVE_API_PATH = '/api/drive';
 
@@ -83,7 +83,7 @@ export type DrivePendingChange = 'new' | 'saved' | 'renamed' | 'moved' | 'trashe
 
 export type DrivePendingItem = {
   id: string;
-  app: AppName;
+  app: MirrorApp;
   name: string;
   change: DrivePendingChange;
 };

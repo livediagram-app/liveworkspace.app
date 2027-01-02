@@ -8,6 +8,7 @@
 // opens and applies each change at once, taking it back if the index refuses. Everything app-specific (the links'
 // address, the embed and live image, help articles, telemetry, the guest's name) comes from the host.
 
+import { linkHref } from '../files/href';
 import { isOwnSpace, isSharedSpace, useSpacesHere } from '@liveworkspace/ui/own-space';
 import {
   useCallback,
@@ -22,12 +23,14 @@ import {
 import {
   APP_DEFAULT_LINK_LEVEL,
   APP_LINK_LEVELS,
+  isApp,
   type IndexClient,
   type Item,
   type Level,
   type ShareLink,
   type ShareLinkExpiry,
 } from '@liveworkspace/index-client';
+import { filePagePath } from '@liveworkspace/files';
 import { ApprovalPanel } from '../approvals/ApprovalPanel';
 import { useApprovalDoor } from '../approvals/door';
 import { useShareLinks } from '../data/useShareLinks';
@@ -304,7 +307,7 @@ export function ShareDialog({
     setHighlightCode(link.code);
     later(() => setHighlightCode((c) => (c === link.code ? null : c)), PASS_HIGHLIGHT_MS);
     // The clipboard can refuse once the click's moment has passed behind the round trip; the pass is there to copy.
-    if (await copyLink(link.code, shareUrl(link, item)))
+    if (await copyLink(link.code, linkHref(link, item, shareUrl)))
       notify('Pass created and copied', 'success');
     else notify('Pass created. Copy it from its card.', 'info');
   };
@@ -473,7 +476,7 @@ export function ShareDialog({
             ) : (
               <ul className="-mx-0.5 -mb-2 -mt-0.5 flex flex-col">
                 {active.map((link) => {
-                  const url = shareUrl(link, item);
+                  const url = linkHref(link, item, shareUrl);
                   return (
                     <ActivePass
                       key={link.code}
@@ -543,7 +546,7 @@ export function ShareDialog({
                     link={link}
                     legacy={legacy(link)}
                     community={link.public}
-                    url={shareUrl(link, item)}
+                    url={linkHref(link, item, shareUrl)}
                     busy={share.busy}
                     onExtend={() =>
                       void share.extend(link.code).then((ok) => {
@@ -623,7 +626,9 @@ export function ShareDialog({
 
 /** The item's own address on this page's origin: where an editor, on its app's site, opens it. */
 function ownAddress(item: ItemRef): string {
-  const path = `${APP_ITEMS[item.app].itemPath}${encodeURIComponent(item.id)}`;
+  const path = isApp(item.app)
+    ? `${APP_ITEMS[item.app].itemPath}${encodeURIComponent(item.id)}`
+    : filePagePath(item.id);
   return typeof window === 'undefined' ? path : `${window.location.origin}${path}`;
 }
 

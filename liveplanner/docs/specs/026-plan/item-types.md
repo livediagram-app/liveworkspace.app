@@ -1182,7 +1182,7 @@ Budget * 100`), and a Rollup or a Lookup may read a Formula on the cards it read
     and `owner`), and names the plan's owner to the service (`X-Media-Item-Owner`). The control's hint names no size
     (the limit is the server's to say), a picked file is stopped only past what any tier takes (25 MB), and a tier's
     refusal draws the shared notice in place of the plain line: "This Image Is Over 5 MB" with **Choose Another** and
-    the offer for whoever may take it, or "Image Storage Is Full". Where several files go at once the notice is drawn
+    the offer for whoever may take it, or "File Storage Is Full". Where several files go at once the notice is drawn
     once, under the control, and the files that fit still land. A form's cover and picture blocks are uploaded by its
     builder through the same route, so they follow the same rule; a public form takes no picture from a respondent.
     With Pro off every word, cap and request above is unchanged.

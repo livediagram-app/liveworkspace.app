@@ -46,6 +46,9 @@ http
   .createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
+    // A file's address, as worker/index.ts answers it.
+    if (/^\/file\/share\/[^/]+$/.test(p)) p = '/file/share';
+    else if (/^\/file\/(?!share$)[^/]+$/.test(p)) p = '/explorer/file';
     const file = [p, `${p}.html`, `${p}/index.html`]
       .map((c) => path.join(OUT, c))
       .find((c) => c.startsWith(OUT) && existsSync(c) && statSync(c).isFile());

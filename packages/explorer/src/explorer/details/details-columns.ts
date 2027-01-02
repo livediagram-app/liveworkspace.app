@@ -3,6 +3,7 @@
 // ties go by name, then id.
 
 import type { Folder, Level } from '@liveworkspace/index-client';
+import { fileOf } from '@liveworkspace/files';
 import { compareNames } from '../../data/name-order';
 import type { ShownItem } from '../../data/overlay';
 
@@ -95,7 +96,7 @@ function itemKey(
     case 'access':
       return ACCESS_RANK[item.access];
     case 'size':
-      return summaryCount(item, 'bytes');
+      return fileOf(item)?.size ?? summaryCount(item, 'bytes');
     case 'created':
       return item.createdAt;
     case 'updated':

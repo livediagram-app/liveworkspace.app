@@ -70,7 +70,7 @@ describe('stripTilesFor', () => {
     ['write', ['tools:text-caption']],
     ['draw', ['tools:shape-pen']],
     ['devices', ['devices:laptop']],
-    ['media', ['tools:image', 'media:embed-live']],
+    ['media', ['tools:image', 'media:file']],
     ['data', ['data:legend']],
   ])('divides %s into its groups', (category, after) => {
     expect([...stripTilesFor(category, NONE).dividersAfter]).toEqual(after);

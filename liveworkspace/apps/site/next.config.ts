@@ -32,7 +32,9 @@ const HELP_DEV = process.env.HELP_DEV_ORIGIN ?? 'http://localhost:3020';
 const ASSET_PREFIX = '/_liveworkspace';
 
 const nextConfig: NextConfig = {
-  ...liveworkspaceNextConfig({ exportInDev: false }),
+  // A file goes through the dev server whole (50 MB, @liveworkspace/files FILE_BYTES_MAX). In production the media Worker
+  // is asked directly.
+  ...liveworkspaceNextConfig({ exportInDev: false, devProxyBodyMax: '51mb' }),
   assetPrefix: ASSET_PREFIX,
   transpilePackages: [
     '@livediagram/ui',
@@ -73,6 +75,9 @@ const nextConfig: NextConfig = {
             { source: '/help', destination: `${HELP_DEV}/help/` },
             { source: '/help/:path(.*\\.[^/]+)', destination: `${HELP_DEV}/help/:path` },
             { source: '/help/:path*', destination: `${HELP_DEV}/help/:path*/` },
+            // A file's address, answered by the one page that reads it, as the Worker does in production.
+            { source: '/file/share/:code', destination: '/file/share' },
+            { source: '/file/:id((?!share$)[^/]+)', destination: '/explorer/file' },
           ];
           const afterFiles = [
             { source: '/api/auth/:path*', destination: `${ACCOUNTS_DEV}/api/auth/:path*` },

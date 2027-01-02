@@ -15,6 +15,9 @@ import { Divider, PopoverButton } from '@/components/canvas/SelectionPopoverButt
 import type { Rect } from '@livediagram/document';
 
 type SelectionPopoverProps = {
+  // What this kind of element is selected for, in words, before everything else: a linked file's Open File and Replace
+  // (liveworkspace/docs/specs/004-index/linked-files.md "Selected").
+  lead?: ReactNode;
   bounds: Rect;
   canvasOffset: { x: number; y: number };
   zoom: number;
@@ -84,6 +87,7 @@ const GAP_COMPACT = 16;
 
 // The toolbar's resting button, for the Library's own button beside Duplicate.
 export function SelectionPopover({
+  lead,
   bounds,
   canvasOffset,
   zoom,
@@ -159,6 +163,12 @@ export function SelectionPopover({
           data-testid="selection-popover-strip"
           className="isolate -my-1.5 flex touch-pan-x items-center gap-1 overflow-x-auto overscroll-x-contain py-1.5 [scrollbar-width:none]"
         >
+          {lead ? (
+            <>
+              {lead}
+              <Divider />
+            </>
+          ) : null}
           {showMore && onOpenContextMenu ? (
             <>
               <HoverCard title="More" description="Open the element menu.">

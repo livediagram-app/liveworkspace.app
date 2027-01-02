@@ -7,6 +7,7 @@ import { track } from '@/lib/telemetry';
 import { Card, Press, tintClass, Whose } from './bits';
 import { firstName, useCan, usePersonPage, type Over } from './context';
 import { KINDS } from './kinds';
+import { PhoneBar } from './PhoneBar';
 
 /** A journey and an action of its own are each added from their own tab. */
 type Added = Exclude<RecordKind, 'journey' | 'action'>;
@@ -92,30 +93,33 @@ export function Composer() {
   );
 }
 
-/** The phone's: the main one in words, the others as icons, floating over the records. */
+/** The phone's: the main one in words, the others as icons. */
 export function ComposerBar() {
   const { open } = usePersonPage();
   const [first, ...rest] = useKinds();
   if (!first) return null;
   return (
-    <div className="pointer-events-none sticky bottom-0 z-10 px-4 pt-2 pb-3">
-      <div className="pointer-events-auto flex gap-2 rounded-[18px] border border-edge bg-card p-2 shadow-[0_10px_30px_rgb(15_35_70/0.22)]">
-        <Press look="own" className="flex-1" onClick={() => open(newRecord(first))}>
-          {KINDS[first].icon(18)}
-          {first === 'catchup' ? 'Log Catchup' : 'Add Comment'}
-        </Press>
-        {rest.map((kind) => (
-          <button
-            key={kind}
-            type="button"
-            aria-label={`Add ${KINDS[kind].word}`}
-            onClick={() => open(newRecord(kind))}
-            className={`flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-xl ${tintClass(KINDS[kind].tint)}`}
-          >
-            {KINDS[kind].icon(20)}
-          </button>
-        ))}
-      </div>
-    </div>
+    <PhoneBar>
+      <Press
+        look="own"
+        // At 320px the four still fit side by side.
+        className="flex-1 max-[359px]:!gap-1.5 max-[359px]:!px-1.5"
+        onClick={() => open(newRecord(first))}
+      >
+        {KINDS[first].icon(18)}
+        {first === 'catchup' ? 'Log Catchup' : 'Add Comment'}
+      </Press>
+      {rest.map((kind) => (
+        <button
+          key={kind}
+          type="button"
+          aria-label={`Add ${KINDS[kind].word}`}
+          onClick={() => open(newRecord(kind))}
+          className={`flex size-12 shrink-0 max-[359px]:size-11 cursor-pointer items-center justify-center rounded-xl transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-own-ink active:brightness-90 dark:hover:brightness-110 ${tintClass(KINDS[kind].tint)}`}
+        >
+          {KINDS[kind].icon(20)}
+        </button>
+      ))}
+    </PhoneBar>
   );
 }

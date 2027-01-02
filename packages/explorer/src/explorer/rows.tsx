@@ -6,7 +6,12 @@
 
 import { ownSpaceName, spacesHere } from '@liveworkspace/ui/own-space';
 import { memo, useCallback, useMemo, type ReactNode } from 'react';
-import type { App, Folder, FolderPreview } from '@liveworkspace/index-client';
+import {
+  type Folder,
+  type FolderPreview,
+  type ItemApp,
+  FILE_KIND,
+} from '@liveworkspace/index-client';
 import type { ShownItem } from '../data/overlay';
 import { CountBadge, Tooltip } from '@liveworkspace/ui';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
@@ -15,7 +20,7 @@ import { RENAME_INPUT } from '../ui/classes';
 import { DROP_ROW, useDropTarget, useFolderDrag, useItemDrag } from '../drag/drag';
 import { ItemIcon } from '../ui/icons';
 import { siteOf } from '../words';
-import { AppMark, FolderChip } from './badges';
+import { FolderChip } from './badges';
 import { Faces } from './faces';
 import { ChangedDot, FileLineText, MarkBare, RelativeTimeText, useFileFacts } from './FileMarks';
 import { useExplorer } from './context';
@@ -27,6 +32,7 @@ import { usePersonName } from '../data/usePeople';
 import { DefaultFolderMarker } from '../defaults/DefaultFolderMarker';
 import { folderCountLabel } from '../words';
 import { SPACE_TAB_LABELS } from './space-tabs/space';
+import { ItemMark } from '../files/FileSign';
 
 // Every list row is this tall, so a long list can be windowed by arithmetic.
 export const ROW_HEIGHT = 48;
@@ -159,12 +165,13 @@ export const ItemRow = memo(function ItemRow({
     >
       <span className="flex min-w-0 items-center gap-2">
         <RowThumb item={item} />
-        <AppMark app={item.app} />
+        <ItemMark item={item} />
         {renderItemMark?.(item, 'title')}
         {line?.changed ? <ChangedDot className="size-[7px]" /> : null}
         {renaming ? (
           <InlineRenameInput
             initial={item.title}
+            file={item.kind === FILE_KIND}
             ariaLabel={`Rename ${title}`}
             onCommit={bits.commitRename}
             onCancel={bits.cancelRename}
@@ -366,7 +373,7 @@ export function DogEarThumb({
   fold,
   children,
 }: {
-  app: App;
+  app: ItemApp;
   className?: string;
   fold?: number;
   children: ReactNode;

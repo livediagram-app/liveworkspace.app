@@ -9,6 +9,7 @@ export default defineProject({
   test: {
     coverage: {
       thresholds: {
+        'src/app/answer.ts': FULL,
         'src/app/failure-of.ts': FULL,
         'src/app/help.ts': FULL,
         'src/app/print.ts': FULL,

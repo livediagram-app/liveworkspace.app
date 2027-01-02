@@ -175,7 +175,7 @@ export async function workspacePassages(
   for (const item of found.flat()) {
     if (seen.has(item.id) || !isAppName(item.app)) continue;
     seen.add(item.id);
-    const passage = itemPassage(item);
+    const passage = itemPassage({ ...item, app: item.app });
     passages.push(passage);
     sources.set(passage.id, {
       title: item.title || 'Untitled',

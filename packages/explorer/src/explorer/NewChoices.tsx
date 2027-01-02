@@ -10,7 +10,8 @@
 import { BRAND_APPS, BrandMark } from '@liveworkspace/brand';
 import type { App } from '@liveworkspace/index-client';
 import { useId, useState, type CSSProperties, type ReactNode } from 'react';
-import { CaretDownIcon, FolderOutlineIcon } from '../ui/icons';
+import { useFiles } from '../files/context';
+import { CaretDownIcon, FolderOutlineIcon, UploadIcon } from '../ui/icons';
 import { MenuGroupSeparator, PortalMenu } from '../ui/Menu';
 import type { Placement } from '../types';
 import {
@@ -114,6 +115,24 @@ function FolderTile() {
   );
 }
 
+function UploadTile() {
+  return (
+    <span
+      aria-hidden
+      data-upload-tile=""
+      className={`${TILE} bg-slate-500/10 text-slate-500 dark:bg-slate-400/18 dark:text-slate-400`}
+    >
+      <UploadIcon size={18} />
+    </span>
+  );
+}
+
+/** Upload Files for a place, or null where none can be added. A guest's leads to signing in (files/context.tsx). */
+function useUpload(place: Placement | null | undefined): (() => void) | null {
+  const { uploads, choose } = useFiles();
+  return place && uploads ? () => choose(place) : null;
+}
+
 /** An app's New row, then a row for each of its other ways to make its kind (APP_CREATE_VARIANTS). */
 function AppRows({
   app,
@@ -147,15 +166,18 @@ function AppRows({
   );
 }
 
-/** The menu's rows: each app's New, then New Folder where it applies, then New Project under a hairline. */
+/** The menu's rows: each app's New, then New Folder where it applies, then Upload Files, then New Project under a
+ *  hairline. */
 export function NewChoices({
   apps,
   onPick,
   folder,
+  onUpload,
 }: {
   apps: readonly App[];
   onPick: (app: App, variant?: string) => void;
   folder?: NewFolderChoice | null;
+  onUpload?: (() => void) | null;
 }) {
   const { view } = useExplorer();
   const place = createPlace(view);
@@ -175,6 +197,15 @@ export function NewChoices({
             onClick={folder.onCreate}
           />
         ) : null}
+        {onUpload ? (
+          <CreateRow
+            data="upload"
+            name="Upload Files"
+            line="Photos, PDFs or any other file"
+            tile={<UploadTile />}
+            onClick={onUpload}
+          />
+        ) : null}
       </div>
       <MenuGroupSeparator />
       <NewProjectItem />
@@ -183,13 +214,14 @@ export function NewChoices({
 }
 
 /** The New menu, open under `anchor` (a bottom sheet on a phone): the host's kind, or every app's where the list mixes
- *  them (createChoices), then `folder`, then New Project. Choosing closes it first. */
+ *  them (createChoices), then `folder`, Upload Files to `uploadTo`, then New Project. Choosing closes it first. */
 export function CreateMenu({
   anchor,
   label,
   onClose,
   onCreate,
   folder,
+  uploadTo,
 }: {
   anchor: HTMLElement | null;
   label: string;
@@ -198,8 +230,11 @@ export function CreateMenu({
   // app's other ways to make it (APP_CREATE_VARIANTS).
   onCreate: (app?: App, variant?: string) => void;
   folder?: NewFolderChoice | null;
+  /** Where Upload Files sends them; left out, the menu has no such row. */
+  uploadTo?: Placement | null;
 }) {
   const { app, createChoices } = useExplorer();
+  const upload = useUpload(uploadTo);
   return (
     <PortalMenu anchor={anchor} onClose={onClose} label={label} create>
       <NewChoices
@@ -220,6 +255,14 @@ export function CreateMenu({
                 },
               }
             : null
+        }
+        onUpload={
+          upload &&
+          (() => {
+            // The picker first: it opens only from the press itself.
+            upload();
+            onClose();
+          })
         }
       />
     </PortalMenu>
@@ -249,6 +292,7 @@ export function NewItemButton({
   label,
   onCreate,
   folder,
+  uploadTo,
   className,
   iconOnlyOnPhone = false,
   icon,
@@ -260,6 +304,8 @@ export function NewItemButton({
   label: string;
   onCreate: (app?: App, variant?: string) => void;
   folder?: NewFolderChoice;
+  /** Where the menu's Upload Files sends them. */
+  uploadTo?: Placement | null;
   className: string;
   // The label folds to the icon on a phone; the button keeps its name.
   iconOnlyOnPhone?: boolean;
@@ -304,6 +350,7 @@ export function NewItemButton({
           onClose={() => setOpen(false)}
           onCreate={onCreate}
           folder={folder}
+          uploadTo={uploadTo}
         />
       ) : null}
     </>

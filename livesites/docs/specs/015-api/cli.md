@@ -110,6 +110,8 @@ an agent through the CLI is building their own pages.
 ## Output
 
 - **stdout carries data only**; hints, warnings and update notices go to stderr.
+- A file `api` fetches (a picture, say) is written as its bytes, never to a terminal
+  ([Files from `api`](../../../../liveworkspace/docs/specs/023-cli/cli.md#files-from-api)).
 - Compact text by default. `--json` gives the same data as JSON; `--json <fields>` picks fields; `-q` prints only
   refs or ids.
 - Every write prints what each change did, then the site's pages and any checks to read.

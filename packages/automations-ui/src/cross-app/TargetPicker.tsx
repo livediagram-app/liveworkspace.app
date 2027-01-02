@@ -6,7 +6,7 @@
 // and saying so, so nobody wonders where it went. The item the rule lives in is left out. Sites that share a name each
 // say the address they are live at, which is asked only for those.
 import { useId, useMemo, useState } from 'react';
-import type { App, IndexClient, Item } from '@liveworkspace/index-client';
+import { type App, type IndexClient, type Item, isApp } from '@liveworkspace/index-client';
 import { Button, CompactEmptyState, Dialog, PANEL_INK, lucideGlyph } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { targetPickerHeroArt } from '@liveworkspace/ui/dialog-hero-art/target-picker';
@@ -36,7 +36,7 @@ export const targetRowState = (item: Pick<Item, 'access'>): ConnectRowState =>
 export function targetItems(items: readonly Item[], apps: readonly App[], query: string): Item[] {
   const q = query.trim().toLocaleLowerCase();
   return items.filter(
-    (i) => apps.includes(i.app) && (!q || i.title.toLocaleLowerCase().includes(q)),
+    (i) => isApp(i.app) && apps.includes(i.app) && (!q || i.title.toLocaleLowerCase().includes(q)),
   );
 }
 

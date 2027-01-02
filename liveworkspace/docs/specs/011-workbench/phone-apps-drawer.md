@@ -13,6 +13,8 @@ every editor (livediagram, liveplanner, livedocuments, livedesign, livehuddle, l
 
 1. **The menu card holds the app's logo alone, and the logo is Apps.** The logo (the app's prism, `BrandMark`) takes
    the menu card and opens the Apps drawer; its accessible name is **Apps** (with the Inbox's count, below).
+   An app with a row of its own (livemanage) may stand its wordmark beside the mark, in the same button
+   (`phoneWordmarkClassName`).
    There is no separate Apps button (Work Tracker 2023, Thomas 2026-12-28: "I want the logo which currently opens the
    explorer panel to open the grid menu, and then not ever show the explorer panel on mobile. This means we can remove
    the grid menu"). An app's mode switch (livediagram's) leaves the top row for the drawer (**The app's section**,
@@ -21,7 +23,10 @@ every editor (livediagram, liveplanner, livedocuments, livedesign, livehuddle, l
 2. **The top-right corner card is not drawn.** Its actions move to the Apps drawer, and the palette strip takes its
    width: the corner card's room (`--corner-card-room`, `--corner-card-span`) is cleared and `CORNER_CARD_EVENT` sent,
    so the strip (and liveplanner's header band) re-measures in the same commit. liveknowledge's top row drops its
-   right-hand actions slot the same way.
+   right-hand actions slot the same way. **livemanage keeps them in its row**: it has no palette, so its 56 px top row
+   has the room, and `EditorCornerActions`' `phoneRow` draws Share and the account there, as 44 px glyphs in the card's
+   own tones, where the app puts it. The drawer keeps its entries. A guest's row has Sign In alone: the menu beside it
+   on a computer is the drawer's. Off by default, so no other app's phone changes.
 3. **The logo opens the Apps drawer**, the shared `PhoneDrawer` ([phone-drawers.md](phone-drawers.md)): its handle,
    scrim, Escape, focus kept inside and handed back to the logo when it closes. Pressed, the logo wears the open look
    (`aria-expanded`), as the logo does on a desktop.

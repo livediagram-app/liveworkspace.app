@@ -1,4 +1,4 @@
-import { AppMark } from '@liveworkspace/explorer/item-search';
+import { ItemMark } from '@liveworkspace/explorer/file-sign';
 import {
   lucideBookOpen,
   lucideCircle,
@@ -44,7 +44,8 @@ export function SearchResultIcon({
   ItemIcon: ComponentType<{ size: number }>;
   own?: Record<string, readonly IconPrim[] | ComponentType<{ size: number }>> | undefined;
 }) {
-  if (item.kind === 'workspace' && 'app' in item) return <AppMark app={item.app} size={13} />;
+  if (item.kind === 'workspace' && 'app' in item)
+    return <ItemMark item={{ app: item.app, title: item.name }} size={13} />;
   if (item.kind === itemKind) return <ItemIcon size={13} />;
   const mine = own?.[item.kind];
   if (typeof mine === 'function') {

@@ -58,6 +58,7 @@
 
 @theme inline {
   --color-page: var(--page);
+  --color-sheet: var(--sheet, var(--page));
   --color-card: var(--card);
   --color-edge: var(--edge);
   --color-inner: var(--inner);
@@ -316,6 +317,73 @@
 [data-person-backdrop='lines'] {
   background-image: linear-gradient(var(--page-mark) 1px, transparent 1px);
   background-size: 100% 26px;
+}
+
+/* Behind a dialog (person-page.md "Behind a Dialog"). Every dialog, panel and phone drawer is drawn on the body, which
+ * says whose page it is over (useModalGround): `--ground` is behind them, `--sheet` a catchup's own panel. Both are the
+ * page's colour with some of the person's in it, never see-through. */
+[data-modal-ground='gold'] {
+  --hue: #eab308;
+}
+[data-modal-ground='forest'] {
+  --hue: #16a34a;
+}
+[data-modal-ground='ocean'] {
+  --hue: #06b6d4;
+}
+[data-modal-ground='ember'] {
+  --hue: #f08a24;
+}
+[data-modal-ground='graphite'] {
+  --hue: #64748b;
+}
+[data-modal-ground='sky'] {
+  --hue: #38bdf8;
+}
+[data-modal-ground='navy'] {
+  --hue: #3b82f6;
+}
+[data-modal-ground='copper'] {
+  --hue: #b4691f;
+}
+[data-modal-ground] {
+  --ground: color-mix(in srgb, var(--hue) 22%, var(--page));
+  --sheet: color-mix(in srgb, var(--hue) 5%, var(--page));
+}
+.dark [data-modal-ground] {
+  --ground: color-mix(in srgb, var(--hue) 7%, #020409);
+  --sheet: color-mix(in srgb, var(--hue) 7%, var(--page));
+}
+/* Solid from the first frame to the last, so no fade either way, and past its own edges, where the keyboard has cut the
+ * dialog's layer to what is left above it. */
+[data-modal-ground] :is([data-dialog-backdrop], [data-phone-drawer-scrim], .modal-ground) {
+  background-color: var(--ground);
+  box-shadow: 0 0 0 100vmax var(--ground);
+  backdrop-filter: none;
+  opacity: 1 !important;
+  animation: none;
+}
+
+/* A dialog's own head is plain too: no grid, dots or lines under its title. Its small picture stays. */
+[data-modal-ground] [data-dialog-hero-art] {
+  background-image: none !important;
+}
+
+/* Past the page's own edge, under the iPhone's home bar and Safari's toolbar, the browser paints the root's colour: the
+ * foot's, and a dialog's while one stands there. */
+@media (max-width: 639px), (pointer: coarse) and (max-height: 499px) {
+  :root:has([data-modal-ground]),
+  [data-modal-ground] {
+    background-color: var(--color-slate-100);
+  }
+  .dark:root:has([data-modal-ground]),
+  .dark [data-modal-ground] {
+    background-color: var(--color-slate-950);
+  }
+  :root:has([data-modal-ground] > :is([data-dialog-backdrop], .modal-ground)),
+  [data-modal-ground]:has(> :is([data-dialog-backdrop], .modal-ground)) {
+    background-color: var(--card);
+  }
 }
 
 @keyframes drawer-in {

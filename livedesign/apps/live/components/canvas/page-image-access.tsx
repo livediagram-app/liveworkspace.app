@@ -4,6 +4,10 @@
 // backgrounds"): the identity and share code the image store needs, handed to the pages by the
 // canvas, and the pictures the sheets paint, each fetched once while it is on a page.
 import {
+  isLinkedFileKey,
+  useLinkedFileSources,
+} from '@liveworkspace/workbench/components/linked-file/useLinkedFileSources';
+import {
   createContext,
   useContext,
   useEffect,
@@ -64,7 +68,9 @@ export function usePageImageSources(
  *  wanted, revoked once it is not. Inline bytes (`data:` ids) are left to the caller. */
 export function useImageSources(ids: readonly string[]): (imageId: string) => string | undefined {
   const access = usePageImageAccess();
-  const key = [...new Set(ids.filter((id) => !id.startsWith('data:')))].sort().join('\n');
+  const key = [...new Set(ids.filter((id) => !id.startsWith('data:') && !isLinkedFileKey(id)))]
+    .sort()
+    .join('\n');
   const accessKey = access ? `${access.ownerId}\0${access.designId}\0${access.shareCode}` : '';
   const [sources, setSources] = useState<ReadonlyMap<string, string>>(new Map());
   // Every id asked for under this access, with its URL once it came.
@@ -111,5 +117,7 @@ export function useImageSources(ids: readonly string[]): (imageId: string) => st
     }
     // oxlint-disable-next-line react/exhaustive-deps -- the access is read through its key: a fresh object with the same values refetches nothing
   }, [key, accessKey]);
-  return useMemo(() => (id: string) => sources.get(id), [sources]);
+  // The Explorer's files among them, each as this reader may have it (linked-files.md).
+  const files = useLinkedFileSources(ids);
+  return useMemo(() => (id: string) => sources.get(id) ?? files(id), [sources, files]);
 }

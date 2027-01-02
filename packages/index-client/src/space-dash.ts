@@ -116,6 +116,10 @@ export type SpaceDashLinks = {
   items: SpaceDashLink[];
 };
 
+/** The space's own files, which its File Storage counts beside its pictures: every one still kept, so its Trash's and
+ *  Archive's too (006-media/files.md "Size and storage"). */
+export type SpaceDashFiles = { count: number; bytes: number };
+
 export type SpaceDash = {
   /** The space's live items. */
   items: SpaceDashCount;
@@ -140,6 +144,8 @@ export type SpaceDash = {
   used?: { item: Item; opens: number }[];
   /** The live calls on the answer's items, by item id; absent from an older index. */
   calls?: Record<string, ItemPresence>;
+  /** Absent from an index older than files. */
+  files?: SpaceDashFiles;
 };
 
 /** A count read with one row past the cap, as the answer carries it. */

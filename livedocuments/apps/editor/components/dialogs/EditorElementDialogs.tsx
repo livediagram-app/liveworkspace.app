@@ -1,5 +1,7 @@
 'use client';
 
+import { LinkedFileHost } from '@liveworkspace/workbench/components/linked-file/LinkedFileHost';
+import { useLinkedFileAsked } from '@liveworkspace/workbench/components/linked-file/linked-file-desk';
 import { RemoveBackgroundBar } from '@liveworkspace/workbench/components/canvas/RemoveBackgroundBar';
 import { withArticle } from '@livedocuments/ui';
 import dynamic from 'next/dynamic';
@@ -101,13 +103,32 @@ export function EditorElementDialogs() {
       !!s.mapDialogOpenForId ||
       !!s.imagePickerOpenFor,
   );
+  const fileAsked = useLinkedFileAsked();
   return (
     <>
       <EmbedFileOnPlaceWatch />
       {/* Remove Background's bar (liveworkspace/docs/specs/011-workbench/remove-background.md): drawn only while a run is up. */}
       <RemoveBackgroundBar />
       {open ? <OpenEditorElementDialogs /> : null}
+      {fileAsked ? <LinkedFiles /> : null}
     </>
+  );
+}
+
+// A file's chooser and its viewer, opened from wherever they are asked for (liveworkspace/docs/specs/004-index/
+// linked-files.md "Selected", "Placing one").
+function LinkedFiles() {
+  const { activeTab, imageContext, placeLinkedFile, replaceLinkedFile } = useEditorContext();
+  return (
+    <LinkedFileHost
+      elements={activeTab.elements}
+      canPlace={!!placeLinkedFile}
+      canReplace={(id) =>
+        !!imageContext?.onOpenPicker && activeTab.elements.some((el) => el.id === id)
+      }
+      onPlace={(file) => placeLinkedFile?.(file)}
+      onReplace={replaceLinkedFile}
+    />
   );
 }
 

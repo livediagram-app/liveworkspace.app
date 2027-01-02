@@ -49,6 +49,7 @@ describe('the tiers', () => {
       ownRatingScale: false,
       aiCreditsPerMonth: 50,
       imageStorageBytes: 500 * MB,
+      fileMaxBytes: 50 * 1024 * 1024,
       imageMaxBytes: 25 * MB,
       historyDays: 7,
       trashDays: 7,
@@ -74,6 +75,7 @@ describe('the tiers', () => {
       ownRatingScale: true,
       aiCreditsPerMonth: 300,
       imageStorageBytes: 5 * GB,
+      fileMaxBytes: 50 * 1024 * 1024,
       imageMaxBytes: 25 * MB,
       historyDays: null,
       trashDays: 30,
@@ -176,11 +178,14 @@ describe('the first tier that includes a limit', () => {
   });
 });
 
-describe('Largest Image apart from the table', () => {
-  it('is the same number the table holds, and its ceiling is the most any tier takes', async () => {
-    const { IMAGE_MAX_BYTES, IMAGE_MAX_BYTES_ANY_TIER } = await import('./image-sizes');
-    for (const limits of Object.values(TIER_LIMITS))
+describe('Largest File and a picture’s own ceiling apart from the table', () => {
+  it('are the same numbers the table holds, and a picture’s ceiling is the most any tier takes', async () => {
+    const { FILE_MAX_BYTES, IMAGE_MAX_BYTES, IMAGE_MAX_BYTES_ANY_TIER } =
+      await import('./image-sizes');
+    for (const limits of Object.values(TIER_LIMITS)) {
+      expect(limits.fileMaxBytes).toBe(FILE_MAX_BYTES);
       expect(limits.imageMaxBytes).toBe(IMAGE_MAX_BYTES);
+    }
     expect(IMAGE_MAX_BYTES_ANY_TIER).toBe(
       Math.max(...Object.values(TIER_LIMITS).map((limits) => limits.imageMaxBytes)),
     );

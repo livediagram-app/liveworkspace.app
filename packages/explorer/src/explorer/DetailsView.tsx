@@ -11,24 +11,27 @@
 // name) is the row's header. Windowed, each row says where it stands (aria-rowindex, the header row being 1) and the
 // table how many there are (aria-rowcount, -1 while more are still to load).
 
+import { pictured } from '../files/pictured';
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   FOLDER_PREVIEW_IDS_MAX,
   type Folder,
   type FolderPreview,
+  FILE_KIND,
 } from '@liveworkspace/index-client';
 import type { ShownItem } from '../data/overlay';
 import { useFolderPreviews } from '../data/useFolderPreviews';
 import { FolderAppBadges, FolderGlyph, useFolderInside } from './FolderInside';
 import { DefaultFolderMarker } from '../defaults/DefaultFolderMarker';
 import { DROP_ROW, useDropTarget, useFolderDrag, useItemDrag } from '../drag/drag';
+import { useShownFiles } from '../files/context';
 import { FAN_LIST, LIST_CARD, RENAME_INPUT, WIDE_LIST } from '../ui/classes';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
 import { ItemIcon } from '../ui/icons';
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
 import { kindWords, siteOf } from '../words';
-import { AppMark, ArchivedBadge, MadeByAiBadge } from './badges';
+import { ArchivedBadge, MadeByAiBadge } from './badges';
 import { useExplorer } from './context';
 import {
   ALIGN_CLASS,
@@ -60,6 +63,7 @@ import { ROW_HEIGHT, useFolderBits, useItemBits, type RowOptions } from './rows'
 import { useWindowedRange } from './useWindow';
 import { useEndFanInOnChange } from '../ui/first-load';
 import { revealAt, useRevealArrived } from './arrived-item';
+import { ItemMark } from '../files/FileSign';
 
 // Name, Type, Comments, Access, Size, Created, Updated, the menu: each column shows from the list's width up (a
 // container query: the pane, not the window, is what they share), the name taking what is left. Type is wide enough
@@ -145,6 +149,7 @@ export function DetailsView({
       }),
     [folders, items, sort, previews],
   );
+  useShownFiles(sorted.items, true);
   const body = useRef<HTMLDivElement>(null);
   const count = sorted.folders.length + sorted.items.length;
   const range = useWindowedRange(body, count, ROW_HEIGHT);
@@ -373,8 +378,10 @@ const DetailsRow = memo(function DetailsRow({
   const prefetched = useRef(false);
   useEffect(() => {
     if (prefetched.current || !prefetchThumbnail) return;
+    const drawn = pictured(item);
+    if (!drawn) return;
     prefetched.current = true;
-    prefetchThumbnail(item);
+    prefetchThumbnail(drawn);
     // Once per row: `prefetched` holds it to the first item seen.
   }, [prefetchThumbnail, item]);
   const card = preview.spot ? renderThumbnail?.(item, 'card') : null;
@@ -408,11 +415,12 @@ const DetailsRow = memo(function DetailsRow({
         >
           <ItemIcon />
         </span>
-        <AppMark app={item.app} />
+        <ItemMark item={item} />
         {renderItemMark?.(item, 'title')}
         {renaming ? (
           <InlineRenameInput
             initial={item.title}
+            file={item.kind === FILE_KIND}
             ariaLabel={`Rename ${title}`}
             onCommit={bits.commitRename}
             onCancel={bits.cancelRename}
@@ -430,7 +438,7 @@ const DetailsRow = memo(function DetailsRow({
         <ArchivedBadge item={item} />
       </span>
       <span role="cell" className={CELLS.type}>
-        <TypeCell app={item.app} label={kind} />
+        <TypeCell item={item} label={kind} />
       </span>
       <span role="cell" className={CELLS.comments}>
         <CommentsCell count={summaryCount(item, 'comments')} />

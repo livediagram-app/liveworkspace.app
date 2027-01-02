@@ -1,7 +1,7 @@
 // The two tiers and what each allows (liveworkspace/docs/specs/019-subscription/subscription.md "Tiers and
 // limits"). Every Worker and page reads its numbers from here, so a limit is written once.
 import { TRASH_DAYS_FREE, TRASH_DAYS_PRO } from '@liveworkspace/api-schema/trash';
-import { IMAGE_MAX_BYTES } from './image-sizes';
+import { FILE_MAX_BYTES, IMAGE_MAX_BYTES } from './image-sizes';
 
 export const TIERS = ['free', 'pro'] as const;
 export type Tier = (typeof TIERS)[number];
@@ -69,7 +69,13 @@ export type Limits = {
   ownRatingScale: boolean;
   /** One credit is one AI operation, per owner, per month. */
   aiCreditsPerMonth: number;
+  /** File Storage: the files uploaded to the Explorer and the pictures in every app, together. The key keeps the name it
+   *  is stored under and deployed clients read. */
   imageStorageBytes: number;
+  /** Largest File: the most one uploaded file may be, the same on every tier. */
+  fileMaxBytes: number;
+  /** The most one picture may be, the same on every tier: a technical limit no list shows (rows.ts
+   *  `UNSHOWN_LIMIT_ROWS`). */
   imageMaxBytes: number;
   /** How long version history and snapshots are kept. */
   historyDays: number | null;
@@ -104,6 +110,7 @@ const FREE: Limits = {
   ownRatingScale: false,
   aiCreditsPerMonth: 50,
   imageStorageBytes: 500 * MB,
+  fileMaxBytes: FILE_MAX_BYTES,
   imageMaxBytes: IMAGE_MAX_BYTES,
   historyDays: 7,
   trashDays: TRASH_DAYS_FREE,
@@ -131,6 +138,7 @@ const PRO: Limits = {
   ownRatingScale: true,
   aiCreditsPerMonth: 300,
   imageStorageBytes: 5 * GB,
+  fileMaxBytes: FILE_MAX_BYTES,
   imageMaxBytes: IMAGE_MAX_BYTES,
   historyDays: null,
   trashDays: TRASH_DAYS_PRO,

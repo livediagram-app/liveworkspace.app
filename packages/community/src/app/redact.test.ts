@@ -115,6 +115,21 @@ describe('redactElementsForCommunity', () => {
     expect(frozen).toEqual({ id: 's1', type: 'shape', shape: 'screen', liveName: 'Roadmap' });
   });
 
+  it('keeps what a linked file was called and names no file', () => {
+    const photo = {
+      id: 'photo',
+      type: 'image',
+      imageId: null,
+      linkedFile: { id: 'file_secret', name: 'Roof.jpg', group: 'image', width: 40, height: 30 },
+    };
+    const [frozen] = redactElementsForCommunity([photo]);
+    expect(frozen!.linkedFile).toEqual({ ...photo.linkedFile, id: 'none' });
+    expect(JSON.stringify(frozen)).not.toContain('file_secret');
+    // Whatever else was written there goes whole.
+    const [odd] = redactElementsForCommunity([{ ...photo, linkedFile: 'file_secret' }]);
+    expect(JSON.stringify(odd)).not.toContain('file_secret');
+  });
+
   it("drops a Dashboard Embed File's link and name, and keeps its coarse picture (Work Tracker 1375)", () => {
     const embed = {
       type: 'embed',

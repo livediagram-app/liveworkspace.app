@@ -50,7 +50,7 @@ export function TilesSkeleton({ ghost = false }: { ghost?: boolean }) {
   );
 }
 
-/** Image Storage: a total, a bar and a legend. */
+/** File Storage: a total, a bar and a legend. */
 export function BarSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-3">

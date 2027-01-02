@@ -52,7 +52,7 @@ export type RowUsage = {
 };
 
 /** What an owner has used of a row, or null where the row has no usage to show: a limit that is not counted
- *  (Largest Image), or a feature the tier does not include and nobody has used. */
+ *  (Largest File), or a feature the tier does not include and nobody has used. */
 export function rowUsage(
   row: LimitRow,
   source: Pick<SubscriptionSummary, 'limits' | 'usage'>,

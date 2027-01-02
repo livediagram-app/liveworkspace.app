@@ -1,3 +1,4 @@
+import type { LinkedFile } from '@liveworkspace/element-model/linked-file';
 import type { ReadableStore } from '@liveworkspace/workbench/lib/state-store';
 import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
 import type { SnapGuideStore } from '@liveworkspace/workbench/hooks/canvas/useSnapGuideState';
@@ -197,6 +198,13 @@ export type CanvasProps = {
   // A Library tile dropped on the canvas (libraries.md "Placing: a click or a drag"): placed there once the door
   // answers. Absent where nothing can be placed.
   onDropLibraryItem?: (id: string, at: { x: number; y: number }) => void;
+  // A file dragged out of the Explorer, at its canvas point, and the size it lands at there
+  // (liveworkspace/docs/specs/004-index/linked-files.md "Placing one"). Absent where nothing can be placed.
+  onDropLinkedFile?: (file: LinkedFile, at: { x: number; y: number }) => void;
+  linkedFileSizeAt?: (
+    file: LinkedFile,
+    at: { x: number; y: number },
+  ) => { width: number; height: number };
   // Spawn an empty image placeholder + open the picker. Optional so
   // view-role visitors / no-R2 deployments can simply omit it; the
   // Palette's Image entry hides when missing (docs/specs/009-elements/images.md).

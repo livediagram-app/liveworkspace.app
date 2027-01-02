@@ -74,7 +74,7 @@ export type MediaImage = {
   private?: true;
 };
 
-// With Pro on: what the owner's pictures use of their own tier's Image Storage, the largest image that tier takes,
+// With Pro on: what is used of their own tier's File Storage, the largest image that tier takes,
 // and the scope an offer is for (null for a guest). Absent with Pro off.
 export type MediaStorage = {
   used: number;

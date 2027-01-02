@@ -95,7 +95,6 @@ export function RecordDialog({
       art={recordHeroArt}
       help={kind === 'performance' ? 'performance' : 'meetings'}
       size={kind === 'meeting' ? 'lg' : 'md'}
-      tall
       aside={
         row && mayEdit ? (
           <GlyphButton

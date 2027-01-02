@@ -17,7 +17,7 @@
 // (move.ts). New objects still have most of them, for a rollback (store-schema.ts).
 
 import {
-  isAppName,
+  isMirrorApp,
   type Backoff,
   type DriveRow,
   type DriveRowKind,
@@ -139,7 +139,7 @@ function rowOf(r: Record<string, unknown>): StoredRow {
   return {
     kind: r.kind === 'folder' ? 'folder' : 'item',
     id: String(r.id),
-    app: isAppName(app) ? app : null,
+    app: isMirrorApp(app) ? app : null,
     driveFileId: String(r.drive_file_id),
     name: String(r.name),
     parentId: str(r.parent_id),
@@ -357,7 +357,7 @@ export class MirrorStore {
     const trash = new Map<string, MirrorTrashed>();
     for (const r of this.readable()?.exec('SELECT * FROM drive_picture').toArray() ?? []) {
       const app = str(r.app);
-      if (!isAppName(app)) continue;
+      if (!isMirrorApp(app)) continue;
       const id = String(r.id);
       const name = String(r.name);
       const trashedAt = num(r.trashed_at);

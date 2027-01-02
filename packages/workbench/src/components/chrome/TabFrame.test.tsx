@@ -39,6 +39,21 @@ describe('TabFrame', () => {
     expect(tab.hasAttribute('aria-selected')).toBe(false);
   });
 
+  it('is a link where the tab has an address: a plain press selects, one for a new tab is the browser’s', () => {
+    const onSelect = vi.fn();
+    render(<TabFrame {...props({ active: true, href: '#v=year', onSelect })} />);
+    const link = screen.getByRole('link', { name: 'Roadmap' });
+    expect(link.getAttribute('href')).toBe('#v=year');
+    expect(link.getAttribute('aria-current')).toBe('page');
+    expect(link.tabIndex).toBe(0);
+    expect(link.hasAttribute('data-tab-key')).toBe(true);
+    // False: the browser is not left to follow it.
+    expect(fireEvent.click(link)).toBe(false);
+    expect(onSelect).toHaveBeenCalledOnce();
+    expect(fireEvent.click(link, { metaKey: true })).toBe(true);
+    expect(onSelect).toHaveBeenCalledOnce();
+  });
+
   it('colours only the open tab’s name with its accent', () => {
     const { container, rerender } = render(<TabFrame {...props({ accent: '#0369a1' })} />);
     expect(root(container).style.color).toBe('');

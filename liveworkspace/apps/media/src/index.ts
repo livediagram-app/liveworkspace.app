@@ -6,6 +6,9 @@
 // It also serves every app's previews on liveworkspace.app/api/previews (liveworkspace/docs/specs/006-media/previews.md): the
 // pictures of items, to browsers, behind the index's access rule.
 
+import { FILES_API_PATH } from '@liveworkspace/files';
+import { handleInternalFiles, INTERNAL_FILES_PATH } from './files/internal';
+import { handleFiles } from './files/routes';
 import { serviceKeysHandler } from '@liveworkspace/api-kit/service-keys';
 import { API_PATH, PREVIEWS_PATH, UNUSED_IMAGE_AGE_MS } from './config';
 import { mediaEnabled, type Env } from './env';
@@ -59,6 +62,11 @@ const routeLabel = createApiRouteLabel(
     'held',
     'internal',
     'own-space',
+    'files',
+    'thumb',
+    'ticket',
+    'content',
+    'copy-to',
   ]),
 );
 
@@ -66,6 +74,9 @@ async function serve(request: Request, env: Env, ctx?: ExecutionContext): Promis
   const url = new URL(request.url);
   if (under(url.pathname, PREVIEWS_PATH)) {
     if (!mediaEnabled(env)) return notFound();
+    // Files in the Explorer, under the one path of this service every app's router forwards (files/routes.ts).
+    if (under(url.pathname, FILES_API_PATH))
+      return handleFiles(request, env, url, url.pathname.slice(FILES_API_PATH.length));
     const defer = (work: Promise<unknown>) => (ctx ? ctx.waitUntil(work) : void work);
     return handlePreviews(request, env, url, url.pathname.slice(PREVIEWS_PATH.length), defer);
   }
@@ -97,6 +108,9 @@ async function serve(request: Request, env: Env, ctx?: ExecutionContext): Promis
   }
   // The index passing on accounts' word about a person's own space.
   if (mediaEnabled(env) && path === OWN_SPACE_PATH) return handleOwnSpace(request, env, readJson);
+  // The index copying and purging an uploaded file's bytes.
+  if (mediaEnabled(env) && under(path, INTERNAL_FILES_PATH))
+    return handleInternalFiles(request, env, path.slice(INTERNAL_FILES_PATH.length), readJson);
   if (!mediaEnabled(env) || !under(path, '/app')) return notFound();
   const defer = (work: Promise<unknown>) => (ctx ? ctx.waitUntil(work) : void work);
   return handleApp(request, env, url, path.slice('/app'.length), defer);

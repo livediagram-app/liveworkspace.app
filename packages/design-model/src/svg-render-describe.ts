@@ -4,6 +4,7 @@
 // element -> shape + label descriptor both the per-element emitters and
 // the in-app canvas drawer consume. The emitters stay in svg-render.ts.
 
+import { linkedFileHrefKey, linkedFileIn } from '@liveworkspace/element-model/linked-file';
 import type {
   ExportShape,
   ResolveImageHref,
@@ -184,27 +185,32 @@ export function describeBoxedExport(
     const radius = imageCornerPx(el, resolveFinish(undefined, opts.tabFinish));
     // A masked picture always covers its shape (docs/specs/009-elements/picture-crop-and-mask.md).
     const objectFit = imageDrawsCover(el) ? 'cover' : 'contain';
-    const href = el.imageId ? resolveImageHref?.(el.imageId) : undefined;
+    // A linked file (liveworkspace/docs/specs/004-index/linked-files.md "Exports and everywhere else") is asked for by its
+    // own key; svgBoxed draws its frame, or the quiet box with its name, so it takes no label here.
+    const file = linkedFileIn(el);
+    const hrefOf = file ? linkedFileHrefKey(file.id) : el.imageId;
+    const href = hrefOf ? resolveImageHref?.(hrefOf) : undefined;
     return {
       opacity,
       shape: { kind: 'image', href, objectFit, radius },
       // Only paint the alt-text placeholder label when the bitmap ISN'T
       // embedded — an inlined image shouldn't have "Image" text over it.
-      label: href
-        ? null
-        : {
-            text: el.alt ?? 'Image',
-            x: el.x + el.width / 2,
-            y: el.y + el.height / 2,
-            anchor: 'middle',
-            valign: 'middle',
-            maxWidth: labelMaxWidth(el),
-            color: EXPORT_IMAGE_LABEL,
-            size: 12,
-            bold: true,
-            italic: false,
-            fontFamily,
-          },
+      label:
+        href || file
+          ? null
+          : {
+              text: el.alt ?? 'Image',
+              x: el.x + el.width / 2,
+              y: el.y + el.height / 2,
+              anchor: 'middle',
+              valign: 'middle',
+              maxWidth: labelMaxWidth(el),
+              color: EXPORT_IMAGE_LABEL,
+              size: 12,
+              bold: true,
+              italic: false,
+              fontFamily,
+            },
     };
   }
   // Stickers (docs/specs/010-palette/stickers.md) come before any colour work: the art is entirely

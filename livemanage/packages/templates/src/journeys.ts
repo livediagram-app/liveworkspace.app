@@ -1,73 +1,7 @@
 // The journeys someone can be started on (livemanage/docs/specs/006-person/journeys.md), and the job roles that say which to
 // suggest. A role is only ever words: what was typed is matched, and nothing is looked up.
 import type { Journey } from '@livemanage/people';
-
-const ROLE_FAMILIES = [
-  'engineering',
-  'design',
-  'product',
-  'data',
-  'sales',
-  'marketing',
-  'support',
-  'operations',
-  'leadership',
-] as const;
-type RoleFamily = (typeof ROLE_FAMILIES)[number];
-
-/** The roles New Person and Details offer. Any other can be typed. */
-export const JOB_ROLES: readonly string[] = [
-  'Software Engineer',
-  'Senior Software Engineer',
-  'Engineering Manager',
-  'QA Engineer',
-  'DevOps Engineer',
-  'Product Designer',
-  'UX Researcher',
-  'Product Manager',
-  'Project Manager',
-  'Data Analyst',
-  'Data Scientist',
-  'Sales Representative',
-  'Account Manager',
-  'Marketing Manager',
-  'Content Writer',
-  'Customer Support Agent',
-  'Customer Success Manager',
-  'Operations Manager',
-  'HR Manager',
-  'Recruiter',
-  'Finance Manager',
-  'Accountant',
-  'Office Manager',
-  'Team Lead',
-  'Head of Department',
-];
-
-/** The first that fits says what they do. Leading people is found beside it. */
-const FAMILY_WORDS: readonly [Exclude<RoleFamily, 'leadership'>, RegExp][] = [
-  ['data', /\b(data|analyst|analytics|scientist|machine learning)\b/i],
-  ['sales', /\b(sales|account (manager|executive)|business development)\b/i],
-  ['marketing', /\b(marketing|content|brand|copywriter|writer|seo|social media|communications)\b/i],
-  ['support', /\b(support|customer|success|service desk|help ?desk)\b/i],
-  ['design', /\b(design(er)?|ux|ui|researcher|illustrator)\b/i],
-  [
-    'engineering',
-    /\b(engineer(ing)?|developer|programmer|devops|sre|qa|tester|architect|technician)\b/i,
-  ],
-  ['product', /\b(product|project|programme|program|delivery|scrum)\b/i],
-  [
-    'operations',
-    /\b(operations|hr|human resources|people partner|recruiter|talent|finance|accountant|accounts|office|admin(istrator)?|assistant|legal|payroll)\b/i,
-  ],
-];
-const LEADS =
-  /\b(head|director|lead|chief|vp|vice president|supervisor|c[eto]o|(engineering|operations|design|sales|marketing|support|office|hr|finance|team|general) manager)\b/i;
-
-export function familiesOf(role: string): RoleFamily[] {
-  const does = FAMILY_WORDS.find(([, words]) => words.test(role))?.[0];
-  return [...(does ? [does] : []), ...(LEADS.test(role) ? (['leadership'] as const) : [])];
-}
+import { familiesOf, type RoleFamily } from './families';
 
 const JOURNEY_GROUPS = ['Starting', 'Growing', 'Support', 'Changing'] as const;
 type JourneyGroup = (typeof JOURNEY_GROUPS)[number];
@@ -359,6 +293,66 @@ export const JOURNEY_TEMPLATES: readonly JourneyTemplate[] = [
     ],
   },
   {
+    id: 'first-month-with-customers',
+    title: 'First Month With Customers',
+    description: 'For shops, hotels and restaurants: from watching a shift to running one.',
+    group: 'Starting',
+    lasts: '1 month',
+    families: ['hospitality', 'retail'],
+    phases: [
+      phase(
+        'First Shifts',
+        'Show them round, front and back | Where things are, and who to call for what.',
+        'Go through safety and the opening hours | Exits, first aid, and who holds the keys.',
+        'Shadow someone good for a full shift | Watch how they greet people and finish.',
+      ),
+      phase(
+        'Serving People',
+        'Serve customers with someone beside them | Talk it through at the end of the shift.',
+        'Learn the till or booking system | Practise the awkward cases, such as a refund.',
+        'Learn the questions people ask most | And where to find the answer quickly.',
+        'Work through a busy time together | Say what to do first when everyone wants something.',
+      ),
+      phase(
+        'On Their Own',
+        'Run a quiet shift alone | With someone to call.',
+        'Handle a complaint and talk about it after | What they said, and what they could offer.',
+        'Open or close on their own | With the list in hand the first time.',
+        'Look back on the month | What is easy now, and what still isn’t?',
+      ),
+    ],
+  },
+  {
+    id: 'hands-on-ramp-up',
+    title: 'Hands-On Ramp-Up',
+    description: 'For care, teaching, driving and trades: watch, do it together, then alone.',
+    group: 'Starting',
+    lasts: '3 months',
+    families: ['healthcare', 'education', 'trades'],
+    phases: [
+      phase(
+        'Before Working Alone',
+        'Check their training and certificates | Note when each has to be renewed.',
+        'Go through how to stay safe | For them and for the people around them.',
+        'Learn how work is written up | What to record, where, and by when.',
+        'Shadow someone experienced | On more than one kind of day.',
+      ),
+      phase(
+        'Together',
+        'Do the work with someone watching | Agree what they will look for first.',
+        'Talk it through the same day | One thing to keep, and one to change.',
+        'Practise what to do when it goes wrong | Who to call, and when to stop.',
+      ),
+      phase(
+        'On Their Own',
+        'Agree what they can do unsupervised | Add to it as they are ready.',
+        'Take on a full day’s work | With someone to ask.',
+        'Watch them work again at two months | Good habits slip quietly.',
+        'Agree what they want to learn next | A certificate, a skill or a kind of work.',
+      ),
+    ],
+  },
+  {
     id: 'operations-ramp-up',
     title: 'Operations Ramp-Up',
     description: 'For finance, people and office roles: from the calendar to running it.',
@@ -421,7 +415,20 @@ export const JOURNEY_TEMPLATES: readonly JourneyTemplate[] = [
     description: 'For someone taking on people for the first time.',
     group: 'Growing',
     lasts: '3 months',
-    families: ['leadership', 'engineering', 'design', 'product', 'data', 'sales', 'support'],
+    families: [
+      'leadership',
+      'engineering',
+      'design',
+      'product',
+      'data',
+      'sales',
+      'support',
+      'hospitality',
+      'retail',
+      'healthcare',
+      'education',
+      'trades',
+    ],
     phases: [
       phase(
         'Getting Ready',

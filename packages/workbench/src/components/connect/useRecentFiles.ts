@@ -6,7 +6,7 @@
 // shows (a file renamed in another tab, Work Tracker 1460): the rows held stay while it reads and when it fails. An
 // unmount or a newer read aborts the one in flight.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { isPrivateFile, type IndexClient, type Item } from '@liveworkspace/index-client';
+import { APPS, isPrivateFile, type IndexClient, type Item } from '@liveworkspace/index-client';
 import { useReturnCount } from '@liveworkspace/explorer/return-to-tab';
 
 // IDX35: enough to fill the start panel twice without paging.
@@ -32,8 +32,12 @@ export function useRecentFiles(
   const returns = useReturnCount();
   useEffect(() => {
     const abort = new AbortController();
+    // Every app's: an uploaded file has no tab to connect to, and nothing in it to embed or write into.
     clientRef.current
-      .listItems({ view: 'recent', limit: CONNECT_RECENT_LIMIT }, { signal: abort.signal })
+      .listItems(
+        { view: 'recent', apps: APPS, limit: CONNECT_RECENT_LIMIT },
+        { signal: abort.signal },
+      )
       .then(
         (page) => {
           if (abort.signal.aborted) return;

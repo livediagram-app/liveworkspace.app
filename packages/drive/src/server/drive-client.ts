@@ -35,7 +35,7 @@ export type DriveChangePage = {
 };
 
 export type DriveFileWrite = {
-  content: string;
+  content: DriveContent;
   // URL-safe base64 PNG for contentHints.thumbnail, or null for none.
   thumbnailPng: string | null;
   appProperties?: Record<string, string>;
@@ -149,6 +149,25 @@ const FILE_FIELDS =
 const CHANGE_FIELDS = `nextPageToken,newStartPageToken,changes(fileId,removed,time,file(${FILE_FIELDS}))`;
 const LIST_PAGE_SIZE = 1000;
 
+/** A file's bytes as they are read, and how many there are. */
+export type DriveStream = { stream: ReadableStream<Uint8Array>; size: number };
+/** What a file holds: an item's own text, or an uploaded file's bytes. */
+export type DriveContent = string | DriveStream;
+
+// The longest 50 MB may take to reach Google.
+const DRIVE_STREAM_TIMEOUT_MS = 120_000;
+
+// A Worker sends a body of no known length in chunks, which an upload session refuses: this tells it the length, and
+// fails the write if the bytes come to another.
+function ofLength(stream: ReadableStream<Uint8Array>, size: number): ReadableStream<Uint8Array> {
+  const Fixed = (
+    globalThis as {
+      FixedLengthStream?: new (size: number) => TransformStream<Uint8Array, Uint8Array>;
+    }
+  ).FixedLengthStream;
+  return Fixed ? stream.pipeThrough(new Fixed(size)) : stream;
+}
+
 type TokenGetter = (opts?: { force?: boolean }) => Promise<string>;
 
 type RawFile = Partial<Omit<DriveFile, 'md5Checksum' | 'headRevisionId'>> & {
@@ -236,13 +255,16 @@ export function createDriveClient(
     method: 'POST' | 'PATCH',
     id: string | null,
     metadata: Record<string, unknown>,
-    content: string,
+    content: DriveContent,
     mimeType: string,
     query = '',
   ): Promise<DriveFile> {
     const base = `${API}/upload/drive/v3/files${id ? `/${encodeURIComponent(id)}` : ''}`;
     const fields = `fields=${encodeURIComponent(FILE_FIELDS)}${query}`;
-    if (new TextEncoder().encode(content).length <= DRIVE_MULTIPART_MAX_BYTES) {
+    if (
+      typeof content === 'string' &&
+      new TextEncoder().encode(content).length <= DRIVE_MULTIPART_MAX_BYTES
+    ) {
       const boundary = randomBoundary();
       const body =
         `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
@@ -266,6 +288,7 @@ export function createDriveClient(
     });
     const location = session.headers.get('Location');
     if (!location) throw new DriveApiError(0, 'noUploadLocation', 'resumable upload: no Location');
+    if (typeof content !== 'string') return sendStream(location, content, mimeType);
     return toFile(
       await json<RawFile>(location, {
         method: 'PUT',
@@ -273,6 +296,28 @@ export function createDriveClient(
         body: content,
       }),
     );
+  }
+
+  // A file's bytes straight through, never held. Sent once: a stream can't be read again, so a lapsed token or a break
+  // fails this write, and the next pass opens the file anew.
+  async function sendStream(
+    location: string,
+    { stream, size }: DriveStream,
+    mimeType: string,
+  ): Promise<DriveFile> {
+    const res = await send(location, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${await getAccessToken()}`,
+        'Content-Type': mimeType,
+        'Content-Length': String(size),
+      },
+      body: ofLength(stream, size),
+      duplex: 'half',
+      signal: AbortSignal.timeout(DRIVE_STREAM_TIMEOUT_MS),
+    } as RequestInit);
+    if (!res.ok) throw await errorOf(res);
+    return toFile((await res.json()) as RawFile);
   }
 
   return {

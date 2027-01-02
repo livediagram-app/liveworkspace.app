@@ -224,7 +224,7 @@ export async function handleApp(
     // GET /app/images?owner=: the owner's gallery, from every app.
     if (segments.length === 1 && method === 'GET') {
       if (!isId(owner)) return badRequest('invalid_owner');
-      // With Pro on the gallery also says what it uses of its owner's Image Storage (media.md "With Pro on").
+      // With Pro on the gallery also says what it uses of its owner's File Storage (media.md "With Pro on").
       // With it off the list is the only read: no limits are asked for and nothing is totalled.
       const gallery = await galleryNamed(env, owner, viewer);
       const [limits, images, totals] = await Promise.all([

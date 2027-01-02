@@ -6,14 +6,13 @@
 //   POST /items/:space/call/end   End Call, the host's or an Editor's of the Space   → 204
 
 import { ITEM_CALL_APP, ITEM_CALL_START_GRACE_MS } from '@liveworkspace/index-client';
-import { loadItem } from './access';
+import { loadAppItem, getAppItemRow } from './access';
 import { callApp } from './app-calls';
 import type { Person } from './auth';
 import type { RouteContext } from './context';
 import type { Env } from './env';
 import { fail, forbidden, noContent, notFound } from './http';
 import { newestCallOfSpace, tellItemCalls, type CallRow } from './item-call-reads';
-import { getItemRow } from './rows';
 
 /** Whether a Calls Space's call is over for good: it was live once and has been empty past the start's grace. */
 export const endedForGood = (
@@ -70,14 +69,14 @@ export async function endCall(
   const call = await newestCallOfSpace(env, spaceId);
   if (!call) return notFound();
   // A reader first, so someone who can't open the Space learns nothing of its call.
-  const space = await loadItem(env, spaceId, ctx.caller, 'view');
+  const space = await loadAppItem(env, spaceId, ctx.caller, 'view');
   if (space instanceof Response) return space;
   // Through the Community its call is never shown, so there is none to end.
   if (space.access.public) return notFound();
   if (call.chosen !== 1) return fail(409, 'not_calls_space');
   const host = call.host_id === person.id;
   if (!host) {
-    const editor = await loadItem(env, spaceId, ctx.caller, 'edit');
+    const editor = await loadAppItem(env, spaceId, ctx.caller, 'edit');
     if (editor instanceof Response) {
       await editor.body?.cancel();
       return forbidden();
@@ -85,7 +84,7 @@ export async function endCall(
   }
   const now = Date.now();
   await letGo(env.INDEX_DB, call.id, spaceId, now).run();
-  const item = await getItemRow(env, call.item_id);
+  const item = await getAppItemRow(env, call.item_id);
   // The item's pill goes back to Call; the Space's card goes for everyone in it.
   ctx.waitUntil(
     Promise.all([item ? tellItemCalls(env, item, spaceId) : null, clearRoomMark(env, spaceId)]),

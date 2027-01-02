@@ -305,7 +305,7 @@ function UsageNow({
         }`}
       />
     );
-  // Nothing is counted for this row (Largest Image, or a feature nobody has used): the place stays quiet, and a
+  // Nothing is counted for this row (Walkthrough Length, or a feature nobody has used): the place stays quiet, and a
   // screen reader is still told the cell is not empty by mistake.
   if (!used) return <span className="sr-only">Not applicable</span>;
   const hot = used.state === 'reached' || focused;

@@ -103,6 +103,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'shared-with-you': '#10b981',
   'personal-space': '#f59e0b',
   'team-spaces': '#a855f7',
+  'uploaded-files': '#64748b',
   'tab-folders': '#3b82f6',
   'import-tabs': '#0891b2',
   tags: '#e11d48',

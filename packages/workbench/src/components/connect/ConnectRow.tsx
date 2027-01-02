@@ -4,8 +4,9 @@
 // tile, its name, and its app and when it was last opened. One press connects it. A row already connected says so and
 // goes to its tab; one that cannot be picked is dimmed and says why; a connect in progress spins; a failure says why
 // under the name. Painted from the list's ink (ConnectPicker's CSS variables).
+import { ItemMark } from '@liveworkspace/explorer/file-sign';
 import { useId, type ReactNode } from 'react';
-import type { Item } from '@liveworkspace/index-client';
+import { type Item, isApp } from '@liveworkspace/index-client';
 import { BrandMark } from '@liveworkspace/brand';
 import { lucideGlyph, relativeSince } from '@liveworkspace/ui';
 import { lucideCheck, lucideLock, lucidePlus } from '@liveworkspace/icons/lucide';
@@ -82,7 +83,11 @@ export function ConnectRow({
             aria-hidden
             className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--cp-border)] bg-[var(--cp-surface)]"
           >
-            <BrandMark app={item.app} className="size-5" />
+            {isApp(item.app) ? (
+              <BrandMark app={item.app} className="size-5" />
+            ) : (
+              <ItemMark item={item} size={20} />
+            )}
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-[13px] font-medium text-[var(--cp-text)]">

@@ -4,6 +4,7 @@
 // card, a List row and Home's Pinned tiles draw them: each mark a glyph named for a screen reader and on hover, Made by
 // AI's in violet; the app's coin; the brand dot of a change since you looked; the live dot of who is here.
 
+import { isApp } from '@liveworkspace/index-client';
 import { useSharedSpace } from '@liveworkspace/ui/own-space';
 import { useMemo, type ReactNode } from 'react';
 import { BrandGlyph } from '@liveworkspace/brand';
@@ -13,6 +14,7 @@ import { usePersonName } from '../data/usePeople';
 import { relativeSince, useNow } from '../time';
 import { ArchiveIcon, EyeIcon, GlobeIcon, LinkIcon, SparkleIcon, TeamIcon } from '../ui/icons';
 import { siteOf } from '../words';
+import { FileSign, glyphOfFile } from '../files/FileSign';
 import { useExplorer } from './context';
 import { useExtras } from './extras';
 import {
@@ -89,7 +91,8 @@ export function MarkBare({ mark, size = 14 }: { mark: FileMark; size?: number })
 export function AppCoin({ item }: { item: ShownItem }) {
   const site = siteOf(item.app);
   const shared = useSharedSpace(item.teamId);
-  const label = `${kindWordOf(item)} in ${site.name}${onlyYou(item, shared) ? ', only you' : ''}`;
+  const what = isApp(item.app) ? `${kindWordOf(item)} in ${site.name}` : kindWordOf(item);
+  const label = `${what}${onlyYou(item, shared) ? ', only you' : ''}`;
   return (
     <Tooltip label={label}>
       <span
@@ -98,9 +101,15 @@ export function AppCoin({ item }: { item: ShownItem }) {
         data-app-mark={item.app}
         className={`${COIN} bg-white ring-1 ring-slate-900/[0.08] dark:bg-slate-800 dark:ring-white/10`}
       >
-        <span className="flex size-3 max-sm:size-2.5" style={{ color: site.accent }}>
-          <BrandGlyph className="size-full" />
-        </span>
+        {isApp(item.app) ? (
+          <span className="flex size-3 max-sm:size-2.5" style={{ color: site.accent }}>
+            <BrandGlyph className="size-full" />
+          </span>
+        ) : (
+          <span className="flex text-slate-600 dark:text-slate-300">
+            <FileSign glyph={glyphOfFile(item)} size={COIN_GLYPH} />
+          </span>
+        )}
       </span>
     </Tooltip>
   );

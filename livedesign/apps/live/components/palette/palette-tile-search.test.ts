@@ -61,6 +61,13 @@ describe('searchElementTiles', () => {
     expect(ids(found)).toContain('shapes:cylinder');
   });
 
+  it('finds File by what people call one', () => {
+    for (const query of ['file', 'pdf', 'photo'])
+      expect(ids(searchElementTiles({ query, mode: 'pages', hasImage: true })), query).toContain(
+        'media:file',
+      );
+  });
+
   it('finds nothing for nonsense', () => {
     expect(searchElementTiles({ query: 'zzqqxx', mode: 'pages', hasImage: true })).toEqual([]);
   });
@@ -125,6 +132,13 @@ describe('the markers', () => {
 });
 
 describe('tile and element signatures', () => {
+  it('tells a linked file from a picture', () => {
+    const linkedFile = { id: 'f', name: 'Contract.pdf', group: 'pdf' };
+    expect(elementSignature(el({ type: 'image', linkedFile }))).toBe('file');
+    expect(elementSignature(el({ type: 'image' }))).toBe('image');
+    expect(tileSignature(tileById('media:file')!)).toBe('file');
+  });
+
   const sigOf = (id: string) => tileSignature(tileById(id)!);
 
   it('tell apart the choices an element records', () => {

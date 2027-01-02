@@ -25,6 +25,8 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ cli-kit                  a product CLI's shared modules, and the one CLI's identity (suite.ts): the io shape, exit codes and errors, config.toml, XDG paths, debug lines, credentials and the keychain, OAuth sign-in, the api transport, PNG pictures, and the run from argv to an exit code (`app/`); each product binds its names, verbs and handlers
 │  ├─ feedback                 Send Feedback in every footer and landing page (liveworkspace/docs/specs/007-community/feedback.md): the report's contract and webhook body, the window, the capture overlay and the redacted capture
 │  ├─ github-app               what every product's own GitHub App shares: its settings, the App's JWT and installation tokens, the OAuth exchange, a delivery's signature and refused networks, GitHub's hook ranges, the connect state's halves; liveplanner's App reads, livediagram's opens pull requests as the person
+│  ├─ file-viewer              the full-screen viewer every Explorer opens a file in (liveworkspace/docs/specs/006-media/file-viewer.md): images on `ui`'s viewer parts, PDFs by PDF.js, video, sound, text and code, all lazy; and, under `/describe`, a file's measures and thumbnail made in the browser that uploads it
+│  ├─ files                    what an uploaded file is, for the browser, the media service and the index alike (liveworkspace/docs/specs/006-media/files.md): its kind and icon family, its name and the (1), (2) a taken one gets, its type told from its first bytes, the wire shapes, the upload client and what a dragged file carries
 │  ├─ help-registry            the one help centre's catalogue (every app's articles, with the apps each applies to), its scopes, links, search and telemetry ids; each product's @<product>/help-registry is its app's slice
 │  ├─ explorer                 the One Explorer UI over the index, rendered at every app's /explorer
 │  ├─ icons                    the line-art, Technology and sticker catalogues, the vendored Lucide glyphs, and their SVG markup
@@ -933,7 +935,9 @@ Each step is its own PR, and both products build and pass their tests after ever
      differs is bound: whether an empty profile name is kept (livediagram, liveplanner and livehuddle) or reads as none,
      whether comments carry an agent's marks (not livehuddle's), and where threads sit (a Sheet's cells too in
      liveplanner). The comments module is held at full coverage in api-core's own test, and each product tests its
-     bindings.
+     bindings. Later, `comment-emails` joined them: which of a comment's two emails its item's owner gets, the
+     mention or the new comment one. Each of the six products with comments binds how it sends them (livehuddle has
+     none).
 
    - Eleventh slice, the item room's own tests. `room-kit` holds the fakes a room is driven through and a product's
      ways into it (`roomKit`: how it makes a room, its argument order for a session, whether a hello names one), and

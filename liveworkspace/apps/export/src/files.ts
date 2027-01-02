@@ -3,7 +3,8 @@
 // README. Pure: the job hands in what it read.
 
 import type { ExportThread } from '@liveworkspace/index-app';
-import type { App } from '@liveworkspace/index-client';
+import { extensionOf, stemOf } from '@liveworkspace/files';
+import { FILE_APP, type App, type ItemApp } from '@liveworkspace/index-client';
 import { toCsv } from '@liveworkspace/platform-kit/csv';
 
 export { toCsv };
@@ -23,6 +24,12 @@ export function safeName(name: string, fallback = 'Untitled'): string {
 /** The folder an item's files go in: its app, then its name and id, so two of the same name never collide. */
 export function itemFolder(app: App, name: string, id: string): string {
   return `${app}/${safeName(name)} (${safeName(id, 'item')})`;
+}
+
+/** An uploaded file's own name in the zip, its id before its extension so two of one name never collide. */
+export function uploadedFileName(name: string, id: string): string {
+  const ext = safeName(extensionOf(name), '');
+  return `files/${safeName(stemOf(name), 'File')} (${safeName(id, 'file')})${ext ? `.${ext}` : ''}`;
 }
 
 /** The app's file extension, as Drive names the file (drive.md "The file"). */
@@ -183,7 +190,7 @@ export type ReadmeFacts = {
   images: number;
   comments: number;
   leftOut: number;
-  problems: readonly { app: App | null; name: string; reason: string }[];
+  problems: readonly { app: ItemApp | null; name: string; reason: string }[];
 };
 
 export function readme(facts: ReadmeFacts): string {
@@ -206,6 +213,9 @@ export function readme(facts: ReadmeFacts): string {
     '    - 01 <Tab>.png   a picture of each tab, in order, to read without the app.',
     "    - <Name>.csv     liveplanner: each board's cards and each sheet's cells, for a spreadsheet.",
     '                     livesites: Visits and Referring Websites, as totals for each day.',
+    '',
+    'files/',
+    '    Every file uploaded to the Explorer, exactly as it was uploaded, named with its id.',
     '',
     facts.kind === 'personal'
       ? 'comments.json, comments.csv\n    Every comment you wrote in the items here, with its item, tab and time.'
@@ -242,7 +252,10 @@ export function readme(facts: ReadmeFacts): string {
       'These items could not be read when this was made:',
       '',
     );
-    for (const p of facts.problems) lines.push(`- ${p.app ?? 'images'}: ${p.name} (${p.reason})`);
+    for (const p of facts.problems)
+      lines.push(
+        `- ${p.app === FILE_APP ? 'files' : (p.app ?? 'images')}: ${p.name} (${p.reason})`,
+      );
   }
   return lines.join('\n') + '\n';
 }

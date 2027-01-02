@@ -6,7 +6,7 @@
 // the bin. livediagram's ActiveSharePass from before the Explorer split, with hover cards on its controls.
 
 import { useState } from 'react';
-import type { App, ShareLink } from '@liveworkspace/index-client';
+import type { ItemApp, ShareLink } from '@liveworkspace/index-client';
 import { BrandMark } from '@liveworkspace/brand';
 import { timeLeftCompact } from '../../time';
 import { scopeWords } from '../../words';
@@ -78,7 +78,7 @@ export function ActivePass({
   // unpublishing in the Community ends it) and the caller gives it no rescope.
   community?: boolean;
   // The item's app, for what a pass opens: tabs, or a knowledgebase's pages (scopeWords).
-  app?: App;
+  app?: ItemApp;
 }) {
   // The bin the revoke confirmation points at while it is open.
   const [revokeAnchor, setRevokeAnchor] = useState<HTMLElement | null>(null);

@@ -52,7 +52,12 @@ export type ArticleEditorHandle = {
   // written: its blocks, the zone's id, and where it landed (its page by index among the article's pages, and
   // its spot from that page's corner).
   insertZone: (
-    spec: { zone: 'object' | 'drawing'; width: number; height: number },
+    spec: {
+      zone: 'object' | 'drawing';
+      width: number;
+      height: number;
+      align?: import('@livedocuments/document').ArticleZoneAlign;
+    },
     near: { x: number; y: number; underTitle?: true } | null,
   ) => {
     id: string;

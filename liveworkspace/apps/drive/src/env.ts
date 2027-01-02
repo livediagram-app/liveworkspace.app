@@ -26,6 +26,10 @@ export interface Env {
   INDEX?: Fetcher;
   INDEX_URL?: string;
   INDEX_KEY_DRIVE?: string;
+  // The media service, which holds the uploaded files' bytes: its binding, else MEDIA_URL (local development). It asks the
+  // index, with the key above, whether this sync may read each.
+  MEDIA?: Fetcher;
+  MEDIA_URL?: string;
   // The keys the index's signal and accounts' account deletion carry.
   DRIVE_KEY_INDEX?: string;
   DRIVE_KEY_ACCOUNTS?: string;

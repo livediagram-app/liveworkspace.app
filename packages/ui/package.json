@@ -40,6 +40,7 @@
     "./identity-fill": "./src/identity-fill.ts",
     "./lazy-panel": "./src/lazy-panel.tsx",
     "./image-viewer": "./src/image-viewer/index.ts",
+    "./viewer-parts": "./src/image-viewer/parts.ts",
     "./category-rail": "./src/CategoryRail.tsx",
     "./search-input": "./src/SearchInput.tsx",
     "./tile-picker": "./src/tile-picker/TilePicker.tsx",

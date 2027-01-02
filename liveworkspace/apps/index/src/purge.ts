@@ -7,7 +7,7 @@ import {
   CONTENT_RULE,
   CONTENT_RULE_APPS,
   EMPTY_ITEM_STALE_MS,
-  type App,
+  type ItemApp,
 } from '@liveworkspace/index-client';
 import { PURGE_DUE_SQL, settleDue, stampPurgeDates, type DueRow } from './trash-retention';
 import { callApp, eachLimited } from './app-calls';
@@ -23,7 +23,7 @@ import { sendDriveSignals, touchItem, type DriveTouched } from './drive';
 import type { Env } from './env';
 import { deletedAuditStatement } from './team-audit';
 
-type Purgeable = { id: string; app: App };
+type Purgeable = { id: string; app: ItemApp };
 
 // Statements per D1 batch: two per item, two for the chunk's connected tabs' passes, one for the connections to them
 // already out of their hosts, and one for the audit log.
@@ -85,7 +85,7 @@ export async function purgeRows<T extends Purgeable>(
   return purged;
 }
 
-type TombstoneRow = { item_id: string; app: App };
+type TombstoneRow = { item_id: string; app: ItemApp };
 
 // The given items' drain, straight after their purge (in `waitUntil`): a failure is logged, and the tombstones
 // wait for the daily sweep.

@@ -710,7 +710,8 @@
  * wider than a phone's field column, so `w-full` lost to it and the field ran off the panel. Dropping
  * the minimum lets it shrink like any input; on touch WebKit alone, dropping the native appearance lets
  * the field's own border and padding draw it, with the value left-aligned and an empty field kept at
- * one line's height (WebKit collapses an empty value to nothing). Desktop browsers keep their picker
+ * one line's height (WebKit collapses an empty value to nothing). The value is a box of its own inside the field: as a
+ * block it stood at the top of a field with a fixed height, so the field is a flex row that centres it. Desktop browsers keep their picker
  * icon. In the base layer, so a field's own utilities still win.
  */
 @layer base {
@@ -722,11 +723,15 @@
     input:where([type='date'], [type='datetime-local'], [type='time'], [type='month']) {
       -webkit-appearance: none;
       appearance: none;
-      display: block;
+      display: flex;
+      align-items: center;
     }
     input::-webkit-date-and-time-value {
+      flex: 1 1 auto;
+      margin-inline: 0;
       text-align: left;
       min-height: 1.5em;
+      line-height: 1.5;
     }
   }
 }

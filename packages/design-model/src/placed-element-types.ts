@@ -11,6 +11,7 @@ import type {
 import type { ElementShadow } from '@liveworkspace/element-model/shadow';
 import type { ImageCrop, ImageFaceArea, ImageMask } from '@liveworkspace/element-model/image-frame';
 import type { EmbedProvider } from '@liveworkspace/model-core/youtube';
+import type { LinkedFile } from '@liveworkspace/element-model/linked-file';
 import type { LiveItem, LiveTab } from '@liveworkspace/element-model/live-item';
 import type { HeroCaption } from '@liveworkspace/element-model/web-components';
 import type { ComponentMember } from './components';
@@ -47,6 +48,9 @@ export type ImageElement<L = ItemLink> = {
   // dropped a placeholder but not yet picked an image: the canvas
   // renders the dashed empty-state thumbnail in that case.
   imageId: string | null;
+  // The Explorer's file it shows in place of a gallery picture, each reader with their own access
+  // (liveworkspace/docs/specs/004-index/linked-files.md): its id, and what it was last seen as. `imageId` is then null.
+  linkedFile?: LinkedFile;
   // Captured at upload from the file's natural dimensions. Drives
   // the aspect-lock default + the "Reset to natural size" context-
   // menu action; the element's own width/height drive layout.

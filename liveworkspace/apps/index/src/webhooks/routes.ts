@@ -25,7 +25,7 @@ import {
   type WebhookKind,
   type WebhookPauseReason,
 } from '@liveworkspace/index-client';
-import { loadItem, type Loaded } from '../access';
+import { loadAppItem, type Loaded } from '../access';
 import { sharedWithUpsert } from '../items';
 import { isId } from '../codec';
 import type { PersonContext } from '../context';
@@ -121,7 +121,7 @@ async function readRow(env: Env, id: string): Promise<WebhookRow | null> {
  * `webhooks_need_editor` for one they read but can't edit whole.
  */
 async function editableItem(ctx: PersonContext, itemId: string): Promise<Loaded | Response> {
-  const loaded = await loadItem(ctx.env, itemId, ctx.caller, 'view');
+  const loaded = await loadAppItem(ctx.env, itemId, ctx.caller, 'view');
   if (loaded instanceof Response) return loaded;
   const { access } = loaded;
   if (access.level !== 'edit' || access.tabId !== null) return forbidden('webhooks_need_editor');

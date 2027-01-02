@@ -6,6 +6,7 @@
 // an old copy of the board back: a permitted field lands, a forbidden field stays as stored, a forbidden add or
 // remove is refused with the op that puts the sender's screen back.
 
+import { linkedFileIn } from '@liveworkspace/element-model/linked-file';
 import { LIVE_ELEMENT_FIELDS } from './comments';
 import { INSTANCE_SHAPE } from './components';
 import { diffToElementOps, type ElementOp, type RoomElementOp } from './element-ops';
@@ -31,6 +32,7 @@ const PARTICIPANT_PLACE_FIELDS = ['x', 'y', 'width', 'height'] as const;
 // What a Participant may change on anyone's image: the picture it shows.
 const PARTICIPANT_IMAGE_FIELDS = [
   'imageId',
+  'linkedFile',
   'naturalWidth',
   'naturalHeight',
   'alt',
@@ -176,7 +178,7 @@ function mergeOthers(stored: Element, incoming: Element): Element {
   }
   if (stored.type === 'image') {
     for (const field of PARTICIPANT_IMAGE_FIELDS) copyField(next, inc, field);
-    if (inc.imageId !== s.imageId) {
+    if (inc.imageId !== s.imageId || linkedFileIn(incoming)?.id !== linkedFileIn(stored)?.id) {
       for (const field of PARTICIPANT_SWAP_FIELDS) copyField(next, inc, field);
     }
   }

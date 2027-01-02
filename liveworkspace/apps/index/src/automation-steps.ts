@@ -6,7 +6,7 @@
 //
 // The push is the source item's own app's (app-routes.ts). The index checks, in order: the chain (the same rule
 // twice, a fourth hop), the author's day (500 steps), the author's access to the target as it checks anyone's
-// (`loadItem`: owner, team read fresh, a live link, the Trash), then signs the author's grant at that level and asks
+// (`loadAppItem`: owner, team read fresh, a live link, the Trash), then signs the author's grant at that level and asks
 // the target's app through its internal door, which checks the grant itself before it writes. Every refusal is an
 // answer (200), never an error, so the rule's line says why; a target the author cannot reach is `no_access`
 // whatever the reason, so a rule learns nothing of an item it cannot see. A Notify stops here: its notices are the
@@ -35,7 +35,7 @@ import {
   type Level,
 } from '@liveworkspace/index-client';
 import { cutText } from '@liveworkspace/model-core/text-cut';
-import { loadItem } from './access';
+import { loadAppItem } from './access';
 import { callAppForJson } from './app-calls';
 import { archivedRefusal, isArchived } from './archive';
 import type { Caller } from './auth';
@@ -219,7 +219,7 @@ export async function takeTargetedStep(
   if (target.item === sourceId)
     return { ok: false, code: 'invalid', reason: 'A rule acts on its own item with its own steps' };
 
-  const loaded = await loadItem(env, target.item, authorCaller(push.author), CROSS_APP_NEED);
+  const loaded = await loadAppItem(env, target.item, authorCaller(push.author), CROSS_APP_NEED);
   if (loaded instanceof Response) {
     await loaded.body?.cancel();
     return { ok: false, code: 'no_access', reason: '' };
@@ -291,7 +291,7 @@ export async function readAutomationTarget(
   id: string,
   caller: Caller,
 ): Promise<Response> {
-  const loaded = await loadItem(env, id, caller, 'edit' satisfies Level);
+  const loaded = await loadAppItem(env, id, caller, 'edit' satisfies Level);
   if (loaded instanceof Response) return loaded;
   const { row, access } = loaded;
   const person = caller.person;

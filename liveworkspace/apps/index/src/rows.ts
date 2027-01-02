@@ -1,8 +1,9 @@
 // Item rows and their wire shape. Decorating a page for the person asking (last opened, link
 // access) is one D1 batch of three statements whatever the page's size, never a query per item.
 
+import { FILE_KIND } from '@liveworkspace/index-client';
 import {
-  type App,
+  type ItemApp,
   type Item,
   type ItemSource,
   type ItemSummary,
@@ -18,7 +19,7 @@ import { isInOwnSpace, isOwnersAlone, spaceIdOf, spaceSeenBy } from './my-work';
 
 export type ItemRow = {
   id: string;
-  app: App;
+  app: ItemApp;
   kind: Kind;
   owner_id: string;
   team_id: string | null;
@@ -159,6 +160,9 @@ export async function decorate(
   rows: ItemRow[],
   known: Map<string, Access> = new Map(),
 ): Promise<Item[]> {
+  // A caller from before files (auth.ts `files`) is listed none; one it named itself is answered.
+  if (person && !person.files)
+    rows = rows.filter((row) => row.kind !== FILE_KIND || known.has(row.id));
   if (rows.length === 0) return [];
   const access = new Map(known);
   for (const row of rows) {

@@ -14,7 +14,6 @@ import { FOCUS_RING } from '../../ui/classes';
 import { RestoreIcon, TrashIcon } from '../../ui/icons';
 import { rowKeys, useFocusAfterRemoval } from '../../ui/useFocusAfterRemoval';
 import type { ExplorerView } from '../../views';
-import { AppMark } from '../badges';
 import { useExplorer } from '../context';
 import {
   daysLeft,
@@ -28,6 +27,7 @@ import { CardLink, DashLink } from './DashLink';
 import { DashCard, DashUnread } from './DashCard';
 import { RowsSkeleton } from './DashSkeleton';
 import type { ShownDash } from './useSpaceDash';
+import { ItemMark } from '../../files/FileSign';
 
 export function TrashCard({
   trash,
@@ -158,7 +158,7 @@ const TrashRow = memo(function TrashRow({
           aria-hidden
           className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-50 ring-1 ring-slate-200/80 dark:bg-slate-900/60 dark:ring-slate-700"
         >
-          <AppMark app={item.app} size={18} />
+          <ItemMark item={item} size={18} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
           <span className="truncate text-[13.5px] font-medium leading-[18px] text-slate-900 dark:text-slate-100">

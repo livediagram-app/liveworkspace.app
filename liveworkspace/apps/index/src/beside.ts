@@ -14,7 +14,7 @@ import {
   type App,
   type BesideInput,
 } from '@liveworkspace/index-client';
-import { accessTo } from './access';
+import { accessTo, getAppItemRow, type AppItemRow } from './access';
 import { callAppForJson } from './app-calls';
 import { makeOnce } from './attempts';
 import { scopeOf, type Person } from './auth';
@@ -32,7 +32,6 @@ import { overRunLimit } from './kits';
 import { isInOwnSpace } from './my-work';
 import { tellPictures } from './picture-moves';
 import { drainTombstonesSoon, purgeRows } from './purge';
-import { getItemRow, type ItemRow } from './rows';
 
 // What the template door is asked to make: its app, template and name.
 type Ask = { app: App; template: string; name: string };
@@ -55,7 +54,7 @@ function askOf(input: BesideInput, hostTitle: string): Ask {
 export async function besidePlace(
   env: Env,
   person: Person,
-  host: ItemRow,
+  host: AppItemRow,
 ): Promise<{ teamId: string | null; folderId: string | null }> {
   const own = await accessTo(env, host, { person, share: null });
   if (own instanceof Response || own.via === 'link') return { teamId: null, folderId: null };
@@ -69,7 +68,7 @@ export async function besidePlace(
 // audit log, and the owner's Drive mirror told it left their own space.
 async function placeInTeam(
   ctx: RouteContext,
-  made: ItemRow,
+  made: AppItemRow,
   teamId: string,
   folderId: string | null,
 ): Promise<void> {
@@ -109,7 +108,7 @@ async function placeInTeam(
 }
 
 // A starter made a moment ago, gone for good: nothing is left behind when what follows it fails.
-async function takeAway(ctx: RouteContext, made: ItemRow, actorId: string): Promise<void> {
+async function takeAway(ctx: RouteContext, made: AppItemRow, actorId: string): Promise<void> {
   await purgeRows(ctx.env, [{ id: made.id, app: made.app }], Date.now(), { actorId });
   ctx.waitUntil(drainTombstonesSoon(ctx.env, [made.id]));
 }
@@ -155,7 +154,7 @@ export async function makeBeside(ctx: RouteContext, hostId: string): Promise<Res
       ),
   );
   const id = res.ok ? res.body.id : undefined;
-  const made = isId(id) ? await getItemRow(env, id) : null;
+  const made = isId(id) ? await getAppItemRow(env, id) : null;
   if (
     !made ||
     made.owner_id !== person.id ||

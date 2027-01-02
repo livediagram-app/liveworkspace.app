@@ -6,6 +6,7 @@ import type { DriveEnvironment } from '@liveworkspace/drive';
 import type { DriveClient, GoogleConfig } from '@liveworkspace/drive/server';
 import type { AppDoors } from '../app-doors';
 import type { IndexApi, SpaceIndex } from '../index-api';
+import type { UploadedFiles } from '../uploaded-files';
 import type { Rasterise } from '../thumbnail';
 import type { SubrequestMeter } from './meter';
 import type { MirrorStore } from './store';
@@ -29,6 +30,7 @@ export type MirrorDeps = {
   environment: DriveEnvironment;
   index: IndexApi;
   doors: AppDoors;
+  files: UploadedFiles;
   rasterise: Rasterise;
   now: () => number;
   // Tests: a meter of another budget, or one to watch. A pass or call otherwise gets DRIVE_PASS_SUBREQUEST_BUDGET.

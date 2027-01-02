@@ -64,9 +64,11 @@ const planOfCourse = (course: SpaceCourse): Plan => ({
   ],
 });
 
-/** "Suggested for an Accountant", by how the role's first word sounds. */
+/** "Suggested for an Accountant", by how the role's first word sounds: letters read one by one, as in HR, by the first. */
 export const suggestedFor = (role: string): string =>
-  role ? `Suggested for ${/^(?!u[xis]|uni)[aeiou]/i.test(role) ? 'an' : 'a'} ${role}` : 'Suggested';
+  role
+    ? `Suggested for ${/^(?!u[xis]|uni)[aeiou]/i.test(role) || /^[FHLMNRSX][A-Z]{1,3}\b/.test(role) ? 'an' : 'a'} ${role}`
+    : 'Suggested';
 
 const Choices = ({
   title,

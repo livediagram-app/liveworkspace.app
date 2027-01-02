@@ -8,7 +8,7 @@ import type {
   ExportStatus,
   ExportView,
 } from '@liveworkspace/data-export';
-import type { App } from '@liveworkspace/index-client';
+import type { ItemApp } from '@liveworkspace/index-client';
 import type { CommentRow } from '../files';
 import type { UploadedPart } from '../upload';
 import type { ZipEntry } from '../zip/zip';
@@ -49,7 +49,7 @@ export type Job = {
 export type QueueRow = {
   seq: number;
   kind: 'item' | 'image';
-  app: App | null;
+  app: ItemApp | null;
   ref: string;
   name: string;
   updatedAt: number;
@@ -57,7 +57,7 @@ export type QueueRow = {
 };
 
 /** What could not be read: an item, or an image (no app). */
-export type Problem = { app: App | null; name: string; reason: string };
+export type Problem = { app: ItemApp | null; name: string; reason: string };
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS export_job (
@@ -264,7 +264,7 @@ export class JobStore {
     return {
       seq: num(row.seq),
       kind: row.kind as QueueRow['kind'],
-      app: (str(row.app) as App | null) ?? null,
+      app: (str(row.app) as ItemApp | null) ?? null,
       ref: String(row.ref),
       name: String(row.name),
       updatedAt: num(row.updated_at),
@@ -399,7 +399,7 @@ export class JobStore {
       .exec('SELECT app, name, reason FROM export_problems ORDER BY seq')
       .toArray()
       .map((r) => ({
-        app: (r.app as App | '') || null,
+        app: (r.app as ItemApp | '') || null,
         name: String(r.name),
         reason: String(r.reason),
       }));

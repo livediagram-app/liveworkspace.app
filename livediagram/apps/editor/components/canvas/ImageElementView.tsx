@@ -23,6 +23,8 @@ import {
 import { imagePlaceholderTone } from '@/components/canvas/image-placeholder-tone';
 import { useImageBlobUrl } from '@/hooks/persistence/useImageBlobUrl';
 import { bodySetClass } from '@/lib/animation-classes';
+import { LinkedFileFace } from '@liveworkspace/workbench/components/linked-file/linked-file-face';
+import type { ImageBlobState } from '@liveworkspace/workbench/hooks/persistence/useImageBlobUrl';
 import { Glyph } from '@livediagram/ui';
 
 // Renders the bitmap (or upload placeholder) for an ImageElement.
@@ -61,6 +63,9 @@ type ImageElementViewProps = {
   // The element's resolved font stack (its own, else the tab's theme font): the placeholder's
   // words are set in it, as its page's text is. Undefined falls back to the app's sans.
   fontFamily?: string;
+  // The picture's bytes, already had: a linked file's (liveworkspace/docs/specs/004-index/linked-files.md), which is no
+  // gallery picture. Absent, they are fetched by `imageId`.
+  source?: ImageBlobState;
 };
 
 function ImageElementViewImpl({
@@ -70,9 +75,11 @@ function ImageElementViewImpl({
   shareCode,
   onOpenPicker,
   fontFamily,
+  source,
 }: ImageElementViewProps) {
   const { imageId } = element;
-  const state = useImageBlobUrl(ownerId, imageId, { documentId, shareCode });
+  const fetched = useImageBlobUrl(ownerId, source ? null : imageId, { documentId, shareCode });
+  const state = source ?? fetched;
   // A picture whose bytes arrived but will not decode (a truncated data: URL, a corrupt upload) is unavailable too:
   // left to the browser it drew its own broken-image glyph on a white box. Keyed to the source, so a new one retries.
   const [undecodable, setUndecodable] = useState<string | null>(null);
@@ -141,7 +148,7 @@ function ImageElementViewImpl({
     [surface, theme],
   );
 
-  if (!imageId) {
+  if (!imageId && !source) {
     // Empty: the app's empty state on the canvas, with a Select Image button. Double-clicking the
     // box opens the picker too (BoxedElementView), and a single click still selects, so the
     // placeholder can be moved and resized. Someone who cannot pick sees the face with no button.
@@ -252,7 +259,29 @@ function ImageElementViewImpl({
   );
 }
 
-export const ImageElementView = memo(ImageElementViewImpl);
+// A linked file (linked-files.md "What is drawn"): a photo its reader can open is drawn by the view above, with its crop
+// and its corners; anything else the shared face draws.
+function LinkedOrGalleryImage(props: ImageElementViewProps) {
+  const { element } = props;
+  const { linkedFile } = element;
+  if (!linkedFile) return <ImageElementViewImpl {...props} />;
+  return (
+    <LinkedFileFace
+      element={{ id: element.id, width: element.width, height: element.height, linkedFile }}
+      canChoose={!!props.onOpenPicker}
+      goneRow={true}
+      picture={(source, name) => (
+        <ImageElementViewImpl
+          {...props}
+          element={{ ...element, alt: element.alt ?? name }}
+          source={source}
+        />
+      )}
+    />
+  );
+}
+
+export const ImageElementView = memo(LinkedOrGalleryImage);
 
 function BrokenIcon({ size }: { size: number }) {
   return (

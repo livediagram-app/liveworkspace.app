@@ -3,7 +3,7 @@ import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { backgroundArgs, nodeIo, openerFor, runToolBytes } from './node-io';
 
 // The real loopback server (sign-in's callback). A browser keeps a preconnected or keep-alive socket open to
@@ -139,5 +139,31 @@ describe('reading the input', () => {
     // The mark itself may arrive in two pieces.
     expect(await pipe(mark.subarray(0, 1), mark.subarray(1), Buffer.from('é'))).toBe('é');
     expect(await pipe(Buffer.from('plain'))).toBe('plain');
+  });
+});
+
+// A file from `api` is written through the process's own stdout, and the command waits until it is taken.
+describe('stdoutBytes', () => {
+  it('hands the bytes to stdout untouched and resolves once they are taken', async () => {
+    let taken: (() => void) | undefined;
+    const write = vi.spyOn(process.stdout, 'write').mockImplementation(((
+      _: unknown,
+      done: () => void,
+    ) => {
+      taken = done;
+      return false;
+    }) as typeof process.stdout.write);
+    const bytes = Uint8Array.from({ length: 256 }, (_, i) => i);
+    let resolved = false;
+    const written = nodeIo()
+      .stdoutBytes(bytes)
+      .then(() => (resolved = true));
+    await Promise.resolve();
+    expect(write.mock.calls[0]![0]).toBe(bytes);
+    expect(resolved).toBe(false);
+    taken!();
+    await written;
+    expect(resolved).toBe(true);
+    write.mockRestore();
   });
 });

@@ -38,7 +38,6 @@ export function ScaleDialog({ onClose }: { onClose: () => void }) {
       title="Customise Scale"
       art={scaleHeroArt}
       help="scales"
-      tall
       subtitle="From 2 to 10 steps, lowest first. Completed reviews keep the scale they were rated on."
       save="Save Scale"
       disabled={!!wrong}

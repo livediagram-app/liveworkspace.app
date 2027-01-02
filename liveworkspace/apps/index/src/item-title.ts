@@ -8,7 +8,7 @@
 // retry first reads the title the row holds now and stays quiet when a newer rename has taken over (that rename tells
 // its own), so a late retry never puts the app back on the older name.
 
-import { itemTitlePath, type App } from '@liveworkspace/index-client';
+import { itemTitlePath, type ItemApp } from '@liveworkspace/index-client';
 import { callApp } from './app-calls';
 import type { Env } from './env';
 
@@ -25,7 +25,7 @@ async function stillNamed(env: Env, id: string, title: string): Promise<boolean>
   return row?.title === title;
 }
 
-async function deliver(env: Env, app: App, id: string, title: string): Promise<void> {
+async function deliver(env: Env, app: ItemApp, id: string, title: string): Promise<void> {
   let res = await callApp(env, app, 'POST', itemTitlePath(id), { title });
   if (!res.ok) {
     await pause(TITLE_RETRY_MS);
@@ -39,7 +39,7 @@ async function deliver(env: Env, app: App, id: string, title: string): Promise<v
 export function tellTitle(
   env: Env,
   waitUntil: (promise: Promise<unknown>) => void,
-  app: App,
+  app: ItemApp,
   id: string,
   title: string,
 ): void {

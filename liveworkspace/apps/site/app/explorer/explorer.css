@@ -56,3 +56,10 @@
 html {
   scrollbar-gutter: stable;
 }
+
+/* A file opens over the whole window (liveworkspace/docs/specs/006-media/file-viewer.md): the page under it gives up
+ * its scrollbar and the gutter, or where scrollbars take room they stand as a pale strip down the viewer's side. */
+html:has([data-file-viewer]) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}

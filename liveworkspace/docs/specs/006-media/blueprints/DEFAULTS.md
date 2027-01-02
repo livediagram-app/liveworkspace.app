@@ -15,3 +15,6 @@ One row per default applied where a spec is silent. Each code is cited in its bl
 | WLK4 | walkthroughs | a pending walkthrough is swept after an hour.                                        |
 | IMV1 | image-viewer | a swipe down closes the viewer past 96 px, or on a flick quicker than 0.5 px/ms.     |
 | IMV2 | image-viewer | the browser's Back closes the viewer on a coarse pointer only, as a phone sheet's.   |
+| FV1  | file-viewer  | a file that leaves the list closes the viewer; one not in it yet draws nothing.      |
+| FV2  | file-viewer  | the phone's Find bar stands at the top of the stage, clear of the keyboard.          |
+| FV3  | file-viewer  | a video with no size of its own yet is given 16:9.                                   |
