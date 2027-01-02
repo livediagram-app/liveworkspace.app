@@ -28,7 +28,7 @@ app's commands are that app's (`<app>/docs/specs/015-api/blueprints/cli.md`).
 ## Files from `api`
 
 `../packages/cli-kit/src/app/answer.ts`: `readAnswer` (called by `callApi`) sorts an answer into `{ text, status }` or
-a `FileAnswer` `{ bytes, type, status }`; `writeFile` (called by `createRun` instead of `render`) refuses or writes it
+a `FileAnswer` `{ bytes, type, status }`; `writeFileAnswer` (called by `createRun` instead of `render`) refuses or writes it
 through `CliIo.stdoutBytes`, which `nodeIo()` resolves once `process.stdout` has taken the bytes. A closed pipe is
 `runBin`'s, as for text.
 
