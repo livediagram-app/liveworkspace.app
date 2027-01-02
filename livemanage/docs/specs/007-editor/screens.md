@@ -29,7 +29,8 @@ It can be resized and folded to portraits, remembered in this browser. Under 128
   sideways.
 - **The action bar** (Log Catchup and the others, or a review's Complete Review) is one solid bar the full width of the page,
   with a line along its top, standing on the foot. Nothing of the page shows under it or through it. It is part of the page's end,
-  so the last card scrolls clear of it. While the on-screen keyboard is up it is out of the way.
+  so the last card scrolls clear of it. While the on-screen keyboard is up it is out of the way. It can be made
+  [one small button](../004-interface-design/person-page.md#the-action-bar-on-a-phone).
 - **The foot** is the one every editor has: the views scroll sideways on the left, by name alone, and Tools and Settings stay on
   the right. An edge with more views past it fades. The open view is brought into view as the page opens and as it changes. A
   swipe along it moves only the views. Send Feedback is in the Apps drawer and the appearance in Settings, as in the other apps.
@@ -37,9 +38,8 @@ It can be resized and folded to portraits, remembered in this browser. Under 128
 
 ## New Person
 
-`/new` is the form over the page it makes: the real frame, with the people of the space they are going to beside it and the
-Timeline's example in it. Their name, photo, job, rhythm, colour and backdrop show there as they are chosen. It can't be
-pressed, and nothing is asked of the server about someone who isn't made yet. Cancel leaves for the Explorer.
+`/new` is a form on [solid colour](../004-interface-design/person-page.md#behind-a-dialog), which follows the colour chosen. Nothing
+is asked of the server about someone who isn't made yet. Cancel leaves for the Explorer.
 
 On a phone, upright or sideways, the form is the page: full height, on a solid background, with nothing drawn behind it. It scrolls
 as one: the coloured bar, the fields, the line saying where their records are kept, then the buttons. Nothing stays fixed at the top or the
