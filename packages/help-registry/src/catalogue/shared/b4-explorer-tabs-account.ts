@@ -449,6 +449,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
