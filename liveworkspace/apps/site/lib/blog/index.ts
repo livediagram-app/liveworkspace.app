@@ -176,7 +176,7 @@ export function readNext(article: BlogArticle): BlogArticle[] {
   return [...picked, ...rest].slice(0, 3);
 }
 
-/** Every word a reader reads in a guide, its heading to its last answer. */
+/** Every word a reader reads in a guide, its heading to its last answer; its code, which is copied, is left out. */
 export function articleWords(article: BlogArticle): string {
   const lines: string[] = [article.title, article.lede, article.answer];
   for (const section of article.sections) {
@@ -187,7 +187,8 @@ export function articleWords(article: BlogArticle): string {
       else if (block.kind === 'steps')
         for (const step of block.steps) lines.push(step.title, step.body);
       else if (block.kind === 'table') lines.push(...block.head, ...block.rows.flat());
-      else lines.push(article.try.title, article.try.body);
+      else if (block.kind === 'compare') lines.push(block.caption);
+      else if (block.kind === 'try') lines.push(article.try.title, article.try.body);
     }
   }
   for (const { question, answer } of article.faq) lines.push(question, answer);
