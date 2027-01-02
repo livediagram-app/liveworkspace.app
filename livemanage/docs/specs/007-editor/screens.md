@@ -14,6 +14,10 @@ The people in the same space as the open one, under their team and by name, with
 Never another space's. Someone opened through a pass is listed alone. It runs to the bottom of the window with the foot beside
 it, since the tabs are the open person's. The logo and its Beta badge head it and New Person, which adds to the same space, is at its bottom.
 
+It is live. A person added, renamed, moved, archived, sent to the Trash or brought back, and a new team, colour or photo, shows
+within about two seconds, whoever did it: Claude, a teammate or another tab. Nothing is pressed or refreshed. The rows change in
+place, so the scroll position and what is typed in the search stay. See "Two people at once".
+
 The open person's row has the ... menu with everything that can be done to them. On a phone it is beside their name.
 
 It can be resized and folded to portraits, remembered in this browser. Under 1280px it is always portraits. A phone has none:
@@ -109,7 +113,16 @@ composer, no ticks and no menu; a participant can add a comment and tick what is
 
 ## Two people at once
 
-There are no live cursors. An open page asks for changes when it is returned to and every 30 seconds while it is looked at.
+There are no live cursors. An open page is told when something changed, and reads it again the way it always does, so what it
+shows is decided by the same check as before ([API](../015-api/api.md) "Live updates"). It listens to two things: the open person,
+and the list of the space beside them. Someone kept Offline listens to neither, and someone opened through a pass to themselves alone.
+
+- **Many changes are few reads.** The first is read at once. While more keep coming the next waits a second, then two, then
+  three at most, and a little at random so a whole team's pages never ask together. A page out of sight reads when it is looked at.
+- **It catches up by itself.** After a dropped connection, a sleeping laptop or a return to the tab, the page listens again and reads
+  what it missed. While it isn't listening it asks every 30 seconds while it is looked at, and every five minutes while it is.
+- **It never replaces what is being typed.** Words in an open form stay as they are, and the rule below decides who wins.
+
 A write carries the version it was made on. When someone else saved first, every form says so and waits: Keep Mine saves over
 theirs, Use Theirs shows what they wrote. Details sends only what was changed in it, so the rest of theirs stays.
 
