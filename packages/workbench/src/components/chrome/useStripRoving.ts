@@ -7,8 +7,8 @@ import { useLayoutEffect, type KeyboardEvent as ReactKeyboardEvent, type RefObje
 // each tab's name, its avatars, the open tab's menu button, each folder chip. The apps' avatar and menu buttons are
 // theirs, so the strip takes them out of the Tab order itself, as they arrive (avatars come and go with presence).
 
-// A control the arrows reach. Tucked-away folder members sit under `inert` and are skipped.
-const CONTROL = 'button:not([disabled])';
+// A control the arrows reach: a button, or a tab that is a link (TabFrame `href`). Tucked-away folder members sit under `inert` and are skipped.
+const CONTROL = 'button:not([disabled]), a[data-tab-key]';
 // The keys that own their own tabIndex: a tab's name (the open one is the Tab stop) and a folder chip.
 const KEY = '[data-tab-key]';
 

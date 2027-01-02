@@ -50,13 +50,21 @@ export type TabStripProps<T extends { id: string; folderColor?: string }> = {
   onAdd?: () => void;
   // Connect a File, right of Add tab (connected-tabs.md "From the tab bar"); given only where connecting can work.
   onConnect?: () => void;
-  // A tab dropped on a folder's chip joins it at its head (placed before its first member).
-  onReorder: (sourceId: string, targetId: string, placeBefore?: boolean) => void;
-  onRenameFolder: (oldName: string, newName: string) => void;
-  renderRenameField: TabFolderGroupProps<T>['renderRenameField'];
+  // A tab dropped on a folder's chip joins it at its head (placed before its first member). This and the two after it
+  // are for folders: a strip of fixed tabs (livemanage's views) leaves all three out.
+  onReorder?: (sourceId: string, targetId: string, placeBefore?: boolean) => void;
+  onRenameFolder?: (oldName: string, newName: string) => void;
+  renderRenameField?: TabFolderGroupProps<T>['renderRenameField'];
   // Presence on a collapsed folder's tucked-away members.
   folderPresence?: (tabIds: string[]) => ReactNode;
+  // The landmark's name.
+  label?: string;
+  // Extra classes on the scroller: an app's own rule for a swipe along it.
+  scrollerClassName?: string;
 };
+
+const nothing = () => {};
+const noField = () => null;
 
 const still = () => prefersReducedMotion();
 const coarse = () => window.matchMedia?.('(pointer: coarse)')?.matches === true;
@@ -72,10 +80,12 @@ export function TabStrip<T extends { id: string; folderColor?: string }>({
   renderTab,
   onAdd,
   onConnect,
-  onReorder,
-  onRenameFolder,
-  renderRenameField,
+  onReorder = nothing,
+  onRenameFolder = nothing,
+  renderRenameField = noField,
   folderPresence,
+  label = 'Tab bar',
+  scrollerClassName,
 }: TabStripProps<T>) {
   const listRef = useRef<HTMLDivElement>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
@@ -295,9 +305,13 @@ export function TabStrip<T extends { id: string; folderColor?: string }>({
   return (
     // A landmark: the footer sits outside the editor's header and main, so without one every tab was content no
     // landmark held (axe region) and a screen reader's landmark list had no way to the tabs.
-    <nav aria-label="Tab bar" className={TAB_STRIP_FRAME_CLASS}>
+    <nav aria-label={label} className={TAB_STRIP_FRAME_CLASS}>
       {scrollButton('left')}
-      <div ref={stripRef} className={TAB_STRIP_CLASS} style={{ maskImage: edgeMask(edges, touch) }}>
+      <div
+        ref={stripRef}
+        className={`${TAB_STRIP_CLASS}${scrollerClassName ? ` ${scrollerClassName}` : ''}`}
+        style={{ maskImage: edgeMask(edges, touch) }}
+      >
         <div
           ref={listRef}
           role="toolbar"

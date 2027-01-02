@@ -56,6 +56,9 @@ export type TabFrameProps = {
   // The editor tour's anchor on the open tab.
   tourId?: string;
   onSelect: () => void;
+  // The tab's own address, where it has one (livemanage's views): its name is then a link, so it opens in a new tab or
+  // copies as any link does. A plain press still selects.
+  href?: string;
   // Double-click on the open tab: rename it.
   onRequestRename?: () => void;
   onContextMenu?: (e: ReactMouseEvent) => void;
@@ -83,6 +86,7 @@ export function TabFrame({
   className,
   tourId,
   onSelect,
+  href,
   onRequestRename,
   onContextMenu,
   tooltip,
@@ -116,6 +120,7 @@ export function TabFrame({
           lead={lead}
           afterName={afterName}
           onSelect={onSelect}
+          href={href}
           onDoubleClick={readOnly || !active ? undefined : onRequestRename}
           tooltip={tooltip}
         />
@@ -147,6 +152,7 @@ function TabName({
   lead,
   afterName,
   onSelect,
+  href,
   onDoubleClick,
   tooltip,
 }: {
@@ -156,6 +162,7 @@ function TabName({
   lead?: ReactNode;
   afterName?: ReactNode;
   onSelect: () => void;
+  href?: string | undefined;
   onDoubleClick?: () => void;
   tooltip?: string | undefined;
 }) {
@@ -175,27 +182,45 @@ function TabName({
       observer?.disconnect();
     };
   }, [label, name]);
-  const button = (
-    <button
-      type="button"
-      // The open tab is the current page of the document; not aria-pressed, which reads as a toggle a second press
-      // would turn off.
-      aria-current={active ? 'page' : undefined}
-      // The strip's roving focus: Tab lands on the open tab, the arrows move between the rest (useStripRoving).
-      tabIndex={active ? 0 : -1}
-      data-tab-key=""
-      onClick={onSelect}
-      onDoubleClick={onDoubleClick}
-      className={TAB_NAME_BUTTON_CLASS}
-    >
+  const key = {
+    // The open tab is the current page of the document; not aria-pressed, which reads as a toggle a second press
+    // would turn off.
+    'aria-current': active ? ('page' as const) : undefined,
+    // The strip's roving focus: Tab lands on the open tab, the arrows move between the rest (useStripRoving).
+    tabIndex: active ? 0 : -1,
+    'data-tab-key': '',
+    className: TAB_NAME_BUTTON_CLASS,
+  };
+  const words = (
+    <>
       {lead ? <span className="flex shrink-0">{lead}</span> : null}
       {lockIcon ? <span className="flex shrink-0 opacity-70">{lockIcon}</span> : null}
       <span ref={setLabel} className={TAB_NAME_CLASS}>
         {name}
       </span>
       {afterName}
-    </button>
+    </>
   );
+  const button =
+    href === undefined ? (
+      <button type="button" {...key} onClick={onSelect} onDoubleClick={onDoubleClick}>
+        {words}
+      </button>
+    ) : (
+      <a
+        {...key}
+        href={href}
+        draggable={false}
+        onClick={(e) => {
+          // A press for a new tab or window is the browser's.
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          onSelect();
+        }}
+      >
+        {words}
+      </a>
+    );
   if (tooltip) {
     // Cut short, the full name leads it: "Plan, connected to Launch plan".
     const lead = cut ? `${name}, ${tooltip.charAt(0).toLowerCase()}${tooltip.slice(1)}` : tooltip;

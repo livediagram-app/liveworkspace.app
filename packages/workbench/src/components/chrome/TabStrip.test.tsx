@@ -55,7 +55,7 @@ function strip(over: Partial<TabStripProps<T>> = {}) {
         name={tab.name}
         active={tab.id === (over.activeId ?? 'o')}
         readOnly={false}
-        onSelect={() => props.onReorder('select', tab.id)}
+        onSelect={() => props.onReorder?.('select', tab.id)}
       />
     ),
     onAdd: vi.fn(),
@@ -261,6 +261,36 @@ describe('TabStrip', () => {
     chip().focus();
     fireEvent.keyDown(chip(), { key: 'ArrowRight' });
     expect(document.activeElement).toBe(tabNamed('Roadmap'));
+  });
+
+  it('takes fixed tabs that are links, with a name and a swipe rule of the app’s own', () => {
+    const views = [t('a', 'Timeline'), t('b', 'Year')];
+    render(
+      <TabStrip
+        label="Views"
+        scrollerClassName="overscroll-x-contain"
+        runs={views.map((tab) => ({ kind: 'loose' as const, tab }))}
+        activeId="a"
+        readOnly
+        renderTab={(tab) => (
+          <TabFrame
+            key={tab.id}
+            id={tab.id}
+            name={tab.name}
+            active={tab.id === 'a'}
+            readOnly
+            href={`#${tab.id}`}
+            onSelect={() => {}}
+          />
+        )}
+      />,
+    );
+    const nav = screen.getByRole('navigation', { name: 'Views' });
+    expect(nav.querySelector('.overscroll-x-contain [role=toolbar]')).not.toBeNull();
+    const first = screen.getByRole('link', { name: 'Timeline' });
+    first.focus();
+    fireEvent.keyDown(first, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Year' }));
   });
 
   it('leaves other keys, and keys from elsewhere in a tab, alone', () => {
