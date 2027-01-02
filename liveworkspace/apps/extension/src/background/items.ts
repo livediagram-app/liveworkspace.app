@@ -4,6 +4,7 @@ import type { EventType, HomeDash, Item } from '@liveworkspace/index-client';
 import { isAppName, type AppName } from '@liveworkspace/sites';
 import { itemUrl, shareLinkUrl } from '../shared/apps';
 import type { ActivityView, Appearance, ItemView, LiveCall } from '../shared/types';
+import { refuseAfterSignOut } from './auth';
 import { fromIndex, type Api } from './api';
 
 export const SEARCH_LIMIT = 12;
@@ -96,7 +97,11 @@ export const EVENT_WORDS: Partial<Record<EventType, string>> = {
 export const HISTORY_LIMIT = 30;
 
 // `me` names the signed-in person, so their own change reads as "You".
-export function createItems(api: Api, me: () => Promise<string | null> = async () => null) {
+export function createItems(
+  api: Api,
+  me: () => Promise<string | null> = async () => null,
+  signOuts: () => number = () => 0,
+) {
   const previews = new Map<string, Promise<string | null>>();
   let lastDash: HomeDash | undefined;
   // Counts the times it was forgotten: a picture asked for before a sign-out is not kept after it.
@@ -111,9 +116,11 @@ export function createItems(api: Api, me: () => Promise<string | null> = async (
     },
 
     async home(arg: { team?: string | null } = {}) {
+      const before = signOuts();
       const page = await api.index
         .listItems({ view: 'recent', limit: RECENT_LIMIT, dash: true, team: arg.team ?? undefined })
         .catch(fromIndex);
+      refuseAfterSignOut(before, signOuts());
       lastDash = page.dash;
       const live: LiveCall[] = [];
       for (const l of page.dash?.live ?? []) {

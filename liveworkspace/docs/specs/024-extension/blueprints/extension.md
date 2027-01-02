@@ -110,7 +110,8 @@ How [extension.md](../extension.md) is built: the package `@liveworkspace/extens
   that failed is tried again at the next check. `keepFor(sub)` runs the same clear when an answer names nobody or
   another account; `team` and `lastPlaces` go only when it knows they were someone else's, so a new browser keeps the
   ones the browser's own sync brought. Open pages watch `keptFor` and ask who is signed in when it empties; a page writes a
-  kept list only while the lists have an owner, so an answer landing after the clear is not kept.
+  kept list only while the lists have an owner, so an answer landing after the clear is not kept. The background counts
+  sign-outs, and `items.home` and `inbox.read` refuse an answer asked for before one.
   The page side is `tellExtension` (`@liveworkspace/auth-client/extension-sign-out`), called by `askSignOut`
   (`@liveworkspace/auth-client/sign-out`) and the site's `lib/session.ts`; it fetches `tellExtensionSignedOut`
   (`@liveworkspace/sites/extension`) only to sign out, so no page's first load carries it.

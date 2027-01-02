@@ -28,7 +28,8 @@ call has started.
   announced, a question or item waiting for the side panel, browser notifications still showing, and the two settings
   that name the person's work (the space it shows, and where captures last went). Settings that are about the browser
   and not the person stay: Live links, the new tab and its arrangement, the two notifications, the look and the popup's
-  size. Another account signing in clears the same things.
+  size. Another account signing in clears the same things. A list asked for before the sign-out and answered after it is
+  dropped: never kept, shown or counted on the button.
 - **How it learns of it.** The page that signed out tells it ("Talking to the sites" below), in every open browser
   profile that has the extension and signed out there. When it can't be told (it is turned off, it is a copy from
   before this, or the session was ended from another device), it clears them when it next starts or next checks who is

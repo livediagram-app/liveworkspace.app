@@ -59,6 +59,11 @@ function emailOf(token: string): string | null {
   }
 }
 
+/** Refuses an answer asked for before a sign-out (main.ts counts them), so none of it is kept. */
+export function refuseAfterSignOut(asked: number, now: number) {
+  if (asked !== now) throw new RpcError('signed_out', 'Sign in to liveworkspace');
+}
+
 export function createAuth(deps: Partial<Deps> = {}) {
   const doFetch = deps.fetch ?? ((input, init) => fetch(input, init));
   const now = deps.now ?? Date.now;

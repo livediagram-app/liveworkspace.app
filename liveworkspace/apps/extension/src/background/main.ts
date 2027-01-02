@@ -39,8 +39,10 @@ const me = async () => {
   const s = await auth.session(false);
   return s.signedIn ? s.sub : null;
 };
-const items = createItems(api, me);
-const inbox = createInbox(api, auth);
+// Counts the sign-outs: a list asked for before one is never kept.
+let signOuts = 0;
+const items = createItems(api, me, () => signOuts);
+const inbox = createInbox(api, auth, () => signOuts);
 const calls = createCalls();
 const destinations = createDestinations(api);
 const links = createLinks(api, me);
@@ -183,6 +185,7 @@ function forgetHeld() {
 /** The person signed out in this browser (extension.md "Sign-in"): everything kept for them goes now, whatever the
  *  network says; then liveworkspace.app is asked who is signed in. */
 async function signedOut() {
+  signOuts += 1;
   await auth.forget();
   forgetHeld();
   await chrome.action.setBadgeText({ text: '' });

@@ -222,6 +222,35 @@ describe('signing out on the website', () => {
     expect(await chromeStub.storage.local.get('keptFor')).toEqual({ keptFor: 'u2' });
   });
 
+  it('keeps nothing of an answer that lands after the sign-out', async () => {
+    const handlers = await signedInWithThingsKept();
+    let release!: () => void;
+    const held = new Promise<void>((done) => (release = done));
+    const plain = vi.mocked(fetch).getMockImplementation()!;
+    let asked = 0;
+    const live = {
+      item: { id: 'd1', app: 'livehuddle', title: 'Q1 Launch' },
+      call: { people: 1, names: ['Ada'], link: 'x' },
+    };
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const url = input as string;
+      if (!/\/api\/index\/(inbox|items)/.test(url)) return plain(input, init);
+      asked += 1;
+      await held;
+      return url.includes('/inbox')
+        ? json({ threads: [], actions: [], read: {} })
+        : json({ items: [], dash: { live: [live], calls: {}, pins: [] } });
+    });
+    const answers = Promise.allSettled([handlers.inbox(), handlers.home()]);
+    await vi.waitFor(() => expect(asked).toBe(2));
+    who = null;
+    await tell();
+    release();
+    expect((await answers).map((a) => a.status)).toEqual(['rejected', 'rejected']);
+    expect(await handlers.liveCalls()).toEqual([]);
+    expect(chromeStub.action.setBadgeText).toHaveBeenLastCalledWith({ text: '' });
+  });
+
   it('Sign Out in the extension clears the same', async () => {
     const handlers = await signedInWithThingsKept();
     who = null;
