@@ -327,7 +327,7 @@ the card, or in Offline's Archive on liveworkspace.app, puts it back in Offline'
 ### Offline pill
 
 Every row and card of an offline site carries an **Offline** pill,
-wherever the site is listed: the list and card views (folders, Search results,
+wherever the site is listed: the card and details views (folders, Search results,
 Offline, Recent), Home's Most Used and Recent, the Inbox's rows, the folder previews' tiles excepted (they
 are pictures, not rows), the search panel's results, the editor's Explorer
 rows and its Current Site card, and the Trash.

@@ -2,7 +2,7 @@
 
 Status: shipped
 
-The Explorer's third way to show a folder: a dense table in the manner of a desktop file manager's
+The Explorer's other way to show a folder, beside cards: a dense table in the manner of a desktop file manager's
 details pane, one row per folder or design, with the facts that tell sites apart at a glance
 (what mode it was last worked in, how much talk is on it, what the reader may do with it, how big it
 is, and when it was made and last changed). No categories and no grouping: one flat list, sorted
@@ -10,12 +10,12 @@ by any column.
 
 ## The view toggle
 
-- The browse views' toggle ([List / card view](../006-site/site-snapshots.md#list--card-view))
-  holds three choices, in this order: **List**, **Cards**, **Details**. The choice is device-local
+- The browse views' toggle ([Card View and Details View](../006-site/site-snapshots.md#card-view-and-details-view))
+  holds two choices, in this order: **Cards**, **Details**. The choice is device-local
   and shared by every browse view and the team library, as before.
 - Each button is icon-only with a hover card: Details reads "Details view" over "A sortable table:
   type, comments, access, size and dates."
-- Switching emits `UI / Toggled / ExplorerViewDetails` (the List and Card types stay).
+- Switching emits `UI / Toggled / ExplorerViewDetails` (and `ExplorerViewCard` the other way).
 
 ## Columns
 
@@ -53,7 +53,7 @@ by any column.
 - A Created date the list does not carry (a site shared with the reader) shows **–** with the
   tooltip "Not known".
 - A `⋯` ends every row, shown on hover or keyboard focus (always on touch), opening the same menu
-  as the list and card views; a right-click opens it too.
+  as the card view; a right-click opens it too.
 - The table is named "Folders and sites" for assistive technology.
 
 ## Sorting
@@ -86,13 +86,13 @@ by any column.
 
 ## Drag and drop
 
-- Design rows drag onto folders exactly as list rows and cards do; folder rows take dropped
+- Design rows drag onto folders exactly as cards do; folder rows take dropped
   sites ([Folders: standalone page](folders.md#standalone-explorer-page)).
 
 ## Narrow screens
 
-- A phone never shows the table: List and Details are for larger screens, so a phone always shows
-  cards and the toggle is hidden there ([List / card view](../006-site/site-snapshots.md#list--card-view)).
+- A phone never shows the table: it is for larger screens, so a phone always shows
+  cards and the toggle is hidden there ([Card View and Details View](../006-site/site-snapshots.md#card-view-and-details-view)).
 - Below `md` the table drops Comments, Access and Created; below `sm` it also drops Type and Size,
   leaving Name, Updated and the `⋯` (a guard only, since a screen that narrow is a phone).
 - The header row stays visible and sortable at every width.

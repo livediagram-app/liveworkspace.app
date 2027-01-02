@@ -139,26 +139,23 @@ its share code, so the authed fetch authorises the same way the design
 itself does (owner / team membership / share code). A stranger with none
 of those gets a 404 and the row falls back to its icon.
 
-### List / card view
+### Card View and Details View
 
 The browse views (Recent / the person's own space / folders / Search results / Offline)
-have a **List / Card / Details** toggle in the header's actions, left of Help and
+have a **Card / Details** toggle in the header's actions, left of Help and
 Create, which always sit further right (device-local preference,
 `livedesign:explorer-view`). **Card is the default**:
 a design is pictures, and a wall of names in one typeface makes you read
 every line to find the one you would have recognised on sight. Somebody who
-prefers the density of rows knows where the toggle is; somebody opening the
+prefers the density of a table knows where the toggle is; somebody opening the
 Explorer for the first time does not know there is anything to look for, so
 the unchosen view is the one that shows them their work. Card view renders the
 same folders + designs as a responsive grid of cards (1 / 2 / 3 columns
-by width), each with a large snapshot and every column the list shows
-(name, owner, visibility badge, updated time, actions menu). List and
-card share one badge module and one row module in the shared Explorer
-(`packages/explorer/src/explorer/badges.tsx`, `rows.tsx`) so they can't drift. A real switch (not a click on the already-active side)
-emits `UI / Toggled / ExplorerViewList | ExplorerViewCard | ExplorerViewDetails` ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)). The Details view, a sortable table with a snapshot preview on a resting hover, is [Explorer Details view](../013-workspace/explorer-details-view.md).
+by width), each with a large snapshot, its name, owner, visibility mark, updated time and actions menu. A real switch (not a click on the already-active side)
+emits `UI / Toggled / ExplorerViewCard | ExplorerViewDetails` ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)). The Details view, a sortable table with a snapshot preview on a resting hover, is [Explorer Details view](../013-workspace/explorer-details-view.md). There is no third view: List View was removed from every app's Explorer, and someone who had chosen it gets cards ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#card-view-and-details-view)).
 
 **On a phone** (the `phone:` breakpoint: narrower than `sm`, or a touch screen under 500px tall)
-List and Details are not offered: they are for larger screens. The browse views and the team
+Details is not offered: it is for larger screens. The browse views and the team
 library always show cards, and the toggle is hidden so it takes no room in the header. The saved
 choice is left alone, so the same device shows it again once the window is wide enough.
 
@@ -196,14 +193,13 @@ rather than rasterising at its intrinsic size and upscaling.
 The same toggle is on the **team library** ([Team shared designs](../013-workspace/team-shared-designs.md)); its shared
 designs + folders reuse the same `CardView`, sharing the
 `livedesign:explorer-view` preference so a card-view user gets cards
-there too. Team cards hide the visibility badge (every card is a team
-design, so a per-card badge is noise, and the team list omits it as well).
+there too.
 
 ## Scope (v1)
 
 - The Explorer thumbnail and the default live image are the **first** tab; the live image's `?tab=<id>`
   selector ([Live image share link](../013-workspace/live-image-share.md)) draws any tab.
-- The List/Card toggle covers the main browse views and the team library; the "Shared With Me" page keeps its
+- The Card/Details toggle covers the main browse views and the team library; the "Shared With Me" page keeps its
   fixed layout (it already shows the thumbnail).
 
 ## Without image storage
