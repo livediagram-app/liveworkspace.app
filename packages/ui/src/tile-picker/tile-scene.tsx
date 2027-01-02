@@ -5,7 +5,7 @@
 
 import type { CSSProperties, ReactNode } from 'react';
 
-export type SceneTone = 'emerald' | 'blue' | 'red' | 'orange' | 'violet';
+export type SceneTone = 'emerald' | 'blue' | 'red' | 'orange' | 'violet' | 'indigo';
 
 export type ToneClasses = {
   wash: string;
@@ -65,6 +65,17 @@ export const TONES: Readonly<Record<SceneTone, ToneClasses>> = {
     soft: 'bg-orange-100 text-orange-800 dark:bg-orange-500/25 dark:text-orange-100',
     line: 'stroke-orange-500',
     border: 'border-orange-400 dark:border-orange-400/70',
+  },
+  indigo: {
+    wash: 'from-indigo-50 via-indigo-50/50 to-white dark:from-indigo-500/[0.18] dark:via-indigo-500/[0.07] dark:to-slate-900',
+    dots: 'text-indigo-900/[0.09] dark:text-indigo-300/[0.12]',
+    ring: 'ring-indigo-900/[0.07] dark:ring-indigo-300/15',
+    label: 'text-indigo-700 dark:text-indigo-300',
+    dot: 'bg-indigo-500',
+    solid: 'bg-indigo-600 text-white dark:bg-indigo-500',
+    soft: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/25 dark:text-indigo-100',
+    line: 'stroke-indigo-500',
+    border: 'border-indigo-400 dark:border-indigo-400/70',
   },
   violet: {
     wash: 'from-brand-50 via-brand-50/50 to-white dark:from-brand-500/[0.18] dark:via-brand-500/[0.06] dark:to-slate-900',

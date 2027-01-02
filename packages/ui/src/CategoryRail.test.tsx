@@ -37,6 +37,19 @@ describe('CategoryRail', () => {
     expect(onChoose).toHaveBeenCalledWith('intro');
   });
 
+  it('draws an icon before the name where one is given, never read aloud', () => {
+    render(
+      <CategoryRail
+        categories={[{ id: 'a', label: 'Dates', count: 4, icon: <svg data-icon="" /> }]}
+        value="a"
+        onChoose={vi.fn()}
+        ariaLabel="Categories"
+      />,
+    );
+    const icon = button(/^Dates\s*4$/).querySelector('[data-icon]');
+    expect(icon?.closest('[aria-hidden]')).toBeTruthy();
+  });
+
   it('moves between categories with Up, Down, Home and End, and hands Right on', () => {
     const onRight = vi.fn();
     render(

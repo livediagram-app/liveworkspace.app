@@ -8,7 +8,7 @@
 // it.
 
 import { createContext, use, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { IndexClient, Webhook } from '@liveworkspace/index-client';
+import { isIndexRefusal, type IndexClient, type Webhook } from '@liveworkspace/index-client';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import type { AutomationsScope } from './kit';
 
@@ -17,6 +17,8 @@ export type ItemConnectionsStatus = 'idle' | 'loading' | 'ready' | 'error' | 'si
 export type ItemConnections = {
   status: ItemConnectionsStatus;
   connections: readonly Webhook[];
+  // The index answered that this person may not see or add them (`error` then, as for a read that failed).
+  refused?: boolean;
   // Reads the list the first time it is asked for (a panel opening); later calls do nothing.
   load: () => void;
   // Reads the list again (Try Again after a failed read).
@@ -47,6 +49,7 @@ export function useItemConnectionsState({
 }): ItemConnections {
   const [status, setStatus] = useState<ItemConnectionsStatus>(signedIn ? 'idle' : 'signed_out');
   const [connections, setConnections] = useState<readonly Webhook[]>(NONE);
+  const [refused, setRefused] = useState(false);
   const asked = useRef(false);
   const { itemId, shareCode } = scope;
   const read = useCallback(() => {
@@ -54,10 +57,12 @@ export function useItemConnectionsState({
     client.listWebhooks(itemId, shareCode ? { code: shareCode } : null).then(
       (got) => {
         setConnections(got.webhooks);
+        setRefused(false);
         setStatus('ready');
       },
       (error: unknown) => {
         debugLog('[automations] webhooks.failed', { error: String(error) });
+        setRefused(isIndexRefusal(error) && error.status === 403);
         setStatus('error');
       },
     );
@@ -68,8 +73,8 @@ export function useItemConnectionsState({
     read();
   }, [signedIn, read]);
   return useMemo(
-    () => ({ status, connections, load, retry: read, openTab }),
-    [status, connections, load, read, openTab],
+    () => ({ status, connections, refused, load, retry: read, openTab }),
+    [status, connections, refused, load, read, openTab],
   );
 }
 

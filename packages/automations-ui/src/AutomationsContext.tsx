@@ -18,7 +18,8 @@ export type AutomationsTarget =
   // from before (an app's round trip, or Back to Rule from the Connections tab), opened as it was left.
   | { view: 'rule'; ruleId: string | null; template?: string; draft?: true; kept?: KeptRule }
   | { view: 'runs'; ruleId?: string }
-  | { view: 'templates' }
+  // `start`: one template's window over the gallery; `alone`, with nothing behind it (an app's own offer of one).
+  | { view: 'templates'; start?: string; alone?: true }
   | { view: 'connections' }
   | { view: 'view'; id: string; arrival?: unknown };
 

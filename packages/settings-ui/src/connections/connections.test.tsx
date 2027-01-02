@@ -175,9 +175,21 @@ const field = (label: string) =>
   [...document.body.querySelectorAll('label')]
     .find((l) => l.firstChild?.textContent === label)!
     .querySelector('input')!;
-const render = async (app: App = 'livediagram', share: { code: string } | null = SHARE) => {
+const render = async (
+  app: App = 'livediagram',
+  share: { code: string } | null = SHARE,
+  onAdded?: (w: { kind: string }) => void,
+) => {
   act(() =>
-    root.render(<Connections client={fakeClient()} itemId={ITEM_ID} app={app} share={share} />),
+    root.render(
+      <Connections
+        client={fakeClient()}
+        itemId={ITEM_ID}
+        app={app}
+        share={share}
+        onAdded={onAdded}
+      />,
+    ),
   );
   await settle();
 };
@@ -314,6 +326,19 @@ describe('An item’s connections', () => {
     });
     expect(container.textContent).not.toContain('whsec_abc');
     expect(row('w2').textContent).toContain('Added. Send a test to check it reaches your channel.');
+  });
+
+  it('tells whoever sent the person here once one is added with no secret to show', async () => {
+    webhooks = [];
+    const onAdded = vi.fn();
+    await render('livesites', SHARE, onAdded);
+    await press('Add Connection');
+    const form = document.querySelector('form')!;
+    type(field('Slack Webhook URL'), 'https://hooks.slack.com/services/T/B/x');
+    type(field('Name'), 'Board');
+    await press('Add Connection', form);
+    expect(onAdded).toHaveBeenCalledTimes(1);
+    expect(onAdded.mock.calls[0]![0]).toMatchObject({ kind: 'slack', name: 'Board' });
   });
 
   it('isolates each name (<bdi>), so a right-to-left or overriding one never turns the words around it', async () => {

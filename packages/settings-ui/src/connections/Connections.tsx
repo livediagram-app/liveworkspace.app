@@ -38,6 +38,8 @@ export type ConnectionsProps = {
   app: App;
   // The link the page opened the item through, for an Editor who isn't its owner or in its team.
   share?: ShareAccess | null;
+  // Told of each one added that has no secret to show first, for whoever sent the person here to add it.
+  onAdded?: ((webhook: Webhook) => void) | undefined;
 };
 
 /**
@@ -48,7 +50,7 @@ export type ConnectionsProps = {
  * mounts. For an account who can edit all of the item; the index checks that on every call, and says so to anyone
  * else.
  */
-export function Connections({ client, itemId, app, share }: ConnectionsProps) {
+export function Connections({ client, itemId, app, share, onAdded }: ConnectionsProps) {
   const code = share?.code ?? null;
   const password = share?.password ?? null;
   const host = useMemo(
@@ -60,12 +62,12 @@ export function Connections({ client, itemId, app, share }: ConnectionsProps) {
   );
   return (
     <DocumentWebhooksProvider value={host}>
-      <ConnectionsList />
+      <ConnectionsList onAdded={onAdded} />
     </DocumentWebhooksProvider>
   );
 }
 
-function ConnectionsList() {
+function ConnectionsList({ onAdded }: Pick<ConnectionsProps, 'onAdded'>) {
   const { api, app } = useDocumentWebhooks();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [adding, setAdding] = useState(false);
@@ -157,7 +159,9 @@ function ConnectionsList() {
               setFresh(webhook.id);
               if (secret) setMade({ name: webhook.name, secret });
               await refresh();
-              if (!secret) headingRef.current?.focus();
+              if (secret) return;
+              headingRef.current?.focus();
+              onAdded?.(webhook);
             }}
           />
         </ResponsivePopover>

@@ -28,6 +28,7 @@ export function ConnectionsTab({
   phone,
   kept,
   onBackToRule,
+  template,
 }: {
   scope: AutomationsScope;
   signedIn: boolean;
@@ -35,6 +36,8 @@ export function ConnectionsTab({
   // The rule left for Add a Connection…, kept as it stood.
   kept: KeptRule | null;
   onBackToRule: () => void;
+  // The template being set up, its answers kept: adding a channel goes back to it.
+  template?: { name: string; onBack: () => void } | undefined;
 }) {
   const kit = useAutomationsKit();
   const signInHref = kit.connections.useSignInHref();
@@ -65,12 +68,30 @@ export function ConnectionsTab({
           “{kept.body.name}” is kept as you left it, its unsaved changes too.
         </Callout>
       ) : null}
+      {template ? (
+        <Callout
+          tone="info"
+          size="md"
+          role="status"
+          className={`mt-3 ${phone ? 'mx-4' : 'mx-6'}`}
+          action={{ label: 'Back to Template', onSelect: template.onBack }}
+        >
+          “{template.name}” is kept as you left it. Add a channel and you go straight back.
+        </Callout>
+      ) : null}
       <Suspense fallback={null}>
         <Connections
           client={kit.connections.client}
           itemId={scope.itemId}
           app={kit.connections.app}
           share={scope.shareCode ? { code: scope.shareCode } : null}
+          {...(template
+            ? {
+                onAdded: (w: { kind: string }) => {
+                  if (w.kind === 'slack' || w.kind === 'teams') template.onBack();
+                },
+              }
+            : {})}
         />
       </Suspense>
     </div>

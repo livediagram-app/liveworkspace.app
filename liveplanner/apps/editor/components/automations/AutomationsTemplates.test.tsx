@@ -129,6 +129,18 @@ describe('the Templates gallery', () => {
     expect(tiles()).toHaveLength(26);
   });
 
+  // liveplanner hands the gallery nothing to suggest with, so none of it is here (liveworkspace 018-automations
+  // "A gallery that suggests").
+  it('suggests nothing, has no search and asks for nothing of its own', async () => {
+    list([]);
+    render(<Harness initial={{ view: 'templates' }} />);
+    await screen.findByRole('group', { name: 'Template categories' });
+    expect(PLAN_AUTOMATIONS_KIT.templates.guided).toBeUndefined();
+    expect(document.querySelector('[data-guided-gallery]')).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Find a template' })).toBeNull();
+    expect(listWebhooks).not.toHaveBeenCalled();
+  });
+
   it('opens a template in the builder, unsaved and off, named uniquely, tracking its id', async () => {
     list([rule({ name: 'Overdue Nudge' })]);
     client.createRule.mockImplementation((_s: unknown, body: AutomationRuleBody) =>
