@@ -43,6 +43,12 @@ export const CLI_COMMANDS: readonly { type: string; command: string; what: strin
   { type: 'RuleLs', command: 'rule ls', what: 'listing a site’s Automations rules' },
   { type: 'RuleGet', command: 'rule get', what: 'reading one Automations rule whole' },
   { type: 'RuleAdd', command: 'rule add', what: 'adding an Automations rule' },
+  {
+    type: 'RuleTemplates',
+    command: 'rule templates',
+    what: 'listing the ready-made Automations rules',
+  },
+  { type: 'RuleStart', command: 'rule start', what: 'adding a ready-made Automations rule' },
   { type: 'RuleSet', command: 'rule set', what: 'changing an Automations rule' },
   { type: 'RuleOn', command: 'rule on', what: 'turning an Automations rule on' },
   { type: 'RuleOff', command: 'rule off', what: 'turning an Automations rule off' },

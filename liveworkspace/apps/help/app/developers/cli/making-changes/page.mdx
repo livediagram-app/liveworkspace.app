@@ -485,6 +485,14 @@ livesites rule get "Harbour Studio" 2e63 > rule.txt   # edit rule.txt, then:
 livesites rule set "Harbour Studio" 2e63 rule.txt
 ```
 
+Or start from one of the [ready-made rules](/help/tools/automations/#start-from-a-template), with its answers in a file:
+
+```bash
+livesites rule templates                          # each one, and what it asks
+echo '{"wait":24}' > answers.json
+livesites rule start "Harbour Studio" enquiry-follow --answers answers.json
+```
+
 </AppNote>
 
 <AppNote app="liveplanner">

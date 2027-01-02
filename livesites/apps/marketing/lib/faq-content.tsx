@@ -370,14 +370,16 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         q: 'Can routine steps happen on their own?',
         a: (
           <>
-            Yes. Automations give a site rules that run on our servers, even with nobody in it: post
-            feedback to Slack or Microsoft Teams, take a snapshot every Friday, or make a card in a
-            liveplanner plan when something happens. Start from a ready-made rule or describe one in
-            your own words. See <a href="/help/tools/automations/">automations</a>.
+            Yes. A site can look after itself with rules that run on our servers, even with nobody
+            in it: put the week’s changes live on Friday if nothing is wrong, say you are closed
+            over Christmas and take the notice down after, email you each enquiry and chase the ones
+            nobody has answered, or show Sold Out when a card moves on your plan. Start from one of
+            35 ready-made rules or describe one in your own words. See{' '}
+            <a href="/help/tools/automations/">automations</a>.
           </>
         ),
         aText:
-          'Yes. Automations give a site rules that run on our servers, even with nobody in it: post feedback to Slack or Microsoft Teams, take a snapshot every Friday, or make a card in a liveplanner plan when something happens. Start from a ready-made rule or describe one in your own words. See automations.',
+          'Yes. A site can look after itself with rules that run on our servers, even with nobody in it: put the week’s changes live on Friday if nothing is wrong, say you are closed over Christmas and take the notice down after, email you each enquiry and chase the ones nobody has answered, or show Sold Out when a card moves on your plan. Start from one of 35 ready-made rules or describe one in your own words. See automations.',
       },
       {
         q: 'How do I keep up with what changed?',

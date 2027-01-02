@@ -184,7 +184,13 @@ At the right of the tabs, **Runs today** shows how many of the <Noun />'s 1,000 
 
 ## Start From a Template
 
-The **Templates** tab, and the empty Rules list, show ready-made rules in groups. Pick one and it opens in the builder; whatever it leaves to you (a snapshot, a connection, a template) is marked on its step until you pick it. Nothing is saved, and the rule stays off, until you press **Save Rule**. **New Rule** offers **Start From a Template** too.
+The **Templates** tab, and the empty Rules list, show ready-made rules in groups. **New Rule** offers **Start From a Template** too.
+
+<NotFor app="livesites">
+
+Pick one and it opens in the builder; whatever it leaves to you (a snapshot, a connection, a template) is marked on its step until you pick it. Nothing is saved, and the rule stays off, until you press **Save Rule**.
+
+</NotFor>
 
 <AppNote app="livediagram">
   The groups are **Keep It Safe**, **Stay in the Loop**, **Workshops** and **Agents and Tools**:
@@ -216,20 +222,42 @@ The **Templates** tab, and the empty Rules list, show ready-made rules in groups
   Requests to Slack**, **Weekly Summary by Email** and **Snapshot Every Month**.
 </AppNote>
 
-<AppNote app="livedesign,livesites">
-  The groups are **Feedback and Handoff**, **Stay in the Loop**, **Keep It Safe** and **<Per livedesign="Library and Agents" all="Agents" />**:
-  **Feedback to Slack**, **Feedback Addressed** (an email once every thread is resolved),
-  **Ready for Build** (run by hand: a handoff snapshot and a Slack post with the <Noun />'s link),
-  **Tell Slack When This Changes**, <Per livedesign={<>**Library Updated** (a Slack post when a main component changes), </>} all="" />**Snapshot Every Friday**, **Weekly Summary by Email**, **Tell Me When an Agent Edits**,
+<AppNote app="livedesign">
+  The groups are **Feedback and Handoff**, **Stay in the Loop**, **Keep It Safe** and **Library and
+  Agents**: **Feedback to Slack**, **Feedback Addressed** (an email once every thread is resolved),
+  **Ready for Build** (run by hand: a handoff snapshot and a Slack post with the design's link),
+  **Tell Slack When This Changes**, **Library Updated** (a Slack post when a main component
+  changes), **Snapshot Every Friday**, **Weekly Summary by Email**, **Tell Me When an Agent Edits**,
   **Is This Still Current?** and **Access Requests to Slack**.
 </AppNote>
 
 <AppNote app="livesites">
-  **Run the Website** comes first: **Publish Every Friday**, **Republish When an Article Changes**,
-  **Publish When Approved**, **Tell Me When It's Live**, **Tell Slack When a Publish Fails**,
-  **Remind Me About Unpublished Changes** and **Put an Offer Up and Take It Down**. **Closed for the
-  Holidays**, **Sale or Offer**, **Event Finished** and **Update From a Plan** change the live site
-  for a while, by themselves: see [Timed Changes](/help/publishing/timed-changes/).
+
+There are 35, in six groups, and the three most useful for your kind of site come first. Each card shows its steps as a picture and says what it does for the site. Press one to open it, answer what it asks, and press **Turn On**. It is then an ordinary rule in the Rules list, and **Open Rule** or **Undo** in the message that follows takes you to it or takes it back.
+
+| To do this | Use |
+| --- | --- |
+| Put the week's changes live on Friday, if nothing is wrong | **Publish Every Friday** |
+| Say you're shut, and take it down again | **Closed for the Holidays** |
+| Run an offer for a few days, then go back to normal | **Sale or Offer** |
+| Change the Book Now button once the day has passed | **Event Finished** |
+| Show summer hours from June to September | **Summer Opening Hours** |
+| Hear about an enquiry nobody has answered | **Follow Up if Nobody Has Replied** |
+| Send wedding enquiries to one person and the rest to another | **Right Person for Each Enquiry** |
+| Show Sold Out when a card moves on your plan | **Update From a Plan** |
+| Keep a page up to date with an article | **Republish When an Article Changes** |
+| Be told only when something is broken | **Problem Found** |
+
+- **Find one by what you want to happen.** Type "closed" or "email" in the search at the top. If there is no template for it, **Describe a Rule** takes your words on.
+- **Something isn't set up yet.** A card says **Needs Slack**, **Needs a Plan** or **Needs a Form**. Open it and press the button to set that up. Your answers are kept, and you come straight back. Where a message would go to Slack you can use Teams or an email instead.
+- **Dates open with your page in view.** Closed for the Holidays, Sale or Offer and Summer Opening Hours open the window in [Timed Changes](/help/publishing/timed-changes/).
+- **Build on any of them.** **Open in Builder** opens the rule with your answers in it, to add conditions and steps.
+- **Offered where they help.** A few are offered in the Publish panel once your site is live with nothing waiting, under a contact form's **Where Answers Go**, in **Connect Content**, and on the [Dashboard](/help/publishing/site-dashboard/). One that is already on is never offered.
+
+Your form already emails each answer to the site's owner. If **Right Person for Each Enquiry** should decide instead, turn that email off in the form's **Where Answers Go**.
+
+AI tools can start from a template too: ask one to list your site's ready-made rules, or use `livesites rule templates` and `livesites rule start`.
+
 </AppNote>
 
 <AppNote app="livehuddle">

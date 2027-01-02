@@ -15,6 +15,9 @@ import {
   CustomDomainArt,
   DesignsArt,
   DnsErrorArt,
+  FollowUpRuleArt,
+  FridayRuleArt,
+  HolidayRuleArt,
   DocsArt,
   FormsArt,
   KeptTrueArt,
@@ -390,6 +393,30 @@ export const LANDING_SECTIONS: LandingSection[] = [
         title: 'Reports and takedown',
         description:
           'Every published site carries a Report link. Reports reach the platform’s moderation, and a site that breaks the terms can be taken down, as a Community post can.',
+      },
+      {
+        art: <FridayRuleArt />,
+        href: '/help/tools/automations/#start-from-a-template',
+        group: 'Runs itself',
+        title: 'The week goes live on Friday',
+        description:
+          'Publish Every Friday puts your changes live at five, if nothing is wrong with them. It is one of 35 ready-made rules, each set up in a few questions, that run with nobody at the keyboard.',
+      },
+      {
+        art: <HolidayRuleArt />,
+        href: '/help/tools/automations/#start-from-a-template',
+        group: 'Runs itself',
+        title: 'Closed for the holidays, by itself',
+        description:
+          'Pick two dates. A notice goes up on the first and comes down on the second, every year if you like, and the opening hours on your page can change with it.',
+      },
+      {
+        art: <FollowUpRuleArt />,
+        href: '/help/tools/automations/#start-from-a-template',
+        group: 'Runs itself',
+        title: 'No enquiry left waiting',
+        description:
+          'Each answer to your form lands in your inbox. If nobody has replied after two days, you hear about it again. Send weddings to one person and everything else to another, too.',
       },
     ],
   },

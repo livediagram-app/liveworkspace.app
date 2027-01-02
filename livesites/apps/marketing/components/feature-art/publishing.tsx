@@ -1,5 +1,6 @@
 // Publishing's card art (lib/landing-content.tsx "publishing"): Publish's progress, the free address, a custom
-// domain with Pro, a DNS error in plain words, the speed checks, what search and social see, and the Report link.
+// domain with Pro, a DNS error in plain words, the speed checks, what search and social see, the Report link, and three
+// rules a site runs by itself.
 
 import { Frame } from '@liveworkspace/marketing-site/components/feature-art/shared';
 import { at } from '@liveworkspace/marketing-site/components/feature-art/page-kit';
@@ -300,3 +301,68 @@ export function ReportArt() {
     </Frame>
   );
 }
+
+// A rule as its gallery card draws it: what starts it, then each thing it does, and what came of it under them.
+function RuleArt({ steps, said }: { steps: readonly [string, string, string]; said: string }) {
+  return (
+    <Frame canvas>
+      <svg viewBox="0 0 300 96" className="absolute inset-0 h-full w-full">
+        {steps.map((step, i) => (
+          <g key={step}>
+            {i > 0 ? (
+              <path
+                d={`M${20 + i * 90 - 7} 32 h4`}
+                className="stroke-slate-500 dark:stroke-slate-400"
+                strokeWidth={1.2}
+                strokeLinecap="round"
+              />
+            ) : null}
+            <g className="fa-e-pop" style={at(0.2 + i * 0.35)}>
+              <rect
+                x={20 + i * 90}
+                y={18}
+                width={80}
+                height={28}
+                rx={7}
+                className={CHROME}
+                strokeWidth={0.7}
+              />
+              <text
+                x={60 + i * 90}
+                y={34.6}
+                fontSize={7.4}
+                fontWeight={700}
+                textAnchor="middle"
+                className={TEXT}
+              >
+                {step}
+              </text>
+            </g>
+          </g>
+        ))}
+        <g className="fa-e-pop" style={at(1.3)}>
+          <rect x={50} y={60} width={200} height={20} rx={10} className={WELL} />
+          <Tick x={63} y={70} r={4} />
+          <text x={73} y={72.6} fontSize={7} className={TEXT}>
+            {said}
+          </text>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/** Publish Every Friday: nothing wrong, so the week's changes go live. */
+export const FridayRuleArt = () => (
+  <RuleArt steps={['Friday, 5 pm', 'No Problems', 'Publish']} said="This week’s changes are live" />
+);
+
+/** Closed for the Holidays: the notice up on one date and down on the other. */
+export const HolidayRuleArt = () => (
+  <RuleArt steps={['24 December', 'Notice Up', 'Back to Normal']} said="Open again on 2 January" />
+);
+
+/** Follow Up if Nobody Has Replied: two days on, whoever should answer hears about it. */
+export const FollowUpRuleArt = () => (
+  <RuleArt steps={['Form Sent', 'Wait 2 Days', 'Remind Me']} said="Nobody has replied to Ada yet" />
+);
