@@ -22,7 +22,7 @@ export const terraformDiagram: BlogArticle = {
   apps: ['livediagram'],
   topic: 'planning',
   published: '2026-12-30',
-  updated: '2026-12-30',
+  updated: '2027-01-02',
   owner: 'livediagram',
   reviewBy: '2027-03-30',
   picture: {
@@ -123,7 +123,7 @@ export const terraformDiagram: BlogArticle = {
         },
         {
           kind: 'p',
-          text: `Then put the diagram where people already look. A live image in your README shows the current version, so nobody has to export it again ([Live image](${LIVE_IMAGE})). And make “does the diagram need updating?” a line in your pull request checklist. It takes one person ten seconds, and it is the whole difference between a diagram and a fossil.`,
+          text: `Then put the diagram where people already look. A live image in your README shows the current version, so nobody has to export it again ([Live image](${LIVE_IMAGE})). And make “does the diagram need updating?” a line in your pull request checklist. You can also [keep the diagram in the repository](/blog/diagram-version-control), so a pull request that changes it shows it before and after.`,
         },
       ],
     },
