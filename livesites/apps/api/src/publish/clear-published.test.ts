@@ -6,7 +6,13 @@ import { bakerySite } from '@livesites/site-build/testing';
 import { sqliteD1 } from '../test-sqlite-d1';
 import type { SiteEnv } from '../types';
 import { clearPublished } from './clear-published';
-import { publishSite, rollBack, savedSite, type PublishContext } from './publish-service';
+import {
+  publishSite,
+  rollBack,
+  savedSite,
+  siteProblems,
+  type PublishContext,
+} from './publish-service';
 import { publishStatus } from './publish-status';
 import { inTurn, runPublish } from './run-publish';
 import { fontsFetch, memoryBucket, pngHeader, testRegistry } from './testing';
@@ -267,6 +273,31 @@ describe('a publish on day 30', () => {
     await clearing;
     expect((await both).map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
     w.whole();
+  });
+});
+
+describe('pictures copied outside a publish', () => {
+  // A rule's checks, and a timed change's own pictures, copy pictures to the published side without publishing.
+  it('while the files go wait, so the publish after has every picture', async () => {
+    const w = await unpublished();
+    const slow = w.hold();
+    const clearing = w.clear();
+    await slow.begun;
+    const checking = siteProblems(w.pc);
+    await new Promise((r) => setTimeout(r, 20));
+    slow.open();
+    expect(await clearing).toBe('cleared');
+    await checking;
+    await w.press('harbour');
+    w.whole();
+  });
+
+  it('hold the deletion off while under way', async () => {
+    const w = await unpublished();
+    const checking = siteProblems(w.pc);
+    expect(await w.clear()).toBe('busy');
+    await checking;
+    expect(await w.clear()).toBe('cleared');
   });
 });
 

@@ -7,6 +7,7 @@ import { isPicture } from '@livesites/design/site';
 import { grantOwnImages, servableImageIds } from '../../db';
 import type { SiteRoom } from '../../site-room/site-room';
 import type { SiteEnv } from '../../types';
+import { whileCopying } from '../files-turn';
 import { ensurePictures, fetchWebPicture, mediaIdOf } from '../pictures';
 import type { PublishContext } from '../publish-service';
 import { RuleSite } from '../rule-publish';
@@ -37,13 +38,15 @@ export async function keepRulePictures(room: SiteRoom, rules: readonly ItemRule[
   for (const { src, by } of wanted) {
     const id = mediaIdOf(src, pc.ownOrigins);
     if (id) await allow(room.requireEnv(), pc, [id], by);
-    await ensurePictures(
-      pc.db,
-      pc.bucket,
-      pc.siteId,
-      [src],
-      { ...pc.pictures, web: (url) => fetchWebPicture(url, { fetch: (r) => pc.fetch(r) }) },
-      pc.ownOrigins,
+    await whileCopying(pc.siteId, () =>
+      ensurePictures(
+        pc.db,
+        pc.bucket,
+        pc.siteId,
+        [src],
+        { ...pc.pictures, web: (url) => fetchWebPicture(url, { fetch: (r) => pc.fetch(r) }) },
+        pc.ownOrigins,
+      ),
     );
   }
 }

@@ -260,8 +260,11 @@ and still never verified, so a domain that went Live or was replaced during the 
 **Deleting one site's files** (`publish/clear-published.ts`) runs in the site's own Durable Object, which is where every
 publish, Roll Back and timed change of it runs too:
 
-1. With a publish under way it answers `busy` and does nothing. Otherwise it takes the site's turn (`clearInTurn`):
-   `runPublish` and `inTurn` wait for it, at most `RUNNING_WAIT_MS`.
+1. With a publish under way, or a copy of pictures outside one, it answers `busy` and does nothing. Otherwise it takes
+   the site's turn (`clearInTurn`): `runPublish` and `inTurn` wait for it, at most `RUNNING_WAIT_MS`. A rule's checks
+   and a timed change's own pictures copy pictures without publishing, so they wait for it too (`whileCopying`,
+   `publish/files-turn.ts`): a picture remembered while its file was being deleted would be missing from every publish
+   after.
 2. `registry.claimFiles(siteId)`: in one step, only while the site is `unpublished`, and `unpublished_at` and `files_from`
    are both 30 days old, it sets `build_id` null and `clearing` 1. From here a restore from the Trash finds no build.
 3. The room forgets what it remembers of the files before any goes: `publish_builds.kept` 1 becomes 2 (going), and

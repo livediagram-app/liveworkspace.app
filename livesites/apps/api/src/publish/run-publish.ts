@@ -14,15 +14,12 @@ import { RUNNING_WAIT_MS, STOPPED } from './constants';
 import { metaDelete, metaDeleteUnder, metaSet } from './publish-schema';
 import { PublishFailure, publishSite, type PublishContext } from './publish-service';
 import { liveManifest, partWords, siteParts } from './waiting';
+import { clearing, copying } from './files-turn';
 
 /** Publishes under way, by site: one at a time, and a rule waits for the one before it. */
 const running = new Map<string, Promise<unknown>>();
 
 export const publishRunning = (siteId: string): boolean => running.has(siteId);
-
-/** Sites whose published files are being deleted (clear-published.ts). Apart from `running`: a publish is never told
- *  another is under way for it, it waits. */
-const clearing = new Map<string, Promise<unknown>>();
 
 /** The publish under way ends, whatever comes of it, or `ms` pass. */
 export const publishSettled = (siteId: string, ms: number): Promise<boolean> =>
@@ -46,10 +43,10 @@ async function settled(
   return !under.has(siteId);
 }
 
-/** `work`, which deletes the site's published files, with no publish under way and none begun until it ends. Null, and
- *  nothing done, while one is. */
+/** `work`, which deletes the site's published files, with no publish or copy (files-turn.ts) under way and none begun
+ *  until it ends. Null, and nothing done, while one is. */
 export async function clearInTurn<T>(siteId: string, work: () => Promise<T>): Promise<T | null> {
-  if (running.has(siteId) || clearing.has(siteId)) return null;
+  if (running.has(siteId) || clearing.has(siteId) || copying.has(siteId)) return null;
   const one = work();
   clearing.set(siteId, one);
   try {

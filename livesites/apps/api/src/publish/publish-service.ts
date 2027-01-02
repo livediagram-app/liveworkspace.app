@@ -51,6 +51,7 @@ import {
 import { ensureFonts } from './fonts';
 import { ensurePictures, fetchWebPicture, mediaIdOf, type PictureSource } from './pictures';
 import { ensureVideos, fetchWebVideo } from './videos';
+import { whileCopying } from './files-turn';
 import { ensureCaptions, readMedia } from './media';
 import { fetchWebFile } from './site-files';
 import { fileHrefFrom } from '../site-media/lookup';
@@ -615,7 +616,12 @@ export async function buildChecked(
 }
 
 /** What would stop a publish of the site as it is saved now: nothing is uploaded and nothing goes live. */
-export async function siteProblems(pc: PublishContext): Promise<PublishProblem[]> {
+export function siteProblems(pc: PublishContext): Promise<PublishProblem[]> {
+  // Nothing goes live, but its pictures are copied all the same.
+  return whileCopying(pc.siteId, () => problemsAsSaved(pc));
+}
+
+async function problemsAsSaved(pc: PublishContext): Promise<PublishProblem[]> {
   await ensurePublishSchema(pc.db);
   try {
     await buildChecked(pc, await pc.registry.site(pc.siteId), undefined, () => {});
