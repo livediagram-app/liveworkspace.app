@@ -659,8 +659,9 @@ editor):
 - **Put back** before the design is next read (opened, listed, synced or exported), in one step with the write chain, and
   then dropped. It is dropped at once when a write of its own lands.
 - **Never over a newer copy.** Each part is kept with the content it was made over (as a hash), and goes in only where
-  the record still holds that. A tab another browser tab has saved since stays as it is, and so does one whose own
-  write landed after all. Two browser tabs closed with an edit to the same tab leave the later one's.
+  the record still holds that. In a tab another browser tab has saved since, each element and field is judged alone: what that
+  one left as it was takes the edit, and what it changed stays. An edit whose own write landed after all changes nothing. Of two
+  browser tabs closed with an edit to the same thing, the later one's stays.
 - **Goes with the design**: deleted for good, or synced to the server. Like the design itself it is not cleared at sign-out,
   and in the Trash it waits for a restore.
 - **Not covered**: a change of more than 2 million characters (a large picture added in the last second), or a browser
