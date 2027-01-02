@@ -1,6 +1,6 @@
 import { nameChoiceViews, useNameCardAsked } from '@liveworkspace/workbench/lib/name-card';
 import { useMemo } from 'react';
-import { isBoxed, elementActions, type BoxedElement } from '@liveknowledge/document';
+import { isBoxed, elementActions, waitsForSave, type BoxedElement } from '@liveknowledge/document';
 import { apiNotifyActionAssigned } from '@/lib/api-client';
 import {
   actionRowsFromElements,
@@ -44,6 +44,7 @@ export function useEditorComments({
     tickTabs,
     nameConfirmed,
     loadedExistingDocument,
+    editingTabId,
   } = documentSlice;
   const { activeId, identityPromptOpen } = selectionSlice;
   const {
@@ -59,7 +60,7 @@ export function useEditorComments({
     documentId,
     hydrated,
   } = sessionSlice;
-  const { activeTab } = collaborationSlice;
+  const { activeTab, pageTab } = collaborationSlice;
   // Derived realtime presence rows (avatars per tab, remote cursors,
   // per-element selections) and the concurrent-selection
   // lock (docs/specs/007-editor/editor-app.md). Pure derivation over the usePresenceState values +
@@ -131,6 +132,7 @@ export function useEditorComments({
       userId: accountUserId ?? (hydrated ? selfParticipant.id : null),
       name: accountDisplayName ?? (hydrated ? selfParticipant.name : null),
     },
+    waitsForSave: (elementId) => waitsForSave(pageTab, elementId, editingTabId === pageTab.id),
     notify: (input) => {
       if (!accountUserId || !documentId) return;
       void apiNotifyActionAssigned(accountUserId, documentId, {

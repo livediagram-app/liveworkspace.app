@@ -54,6 +54,15 @@ function withDue<A extends { due?: string }>(action: A, due: string | null | und
   return rest as A;
 }
 
+// An action as it goes to someone else: what its last assignee waited to be told goes with them. Before Save nobody was
+// told who assigned it, so whoever hands it on then is its assigner.
+function handedOn(
+  { tell: _waited, ...action }: ElementAction,
+  by: { userId: string | null; name: string | null } | null,
+): ElementAction {
+  return by?.userId ? { ...action, assignerId: by.userId, assignerName: by.name } : action;
+}
+
 type EditorActionsDeps = {
   activeId: string;
   // A new action was saved (the Actions board is made on the first).
@@ -68,6 +77,9 @@ type EditorActionsDeps = {
   // identity for a signed-out self-assignment. Null only before the
   // identity has hydrated.
   self: { userId: string | null; name: string | null };
+  // Whether this element is only in the page's unsaved draft: its assignment is then told of by the api, at Save
+  // (docs/specs/030-knowledgebase/editing.md "Who hears of a comment or an action, and when"), and nothing is asked now.
+  waitsForSave: (elementId: string) => boolean;
   // Fire-and-forget notify request (POST /api/documents/<id>/notify-action).
   // Injected so the hook stays free of fetch plumbing; failures must never
   // block or roll back the assignment.
@@ -185,6 +197,8 @@ export function useEditorActions(deps: EditorActionsDeps): EditorActionsApi {
     }
     const name = input.name.trim();
     if (!name) return;
+    const waits = input.teamId !== null && deps.waitsForSave(elementId);
+    const tell = waits ? { tell: { email: input.notifyEmail } } : {};
     if (!existing) {
       // Assigning needs a signed-in assigner; the tile is hidden for
       // guests so this is belt-and-braces.
@@ -196,12 +210,12 @@ export function useEditorActions(deps: EditorActionsDeps): EditorActionsApi {
         teamId: input.teamId,
         assigner: { id: deps.self.userId, name: deps.self.name },
       });
-      updateActions(elementId, () => [withDue(action, input.due)]);
+      updateActions(elementId, () => [{ ...withDue(action, input.due), ...tell }]);
       track('Action', 'Created', input.notifyEmail ? 'EmailOn' : 'EmailOff');
       deps.onCreated?.(elementId);
       // Email needs a team context (the endpoint verifies shared
       // membership); a self-assignment has none and never notifies.
-      if (input.teamId) {
+      if (input.teamId && !waits) {
         deps.notify({
           teamId: input.teamId,
           assigneeUserId: input.assignee.userId,
@@ -223,7 +237,8 @@ export function useEditorActions(deps: EditorActionsDeps): EditorActionsApi {
       updateOne(elementId, existing.id, (action) =>
         withDue(
           {
-            ...action,
+            ...(reassigned ? handedOn(action, waits ? deps.self : null) : action),
+            ...(reassigned ? tell : {}),
             name,
             description: input.description.trim(),
             assignee: input.assignee,
@@ -242,7 +257,7 @@ export function useEditorActions(deps: EditorActionsDeps): EditorActionsApi {
       // Only a NEW assignee gets the email offer (docs/specs/012-collaboration/assigned-actions.md §3): an edit
       // that keeps the assignee sends nothing, and a self-assignment
       // has no team context to email through.
-      if (reassigned && input.teamId) {
+      if (reassigned && input.teamId && !waits) {
         // The due day the action keeps: the dialog's when it set one, else the one it had.
         const due = input.due === undefined ? existing.due : input.due;
         deps.notify({
