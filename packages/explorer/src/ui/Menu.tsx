@@ -15,25 +15,17 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import {
-  MenuLandmark,
-  Portal,
-  SHEET_EXIT_MAX_MS,
-  SheetHandle,
-  safeInset,
-  sheetExitTransition,
-  useCloseForDialog,
-  useSheetDrag,
-} from '@liveworkspace/ui';
+import { MenuLandmark, Portal, SheetHandle, safeInset, useCloseForDialog } from '@liveworkspace/ui';
 import { useIsPhone } from '../explorer/useViewMode';
 import { useLatest } from './useLatest';
+import { useMenuSheetDrag } from './useMenuSheetDrag';
 
 const ITEM = '[role="menuitem"]:not([aria-disabled="true"])';
 const SCRIM = '[data-menu-scrim]';
 
 // The menu's surface: a plain one (224 px, or 320 `wide`), or a New menu's (`create`, one-explorer.md "The New menu's
 // rows"): 280 px of full-width rows on a white card, or, on a phone, a bottom sheet over a dimmed page, dragged by the
-// shared handle and by its rows (useSheetDrag): the handle and the heading stay put and the rows scroll under them, and
+// shared handle and by its rows (useMenuSheetDrag): the handle and the heading stay put and the rows scroll under them, and
 // the strip under its foot (`after:`) fills the gap as it gives to a drag up. All on the menus' rung, over the toasts
 // (Work Tracker 2088).
 const PLAIN_MENU =
@@ -100,16 +92,10 @@ export function PortalMenu({
   const sheet = create && phone;
   const [rows, setRows] = useState<HTMLElement | null>(null);
   // Dragged shut, it closes as Escape does: the trigger has focus again.
-  const drag = useSheetDrag(
-    () => {
-      close.current();
-      anchor?.focus({ preventScroll: true });
-    },
-    true,
-    undefined,
-    false,
-    rows,
-  );
+  const drag = useMenuSheetDrag(sheet, rows, () => {
+    close.current();
+    anchor?.focus({ preventScroll: true });
+  });
 
   useLayoutEffect(() => {
     if (!anchor || !ref.current) return;
@@ -198,13 +184,9 @@ export function PortalMenu({
           data-menu-scrim=""
           onClick={() => {
             // Sliding out already: the page stays covered until it is gone, so no tap lands on what lies under.
-            if (!drag.exiting) close.current();
+            if (!drag.leaving) close.current();
           }}
-          style={
-            drag.exiting
-              ? { opacity: 0, transition: sheetExitTransition('opacity', SHEET_EXIT_MAX_MS) }
-              : undefined
-          }
+          style={drag.leaving?.scrim}
           className="fixed inset-0 z-(--z-menu) animate-fade-in touch-none bg-slate-950/35 dark:bg-slate-950/60"
         />
       ) : null}
@@ -249,7 +231,7 @@ export function PortalMenu({
           }
           style={
             sheet
-              ? drag.style
+              ? drag.leaving?.sheet
               : at
                 ? at.maxHeight === undefined
                   ? { left: at.left, top: at.top }
@@ -259,6 +241,7 @@ export function PortalMenu({
         >
           {sheet ? (
             <>
+              {drag.dragger}
               <SheetHandle handleProps={drag.handleProps} />
               <div
                 aria-hidden

@@ -61,6 +61,7 @@
     "./own-space": "./src/own-space.ts",
     "./space-choice": "./src/space-choice.ts",
     "./space-choices": "./src/space-choices.tsx",
+    "./sheet-rows-drag": "./src/useSheetRowsDrag.ts",
     "./consent": "./src/consent/index.ts",
     "./consent-cover": "./src/consent/covered.ts"
   },

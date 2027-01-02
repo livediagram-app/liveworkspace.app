@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import { sheetTravel, type SheetTravel } from './sheet-travel';
 
-// The fingers on a sheet whose rows scroll inside it (useSheetDrag's `rows`): its handle by pointer events, and its
+// The fingers on a sheet whose rows scroll inside it (useSheetRowsDrag): its handle by pointer events, and its
 // rows by touch events. One finger has the sheet at a time; another changes nothing.
 //
 // Pulling down from the top of the rows drags the sheet, and the two never fight: which of the two a touch is gets

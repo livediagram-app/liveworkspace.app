@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ConfirmDialog, Dialog } from '@liveworkspace/ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MenuActionRow, PortalMenu, placeMenu } from './Menu';
+import { loadMenuSheetDrag } from './menu-sheet-drag-loader';
 import { ToastProvider, useToast, type ToastApi } from './Toasts';
 
 // A 1280 x 720 window, the e2e suite's Desktop Chrome, and a 224 px wide menu (w-56).
@@ -249,6 +250,10 @@ describe('PortalMenu as a phone’s Create sheet', () => {
     const trigger = screen.getByRole('button', { name: 'Create' });
     fireEvent.click(trigger);
     const menu = await screen.findByRole('menu', { name: 'Create' });
+    // The drag's chunk, in.
+    await act(async () => {
+      await loadMenuSheetDrag();
+    });
     return { trigger, menu, handle: menu.querySelector<HTMLElement>('[data-sheet-handle]')! };
   };
   const scrim = () => document.querySelector<HTMLElement>('[data-menu-scrim]')!;

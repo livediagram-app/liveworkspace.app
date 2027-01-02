@@ -4,6 +4,7 @@ import { Profiler, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SheetHandle } from './SheetHandle';
 import { SHEET_EXIT_MAX_MS, SHEET_FULL_HEIGHT, useSheetDrag } from './useSheetDrag';
+import { useSheetRowsDrag } from './useSheetRowsDrag';
 
 // liveworkspace/docs/specs/004-index/one-explorer.md "The New menu's rows": a sheet that hands its rows to the drag.
 const SCREEN = 800;
@@ -12,9 +13,9 @@ let needs = REST; // how tall the rows would have the sheet be
 const onDismiss = vi.fn();
 const onRender = vi.fn();
 
-function Sheet({ beforeDismiss }: { beforeDismiss?: () => boolean }) {
+function Sheet() {
   const [rows, setRows] = useState<HTMLElement | null>(null);
-  const drag = useSheetDrag(onDismiss, true, beforeDismiss, false, rows);
+  const drag = useSheetRowsDrag(onDismiss, rows);
   return (
     <Profiler id="sheet" onRender={onRender}>
       <div data-testid="sheet" data-exiting={drag.exiting} style={drag.style}>
@@ -102,7 +103,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('useSheetDrag with rows: the handle', () => {
+describe('useSheetRowsDrag: the handle', () => {
   it('follows the finger with no render per move, and a short drag springs back', () => {
     render(<Sheet />);
     onRender.mockReset();
@@ -140,14 +141,6 @@ describe('useSheetDrag with rows: the handle', () => {
     drag(500, 540, 40);
     finishExit();
     expect(onDismiss).toHaveBeenCalledOnce();
-  });
-
-  it('springs back when the host keeps it open', () => {
-    render(<Sheet beforeDismiss={() => false} />);
-    drag(500, 700, 900);
-    expect(y()).toBe(0);
-    finishExit();
-    expect(onDismiss).not.toHaveBeenCalled();
   });
 
   it('dragged up with more to show, grows as far as its rows need and stays', () => {
@@ -253,7 +246,7 @@ describe('useSheetDrag with rows: the handle', () => {
   });
 });
 
-describe('useSheetDrag with rows: the rows', () => {
+describe('useSheetRowsDrag: the rows', () => {
   it('pulls the sheet down from the very top, and the press chooses nothing', () => {
     render(<Sheet />);
     scrolled(0);

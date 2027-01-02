@@ -122,7 +122,6 @@ export { isComposingKey } from './composing-key';
 export { trapTab, useFocusTrap, type FocusTrapInitial } from './useFocusTrap';
 export { placeFocus } from './focus-origin';
 export {
-  sheetExitTransition,
   useSheetDrag,
   sheetRelease,
   SHEET_DISMISS_PX,

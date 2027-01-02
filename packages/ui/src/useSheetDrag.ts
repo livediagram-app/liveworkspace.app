@@ -9,7 +9,6 @@ import {
 } from 'react';
 import { prefersReducedMotion } from './motion-preference';
 import { SHEET_FULL_HEIGHT } from './sheet-height';
-import { useSheetPull, type SheetLetGo } from './useSheetPull';
 
 // Dragging a phone sheet by its grab handle (docs/specs/007-editor/editor-app.md "Mobile chrome"). A sheet rests
 // at its own height; dragged up past SHEET_SNAP_PX (or flicked up) it fills the screen below the editor's top
@@ -23,12 +22,8 @@ import { useSheetPull, type SheetLetGo } from './useSheetPull';
 // come. A `beforeDismiss` that answers false (unsaved changes to ask about) keeps it open: it springs back.
 // A sheet that rests at full height already (`atFull`: BottomSheet's `full`) has nowhere to grow: a drag up does
 // nothing, and a drag down from rest closes it, never a second drag first to bring it back to rest.
-//
-// A sheet whose rows scroll inside it can hand them over (`rows`, off unless given; the Explorer's New menu,
-// liveworkspace/docs/specs/004-index/one-explorer.md "The New menu's rows"). Then pulling down from the top of the rows
-// drags it too, it grows only as far as its rows need (giving a little and springing back when they all fit), a long
-// drag down from its tallest closes it, and it moves by `transform` alone with no render per move (sheet-travel.ts).
-// The rows, like the handle, must be the sheet's direct child.
+// A sheet whose rows scroll inside it drags by them too: useSheetRowsDrag.ts, a module of its own so that only the
+// sheet that needs it pays for it.
 export const SHEET_DISMISS_PX = 80;
 export const SHEET_SNAP_PX = 48;
 const FLICK_PX_PER_MS = 0.5;
@@ -63,7 +58,12 @@ export type SheetDrag = {
   // Close it as a swipe would, sliding out first: for a host's backdrop, Escape, close or Done. `sheet` is the
   // element that moves (for its transitionend); absent, the one the handle last measured. Answers false when
   // `beforeDismiss` kept it open. `then` runs in place of onDismiss once it is gone (a close button's own handler).
-  dismiss: (sheet?: HTMLElement | null, then?: () => void) => boolean;
+  // `from` is where a drag let go of it (px down, and px per ms); left out, it leaves from rest.
+  dismiss: (
+    sheet?: HTMLElement | null,
+    then?: () => void,
+    from?: { dy: number; speed: number },
+  ) => boolean;
   handleProps: {
     onPointerDown: (e: ReactPointerEvent<HTMLElement>) => void;
     onPointerMove: (e: ReactPointerEvent<HTMLElement>) => void;
@@ -113,14 +113,12 @@ function exitStyle(exit: Exit, expanded: boolean): CSSProperties {
 }
 
 // `open` is for a host that stays mounted while closed (Dialog): each opening starts the sheet at rest again,
-// never full height because it was left so last time. `rows` is the sheet's scrolling part, once mounted (null until
-// then); left out, nothing but the handle drags it.
+// never full height because it was left so last time.
 export function useSheetDrag(
   onDismiss: () => void,
   open = true,
   beforeDismiss?: () => boolean,
   atFull = false,
-  rows?: HTMLElement | null,
 ): SheetDrag {
   // Where the press began (read by the handlers), and the drag as drawn (read by render).
   const start = useRef<{ y: number; t: number } | null>(null);
@@ -185,31 +183,9 @@ export function useSheetDrag(
     return true;
   };
 
-  const byRows = rows !== undefined;
-  const pull = useSheetPull(
-    rows ?? null,
-    () => cleanup.current === null,
-    ({ travel, dy, speed }: SheetLetGo) => {
-      const raised = travel.raised();
-      // From its tallest, down past where it rests and on by as much as closes it from there: closed in one drag.
-      const outcome =
-        raised && dy > travel.room() + SHEET_DISMISS_PX
-          ? 'dismiss'
-          : sheetRelease(raised, dy, speed);
-      if (outcome === 'dismiss') {
-        const { sheet } = travel;
-        if (leave(travel.offset(), speed, sheet.getBoundingClientRect().height, sheet)) return;
-      }
-      travel.settle(outcome === 'expand' || (outcome === 'stay' && raised));
-      setExpanded(travel.raised());
-    },
-  );
-
   // While dragging: a sheet growing or shrinking takes an explicit height; one pulled down from rest slides.
   let style: CSSProperties;
-  // With `rows` the sheet's place is sheet-travel's to write, all but its way out.
-  if (byRows) style = exit ? exitStyle(exit, false) : {};
-  else if (exit) style = exitStyle(exit, expanded);
+  if (exit) style = exitStyle(exit, expanded);
   else if (live) {
     // At full height only down counts: up is held where it rests.
     const dy = atFull ? Math.max(0, live.dy) : live.dy;
@@ -233,45 +209,44 @@ export function useSheetDrag(
     dragging: live !== null,
     exiting: exit !== null,
     style,
-    dismiss: (sheet, then) => {
+    dismiss: (sheet, then, from) => {
       const el = sheet ?? sheetRef.current;
-      return leave(0, 0, el?.getBoundingClientRect().height ?? 0, el, then);
+      const height = el?.getBoundingClientRect().height ?? 0;
+      return leave(from?.dy ?? 0, from?.speed ?? 0, height, el, then);
     },
-    handleProps: byRows
-      ? pull
-      : {
-          onPointerDown: (e) => {
-            const sheet = e.currentTarget.parentElement;
-            sheetRef.current = sheet;
-            const height = sheet?.getBoundingClientRect().height ?? 0;
-            // The tallest it can be: the full height, read off the screen as the sheet sits.
-            const max = Math.max(height, (globalThis.innerHeight ?? height) - 56);
-            start.current = { y: e.clientY, t: e.timeStamp };
-            setLive({ dy: 0, height, max });
-            try {
-              e.currentTarget.setPointerCapture?.(e.pointerId);
-            } catch {
-              // Not capturable: the drag still follows while over the handle.
-            }
-          },
-          onPointerMove: (e) => {
-            const at = start.current;
-            if (!at) return;
-            setLive((l) => (l ? { ...l, dy: e.clientY - at.y } : l));
-          },
-          onPointerUp: (e) => {
-            const at = start.current;
-            if (!at) return;
-            const moved = atFull ? Math.max(0, e.clientY - at.y) : e.clientY - at.y;
-            const speed = moved / Math.max(1, e.timeStamp - at.t);
-            const outcome = sheetRelease(expanded, moved, speed);
-            const height = live?.height ?? 0;
-            end();
-            if (outcome === 'expand') setExpanded(true);
-            else if (outcome === 'rest') setExpanded(false);
-            else if (outcome === 'dismiss') leave(moved, speed, height, sheetRef.current);
-          },
-          onPointerCancel: end,
-        },
+    handleProps: {
+      onPointerDown: (e) => {
+        const sheet = e.currentTarget.parentElement;
+        sheetRef.current = sheet;
+        const height = sheet?.getBoundingClientRect().height ?? 0;
+        // The tallest it can be: the full height, read off the screen as the sheet sits.
+        const max = Math.max(height, (globalThis.innerHeight ?? height) - 56);
+        start.current = { y: e.clientY, t: e.timeStamp };
+        setLive({ dy: 0, height, max });
+        try {
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+        } catch {
+          // Not capturable: the drag still follows while over the handle.
+        }
+      },
+      onPointerMove: (e) => {
+        const at = start.current;
+        if (!at) return;
+        setLive((l) => (l ? { ...l, dy: e.clientY - at.y } : l));
+      },
+      onPointerUp: (e) => {
+        const at = start.current;
+        if (!at) return;
+        const moved = atFull ? Math.max(0, e.clientY - at.y) : e.clientY - at.y;
+        const speed = moved / Math.max(1, e.timeStamp - at.t);
+        const outcome = sheetRelease(expanded, moved, speed);
+        const height = live?.height ?? 0;
+        end();
+        if (outcome === 'expand') setExpanded(true);
+        else if (outcome === 'rest') setExpanded(false);
+        else if (outcome === 'dismiss') leave(moved, speed, height, sheetRef.current);
+      },
+      onPointerCancel: end,
+    },
   };
 }

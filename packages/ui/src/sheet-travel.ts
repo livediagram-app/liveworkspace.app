@@ -1,8 +1,7 @@
 import { prefersReducedMotion } from './motion-preference';
 import { SHEET_FULL_HEIGHT } from './sheet-height';
 
-// Where a phone sheet stands while a finger has hold of it, for a sheet whose rows scroll inside it (useSheetDrag's
-// `rows`). It writes the sheet's own `transform` and nothing else per move, so a drag renders no React. The sheet is
+// Where a phone sheet stands while a finger has hold of it, for a sheet whose rows scroll inside it (useSheetRowsDrag). It writes the sheet's own `transform` and nothing else per move, so a drag renders no React. The sheet is
 // laid out again only twice: once when a finger first lifts it past where it rests (laid out at its tallest, and held
 // down by the transform so nothing jumps), and once when it is back at rest.
 //
