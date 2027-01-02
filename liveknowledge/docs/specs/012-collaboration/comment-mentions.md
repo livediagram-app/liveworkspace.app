@@ -93,6 +93,9 @@ page as every thread does.
 
 ## The email
 
+A comment in a page's unsaved draft waits for Save ([Reading and editing a
+page](../030-knowledgebase/editing.md#who-hears-of-a-comment-or-an-action-and-when)).
+
 The api sends it when the comment is saved, from what it stored, so the editor asks for nothing: a comment
 posted through the comment routes (on the canvas) at once, and a canvas comment that reaches
 the document with a tab save (or an agent-free changeset) with that save. A save emails only about the comments it

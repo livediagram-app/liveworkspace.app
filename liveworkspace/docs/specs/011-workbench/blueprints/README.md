@@ -32,6 +32,8 @@ Follow the references below only as needed; never upfront.
   element-model, each editor's binding, and tests
 - ./learn.md - when implementing Learn: the store, the progress record, the model, the modal, the host, each
   app's wiring, and tests
+- ./mention-picking.md - when implementing what a pick from the @ list writes: the range, the browser's own edit, the
+  fallback, composing, and tests
 - ./DEFAULTS.md - when you need a default the workbench specs leave open
 - ./COMPLETENESS.md - when checking which completeness categories the workbench blueprint covers
 - ./page-designs.md - when implementing the shared page designs: the package's modules, what livedocuments
