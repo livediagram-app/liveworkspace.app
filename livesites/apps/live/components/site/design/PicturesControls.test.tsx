@@ -132,6 +132,29 @@ describe('the section’s Pictures', () => {
   });
 });
 
+describe('a link’s share picture', () => {
+  const item = (src: string): SiteNode => ({
+    id: `i-${src}`,
+    type: 'stack',
+    name: 'Item',
+    props: { link: { kind: 'url', url: 'https://pictures.example/' } },
+    children: [image(`p-${src}`, { src })],
+  });
+
+  it('reads as Whole with no choice made, says its size is its own, and is never said to be cut', () => {
+    section(undefined, [item(SRC)]);
+    expect(screen.getByRole('radio', { name: 'Whole' }).ariaChecked).toBe('true');
+    expect(document.querySelector('[data-pictures-cut]')).toBeNull();
+    expect(screen.getByText(/share picture keeps its own size/)).toBeTruthy();
+  });
+
+  it('leaves the notice for an uploaded picture beside it', () => {
+    section(undefined, [item(SRC), item('/api/images/a?d=s')]);
+    expect(document.querySelector('[data-pictures-cut]')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Fill' }).ariaChecked).toBe('true');
+  });
+});
+
 describe('one picture’s Frame', () => {
   const frame = (props: NodeProps, look?: PicturesLook, aspect = '4/3') => {
     const node = image('a', props);

@@ -41,6 +41,9 @@ const KNOWN_WRITERS: Record<string, number> = {
   // through tabWriteStatements (the app's insertTab), and a later body from another holder replaces the data in the
   // same batch as this file's bodyTaken, which stamps the element count and replaces its references.
   'api/src/site-room/tab-shares.ts': 1,
+  // The timed changes' test world (a test helper, never shipped): it puts an edited draft in the room's SQLite by
+  // hand, and the sites it makes have no pictures, so there are no references to keep.
+  'api/src/publish/timed/timed-world.ts': 1,
   // The test SQLite's purge of a site (a Durable Object's deleteAll in production).
   'api-core/src/testing/item-sqlite-d1.ts': 1,
 };

@@ -1,0 +1,25 @@
+# Local values only, for `corepack pnpm dev`: its dev script copies this to .dev.vars when there is none (never over
+# one), once the checkout's liveworkspace accounts Worker has its own .dev.vars, that is once `corepack pnpm dev:workspace`
+# has run (liveworkspace/docs/specs/003-accounts/sign-in.md "Local clients"). Every value is a local one: the client is
+# the fixed local client the accounts Worker's dev script writes into its local database
+# (liveworkspace/apps/accounts/scripts/local-clients.ts), and each key is that service's dev key for livemanage.
+#
+# Sign-in through the local accounts Worker, behind the liveworkspace site on 3000.
+ACCOUNTS_URL=http://localhost:3000
+API_RESOURCE=http://localhost/api
+ACCOUNTS_CLIENT_ID=local-livemanage
+ACCOUNTS_CLIENT_SECRET=local-livemanage-client-secret
+# The router, where the browser comes back to after signing in.
+AUTH_ORIGIN=http://localhost:3800
+# The local index (liveworkspace/apps/index).
+INDEX_ORIGIN=http://127.0.0.1:8793
+INDEX_KEY=dev-livemanage-index-key
+# The doors the media, Drive, data export and Community services knock on.
+MEDIA_KEY=dev-livemanage-media-key
+DRIVE_KEY=dev-livemanage-drive-key
+DATA_EXPORT_KEY=dev-livemanage-data-export-key
+COMMUNITY_KEY=dev-livemanage-community-key
+# Pro, through the local subscription Worker. PRO_ENABLED=false (or no line) turns Pro off.
+PRO_ENABLED=true
+SUBSCRIPTION_URL=http://localhost:8794/api/subscription
+SUBSCRIPTION_KEY=dev-livemanage-subscription-key

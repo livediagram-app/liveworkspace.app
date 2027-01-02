@@ -450,6 +450,29 @@ function SitesScene() {
   );
 }
 
+// livemanage: one person's timeline read left to right, a card at each dated point, the performance entry in blue.
+function PeopleScene() {
+  const record = (x: number, y: number, dot: string, share: boolean) => (
+    <g key={x}>
+      <path d={`M${x} 56V${y < 56 ? y + 36 : y}`} stroke="currentColor" strokeWidth="1.5" />
+      <circle cx={x} cy="56" r="5" className={dot} />
+      <Card x={x - 42} y={y} w={96} h={36} r={7} />
+      <Line x={x - 32} y={y + 12} w={52} o={0.85} />
+      <Line x={x - 32} y={y + 22} w={70} o={0.4} />
+      {share && <circle cx={x + 40} cy={y + 12} r="4" className={MINT} />}
+    </g>
+  );
+  return (
+    <>
+      <path d="M150 56H630" stroke="currentColor" strokeWidth="2" opacity="0.6" />
+      {record(210, 6, STICKY, true)}
+      {record(320, 70, SKY, false)}
+      {record(430, 6, STICKY, true)}
+      {record(540, 70, LANE, false)}
+    </>
+  );
+}
+
 // liveworkspace.app, opened from no app: a desk of the apps' items side by side, a flow, a board, a page and shapes.
 function WorkspaceScene() {
   const tile = (x: number, tilt: number, body: ReactNode) => (
@@ -561,6 +584,7 @@ const SCENES: Record<string, () => ReactNode> = {
   'livehuddle.app': HuddleScene,
   'liveknowledge.app': KnowledgeScene,
   'livesites.app': SitesScene,
+  'livemanage.app': PeopleScene,
 };
 
 /** The scene for `app`'s Profile banner; liveworkspace.app's (no app, or one without its own) otherwise. */

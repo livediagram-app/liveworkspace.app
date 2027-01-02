@@ -12,11 +12,12 @@ import type { ItemOwnAction, ItemVignette } from '@liveworkspace/automations-ui/
 import { Fire, Page } from '@liveworkspace/automations-ui/item';
 import { CheckGlyph, Cursor, SparklesGlyph } from '@liveworkspace/automations-ui/scene-parts';
 import { lucideGlyph } from '@liveworkspace/ui';
-import { lucideEye, lucideGlobe, lucideX } from '@liveworkspace/icons/lucide';
+import { lucideEye, lucideGlobe, lucideUndo2, lucideX } from '@liveworkspace/icons/lucide';
 import { PANEL, at, type ToneClasses } from '@liveworkspace/ui/tile-picker/tile-scene';
 
 const Globe = lucideGlyph(lucideGlobe, 17);
 const Eye = lucideGlyph(lucideEye, 11);
+const Back = lucideGlyph(lucideUndo2, 10);
 const Cross = lucideGlyph(lucideX, 8);
 
 // A text line, as the shared scenes draw one (scene-bits.tsx INK and INK_SOFT).
@@ -197,6 +198,44 @@ export const SITE_ACTION_SCENES: Readonly<Record<string, ItemVignette>> = {
       <Web tone={tone}>
         <Mark solid={tone.solid} d={420} className="-bottom-0.5 -right-0.5" Glyph={CheckGlyph} />
       </Web>
+    </div>
+  ),
+  // A bar of words drops in across the top of a page.
+  show_notice: ({ tone }) => (
+    <div className={`relative h-[50px] w-[70px] shrink-0 overflow-hidden p-1.5 pt-[15px] ${PANEL}`}>
+      <span
+        className={`ats-t ats-in absolute inset-x-0 top-0 grid h-[11px] place-items-center ${tone.solid}`}
+        style={at('none', 'translateY(-11px)', 140)}
+      >
+        <span className="h-[3px] w-8 rounded-full bg-white/80" />
+      </span>
+      <span className={`block w-full ${INK}`} />
+      <span className={`mt-[6px] block w-4/5 ${INK_SOFT}`} />
+      <span className={`mt-[6px] block w-3/5 ${INK_SOFT}`} />
+    </div>
+  ),
+  // One line of a page is written over by another.
+  change_part: ({ tone }) => (
+    <div className="relative shrink-0">
+      <Page className={PAGE} lines={2}>
+        <span
+          className={`ats-t ats-in ${BAR} w-4/5 origin-left ${tone.solid}`}
+          style={at('none', 'scaleX(0.1)', 160)}
+        />
+      </Page>
+      <Mark solid={tone.solid} d={420} className="-right-1.5 -top-1.5" Glyph={CheckGlyph} />
+    </div>
+  ),
+  // The line that was there comes back.
+  put_back: ({ tone }) => (
+    <div className="relative shrink-0">
+      <Page className={PAGE} lines={2}>
+        <span
+          className={`ats-t ats-in ${BAR} w-4/5 origin-right bg-slate-400 dark:bg-slate-500`}
+          style={at('none', 'scaleX(0.1)', 160)}
+        />
+      </Page>
+      <Mark solid={tone.solid} d={420} className="-bottom-1.5 -left-1.5" Glyph={Back} />
     </div>
   ),
   // One section of a page comes up between the others.

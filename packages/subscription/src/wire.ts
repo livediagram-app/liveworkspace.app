@@ -19,6 +19,7 @@ export const SUBSCRIPTION_APPS = [
   'livehuddle.app',
   'liveknowledge.app',
   'livesites.app',
+  'livemanage.app',
   'liveworkspace.app',
 ] as const;
 export type SubscriptionApp = (typeof SUBSCRIPTION_APPS)[number];

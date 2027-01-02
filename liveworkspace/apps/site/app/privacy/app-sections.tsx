@@ -197,7 +197,17 @@ export const APP_SECTIONS: LegalSection[] = [
           <li>
             <strong>What we keep for it.</strong> Its address, and an earlier one for the 30 days it
             forwards; whether it is live; the files, pictures and videos of its last 10 published
-            versions; and, for each time it was published, when and by whom.
+            versions, and of the last 3 a timed change made; a private copy of the site as it was,
+            beside each; and, for each time it was published, when and by whom.
+          </li>
+          <li>
+            <strong>Timed changes.</strong> If you set a notice or a change for a date, we keep what
+            it changes and what was there before for as long as its rule is there. It goes live and
+            comes down by itself, and we email the site&rsquo;s owner if that fails. Words that
+            reach a rule from outside the site wait for a person&rsquo;s yes: we show them to the
+            people who can give it, in an email, a phone notification and the app, and they can be
+            put live only by one of them. They stop waiting after 7 days. We keep the last 50, with
+            who answered, until the site is deleted.
           </li>
           <li>
             <strong>Its own domain.</strong> If you connect a domain, we keep its name, the records
@@ -308,6 +318,58 @@ export const APP_SECTIONS: LegalSection[] = [
             hash of the reporter&rsquo;s network, never their IP address, to count reports fairly,
             and then delete them the next time a site is reported. They stay that long even if the
             site is deleted. The site&rsquo;s owner is not told who reported it.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    app: 'livemanage.app',
+    id: 'livemanage-records-about-people',
+    title: 'Records about people',
+    body: (
+      <>
+        <p>
+          livemanage keeps what you write about the people you manage or support: their name, job
+          role, team, how you know them and since when, and an email address if you add one;
+          catchups and how they felt, performance entries, meetings, comments, actions, journeys,
+          reviews and reminders; and which files you connected to them. A photo you add is kept in
+          the Image Gallery of the space they are in. All of it goes when the person is deleted for
+          good, and is stored as described under{' '}
+          <a href="#what-the-apps-store">What the apps store</a>.
+        </p>
+        <ul>
+          <li>
+            <strong>Private until you share.</strong> Only you can open a person you add, until you
+            share them or move them to a team. Before either, livemanage says who will be able to
+            read every record.
+          </li>
+          <li>
+            <strong>The person is not told.</strong> Picking somebody from a team copies their name
+            and email address once. It does not link to their account or let them know. The person
+            who keeps the file decides what is kept, and answers for it.
+          </li>
+          <li>
+            <strong>The summary email.</strong> Nothing is emailed to the person unless you switch
+            the summary on. It then holds only the actions you agreed and the parts you marked to
+            share, never how a catchup felt, a performance entry or a private note.
+          </li>
+          <li>
+            <strong>Where actions go.</strong> You choose for each person: the Inbox of whoever each
+            action is for, a plan board, or only the file. Anyone who can open that plan can read an
+            action&rsquo;s words, its date and who it is for, never the person&rsquo;s name.
+          </li>
+          <li>
+            <strong>AI reads it only when asked.</strong> When the owner or an editor asks for a
+            draft, livemanage sends what is on that form, their records, or both, to the AI the
+            space uses, built-in or your own key, without adding the person&rsquo;s name or email.
+            Planning a journey sends only what was typed and their job role. Nothing is sent
+            otherwise, and people are left out of Ask. An assistant you connect yourself can read
+            the people you can open, and what it adds carries its name.
+          </li>
+          <li>
+            <strong>Never counted.</strong> Our anonymous usage counts say that a catchup or review
+            was made, never whose it was, how it felt, what it said or how anyone was rated.
           </li>
         </ul>
       </>

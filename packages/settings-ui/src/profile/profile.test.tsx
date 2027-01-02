@@ -760,6 +760,7 @@ describe("the Profile banner's scene", () => {
       'livehuddle.app',
       'liveknowledge.app',
       'livesites.app',
+      'livemanage.app',
     ]);
     const drawn = new Set<string>();
     for (const app of [...PROFILE_SCENE_APPS, null]) {
@@ -774,7 +775,7 @@ describe("the Profile banner's scene", () => {
       unmount();
     }
     // Eight different drawings, none repeating another app's.
-    expect(drawn.size).toBe(8);
+    expect(drawn.size).toBe(9);
   });
 });
 

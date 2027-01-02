@@ -119,7 +119,7 @@ since that row is what files anyone's new work there under the space.
 - **Opening** (`openGallery`) clears `private_to` on the person's rows in the space they are converted to, let-go pictures
   included. Accounts' cron asks for it (`own-spaces/galleries.ts`), 50 a run: each open own space every service has taken,
   again a day after the last time. `own_space.gallery_told_at` is when its person was emailed, claimed before the send and
-  cleared when it fails; `gallery_opened_at` is when it was last opened (accounts migration 0039). One opened before never
+  cleared when it fails; `gallery_opened_at` is when it was last opened (accounts migration 0040). One opened before never
   waits for an email again: whoever added somebody since was told by the warning. A put-back leaves an opened row where it is.
 - A guest's `guest:<hash>` galleries are not converted.
 - `x` and `team:my_x` are one gallery to picture moves and to a room's picture check.
@@ -151,7 +151,8 @@ No change of address: a sync is found by `my_<accountId>`, before and after.
 
 ## The job
 
-In accounts, on its 15-minute cron, under a lease. One account at a time:
+In accounts, on its 15-minute cron, under a lease. One account at a time; guests five at a time, 600 a run at most
+(a Worker may wait for six answers at once and make 10,000 requests):
 
 1. **make** the space, its admin and its pointer. The person's tokens name it from now on.
 2. **wait** until every token minted before step 1 has run out (15 minutes and a margin), so no request can come from
@@ -159,5 +160,6 @@ In accounts, on its 15-minute cron, under a lease. One account at a time:
 3. **count** in the index and media.
 4. **media**, **index**, **media** again (a picture added between the two), **subscription**.
 5. **count** again and compare. The same: done. Different: `put_back` everywhere, the switch goes off, an error is logged.
+   Guests under way beside it finish, and no more start.
 
 A crash at any point leaves the row at its last finished step, and the next run goes on from there.

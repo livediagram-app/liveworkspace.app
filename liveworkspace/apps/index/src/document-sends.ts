@@ -5,7 +5,11 @@
 //
 //   POST /document-sends/documents   {kind, name, sourceId, attempt?}   → 201 {item, link}
 
-import { DOCUMENT_SEND_TEMPLATES, readDocumentSendAsk } from '@liveworkspace/index-client';
+import {
+  isPrivateFile,
+  DOCUMENT_SEND_TEMPLATES,
+  readDocumentSendAsk,
+} from '@liveworkspace/index-client';
 import { loadItem } from './access';
 import { callAppForJson } from './app-calls';
 import { makeOnce } from './attempts';
@@ -37,6 +41,7 @@ export async function handleDocumentSends(ctx: PersonContext): Promise<Response>
   // The source: the person's own read, any level; one they cannot open answers as missing.
   const source = await loadItem(env, ask.sourceId, { person, share: null }, 'view');
   if (source instanceof Response) return source.status === 403 ? notFound() : source;
+  if (isPrivateFile(source.row.app)) return badRequest('private_file');
   if (source.row.trashed_at !== null || source.row.archived_at !== null) return notFound();
 
   // Beside the source in the person's own My Work; at its top when the source is someone else's or a team's.

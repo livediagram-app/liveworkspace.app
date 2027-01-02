@@ -12,6 +12,8 @@
 // can open its plan, so no plan's name or card's progress reaches anyone who could not see them.
 
 import {
+  isPrivateFile,
+  PRIVATE_FILE_NAME,
   ITEM_GRANT_HEADER,
   planSendDescription,
   planSendDoorPath,
@@ -92,12 +94,13 @@ export function placeLink(
   const parts: string[] = [];
   if (place.tabId) parts.push(`t=${enc(place.tabId)}`);
   if (place.elementId) {
-    // A plan's card thread opens its card; anywhere else, the element, and its thread or action.
+    // A plan's card thread opens its card, and a person's action the record it was agreed in; anywhere else, the element, and its thread or action.
     // A card's thread names which of the card's threads (`part`), opened on the card (lib/collab-deep-link.ts).
     if (place.app === PLAN_APP) {
       parts.push(`item=${enc(place.elementId)}`);
       if (place.kind === 'thread' && place.part) parts.push(`thread=${enc(place.part)}`);
-    } else {
+    } else if (place.app === 'livemanage') parts.push(`r=${enc(place.elementId)}`);
+    else {
       parts.push(`el=${enc(place.elementId)}`);
       if (place.kind === 'thread') parts.push('open=comments');
       if (place.kind === 'action') parts.push('open=action');
@@ -185,6 +188,11 @@ async function sendToPlan(ctx: RouteContext, planId: string): Promise<Response> 
   // The source: the person's own read, any level, every app.
   const source = await loadItem(env, sourceId, { person, share: null }, 'view');
   if (source instanceof Response) return source.status === 403 ? notFound() : source;
+  // A private file sends only an action, and its card never says whose file it was in
+  // (livemanage/docs/specs/013-workspace/privacy.md).
+  const hidden = isPrivateFile(source.row.app);
+  if (hidden && places.some((p) => p.kind !== 'action')) return badRequest('private_file');
+  const sourceTitle = hidden ? PRIVATE_FILE_NAME : source.row.title;
   if (places.some((p) => p.app !== source.row.app)) return badRequest();
 
   const held = await env.INDEX_DB.prepare(
@@ -248,7 +256,7 @@ async function sendToPlan(ctx: RouteContext, planId: string): Promise<Response> 
       const sentFrom: SentFrom = {
         app: first.app,
         itemId: sourceId,
-        title: cutText(source.row.title, PLAN_SEND_TITLE_MAX),
+        title: cutText(sourceTitle, PLAN_SEND_TITLE_MAX),
         kind: first.kind,
         label: first.label,
         text: first.text,
@@ -257,7 +265,7 @@ async function sendToPlan(ctx: RouteContext, planId: string): Promise<Response> 
       const description = cutText(
         [
           planSendDescription(card.places, {
-            title: source.row.title,
+            title: sourceTitle,
             label: first.label,
             app: first.app,
             link,
@@ -543,7 +551,7 @@ export async function handleAgentPlanSends(
     if (loaded instanceof Response) {
       await loaded.body?.cancel();
       sources.set(id, null);
-    } else sources.set(id, loaded.row);
+    } else sources.set(id, isPrivateFile(loaded.row.app) ? null : loaded.row);
   }
   const now = Date.now();
   const rows: SendInsertRow[] = [];

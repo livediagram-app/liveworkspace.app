@@ -439,7 +439,7 @@ describe('a stop at any step', () => {
         expect((await spaces('ada'))['noOwn']).toBe(true);
         expect(at).toBeLessThan(20);
       }
-      // A whole stack for each step: longer than one test's usual limit on a busy machine.
+      // Every step builds the whole stack again, which a busy CI runner takes more than the usual 5 s over.
     }, 30_000);
 
   it('waits for media, and finishes once it answers', async () => {

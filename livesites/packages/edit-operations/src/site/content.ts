@@ -8,6 +8,7 @@ import {
   LOGO_MARKS,
   SITE_DESIGNS,
   SITE_LIMITS,
+  isSharePicture,
   parseProps,
   safeHref,
   safeSrc,
@@ -53,11 +54,13 @@ function picture(v: unknown, field: string): ImageContent | undefined {
   if (!isRecord(v))
     throw new SiteRefused(
       'invalid_change',
-      `${field} is { src, alt, art, mark, show, keep, shape }.`,
+      `${field} is { src, alt, art, mark, share, show, keep, shape }.`,
     );
   const src = words(v.src, `${field}.src`, 2000);
   if (src !== undefined && src !== '' && !safeSrc(src))
     throw new SiteRefused('invalid_change', `${field}.src is an https address of a picture.`);
+  if (v.share !== undefined && v.share !== null && typeof v.share !== 'boolean')
+    throw new SiteRefused('invalid_change', `${field}.share is true or false.`);
   const alt = words(v.alt, `${field}.alt`, 300);
   // A built-in picture by its id (site-model.md "Sections and nodes"), shown while there is no src.
   const art =
@@ -81,6 +84,7 @@ function picture(v: unknown, field: string): ImageContent | undefined {
     );
   return {
     ...(src ? { src } : {}),
+    ...(src && v.share === true ? { shareSrc: src } : {}),
     ...(alt ? { alt } : {}),
     ...(art ? { art } : {}),
     ...(mark ? { mark } : {}),
@@ -175,6 +179,9 @@ export function itemOf(site: Site, v: unknown, field: string, added: Added): Ite
     out.button = buttonOf(site, v.button, `${field}.button`, added);
   if (v.link !== undefined && v.link !== null)
     out.link = linkOf(site, v.link, `${field}.link`, added);
+  // Kept, so it is still known for one once its link changes.
+  if (out.image && isSharePicture(out.image, out.link))
+    out.image = { ...out.image, shareSrc: out.image.src };
   return out;
 }
 
@@ -351,6 +358,7 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   variant: 'primary, secondary or ghost',
   link: '{ "page": <page ref> }, { "url" }, { "email" } or { "section": <id> }',
   src: 'an https address of a picture, or a gallery picture /api/images/<id>?d=<site>',
+  shareSrc: 'the address in src, when it is the share picture of the website its item links to',
   originalSrc:
     'the picture src was cut out of by Remove Background (a picture address as src); set null to forget it',
   alt: 'words describing the picture',

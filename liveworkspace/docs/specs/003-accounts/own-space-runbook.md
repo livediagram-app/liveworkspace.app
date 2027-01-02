@@ -118,4 +118,6 @@ minutes = 30 + 15 x (accounts / accounts in one run)
 accounts in one run = the smaller of 240,000 / average_ms and what staging managed between two runs
 ```
 
+Guests go five at a time: 1,200,000 / average_ms in one run, and never more than 600.
+
 A run works for 4 minutes of every 15. It is the pauses above that take the days, not the job.

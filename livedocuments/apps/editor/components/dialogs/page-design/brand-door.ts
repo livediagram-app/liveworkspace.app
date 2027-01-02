@@ -4,7 +4,7 @@
 import type { Tab } from '@livedocuments/document';
 import type { PlacedLogo } from '@/lib/brand-kit/apply-brand-kit';
 import { addImageFileForDocument } from '@/lib/upload-image';
-import { dataUrlToFile } from '@/lib/offline/offline-images';
+import { dataUrlToFile } from '@liveworkspace/workbench/lib/blob-data-url';
 
 export type BrandRestyle = (
   restyle: (tab: Tab) => Tab,

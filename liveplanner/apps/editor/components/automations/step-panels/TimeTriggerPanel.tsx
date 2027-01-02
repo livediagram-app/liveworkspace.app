@@ -78,7 +78,9 @@ export function TimeTriggerPanel({
       <div className="flex flex-col gap-4">
         <OnDatePanel
           trigger={trigger}
-          onChange={(next) => onChange({ kind: 'on_date', on: next.on, at: next.at })}
+          onChange={({ on, at, yearly }) =>
+            onChange({ kind: 'on_date', on, at, ...(yearly ? { yearly } : {}) })
+          }
           outline={null}
           timeZone={timeZone}
           conditions={conditions}

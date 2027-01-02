@@ -34,6 +34,7 @@ const APPS = [
   'livehuddle',
   'liveknowledge',
   'livesites',
+  'livemanage',
 ];
 const SCOPES = ['all', ...APPS];
 const DEFAULT_SCOPE = 'livediagram';
@@ -47,6 +48,7 @@ const THEMES = {
   livehuddle: { theme: '@livehuddle/tailwind-config', print: ['#047857', '#10b981'] },
   liveknowledge: { theme: '@liveknowledge/tailwind-config', print: ['#3f6212', '#4d7c0f'] },
   livesites: { theme: '@livesites/tailwind-config', print: ['#155e75', '#0e7490'] },
+  livemanage: { theme: '@livemanage/tailwind-config', print: ['#7d5a00', '#7d5a00'] },
   all: { theme: '@liveworkspace/tailwind-config', print: ['#334155', '#64748b'] },
 };
 
@@ -58,13 +60,15 @@ const tsNote = NOTE.split('\n')
   .join('\n');
 const cssNote = `/* ${NOTE.split('\n').join('\n * ')} */`;
 
+// The scopes with no ui package of their own: their edition carries its hero band.
+const OWN_THEME = new Set(['all', 'livemanage']);
+
 /** The generated files for `scope`, by path under the app. */
 export function generatedFiles(scope) {
   const { theme, print } = THEMES[scope];
-  const css =
-    scope === 'all'
-      ? `@import '${theme}';\n@import '../editions/all/theme.css';\n`
-      : `@import '${theme}';\n@source '../../../../${scope}/packages/ui/src';\n@import '@${scope}/ui/hero-band.css';\n`;
+  const css = OWN_THEME.has(scope)
+    ? `@import '${theme}';\n@import '../editions/${scope}/theme.css';\n`
+    : `@import '${theme}';\n@source '../../../../${scope}/packages/ui/src';\n@import '@${scope}/ui/hero-band.css';\n`;
   return {
     'lib/scope.generated.ts': `${tsNote}\nimport type { HelpScope } from '@liveworkspace/help-registry';\n\nexport const SCOPE: HelpScope = '${scope}';\n`,
     'lib/bindings.generated.ts': `${tsNote}\nexport * from './bindings/${scope}';\n`,

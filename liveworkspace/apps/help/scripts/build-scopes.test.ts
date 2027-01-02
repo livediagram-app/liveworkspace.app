@@ -33,6 +33,13 @@ describe('build-scopes', () => {
       "@import '@liveplanner/ui/hero-band.css';",
     );
     expect(planner['editions/current.generated.ts']).toContain("from './liveplanner/edition'");
+    // livemanage’s ui package has no hero band, so it is its edition’s.
+    const people = generatedFiles('livemanage') as Record<string, string>;
+    expect(people['app/scope.generated.css']).toContain("@import '@livemanage/tailwind-config';");
+    expect(people['app/scope.generated.css']).toContain(
+      "@import '../editions/livemanage/theme.css';",
+    );
+    expect(people['app/scope.generated.css']).not.toContain('packages/ui');
   });
 
   it("copies every scope's icons from inside the help centre (no product help app)", () => {
@@ -43,6 +50,8 @@ describe('build-scopes', () => {
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesites',
+      'livemanage',
       'all',
     ]) {
       for (const source of Object.values(iconSources(scope) as Record<string, string>)) {

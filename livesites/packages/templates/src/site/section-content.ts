@@ -60,6 +60,7 @@ export type LogoLook = { tone?: NodeProps['logoTone']; height?: number };
 const textOf = (n: SiteNode) => n.props.text ?? '';
 const imageOf = (n: SiteNode): ImageContent => ({
   ...(n.props.src ? { src: n.props.src } : {}),
+  ...(n.props.shareSrc ? { shareSrc: n.props.shareSrc } : {}),
   ...(n.props.alt ? { alt: n.props.alt } : {}),
   ...(n.props.art ? { art: n.props.art } : {}),
   ...(n.props.mark ? { mark: n.props.mark } : {}),

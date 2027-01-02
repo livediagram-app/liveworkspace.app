@@ -20,6 +20,8 @@ import { useConnectedReads } from './connected/useConnectedReads';
 import type { UpdatedSection } from './connected/live-badge';
 import { useChangedSourcesToPublish } from '../publish/usePublishStatus';
 import { usePublishState } from '../publish/publish-store';
+import { useTimedMarks } from '../timed/timed-marks';
+import { openTimed } from '../timed/timed-store';
 import { SiteFrame, loadSiteFonts, type FramePick } from './SiteFrame';
 import { setSiteEditor, siteEditorState, useSiteEditor } from './site-editor-store';
 import { useSite } from './useSite';
@@ -276,6 +278,8 @@ function PageFrame(props: {
   // "Built with livesites" ends the page as it will when published: the site's setting once the status is read
   // (a Free owner's is always on), on until then.
   const builtWith = usePublishState((s) => s.status?.badge.shown ?? true);
+  // What the site's rules have up: the notice over the page, and a tag on each part they cover (timed-changes.md).
+  const timed = useTimedMarks(site);
   const updated = useMemo<UpdatedSection[]>(
     () =>
       changed.flatMap((c) => c.sectionIds.map((sectionId) => ({ sectionId, kind: c.source.kind }))),
@@ -379,6 +383,8 @@ function PageFrame(props: {
             editingNode={props.editing}
             interactive
             builtWith={builtWith}
+            timed={timed}
+            onNotice={(rule) => openTimed({ kind: 'card', rule })}
             showHidden
             label={`${title} at ${FRAME_LABEL[bp]} Width${props.device === FRAME_LABEL[bp] ? '' : `, on ${props.device}`}`}
             commenting={props.commenting && props.canComment}

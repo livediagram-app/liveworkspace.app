@@ -64,11 +64,12 @@ export async function lookupItems(
       )
       .bind(person.id, JSON.stringify(viaLink.map((r) => r.id)), Date.now())
       .all<LinkRow>();
+    const appOf = new Map(viaLink.map((row) => [row.id, row.app]));
     for (const link of links) {
       // Behind a password the item needs it, which a lookup does not carry: `GET /items/:id` refuses it too.
       if (link.hash) continue;
       // Behind a sign-in rule the person must pass it, as `GET /items/:id` asks (share-sign-in.ts).
-      if (!passesSignIn(link, person)) continue;
+      if (!passesSignIn(appOf.get(link.item_id)!, link, person)) continue;
       if (wholeOnly && link.tab_id !== null) continue;
       known.set(link.item_id, {
         level: link.level,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Tab } from '@livesites/design';
-import { dataUrlToFile, isDataImageId, rewriteImageIds, tabImageIds } from './offline-images';
+import { isDataImageId, rewriteImageIds, tabImageIds } from './offline-images';
 
 // 1x1 transparent PNG.
 const PNG_DATA_URL =
@@ -63,22 +63,5 @@ describe('rewriteImageIds', () => {
   it('returns the input array untouched for an empty mapping', () => {
     const tabs = [tab([imageEl('a', 'img_1')])];
     expect(rewriteImageIds(tabs, new Map())).toBe(tabs);
-  });
-});
-
-describe('dataUrlToFile', () => {
-  it('decodes a base64 data URL into a typed File', async () => {
-    const file = dataUrlToFile(PNG_DATA_URL);
-    expect(file).not.toBeNull();
-    expect(file!.type).toBe('image/png');
-    const bytes = new Uint8Array(await file!.arrayBuffer());
-    // PNG magic number survives the round trip.
-    expect([...bytes.slice(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47]);
-  });
-
-  it('rejects non-base64 / malformed data URLs', () => {
-    expect(dataUrlToFile('data:image/png,notbase64')).toBeNull();
-    expect(dataUrlToFile('img_abc')).toBeNull();
-    expect(dataUrlToFile('data:image/png;base64,!!!not-b64!!!')).toBeNull();
   });
 });

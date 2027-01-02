@@ -131,8 +131,11 @@ describe('the Explorer’s every-app articles', () => {
     }
   });
 
-  it('and Walkthroughs in every app that records them (all but livehuddle, whose calls are never recorded)', () => {
+  // livehuddle's calls are never recorded, and nor is a person's file.
+  it('and Walkthroughs in every app that records them', () => {
     const article = allArticles.find((a) => articlePath(a) === 'collaboration/walkthroughs');
-    expect([...article!.apps]).toEqual(APP_ORDER.filter((app) => app !== 'livehuddle'));
+    expect([...article!.apps]).toEqual(
+      APP_ORDER.filter((app) => app !== 'livehuddle' && app !== 'livemanage'),
+    );
   });
 });

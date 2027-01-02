@@ -377,6 +377,14 @@ export const DATA_SECTIONS: LegalSection[] = [
                 from a document, sends the notes on the Space&rsquo;s boards.
               </li>
               <li>
+                <strong>livemanage&rsquo;s drafts</strong>, each only when the owner or an editor
+                presses for it. Preparing a catchup sends the person&rsquo;s latest records and open
+                reminders. Tidying notes or finding actions sends those notes. Drafting a review
+                sends the records from its period. Generating one field sends what is on the form
+                and, where useful, their records. Planning a journey sends what was typed and their
+                job role. The person&rsquo;s name, email and photo are never added.
+              </li>
+              <li>
                 <strong>liveknowledge.</strong> Ask, Draft a Page and the background check for pages
                 that disagree send passages of the pages, and Ask also passages of files from our
                 other apps that the knowledgebase uses and you can open. Describe to Set Up sends

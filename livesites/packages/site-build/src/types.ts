@@ -1,7 +1,7 @@
 // The static build's input and output (docs/specs/040-publishing/blueprints/site-build.md "The input", "The output").
 // The site itself is the site model's (`@livesites/design/site`); everything else here is the build's own.
 
-import type { MediaState, Site } from '@livesites/design/site';
+import type { MediaState, Site, SiteNotice } from '@livesites/design/site';
 import type { ConnectedContent } from '@liveworkspace/connected-content';
 
 /** What the site model's one renderer draws for a page (docs/specs/030-site/site-model.md "Rendering"). */
@@ -84,6 +84,8 @@ export type BuildInput = {
   /** What the api found of the site's videos and embeds at this publish, and where our own files' embeds are
    *  (docs/specs/030-site/video-and-embeds.md "At a publish"). */
   media?: MediaState;
+  /** The notice a rule has up (timed-changes.md): a bar at the top of every page. */
+  notice?: SiteNotice | null;
 };
 
 export type CacheClass = 'immutable' | 'revalidate';

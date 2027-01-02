@@ -7,6 +7,8 @@ import type { AutomationTemplatePickAt } from '@liveworkspace/automations';
 import type { ItemPick, ItemRuleBody, ItemTemplate } from '@liveworkspace/automations/item';
 import { AGENT_CHANGED_EVENT, APPROVAL_GIVEN_EVENT } from '@liveworkspace/automations/item';
 import { DAY_MS, dayKey } from '@liveworkspace/automations';
+import { closedWords, HOLIDAY_NAME, timedRule } from './holiday-rules';
+import { CHANGE_PART } from './timed';
 import {
   CHANGES_WAITING,
   CONNECTED_CHANGED,
@@ -158,7 +160,7 @@ export const SITE_TEMPLATES: readonly Template[] = [
   {
     id: 'offer-dates',
     name: 'Put an Offer Up and Take It Down',
-    description: 'Show a section from one day to another, publishing the site both times.',
+    description: 'Show a section from one day to another. Only that section goes live.',
     category: 'website',
     build: ({ timeZone }) => ({
       body: rule(
@@ -169,12 +171,72 @@ export const SITE_TEMPLATES: readonly Template[] = [
           at: '09:00',
           until: { on: dayIn(15), at: '09:00' },
         },
-        [{ kind: SHOW_SECTION, section: '', show: true }, publish],
+        [{ kind: SHOW_SECTION, section: '', show: true, live: true }],
         timeZone,
       ),
       picks: [],
     }),
   },
+  // Opened in its own window, with the page in it (apps/live components/timed); in the builder, the same rule.
+  {
+    id: 'holidays',
+    name: HOLIDAY_NAME,
+    description:
+      'A notice goes up on one date and comes down on another. Your page goes back to how it was.',
+    category: 'website',
+    build: ({ timeZone }) => {
+      const from = { on: dayIn(7), at: '09:00' };
+      const until = { on: dayIn(23), at: '07:00' };
+      const notice = { words: closedWords(from, until) };
+      return {
+        body: timedRule(
+          HOLIDAY_NAME,
+          { from, until, yearly: true, notice, parts: [] },
+          { timeZone, rules: [] },
+        ),
+        picks: [],
+      };
+    },
+  },
+  {
+    id: 'sale',
+    name: 'Sale or Offer',
+    description:
+      'Put a sale across the top of every page for set dates. Change a price too by adding a step.',
+    category: 'website',
+    build: ({ timeZone }) => ({
+      body: timedRule(
+        'Sale or Offer',
+        {
+          from: { on: dayIn(1), at: '09:00' },
+          until: { on: dayIn(8), at: '23:45' },
+          yearly: false,
+          notice: { words: '20% off everything this week.' },
+          parts: [],
+        },
+        { timeZone, rules: [] },
+      ),
+      picks: [],
+    }),
+  },
+  template(
+    'event-finished',
+    'website',
+    'Event Finished',
+    'When the day has passed, change Book Now to See You Next Year. Pick the button it changes.',
+    { kind: 'on_date', on: dayIn(1), at: '23:00' },
+    [{ kind: CHANGE_PART, section: '', node: '', text: 'See You Next Year', link: null }],
+    [],
+  ),
+  template(
+    'update-from-plan',
+    'website',
+    'Update From a Plan',
+    'When a card the site shows moves to Sold Out, change words on the page. Pick the words it changes.',
+    { kind: CONNECTED_CHANGED, moves: { to: 'Sold Out' } },
+    [{ kind: CHANGE_PART, section: '', node: '', text: 'Sold Out' }],
+    [],
+  ),
   template(
     'feedback-slack',
     'feedback',

@@ -89,6 +89,8 @@ export const HELP_ARTICLES = {
   // The Publish panel's Site Pictures: the favicon's and the social picture's windows.
   // The Dashboard's foot: what a visit is and how it is counted.
   siteDashboard: 'publishing/site-dashboard',
+  // The timed changes' window (docs/specs/040-publishing/timed-changes.md).
+  timedChanges: 'publishing/timed-changes',
   favicon: 'publishing/publish-your-site',
   socialPicture: 'publishing/seo',
   // The name prompt a guest sees before joining in.
@@ -114,6 +116,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   images: {
     title: 'Learn about images',
     description: 'Upload an image, pick one from your gallery, or search for one.',
+  },
+  timedChanges: {
+    title: 'Learn about Timed Changes',
+    description: 'Notices and changes that go up and come down by themselves.',
   },
   siteDashboard: {
     title: 'Learn about the Dashboard',

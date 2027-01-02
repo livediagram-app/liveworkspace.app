@@ -1,0 +1,42 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { ActionListScene } from '@/editions/livemanage/components/illustrations/catchups';
+
+export const metadata = helpMetadata({
+  title: 'The Action List',
+  description:
+    'Work through every open action with everyone you look after in one list, with what is overdue at the top.',
+  path: '/help/catchups/the-action-list/',
+});
+
+<ArticleLayout path="catchups/the-action-list" title="The Action List" description="Every action for every person you can open, in one list, with what is overdue first. Show one person or everyone." categoryTitle="Catchups" categorySlug="catchups">
+
+The **Actions** tab on a person lists everything agreed with them. Switch it to **Everyone** to see what you owe people without opening each file.
+
+<Figure caption="One list for everyone, with what is overdue first.">
+  <ActionListScene />
+</Figure>
+
+Choose the **Actions** tab at the bottom of anyone's page.
+
+## What Is in It
+
+Every action from every person you can open: your own people, those in your teams' spaces, and those shared with you. Actions in a [draft](/help/catchups/catchup-drafts/) wait until you finish the catchup.
+
+## Add One
+
+Choose **Add Action**, then say what will be done, when it is due and who it is for. Use it for anything agreed outside a catchup, a meeting or a journey.
+
+## Order
+
+Actions are in boxes: **Overdue** first, then **Next 7 Days**, **Later**, **No Date** and **Finished**. What is due soonest comes first in each, and **Finished** starts closed.
+
+## Narrow It Down
+
+When you are signed in, the list beside the title shows this person, **Everyone** or someone else. Press an action to open the catchup, meeting or journey it came from.
+
+## The Inbox or the List?
+
+Your [Inbox](/help/explorer/activity/) has the actions assigned **to you**, beside everything else that needs you from every app. The action list has everyone's.
+
+</ArticleLayout>

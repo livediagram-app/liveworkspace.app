@@ -5,6 +5,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { knowledgePlaceHash } from '@liveworkspace/index-client';
+import { UNSCALED } from '../../lib/ui-scale';
+import { UiScaleProvider } from '../providers/ui-scale';
 import { AskCitationBar, answerHref } from './AskCitationBar';
 
 afterEach(cleanup);
@@ -22,6 +24,22 @@ describe('AskCitationBar', () => {
     expect(back.getAttribute('href')).toMatch(/\/document\/kb_1\?view=ask$/);
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('region', { name: 'Cited by Ask' })).toBeNull();
+  });
+
+  it('starts under the top row of chrome at the largest toolbar size, and where it always did at 100%', () => {
+    const hash = knowledgePlaceHash(
+      { tabId: 't1', elementIds: ['e1'] },
+      { question: 'How?', from: 'kb_1' },
+    );
+    const at = (toolbar: number) => (
+      <UiScaleProvider value={{ ...UNSCALED, toolbar }}>
+        <AskCitationBar hash={hash} />
+      </UiScaleProvider>
+    );
+    const { rerender } = render(at(1.15));
+    expect(screen.getByRole('region').style.top).toBe('');
+    rerender(at(1.61));
+    expect(parseFloat(screen.getByRole('region').style.top)).toBeGreaterThan(12 + 46 * 1.61);
   });
 
   it('shows nothing for an ordinary deep link', () => {

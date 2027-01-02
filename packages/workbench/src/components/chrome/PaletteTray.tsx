@@ -11,9 +11,11 @@ import { createPortal } from 'react-dom';
 import { lucideGlyph } from '@liveworkspace/ui';
 import { lucideSparkles } from '@liveworkspace/icons/lucide';
 import { EDITOR_VIEWPORT_ATTR, watchEditorViewport } from '../../lib/editor-viewport';
+import { belowToolbarStyle } from '../../lib/below-toolbar';
 import { watchMove } from '../../lib/watch-move';
 import { useViewportHeight } from '../../hooks/ui/useViewportHeight';
 import { holdTrayClearance } from '../../lib/tray-clearance';
+import { useUiScale } from '../providers/ui-scale';
 
 // The strip's card: the Palette in the Toolbar layout (ToolbarPalette's `data-tour-id="palette"` card).
 export const STRIP_CARD = '[data-toolbar-palette] [data-tour-id="palette"]';
@@ -44,13 +46,18 @@ export function traySlot(
 // A top-centre pill's room from the dock it stands clear of, px.
 const DOCK_GAP = 10;
 
+// Where a top-centre pill sits below the top chrome at the toolbar's 100%, px.
+export const PILL_TOP_PX = 80;
+
 /** Where a top-centre pill goes without a strip: under a dock (livediagram's Draw dock) in the top half of the
- *  screen, over one in the bottom half, and with no dock, below the top chrome. */
+ *  screen, over one in the bottom half, and with no dock, below the top chrome at the size the toolbar
+ *  is drawn. */
 export function pillPlace(
   dock: { top: number; bottom: number } | null,
   viewportHeight: number,
+  toolbarScale: number,
 ): { top: number } | { bottom: number } {
-  if (!dock) return { top: 80 };
+  if (!dock) return belowToolbarStyle(PILL_TOP_PX, toolbarScale) ?? { top: PILL_TOP_PX };
   return dock.top < viewportHeight / 2
     ? { top: dock.bottom + DOCK_GAP }
     : { bottom: viewportHeight - dock.top + DOCK_GAP };
@@ -208,6 +215,38 @@ export function usePaletteTrayShown(): boolean {
   );
 }
 
+// How many standing pills sit just under a dock at the top (livediagram's Draw), where there is no strip to hang a
+// tray from. Apart from the trays: a mode message in Draw is in the stack itself, so only a pill moves it down.
+let dockPillsShown = 0;
+
+/** Counts a standing pill while it sits under `dock` at the top of the screen, so the top-centre stack starts below it
+ *  (`TopCenterStack` `below="dock-pill"`). Over a dock at the bottom, or with none, it is not in the stack's place. */
+export function useUnderDockPill(
+  dock: { top: number } | null,
+  viewportHeight: number,
+  shown = true,
+): void {
+  const under = shown && !!dock && dock.top < viewportHeight / 2;
+  useEffect(() => {
+    if (!under) return;
+    const count = (step: 1 | -1) => {
+      dockPillsShown += step;
+      for (const listener of trayListeners) listener();
+    };
+    count(1);
+    return () => count(-1);
+  }, [under]);
+}
+
+/** Whether a standing pill sits just under a dock at the top (useUnderDockPill). */
+export function useDockPillShown(): boolean {
+  return useSyncExternalStore(
+    onTraysChange,
+    () => dockPillsShown > 0,
+    () => false,
+  );
+}
+
 export function PaletteTray({
   box,
   lead,
@@ -342,6 +381,8 @@ export function TemplateExampleTray({
   // Without a strip, Draw's dock: the pill stands just clear of it rather than over its tools.
   const dock = useToolbarBox('[data-whiteboard-dock]', !strip);
   const viewportHeight = useViewportHeight();
+  useUnderDockPill(dock, viewportHeight, !strip);
+  const toolbarScale = useUiScale('toolbar');
   const lead = <SparklesGlyph />;
   const end = (
     <>
@@ -369,7 +410,7 @@ export function TemplateExampleTray({
     <div
       data-template-example-pill=""
       className="pointer-events-none fixed inset-x-0 z-[var(--z-chrome)] flex justify-center px-4 [body[data-explorer-open]_&]:hidden"
-      style={pillPlace(dock, viewportHeight)}
+      style={pillPlace(dock, viewportHeight, toolbarScale)}
     >
       <PaletteTrayCard lead={lead} end={end} standing quietOnPhone>
         {message}

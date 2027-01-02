@@ -1,0 +1,42 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { BeforeSharingScene } from '@/editions/livemanage/components/illustrations/sharing';
+
+export const metadata = helpMetadata({
+  title: 'Before You Share a Person',
+  description:
+    'What to check before you share a person’s file or move it to a team in livemanage, because the whole file goes with it.',
+  path: '/help/collaboration/before-you-share-a-person/',
+});
+
+<ArticleLayout path="collaboration/before-you-share-a-person" title="Before You Share a Person" description="Sharing a person or moving them to a team shows every record in the file. What to check first, and what to do instead." categoryTitle="Collaboration" categorySlug="collaboration">
+
+Sharing a person's file, or moving it to a team's space, shares **all of it**: every private note, every feeling, every performance entry and every review, back to the first one.
+
+<Figure caption="Before a file is shared, you see how many records become visible, and to whom.">
+  <BeforeSharingScene />
+</Figure>
+
+Before you share one or move it to a team, livemanage says plainly how many records become visible, and to whom. Stop and read it.
+
+## Check First
+
+- **Would the person mind?** They trusted you with some of this.
+- **Is anyone in the team in the file?** If the person it is about is in the team, they will be able to read it.
+- **Are there drafts?** They are shared too.
+- **Does your organisation have rules** about records on staff? They apply here as they would to paper.
+
+## You May Not Need To
+
+- To give the person what you agreed, use the [summary email](/help/catchups/summary-email/).
+- To give someone a review, [export it](/help/reviews/write-a-review/).
+- To hand over an action, [assign it](/help/catchups/person-actions/) to someone who can already open the file.
+- To brief a new manager, talk to them. If they do need the whole file, share it with them alone and not with a team.
+
+## Changed Your Mind?
+
+Take someone's access away and the file closes to them at once. It can't undo what they have already read or exported.
+
+[What each role can do](/help/collaboration/person-roles/)
+
+</ArticleLayout>

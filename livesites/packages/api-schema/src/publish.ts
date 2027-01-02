@@ -109,6 +109,8 @@ export type BuildSummary = {
   kept: boolean;
   /** Estimated vitals and weights per page; the home page first. */
   speed: PageSpeed[];
+  /** A timed change's own publish: which rule's, what it did, and a few words of it. */
+  timed?: { rule: string; name: string; did: 'up' | 'down' | 'changed'; what: string };
 };
 
 export const DOMAIN_STATES = [
@@ -208,9 +210,129 @@ export type PublishStatus = {
   /** The publishes rules made that were stopped since the last one that went live, newest first and one for each rule
    *  (an Editor's alone). Absent with none. */
   stopped?: StoppedPublish[];
+  /** The site's timed changes, the next to happen first. Absent with none. */
+  timed?: TimedChange[];
+  /** Words from outside waiting for a yes, and the last answers (an Editor's alone). Absent with none. */
+  asks?: TimedAsk[];
   /** The last publish made because connected content changed (an Editor's alone). */
   republished?: { at: number; source: string; name: string; edits: number };
 };
+
+// --- Timed changes (docs/specs/040-publishing/timed-changes.md) ---------------------------------------------------------
+
+/** What a part holds: words, a picture, a link (null for none), or whether a section shows. */
+export type TimedValue =
+  | string
+  | null
+  | { src: string; alt: string }
+  | { kind: 'page'; pageId: string }
+  | { kind: 'url'; url: string }
+  | { kind: 'email'; email: string }
+  | { kind: 'section'; sectionId: string }
+  | { show: boolean; except?: ('tablet' | 'phone')[] };
+
+/** A link a notice ends with. */
+export type TimedNotice = {
+  words: string;
+  link?: {
+    words: string;
+    to:
+      | { kind: 'page'; pageId: string }
+      | { kind: 'url'; url: string }
+      | { kind: 'email'; email: string }
+      | { kind: 'section'; sectionId: string };
+  };
+};
+
+/** One thing a timed change has up, or will have. */
+export type TimedPartView = {
+  /** What two changes share when they cover the same thing. */
+  key: string;
+  kind: 'notice' | 'text' | 'link' | 'picture' | 'shown';
+  /** The part by the name it was picked with. */
+  name?: string;
+  sectionId?: string;
+  nodeId?: string;
+  notice?: TimedNotice;
+  now?: TimedValue;
+  /** What was there, to show and compare. */
+  was?: TimedValue;
+  /** Deleted since. */
+  gone?: true;
+  /** A person's own words show in its place (Show Mine Now). */
+  mine?: true;
+};
+
+export const TIMED_STATES = [
+  'coming',
+  'showing',
+  'down',
+  'trying',
+  'missed',
+  'stuck',
+  'gone',
+  'waiting',
+  'off',
+] as const;
+export type TimedState = (typeof TIMED_STATES)[number];
+
+/** A rule's timed change as every place shows it. Times are epoch ms. */
+export type TimedChange = {
+  rule: string;
+  name: string;
+  /** Who made the rule. */
+  by: string | null;
+  state: TimedState;
+  /** This time round's start and end; null for none (a change with no date, or no end). */
+  from: number | null;
+  until: number | null;
+  /** The next time round's, once this one is over, for one that comes every year. */
+  next: number | null;
+  yearly: boolean;
+  timeZone: string;
+  parts: TimedPartView[];
+  /** When it went up, and how late; when it came down. */
+  upAt?: number;
+  lateMs?: number;
+  downAt?: number;
+  /** Failing: how often, since when, when it is tried again and when it stops being. */
+  tries?: number;
+  failedAt?: number;
+  tryAt?: number;
+  tryUntil?: number;
+  /** Why it failed, was missed or waits, in words. */
+  reason?: string;
+  /** Waiting: the site isn't live, or has no copy kept yet. */
+  waits?: 'not_live' | 'no_copy';
+  /** A week before it goes up again: its words are still to be checked. */
+  check?: true;
+  /** It missed its time and its end is still ahead: it can be put up now. */
+  canPutUp?: true;
+  /** Others up, or to be up at the same time, that change the same thing. */
+  overlaps?: { rule: string; name: string }[];
+};
+
+export const ASK_STATES = ['waiting', 'live', 'unused', 'dropped', 'replaced'] as const;
+export type AskState = (typeof ASK_STATES)[number];
+/** Words from outside the site that wait for a person's yes, or had their answer. */
+export type TimedAsk = {
+  id: string;
+  rule: string;
+  name: string;
+  state: AskState;
+  at: number;
+  /** When nobody's answer drops it. */
+  until: number;
+  /** When and by whom it was answered. */
+  saidAt?: number;
+  by?: string | null;
+  parts: TimedPartView[];
+  /** Another of the same rule's was asked since, or before. */
+  again?: true;
+};
+
+/** The published copy a timed change is laid over, for Preview (an Editor's alone). */
+export type PublishedCopy = { site: unknown; connected: Record<string, unknown> };
 
 /** A rule's publish that was stopped: the live site stayed as it was. */
 export type StoppedPublish = {

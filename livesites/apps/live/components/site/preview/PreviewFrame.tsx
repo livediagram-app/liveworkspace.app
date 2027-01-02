@@ -10,7 +10,7 @@
 import { useEffect, useRef } from 'react';
 import { builtMarkup, setSrcdoc } from '@livesites/ui';
 import { startAnimations, startHeader, type SiteTheme } from '@livesites/design/site';
-import { deferPictures, fillPictures } from '../pictures/site-pictures';
+import { deferPictures, fillPictures, leaveOutBroken } from '../pictures/site-pictures';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import { previewLinkAction } from './preview-links';
 import { playPageChange, transitionDirection } from '../page-transition-play';
@@ -113,6 +113,7 @@ export function PreviewFrame({
         if (!doc) return;
         wirePreviewPage(doc, handlers);
         fillPictures(doc, ownerId);
+        leaveOutBroken(doc);
         if (y) frame.contentWindow?.scrollTo(0, y);
         // The page's entrances, as its published script plays them, from here: the sandbox runs no script
         // (docs/specs/030-site/animation.md "The editor and Preview"). Run after the scroll, so what is in view

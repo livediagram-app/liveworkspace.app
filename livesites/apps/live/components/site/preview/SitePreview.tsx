@@ -15,6 +15,8 @@ import { readAt } from '@liveworkspace/workbench/lib/read-at';
 import { useViewportWidth } from '@liveworkspace/workbench/hooks/ui/useViewportWidth';
 import { useConnectedReads } from '../connected/useConnectedReads';
 import { PreviewBar } from './PreviewBar';
+import { PreviewDay } from './PreviewDay';
+import { usePreviewDay } from './usePreviewDay';
 import { PreviewFrame } from './PreviewFrame';
 import { previewOffers, previewView } from './preview-device';
 
@@ -45,12 +47,18 @@ const routeHere = () => previewRouteFromPath(window.location.pathname) ?? '/';
 
 export function SitePreview() {
   const { siteId, tabs, selfParticipant } = useEditorContext();
-  const site = useMemo(() => siteOfTabs(tabs), [tabs]);
-  const connected = useConnectedReads(site);
+  const draft = useMemo(() => siteOfTabs(tabs), [tabs]);
+  // The day shown: what the site's rules have up then, over the draft or the published copy (timed-changes.md).
+  const day = usePreviewDay(draft);
+  const site = day.drawn?.site ?? null;
+  const { notice: bar, marks, connected: published } = day.drawn ?? {};
+  const reads = useConnectedReads(draft);
+  const connected = published ?? reads;
   const ownerId = selfParticipant?.id ?? null;
   const [route, setRoute] = useState(routeHere);
   const [device, setDevice] = useState<Breakpoint>('desktop');
   const [notice, setNotice] = useState(0);
+  const [opened] = useState(() => Date.now());
   useEffect(() => {
     const onPop = () => setRoute(routeHere());
     window.addEventListener('popstate', onPop);
@@ -80,10 +88,12 @@ export function SitePreview() {
           ? previewPage(site, page.id, {
               pageHref: (r) => previewHref(siteId, r),
               connected,
+              ...(bar ? { notice: bar } : {}),
+              ...(marks && (marks.nodes.length || marks.notice) ? { marks } : {}),
             })
           : null,
       ),
-    [site, page, siteId, connected, concepts],
+    [site, page, siteId, connected, concepts, bar, marks],
   );
   const back = () => siteId && backToEditor(siteId);
   const theme = site?.theme;
@@ -126,6 +136,18 @@ export function SitePreview() {
             {FORMS_NOTICE}
           </p>
         </div>
+      ) : null}
+      {day.on ? (
+        <PreviewDay
+          timed={day.timed}
+          up={day.up}
+          moment={day.moment}
+          onMoment={day.setMoment}
+          of={day.of}
+          onOf={day.show}
+          missing={day.missing}
+          now={opened}
+        />
       ) : null}
       <PreviewBar
         device={shown}

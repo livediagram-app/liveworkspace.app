@@ -11,6 +11,8 @@ import {
   lucideCalendarClock,
   lucideCalendarRange,
   lucideChevronDown,
+  lucideMegaphone,
+  lucideTextCursorInput,
   lucideZap,
 } from '@liveworkspace/icons/lucide';
 import { localZone, useMinuteClock } from '@liveworkspace/automations-ui/screen-clock';
@@ -23,6 +25,7 @@ import { useMenuItemProps } from '@liveworkspace/workbench/components/primitives
 import type { PublishStatus } from '@livesites/api-schema/publish';
 import { closePublish, openPublishForm, startPublish } from '@/components/publish/publish-store';
 import { useShowProblem } from '@/components/publish/useShowProblem';
+import { openTimed } from '@/components/timed/timed-store';
 import { PublishTimeForm } from './publish-form-panel';
 import { otherStops, publishRulesOf, stopOf } from './publish-rules';
 import { RuleState } from './RuleState';
@@ -40,6 +43,8 @@ import { useLastSkip, type ShortcutRules } from './use-shortcut-rules';
 const LaterGlyph = lucideGlyph(lucideCalendarClock, 16);
 const ScheduleGlyph = lucideGlyph(lucideCalendarRange, 16);
 const RulesGlyph = lucideGlyph(lucideZap, 16);
+const NoticeGlyph = lucideGlyph(lucideMegaphone, 16);
+const PartGlyph = lucideGlyph(lucideTextCursorInput, 16);
 const DownGlyph = lucideGlyph(lucideChevronDown, 14);
 
 /** Out of the panel, to the Automations screen. */
@@ -235,6 +240,19 @@ export function PublishArrow({
             label="Publish on a Schedule"
             line="Every week, when something is new"
             onClick={pick(() => openPublishForm('schedule'))}
+          />
+          <MenuGroupSeparator />
+          <MenuRow
+            icon={<NoticeGlyph />}
+            label="Closed for the Holidays"
+            line="A notice up on one date, down on another"
+            onClick={pick(leaveFor(() => openTimed({ kind: 'form', form: 'holidays' })))}
+          />
+          <MenuRow
+            icon={<PartGlyph />}
+            label="Change Part of a Page"
+            line="Words, a picture or a link, for set dates"
+            onClick={pick(leaveFor(() => openTimed({ kind: 'form', form: 'part' })))}
           />
           <MenuGroupSeparator />
           <MenuRow

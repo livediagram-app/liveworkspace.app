@@ -17,6 +17,7 @@
 
 import { sha256Hex } from '@liveworkspace/api-schema/sha256';
 import {
+  isPrivateFile,
   CALL_ROOM_DEFAULT,
   CALL_SCREEN_APPS,
   CALL_SPACE_LINK_DAYS,
@@ -123,6 +124,7 @@ async function startCall(ctx: RouteContext, itemId: string): Promise<Response> {
   // The Community (a public link) starts and joins no calls (item-calls.md "Who may do what").
   if (item.access.public) return notFound();
   if (item.row.app === ITEM_CALL_APP) return badRequest('not_for_spaces');
+  if (isPrivateFile(item.row.app)) return badRequest('private_file');
   if (item.row.trashed_at !== null || item.row.archived_at !== null) return notFound();
   const now = Date.now();
   const live = await liveCallOf(env, itemId, now);

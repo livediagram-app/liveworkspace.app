@@ -30,8 +30,9 @@ export type StepOutcome =
   | { ok: false; text: string; gone?: AutomationGone; skip?: true; pause?: true };
 
 // What an app says of a run before it spends anything (spec "Runs, limits and loops"): `skip`, it would do nothing, so
-// it ends Skipped with these words, free; `later`, the app has put it off itself, so it leaves no trace.
-export type RunBefore = { skip: string } | { later: true };
+// it ends Skipped with these words, free; `later`, the app has put it off itself, so it leaves no trace; `paid`, the
+// app has spent the month's runs for it already (both ends of a change taken when it goes up), so it spends none.
+export type RunBefore = { skip: string } | { later: true } | { paid: true };
 
 // The steps in other apps (cross-app.ts): how the room reaches the index, and which app the item is.
 export interface ItemCrossApp {

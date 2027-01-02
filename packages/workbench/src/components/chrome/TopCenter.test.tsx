@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { UNSCALED } from '../../lib/ui-scale';
+import { UiScaleProvider } from '../providers/ui-scale';
 import { TopCenterBanner, TopCenterRow, TopCenterStack } from './TopCenter';
 
-const classesOf = (below?: 'toolbar' | 'tray' | 'dock') => {
+const classesOf = (below?: 'toolbar' | 'tray' | 'dock' | 'dock-pill') => {
   const { container } = render(
     <TopCenterStack below={below}>
       <span />
@@ -38,6 +40,45 @@ describe('TopCenterStack', () => {
     const cls = classesOf('dock');
     expect(cls).toContain('top-[4.25rem]');
     expect(cls).not.toContain('sm:top-3');
+  });
+});
+
+// Each toolbar size, as drawn: 100% draws at 1.15 (docs/specs/007-editor/ui-scale.md).
+describe('TopCenterStack at each toolbar size', () => {
+  const topAt = (
+    toolbar: number,
+    below?: 'toolbar' | 'tray' | 'dock' | 'dock-pill',
+    cornerButtons = 1,
+  ) => {
+    const { container } = render(
+      <UiScaleProvider value={{ ...UNSCALED, toolbar, cornerButtons }}>
+        <TopCenterStack below={below}>x</TopCenterStack>
+      </UiScaleProvider>,
+    );
+    return (container.firstElementChild as HTMLElement).style.top;
+  };
+  const EVERY = ['toolbar', 'tray', 'dock', 'dock-pill', undefined] as const;
+
+  it.each([
+    ['a phone', 1],
+    ['80%', 0.92],
+    ['100%', 1.15],
+  ])('keeps its usual place at %s', (_name, scale) => {
+    for (const below of EVERY) expect(topAt(scale, below)).toBe('');
+  });
+
+  it.each([
+    ['125%', 1.44],
+    ['140%', 1.61],
+  ])('starts under the toolbar, its tray or the top right buttons at %s', (_name, scale) => {
+    const row = 12 + 46 * scale;
+    for (const corner of [0.8, 1, 1.2])
+      for (const below of EVERY) {
+        // The tray hangs 6 px under the strip and is 36 px tall, at any toolbar size.
+        // A pill stands 10 px under the dock and is 38 px tall.
+        const clear = below === 'tray' ? row + 42 : below === 'dock-pill' ? row + 48 : row;
+        expect(parseFloat(topAt(scale, below, corner))).toBeGreaterThan(clear);
+      }
   });
 });
 

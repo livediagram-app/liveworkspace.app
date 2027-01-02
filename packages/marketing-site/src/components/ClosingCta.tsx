@@ -64,6 +64,13 @@ const TONES = {
     primary: 'shadow-[0_10px_30px_-10px_rgb(163_230_53/0.6)] hover:bg-brand-100',
     art: 'shadow-[0_30px_80px_-30px_rgb(163_230_53/0.6)]',
   },
+  // livemanage: gold, yellower than livedocuments's amber.
+  gold: {
+    glow: 'bg-[radial-gradient(circle,rgb(202_138_4/0.35),transparent_65%)]',
+    eyebrow: 'text-[#fde047]',
+    primary: 'shadow-[0_10px_30px_-10px_rgb(245_197_24/0.6)] hover:bg-[#fdf5c4]',
+    art: 'shadow-[0_30px_80px_-30px_rgb(245_197_24/0.6)]',
+  },
 } as const;
 
 export type ClosingTone = keyof typeof TONES;

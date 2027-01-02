@@ -199,6 +199,7 @@ describe('SettingsPanel', () => {
       '/settings/livedocuments.app',
       '/settings/livehuddle.app',
       '/settings/liveknowledge.app',
+      '/settings/livemanage.app',
       '/settings/livesites.app',
     ]);
     // Account, Apps and Developers; no app has a group of its own.
@@ -265,8 +266,8 @@ describe('SettingsPanel', () => {
     );
     renderWithKit(<Host request={request} initial="all" />);
     await waitFor(() => expect(screen.getByRole('group', { name: 'Account' })).toBeTruthy());
-    // No editor here: all seven apps are read.
-    expect(calls.filter((c) => c.method === 'GET' && c.path !== '/push/devices')).toHaveLength(7);
+    // No editor here: all eight apps are read.
+    expect(calls.filter((c) => c.method === 'GET' && c.path !== '/push/devices')).toHaveLength(8);
     const account = () => within(rail()).getByRole('group', { name: 'Account' });
     fireEvent.click(within(account()).getByRole('button', { name: /^Notifications/ }));
     await act(async () => {

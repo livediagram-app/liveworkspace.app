@@ -32,6 +32,7 @@ export const ITEMS = [
     name: 'Team handbook (knowledgebase)',
   },
   { app: 'livesites', kind: 'site', id: 'S-bakery', name: 'Bakery website (site)' },
+  { app: 'livemanage', kind: 'person', id: 'H-priya', name: 'Priya Nair (person)' },
 ] as const;
 
 const D = { documentId: 'D-checkout' };
@@ -43,6 +44,7 @@ const RETRO = { projectId: 'P-retro' };
 const LOGO = { designId: 'G-logo' };
 const HB = { documentId: 'K-hb' };
 const BAKERY = { designId: 'S-bakery' };
+const PRIYA = { personId: 'H-priya' };
 
 const e = (app: AppId, tool: string, args?: Record<string, ArgMatch>): Expected => ({
   app,
@@ -204,6 +206,21 @@ export const REQUESTS: readonly EvalRequest[] = [
     id: 'make-site',
     ask: 'Build me a website for my photography portfolio.',
     expect: [e('livesites', 'create_site')],
+  },
+  {
+    id: 'write-catchup',
+    ask: 'I just had my catchup with Priya. She seemed good, and she will book the course by Friday. Write it down.',
+    expect: [e('livemanage', 'add_record', PRIYA)],
+  },
+  {
+    id: 'before-catchup',
+    ask: 'I see Priya in ten minutes. What did we talk about last time?',
+    expect: [e('livemanage', 'read_person', PRIYA)],
+  },
+  {
+    id: 'late-actions',
+    ask: 'Which actions from my catchups are overdue, across everyone I manage?',
+    expect: [e('livemanage', 'list_actions')],
   },
   {
     id: 'make-kb',

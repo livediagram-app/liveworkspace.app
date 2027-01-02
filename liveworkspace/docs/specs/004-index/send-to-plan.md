@@ -34,6 +34,8 @@ in `@liveworkspace/workbench`). What each app sends, and where its entry and chi
   they opened. A tab-scoped link's holder, a Participant or a Viewer of the plan sends nothing to it.
 - **Read on the source**, nothing more: a Viewer of a diagram sends its sticky to their own plan. The index checks the
   person's own access to the source (owner, team, a live link they opened, any level) on every send.
+- **From a private file, only an action.** A livemanage person sends a single action's words, day and person. Its card's
+  **Sent From** says "A private file", never whose, and the link back opens only for those who can open it.
 - **A signed-in account.** A guest has no plans of their own to keep the card in. An item kept Offline, an embed, a
   workbench frame and a Community copy offer no entry: none has the index to hand.
 - **An entry follows the session.** A button drawn before the editor knows whether it may send (a bar already up as a

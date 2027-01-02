@@ -19,7 +19,7 @@ or shared beyond a dashboard anyone can read.
 
 ## What an Event Looks Like
 
-When telemetry is enabled, the editor records small product events made of just three fields: a category, an action, and an optional preset type. For example, "a <Noun /> was created". Another example is "<Per liveplanner="a dashboard tab was added" liveknowledge="a link to another page was added" all="a square element was added" />". That is the entire shape of an event.
+When telemetry is enabled, the editor records small product events made of just three fields: a category, an action, and an optional preset type. For example, "a <Noun /> was created". Another example is "<Per liveplanner="a dashboard tab was added" liveknowledge="a link to another page was added" livemanage="a catchup was finished" all="a square element was added" />". That is the entire shape of an event.
 
 - **No identity.** Events carry no user id, no account, and no IP address.
 - **No content.** They never include a <Noun /> name, <TabWord /> name, participant name, element text, share code, or <Noun /> id.
@@ -85,6 +85,6 @@ The opt-out itself is the last signal your browser sends, so even leaving is rec
 
 A few counts only the server can make: a sign-up or sign-in, a share-link visitor's first visit, a <Noun /> used by several people or an AI tool, an email sent, and a server error. The server records those itself, with the same three anonymous fields, so the browser switch does not turn them off.
 
-The switch is on until you turn it off. It is saved with your other preferences, so when you are signed in it follows you to your other browsers once the editor has loaded there; as a guest, set it in each browser you use.
+The switch is on until you turn it off. It is saved with your other preferences, so when you are signed in it follows you to your other browsers once the editor has loaded there<NotFor app="livemanage">; as a guest, set it in each browser you use</NotFor>.
 
 </ArticleLayout>

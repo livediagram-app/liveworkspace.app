@@ -308,13 +308,13 @@ export async function runItemRule(
     // The app may know the run would do nothing, or put it off: free either way.
     const before = !dry && !resume ? ((await kit.before?.(rule, event)) ?? null) : null;
     if (before && 'later' in before) return (dropRun(sql, id), null);
-    if (before) {
+    if (before && 'skip' in before) {
       lines.push(action(false, before.skip));
       return end('skipped', before.skip);
     }
     // The run acts: one of the owner's runs this month, spent before its first step (a run going on after a Wait
     // spent when it started). The month used drops the claim, so the run never started.
-    if (!dry && !resume && (await monthOfRunsUsed(deps, state, at)))
+    if (!dry && !resume && !before && (await monthOfRunsUsed(deps, state, at)))
       return (dropRun(sql, id), noteMonthUsed(sql, state, rule, at), null);
 
     // The chain across apps this run goes on in: its event's, or one it starts.

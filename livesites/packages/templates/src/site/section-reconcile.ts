@@ -153,6 +153,7 @@ export function afterFill(old: SiteNode, now: SiteNode): SiteNode {
   if (!changed.length) return now;
   const props = { ...now.props };
   if (changed.includes('src') && same(was.originalSrc, is.originalSrc)) delete props.originalSrc;
+  if (props.shareSrc !== props.src) delete props.shareSrc;
   if (changed.includes('bgSrc') && same(was.bgOriginalSrc, is.bgOriginalSrc))
     delete props.bgOriginalSrc;
   if (!now.overrides) return { ...now, props };

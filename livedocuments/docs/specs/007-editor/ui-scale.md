@@ -126,3 +126,8 @@ value as a percentage ("110%"):
   corner's panel stack clears the zoom cluster at the corner buttons' scale,
   the top corners clear the Toolbar strip at the toolbar's scale, the category bar drops its names sooner, and a
   popover opened from a button stays inside the window at its scaled width.
+- **A message at the top of the canvas starts under the toolbar at every toolbar size.** The mode banners, the
+  offline banner, the follow-me pill, an empty tab's prompt and the rest start lower by exactly what the toolbar has
+  grown past 100%, so none covers the toolbar, its shortcut letters or the buttons at the top right (which draw at the
+  toolbar's scale too, whatever the corner buttons' scale is). At 100%, and on a phone, they sit where they always
+  have; below 100% they keep that place. It holds in every view and in both panes of a split view.
