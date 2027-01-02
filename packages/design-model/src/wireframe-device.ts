@@ -104,6 +104,7 @@ export function isWireframeFrameLook(v: unknown): v is WireframeFrameLook {
 }
 
 type Rect = { x: number; y: number; width: number; height: number };
+export type DeviceRect = Rect;
 
 // A screen's corner radii, clockwise from the top-left.
 export type CornerRadii = readonly [number, number, number, number];
@@ -248,25 +249,24 @@ function portraitGeometry(device: WireframeDeviceId): DeviceGeometry {
   }
 }
 
+/** A rect inside a frame `width` wide, turned a quarter anticlockwise with it: (x, y) upright lands at
+ *  (y, width - x), so the rect's left edge becomes its foot. */
+export function turnedRect(r: Rect, width: number): Rect {
+  return { x: r.y, y: width - r.x - r.width, width: r.height, height: r.width };
+}
+
 // A phone or tablet turned a quarter anticlockwise (its top to the left, as a phone is held to
 // watch a video): the frame's sides swap, the screen with them. A phone shows no status bar
 // turned; its camera side keeps clear, and the home indicator moves to the new foot.
 function turnedGeometry(g: DeviceGeometry): DeviceGeometry {
   // The Duo opened keeps its bars turned, as a tablet does: landscape is how it is held.
   const phone = WIREFRAME_DEVICES[g.device].deviceClass === 'phone' && g.device !== 'iphone-duo';
-  // (x, y) upright lands at (y, W - x): a rect's left edge becomes its foot.
-  const turn = (r: Rect): Rect => ({
-    x: r.y,
-    y: g.width - r.x - r.width,
-    width: r.height,
-    height: r.width,
-  });
   return {
     ...g,
     landscape: true,
     width: g.height,
     height: g.width,
-    screen: turn(g.screen),
+    screen: turnedRect(g.screen, g.width),
     bars: phone
       ? { top: 0, right: 0, bottom: PHONE_LANDSCAPE_HOME, left: PHONE_LANDSCAPE_CAMERA }
       : g.bars,
@@ -361,7 +361,11 @@ export function roundedRectPath(r: Rect, radii: CornerRadii): string {
 }
 
 /** The screen's outline as SVG path data, at the page's top-left (`ox`, `oy`). */
-export function deviceScreenPath(g: DeviceGeometry, ox = 0, oy = 0): string {
+export function deviceScreenPath(
+  g: Pick<DeviceGeometry, 'screen' | 'radii'>,
+  ox = 0,
+  oy = 0,
+): string {
   return roundedRectPath({ ...g.screen, x: g.screen.x + ox, y: g.screen.y + oy }, g.radii);
 }
 

@@ -16,12 +16,14 @@ import {
 import { blankSite, buildSection, kindLabel } from '@livesites/templates/site';
 import { EditorContext } from '@/app/site/[id]/EditorContext';
 import { VARIANT_DRAG_TYPE } from './library/library-model';
+import { CUSTOM_DEVICE, DEFAULT_FRAME } from './devices';
 import { resetSiteEditorForTests, setSiteEditor, siteEditorState } from './site-editor-store';
 
 const fit = vi.fn();
 const glide = vi.fn();
+const reveal = vi.fn();
 vi.mock('./site-view', async (orig) => {
-  const view = { fit, section: glide };
+  const view = { fit, section: glide, reveal, step: vi.fn() };
   return { ...(await orig<object>()), useSiteView: () => view };
 });
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
@@ -422,15 +424,17 @@ describe('what the frame draws', () => {
     expect(nodeEl(words.id).textContent).toContain('New words');
   });
 
-  it('names the page and its device, takes no Tab stops and marks the fold', () => {
+  it('names the page and its device, takes no Tab stops and marks the fold on Custom’s plain sheet', () => {
     const { site, pageId } = twoSections();
     setTab(site);
+    setSiteEditor({ frame: { ...DEFAULT_FRAME, device: CUSTOM_DEVICE } });
     const { container } = render(<Harness />);
     expect(screen.getByRole('region', { name: /at Desktop Width/ })).toBeTruthy();
     expect(container.querySelector(`[data-site-page-label="${pageId}"]`)!.textContent).toContain(
       site.pages[0]!.title,
     );
     expect(container.querySelector('[data-site-fold]')).not.toBeNull();
+    expect(container.querySelector('[data-site-sheet="plain"]')).not.toBeNull();
     for (const link of root().querySelectorAll('a[href],button'))
       expect(link.getAttribute('tabindex')).toBe('-1');
   });

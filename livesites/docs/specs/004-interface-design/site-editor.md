@@ -24,7 +24,7 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
   nothing selected the page is framed afresh.
 - The frame is a live render of the page: the same HTML and CSS the published site gets
   ([The site model](../030-site/site-model.md) "Rendering"), in a shadow root so the editor's styles and the site's
-  never meet, as tall as the page, the device's height marked on it as the fold. Links in it never navigate. Over it,
+  never meet, as tall as the page, with the device's own body round it ([Device preview](device-preview.md) "The device round the page"). Links in it never navigate. Over it,
   at screen size, a quiet line names the page and the device, with no size ("Home · iPhone SE"); the route is in the Pages sidebar.
 - A screen reader reads the page as a region named for it ("Home at Phone Width, on iPhone 17"). The page's links, buttons and
   fields take no Tab stop in the frame: Tab moves through the editor.
@@ -101,11 +101,11 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
   page (the point at the top of the view stays there), as every later refit does until a plain Fit. A Fit's glide is never stopped part way by the
   editor's own settling of an earlier Fit (the panel opened just after the site did): that waits, and the glide
   settles when it ends. Fit runs on open, on a page change, when the sidebar collapses or expands, from the zoom
-  menu, Shift+1 and the command palette's Fit to Screen (`useSiteView().fit`). **Every change of device zooms to the
-  frame's width** (Thomas, 2026-12-20: "when I change the screen size in the top left control, always zoom to width"):
-  a device picked, Portrait or Landscape, Custom's width or height, and 1, 2 and 3 all run Fit, so the whole width
-  shows between the sidebar and the right panel's lane with its margins, the frame's top under the top chrome;
-  never over 100%, so a small phone is drawn at its own size and centred rather than blown up. Zoom, pan and live cursors are the
+  menu, Shift+1 and the command palette's Fit to Screen (`useSiteView().fit`). **Every change of device fits it**
+  (Thomas, 2026-12-20: "when I change the screen size in the top left control, always zoom to width"): a device picked,
+  Portrait or Landscape, Custom's width or height, and 1, 2 and 3 all run Fit, so the whole device shows, its width
+  between the sidebar and the right panel's lane and its height under the top chrome ([Device preview](device-preview.md)
+  "The frame"); Custom's sheet fits its width; never over 100%. Zoom, pan and live cursors are the
   canvas's; comments are on sections ([Comments on a section](../030-site/section-comments.md)).
 - **Opening a site moves nothing** (Thomas, 2026-12-29: "when loading the editor the page jumps around a bit for the
   first few seconds"). The frame opens on the device the site was left at, read by the site's id in the address
@@ -896,7 +896,7 @@ yet it is disabled, and its hover card says why ("Add a page to preview the site
   editor opens (the Publish panel's Open, a connected section's source), so the editor and the Publish panel stay as
   they were, ready to publish on return. One tab per
   site: pressing Preview again brings the same tab back to the page, not a second one.
-- **What it shows:** the latest saved draft, as a visitor would see it, full width and interactive, drawn by the
+- **What it shows:** the latest saved draft, as a visitor would see it, on the device the editor shows and interactive, drawn by the
   renderer the published build uses (the site model's `renderSitePage`), with the site's theme, fonts, pictures and
   connected content as the editor reads them. It follows the draft live: an edit in the editor redraws the preview,
   keeping the place it was scrolled to.
@@ -909,9 +909,8 @@ yet it is disabled, and its hover card says why ("Add a page to preview the site
 - **Forms:** nothing is sent. Pressing a form's button shows a short notice ("Forms don't send in preview. Publish the
   site to take answers."), and while the page has a form the bar says **Forms are off**.
 - **The bar:** a thin pill at the bottom centre, over the page, saying **Preview**, with the device switch (Desktop,
-  Tablet, Phone: the page at that width, centred; the switch shows the device whose layout the page is drawn at, so a
-  window narrower than a device's width draws the whole window and shows its own device, Phone in a phone's window, and a
-  device wider than the window is shown but not offered) and **Back to Editor**, which closes the preview tab and returns to
+  Tablet, Phone, each in its body, and **Full Window**: [Device preview](device-preview.md) "Preview"; on a phone, whose
+  window the page fills, a device it cannot lay out is shown but not offered) and **Back to Editor**, which closes the preview tab and returns to
   the editor that opened it (or opens the editor, when the preview was opened on its own). Its **Hide** tucks it to a
   small **Preview** chip in the bottom left corner, which brings it back.
 - **Who:** only someone who can open the site in the editor: the preview loads as the editor does, with its sign in,

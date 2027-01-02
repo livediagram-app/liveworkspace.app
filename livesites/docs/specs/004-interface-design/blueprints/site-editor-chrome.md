@@ -39,8 +39,8 @@ whether it turns), `DEFAULT_DEVICE` per breakpoint (Desktop, iPad Pro 11", iPhon
 
 - `SiteCanvas` renders one `PageFrame` for the current page at `frameSize(frame).width`, with `data-site-page` on its
   wrapper (the line over the frame inside it as `data-site-page-label`, the device's name in `data-site-frame-device`
-  unless it is the breakpoint's own) so `site-view.ts` measures it as it did a row. `FoldLine` draws the device's
-  height as a dashed line across the frame, its number at the frame's right edge at screen scale.
+  unless it is the breakpoint's own) so `site-view.ts` measures it as it did a row. `FoldLine` draws
+  Custom's height as a dashed line across the frame, its number at the frame's right edge at screen scale.
 - `site-view.ts` `fit()` takes the room between `siteSideInsets(canvas)`: the left is the docked sidebar's resting
   right edge (`[data-site-pages-sidebar]`, through `restingRect`) or the rail's (`[data-site-pages-rail]`), plus 24 px;
   the right is the right panel's lane (`SITE_RIGHT_PANEL_WIDTH` at the panels' UI scale, plus 24 px) while the panel
@@ -52,6 +52,46 @@ whether it turns), `DEFAULT_DEVICE` per breakpoint (Desktop, iPad Pro 11", iPhon
   as `livesites:switch-frame`. `switchFrame(bp)` does nothing when the device shown is already in `bp`.
 - `section()` glides the offset there (`glideOffset`, 240 ms, eased in and out, stopped by any other move of the
   view, at once under reduced motion), so a press on a section in the Pages sidebar scrolls smoothly.
+
+**The device round the page** ([Device preview](../device-preview.md) "The device round the page"), in
+`components/site/device/`:
+
+- **Rows and drawing are shared**, in `@liveworkspace/design-model`: `device-body.ts` (`DEVICE_BODIES`, `bodyGeometry`,
+  `turnedBody`, `bodyReach`, `cameraInScreen`), `device-body-finish.ts` (`BODY_METALS`, `bodyShadow`) and
+  `device-body-drawing.ts` (`bodyDrawing`, `bodyCamera`: SVG nodes, no raw markup). They take the rect, radii, turn and
+  rounded path of `wireframe-device.ts`, whose nine devices livedesign draws unchanged. `shownBody(frame)` joins a row to
+  a device in `devices.ts`; null for Custom.
+- **Three layers** in `CanvasWorldLayer`: the world (the page), `DeviceStage` (screen px, not panned: dimming, body,
+  line), and a second world layer with the same transform for what stands over the body. `OverPage` portals the pins,
+  controls and toolbar into it at the frame's place, so React's events still follow the page's tree. The page's world
+  origin is the same for every device (`LABEL_BAND`), so a peer's cursor lands the same whatever each person shows.
+- **The hold is worked out, never remembered** (`device-hold.ts` `stageOf`): the screen's top is
+  `clamp(heldTop, page top, page foot - screen)`, a sticky box's rule, and the scroll is how far the page is past it.
+  `heldTop` is the top chrome's clearance (kept by the last Fit in `hold-store.ts`), `HEADROOM` (56 px: the line, or the
+  section toolbar at the page's top) and the body's top edge. `heldZoom` fits the body above `FOOTROOM` (72 px, clear of
+  the corner controls); a monitor's stand may come to `STAND_FOOTROOM` (20 px).
+- **The strip** (`stripOf` in `device-body.ts`: the camera's foot and `STRIP_GAP`, 11 px; 0 turned, with no camera or
+  with one in the edge) is `ShownBody.strip`, and `ShownBody.view` the screen less it. The page rests at `Stage.start`,
+  the strip's height under the held screen's top, and the scroll is counted from there, so every step, count and glide
+  is in the view a visitor's browser has. `DeviceStage` draws it over the page and under the body, clipped to the
+  screen's corners and slid up with the page; the sheet's own top corners are square then. Its colour is `pageGround`
+  (`page-ground.ts`): the first ground across the page's top, read from what is drawn when the page changes, never on a
+  scroll.
+- `site-view.ts`: `fit`, `focus` and `section` place the page by `offsetForScroll` while a body is held; `reveal` brings a
+  press on the dimmed page on screen and `step` moves a screen. A gliding Fit that follows within 450 ms (the Design panel
+  opening) keeps the place they aimed for. `site-scroll-bounds.ts` `heldReach` stops the page in the screen.
+- **Dimming**: a strip per part of the page on the canvas, less the selected section (`dimStrips`), each with the body's
+  outline cut out by a box-shadow's spread. The sheet has a hairline outside its edge (`HELD_SHEET`), which the dimming
+  doesn't reach. **Corners**: the sheet is clipped to the screen's radii; a press the clip
+  drops is handed to the section beneath (`corner-press.ts`).
+- **Cost**: a scroll changes no node of the body. The shadow is drawn once at the device's size and scaled on its own
+  layer, as drawing its blur at each step of a zoom was most of that step; the SVG is drawn at its shown size. Antenna
+  lines and the light on buttons go under 50%. The drawing is its own chunk (`next/dynamic`).
+- **Preview** (`preview-device.ts` `previewView`): one tree for a body, a width and the full window, so the iframe is
+  resized and never loaded again; the iframe is the view, under the strip, which `PreviewFrame` fills by `pageGround`
+  each time a document is drawn; `useKeptFrame` follows the editor's stored device.
+- Tests: `device/*.test.ts(x)`, `site-view.test.tsx`, `preview/*.test.ts(x)`, `e2e/device-body.spec.ts`, and the
+  package's `device-body.test.ts`.
 
 **The pages stay in reach** (Thomas, 2026-12-29: "dont let me scroll way off the top or bottom of a page"): a wheel,
 a pan or a zoom brings the pages' top no more than 48 px under the top chrome and their foot no higher than 96 px

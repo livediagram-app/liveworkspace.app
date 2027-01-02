@@ -359,9 +359,7 @@ test.describe('a site', () => {
     await expect(page.locator('[data-site-page] [data-site-frame="phone"]')).toBeVisible();
     await pickDevice(page, 'widescreen');
     await expect(page.locator('[data-site-page] [data-site-frame="desktop"]')).toBeVisible();
-    await expect(page.locator('[data-site-page] [data-site-frame-device]')).toContainText(
-      'Widescreen',
-    );
+    await expect(page.locator('[data-site-frame-device]')).toContainText('Widescreen');
     expectNoPageErrors(pageErrors);
   });
 
@@ -498,14 +496,15 @@ test.describe('a site', () => {
     expectNoPageErrors(pageErrors);
   });
 
-  test('zooms a new device to its width, never past 100%, its top at the top', async ({
+  test('fits a new device whole on the canvas, never past 100%, its top at the top', async ({
     page,
     pageErrors,
   }) => {
     await startSite(page, { template: 'bakery' });
     const frame = page.locator('[data-site-page] [data-site-frame]');
-    const room = page.viewportSize()!.width;
-    // Scrolled down and zoomed in, then a device picked: the frame fits its width again.
+    const { width: room, height: tall } = page.viewportSize()!;
+    const body = page.locator('[data-device-body] svg');
+    // Scrolled down and zoomed in, then a device picked: the whole device fits again.
     await page.mouse.move(700, 500);
     await page.mouse.wheel(0, 900);
     await pickDevice(page, 'widescreen');
@@ -513,9 +512,15 @@ test.describe('a site', () => {
     const wide = (await frame.boundingBox())!;
     expect(wide.width).toBeLessThan(1920);
     expect(wide.y).toBeLessThan(200);
-    // A small phone is drawn at 100% and centred, not blown up.
+    // A tall phone fits by its height, and is not blown up.
     await pickDevice(page, 'iphone-se');
-    await expect.poll(async () => Math.round((await frame.boundingBox())!.width)).toBe(375);
+    await expect.poll(async () => (await frame.boundingBox())!.width).toBeLessThanOrEqual(375);
+    await expect
+      .poll(async () => {
+        const b = (await body.boundingBox())!;
+        return b.y > 0 && b.y + b.height < tall;
+      })
+      .toBe(true);
     // The keys too.
     await page.keyboard.press('1');
     await expect

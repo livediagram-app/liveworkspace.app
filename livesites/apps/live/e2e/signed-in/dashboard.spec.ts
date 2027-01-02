@@ -32,7 +32,7 @@ test('the dashboard publishes, and counts a visit once', async ({ page, browser,
   await expect(shown).not.toHaveAttribute('data-site-page', home!);
   const menu = await shown.getAttribute('data-site-page');
   await page.waitForTimeout(600);
-  const world = page.locator('[data-canvas-content]');
+  const world = page.locator('[data-canvas-content]').first();
   const place = await world.getAttribute('style');
   await view(page, 'Dashboard').click();
   await expect(dashboard(page)).toContainText('Visits start when you publish');

@@ -9,6 +9,18 @@ import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { restingRect } from '@liveworkspace/workbench/lib/contents-sidebar';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import { setSiteEditor, siteEditorState } from './site-editor-store';
+import {
+  furthest,
+  heldZoom,
+  offsetForScroll,
+  scrollToShow,
+  stageOf,
+  startTop,
+  stepScroll,
+  type Stage,
+} from './device/device-hold';
+import { heldBody, holdState, setHold } from './device/hold-store';
+import type { ShownBody } from './device/shown-body';
 
 const PAD = 48;
 const TOP = 88;
@@ -211,6 +223,53 @@ export function viewIsFit(now: View): boolean {
   );
 }
 
+/** Where the page is being scrolled to through a held device, for a gliding Fit that lands on the way (a press selects,
+ *  and the Design panel opening fits the frame again): it keeps the place the press asked for. A Fit asked for plainly
+ *  goes to the page's start as ever. */
+let aim: { scroll: number; until: number } | null = null;
+const AIM_MS = 450;
+const aimedScroll = (): number | null => (aim && Date.now() < aim.until ? aim.scroll : null);
+
+/** The body and the page as they stand, for a view that holds a device; null for Custom and a phone's own editor. */
+export function heldStage(canvas: { width: number; height: number }, view: View) {
+  const body = heldBody();
+  if (!body) return null;
+  const { clearance, pageHeight } = holdState();
+  return { body, stage: stageOf({ view, canvas, clearance, body, pageHeight }) };
+}
+
+/** Where a Fit puts a held device: the whole body in the room beside the sidebars, its screen under the line. */
+function heldFit(
+  body: ShownBody,
+  rect: DOMRect,
+  rowLeft: number,
+  was: View | undefined,
+  keepScroll: boolean,
+  onTheWay: boolean,
+): View {
+  const clearance = topClearance(rect);
+  const side = siteSideInsets(rect);
+  const room = rect.width - side.left - side.right;
+  const before = was && heldStage(rect, was);
+  setHold({ clearance });
+  const zoom = heldZoom({ body, roomWidth: room, canvasHeight: rect.height, clearance });
+  const scroll =
+    (onTheWay ? aimedScroll() : null) ?? (keepScroll && before ? before.stage.scroll : 0);
+  const width = (body.reach.left + body.size.width + body.reach.right) * zoom;
+  return {
+    zoom,
+    offset: {
+      x: offsetFor(
+        side.left + (room - width) / 2 + body.reach.left * zoom,
+        rect.width / 2,
+        zoom,
+        rowLeft,
+      ),
+      y: offsetForScroll(scroll, startTop(body, zoom, clearance), zoom, rect.height),
+    },
+  };
+}
+
 let viewFrame: number | null = null;
 
 /** Glides zoom and offset together to a fit, eased (SECTION_GLIDE_MS); at once under reduced motion. A wheel, a pan
@@ -224,6 +283,10 @@ function glideView(
 ): void {
   if (viewFrame !== null) cancelAnimationFrame(viewFrame);
   viewFrame = null;
+  // A glide still running (a press bringing something on screen) hands over: two at once would each take the other's
+  // step for the person's own and both stop.
+  if (glideFrame !== null) cancelAnimationFrame(glideFrame);
+  glideFrame = null;
   if (prefersReducedMotion()) {
     setZoom(to.zoom);
     setOffset(to.offset);
@@ -266,6 +329,20 @@ export function useSiteView() {
       const row = rowOf(pageId);
       const rect = main?.current?.getBoundingClientRect();
       if (!row || !rect || !setZoom || !setOffset) return;
+      const body = heldBody();
+      if (body) {
+        const to = heldFit(body, rect, row.offsetLeft, viewport?.get(), keepScroll, smooth);
+        if (smooth && viewport) glideView(viewport.get(), to, viewport.get, setZoom, setOffset);
+        else {
+          setZoom(to.zoom);
+          setOffset(to.offset);
+        }
+        fitKept = keepScroll;
+        noteFit(to, viewport);
+        if (!siteEditorState().placed) setSiteEditor({ placed: true });
+        if (!keepScroll) settleHeld(body, main?.current ?? null, viewport, setOffset);
+        return;
+      }
       const width = row.offsetWidth;
       const side = siteSideInsets(rect);
       const room = rect.width - side.left - side.right;
@@ -305,6 +382,15 @@ export function useSiteView() {
       const rect = main?.current?.getBoundingClientRect();
       if (!row || !rect || !setOffset || !viewport) return;
       const { zoom, offset } = viewport.get();
+      const body = heldBody();
+      if (body) {
+        const clearance = topClearance(rect);
+        setHold({ clearance });
+        const start = startTop(body, zoom, clearance);
+        setOffset({ x: offset.x, y: offsetForScroll(0, start, zoom, rect.height) });
+        settleHeld(body, main?.current ?? null, viewport, setOffset);
+        return;
+      }
       const textTop = rect.top + TOP - textAboveAt(rowNow(row, zoom), zoom);
       const top = TOP + clearShift(textTop, rect.top, topClearance(rect));
       setOffset({ x: offset.x, y: offsetFor(top, rect.height / 2, zoom, row.offsetTop) });
@@ -338,7 +424,12 @@ export function useSiteView() {
         const frameBox = (host ?? row)!.getBoundingClientRect();
         const clear = topClearance(rect);
         const room = selected && sectionId ? sectionToolbarRoom() : 0;
-        const dy = row ? sectionShift(box.top, rowTextTop(row), rect, clear, room) / zoom : 0;
+        const held = heldStage(rect, { zoom, offset });
+        const dy = held
+          ? sectionDown(held, target ? box.top - rect.top : held.stage.page.top, zoom, room)
+          : row
+            ? sectionShift(box.top, rowTextTop(row), rect, clear, room) / zoom
+            : 0;
         let dx = 0;
         const side = siteSideInsets(rect);
         const roomLeft = rect.left + side.left;
@@ -356,7 +447,79 @@ export function useSiteView() {
     },
     [main, setOffset, viewport],
   );
-  return { fit, focus, section };
+  /** The page scrolled through the held device to `scroll`, gliding; nothing without one. */
+  const scrollTo = useCallback(
+    (next: (held: { body: ShownBody; stage: Stage }) => number | null) => {
+      const rect = main?.current?.getBoundingClientRect();
+      if (!rect || !setOffset || !viewport) return;
+      const { zoom, offset } = viewport.get();
+      const held = heldStage(rect, { zoom, offset });
+      const scroll = held && next(held);
+      if (!held || scroll === null) return;
+      aim = { scroll, until: Date.now() + AIM_MS };
+      const y = offsetForScroll(scroll, held.stage.start, zoom, rect.height);
+      glideOffset(offset, { x: offset.x, y }, () => viewport.get().offset, setOffset);
+    },
+    [main, setOffset, viewport],
+  );
+  /** What was pressed `at` page px down, outside the device's screen, brought onto it (device-preview.md "Pressing the
+   *  dimmed page"); what is on it already stays. */
+  const reveal = useCallback(
+    (box: { top: number; height: number }, at: number) =>
+      scrollTo(({ body, stage }) => scrollToShow(box, at, stage, body.view)),
+    [scrollTo],
+  );
+  /** One screenful on or back. */
+  const step = useCallback(
+    (by: 1 | -1) =>
+      // From where a step still gliding will land, so two quick presses are two screens.
+      scrollTo(({ body, stage }) =>
+        stepScroll({ most: stage.most, scroll: aimedScroll() ?? stage.scroll }, body.view, by),
+      ),
+    [scrollTo],
+  );
+  return { fit, focus, section, reveal, step };
+}
+
+/** How far down, in world px, to move the page so that a section whose top is `top` down the canvas comes onto the held
+ *  screen: one in its upper half stays, any other comes to its top, under the strip, less the room its toolbar takes. */
+function sectionDown(
+  { body, stage }: { body: ShownBody; stage: Stage },
+  top: number,
+  zoom: number,
+  toolbar: number,
+): number {
+  const at = (top - stage.page.top) / zoom;
+  // At the page's very top the toolbar stands over the body, and the page is at its start.
+  const room = at < 1 ? 0 : toolbar / zoom;
+  const { scroll, seen } = stage;
+  const wanted = at - room >= scroll - 1 && at <= scroll + seen / 2 ? scroll : at - room;
+  const to = Math.max(0, Math.min(furthest(stage, body.view), wanted));
+  aim = { scroll: to, until: Date.now() + AIM_MS };
+  return (stage.start - to * zoom - stage.page.top) / zoom;
+}
+
+/** A Fit's second look at a held device, once the chrome has settled (settle): a tray that came back after the first
+ *  measure takes the body down with the page, if the page is still at its start. */
+function settleHeld(
+  body: ShownBody,
+  canvas: HTMLElement | null,
+  viewport: { get: () => View } | undefined,
+  setOffset: (o: { x: number; y: number }) => void,
+): void {
+  if (!canvas || !viewport || typeof window === 'undefined') return;
+  window.setTimeout(() => {
+    if (viewFrame !== null || heldBody() !== body) return;
+    const rect = canvas.getBoundingClientRect();
+    const clearance = topClearance(rect);
+    if (clearance <= holdState().clearance) return;
+    const { zoom, offset } = viewport.get();
+    const scroll = heldStage(rect, { zoom, offset })?.stage.scroll ?? 0;
+    setHold({ clearance });
+    if (scroll > 1) return;
+    const start = startTop(body, zoom, clearance);
+    setOffset({ x: offset.x, y: offsetForScroll(0, start, zoom, rect.height) });
+  }, 400);
 }
 
 /** Where a row's text (its page title, its frames' labels) will start above the row's top, in screen px, at zoom

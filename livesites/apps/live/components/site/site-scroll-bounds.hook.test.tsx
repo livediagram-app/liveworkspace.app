@@ -15,6 +15,9 @@ const viewport = vi.hoisted(() => ({
   setOffset,
   subscribe: () => () => undefined,
 }));
+const held = vi.hoisted(() => ({
+  now: null as null | { stage: { start: number; lowestFoot: number } },
+}));
 const main = vi.hoisted(() => ({ current: null as HTMLElement | null }));
 
 vi.mock('@/app/site/[id]/EditorContext', () => ({
@@ -23,9 +26,10 @@ vi.mock('@/app/site/[id]/EditorContext', () => ({
 vi.mock('@liveworkspace/workbench/lib/smooth-zoom', () => ({
   smoothZoomFor: () => ({ running: () => false }),
 }));
-vi.mock('./site-view', () => ({ topClearance: () => 80 }));
+vi.mock('./site-view', () => ({ topClearance: () => 80, heldStage: () => held.now }));
 
-const { useSiteScrollBounds, FOOT_SLACK } = await import('./site-scroll-bounds');
+const { boundsShift, heldReach, useSiteScrollBounds, FOOT_SLACK } =
+  await import('./site-scroll-bounds');
 
 let resized: (() => void) | null = null;
 let frames: FrameRequestCallback[] = [];
@@ -116,5 +120,24 @@ describe('the pages shrinking under a still view', () => {
     flush();
     expect(setOffset).toHaveBeenCalledTimes(1);
     expect(state.offset.y).toBeCloseTo(300, 6);
+  });
+});
+
+describe('the reach of a page that slides through a device', () => {
+  afterEach(() => void (held.now = null));
+
+  it('is where it rests under the strip for its start and the screen’s foot for its end, with no slack', () => {
+    held.now = { stage: { start: 170, lowestFoot: 820 } };
+    const canvas = rect(0, 900);
+    const reach = heldReach(canvas, { zoom: 0.5, offset: { x: 0, y: 0 } })!;
+    // The row measured starts a band above the page and ends a foot below it.
+    expect(reach).toEqual({ highestTop: 170 - 20, lowestFoot: 820 + 80 });
+    const pages = (top: number, bottom: number) => ({ top: top - 20, bottom: bottom + 80 });
+    expect(boundsShift(pages(170, 3000), canvas, 0, reach)).toBe(0);
+    expect(boundsShift(pages(200, 3000), canvas, 0, reach)).toBe(-30);
+    expect(boundsShift(pages(-2000, 800), canvas, 0, reach)).toBe(20);
+    expect(boundsShift(pages(-2000, 820), canvas, 0, reach)).toBe(0);
+    held.now = null;
+    expect(heldReach(canvas, { zoom: 1, offset: { x: 0, y: 0 } })).toBeNull();
   });
 });

@@ -84,4 +84,13 @@ describe('the section toolbar', () => {
     expect(at.covers).toBe(true);
     expect([at.where, at.side]).not.toEqual(['above', 'right']);
   });
+
+  it('clears a device’s body over the page’s very top, and is as it was further down', () => {
+    const header = box(0, 0, 402, 72);
+    const at = placeSectionToolbar({ ...base, section: header, content: [], over: 110 });
+    expect(at).toMatchObject({ where: 'above', covers: false });
+    expect(at.top).toBe(-110 - 50 - 8);
+    const lower = placeSectionToolbar({ ...base, content: [], over: 110 });
+    expect(lower.top).toBe(80 - 50 - 8);
+  });
 });

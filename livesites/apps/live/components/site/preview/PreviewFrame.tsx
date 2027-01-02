@@ -7,13 +7,20 @@
 // opens a tab of its own, and a form's button says forms are off. An edit redraws it where it was scrolled to. Another
 // page plays the site's Page Transition on the frame (page-transition-play.ts): the old page out, the new one in once
 // it has loaded.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { builtMarkup, setSrcdoc } from '@livesites/ui';
 import { startAnimations, startHeader, type SiteTheme } from '@livesites/design/site';
 import { deferPictures, fillPictures, leaveOutBroken } from '../pictures/site-pictures';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import { previewLinkAction } from './preview-links';
 import { playPageChange, transitionDirection } from '../page-transition-play';
+import dynamic from 'next/dynamic';
+import { useAppearance } from '@livesites/ui';
+import { ScreenStrip } from '../device/ScreenStrip';
+import { pageGround } from '../page-ground';
+import type { PreviewView } from './preview-device';
+
+const DeviceBody = dynamic(() => import('../device/DeviceBody'), { ssr: false });
 
 /** How long the preview waits after an edit before it redraws, so typing doesn't redraw it on every key. */
 const REDRAW_MS = 250;
@@ -27,7 +34,8 @@ type Props = {
   route: string;
   ownerId: string | null;
   title: string;
-  width: number | null;
+  /** The page's size, how small it is drawn to fit, and the body round it (preview-device.ts). */
+  view: PreviewView;
   onPage: (route: string) => void;
   onFormTried: () => void;
   /** The site's page transition, and its pages' routes in order (an earlier one comes from the left). */
@@ -78,12 +86,17 @@ export function wirePreviewPage(doc: Document, handlers: { current: Handlers }):
   );
 }
 
+const groundOf = (doc: Document | null | undefined): string | null => {
+  const page = doc?.querySelector('.ls-site');
+  return page ? pageGround(page) : null;
+};
+
 export function PreviewFrame({
   html,
   route,
   ownerId,
   title,
-  width,
+  view,
   onPage,
   onFormTried,
   transition,
@@ -94,6 +107,9 @@ export function PreviewFrame({
     moves.current = transition;
   }, [transition]);
   const shown = useRef<{ route: string; html: string } | null>(null);
+  // The page's ground at its top, for the strip over it: read from each document drawn, and again at a new width.
+  const [ground, setGround] = useState<string | null>(null);
+  const strip = view.body?.strip ?? 0;
   const handlers = useRef<Handlers>({ onPage, onFormTried });
   useEffect(() => {
     handlers.current = { onPage, onFormTried };
@@ -115,6 +131,7 @@ export function PreviewFrame({
         fillPictures(doc, ownerId);
         leaveOutBroken(doc);
         if (y) frame.contentWindow?.scrollTo(0, y);
+        setGround(groundOf(doc));
         // The page's entrances, as its published script plays them, from here: the sandbox runs no script
         // (docs/specs/030-site/animation.md "The editor and Preview"). Run after the scroll, so what is in view
         // shows as it is.
@@ -143,18 +160,67 @@ export function PreviewFrame({
     const t = setTimeout(draw, REDRAW_MS);
     return () => clearTimeout(t);
   }, [html, route, ownerId]);
+  useEffect(() => {
+    if (strip) setGround(groundOf(ref.current?.contentDocument));
+  }, [strip, view.width]);
+  const { appearance } = useAppearance();
+  const { width, height, scale, body } = view;
+  const g = body?.geometry;
+  // One tree for a device, a width and the whole window, so a change between them only changes sizes: the page is
+  // never loaded again, and keeps its scroll. The body is outside the scaled box, drawn at the size it is shown.
   return (
-    <iframe
-      ref={ref}
-      title={title}
-      sandbox={PREVIEW_SANDBOX}
-      data-site-preview=""
-      className={
-        width
-          ? 'h-full shrink-0 border-0 bg-white shadow-xl ring-1 ring-slate-900/10 dark:ring-white/10'
-          : 'h-full w-full border-0 bg-white'
-      }
-      style={width ? { width } : undefined}
-    />
+    <div
+      data-preview-stage=""
+      className={body ? 'absolute left-1/2 top-6 shrink-0' : 'h-full shrink-0'}
+      style={{
+        width: g ? g.width * scale : (width ?? '100%'),
+        ...(g ? { height: g.height * scale, marginLeft: (-g.width * scale) / 2 } : {}),
+      }}
+    >
+      <div
+        className={`overflow-hidden ${
+          g
+            ? 'absolute'
+            : width
+              ? 'h-full shadow-xl ring-1 ring-slate-900/10 dark:ring-white/10'
+              : 'h-full'
+        }`}
+        style={
+          g
+            ? {
+                left: g.screen.x * scale,
+                top: (g.screen.y + strip) * scale,
+                width: g.screen.width * scale,
+                height: height! * scale,
+                borderRadius: g.radii
+                  .map((r, i) => `${strip && i < 2 ? 0 : r * scale}px`)
+                  .join(' '),
+              }
+            : undefined
+        }
+      >
+        <div
+          className={`origin-top-left ${g ? '' : 'h-full'}`}
+          style={g ? { width: width!, height: height!, transform: `scale(${scale})` } : undefined}
+        >
+          <iframe
+            ref={ref}
+            title={title}
+            sandbox={PREVIEW_SANDBOX}
+            data-site-preview=""
+            className={`block border-0 bg-white ${width ? '' : 'w-full'} ${height ? '' : 'h-full'}`}
+            style={{ ...(width ? { width } : {}), ...(height ? { height } : {}) }}
+          />
+        </div>
+      </div>
+      {g && strip ? <ScreenStrip geometry={g} strip={strip} scale={scale} ground={ground} /> : null}
+      {g ? (
+        <DeviceBody
+          geometry={g}
+          scale={scale}
+          finish={appearance === 'dark' ? 'graphite' : 'silver'}
+        />
+      ) : null}
+    </div>
   );
 }

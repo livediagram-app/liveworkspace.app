@@ -11,7 +11,9 @@
 import { useEffect } from 'react';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { smoothZoomFor } from '@liveworkspace/workbench/lib/smooth-zoom';
-import { topClearance } from './site-view';
+import { LABEL_BAND } from './device/device-hold';
+import { PAGE_FOOT } from './page-foot';
+import { heldStage, topClearance } from './site-view';
 
 /** Screen px the pages' top may come below the top chrome, and their foot above the canvas's bottom. */
 export const TOP_SLACK = 48;
@@ -22,12 +24,29 @@ export function boundsShift(
   pages: { top: number; bottom: number },
   canvas: { top: number; bottom: number },
   clearance: number,
+  /** A held device's own reach (heldReach), in place of the slack. */
+  reach?: { highestTop: number; lowestFoot: number } | null,
 ): number {
-  const highestTop = canvas.top + clearance + TOP_SLACK;
+  const highestTop = reach?.highestTop ?? canvas.top + clearance + TOP_SLACK;
   if (pages.top > highestTop) return highestTop - pages.top;
-  const lowestFoot = canvas.bottom - FOOT_SLACK;
+  const lowestFoot = reach?.lowestFoot ?? canvas.bottom - FOOT_SLACK;
   if (pages.bottom < lowestFoot) return Math.min(lowestFoot - pages.bottom, highestTop - pages.top);
   return 0;
+}
+
+/** The reach of a page that slides through a held device (device-preview.md "The device stays, the page moves"): its
+ *  start stops under the strip at the screen's top and its end at the screen's foot, so neither leaves the device. The row measured is
+ *  the page with its band above and its foot below. Null where no device is held. */
+export function heldReach(
+  canvas: DOMRect,
+  view: { zoom: number; offset: { x: number; y: number } },
+): { highestTop: number; lowestFoot: number } | null {
+  const held = heldStage(canvas, view);
+  if (!held) return null;
+  return {
+    highestTop: canvas.top + held.stage.start - LABEL_BAND * view.zoom,
+    lowestFoot: canvas.top + held.stage.lowestFoot + PAGE_FOOT * view.zoom,
+  };
 }
 
 /** The most screen px the pages stretch past their reach, however far the scroll goes. */
@@ -126,7 +145,8 @@ export function useSiteScrollBounds(on: boolean): void {
       const canvas = main?.current?.getBoundingClientRect();
       const pages = pagesBox();
       if (!canvas || !pages) return;
-      const past = -boundsShift(pages, canvas, topClearance(canvas));
+      const reach = heldReach(canvas, viewport.get());
+      const past = -boundsShift(pages, canvas, reach ? 0 : topClearance(canvas), reach);
       if (Math.abs(past) < 0.5) {
         shown = 0;
         return;

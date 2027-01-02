@@ -8,6 +8,12 @@ const ctx: { value: Record<string, unknown> | null } = { value: null };
 vi.mock('@/app/site/[id]/EditorContext', () => ({ useOptionalEditorContext: () => ctx.value }));
 
 const view = await import('./site-view');
+const { setSiteEditor } = await import('./site-editor-store');
+const { CUSTOM_DEVICE, DEFAULT_FRAME, DEVICES, frameSize } = await import('./devices');
+const { FOOTROOM, HEADROOM, heldTop } = await import('./device/device-hold');
+const { setHold } = await import('./device/hold-store');
+/** The plain sheet, with no device held over it. */
+const onCustom = () => setSiteEditor({ frame: { ...DEFAULT_FRAME, device: CUSTOM_DEVICE } });
 
 function box(left: number, top: number, width: number, height: number) {
   return {
@@ -144,7 +150,7 @@ describe('the maths', () => {
 });
 
 /** An editor with a canvas, a page row of `width` and a frame, at zoom 1. */
-function stage({ width = 1000, zoom = 1 } = {}) {
+function stage({ width = 1000, zoom = 1, left = 100 } = {}) {
   document.body.innerHTML = `<div id="main"></div>
     <div data-site-page="p1" id="row"><div id="band"></div><span data-site-page-label></span>
       <div data-site-frame="desktop" id="host"></div></div>
@@ -154,7 +160,7 @@ function stage({ width = 1000, zoom = 1 } = {}) {
   const row = document.getElementById('row')!;
   place(row, box(300, 200, width, 700));
   Object.defineProperty(row, 'offsetWidth', { value: width });
-  Object.defineProperty(row, 'offsetLeft', { value: 100 });
+  Object.defineProperty(row, 'offsetLeft', { value: left });
   Object.defineProperty(row, 'offsetTop', { value: 400 });
   place(document.getElementById('band')!, box(300, 200, width, 40));
   place(row.querySelector('[data-site-page-label]')!, box(300, 190, 50, 20));
@@ -171,7 +177,10 @@ function stage({ width = 1000, zoom = 1 } = {}) {
 }
 
 describe('Fit and focus', () => {
-  beforeEach(() => vi.useFakeTimers());
+  beforeEach(() => {
+    onCustom();
+    vi.useFakeTimers();
+  });
 
   it('does nothing without an editor, a row, or a canvas', () => {
     ctx.value = null;
@@ -209,7 +218,7 @@ describe('Fit and focus', () => {
 
   // site-editor.md "Opening a site moves nothing": the frame is drawn unseen until the opening Fit has placed it.
   it('marks the frame placed once a Fit has put it in its place, and not before', async () => {
-    const { setSiteEditor, siteEditorState } = await import('./site-editor-store');
+    const { siteEditorState } = await import('./site-editor-store');
     setSiteEditor({ placed: false });
     ctx.value = null;
     const none = renderHook(() => view.useSiteView());
@@ -275,6 +284,7 @@ describe('Fit and focus', () => {
 describe('a section brought into view', () => {
   // Where the view lands, read at once: reduced motion places it without the glide (tested below).
   beforeEach(() => {
+    onCustom();
     vi.useFakeTimers();
     vi.stubGlobal('matchMedia', (q: string) => ({
       matches: q.includes('reduce'),
@@ -397,5 +407,106 @@ describe('a section glides into view', () => {
     );
     expect(at.y).toBe(-400);
     expect(frames).toHaveLength(0);
+  });
+});
+
+describe('with a device held over the page', () => {
+  const PHONE = { ...DEFAULT_FRAME, device: 'iphone-17' };
+  const reach = 15;
+  /** What iPhone 17 shows of a page at once: its screen less the strip. */
+  const SHOWS = 874 - 62;
+  beforeEach(async () => {
+    setSiteEditor({ frame: PHONE });
+    setHold({ clearance: 88, pageHeight: 6000 });
+    vi.useFakeTimers();
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q.includes('reduce'),
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** An editor whose view really moves. */
+  function live() {
+    const s = stage({ width: 402, left: 0 });
+    s.setZoom.mockImplementation((z: number) => void (s.state.zoom = z));
+    s.setOffset.mockImplementation((o: { x: number; y: number }) => void (s.state.offset = o));
+    const { result } = renderHook(() => view.useSiteView());
+    const now = () => view.heldStage({ width: 1600, height: 900 }, s.state)!.stage;
+    return { ...s, view: result.current, now };
+  }
+
+  it('fits the whole body, its width and its height, with the page at its start', () => {
+    const s = live();
+    act(() => s.view.fit('p1'));
+    // 900 less the chrome (88), the line and toolbar's room and the foot's, over the body's 904.
+    expect(s.state.zoom).toBeCloseTo((900 - 88 - HEADROOM - FOOTROOM) / (874 + 2 * reach), 6);
+    expect(s.now().scroll).toBeCloseTo(0, 6);
+    expect(s.now().screenTop).toBeCloseTo(heldTop(s.state.zoom, 88, reach), 6);
+    expect(s.now().page.top).toBeCloseTo(s.now().screenTop + 62 * s.state.zoom, 6);
+    // Centred: as much at the left of the body as at its right.
+    expect(s.now().page.left + (402 / 2) * s.state.zoom).toBeCloseTo(800, 6);
+  });
+
+  it('brings what was pressed on the dimmed page on screen, and a Fit that follows keeps it there', () => {
+    const s = live();
+    act(() => s.view.fit('p1'));
+    act(() => s.view.reveal({ top: 3000, height: 200 }, 3050));
+    expect(s.now().scroll).toBeCloseTo(3200 + 24 - SHOWS, 4);
+    // The Design panel opens and the frame is fitted again.
+    act(() => s.view.fit('p1', true, false));
+    expect(s.now().scroll).toBeCloseTo(3200 + 24 - SHOWS, 4);
+    const was = s.setOffset.mock.calls.length;
+    act(() => s.view.reveal({ top: 3000, height: 200 }, 3050));
+    expect(s.setOffset.mock.calls.length).toBe(was);
+  });
+
+  it('steps a screen at a time, and keeps its place on a refit after a scroll', () => {
+    const s = live();
+    act(() => s.view.fit('p1'));
+    act(() => void vi.advanceTimersByTime(1000));
+    act(() => s.view.step(1));
+    act(() => s.view.step(1));
+    expect(s.now().scroll).toBeCloseTo(2 * SHOWS, 4);
+    act(() => void vi.advanceTimersByTime(1000));
+    act(() => s.view.fit('p1', false, true));
+    expect(s.now().scroll).toBeCloseTo(2 * SHOWS, 4);
+    act(() => void vi.advanceTimersByTime(1000));
+    act(() => s.view.fit('p1'));
+    expect(s.now().scroll).toBeCloseTo(0, 4);
+    act(() => s.view.step(-1));
+    expect(s.now().scroll).toBeCloseTo(0, 4);
+  });
+
+  it('takes the body down with the page when a tray comes back after the Fit', () => {
+    const s = live();
+    act(() => s.view.fit('p1'));
+    document.body.insertAdjacentHTML('beforeend', '<div data-corner-row id="card"></div>');
+    place(document.getElementById('card')!, box(0, 0, 100, 120));
+    act(() => void vi.advanceTimersByTime(400));
+    expect(s.now().screenTop).toBeCloseTo(heldTop(s.state.zoom, 132, reach), 6);
+    expect(s.now().scroll).toBeCloseTo(0, 6);
+  });
+
+  it('leaves a phone’s own editor the width it had for every device', () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    for (const d of DEVICES)
+      for (const landscape of [false, true]) {
+        const frame = { ...DEFAULT_FRAME, device: d.id, landscape };
+        setSiteEditor({ frame });
+        const { width } = frameSize(frame);
+        const s = stage({ width });
+        place((ctx.value!.canvasMainRef as { current: HTMLElement }).current, box(0, 0, 390, 844));
+        const { result } = renderHook(() => view.useSiteView());
+        act(() => result.current.fit('p1'));
+        expect(s.setZoom, d.id).toHaveBeenCalledWith(
+          Math.max(0.08, Math.min(1, (390 - 24) / width)),
+        );
+      }
   });
 });

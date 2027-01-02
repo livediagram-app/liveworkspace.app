@@ -3,7 +3,7 @@
 // The Preview (docs/specs/004-interface-design/site-editor.md "Preview"): the editor page at `/site/<id>/preview`
 // draws this in the editor's place, under the editor's own load, sign in and grants, so only someone who can open the
 // site sees it. The latest draft, drawn by the published build's renderer (@livesites/site-build's previewPage),
-// full width and interactive; it follows the draft live, as the editor's room brings each edit. Its pages are
+// on the device the editor shows (docs/specs/004-interface-design/device-preview.md "Preview") and interactive; it follows the draft live, as the editor's room brings each edit. Its pages are
 // addresses of their own, so Back, Forward and a reload work as on the published site.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Breakpoint } from '@livesites/design/site';
@@ -12,13 +12,18 @@ import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { editorHref, previewHref, previewRouteFromPath } from '@/lib/preview-path';
 import { useConceptDrawer } from '@/lib/concept-drawer';
 import { readAt } from '@liveworkspace/workbench/lib/read-at';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
+import { useViewportHeight } from '@liveworkspace/workbench/hooks/ui/useViewportHeight';
 import { useViewportWidth } from '@liveworkspace/workbench/hooks/ui/useViewportWidth';
 import { useConnectedReads } from '../connected/useConnectedReads';
 import { PreviewBar } from './PreviewBar';
 import { PreviewDay } from './PreviewDay';
 import { usePreviewDay } from './usePreviewDay';
 import { PreviewFrame } from './PreviewFrame';
-import { previewOffers, previewView } from './preview-device';
+import { PREVIEW_ROOM, previewFrameFor, previewOffers, previewView } from './preview-device';
+import { frameDeviceLabel, type FrameDevice } from '../devices';
+import { openOn } from '../site-frame';
+import { useKeptFrame } from './useKeptFrame';
 
 /** How long the forms notice stays. */
 const NOTICE_MS = 4000;
@@ -56,7 +61,16 @@ export function SitePreview() {
   const connected = published ?? reads;
   const ownerId = selfParticipant?.id ?? null;
   const [route, setRoute] = useState(routeHere);
-  const [device, setDevice] = useState<Breakpoint>('desktop');
+  // The device the editor shows, as it remembers it, and again when the editor beside this tab changes it.
+  const phone = useIsMobileViewport();
+  const kept = useKeptFrame(siteId ?? null);
+  const picked = useMemo(() => openOn(kept, phone), [kept, phone]);
+  // What the bar chose over it, a breakpoint's device or the full window, until the editor shows another device.
+  const [chosen, setChosen] = useState<{ what: Breakpoint | 'full'; over: FrameDevice } | null>(
+    null,
+  );
+  const choice = chosen && (chosen.what === 'full' || chosen.over === picked) ? chosen.what : null;
+  const setChoice = (what: Breakpoint | 'full') => setChosen({ what, over: picked });
   const [notice, setNotice] = useState(0);
   const [opened] = useState(() => Date.now());
   useEffect(() => {
@@ -102,12 +116,19 @@ export function SitePreview() {
     () => (theme && pages ? { theme, routes: pages.map((p) => p.route) } : undefined),
     [theme, pages],
   );
-  const windowWidth = useViewportWidth();
-  const { width, shown } = previewView(device, windowWidth);
+  const windowSize = { width: useViewportWidth(), height: useViewportHeight() };
+  const frame = choice && choice !== 'full' ? previewFrameFor(choice, picked) : picked;
+  const view = previewView({
+    frame,
+    full: choice === 'full',
+    phone,
+    window: windowSize,
+    foot: day.on ? PREVIEW_ROOM.bottomWithDay : PREVIEW_ROOM.bottom,
+  });
   return (
     <main
       data-site-preview-view=""
-      className={`fixed inset-0 flex justify-center overflow-hidden ${width ? 'bg-slate-200 dark:bg-slate-900' : 'bg-white'}`}
+      className={`fixed inset-0 flex justify-center overflow-hidden ${view.width ? 'bg-slate-100 dark:bg-slate-900' : 'bg-white'}`}
     >
       {doc ? (
         <PreviewFrame
@@ -115,7 +136,7 @@ export function SitePreview() {
           route={route}
           ownerId={ownerId}
           title={`Preview of ${doc.title}`}
-          width={width}
+          view={view}
           onPage={goTo}
           onFormTried={onFormTried}
           transition={transition}
@@ -150,9 +171,12 @@ export function SitePreview() {
         />
       ) : null}
       <PreviewBar
-        device={shown}
-        offers={(d) => previewOffers(d, windowWidth)}
-        onDevice={setDevice}
+        device={view.shown}
+        deviceName={(d) => frameDeviceLabel(previewFrameFor(d, picked))}
+        offers={(d) => previewOffers(d, picked, windowSize, phone)}
+        onDevice={setChoice}
+        full={choice === 'full'}
+        onFull={phone ? null : () => setChoice('full')}
         hasForms={!!doc?.hasForms}
         onBack={back}
       />
