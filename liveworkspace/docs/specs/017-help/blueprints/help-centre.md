@@ -132,9 +132,10 @@ these events alone (`@liveworkspace/telemetry` `isPlatformHelpTelemetryEvent`), 
 (`lib/all-apps-usage.ts`, `createUsageChoice`):
 
 - The browser asks sites not to track (Global Privacy Control or Do Not Track): nothing is sent or asked.
-- Else the first event asks `GET /api/account/settings/livediagram.app` once (any app's read carries the shared `all`
-  scope; one small read a page load, after the page has painted). `200`: on unless `all.telemetryEnabled` is `false`.
-  `401`: signed out, so on. Anything else, or no answer: unknown, and nothing is sent.
+- Else the first event asks `GET /api/auth/get-session`, once a page load and after the page has painted. Nobody signed
+  in (the answer most readers get, with no error): on. Someone signed in: `GET /api/account/settings/livediagram.app`
+  (any app's read carries the shared `all` scope), on unless `all.telemetryEnabled` is `false`. Either failing, or
+  taking over 5 seconds: unknown, and nothing is sent.
 - Events tracked while it is unknown wait, at most `USAGE_HELD_MAX` (25); they go out on a yes and are dropped on a no
   or no answer. After no answer the next event asks again.
 - The answer is asked for again once the page comes back into view and when the site's own copy of the setting

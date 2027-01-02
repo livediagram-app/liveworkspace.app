@@ -145,8 +145,8 @@ export const DATA_SECTIONS: LegalSection[] = [
           it, for 30 days, and for the Inbox it keeps, for each comment thread and action, who is in
           it, whether it is resolved or done, and the name of its latest author with the start of
           the latest comment (up to 500 characters); other Inbox updates are kept 14 days. A message
-          an automation sends to your Inbox shows for 30 days, and is kept with the item. A
-          space&rsquo;s admins see a log of what was done to the space&rsquo;s items and settings,
+          an automation sends to your Inbox shows for 30 days, and a daily clean-up then deletes it.
+          A space&rsquo;s admins see a log of what was done to the space&rsquo;s items and settings,
           and by whom, kept for 365 days. For a call started from a document, the document keeps a
           record of it for its Meetings: when it started and ended, the names of the people who were
           in it (up to 50), and the page its summary was written to and the plan its actions were
@@ -495,12 +495,13 @@ export const DATA_SECTIONS: LegalSection[] = [
           can turn off the events your browser sends: signed in, one setting turns them off in every
           app and on liveworkspace.app; as a guest, in each app&rsquo;s Settings, and on
           liveworkspace.app your browser&rsquo;s Global Privacy Control or Do Not Track does. The
-          help centre on liveworkspace.app goes by those two browser settings alone, signed in or
-          not. Other totals are counted by our servers and can&rsquo;t be turned off, such as
-          sign-ups and sign-ins, accounts closed, first visits to a share link, multiplayer
-          sessions, AI features used, what connected AI tools read and change, team, API token and
-          GitHub connection changes, automation runs, forms filled in and reported, cards made by
-          email, roadmap ideas, emails sent and server errors. They are as anonymous as the rest.
+          help centre on liveworkspace.app follows the same setting when you are signed in, and
+          those two browser settings whether you are or not. Other totals are counted by our servers
+          and can&rsquo;t be turned off, such as sign-ups and sign-ins, accounts closed, first
+          visits to a share link, multiplayer sessions, AI features used, what connected AI tools
+          read and change, team, API token and GitHub connection changes, automation runs, forms
+          filled in and reported, cards made by email, roadmap ideas, emails sent and server errors.
+          They are as anonymous as the rest.
         </p>
         <p>
           To learn which channels bring new people (a launch post, a comparison page, a shared link,
