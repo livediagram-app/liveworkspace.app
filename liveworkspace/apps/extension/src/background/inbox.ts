@@ -16,7 +16,7 @@ import { appHasInbox } from '@liveworkspace/explorer/inbox-apps';
 import { appOrigin, workspaceOrigin } from '../shared/env';
 import type { InboxRowView, InboxView } from '../shared/types';
 import { fromIndex, type Api } from './api';
-import type { Auth } from './auth';
+import { refuseAfterSignOut, type Auth } from './auth';
 
 export const INBOX_ROWS = 20;
 
@@ -119,7 +119,7 @@ const targetOf = (
   local: false,
 });
 
-export function createInbox(api: Api, auth: Auth) {
+export function createInbox(api: Api, auth: Auth, signOuts: () => number = () => 0) {
   let last: InboxView | null = null;
   const listeners = new Set<(view: InboxView) => void>();
 
@@ -140,10 +140,12 @@ export function createInbox(api: Api, auth: Auth) {
   const actions = createInboxActions({ api: (app) => (isAppName(app) ? appApi(app) : null) });
 
   async function read(): Promise<InboxView> {
+    const before = signOuts();
     const [data, session] = await Promise.all([
       api.index.inbox({ limit: 100 }).catch(fromIndex),
       auth.session(),
     ]);
+    refuseAfterSignOut(before, signOuts());
     const viewer = session.signedIn ? session.sub : null;
     const view = { count: inboxCount(data, viewer) ?? 0, rows: inboxRows(data, viewer) };
     last = view;
@@ -154,6 +156,10 @@ export function createInbox(api: Api, auth: Auth) {
   return {
     read,
     last: () => last,
+    /** Drops what is held in memory: the person signed out. */
+    forget: () => {
+      last = null;
+    },
     onChange: (listen: (view: InboxView) => void) => {
       listeners.add(listen);
       return () => listeners.delete(listen);

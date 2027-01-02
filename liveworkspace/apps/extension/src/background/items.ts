@@ -4,6 +4,7 @@ import type { EventType, HomeDash, Item } from '@liveworkspace/index-client';
 import { isAppName, type AppName } from '@liveworkspace/sites';
 import { itemUrl, shareLinkUrl } from '../shared/apps';
 import type { ActivityView, Appearance, ItemView, LiveCall } from '../shared/types';
+import { refuseAfterSignOut } from './auth';
 import { fromIndex, type Api } from './api';
 
 export const SEARCH_LIMIT = 12;
@@ -96,15 +97,30 @@ export const EVENT_WORDS: Partial<Record<EventType, string>> = {
 export const HISTORY_LIMIT = 30;
 
 // `me` names the signed-in person, so their own change reads as "You".
-export function createItems(api: Api, me: () => Promise<string | null> = async () => null) {
+export function createItems(
+  api: Api,
+  me: () => Promise<string | null> = async () => null,
+  signOuts: () => number = () => 0,
+) {
   const previews = new Map<string, Promise<string | null>>();
   let lastDash: HomeDash | undefined;
+  // Counts the times it was forgotten: a picture asked for before a sign-out is not kept after it.
+  let forgotten = 0;
 
   return {
+    /** Drops what is held in memory: the person signed out. */
+    forget() {
+      forgotten += 1;
+      previews.clear();
+      lastDash = undefined;
+    },
+
     async home(arg: { team?: string | null } = {}) {
+      const before = signOuts();
       const page = await api.index
         .listItems({ view: 'recent', limit: RECENT_LIMIT, dash: true, team: arg.team ?? undefined })
         .catch(fromIndex);
+      refuseAfterSignOut(before, signOuts());
       lastDash = page.dash;
       const live: LiveCall[] = [];
       for (const l of page.dash?.live ?? []) {
@@ -196,6 +212,7 @@ export function createItems(api: Api, me: () => Promise<string | null> = async (
       const key = `${arg.id}:${arg.v}:${arg.appearance}`;
       const held = previews.get(key);
       if (held) return held;
+      const asked = forgotten;
       const read = (async () => {
         const url = `${api.workspace()}/api/previews/items/${encodeURIComponent(arg.id)}?v=${arg.v}&appearance=${arg.appearance}`;
         // Kept past the worker's sleep: a version's picture never changes, so a kept one is shown without asking.
@@ -208,7 +225,7 @@ export function createItems(api: Api, me: () => Promise<string | null> = async (
           return null;
         }
         const svg = await res.text();
-        void previewStore.put(url, svg);
+        if (asked === forgotten) void previewStore.put(url, svg);
         return toDataUrl(svg);
       })();
       previews.set(key, read);

@@ -69,4 +69,14 @@ describe('endSiteSession', () => {
     signOut.mockRejectedValueOnce(new Error('offline'));
     await expect(endSiteSession()).resolves.toBeUndefined();
   });
+
+  it('tells the browser extension itself when the sign-out did not go through', async () => {
+    const sendMessage = vi.fn((_id: string, _m: unknown, reply: (r: unknown) => void) => reply({}));
+    vi.stubGlobal('chrome', { runtime: { sendMessage } });
+    await endSiteSession();
+    expect(sendMessage).not.toHaveBeenCalled();
+    signOut.mockResolvedValueOnce(false);
+    await endSiteSession();
+    expect(sendMessage.mock.calls[0]![1]).toEqual({ type: 'signed-out' });
+  });
 });

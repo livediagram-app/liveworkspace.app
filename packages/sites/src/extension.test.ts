@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
+  EXTENSION_ID,
+  tellExtensionSignedOut,
   checkSettingChange,
   helloHas,
   isExtensionRequest,
@@ -27,6 +29,7 @@ describe('isExtensionRequest', () => {
   it('knows hello, get-settings and a set-settings with a key and a value', () => {
     expect(isExtensionRequest({ type: 'hello' })).toBe(true);
     expect(isExtensionRequest({ type: 'get-settings' })).toBe(true);
+    expect(isExtensionRequest({ type: 'signed-out' })).toBe(true);
     expect(isExtensionRequest({ type: 'set-settings', key: 'newTab', value: true })).toBe(true);
     expect(isExtensionRequest({ type: 'set-settings', key: 'newTab', value: undefined })).toBe(
       true,
@@ -152,5 +155,44 @@ describe('helloHas', () => {
       true,
     );
     expect(helloHas({ type: 'hello', version: '1' }, 'settings')).toBe(false);
+  });
+});
+
+describe('tellExtensionSignedOut', () => {
+  it('tells the store copy, and waits for its answer so the page may leave', async () => {
+    let answer: (reply: unknown) => void = () => undefined;
+    const sendMessage = vi.fn((_id: string, _message: unknown, reply: (r: unknown) => void) => {
+      answer = reply;
+    });
+    const told = vi.fn();
+    const telling = tellExtensionSignedOut({ runtime: { sendMessage } }).then(told);
+    await Promise.resolve();
+    expect(sendMessage).toHaveBeenCalledWith(
+      EXTENSION_ID,
+      { type: 'signed-out' },
+      expect.any(Function),
+    );
+    expect(told).not.toHaveBeenCalled();
+    answer({ type: 'signed-out' });
+    await telling;
+    expect(told).toHaveBeenCalled();
+  });
+
+  it('never holds a sign-out up: no extension, one that refuses, an older copy or a silent one', async () => {
+    await tellExtensionSignedOut({ runtime: undefined });
+    await tellExtensionSignedOut({ runtime: {} });
+    await tellExtensionSignedOut({
+      runtime: {
+        sendMessage: () => {
+          throw new Error('Extension context invalidated');
+        },
+      },
+    });
+    const older = {
+      lastError: { message: 'The message port closed before a response was received.' },
+      sendMessage: (_id: string, _m: unknown, reply: (r: unknown) => void) => reply(undefined),
+    };
+    await tellExtensionSignedOut({ runtime: older });
+    await tellExtensionSignedOut({ runtime: { sendMessage: () => undefined }, timeoutMs: 5 });
   });
 });

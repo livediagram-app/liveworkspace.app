@@ -1,6 +1,7 @@
 // A chrome.* stand-in for the tests: storage in memory, listeners collected, calls recorded.
 import { configure } from '@testing-library/dom';
 import { vi } from 'vitest';
+import { forgetCached } from '../shared/cached';
 
 // A find waits one second. Under coverage the first draw of a page can take longer than that on a busy CI runner (the
 // new tab's did, on main), so there it waits ten, inside the 30 the shared config gives the test (docs/ci.md "Speed
@@ -117,7 +118,8 @@ export function resetChrome() {
     alarms: { create: vi.fn(), onAlarm: event() },
     notifications: {
       create: vi.fn(),
-      clear: vi.fn(),
+      clear: vi.fn(async () => true),
+      getAll: vi.fn(async (): Promise<Record<string, true>> => ({})),
       onClicked: event(),
       onButtonClicked: event(),
     },
@@ -125,6 +127,11 @@ export function resetChrome() {
       create: vi.fn(),
       removeAll: vi.fn((cb?: () => void) => cb?.()),
       onClicked: event(),
+    },
+    // The page that clears the kept lists, which share this test's localStorage.
+    offscreen: {
+      createDocument: vi.fn(async (_page: { url: string; reasons: string[] }) => forgetCached()),
+      closeDocument: vi.fn(async () => undefined),
     },
     commands: { onCommand: event() },
     search: { query: vi.fn() },

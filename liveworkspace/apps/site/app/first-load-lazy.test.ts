@@ -96,6 +96,13 @@ describe('the header on every page’s first load', () => {
 });
 
 describe('what a visitor never needs', () => {
+  it('signing out loads its steps only when someone signs out', () => {
+    // Telling the browser extension there put blog/sprint-retrospective.html past its budget (Work Tracker 2215).
+    const imports = staticImports(read('lib/session.ts'));
+    expect(imports.filter((p) => /sign-out/.test(p))).toEqual([]);
+    expect(read('lib/session.ts')).toContain("import('./sign-out-steps')");
+  });
+
   it('the cookie choice fetches the settings store only for someone signed in', () => {
     // The store brought the account API, the catalogues' loaders and every error's words, about 2.9 KiB on `/`.
     const src = read('components/SiteConsentNotice.tsx');

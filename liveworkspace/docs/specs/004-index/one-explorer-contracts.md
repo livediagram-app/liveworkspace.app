@@ -687,7 +687,8 @@ is made the space's first, here and in media, and `503` answers when media can't
 - **Deleted**: their folders, opens (Recent), use
   days (Most Used), Shared with me rows, placement defaults, their calendar feeds ([Calendar feeds](#calendar-feeds)),
   the suggested edits waiting on them by name on other people's items ([Inbox](#inbox)), the notices an
-  automation's Notify step left in their Inbox, on anyone's items,
+  automation's Notify step left in their Inbox, on anyone's items, every Offline pointer entry of theirs, from every
+  browser and app ([Offline pointers](#offline-pointers)),
   their own old `favourited` events (what is left of Favourites, removed,
   [one-explorer.md "Favourites removed"](one-explorer.md#favourites-removed)), and the guests merged into them
   (`person_aliases`, [Becoming an account](#guests)), so no grant names those keys again (a copy stays only for
@@ -1852,6 +1853,10 @@ itemTitle, itemTeamId, byName, at, live}`. One indexed query, from `item_call_in
   has none); **what** (the text's first line) and the item; and **why** as a bolt and **Automation**. Its pane shows
   the whole text and which rule sent it, with Open in the app (the item). It asks nothing, so it is never counted.
   **Automations** joins the filter while one is listed (or it is the choice) (`Activity·Changed` `Automations`).
+  A message is listed for 30 days (`AUTOMATION_NOTICE_DAYS`) and then deleted by the daily run (`sweepAutomationNotices`):
+  the run uses the age the list does, so nothing still listed is ever deleted. It takes the oldest first, at most 10,000
+  a run, the rest the next day. It deletes messages alone: a card's status moves in the same table, comment threads,
+  actions and updates are never its to take.
 - **Courses** (liveknowledge's [Courses](../../../../liveknowledge/docs/specs/030-knowledgebase/courses.md)):
   `courses` answers each open course whose audience holds me (above, `PUT /app/items/:id/courses`) and that I have not
   passed, on items I reach or, for `organisation`, on any item of my organisation (the course lets me read its pages),
@@ -2046,6 +2051,11 @@ never content. Kept in the index Worker's KV namespace `OFFLINE_POINTERS`, not i
   other entries are listed by prefix (`<owner>:`), the newest 30 by their metadata. `here` is true for this browser's.
   An id in this browser's entries, live or archived, hides the same id in another's, live or archived. A guest has one browser, so only its own are read.
   Refused: no browser (`403 forbidden`).
+- **A closed account's go at once**, with the rest of what the index holds for it ([Closing an
+  account](#closing-an-account)): every entry under `<owner>:`, deleted first, so a slow purge never leaves them
+  behind. Nobody else's is touched, a file of theirs in a shared space included: their note is under their own id.
+  The purge is not done until they are gone, so a failure is tried again by the cron, and the runs of the two hours
+  after catch one an open tab sent late.
 - **Archived ones are a list of their own, not a mark on an item**, so that nothing older takes one for a live file: an index that doesn't know `archived` reads `items` alone and keeps no trace of the rest, a site that doesn't reads `items` alone, and an entry read by an older index lists its live ones. An app that doesn't know it sends `items` alone. A newer app on an older index sends its archived ones again on its next change or its daily send.
 - **Without the binding** (a self-hosted index with no KV namespace) `GET` answers `{ items: [], archived: [] }` and `PUT` `204`,
   writing nothing: the Explorer on liveworkspace.app lists no Offline items.

@@ -2068,7 +2068,7 @@ the address's fragment (Work Tracker 2018) was fragile and is gone.
 - **Where it is kept.** The index Worker's KV namespace (`OFFLINE_POINTERS`), under `<owner>:<browser>:<app>`,
   for 45 days from its last write (`expirationTtl`, `OFFLINE_POINTERS_TTL_SECONDS`, the same 45 days as a guest token,
   accounts.md "Guests"). Each write starts the 45 days again, so a person who keeps coming back never loses theirs and
-  one nobody comes back to goes by itself.
+  one nobody comes back to goes by itself. Closing the account deletes every one of its entries at once.
 - **Owner and browser come from the token**, never the body. A guest: both are the guest id (`guest_…`, one per
   browser and the same on every app and on liveworkspace.app, accounts.md "Guests"). Signed in: the account, and the
   accounts session the token was minted under (its `sid`). One sign-in in one browser is one session on
