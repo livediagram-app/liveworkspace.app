@@ -448,7 +448,7 @@ export const EXPLORER_VIEW = chart(
   'UI',
   'Toggled',
   'Explorer View',
-  'The Explorer switched between cards and a list.',
+  'The Explorer switched between cards and details.',
   { typeIn: (type) => (type ?? '').startsWith('ExplorerView'), rising: 'neutral' },
 );
 

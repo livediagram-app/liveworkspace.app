@@ -10,6 +10,12 @@ describe('isRetiredExplorerEvent', () => {
     expect(isRetiredExplorerEvent('Home', 'Opened', null)).toBe(false);
   });
 
+  it('retires the switch to List View, not the two views that stay', () => {
+    expect(isRetiredExplorerEvent('UI', 'Toggled', 'ExplorerViewList')).toBe(true);
+    expect(isRetiredExplorerEvent('UI', 'Toggled', 'ExplorerViewCard')).toBe(false);
+    expect(isRetiredExplorerEvent('UI', 'Toggled', 'ExplorerViewDetails')).toBe(false);
+  });
+
   it('retires the whole Timeline category and What Happened', () => {
     expect(isRetiredExplorerEvent('Timeline', 'Opened', 'Landing')).toBe(true);
     expect(isRetiredExplorerEvent('Timeline', 'Loaded', null)).toBe(true);
