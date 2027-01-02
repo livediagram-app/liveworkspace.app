@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // The Privacy Policy's words for when stored data ends, each true of the code it describes: the All Apps help's usage
 // events (apps/help/lib/all-apps-usage.ts), the extension at a sign-out (apps/extension/src/background/kept.ts),
-// automation messages and a closed account's Offline notes (apps/index/src automation-step-notices.ts,
-// offline-pointers.ts).
+// automation messages, a card's status moves and a closed account's Offline notes (apps/index/src
+// automation-step-notices.ts, card-notices.ts, offline-pointers.ts).
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import Privacy from './page';
@@ -21,6 +21,7 @@ describe('the Privacy Policy on when stored data ends', () => {
     'it deletes them when it next starts',
     'shows for 30 days, and a daily clean-up then deletes it',
     'Closing your account deletes it at once',
+    'A plan card’s status moves leave its assignees’ Inbox after 30 days too, but stay stored with the plan',
   ])('says: %s', (words) => expect(said()).toContain(words));
 
   it.each([

@@ -146,11 +146,13 @@ export const DATA_SECTIONS: LegalSection[] = [
           it, whether it is resolved or done, and the name of its latest author with the start of
           the latest comment (up to 500 characters); other Inbox updates are kept 14 days. A message
           an automation sends to your Inbox shows for 30 days, and a daily clean-up then deletes it.
-          A space&rsquo;s admins see a log of what was done to the space&rsquo;s items and settings,
-          and by whom, kept for 365 days. For a call started from a document, the document keeps a
-          record of it for its Meetings: when it started and ended, the names of the people who were
-          in it (up to 50), and the page its summary was written to and the plan its actions were
-          sent to. An invitation to a call waits in the Inbox for a day.
+          A plan card&rsquo;s status moves leave its assignees&rsquo; Inbox after 30 days too, but
+          stay stored with the plan. A space&rsquo;s admins see a log of what was done to the
+          space&rsquo;s items and settings, and by whom, kept for 365 days. For a call started from
+          a document, the document keeps a record of it for its Meetings: when it started and ended,
+          the names of the people who were in it (up to 50), and the page its summary was written to
+          and the plan its actions were sent to. An invitation to a call waits in the Inbox for a
+          day.
         </li>
         <li>
           <strong>Asking for access or approval.</strong> If you ask to open something, we keep your
