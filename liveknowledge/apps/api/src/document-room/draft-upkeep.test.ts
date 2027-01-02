@@ -54,6 +54,21 @@ describe('dropping stale drafts', () => {
     expect(r.read('none').rev).toBe(3);
   });
 
+  it('takes off what the draft held, so a comment in it is never told of', () => {
+    const r = room();
+    const note = (id: string) => ({ id, type: 'article-note', x: 0, y: 0, width: 32, height: 32 });
+    const marked = (id: string) => ({
+      blocks: [{ id: 'a', type: 'paragraph', runs: [{ text: 'x', note: id }] }],
+    });
+    r.put('old', {
+      elements: [note('saved'), note('held')],
+      articles: { 'art-1': marked('saved'), draft: marked('held') },
+      draft: { by: 'P', at: NOW - DRAFT_KEEP_MS, base: {} },
+    });
+    expect(dropStaleDrafts(r.sql, NOW)).toBe(1);
+    expect((r.read('old').data.elements as { id: string }[]).map((e) => e.id)).toEqual(['saved']);
+  });
+
   it('never throws: a failure is logged and drops nothing', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const broken = {
