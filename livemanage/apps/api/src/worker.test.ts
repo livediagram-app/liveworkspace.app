@@ -407,7 +407,7 @@ describe('who may do what', () => {
     const { body } = await send('pat', 'GET', 'persons?shared=1');
     // Every field there is (docs/specs/013-workspace/privacy.md): one more is a new way out of someone's file.
     const row = {
-      ownerId: 'user_owner',
+      ownerId: '',
       folderId: null,
       teamId: null,
       createdAt: 1,

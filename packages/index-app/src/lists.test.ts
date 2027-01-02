@@ -216,6 +216,14 @@ describe('sharedRowsOf', () => {
     expect(names.mock.calls).toEqual([[['bo', 'cy']]]);
   });
 
+  it('hands the reader no owner id and no link code', async () => {
+    const whole = (item: Item) => ({ id: item.id, ownerId: item.ownerId, shareCode: 'CODE' });
+    const names = async () => new Map([['bo', { name: 'Bo' }]]);
+    expect(await sharedRowsOf([shared('1', 'bo')], whole, names)).toEqual([
+      { id: '1', ownerId: '', shareCode: null, ...row, ownerName: 'Bo' },
+    ]);
+  });
+
   it('asks for no name when only teams’ items are shared', async () => {
     const names = vi.fn(async () => new Map<string, { name: string }>());
     expect(await sharedRowsOf([shared('4', 'di', 't1')], summaryOf, names)).toHaveLength(1);

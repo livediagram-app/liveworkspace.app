@@ -140,8 +140,12 @@ export async function sharedRowsOf(
   const names = owners.length ? await ownerNames(owners) : null;
   return shared.map(({ item, level }) => {
     const ownerName = item.teamId === null ? names?.get(item.ownerId)?.name : undefined;
+    const summary: Record<string, unknown> = { ...summaryOf(item) };
+    // The reader is not the owner, so is handed neither the owner's id nor a link code (api-kit redact-item.ts).
+    if ('ownerId' in summary) summary.ownerId = '';
+    if ('shareCode' in summary) summary.shareCode = null;
     return {
-      ...summaryOf(item),
+      ...summary,
       folderId: null,
       teamId: null,
       role: level,
