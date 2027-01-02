@@ -136,12 +136,12 @@ export function ProjectThumbnail({
     };
   }, [offline, empty, visible, ownerId, projectId, version, shareCode, fetchKey]);
 
-  // Offline Mode (docs/specs/006-project/offline-mode.md): the browser it lives in, on a wash of
+  // Offline Mode (docs/specs/006-project/offline-mode.md): this app's logo and the Offline mark, on a wash of
   // the app's accent (the Explorer's LocalPreview, as its Offline rows draw it), no fetch, no snapshot.
   if (offline) {
     return (
       <span ref={ref} aria-hidden className={`flex shrink-0 overflow-hidden ${className}`}>
-        <LocalPreview app="liveplanner" iconSize={16} className="h-full w-full" />
+        <LocalPreview app="liveplanner" iconSize={16} mark className="h-full w-full" />
       </span>
     );
   }

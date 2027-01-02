@@ -136,12 +136,12 @@ export function DocumentThumbnail({
     };
   }, [offline, empty, visible, ownerId, documentId, version, shareCode, fetchKey]);
 
-  // Offline Mode (docs/specs/006-document/offline-mode.md): the browser it lives in, on a wash of
+  // Offline Mode (docs/specs/006-document/offline-mode.md): this app's logo and the Offline mark, on a wash of
   // the app's accent (the Explorer's LocalPreview, as its Offline rows draw it), no fetch, no snapshot.
   if (offline) {
     return (
       <span ref={ref} aria-hidden className={`flex shrink-0 overflow-hidden ${className}`}>
-        <LocalPreview app="livedocuments" iconSize={16} className="h-full w-full" />
+        <LocalPreview app="livedocuments" iconSize={16} mark className="h-full w-full" />
       </span>
     );
   }
