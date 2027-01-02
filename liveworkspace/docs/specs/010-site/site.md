@@ -204,14 +204,25 @@ moves between them, and the one account that joins them.
    code (`BrandMark`'s `loop` in `@liveworkspace/brand`). It turns only while the orbit is on the screen and the tab
    is shown, settling home when either ends; reduced motion holds it at rest. Its frames rewrite only the prism's own
    paths, inside a disc that is its own layer with layout and paint contained, so nothing else on the page lays out or
-   repaints for it. Every listed app's prism
-   is evenly spaced on one ring round it, clockwise from the top in the order work moves through them,
-   each joined to the centre by a dashed line in its accent with a slow current along it. Each app is a tile with
-   its prism, its name under it ("live" in its colour), and what it makes ("Boards · sheets · forms") shown on hover
-   or focus; each is a link to its site that lifts and rings in its accent on hover. Two people are at work on the
-   ring as cursors (Ada by livediagram, Jo by liveknowledge); no cards, no characters, nothing held. **Phones**
+   repaints for it. Round it
+   are the apps of **one category at a time** (Work Tracker 2202, owner: "when we have lots and lots of sites, I think it
+   just becomes really confusing"): Work, Knowledge or People, as
+   [the one list](site-switcher.md#the-list) groups them, chosen by a pill of tabs under the orbit. Each app is a tile on
+   the outer ring with its prism, its name under it ("live" in its colour), a glow of its colour behind it, a dashed line
+   flowing from it to the centre, and what it makes ("Boards · sheets · forms") shown on hover or focus; each is a link
+   to its site that lifts and rings in its accent on hover. They are spaced evenly round the ring, level from side to
+   side: three stand upper left, upper right and at the bottom, four in the corners, five with two at the top and one at
+   the bottom; two stand lower left and upper right, and one upper right (`ringPoint`). A line that would cross an app's name stops just under it (`lineLength`).
+   **It moves on by itself** every 4.5 seconds and round again, until someone picks a tab, which stops it for the
+   visit. It also waits while the pointer is over it, while focus is in it, while the tab is hidden and while it is off
+   the screen, and never moves with reduced motion. A quiet pause button beside the tabs, there while it moves by
+   itself, holds all of its movement (the tabs, the lines, the prism, the cursor), and starts it again. The tiles come in
+   with a short fade and settle. The tabs are a tab list: Left, Right, Home and End move along it. **Every app's link is
+   in the page's HTML** whichever tab shows, and with no script the first category shows; the unseen ones are `inert`, so
+   nothing hidden takes focus. The orbit's box never changes size, so moving on shifts nothing. One person is at work
+   in it as a cursor (Ada, near the top); no cards, no characters, nothing held. **Phones**
    (below `sm`): the hero is centred, the calls to action stacked at the full width, and the orbit stays, smaller,
-   under the promises, its names smaller, with no cursors and no hover labels; it is the phone's list of the apps.
+   under the promises, its names smaller, with no cursor and no hover labels, the tabs under it; it is the phone's list of the apps.
    The orbit carries no tour. **Height** (Work Tracker 1669, Thomas: the quieter hero "doesn't need to be quite as
    tall", still spacious, with "at least part of the next section" on the screen): from `sm` it fills the first
    screen under the 64px header less a 9rem peek (`--hero-tall-peek`), so the tour band shows below it at 1280x720,
@@ -220,13 +231,14 @@ moves between them, and the one account that joins them.
    and below the words at 1920x1080 and 312px at 2560x1440) and never shorter than its content, the words and the
    prism centred in it with at most a few rem over the padding on any screen
    (the products' shared `hero-tall` stylesheet from `@liveworkspace/marketing-site`, the header's height handed over
-   as `--hero-tall-header`). From `lg` the orbit is 520px wide on a tall screen and shrinks with a short one (the
-   screen's height less 16rem, never under 400px), so a laptop's hero ends above the fold; the padding round the
+   as `--hero-tall-header`). From `lg` the orbit is 440px wide on a tall screen and shrinks with a short one (the
+   screen's height less 21.5rem, never under 320px), which leaves the tabs their room, so a laptop's hero ends above the fold; the padding round the
    words is 2.5rem above and 3rem below there. A phone keeps its content's height, with a little less padding and a
    smaller gap between the words and the orbit. **Paint:** the
    soft glow of each app's colour behind the prism is a radial gradient that fades out on its own, never a CSS
    `filter` blur, and nothing over the art (the app tiles and the calls to action) uses `backdrop-filter`;
-   the tiles are near-opaque instead. A large blur repainted in tiles, and backdrop layers sampling it, re-rasterise
+   the tiles are near-opaque instead. What moves is opacity and transform alone: each app's line is a strip of dashes slid
+   along inside its own clipped box, never an animated stroke, which repaints the art on every frame. A large blur repainted in tiles, and backdrop layers sampling it, re-rasterise
    when iPad Safari repaints under a touch (a long press, a press-and-drag scroll, a link's lift), and the colours
    broke there. A gradient paints the same in every layer. The legal pages' title glows follow the same rule, and
    `hero-paint-guard.test.ts` holds both.

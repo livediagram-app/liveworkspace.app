@@ -26,6 +26,8 @@ describe('a launched app (livehuddle)', () => {
       name: 'livehuddle',
       url: siteUrl('livehuddle.app', 'https://www.livehuddle.app'),
       pitch: 'Meet up in shared Spaces',
+      category: 'people',
+      makes: 'Spaces · rooms · calls',
       accent: '#10b981',
       deep: '#047857',
       light: '#34d399',

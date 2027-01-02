@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // Pick an App lists livesites in every build, with its guide count (liveworkspace/docs/specs/017-help/help-centre.md
-// "Choosing an app"): only the header's site switcher and the footer leave it out.
+// "Choosing an app"): only the site headers and the footer leave it out.
 afterEach(() => {
   cleanup();
   vi.unstubAllEnvs();

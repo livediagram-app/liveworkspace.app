@@ -9,6 +9,21 @@
   }
 }
 
+/* The orbit's lines: the dashes slide one dash and gap towards the centre, inside the line's own clipped box. */
+@keyframes lw-stream {
+  to {
+    transform: translateX(-12px);
+  }
+}
+
+/* The orbit's tiles, coming in as their category does. */
+@keyframes lw-settle {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.88);
+  }
+}
+
 @keyframes lw-drift-a {
   0%,
   100% {
@@ -80,6 +95,36 @@
   animation: lw-flow 2.4s linear infinite;
 }
 
+/* One category of the orbit (components/landing/HubStage.tsx): the one showing fades in as the last fades out. */
+.lw-set {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 180ms ease-out,
+    visibility 0s 180ms;
+}
+
+.lw-set[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 360ms ease-out 60ms;
+}
+
+.lw-set[data-on] .lw-stream {
+  animation: lw-stream 720ms linear infinite;
+  will-change: transform;
+}
+
+/* Not on the page's first paint: only once the orbit has moved on. */
+[data-hub-moved] .lw-set[data-on] .lw-settle {
+  animation: lw-settle 480ms cubic-bezier(0.22, 1, 0.36, 1) calc(60ms + var(--hub-i) * 60ms) both;
+}
+
+/* Its pause button holds all of it. */
+[data-hub-still] :is(.lw-stream, .lw-ping, .lw-drift-a) {
+  animation-play-state: paused;
+}
+
 .lw-drift-a {
   animation: lw-drift-a 9s ease-in-out infinite;
 }
@@ -107,6 +152,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lw-set,
+  .lw-set[data-on] {
+    transition: none;
+  }
+
+  .lw-set[data-on] .lw-stream,
+  [data-hub-moved] .lw-set[data-on] .lw-settle,
   .lw-flow,
   .lw-drift-a,
   .lw-drift-b,

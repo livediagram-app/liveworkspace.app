@@ -2201,6 +2201,29 @@ still says how many (Work Tracker 1786). Each logo fills its disc (24px on the b
 mark the host hands in: a host's mark has no size of its own, and Safari drew it at 300px, a grey prism over the header,
 the hero's Help and its close on an iPhone (Work Tracker 1832).
 
+#### Which Apps, by category
+
+The picker groups the apps as the site switcher and the front door do (Work Tracker 2202), from
+[the one list](../010-site/site-switcher.md#the-list), so adding an app lengthens one category rather than the picker.
+
+- **The panel** (from `sm`, 545px, hung from the button's right edge) has two columns. On the left "Which Apps", the
+  **All Apps** row, then a row a category: a checkbox, its name, how many of its apps are ticked ("3 of 3") and a
+  chevron. On the right are the apps of the category being looked at, each with a checkbox, its logo, its name and what it
+  makes.
+- **Looking is not choosing.** Pointing at a category, focusing it, or pressing its name or chevron only shows its apps.
+  Its checkbox ticks every one of its apps, or clears them all when all are ticked. With some ticked it shows a dash.
+- **All Apps** ticked means no filter, so every category then reads "0 of 3" with its boxes empty. Ticking it clears the
+  rest, and ticking every app is the same as All Apps, as before.
+- **It opens** on the first category with something ticked, else the category of the app the person came from, else Work.
+- **The button** shows a category's name and logos ("Work") when exactly its apps are chosen. Any other choice reads as
+  above: one app's name, "4 Apps", or All Apps.
+- **On a phone** it is the bottom sheet: All Apps, the categories as the same bar of tabs the switcher has, **All of Work**
+  with its checkbox, then that category's apps.
+- **Keyboard:** Up and Down move in a column, Right goes from a category to its apps and Left comes back, Space ticks,
+  Tab goes through every control in turn and Escape closes. Every row is 44px tall to a finger.
+- The address is unchanged: `?apps=` still names the apps, never a category, so an old link keeps its meaning when a
+  category gains an app.
+
 **Where Which apps starts** (owner, 2026-12-29, Work Tracker 2051: "when I open the explorer from the landing page of an
 app - it should filter the all apps to that app by default. But not when I come from the editor"). An app's own pages (its
 landing page, help centre and telemetry dashboard: the header's Explorer or Open Explorer, the footer's Explorer and the

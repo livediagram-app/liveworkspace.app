@@ -106,7 +106,7 @@ describe('the welcome', () => {
     // The count follows the apps one account signs in to, never a number typed in the copy.
     expect(sent[0]!.text).toContain(`signs you in to ${appCountWord(LISTED)} apps`);
     expect(appCountWord()).toBe('eight');
-    // livesites is hidden in the headers, switchers and footers alone, so production's welcome counts and names it.
+    // livesites is hidden in the headers and footers alone, so production's welcome counts and names it.
     expect(appCountWord(LISTED)).toBe('eight');
     expect(sent[0]!.text).toContain('livesites (https://www.livesites.app)');
     expect(appCountWord(12)).toBe('12');

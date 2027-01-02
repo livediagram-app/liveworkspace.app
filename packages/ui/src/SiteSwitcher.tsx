@@ -1,7 +1,8 @@
 'use client';
 
-// The site switcher (liveworkspace/docs/specs/010-site/site-switcher.md): hover the logo and a card lists
-// liveworkspace.app, then each app, one click to any of them. It wraps whatever logo the header
+// The site switcher (liveworkspace/docs/specs/010-site/site-switcher.md): hover the logo and a card shows the apps by
+// category, a rail of Work, Knowledge and People with the chosen one's apps beside it, and liveworkspace across the foot,
+// one click to any of them. It wraps whatever logo the header
 // draws (the Brand, tinted or not), so the logo itself still links home.
 //
 // Opens three ways: hover on a pointer (CSS group-hover, the chevron fading in to say so), a tap on
@@ -16,16 +17,21 @@
 
 import { BrandMark, type BrandApp } from '@liveworkspace/brand';
 import {
+  appsByCategory,
   listedAppSites,
   PLATFORM_SITE,
-  SITES,
   siteHrefFrom,
+  type AppCategory,
+  type AppSite,
   type Site,
   type SiteId,
 } from '@liveworkspace/sites';
 import {
   memo,
   useCallback,
+  useEffect,
+  useId,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -34,13 +40,17 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
-import { ChevronDownIcon } from './icons/navigation';
+import { ChevronDownIcon, ChevronRightIcon } from './icons/navigation';
 import { useMenu, useMenuButton } from './menu';
+import { RailList } from './rail-list/RailList';
+import type { TabbedLists } from './rail-list/TabbedLists';
 import { isTouchTap } from './touch-tap';
 import { useClickOutside } from './useClickOutside';
+import { useMediaQuery } from './useMediaQuery';
 
-// The apps the switcher lists (integrating-an-app.md "Hidden in some places"), its phone card's too.
 const LISTED = listedAppSites('switcher');
+// Below `sm`: the card is as wide as the page, and its categories are tabs.
+const PHONE = '(max-width: 639.98px)';
 
 const subscribeNever = () => () => {};
 const pageHost = () => window.location.host;
@@ -68,6 +78,7 @@ export function SiteSwitcher({
   app,
   current,
   hrefFor,
+  sites = LISTED,
   children,
   className = '',
 }: {
@@ -77,6 +88,8 @@ export function SiteSwitcher({
   current: SiteId;
   // Where each site's row leads (its home when absent).
   hrefFor?: ((site: Site) => string) | null;
+  // The apps it lists; only a test hands in others.
+  sites?: readonly AppSite[];
   // The logo.
   children: ReactNode;
   className?: string;
@@ -85,9 +98,27 @@ export function SiteSwitcher({
     useMenuButton();
   // Where the logo leads, kept once a tap on it opened the card: the current site's row goes there instead.
   const [logoHref, setLogoHref] = useState<string | null>(null);
-  // The site the preview pane shows: the one pointed at or focused, else the current one.
-  const [preview, setPreview] = useState<Site | null>(null);
-  const shown = preview ?? SITES.find((site) => site.id === current) ?? PLATFORM_SITE;
+  const groups = useMemo(() => appsByCategory(sites), [sites]);
+  // The category looked at; until one is, the one the current site is in (Work from liveworkspace).
+  const [chosen, setChosen] = useState<string | null>(null);
+  const home = groups.find(({ apps }) => apps.some(({ id }) => id === current)) ?? groups[0];
+  const shown = chosen ?? home?.id ?? '';
+  // Whether the card has been wanted yet: what only an open card needs (the rail's logos, the phone's form) waits for it.
+  const [wanted, setWanted] = useState(false);
+  const [wasOpen, setWasOpen] = useState(false);
+  // The phone's form is its own chunk, fetched once the page is up on a phone, so no page's first load carries it
+  // (blueprints/site.md "Performance and limits"). Should a tap beat it, the card opens in its wide form meanwhile.
+  const narrow = useMediaQuery(PHONE);
+  const [Tabbed, setTabbed] = useState<typeof TabbedLists | null>(null);
+  useEffect(() => {
+    if (!narrow) return;
+    import('./rail-list/TabbedLists').then(
+      (m) => setTabbed(() => m.TabbedLists),
+      () => {},
+    );
+  }, [narrow]);
+  const Phone = narrow && wanted ? Tabbed : null;
+  const idBase = useId();
   const ref = useRef<HTMLDivElement>(null);
   // The pointer that pressed the logo last, read at its click: iOS Safari's click from a tap can name a mouse.
   const pressedWith = useRef<string | null>(null);
@@ -99,6 +130,12 @@ export function SiteSwitcher({
     label: MENU_LABEL,
   });
   useClickOutside(ref, close, open);
+  // Each opening starts on the current site's category.
+  if (open && !wasOpen) {
+    setWasOpen(true);
+    setWanted(true);
+    setChosen(null);
+  } else if (!open && wasOpen) setWasOpen(false);
   // A row picked: the card closes, and a row that leads to this very page (the current site's, on its home) goes
   // nowhere rather than reloading it (Work Tracker 1866).
   const onPick = useCallback(
@@ -132,10 +169,40 @@ export function SiteSwitcher({
     openMenu('checked');
   };
 
+  const list = (group: AppCategory<AppSite>) => (
+    <div className="flex flex-col p-1.5">
+      {group.apps.map((site) => (
+        <SiteRow
+          key={site.id}
+          app={app}
+          site={site}
+          line={site.makes}
+          href={hrefOf(site)}
+          isCurrent={site.id === current}
+          onPick={onPick}
+        />
+      ))}
+    </div>
+  );
+  const platform = (
+    <SiteRow
+      app={app}
+      site={PLATFORM_SITE}
+      line={PLATFORM_SITE.pitch}
+      href={hrefOf(PLATFORM_SITE)}
+      isCurrent={current === PLATFORM_SITE.id}
+      onPick={onPick}
+      platform
+    />
+  );
+
   return (
     <div
       ref={ref}
-      onPointerEnter={() => setPreview(null)}
+      onPointerEnter={() => {
+        setWanted(true);
+        if (!open) setChosen(null);
+      }}
       className={`group/sites relative flex items-center ${className}`}
     >
       {/* No box of its own (an inline style, so no app's stylesheet has to generate it): the logo stays the flex item. */}
@@ -168,70 +235,111 @@ export function SiteSwitcher({
           `fixed`: a header with a backdrop blur is the box a fixed child is placed in, which put the card above
           the screen. */}
       <div
-        onPointerLeave={() => setPreview(null)}
         className={`absolute left-0 top-full z-50 pt-2 transition-all duration-micro group-hover/sites:visible group-hover/sites:opacity-100 ${
           open ? 'visible opacity-100' : 'invisible opacity-0'
         }`}
       >
-        {/* The list, then the preview pane on the right; on a phone the pane is a strip above the list, which
-            is two columns of tap targets (the spec's "The card"). */}
         <div
           ref={attach}
           {...surfaceProps}
-          className="grid w-[29rem] max-sm:w-[calc(100vw-2rem)] overflow-hidden outline-none rounded-xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10 sm:grid-cols-[12.5rem_minmax(0,1fr)] dark:border-slate-700 dark:bg-slate-800 dark:shadow-black/30"
+          className="w-[33.5rem] max-w-[calc(100vw-2rem)] overflow-hidden outline-none rounded-xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10 max-sm:w-[calc(100vw-2rem)] dark:border-slate-700 dark:bg-slate-800 dark:shadow-black/30"
         >
-          <SitePreview
-            app={app}
-            site={shown}
-            href={hrefOf(shown)}
-            isCurrent={shown.id === current}
-            onPick={onPick}
-          />
-          <AccountStrip
-            app={app}
-            href={hrefOf(PLATFORM_SITE)}
-            isCurrent={current === PLATFORM_SITE.id}
-            onPick={onPick}
-          />
-          <div className="grid content-start gap-px p-1.5 min-[360px]:max-sm:grid-cols-2 sm:order-first sm:border-r sm:border-slate-200 sm:dark:border-slate-700">
-            {LISTED.map((site) => (
-              <SiteRow
-                key={site.id}
-                app={app}
-                site={site}
-                href={hrefOf(site)}
-                current={current}
-                onPick={onPick}
-                onShow={setPreview}
-              />
-            ))}
-            <div
-              role="separator"
-              className="mx-2 my-1 border-t border-slate-200 max-sm:hidden dark:border-slate-700"
+          {Phone ? (
+            <Phone
+              groups={groups}
+              shown={shown}
+              onShow={setChosen}
+              label="Categories"
+              idBase={idBase}
+              inMenu
+              head={
+                <div className="border-b border-slate-200 dark:border-slate-700">{platform}</div>
+              }
+              list={list}
+              barClassName="m-2 mb-0.5"
             />
-            <SiteRow
-              app={app}
-              site={PLATFORM_SITE}
-              href={hrefOf(PLATFORM_SITE)}
-              current={current}
-              onPick={onPick}
-              onShow={setPreview}
-              phoneHidden
+          ) : (
+            <RailList
+              groups={groups}
+              shown={shown}
+              onShow={setChosen}
+              railLabel="Categories"
+              className="grid-cols-[13rem_minmax(0,1fr)]"
+              railClassName="flex flex-col gap-px border-r border-slate-200 bg-slate-50 p-1.5 dark:border-slate-700 dark:bg-slate-900/40"
+              row={(group, on) => <CategoryRow app={app} group={group} on={on} logos={wanted} />}
+              list={list}
+              foot={
+                <div className="border-t border-slate-200 dark:border-slate-700">{platform}</div>
+              }
             />
-          </div>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-// "live" in the site's colour, deep on light and its accent on dark, as each site's own header draws it; the name
+const ROW_RING =
+  'outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 dark:focus-visible:ring-brand-400';
+
+// A category in the rail: its name over its apps' logos. One of a set in the menu, so opening the card from the keyboard
+// starts on the chosen one.
+function CategoryRow({
+  app,
+  group,
+  on,
+  logos,
+}: {
+  app: BrandApp;
+  group: AppCategory<AppSite>;
+  on: boolean;
+  // Drawn once the card is first wanted: every page carries this card, and few open it.
+  logos: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="menuitemradio"
+      aria-checked={on}
+      tabIndex={-1}
+      data-arrow="name"
+      className={`flex h-16 w-full cursor-pointer items-center gap-2 rounded-lg border px-3 text-left transition-colors duration-micro ${ROW_RING} ${
+        on
+          ? 'border-slate-200 bg-white shadow-sm dark:border-slate-600 dark:bg-slate-700'
+          : 'border-transparent hover:bg-slate-100 active:bg-slate-200/70 dark:hover:bg-slate-700/50 dark:active:bg-slate-700'
+      }`}
+    >
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span className="text-[15px] leading-none font-semibold text-slate-800 dark:text-slate-100">
+          {group.name}
+        </span>
+        <span aria-hidden="true" className="flex h-4 items-center [&>*+*]:-ml-1">
+          {logos
+            ? group.apps.map((site) => (
+                <BrandMark
+                  key={site.id}
+                  app={app}
+                  accentColor={site.accent}
+                  className="size-4 shrink-0"
+                />
+              ))
+            : null}
+        </span>
+      </span>
+      {on ? (
+        <ChevronRightIcon size={14} className="shrink-0 text-slate-400 dark:text-slate-300" />
+      ) : null}
+    </button>
+  );
+}
+
+// "live" in the site's colour, deep on light and its light shade on dark, as each site's own header draws it; the name
 // without ".app" (the row already links to the site).
-function Wordmark({ site, className }: { site: Site; className: string }) {
+function Wordmark({ site }: { site: Site }) {
   return (
     <span
-      className={`${className} truncate text-slate-800 dark:text-slate-100`}
-      style={{ '--site-ink': site.deep, '--site-ink-dark': site.accent } as CSSProperties}
+      className="truncate text-sm leading-tight font-semibold text-slate-800 dark:text-slate-100"
+      style={{ '--site-ink': site.deep, '--site-ink-dark': site.light } as CSSProperties}
     >
       <span className="text-[var(--site-ink)] dark:text-[var(--site-ink-dark)]">live</span>
       {site.name.replace(/^live/, '')}
@@ -239,140 +347,61 @@ function Wordmark({ site, className }: { site: Site; className: string }) {
   );
 }
 
-// The site pointed at (the current one until then): large, tinted, with its pitch. Not on a phone, where nothing
-// points, so nothing would change it. A link to where its row goes,
-// kept out of the menu's items, the tab order and the accessibility tree, since the row already is that link.
-function SitePreview({
-  app,
-  site,
-  href,
-  isCurrent,
-  onPick,
-}: {
-  app: BrandApp;
-  site: Site;
-  href: string;
-  isCurrent: boolean;
-  onPick: (e: MouseEvent<HTMLAnchorElement>) => void;
-}) {
-  return (
-    <a
-      href={href}
-      tabIndex={-1}
-      aria-hidden="true"
-      onClick={onPick}
-      data-site-preview={site.id}
-      className="flex min-w-0 flex-col items-start justify-center gap-2 p-5 transition-[background] duration-micro max-sm:hidden"
-      style={{
-        background: `radial-gradient(120% 90% at 30% 0%, color-mix(in srgb, ${site.accent} 20%, transparent), transparent 70%)`,
-      }}
-    >
-      <BrandMark app={app} accentColor={site.accent} className="size-14 shrink-0" />
-      <span className="flex min-w-0 flex-col gap-1">
-        <Wordmark site={site} className="text-xl font-semibold tracking-tight" />
-        <span className="min-h-[2.6em] text-[13px] leading-snug text-slate-500 dark:text-slate-400">
-          {site.pitch}
-        </span>
-      </span>
-      <span
-        className="mt-1 inline-flex rounded-lg px-3 py-1.5 text-xs font-semibold text-white"
-        style={{ background: site.deep }}
-      >
-        {isCurrent ? 'You’re here' : `Open ${site.name}`}
-      </span>
-    </a>
-  );
-}
-
-// On a phone, the account across the top of the card, tinted, with its pitch: the card's one wide target for
-// liveworkspace. Its list row stays for a screen reader, which this strip is hidden from.
-const AccountStrip = memo(function AccountStrip({
-  app,
-  href,
-  isCurrent,
-  onPick,
-}: {
-  app: BrandApp;
-  href: string;
-  isCurrent: boolean;
-  onPick: (e: MouseEvent<HTMLAnchorElement>) => void;
-}) {
-  return (
-    <a
-      href={href}
-      tabIndex={-1}
-      aria-hidden="true"
-      onClick={onPick}
-      data-account-strip
-      className="flex min-w-0 items-center gap-3 border-b border-slate-200 px-4 py-3 sm:hidden dark:border-slate-700"
-      style={{
-        background: `radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, ${PLATFORM_SITE.accent} 22%, transparent), transparent 75%)`,
-      }}
-    >
-      <BrandMark app={app} accentColor={PLATFORM_SITE.accent} className="size-8 shrink-0" />
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <Wordmark site={PLATFORM_SITE} className="text-sm font-semibold" />
-        <span className="truncate text-xs text-slate-500 dark:text-slate-400">
-          {PLATFORM_SITE.pitch}
-        </span>
-      </span>
-      {isCurrent ? (
-        <span className="ml-auto shrink-0 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-          here
-        </span>
-      ) : null}
-    </a>
-  );
-});
-
 const SiteRow = memo(function SiteRow({
   app,
   site,
+  line,
   href,
-  current,
+  isCurrent,
   onPick,
-  onShow,
-  phoneHidden = false,
+  platform = false,
 }: {
   app: BrandApp;
   site: Site;
+  // What an app makes, or what liveworkspace is.
+  line: string;
   href: string;
-  current: SiteId;
+  isCurrent: boolean;
   onPick: (e: MouseEvent<HTMLAnchorElement>) => void;
-  onShow: (site: Site) => void;
-  // Seen only above `sm` (a phone shows the AccountStrip instead); a screen reader still has it.
-  phoneHidden?: boolean;
+  // liveworkspace's own, edge to edge on a grey wash.
+  platform?: boolean;
 }) {
-  const isCurrent = site.id === current;
+  const here = isCurrent ? (
+    <span
+      aria-hidden="true"
+      className="shrink-0 text-[11px] font-medium text-slate-500 dark:text-slate-400"
+    >
+      You’re here
+    </span>
+  ) : null;
   return (
     <a
       href={href}
       role="menuitem"
       tabIndex={-1}
+      data-arrow="name"
+      data-arrow-row=""
       aria-current={isCurrent ? 'page' : undefined}
       onClick={onPick}
-      onPointerEnter={() => onShow(site)}
-      onFocus={() => onShow(site)}
-      className={`flex min-w-0 items-center gap-2.5 rounded-lg px-2.5 py-2 transition max-sm:min-h-11 ${
-        phoneHidden ? 'max-sm:sr-only' : ''
-      } ${
-        isCurrent
-          ? 'bg-slate-100 dark:bg-slate-700/60'
-          : 'hover:bg-slate-100 focus:bg-slate-100 dark:hover:bg-slate-700 dark:focus:bg-slate-700'
+      className={`flex min-w-0 items-center gap-3 transition-colors duration-micro ${ROW_RING} ${
+        platform
+          ? 'h-15 bg-linear-to-r from-slate-200/70 to-transparent px-4 hover:bg-slate-100 active:bg-slate-200/70 dark:from-slate-700/80 dark:hover:bg-slate-700/60 dark:active:bg-slate-700'
+          : 'h-[57px] rounded-lg px-2.5 max-sm:h-[59px] hover:bg-slate-100 active:bg-slate-200/70 dark:hover:bg-slate-700/60 dark:active:bg-slate-700'
       }`}
     >
-      <BrandMark app={app} accentColor={site.accent} className="size-[18px] shrink-0" />
-      <Wordmark site={site} className="min-w-0 text-sm font-semibold" />
-      {/* The pitch, for a screen reader: the row shows the name alone and the preview pane is hidden from it. */}
-      <span className="sr-only">, {site.pitch}</span>
-      {isCurrent ? (
-        <span
-          aria-hidden="true"
-          className="ml-auto shrink-0 text-[11px] font-medium text-slate-500 max-sm:hidden dark:text-slate-400"
-        >
-          here
+      <BrandMark app={app} accentColor={site.accent} className="size-[34px] shrink-0" />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        {/* An app's mark is on its name's line, so the line under it has the row's whole width. */}
+        <span className="flex min-w-0 items-baseline justify-between gap-2">
+          <Wordmark site={site} />
+          {platform ? null : here}
+        </span>{' '}
+        {/* Cut nowhere: beside "You're here" on a 320px phone it takes two lines. */}
+        <span className="truncate text-xs text-slate-500 max-[359px]:leading-tight max-[359px]:whitespace-normal dark:text-slate-400">
+          {line}
         </span>
-      ) : null}
+      </span>
+      {platform ? here : null}
     </a>
   );
 });

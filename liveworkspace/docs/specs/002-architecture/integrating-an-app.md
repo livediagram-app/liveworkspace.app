@@ -281,6 +281,9 @@ person sees lists it.
 - **Secrets** (owner only) come with the app's first deploy: its accounts client, and its `INDEX_KEY_<APP>`,
   `MEDIA_KEY_<APP>`, `TELEMETRY_KEY_<APP>` and `DRIVE_KEY_<APP>` (the same value as the app api's `DRIVE_KEY`). Until each is set, that service refuses the app's Workers, as for any
   app without its key.
+- **Its category:** the row, held or listed, names the category it shows in (`category`: Work, Knowledge or People) and
+  what it makes (`makes`), and the type asks for both. That one row is all the site switcher, the front door's orbit and
+  the Explorer's Which Apps need ([The list](../010-site/site-switcher.md#the-list)).
 - **Launch** moves the row from `HELD_APP_SITES` into `APP_SITES`, which lists the app everywhere above at once,
   and adds its bare domain to `APP_BARE_HOSTS`; the sign-in email's line names it in the same change, and its
   product's CI group drops `held: true` ([docs/ci.md](../../../../docs/ci.md)), so its Workers deploy. The app
@@ -304,9 +307,10 @@ where the list is, one of four **places**:
 A filter or a picker inside a header (the Explorer's Which apps, the help search's app switch) chooses what a page shows
 rather than which site to go to, so it is `elsewhere`.
 
-- **Today:** livesites is hidden in `header`, `switcher` and `footer`, and shown everywhere else (Thomas, 2026-12-30:
+- **Today:** livesites is hidden in `header` and `footer`, and shown everywhere else (Thomas, 2026-12-30:
   "The only places that we should be hiding it right now is in the headers, app switches, and also the footer. So it
-  should everywhere else should be comparable with other apps"). Until then it was held out of every list. Every list and
+  should everywhere else should be comparable with other apps"). It joined the switcher, under Knowledge, when the apps
+  were grouped (Work Tracker 2202). Every list and
   what it shows is in
   [livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md#where-livesites-is-listed).
 - **In code:** `HIDDEN_PLACES` (`@liveworkspace/sites`) names each such app's places, and it is the only switch. A list
@@ -357,7 +361,7 @@ accounts client and keys), so its CI group is `held: true` until they exist. It 
 what would copy one elsewhere: Publish to the Community, embeds, live previews, connected content and every model
 ([privacy.md](../../../../livemanage/docs/specs/013-workspace/privacy.md)).
 
-No app is held out of the lists today; livesites is hidden in three places ([above](#hidden-in-some-places)). **livehuddle** (`livehuddle.app`, port block 3500, its item a **Space**, its index kind
+No app is held out of the lists today; livesites is hidden in two places ([above](#hidden-in-some-places)). **livehuddle** (`livehuddle.app`, port block 3500, its item a **Space**, its index kind
 `space`) was registered this way, by
 [livehuddle's platform registration](../../../../livehuddle/docs/specs/016-platform/platform-registration.md), and
 launched with Work Tracker #189: its row is in `APP_SITES`. Its telemetry was held until its dashboard was built

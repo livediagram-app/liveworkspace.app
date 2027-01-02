@@ -2,14 +2,17 @@
 
 // The header's Which apps picker (liveworkspace/docs/specs/004-index/one-explorer.md "Which apps", owner 2026-12-12):
 // one button beside the account menu showing the chosen apps' logos (liveworkspace's for All Apps), which opens a
-// list of every app to tick, several at once, with All Apps at the top. The one place on the Explorer's pages the
+// list of the apps by category to tick, several at once, with All Apps at the top. Exactly one category's apps chosen, it
+// shows that category's name. The one place on the Explorer's pages the
 // scope changes; the choice rides in the address (`?apps=`). Below `lg` the button is the logos alone.
 
 import { lazy, Suspense, useState } from 'react';
-import { APPS, type App } from '@liveworkspace/index-client';
+import type { App } from '@liveworkspace/index-client';
+import { APP_SITES, type AppSite } from '@liveworkspace/sites';
 import { siteOf } from '../words';
 import { useExplorer } from './context';
 import { LOGO_BOX } from '../ui/classes';
+import { appOf, categoryOf, scopeOf } from './scope-choice';
 
 const ALL_APPS = 'All Apps';
 
@@ -18,11 +21,19 @@ const ALL_APPS = 'All Apps';
 // a count past them.
 const WIDE_ONLY = 'flex [[data-compact-search]_&]:max-[450px]:hidden';
 
+const nameOf = (sites: readonly AppSite[], app: App) =>
+  (sites.find((site) => appOf(site) === app) ?? siteOf(app)).name;
+
 const HeaderScopePanel = lazy(() =>
   import('./HeaderScopePanel').then((m) => ({ default: m.HeaderScopePanel })),
 );
 
-export function HeaderScope() {
+export function HeaderScope({
+  sites = APP_SITES,
+}: {
+  // The apps it offers; only a test hands in others.
+  sites?: readonly AppSite[];
+}) {
   const { apps, setApps: setAppsNow, renderAppLogo, onWorkspace } = useExplorer();
   // Each choice reported by its shape (one, several, all), never which apps.
   const setApps = (next: readonly App[] | null) => {
@@ -35,15 +46,8 @@ export function HeaderScope() {
   const label =
     chosen.length === 0
       ? ALL_APPS
-      : chosen.length === 1
-        ? siteOf(chosen[0]!).name
-        : `${chosen.length} Apps`;
-  const toggle = (app: App) => {
-    const next = chosen.includes(app) ? chosen.filter((a) => a !== app) : [...chosen, app];
-    // In APPS' order, so the address reads the same whichever was ticked first; none or every one is All Apps.
-    const ordered = APPS.filter((a) => next.includes(a));
-    setApps(ordered.length === 0 || ordered.length === APPS.length ? null : ordered);
-  };
+      : (categoryOf(sites, chosen)?.name ??
+        (chosen.length === 1 ? nameOf(sites, chosen[0]!) : `${chosen.length} Apps`));
   const shown = chosen.length === 0 ? (['all'] as const) : chosen.slice(0, 3);
   const logoIcons = shown.map((a, i) => {
     const logoIcon = renderAppLogo?.(a);
@@ -98,8 +102,8 @@ export function HeaderScope() {
             onClose={() => setOpen(false)}
             anchor={anchor}
             chosen={chosen}
-            onAll={() => setApps(null)}
-            onToggle={toggle}
+            sites={sites}
+            onChoose={(next) => setApps(scopeOf(sites, next))}
           />
         </Suspense>
       ) : null}

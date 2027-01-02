@@ -4,4 +4,5 @@
 export { BRAND_APPS, type BrandApp, type BrandIdentity, type BrandStep } from './apps';
 export { Brand, BrandGlyph, BrandMark, type BrandProps } from './Brand';
 export { WorkspaceMark, WorkspaceWordmark } from './WorkspaceWordmark';
+export { useWhileSeen } from './useWhileSeen';
 export * from './svg';

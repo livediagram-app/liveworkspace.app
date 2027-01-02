@@ -6,6 +6,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./fourteen-apps-testing": "./src/fourteen-apps-testing.ts",
     "./workspace-proxy": "./src/workspace-proxy.ts",
     "./https-redirect": "./src/https-redirect.ts",
     "./open-explorer": "./src/open-explorer.ts",

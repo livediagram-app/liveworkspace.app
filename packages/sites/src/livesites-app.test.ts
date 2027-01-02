@@ -22,6 +22,8 @@ describe('livesites', () => {
       name: 'livesites',
       url: siteUrl('livesites.app', 'https://www.livesites.app'),
       pitch: 'Build and publish websites from your work',
+      category: 'knowledge',
+      makes: 'Sites · pages · publishing',
       accent: '#06b6d4',
       deep: '#155e75',
       light: '#22d3ee',

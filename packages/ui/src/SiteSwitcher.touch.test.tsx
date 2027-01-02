@@ -77,11 +77,11 @@ describe('a tap on the logo', () => {
       .map((row) => row.getAttribute('href'));
     expect(others).toEqual([
       'https://www.liveplanner.app',
-      'https://www.livedocuments.app',
       'https://www.livedesign.app',
-      'https://www.livehuddle.app',
+      'https://www.livedocuments.app',
       'https://www.liveknowledge.app',
       'https://www.livesites.app',
+      'https://www.livehuddle.app',
       'https://www.livemanage.app',
       'https://www.liveworkspace.app',
     ]);
