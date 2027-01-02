@@ -106,7 +106,8 @@ export async function readMedia(
 
 /** Each video file's captions, kept as the site's own: a WebVTT file by its first bytes, or left out. */
 export async function ensureCaptions(
-  bucket: R2Bucket,
+  /** Null to check only, as for pictures. */
+  bucket: R2Bucket | null,
   siteId: string,
   addresses: readonly string[],
   web: (url: string) => Promise<Uint8Array | null> = (url) =>

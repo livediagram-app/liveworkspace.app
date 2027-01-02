@@ -51,7 +51,7 @@ import {
 import { ensureFonts } from './fonts';
 import { ensurePictures, fetchWebPicture, mediaIdOf, type PictureSource } from './pictures';
 import { ensureVideos, fetchWebVideo } from './videos';
-import { whileCopying } from './files-turn';
+import { filesDeleted, whileCopying } from './files-turn';
 import { ensureCaptions, readMedia } from './media';
 import { fetchWebFile } from './site-files';
 import { fileHrefFrom } from '../site-media/lookup';
@@ -413,9 +413,11 @@ export async function buildChecked(
   reg: RegistrySite | null,
   name: string | undefined,
   emit: Emit,
-  from: { kept?: KeptCopy; parts?: readonly TimedPart[] } = {},
+  /** `checkOnly`: build and check, copying no file to the site's published side. */
+  from: { kept?: KeptCopy; parts?: readonly TimedPart[]; checkOnly?: boolean } = {},
 ): Promise<Built> {
   const { kept, parts = [] } = from;
+  const copies = from.checkOnly ? null : pc.bucket;
   const now = pc.now();
   emit({ type: 'step', step: 'snapshot', detail: 'Reading the saved site' });
   const site = kept?.site ?? (await savedSite(pc.db, pc.siteId));
@@ -492,7 +494,7 @@ export async function buildChecked(
   const [pictures, fonts, videos, captions] = await Promise.all([
     ensurePictures(
       pc.db,
-      pc.bucket,
+      copies,
       pc.siteId,
       addresses,
       {
@@ -505,11 +507,11 @@ export async function buildChecked(
     ),
     ensureFonts(pc.db, pc.bucket, siteFontsHref(site), pc.fetch),
     // Videos behind a section or played on a press, fetched from their links and kept as the site's own (videos.ts).
-    ensureVideos(pc.db, pc.bucket, pc.siteId, videoAddresses(site), (url) =>
+    ensureVideos(pc.db, copies, pc.siteId, videoAddresses(site), (url) =>
       fetchWebVideo(url, { fetch: (r) => pc.fetch(r) }),
     ),
     kept?.captions ??
-      ensureCaptions(pc.bucket, pc.siteId, videoFiles(site).captions, (url) =>
+      ensureCaptions(copies, pc.siteId, videoFiles(site).captions, (url) =>
         fetchWebFile(url, 'text/vtt', web),
       ),
   ]);
@@ -617,14 +619,15 @@ export async function buildChecked(
 
 /** What would stop a publish of the site as it is saved now: nothing is uploaded and nothing goes live. */
 export function siteProblems(pc: PublishContext): Promise<PublishProblem[]> {
-  // Nothing goes live, but its pictures are copied all the same.
+  // Nothing goes live, but its pictures are copied all the same, unless its published files were deleted.
   return whileCopying(pc.siteId, () => problemsAsSaved(pc));
 }
 
 async function problemsAsSaved(pc: PublishContext): Promise<PublishProblem[]> {
   await ensurePublishSchema(pc.db);
   try {
-    await buildChecked(pc, await pc.registry.site(pc.siteId), undefined, () => {});
+    const reg = await pc.registry.site(pc.siteId);
+    await buildChecked(pc, reg, undefined, () => {}, { checkOnly: filesDeleted(reg) });
     return [];
   } catch (err) {
     if (!(err instanceof PublishFailure)) throw err;

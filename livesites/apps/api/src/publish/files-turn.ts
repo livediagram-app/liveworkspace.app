@@ -3,11 +3,18 @@
 // change's own pictures. The two never run together: a picture is kept once and remembered, so one remembered while
 // its file was being deleted would be missing from every publish after.
 
+import type { RegistrySite } from './registry-core';
+
 /** Sites whose published files are being deleted. A publish is never told another is under way for one: it waits. */
 export const clearing = new Map<string, Promise<unknown>>();
 
 /** How many copies are under way for each site. */
 export const copying = new Map<string, number>();
+
+/** Whether a site's published files were deleted and no publish has put any back: only a publish may then write
+ *  under it, as the sweep doesn't come again. Asked inside `whileCopying`, so a deletion just finished is seen. */
+export const filesDeleted = (reg: Pick<RegistrySite, 'buildId'> | null): boolean =>
+  !!reg && !reg.buildId;
 
 /** `work`, which may copy files to the site's published side, once no deletion is under way and none begun until it
  *  ends. */
