@@ -4,14 +4,17 @@
 // suite (editor-suites mention-autocomplete-suite); this is what the hook does to the field, and when.
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useMentionAutocomplete, type MentionScope } from './useMentionAutocomplete';
 
 const PRIYA = { userId: 'u-priya', memberId: 'm-priya', name: 'Priya Kaur', handle: 'priya-kaur' };
 const team: MentionScope = { candidates: [{ ...PRIYA, pending: false }], available: true };
 
-let mention: ReturnType<typeof useMentionAutocomplete>;
+type Mention = ReturnType<typeof useMentionAutocomplete>;
+const rendered = vi.fn<(now: Mention) => void>();
+// The hook as the last render left it.
+const mention = () => rendered.mock.lastCall![0];
 const typings = vi.fn<(text: string) => void>();
 
 function Box({
@@ -26,13 +29,14 @@ function Box({
   const [words, setWords] = useState('');
   const fieldRef = useRef<HTMLInputElement>(null);
   const gone = useRef<HTMLInputElement>(null);
-  mention = useMentionAutocomplete({
+  const mine = useMentionAutocomplete({
     value: words,
     setValue: setWords,
     scope,
     fieldRef: attached ? fieldRef : gone,
     unavailableHint: 'Nobody here',
   });
+  useLayoutEffect(() => rendered(mine));
   return (
     <input
       aria-label="Words"
@@ -42,10 +46,10 @@ function Box({
       onChange={(e) => {
         typings(e.target.value);
         setWords(e.target.value);
-        mention.onType(e);
+        mine.onType(e);
       }}
-      {...mention.bind}
-      onKeyDown={(e) => void mention.onKeyDown(e)}
+      {...mine.bind}
+      onKeyDown={(e) => void mine.onKeyDown(e)}
     />
   );
 }
@@ -90,7 +94,7 @@ describe('what a pick writes', () => {
     expect(command.mock.calls).toEqual([['insertText', false, '@priya-kaur ']]);
     expect(typings.mock.calls).toEqual([['ask @priya-kaur to look']]);
     expect(shown()).toBe('ask @priya-kaur |to look');
-    expect(mention.peek(field().value)).toEqual([PRIYA]);
+    expect(mention().peek(field().value)).toEqual([PRIYA]);
   });
 
   it('puts the caret right with no frame, timer or effect to wait for, where the browser has no such edit', () => {
@@ -118,21 +122,21 @@ describe('what a pick writes', () => {
     // The field is a letter ahead of the last render.
     field().value = 'ask @priy';
     field().setSelectionRange(9, 9);
-    act(() => mention.pick(0));
+    act(() => mention().pick(0));
     expect(shown()).toBe('ask @priya-kaur |');
   });
 
   it('writes nothing when the query has gone, the row is not there, or the field is not', () => {
     render(<Box />);
     type('ask @pri');
-    act(() => mention.pick(4));
+    act(() => mention().pick(4));
     field().setSelectionRange(2, 2);
-    act(() => mention.pick(0));
+    act(() => mention().pick(0));
     expect(field().value).toBe('ask @pri');
     cleanup();
     render(<Box attached={false} />);
     type('ask @pri');
-    act(() => mention.pick(0));
+    act(() => mention().pick(0));
     expect(field().value).toBe('ask @pri');
   });
 });
@@ -145,12 +149,12 @@ describe('an input method', () => {
     field().focus();
     fireEvent.compositionStart(field());
     type('ask @pri');
-    act(() => mention.pick(0));
+    act(() => mention().pick(0));
     expect(blur).toHaveBeenCalledOnce();
     expect(shown()).toBe('ask @priya-kaur |');
     fireEvent.compositionEnd(field());
     type('ask @pri');
-    act(() => mention.pick(0));
+    act(() => mention().pick(0));
     expect(blur).toHaveBeenCalledOnce();
     expect(document.activeElement).toBe(field());
   });
@@ -160,13 +164,13 @@ describe('the list', () => {
   it('says why it is empty outside a team, takes no key but Escape there, and none an input method holds', () => {
     render(<Box scope={{ candidates: [], available: false }} />);
     type('@');
-    expect([mention.open, mention.hint]).toEqual([true, 'Nobody here']);
+    expect([mention().open, mention().hint]).toEqual([true, 'Nobody here']);
     fireEvent.keyDown(field(), { key: 'Enter' });
     expect(field().value).toBe('@');
     fireEvent.keyDown(field(), { key: 'Escape', isComposing: true });
-    expect(mention.open).toBe(true);
+    expect(mention().open).toBe(true);
     fireEvent.keyDown(field(), { key: 'Escape' });
-    expect(mention.open).toBe(false);
+    expect(mention().open).toBe(false);
   });
 
   it('moves with the arrows, closes on Escape, and gives back a refused comment’s picks', () => {
@@ -175,13 +179,13 @@ describe('the list', () => {
     fireEvent.keyDown(field(), { key: 'ArrowUp' });
     fireEvent.keyDown(field(), { key: 'ArrowDown' });
     fireEvent.keyDown(field(), { key: 'a' });
-    expect([mention.open, mention.highlight, mention.hint]).toEqual([true, 0, null]);
+    expect([mention().open, mention().highlight, mention().hint]).toEqual([true, 0, null]);
     fireEvent.keyDown(field(), { key: 'Escape' });
-    expect(mention.open).toBe(false);
-    act(() => mention.restore([PRIYA]));
-    expect(mention.peek('over to @priya-kaur')).toEqual([PRIYA]);
+    expect(mention().open).toBe(false);
+    act(() => mention().restore([PRIYA]));
+    expect(mention().peek('over to @priya-kaur')).toEqual([PRIYA]);
     let kept: unknown;
-    act(() => void (kept = mention.take('over to @priya-kaur')));
-    expect([kept, mention.peek('over to @priya-kaur')]).toEqual([[PRIYA], []]);
+    act(() => void (kept = mention().take('over to @priya-kaur')));
+    expect([kept, mention().peek('over to @priya-kaur')]).toEqual([[PRIYA], []]);
   });
 });
