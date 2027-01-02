@@ -3,6 +3,7 @@
 // One person's file on screen: loaded, kept fresh while it is looked at, and changed one request at a time.
 import type { PersonDTO } from '@livemanage/api-schema';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLive } from '../live/useLive';
 import { noteItemLoadEnded, itemLoadOrigin, startEditorTiming } from '../telemetry';
 import { askPerson, type Answered, type AskAs } from './client';
 
@@ -11,8 +12,9 @@ type PersonState =
   | { status: 'missing' | 'password' | 'trashed' | 'archived' | 'failed' }
   | { status: 'ready'; person: PersonDTO };
 
-/** How often a page that is being looked at asks for what others changed. */
+/** How often a page that is being looked at asks for what others changed, and how seldom while it is told of them. */
 const REFRESH_MS = 30_000;
+const TOLD_REFRESH_MS = 5 * 60_000;
 
 /** Sends one change, then reads the file again. The answer is the request's own. */
 export type Act = <T = unknown>(
@@ -35,10 +37,13 @@ export function usePerson(id: string, as: AskAs | null) {
   const [whoId, whoName] = [who?.id, who?.name];
   // The newest read wins, so a slow one never puts older records back.
   const reads = useRef(0);
+  const readAt = useRef(0);
+  const shown = state.status === 'ready' ? state.person : null;
 
   const reload = useCallback(async () => {
     if (whoId === undefined) return;
     const read = ++reads.current;
+    readAt.current = Date.now();
     const answer = await askPerson<PersonDTO>(
       id,
       { who: { id: whoId, name: whoName ?? '' }, shareCode, password },
@@ -51,6 +56,11 @@ export function usePerson(id: string, as: AskAs | null) {
     setState((now) => (status === 'failed' && now.status === 'ready' ? now : { status }));
   }, [id, whoId, whoName, shareCode, password]);
 
+  const told = useLive(shown && { person: id }, as, {
+    read: () => void reload(),
+    have: () => shown?.savedAt ?? 0,
+  });
+
   useEffect(() => {
     const timing = startEditorTiming('ItemLoad', { from: itemLoadOrigin() });
     // oxlint-disable-next-line react/set-state-in-effect -- what is shown waits on the server's answer
@@ -61,13 +71,15 @@ export function usePerson(id: string, as: AskAs | null) {
     const refresh = () => {
       if (document.visibilityState === 'visible') void reload();
     };
-    const timer = window.setInterval(refresh, REFRESH_MS);
+    const timer = window.setInterval(() => {
+      if (!told.current || Date.now() - readAt.current >= TOLD_REFRESH_MS) refresh();
+    }, REFRESH_MS);
     document.addEventListener('visibilitychange', refresh);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [reload]);
+  }, [reload, told]);
 
   const act: Act = useCallback(
     async <T>(method: string, path: string, body?: unknown): Promise<Answered<T>> => {

@@ -1,16 +1,32 @@
 // @vitest-environment jsdom
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FakeSocket, look } from '@/test/live-sockets';
 
 const askPerson = vi.hoisted(() => vi.fn());
+const ticket = vi.hoisted(() => vi.fn());
 vi.mock('./client', () => ({ askPerson }));
+vi.mock('../api/core', async (real) => ({
+  ...(await real<object>()),
+  apiFetch: ticket,
+  apiHeaders: async () => ({}),
+}));
 import { refusalWords, statusOf, usePerson } from './usePerson';
 
 const as = { who: { id: 'user_1', name: 'Sam' } };
 const person = (name: string) => ({ ok: true, body: { name } });
 const refused = (status: number, error?: string) => ({ ok: false, status, body: { error } });
 
-beforeEach(() => askPerson.mockReset());
+beforeEach(() => {
+  askPerson.mockReset();
+  FakeSocket.install();
+  ticket.mockReset().mockImplementation(async () => new Response('{}', { status: 404 }));
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe('one person on screen', () => {
   it('reads nothing until it knows who is asking', () => {
@@ -51,6 +67,40 @@ describe('one person on screen', () => {
       await older;
     });
     expect(result.current.state).toMatchObject({ person: { name: 'new' } });
+  });
+});
+
+describe('how often it asks by itself', () => {
+  async function open(listens: boolean) {
+    vi.useFakeTimers({ now: 1_800_000_000_000 });
+    if (listens)
+      ticket.mockImplementation(async () =>
+        Response.json({ path: '/live/p1?t=1', lastsMs: 600_000 }),
+      );
+    askPerson.mockResolvedValue({ ok: true, body: { name: 'Priya', savedAt: 5 } });
+    renderHook(() => usePerson('p1', as));
+    await act(() => vi.advanceTimersByTimeAsync(1_000));
+    expect(FakeSocket.open()).toHaveLength(listens ? 1 : 0);
+    askPerson.mockClear();
+  }
+  const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+  it('every 30 seconds while nobody tells it, and only while it is looked at', async () => {
+    await open(false);
+    await pass(60_000);
+    expect(askPerson).toHaveBeenCalledTimes(2);
+    look('hidden');
+    await pass(120_000);
+    expect(askPerson).toHaveBeenCalledTimes(2);
+    look('visible');
+    expect(askPerson).toHaveBeenCalledTimes(3);
+  });
+  it('every five minutes while it is told of changes', async () => {
+    await open(true);
+    await pass(4.5 * 60_000);
+    expect(askPerson).not.toHaveBeenCalled();
+    await pass(60_000);
+    expect(askPerson).toHaveBeenCalledTimes(1);
   });
 });
 

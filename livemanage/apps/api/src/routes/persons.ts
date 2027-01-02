@@ -46,6 +46,7 @@ import {
 } from '@liveworkspace/index-app';
 import { linkLevelOffered, type Item } from '@liveworkspace/index-client';
 import { namesOf, profileOf, teamPeople } from '../accounts';
+import { listenToPerson } from '../live/routes';
 import { mayUsePhoto } from '../media';
 import { INDEX_APP, indexService, type ItemGrant } from '../index-service';
 import {
@@ -364,6 +365,8 @@ export async function handlePersons(ctx: RouteContext): Promise<Response> {
   if (filed) return filed;
   const grant = await grantFor(ctx, id);
   if (grant instanceof Response) return grant;
+  if (request.method === 'POST' && segments[3] === 'live' && segments.length === 4)
+    return listenToPerson(ctx, id, grant);
   let renames = false;
   if (request.method === 'PATCH' && segments.length === 3) {
     const { details, name } = await fieldsOf(request.clone());

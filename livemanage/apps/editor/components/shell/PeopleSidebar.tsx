@@ -1,7 +1,7 @@
 'use client';
 
 // The people in the open person's space, down the page's left (livemanage/docs/specs/007-editor/screens.md "The sidebar").
-import type { Item } from '@liveworkspace/index-client';
+import { IndexError, type Item } from '@liveworkspace/index-client';
 import { DEFAULT_STYLE, STYLE_COLOURS, type PersonStyle } from '@livemanage/people';
 import { useThisBrowserList } from '@liveworkspace/explorer';
 import { lucidePanelLeftClose, lucidePanelLeftOpen, lucidePlus } from '@liveworkspace/icons/lucide';
@@ -21,6 +21,7 @@ import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { useEffect, useState, type ReactNode } from 'react';
 import { itemHref, newBesideHref } from '@/lib/explorer-host';
+import { useLive } from '@/lib/live/useLive';
 import { listKept } from '@/lib/offline/kept';
 import { Press, Quiet } from '../person/bits';
 import { MoreMenu } from '../person/Banner';
@@ -66,8 +67,23 @@ export function byTeam(people: readonly Listed[]): Group[] {
 }
 type Read = { space: string; people: readonly Listed[]; more: boolean } | 'loading' | 'failed';
 
-/** Everyone in the open person's own space, by name: its team, My Work, or this browser. Asked again whenever the page
- *  is returned to. Someone opened through a pass is in a space that isn't the reader's, so they are listed alone. */
+/** `now` with every row that is as it was kept as the same object, or `was` itself when nothing in it changed. */
+export function patched(was: readonly Listed[], now: readonly Listed[]): readonly Listed[] {
+  const held = new Map(was.map((p) => [p.id, p]));
+  const next = now.map((p) => {
+    const old = held.get(p.id);
+    return old && LISTED.every((key) => old[key] === p[key]) ? old : p;
+  });
+  return next.length === was.length && next.every((p, n) => p === was[n]) ? was : next;
+}
+const LISTED = ['name', 'href', 'photo', 'colour', 'team'] as const;
+
+/** Whether the list was refused to whoever asks, rather than not answered. */
+const isRefused = (error: unknown) =>
+  error instanceof IndexError && (error.status === 403 || error.status === 404);
+
+/** Everyone in the open person's own space, by name: its team, My Work, or this browser. Asked again whenever something
+ *  in it changes, and when the page is returned to. Someone opened through a pass is in a space that isn't the reader's, so they are listed alone. */
 function usePeopleList(teamId: string | null, stale: boolean) {
   const { person, as, offline } = usePersonPage();
   const here = useThisBrowserList('livemanage');
@@ -112,24 +128,30 @@ function usePeopleList(teamId: string | null, stale: boolean) {
       .then(
         (page) => {
           if (stop.signal.aborted) return;
-          setRead({
-            space,
-            people: page.items.map((i) => ({
-              id: i.id,
-              name: i.title,
-              href: itemHref(i),
-              ...lookIn(i.summary),
-            })),
-            more: !!page.nextCursor,
+          const people = page.items.map((i) => ({
+            id: i.id,
+            name: i.title,
+            href: itemHref(i),
+            ...lookIn(i.summary),
+          }));
+          const more = !!page.nextCursor;
+          setRead((was) => {
+            if (typeof was !== 'object' || was.space !== space) return { space, people, more };
+            const next = patched(was.people, people);
+            return next === was.people && more === was.more ? was : { space, people: next, more };
           });
         },
-        () => {
-          if (!stop.signal.aborted)
-            setRead((was) => (typeof was === 'object' && was.space === space ? was : 'failed'));
+        (error: unknown) => {
+          if (stop.signal.aborted) return;
+          // A lost connection leaves who is already listed; losing the space doesn't.
+          setRead((was) =>
+            typeof was === 'object' && was.space === space && !isRefused(error) ? was : 'failed',
+          );
         },
       );
     return () => stop.abort();
   }, [space, stale, asked]);
+  useLive(space === null ? null : { space }, as, { read: () => setAsked((n) => n + 1) });
   // Another space's people are never shown while this one's load.
   const now = typeof read === 'object' && read.space !== space ? 'loading' : read;
   const listed: readonly Listed[] = offline

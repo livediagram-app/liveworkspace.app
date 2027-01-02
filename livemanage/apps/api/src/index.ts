@@ -21,6 +21,7 @@ import { serviceKeysHandler, serviceKeysObject } from '@liveworkspace/api-kit/se
 import { createShareCodeDoor } from '@liveworkspace/api-kit/share-code-guesses';
 import { AccountsUnavailable, resolveApiToken } from '@liveworkspace/auth-client/api-tokens';
 import { getPersonIdentity } from './accounts';
+import { handleLive, joinLive } from './live/routes';
 import { announcePhotos } from './media';
 import { PersonRoom as PersonRoomObject } from './person/room';
 import { CORS_HEADERS, forbidden, json, notFound, payloadTooLarge, rateLimited } from './responses';
@@ -72,6 +73,7 @@ const ROUTES: Readonly<Record<string, (ctx: RouteContext) => Response | Promise<
   events: handleEvents,
   folders: handleFolders,
   images: handleImages,
+  live: handleLive,
   'openapi.json': handleOpenapi,
   participants: handleParticipants,
   persons: handlePersons,
@@ -95,6 +97,13 @@ async function answer(
   if (resource === 'internal') return internalItems(request, env, waitUntil);
   if (resource === 'hooks') return automationHook(request, env);
   if (resource === 'email-optout') return emailOptOut(request, env);
+
+  if (
+    resource === 'live' &&
+    segments.length === 3 &&
+    request.headers.get('Upgrade') === 'websocket'
+  )
+    return joinLive(request, env, decodeURIComponent(segments[2]!));
 
   const bearer = bearerTokenOf(request.headers.get('Authorization'));
   const identity = await getPersonIdentity(env, request);
@@ -169,6 +178,8 @@ const worker = {
         };
       },
     );
+    // A socket can't be copied into another answer.
+    if (response.status === 101) return response;
     const answered = new Response(response.body, response);
     answered.headers.set(PERSON_FORMAT_HEADER, String(PERSON_FORMAT));
     if (env.BUILD_ID) answered.headers.set(BUILD_ID_HEADER, env.BUILD_ID);

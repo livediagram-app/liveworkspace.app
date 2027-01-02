@@ -5,7 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { STANDING_RETRY_MS } from './standing';
 import { call, h, makeItem, person, settle, useHarness, type AppCall } from './test-support';
 
-useHarness();
+useHarness({
+  APP_ORIGIN_LIVEMANAGE: 'https://manage.test',
+  INDEX_KEY_LIVEMANAGE: 'manage-key',
+});
 
 afterEach(() => {
   vi.useRealTimers();
@@ -141,5 +144,73 @@ describe("telling an item's app where it stands", () => {
     await call(`/items/${item.id}?permanent=true`, { method: 'DELETE', auth: ada.auth });
     await settle();
     expect(standings(item.id)).toEqual([]);
+  });
+});
+
+// livemanage's sidebar lists a space's people beside the open one, so it hears which spaces a change reaches (Work Tracker
+// 2252): one for what is put away or brought back, both for a move, which no other app is told of.
+describe('telling an app that keeps a space’s list open', () => {
+  const both = { teams: [{ id: 'design' }, { id: 'sales' }] };
+  const patch = (auth: string, path: string, body: object) =>
+    call(path, { method: 'PATCH', auth, body });
+
+  it('names the space on archive, trash and restore, and both when it comes back to another', async () => {
+    const ada = await person('user_a', both);
+    const { id } = await makeItem(ada.auth, { app: 'livemanage', teamId: 'design' });
+    await call(`/items/${id}`, { method: 'DELETE', auth: ada.auth });
+    await post(ada.auth, `/items/${id}/restore`);
+    await post(ada.auth, `/items/${id}/archive`);
+    await patch(ada.auth, `/items/${id}`, { teamId: 'sales' });
+    await settle();
+    expect(standings(id)).toEqual([
+      { archived: false, trashed: true, spaces: ['design'] },
+      { archived: false, trashed: false, spaces: ['design'] },
+      { archived: true, trashed: false, spaces: ['design'] },
+      { archived: false, trashed: false, spaces: ['design', 'sales'] },
+    ]);
+  });
+
+  it('hears a live move between two spaces, My Work by its id, and nothing of one within a space', async () => {
+    const ada = await person('user_a', both);
+    const { id } = await makeItem(ada.auth, { app: 'livemanage' });
+    await patch(ada.auth, `/items/${id}`, { folderId: null });
+    await settle();
+    expect(standings(id)).toEqual([]);
+    await patch(ada.auth, `/items/${id}`, { teamId: 'design' });
+    await settle();
+    expect(standings(id)).toEqual([
+      { archived: false, trashed: false, spaces: ['my_user_a', 'design'] },
+    ]);
+  });
+
+  it('hears each person a folder takes to another space, and the folder’s other files tell nobody', async () => {
+    const ada = await person('user_a', both);
+    const made = await call('/folders', {
+      method: 'POST',
+      auth: ada.auth,
+      body: { name: 'Launch', teamId: 'design' },
+    });
+    const { folder } = (await made.json()) as { folder: { id: string } };
+    const place = { teamId: 'design', folderId: folder.id };
+    const someone = await makeItem(ada.auth, { app: 'livemanage', ...place });
+    const plan = await makeItem(ada.auth, place);
+    expect((await patch(ada.auth, `/folders/${folder.id}`, { teamId: 'sales' })).status).toBe(200);
+    await settle();
+    expect(standings(someone.id)).toEqual([
+      { archived: false, trashed: false, spaces: ['design', 'sales'] },
+    ]);
+    expect(standings(plan.id)).toEqual([]);
+  });
+
+  it('a move no one could be told of still moves', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    h.appAnswer = (c) => new Response(null, { status: c.url.endsWith('/standing') ? 503 : 200 });
+    const ada = await person('user_a', both);
+    const { id } = await makeItem(ada.auth, { app: 'livemanage', teamId: 'design' });
+    expect((await patch(ada.auth, `/items/${id}`, { teamId: 'sales' })).status).toBe(200);
+    await vi.advanceTimersByTimeAsync(STANDING_RETRY_MS);
+    await settle();
+    expect(standings(id)).toHaveLength(2);
   });
 });

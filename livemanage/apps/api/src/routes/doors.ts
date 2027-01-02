@@ -67,6 +67,7 @@ export const internalItems = (
         );
       },
       standing: (id, standing) => roomOf(env, id).takeStanding(id, standing),
+      revoke: (id, codes) => roomOf(env, id).revoked(id, codes),
       renamed: (id, title) => roomOf(env, id).takeName(id, titleOf(title)),
       copy: async (from, to, tabId, copier, title) => {
         const text = tabId === null ? await roomOf(env, from).exportFile(from) : null;

@@ -474,6 +474,11 @@ twice mends with nobody opening it. Every app's room asks but livehuddle's, whic
   `{archived, trashed, at}`, both flags as the item stands after the change and `at` the moment it was written
   (epoch ms). An item already where the call would put it (archived again, trashed again) is not told twice. The
   empty clean-up tells nobody: an item with nothing in it has nothing to run.
+- **Which spaces' lists it changes** (`spaces`, Work Tracker 2252). An app whose editor lists a space's items beside the open one
+  (livemanage's people sidebar, `hearsSpaces` in `@liveworkspace/index-client`) is also given the ids of the spaces the change
+  reaches: the item's own, or both for a move, a My Work by its `my_<owner>` id. It is told of a live item's move to another
+  space too, alone or with its folder, as `{archived: false, trashed: false}`. A move within a space changes no such list and
+  tells nobody. No other app is sent the field or the extra call, and a `spaces` that isn't one or two ids is left out.
 - The app keeps the newest standing it has heard (a call with an older `at` than its stored one changes nothing, so
   two calls that cross land in order). It treats the item as **put away** while either flag is true.
 - **Retried once, then fails open.** A call that can't be delivered (the app down, a timeout, a refusal) is tried
