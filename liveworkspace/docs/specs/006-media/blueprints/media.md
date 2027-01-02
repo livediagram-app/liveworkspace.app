@@ -478,6 +478,7 @@ thrown.
 | `IMAGE_WIDTH_HEADER` / `IMAGE_HEIGHT_HEADER` | `'X-Image-Width'` / `'X-Image-Height'`               | `wire.ts`                              | upload                        |
 | `IMAGE_NAME_HEADER`                          | `'X-Image-Original-Name'`                            | `wire.ts`                              | upload                        |
 | `IMAGE_SHA256_HEADER`                        | `'X-Image-Sha256'`                                   | `wire.ts`                              | upload shortcut               |
+| `IMAGE_UPLOAD_HEADERS`                       | the four above                                       | `packages/api-kit/src/responses.ts`    | every app's preflight         |
 | `MEDIA_OWNER_HEADER`                         | `'X-Media-Owner'`                                    | `wire.ts`                              | bytes route                   |
 | `MAX_IMAGE_BYTES`                            | `10 * 1024 * 1024`                                   | `packages/media/src/limits.ts`         | upload                        |
 | `ACCEPTED_IMAGE_TYPES`                       | png, jpeg, webp, gif                                 | `limits.ts`                            | upload                        |
