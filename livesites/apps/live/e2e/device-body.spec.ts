@@ -66,8 +66,17 @@ test.describe('the device round the page', () => {
         await expect(sectionSelected(page)).toBeVisible();
         await page.keyboard.press('Escape');
         await expect(sectionSelected(page)).toHaveCount(0);
-        // The Design panel gone, the frame is fitted to the room again.
-        await expect.poll(async () => Math.round((await box(page)).left)).toBe(Math.round(at.left));
+        // The Design panel gone, the frame has glided all the way back.
+        await expect
+          .poll(async () => {
+            const b = await box(page);
+            return Math.max(
+              Math.abs(b.left - at.left),
+              Math.abs(b.top - at.top),
+              Math.abs(b.width - at.width),
+            );
+          })
+          .toBeLessThan(0.5);
       }
       if (!landscape) {
         await page.mouse.move(lens.x, foot - 100);
@@ -110,8 +119,9 @@ test.describe('the device round the page', () => {
     const held = await bodyTop(page);
     const from = (await box(page)).top;
     await page.mouse.move(700, 450);
-    await page.mouse.wheel(0, 500);
-    await expect.poll(async () => (await box(page)).top).toBeLessThan(from - 400);
+    // Well short of a screen, so the next one is the second.
+    await page.mouse.wheel(0, 300);
+    await expect.poll(async () => (await box(page)).top).toBeLessThan(from - 290);
     expect(await bodyTop(page)).toBeCloseTo(held, 1);
     const stepper = page.getByRole('group', { name: 'Screens of This Page' });
     await stepper.getByRole('button', { name: 'Next Screen' }).click();
