@@ -3,7 +3,11 @@
 // platform's room wiring (@liveworkspace/automations/room room-wiring.ts: the engine, the comment triggers' watch,
 // where the document stands, the public doors, what a wake restores, the alarm's run and a purge), bound here to
 // liveknowledge' kinds, its tab links and its stored tab bodies. The kit the engine runs with is document-kit.ts.
-import { collabIndexRowsFromElements, type Element } from '@liveknowledge/document';
+import {
+  collabIndexRowsFromElements,
+  elementsWithoutWaiting,
+  type Element,
+} from '@liveknowledge/document';
 import { KINDS, REVIEW_DUE_EVENT } from '@liveknowledge/document/automations';
 import {
   newRoomCollabWatch,
@@ -28,7 +32,15 @@ export const newDocumentAutomations = (room: DocumentRoom): ItemEngine =>
 /** The comment and action triggers' watch over each tab's threads. */
 export const newCollabWatch = (room: DocumentRoom): CollabWatch =>
   newRoomCollabWatch(room, {
-    rows: (data) => collabIndexRowsFromElements(tabElements(data) as Element[]),
+    rows: (data) => {
+      const elements = tabElements(data) as Element[];
+      // The body is read again only when it may hold a draft, whose own threads and actions no rule hears before Save.
+      return collabIndexRowsFromElements(
+        data.includes('"draft":')
+          ? elementsWithoutWaiting({ ...(JSON.parse(data) as object), elements })
+          : elements,
+      );
+    },
   });
 
 /** Where the document stands at the index. */

@@ -45,6 +45,7 @@ export * from './article-pages';
 export * from './knowledgebase-page';
 export * from './page-title';
 export * from './page-draft';
+export * from './page-draft-held';
 export * from './page-tree';
 export * from './article-page-links';
 export * from './knowledgebase-export';

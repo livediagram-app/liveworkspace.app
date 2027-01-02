@@ -1,9 +1,10 @@
 // The daily upkeep's share for drafts (docs/specs/030-knowledgebase/editing.md "A draft that is left"): a page's
-// draft nobody has changed for DRAFT_KEEP_MS goes, both halves, at the next revision. Only tabs holding a draft
-// record older than the cutoff are read, so a knowledgebase with no old drafts costs one scan of the
-// `draft.at` field and no parse.
+// draft nobody has changed for DRAFT_KEEP_MS is thrown away as Cancel throws one away, at the next revision, so a
+// comment held in it goes too and is never told of. Only tabs holding a draft record older than the cutoff are read, so
+// a knowledgebase with no old drafts costs one scan of the `draft.at` field and no parse.
 import type { ItemSql } from '@liveworkspace/index-app';
-import { DRAFT_FLOW, DRAFT_KEEP_MS } from '@liveknowledge/document';
+import { DRAFT_KEEP_MS, withDraftDiscarded, type Tab } from '@liveknowledge/document';
+import { drawnCountWithWriting } from '../tab-writing';
 
 /** Drop every draft untouched since `now - DRAFT_KEEP_MS`; answers how many pages lost one. Never throws. */
 export function dropStaleDrafts(sql: ItemSql, now: number): number {
@@ -15,10 +16,17 @@ export function dropStaleDrafts(sql: ItemSql, now: number): number {
            AND json_extract(data, '$.draft.at') <= ?`,
         cutoff,
       )
-      .toArray();
-    for (const { id } of stale as { id: string }[]) {
+      .toArray() as { id: string }[];
+    for (const { id } of stale) {
+      // One body in memory at a time.
+      const [row] = sql.exec('SELECT data FROM tabs WHERE id = ?', id).toArray() as {
+        data: string;
+      }[];
+      const tab = withDraftDiscarded(JSON.parse(row!.data) as Tab);
       sql.exec(
-        `UPDATE tabs SET data = json_remove(data, '$.draft', '$.articles.${DRAFT_FLOW}'), rev = rev + 1 WHERE id = ?`,
+        'UPDATE tabs SET data = ?, element_count = ?, rev = rev + 1 WHERE id = ?',
+        JSON.stringify(tab),
+        drawnCountWithWriting(tab),
         id,
       );
     }

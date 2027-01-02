@@ -23,10 +23,11 @@ import {
   isValidTab,
   mergeSaveOverStored,
   migrateIncomingTab,
+  withWaiting,
   type Tab,
 } from '@liveknowledge/document';
 import { mergeChangesetsIntoSave } from '../changesets/plans';
-import { elementsForReader, newCommentsBy, rewriteCommentAuthors } from '../comments';
+import { elementsForReader, rewriteCommentAuthors } from '../comments';
 import {
   changesetMergePages,
   getTab,
@@ -38,7 +39,6 @@ import { imageOwners } from '../db/image-grants';
 import type { TabSaveDocument } from '../db/tab-save-document';
 import { readStoredPages, tabParentRefusal } from '../document-room/page-tree-store';
 import { relinkTrashedTab } from '../document-room/page-trash';
-import { emailComments } from '../email/comment-emails';
 import { indexAppClient } from '../index-service';
 import { settleCoursesOnPages } from '../knowledge/course-settle';
 import { pageCreatorOf } from '../knowledge/knowledge-caller';
@@ -50,8 +50,8 @@ import { noteWatched, personActor } from '../knowledge/watch-notes';
 import { MAX_TAB_BYTES, bodyExceedsCap, storeTab } from '../limits';
 import { mediaOwner } from '../media';
 import { getParticipant } from '../person/profiles';
-import { pushItemOf, pushNewComments } from '../person/push';
 import { badRequest, conflict, json, notFound, payloadTooLarge } from '../responses';
+import { tellOfSave } from '../tell-of-save';
 import { applyRoomLedger, fetchRoomLedger, relayPages } from '../room-client';
 import { grantOn, readBody, type DocumentRouteContext } from './context';
 
@@ -126,6 +126,21 @@ async function notePageSaved(
   // A stored page saved under a new parent is a move to its watchers (watching.md "Moved").
   if (stored && (stored.parent ?? undefined) !== (tab.parent ?? undefined))
     await noteWatched(env, { tabs: [tabId], kind: 'moved', actor: personActor(env, owner) });
+  // Who hears of the comments and assignments readers have from this save on. Never an API token's: it does no
+  // whole-tab save (CS45, refused below).
+  ctx.waitUntil?.(
+    tellOfSave(env, {
+      item,
+      next: tab,
+      stored,
+      writer: {
+        id: owner,
+        name: writer?.name ?? null,
+        fallbackName: ctx.accountEmail,
+        agent: false,
+      },
+    }),
+  );
 }
 
 type Put = TabPut<DocumentRouteContext, TabSaveDocument, Tab, StoredTab>;
@@ -190,7 +205,8 @@ const tabPut: Put = createTabPut<DocumentRouteContext, TabSaveDocument, Tab, Sto
       writer ?? { id: owner, name: '', color: '', createdAt: 0 },
       ledger.commentAuthors,
     ),
-  lock: null,
+  // What waits for Save, by the server's marks alone (editing.md "Who hears of a comment or an action, and when").
+  lock: ({ stored, owner }, tab) => withWaiting(tab, stored, owner),
   write: ({ ctx, item }, tab, { orderIndex, expected, connection }) =>
     upsertTabAtRev(ctx.env, item.id, tab, orderIndex, expected, connection),
   storeTab,
@@ -198,13 +214,8 @@ const tabPut: Put = createTabPut<DocumentRouteContext, TabSaveDocument, Tab, Sto
   saysWhoMadeTab: true,
   written: notePageSaved,
   indexApp: indexAppClient,
-  comments: {
-    newBy: newCommentsBy,
-    email: (env, { tabId: _tab, elements: _elements, ...mail }) => emailComments(env, mail),
-    // An API token never gets here (CS45, refused above).
-    push: (ctx, { item, ...news }) =>
-      pushNewComments(ctx.env, { ...news, document: pushItemOf(item) }),
-  },
+  // Told of in `written` (tell-of-save.ts), which knows what of the page a draft still holds.
+  comments: null,
   forReader: elementsForReader,
 });
 
