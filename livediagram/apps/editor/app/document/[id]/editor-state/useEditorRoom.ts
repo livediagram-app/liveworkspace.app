@@ -28,6 +28,7 @@ import {
   useTabDrafts,
   type TabDraftDoors,
 } from '@liveworkspace/workbench/hooks/persistence/useTabDrafts';
+import { serialiseElements } from '@/lib/clipboard-payload';
 import {
   apiAdoptPeerSave,
   apiDiscardDraft,
@@ -405,6 +406,7 @@ export function useEditorRoom({
     loadedTabIds,
     applyLoaded: applyRemoteOp,
     toast,
+    copyOf: serialiseElements,
     whileShut: keptShut && sessionLevel === 'edit' ? sendDraft : null,
   });
 

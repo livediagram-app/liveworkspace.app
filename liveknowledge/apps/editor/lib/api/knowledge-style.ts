@@ -1,11 +1,17 @@
 // The Knowledgebase Style's save (docs/specs/030-knowledgebase/page-surface.md "Knowledgebase Style"): the
 // document's metadata write with `knowledgeStyle` and nothing else, so no name, tab list or page goes with it. A
 // knowledgebase kept Offline writes its own record. Editor only: the api refuses anyone else with 403.
+import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import type { KnowledgeStyle } from '@liveknowledge/document';
 import { API_BASE, apiFetch, apiHeaders, expectOkVoid } from './core';
 import { isOfflineId, offlineSaveKnowledgeStyle } from '../offline/offline-store';
 
-export async function apiSaveKnowledgeStyle(
+export const apiSaveKnowledgeStyle = (
+  ...args: Parameters<typeof apiSaveKnowledgeStyleWhereItIs>
+): ReturnType<typeof apiSaveKnowledgeStyleWhereItIs> =>
+  whileItStays(args[1], () => apiSaveKnowledgeStyleWhereItIs(...args));
+
+async function apiSaveKnowledgeStyleWhereItIs(
   ownerId: string,
   documentId: string,
   style: KnowledgeStyle,

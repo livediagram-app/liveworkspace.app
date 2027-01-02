@@ -14,6 +14,7 @@ import {
 import type { LiveDoc, DesignResponse, DesignSummary } from '@livedesign/api-schema';
 import type { Tab } from '@livedesign/design';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
+import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import { isOfflineId, offlineLoadDesign, offlineSaveDesignMeta } from '../offline/offline-store';
 import { createOrResumeItem, type CreatedOrResumed, IndexError } from '@liveworkspace/index-client';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
@@ -116,7 +117,12 @@ export async function apiSharedTabs(
 // + folder ops — anything that doesn't touch element content. Element
 // changes go through apiSaveTab. Callers pass `tabs` (id + order +
 // folder); `tabIds` stays accepted as the legacy folder-less shape.
-export async function apiSaveDesignMeta(
+export const apiSaveDesignMeta = (
+  ...args: Parameters<typeof apiSaveDesignMetaWhereItIs>
+): ReturnType<typeof apiSaveDesignMetaWhereItIs> =>
+  whileItStays(args[1].id, () => apiSaveDesignMetaWhereItIs(...args));
+
+async function apiSaveDesignMetaWhereItIs(
   ownerId: string,
   d: {
     id: string;

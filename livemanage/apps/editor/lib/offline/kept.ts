@@ -22,6 +22,7 @@ import {
   OfflineStoreUnavailableError,
   type OfflineBackend,
 } from '@liveworkspace/workbench/lib/offline/offline-backend';
+import { noteMoved } from '@liveworkspace/workbench/lib/offline/item-moves';
 import { createOfflineIds } from '@liveworkspace/workbench/lib/offline/offline-ids';
 import { reportApiWarning } from '../api/error-report';
 
@@ -61,6 +62,7 @@ const listed = (rec: KeptRecord) => ({
 const ids = createOfflineIds<KeptRecord>({
   channel: OFFLINE_STORE.db,
   allRecords: () => backend.all(),
+  holds: (id) => backend.has(id),
   publish: (records) => list.publish(records.map(listed)),
   isStoreUnavailable: (err) => err instanceof OfflineStoreUnavailableError,
   warn: reportApiWarning,
@@ -68,6 +70,8 @@ const ids = createOfflineIds<KeptRecord>({
 
 /** Whether `id` is kept in this browser, so nothing asks the server for them. */
 export const isKeptHere = ids.isOfflineId;
+/** Told of each person who joins or leaves this browser, in this tab or another. */
+export const onKept = ids.subscribeOfflineIds;
 
 export const listKept = (): Promise<KeptRecord[]> => backend.all();
 export const readKept = (id: string): Promise<KeptRecord | undefined> => backend.get(id);
@@ -82,6 +86,20 @@ export async function removeKept(id: string): Promise<void> {
   await backend.delete(id);
   ids.forgetOfflineId(id);
   list.note(id, 'delete');
+}
+
+/** The same, unless they changed since `savedAt`, read and done at once. Answers whether they went. */
+export async function removeUnchanged(id: string, savedAt: number): Promise<boolean> {
+  let changed = false;
+  await backend.update(id, (rec) => {
+    changed = rec !== undefined && rec.savedAt !== savedAt;
+    return rec && !changed ? 'delete' : undefined;
+  });
+  if (changed) return false;
+  noteMoved(id, 'server');
+  ids.forgetOfflineId(id);
+  list.note(id, 'delete');
+  return true;
 }
 
 /** Someone new kept here, from a file. */

@@ -158,6 +158,8 @@ that lands removes it. On the next load of that tab for the same person:
   their work that is lost, nor this person's;
 - somebody saved a change to something the draft changed too: the draft is removed and a warning toast says
   "Couldn't apply your last unsaved edit to “Tab name”: the tab changed since."
+  The toast stays up until it is closed and has a **Copy Edit** button, which copies what the draft added or changed: it is
+  the only copy left. So does one that came back to a tab already edited since it loaded.
 
 To tell these apart, the draft also keeps what it changed over the save baseline: each field and each element it
 changed or removed, with a fingerprint (SHA-256 of its canonical JSON) of the baseline's value, or none where the

@@ -1,5 +1,6 @@
 'use client';
 
+import { takeOfflineFailure } from '@liveworkspace/workbench/lib/offline/take-offline';
 import { useConfirm } from '@liveworkspace/workbench/hooks/ui/useConfirm';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { useOptionalEditorContext } from '@/app/project/[id]/EditorContext';
@@ -75,7 +76,10 @@ export function useOfflineConversions(ownerId: string | null) {
       toast.error(
         e instanceof SyncStillSavingError
           ? e.message
-          : `Couldn’t take ${toastName(liveDoc.name) ?? 'this plan'} offline. It stays safe on the server.`,
+          : takeOfflineFailure(
+              e,
+              `Couldn’t take ${toastName(liveDoc.name) ?? 'this plan'} offline. It stays safe on the server.`,
+            ),
       );
     }
   };

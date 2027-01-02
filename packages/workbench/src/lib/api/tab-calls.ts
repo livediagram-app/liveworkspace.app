@@ -17,7 +17,9 @@ import {
   type TabDraftEvent,
   type TabDraftStore,
 } from './tab-drafts';
+import { isMoving, movedTo, whileItStays } from '../offline/item-moves';
 import { TabStaleError } from './tab-stale';
+import { createTabThreadCalls } from './tab-thread-calls';
 import { createUnansweredSaves } from './tab-unanswered';
 
 type ApiHeaders = (
@@ -79,7 +81,18 @@ export type TabCallsConfig<Tab extends TabBase, NoGrant> = {
     isOfflineId: (id: string) => Promise<boolean>;
     isOfflineIdSync: (id: string) => boolean;
     loadTab: (id: string, tabId: string) => Promise<Tab | null>;
-    saveTab: (id: string, tab: Tab, now: number) => Promise<void>;
+    // `base`: the tab as last saved from here.
+    // `apart`: what is put there is not what the screen shows, so the next save is made over what is stored again.
+    saveTab: (
+      id: string,
+      tab: Tab,
+      now: number,
+      base?: Tab,
+      opts?: { apart: boolean },
+    ) => Promise<void>;
+    // The tab with its pictures inside it, as an Offline tab carries them: asked of a tab this page had from the server,
+    // whose pictures go some time after the server's copy. Absent where tabs hold none.
+    withPictures?: (ownerId: string, itemId: string, tab: Tab) => Promise<Tab>;
     deleteTab: (id: string, tabId: string, now: number) => Promise<void>;
     // What is unsaved as the page goes, kept before it can (offline/unsaved-edits).
     flush: (
@@ -87,9 +100,11 @@ export type TabCallsConfig<Tab extends TabBase, NoGrant> = {
       change: {
         tabs: Tab[];
         deletedIds: string[];
-        meta?: { name: string; tabs: MetaTabEntry[] };
+        meta?: { name?: string; tabs: MetaTabEntry[] };
       },
       now: number,
+      // The tabs as last saved from here.
+      bases?: readonly Tab[],
     ) => void;
     // This browser counts an offline item's opens, since the server never sees it.
     recordOpen: (id: string, now: number) => Promise<unknown>;
@@ -123,17 +138,14 @@ export type TabCallsConfig<Tab extends TabBase, NoGrant> = {
   drafts?: TabDraftStore;
 };
 
+export type { AddedComment } from './tab-thread-calls';
+
 // The keepalive bodies one unload flush sends at most: browsers allow 64 KB in all per page; the rest is headroom
 // for another keepalive request in flight. Safe range: 32 KB to 63 KB.
 const KEEPALIVE_BUDGET_BYTES = 60 * 1024;
 
-export type AddedComment = {
-  id: string;
-  text: string;
-  createdAt: number;
-  authorName: string;
-  authorColor: string;
-};
+// What a draft made over no copy of the server's is stamped with: no tab is ever stored at it.
+const NO_REV = Number.MAX_SAFE_INTEGER;
 
 // The headers an unload request about one item carries, built synchronously: identity, the share link, the held
 // grant and the share password. Null for a signed-in owner with no cached token, whose requests would only 401.
@@ -211,7 +223,6 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
   config: TabCallsConfig<Tab, NoGrant>,
 ) {
   const { core, offline, itemPath } = config;
-  const enc = encodeURIComponent;
   type DeltaElement = Tab['elements'][number] & { id: string };
   // The base copies and the delta save, only for a product that sends deltas.
   const deltas = config.delta
@@ -227,6 +238,37 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
   // The unload flush's drafts, only beside delta saves: a draft is stamped with its base copy's revision.
   const drafts = deltas && config.drafts ? createTabDrafts<Tab>(config.drafts) : null;
 
+  // The tabs on screen whose copy is this browser's record, by item and tab: once the item has moved to the server, a
+  // save of one is made over what the server holds (offline-mode.md "Edits made while it moves").
+  const keptHere = new Set<string>();
+  const copyKey = (itemId: string, tabId: string) => `${itemId}␟${tabId}`;
+  const nowKeptHere = (itemId: string, tabId: string) => {
+    keptHere.add(copyKey(itemId, tabId));
+    forgetTabCopy(itemId, tabId);
+  };
+
+  // An Offline tab and what this browser's drafts hold of it: an edit sent to the server as its page closed, while the
+  // item was on its way here, may have missed both copies.
+  async function loadKeptTab(
+    ownerId: string,
+    itemId: string,
+    tabId: string,
+    draft: boolean,
+  ): Promise<LoadedTab<Tab> | null> {
+    const draftRead = drafts && draft ? drafts.read(ownerId, itemId, tabId) : null;
+    const tab = await offline.loadTab(itemId, tabId);
+    if (!tab) return null;
+    nowKeptHere(itemId, tabId);
+    // No revision of the server's is the record's: the draft is judged by what it changed alone.
+    if (drafts && draftRead)
+      drafts.settle(ownerId, itemId, tabId, await draftRead, {
+        rev: -1,
+        elements: tab.elements,
+        tab: tab,
+      });
+    return { tab, rev: 0 };
+  }
+
   // The full tab payload, elements and per-tab metadata, pulled lazily when the user opens a tab. `open` declares
   // this read an open of the item, for the reader's Home: only the editor's first-tab read sets it. The tab's
   // revision rides beside it, never inside it; an offline tab has none (0). `draft` reads this browser's draft of
@@ -240,8 +282,7 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
   ): Promise<LoadedTab<Tab> | null> {
     if (await offline.isOfflineId(itemId)) {
       if (opts.open) void offline.recordOpen(itemId, Date.now());
-      const tab = await offline.loadTab(itemId, tabId);
-      return tab ? { tab, rev: 0 } : null;
+      return loadKeptTab(ownerId, itemId, tabId, opts.draft === true);
     }
     if (opts.open) config.onOpen?.(itemId, shareCode);
     const openHeaders =
@@ -252,6 +293,8 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       headers: await core.apiHeaders(ownerId, { share: shareCode, ...openHeaders }),
     });
     const body = await core.expectOkOrNull<{ tab: Record<string, unknown> }>(res, 'load tab');
+    // Not on the server: a tab of this browser's alone, which the next save makes there.
+    if (!body) keptHere.delete(copyKey(itemId, tabId));
     if (!body) return null;
     const { [config.idKey]: _id, orderIndex: _oi, updatedAt, rev, ...rest } = body.tab;
     void _id;
@@ -261,6 +304,7 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
     // The base copy is the elements as stored, so it is taken before the load's own fixes below. With `hold: false`
     // the caller holds it once the copy is on screen: until then a save is still made over the older one.
     const hold = () => {
+      keptHere.delete(copyKey(itemId, tabId));
       noteTabStamp(itemId, tabId, updatedAt);
       noteTabCopied(itemId, tabId, typeof rev === 'number' ? rev : null);
       if (deltas && typeof rev === 'number' && Array.isArray(stored)) {
@@ -327,24 +371,46 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
   // with an empty one (`X-Allow-Empty: 1`, the per-tab storage data-loss backstop), set only when the tab's content
   // was authoritatively loaded. `roomCursor` is where this client stood in the realtime room when it took the
   // snapshot; `changesetSeen` the highest changeset revision applied to this tab here.
-  async function saveTab(
+  const saveTab = (
     ownerId: string,
     itemId: string,
     tab: Tab,
     shareCode: string | null = null,
-    opts: {
-      allowEmpty?: boolean;
-      roomCursor?: { epoch: string; seq: number } | null;
-      changesetSeen?: number;
-      saveChanges?: string | null;
-      // Throw TabStaleError rather than write over a copy someone else saved since the one on screen here.
-      refuseStale?: boolean;
-    } = {},
+    opts: SaveOptions = {},
+  ): Promise<number | null> =>
+    whileItStays(itemId, () => saveTabWhereItIs(ownerId, itemId, tab, shareCode, opts));
+
+  type SaveOptions = {
+    allowEmpty?: boolean;
+    roomCursor?: { epoch: string; seq: number } | null;
+    changesetSeen?: number;
+    saveChanges?: string | null;
+    // Throw TabStaleError rather than write over a copy someone else saved since the one on screen here.
+    refuseStale?: boolean;
+    // The tab as last saved from here, which an Offline save is made over.
+    base?: Tab;
+  };
+
+  async function saveTabWhereItIs(
+    ownerId: string,
+    itemId: string,
+    tab: Tab,
+    shareCode: string | null,
+    opts: SaveOptions,
   ): Promise<number | null> {
     if (await offline.isOfflineId(itemId)) {
-      await offline.saveTab(itemId, tab, Date.now());
+      const own =
+        offline.withPictures && !keptHere.has(copyKey(itemId, tab.id))
+          ? // One that can't be had stays named, as it is on screen.
+            await offline.withPictures(ownerId, itemId, tab).catch(() => tab)
+          : tab;
+      await offline.saveTab(itemId, own, Date.now(), opts.base, { apart: own !== tab });
+      nowKeptHere(itemId, tab.id);
       return null;
     }
+    // The first save since the item moved to the server: another tab may have edited it there or here, so the copy
+    // stored is read and this edit put on it, as for any copy someone else saved.
+    if (opts.refuseStale && keptHere.has(copyKey(itemId, tab.id))) throw new TabStaleError(tab.id);
     const headers = new Headers(await core.apiHeaders(ownerId, { share: shareCode, body: true }));
     if (opts.allowEmpty) headers.set('X-Allow-Empty', '1');
     if (opts.roomCursor) {
@@ -433,17 +499,23 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
   }): void {
     // Offline Mode: kept in this browser before the page can go, then written (offline/unsaved-edits). The rename and
     // tab order too, like the cloud branch below.
-    if (offline.isOfflineIdSync(args.itemId)) {
+    const moved = movedTo(args.itemId);
+    // The same list as the debounced save's, so a folder colour or a page moved in the last moments is kept. The name
+    // only for a rename from here: with the order alone, the stored one may be newer.
+    const meta = (args.orderChanged || args.nameChanged) && {
+      ...(args.nameChanged ? { name: args.name } : {}),
+      tabs: metaTabEntries(args.tabs, config.metaTabFields),
+    };
+    if (moved ? moved === 'here' : offline.isOfflineIdSync(args.itemId)) {
       offline.flush(
         args.itemId,
         {
           tabs: args.changedTabs,
           deletedIds: args.deletedIds,
-          ...(args.orderChanged || args.nameChanged
-            ? { meta: { name: args.name, tabs: metaTabEntries(args.tabs, config.metaTabFields) } }
-            : {}),
+          ...(meta ? { meta } : {}),
         },
         Date.now(),
+        args.lastSavedTabs,
       );
       return;
     }
@@ -487,24 +559,26 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       });
       // A draft of what goes, over the base copy's revision, so an edit the api refuses or never gets comes back on
       // the next load (delta-saves.md "Drafts of unsaved changes"). Written before anything is sent.
-      const baseRev = drafts ? deltas?.base(args.itemId, t.id)?.rev : undefined;
+      const over = keptHere.has(copyKey(args.itemId, t.id));
+      const lastSaved = args.lastSavedTabs?.find((s) => s.id === t.id);
+      // The item moved to the server since this tab read it here: no revision to go by, only what it changed.
+      const baseRev = over ? NO_REV : drafts ? deltas?.base(args.itemId, t.id)?.rev : undefined;
       if (drafts && baseRev !== undefined) {
         // What this editor's own saves over that copy sent: the api may hold one of them by the next load.
         const own = unanswered
           .of(args.itemId, t.id)
           .filter((s) => s.over === baseRev && JSON.stringify(core.tabForWire(s.tab)) !== bodyOf())
           .map((s) => elementsDigestSync(s.elements));
-        const before = args.lastSavedTabs?.find((s) => s.id === t.id);
         drafts.write(args.ownerId, args.itemId, t.id, {
           baseRev,
           tab: bodyOf(),
           changed: planned?.changed ?? null,
           removed: planned?.removed ?? null,
           ...(own.length > 0 ? { own } : {}),
-          ...(before
+          ...(lastSaved
             ? {
                 over: draftChangesOver(
-                  core.tabForWire(before) as Record<string, unknown>,
+                  core.tabForWire(lastSaved) as Record<string, unknown>,
                   wire as Record<string, unknown>,
                 ),
               }
@@ -513,8 +587,15 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       }
       if (!base) continue;
       const startedAt = drafts?.saveStarted() ?? 0;
-      const landed = () => drafts?.saveLanded(args.ownerId, args.itemId, t.id, startedAt);
-      const heldBase = deltas?.base(args.itemId, t.id) ?? null;
+      // While the item moves, this may land in the copy that is about to go: the draft stays for the next load to judge.
+      const moving = isMoving(args.itemId);
+      const landed = () =>
+        moving ? undefined : drafts?.saveLanded(args.ownerId, args.itemId, t.id, startedAt);
+      const heldBase = over
+        ? lastSaved
+          ? { rev: NO_REV, elements: lastSaved.elements as DeltaElement[] }
+          : null
+        : (deltas?.base(args.itemId, t.id) ?? null);
       // A save still out lands first, or not at all: this one is made over the copy it stores, one revision on, or it
       // would be refused for the save it follows. It holds that save's edits too, so in either order nothing is lost.
       const out = unanswered.inFlight(args.itemId, t.id);
@@ -552,9 +633,17 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
           stored.elements as DeltaElement[],
         );
         if (!elements) return;
-        const res = await put(JSON.stringify({ ...(wire as object), elements }), stored.rev, false);
+        // Made over a copy from before the move, a field goes only where it was changed here.
+        const fields = over && lastSaved ? changedFields(lastSaved, t) : null;
+        const tab = fields ? { ...stored, ...fields, elements } : { ...(wire as object), elements };
+        const res = await put(JSON.stringify(tab), stored.rev, false);
         if (res.ok) landed();
       };
+      // Never whole over a copy this tab has not read: onto it where the page lives on, else the draft tells of it.
+      if (over) {
+        void ontoStored().catch(() => {});
+        continue;
+      }
       const whole = (keepalive = keepaliveFor(bodyOf())) => {
         void put(bodyOf(), knownRev, keepalive)
           .then(async (res) => {
@@ -606,12 +695,8 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
         )
         .catch(() => {});
     }
-    if (args.orderChanged || args.nameChanged) {
-      // The same list as the debounced save's, so a folder colour or a page moved in the last moments is kept.
-      const body = JSON.stringify({
-        name: args.name,
-        tabs: metaTabEntries(args.tabs, config.metaTabFields),
-      });
+    if (meta) {
+      const body = JSON.stringify(meta);
       void core
         .apiFetch(
           `${core.API_BASE}/${itemPath}/${args.itemId}`,
@@ -622,99 +707,28 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
     }
   }
 
-  const commentsUrl = (itemId: string, tabId: string) =>
-    `${core.API_BASE}/${itemPath}/${enc(itemId)}/tabs/${enc(tabId)}/comments`;
-
-  // Append a comment to one element's thread on a tab: the write path of a view-role visitor, whose contribution
-  // has no autosave to ride. Answers the created comment so the caller merges it without a refetch. `mentions` are
-  // the teammates it @-tags (cleaned server-side); `cell` the table cell it is on, where the product has them. `name`
-  // is the caller's display name, the one on their cursor, for a server that has no profile name to stamp.
-  async function addComment(
-    ownerId: string,
-    itemId: string,
-    tabId: string,
-    elementId: string,
-    text: string,
-    shareCode: string | null = null,
-    mentions?: unknown[],
-    cell?: string,
-    name?: string,
-  ): Promise<AddedComment> {
-    const res = await core.apiFetch(commentsUrl(itemId, tabId), {
-      method: 'POST',
-      headers: await core.apiHeaders(ownerId, { share: shareCode, body: true }),
-      body: JSON.stringify({
-        elementId,
-        text,
-        ...(mentions?.length ? { mentions } : {}),
-        ...(cell !== undefined ? { cell } : {}),
-        ...(name ? { name } : {}),
-      }),
-    });
-    return core.expectOk<{ comment: AddedComment }>(res, 'add comment').then((b) => b.comment);
-  }
-
-  // Delete a comment you authored: the server authorises it on the comment's stamped author, so a view-role visitor
-  // can remove their OWN comment without edit rights.
-  async function deleteComment(
-    ownerId: string,
-    itemId: string,
-    tabId: string,
-    commentId: string,
-    shareCode: string | null = null,
-  ): Promise<void> {
-    const res = await core.apiFetch(`${commentsUrl(itemId, tabId)}/${enc(commentId)}`, {
-      method: 'DELETE',
-      headers: await core.apiHeaders(ownerId, { share: shareCode }),
-    });
-    await core.expectOkVoid(res, 'delete comment');
-  }
-
-  // Resolve or reopen a thread through the comment endpoints: the path of a session that may comment but not edit.
-  // The thread is named by any of its comments.
-  async function setThreadResolved(
-    ownerId: string,
-    itemId: string,
-    tabId: string,
-    commentId: string,
-    resolved: boolean,
-    shareCode: string | null = null,
-  ): Promise<void> {
-    const verb = resolved ? 'resolve' : 'reopen';
-    const res = await core.apiFetch(`${commentsUrl(itemId, tabId)}/${enc(commentId)}/${verb}`, {
-      method: 'POST',
-      headers: await core.apiHeaders(ownerId, { share: shareCode }),
-    });
-    await core.expectOkVoid(res, `${verb} thread`);
-  }
-
-  // Share a tab of `fromItemId` into another of the caller's items: after this both hold the tab, and an edit in
-  // either reaches the other. Answers the tab as the target now holds it.
-  async function linkTab(
-    ownerId: string,
-    itemId: string,
-    tabId: string,
-    fromItemId: string,
-  ): Promise<Summary> {
-    const res = await core.apiFetch(
-      `${core.API_BASE}/${itemPath}/${enc(itemId)}/tabs/${enc(tabId)}/link`,
-      {
-        method: 'POST',
-        headers: {
-          ...((await core.apiHeaders(ownerId)) as Record<string, string>),
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ from: fromItemId }),
-      },
+  // The fields of `tab` that differ from `before`'s, as a save sends them.
+  function changedFields(before: Tab, tab: Tab): Record<string, unknown> {
+    const was = core.tabForWire(before) as Record<string, unknown>;
+    const now = core.tabForWire(tab) as Record<string, unknown>;
+    return Object.fromEntries(
+      Object.entries(now).filter(([key, v]) => JSON.stringify(v) !== JSON.stringify(was[key])),
     );
-    return core.expectOk<{ tab: Summary }>(res, 'link tab').then((b) => b.tab);
   }
 
-  async function deleteTab(
+  const deleteTab = (
     ownerId: string,
     itemId: string,
     tabId: string,
     shareCode: string | null = null,
+  ): Promise<void> =>
+    whileItStays(itemId, () => deleteTabWhereItIs(ownerId, itemId, tabId, shareCode));
+
+  async function deleteTabWhereItIs(
+    ownerId: string,
+    itemId: string,
+    tabId: string,
+    shareCode: string | null,
   ): Promise<void> {
     if (await offline.isOfflineId(itemId)) return offline.deleteTab(itemId, tabId, Date.now());
     await core.apiDelete(`${core.API_BASE}/${itemPath}/${itemId}/tabs/${tabId}`, ownerId, {
@@ -753,14 +767,11 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
     drafts ? drafts.subscribe(listener) : () => {};
 
   return {
+    ...createTabThreadCalls<Summary, NoGrant>({ core, itemPath }),
     loadTabRevisioned: loadTabDeduped,
     loadTab,
     saveTab,
     flushSavesBeacon,
-    addComment,
-    deleteComment,
-    setThreadResolved,
-    linkTab,
     deleteTab,
     savedDigest,
     adoptPeerSave,

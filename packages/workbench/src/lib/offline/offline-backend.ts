@@ -9,6 +9,8 @@ export type OfflineBackend<Rec extends { id: string }> = {
   put(rec: Rec): Promise<void>;
   delete(id: string): Promise<void>;
   all(): Promise<Rec[]>;
+  /** Whether there is one, without reading it. */
+  has(id: string): Promise<boolean>;
   /** Reads and writes in one transaction, so two tabs never write over each other. */
   update(id: string, change: OfflineRecordChange<Rec>): Promise<void>;
 };
@@ -81,6 +83,7 @@ export function indexedDbBackend<Rec extends { id: string }>(where: {
     put: async (rec) => void (await run('readwrite', (s) => s.put(rec))),
     delete: async (id) => void (await run('readwrite', (s) => s.delete(id))),
     all: () => run('readonly', (s) => s.getAll() as IDBRequest<Rec[]>),
+    has: async (id) => (await run('readonly', (s) => s.count(id))) > 0,
     update: async (id, change) =>
       void (await run('readwrite', (s, fail) => {
         const read = s.get(id) as IDBRequest<Rec | undefined>;
@@ -109,6 +112,7 @@ export function memoryBackend<Rec extends { id: string }>(
     put: async (rec) => void held.set(rec.id, structuredClone(rec)),
     delete: async (id) => void held.delete(id),
     all: async () => [...held.keys()].map((id) => read(id)!),
+    has: async (id) => held.has(id),
     update: async (id, change) => {
       const next = change(read(id));
       if (next === 'delete') held.delete(id);

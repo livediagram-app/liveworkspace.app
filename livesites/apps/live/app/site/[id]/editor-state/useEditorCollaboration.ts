@@ -23,6 +23,7 @@ import type { Tab } from '@livesites/design';
 import {
   useTabDrafts,
   type TabDraftDoors,
+  wordsOf,
 } from '@liveworkspace/workbench/hooks/persistence/useTabDrafts';
 import {
   apiAdoptPeerSave,
@@ -257,6 +258,7 @@ export function useEditorCollaboration({
     loadedTabIds,
     applyLoaded: applyRemoteOp,
     toast,
+    copyOf: wordsOf,
   });
 
   // Broadcast local selection + active-tab focus to peers (presence

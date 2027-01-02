@@ -62,6 +62,11 @@ have cloud documents and offline documents side by side.
   overwritten. Writes from the same tab are also queued one after another. A
   change to the name or order keeps a tab its list does not name (one made in another window), after the listed
   ones, as the server does: only deleting a tab removes it.
+- **Two tabs of one browser keep each other's work.** An Offline document has no room, so a tab does not see what another
+  one draws. Each saves what it changed since its own last save, put on the tab as stored by the rule for two people in one
+  tab (`rebaseLocalEdits`): different things both stay, and of two changes to the same thing the later save stands. It
+  used to put its whole tab in, its older copy of everything else included (Work Tracker 2222). The rule is asked only where
+  another tab wrote since, told by the record's save time, which every write moves on, two in one millisecond included.
 - **A write is done when it is on disk.** Every write answers once its transaction commits, not when its
   request succeeds: a browser refuses a write past its storage quota at commit, and Take Offline deletes the
   server copy on that answer. A refused write fails the conversion and the server copy stays.
@@ -427,6 +432,42 @@ switch only shows on a fresh document nobody else has, so there is nothing to lo
    goes to IndexedDB by the document's id.
 5. **The template-pick note is dropped** (a template picked now has no server folder to go to) and the Explorer list refreshes.
 
+### Edits made while it moves
+
+An edit made while a document moves between this browser and the server, either way, is never lost without being shown (Work
+Tracker 2222). It is in the document afterwards, whichever tab of this browser it was made in, before the move, during it or
+just after it. Nothing typed is blocked and no dialog appears: only the save waits.
+
+- **A save waits for the move, a move for the saves.** Every save of a document holds its writes lock together with the others
+  (`whileItStays`), and a move holds it alone (`whileItMoves`;
+  `item-moves.ts` and `while-it-moves.ts` in `../packages/workbench/src/lib/offline/`). So a move starts once the saves on their way have landed and
+  nothing is left unsaved, and a save asked for while it runs goes after it, once and in order, to where the document ended
+  up. They are the browser's own Web Locks, one set for all its tabs, which lets go of a tab that closed or crashed. A browser
+  without them keeps the order within each tab, and the checks below keep the rest. A move that waits 10 seconds
+  (`MOVE_WAIT_MS`) is refused as still saving.
+- **Asked, not trusted.** Before a save goes, the tab asks the store whether the document is here. A tab that slept through the
+  move, or a browser without BroadcastChannel, heard nothing of it and still saves to the right place.
+- **The other tabs follow in place** (`useFollowMove`). The room opens once the document is on the server, and joining it reads
+  what the others changed; it closes once the document is this browser's alone, and the room's word that the server copy is
+  gone shows no deleted card there. The first save of a tab read from this browser never goes over the server's copy: the
+  copy is read and the edit put on it, as for any copy someone else saved
+  ([A save over a newer copy](delta-saves.md#a-save-over-a-newer-copy)).
+- **A tab that closes meanwhile** waits for nothing. Where the document went is noted in this browser (`<store>:moved:<id>` in
+  localStorage, read at once by every tab, kept a day). Its last edit goes to the record, which a sync then sends again, or
+  to the server with a [draft](delta-saves.md#drafts-of-unsaved-changes) that the next open puts back, from this browser's
+  copy too.
+- **A move called off leaves the document whole where it was**, and what waited is saved there. A server delete whose answer was
+  lost is asked about: gone, the move is done; still there, the copy here is taken back; no telling, or a closing tab's
+  edit is in the copy here alone, and both copies stay, with words that say so.
+- **One move at a time.** When two tabs start one, the first wins and the other does nothing.
+- **What can't be carried over is said**, with the editor's own toast: an edit of something changed since keeps a **Copy
+  Edit** button and stays up until it is closed.
+- **The version before.** Records are as they were, so either version reads the other's. A tab still open on it takes no
+  lock: what it writes moves the record's save time, which a sync checks before it removes the record.
+
+Another device is told apart by the save time alone: what it saves in the moment between the last check and the server's delete
+goes with the server copy, and that device shows the document as gone.
+
 ### Save to server (Offline → Cloud)
 
 Action: **"Sync Document"** (one name everywhere: the document menu and Offline's rows in the editor's Explorer panel,
@@ -470,7 +511,7 @@ the Explorer's Offline view and the Share dialog gate).
   can’t sync. Sign in and try again."). Too large, kept changing and anything else keep their own wording; anything else
   checks the connection.
 - **One conversion per document at a time.** A second Sync Document or Take Offline
-  of a document while one runs (a second menu, or the Share gate) does nothing; the
+  of a document while one runs (a second menu, the Share gate, or another tab of this browser) does nothing; the
   guard lives with the conversion, not with the menu that started it, which closes.
   While one runs the browser asks before the page closes (`@liveworkspace/workbench/lib/offline/one-conversion`): the new
   copy is written before the old one is removed, so a page that went between the two would leave both. A phone may not
@@ -494,11 +535,11 @@ confirmation:
 - **Confirmation** warns clearly: _"This removes it from your account and every
   other device. It will exist only in this browser, with no backup."_ When the
   document has shared tabs, the shared-tab notice follows (see below).
-- **Nothing saved meanwhile is left behind.** The download takes seconds and the document stays editable, here and on
-  other devices, so once it is made the document's save time is read again: if anything was saved since the download
-  began, or this browser is still saving, the download is made again. After three that each went stale the move stops
-  with "Still saving this document. Try again in a moment." and the server copy stays (`steadyCopy` in
-  `../packages/workbench/src/lib/offline/steady-copy.ts`).
+- **Nothing saved meanwhile is left behind.** The download takes seconds. This browser's own saves wait for it
+  ([Edits made while it moves](#edits-made-while-it-moves)), and the document stays editable on other devices, so once the
+  download is made the document's save time is read again: if anything was saved since it began, it is made again. After
+  three that each went stale the move stops with "Still saving this document. Try again in a moment." and the server copy stays
+  (`steadyCopy` in `../packages/workbench/src/lib/offline/steady-copy.ts`).
 - On confirm: download the document's tabs + meta into IndexedDB, register it in
   the local index, then **delete the server record** (via a raw delete so the
   now-offline id isn't re-routed to the local store) and any share links. The
@@ -528,9 +569,9 @@ confirmation:
   surfaces. Both copies registered under one id would shadow the live cloud
   document behind a stale offline fork (and duplicate the Explorer row), so the
   conversion is all-or-nothing in this direction too. Data-safe either way: the
-  server still holds everything, and the user can retry. The rollback is
-  best-effort, but a rollback that itself fails still reports the original
-  delete failure rather than a success.
+  server still holds everything, and the user can retry. A delete whose answer was lost may have been done, so the server
+  is asked first: a copy is never taken back while it may be the only one
+  ([Edits made while it moves](#edits-made-while-it-moves)).
 - **Take Offline bypasses the [Trash](../013-workspace/trash.md)** for the document's owner: it is a move, not a delete, so the server copy goes at once. A joined teammate taking a team document offline sends the team's copy to the team Trash instead, since from the team's side it is a deletion.
 - **Deleting an offline document removes it for good** (the Explorer asks first; nothing else holds it, and the local Trash is gone, see [Trash](../013-workspace/trash.md)). Deleting the document open in the editor tombstones it first (`../packages/workbench/src/lib/document-tombstones.ts`), so neither the autosave nor the unload flush writes it back, then removes the IndexedDB record and leaves for the Explorer, as deleting an open cloud document does (`@liveworkspace/workbench/lib/this-browser-remove`, shared by every editor). The confirmation says it deletes only this browser's copy, the only one, and that nothing in the account changes ("Delete this document from this browser?", `thisBrowserDeleteCopy` in `@liveworkspace/explorer/this-browser`). The panel deletes in place; the Explorer page asks the same on the page, then hands the delete to the editor at the document's own address (`/document/<id>?convert=delete&item=<id>`, `components/dialogs/ConversionHandoff.tsx`), which deletes it without asking again (the page's note in session storage) and goes back to `/explorer/offline`; the same link without that note asks first. Sync Document removes the local record outright (a move, like Take Offline).
 - Because it deletes the cloud copy, taking a _shared_ or _team_ document offline
@@ -601,8 +642,9 @@ editor):
 - **Put back** before the document is next read (opened, listed, synced or exported), in one step with the write chain, and
   then dropped. It is dropped at once when a write of its own lands.
 - **Never over a newer copy.** Each part is kept with the content it was made over (as a hash), and goes in only where
-  the record still holds that. A tab another browser tab has saved since stays as it is, and so does one whose own
-  write landed after all. Two browser tabs closed with an edit to the same tab leave the later one's.
+  the record still holds that. In a tab another browser tab has saved since, each element and field is judged alone: what that
+  one left as it was takes the edit, and what it changed stays. An edit whose own write landed after all changes nothing. Of two
+  browser tabs closed with an edit to the same thing, the later one's stays.
 - **Goes with the document**: deleted for good, or synced to the server. Like the document itself it is not cleared at sign-out,
   and in the Trash it waits for a restore.
 - **Not covered**: a change of more than 2 million characters (a large picture added in the last second), or a browser

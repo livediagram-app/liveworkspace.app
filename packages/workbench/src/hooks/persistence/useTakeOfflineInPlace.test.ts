@@ -27,6 +27,7 @@ vi.mock('@liveworkspace/explorer', async (orig) => ({
   handTemplatePick: pick.hand,
 }));
 
+import { BothCopiesError } from '../../lib/offline/take-offline';
 import { createTakeOfflineInPlace } from './useTakeOfflineInPlace';
 
 // An editor's bindings, faked.
@@ -42,11 +43,11 @@ const useTakeOfflineInPlace = createTakeOfflineInPlace({
 function setup(over: { ownerId?: string; unsaved?: () => boolean } = {}) {
   const order: string[] = [];
   const deps = {
-    documentId: 'doc-1',
+    itemId: 'doc-1',
     ownerId: over.ownerId ?? 'user-1',
     hasUnsavedChanges: over.unsaved ?? (() => false),
-    setDocumentServerStored: vi.fn((v: boolean) => order.push(`stored:${v}`)),
-    refreshDocumentList: vi.fn(),
+    setServerStored: vi.fn((v: boolean) => order.push(`stored:${v}`)),
+    refreshList: vi.fn(),
   };
   convert.takeCloudOffline.mockImplementation(async () => {
     order.push('convert');
@@ -75,7 +76,7 @@ describe('useTakeOfflineInPlace', () => {
     );
     expect(order).toEqual(['stored:false', 'convert']);
     expect(pick.hand).toHaveBeenCalledWith(null);
-    expect(deps.refreshDocumentList).toHaveBeenCalledWith('user-1');
+    expect(deps.refreshList).toHaveBeenCalledWith('user-1');
     expect(track).toHaveBeenCalledWith('Document', 'Moved', 'TakenOffline');
   });
 
@@ -95,7 +96,7 @@ describe('useTakeOfflineInPlace', () => {
     });
     await expect(take()).rejects.toBe(boom);
     expect(order).toEqual(['stored:false', 'convert', 'stored:true']);
-    expect(deps.refreshDocumentList).not.toHaveBeenCalled();
+    expect(deps.refreshList).not.toHaveBeenCalled();
     expect(track).not.toHaveBeenCalled();
   });
 
@@ -113,6 +114,13 @@ describe('useTakeOfflineInPlace', () => {
     await vi.advanceTimersByTimeAsync(SYNC_SAVE_WAIT_MS + 500);
     await settled;
     expect(convert.takeCloudOffline).not.toHaveBeenCalled();
-    expect(deps.setDocumentServerStored).not.toHaveBeenCalled();
+    expect(deps.setServerStored).not.toHaveBeenCalled();
+  });
+
+  it('leaves the room closed when both copies are left, as the one here is the one saved to', async () => {
+    const { take, order } = setup();
+    convert.takeCloudOffline.mockRejectedValueOnce(new BothCopiesError());
+    await expect(take()).rejects.toBeInstanceOf(BothCopiesError);
+    expect(order).toEqual(['stored:false']);
   });
 });

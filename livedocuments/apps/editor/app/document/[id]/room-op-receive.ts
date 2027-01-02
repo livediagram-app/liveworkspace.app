@@ -1,3 +1,4 @@
+import { readSavedTab } from '@liveworkspace/workbench/lib/api/tab-saved';
 import { parseViewport } from '@liveworkspace/api-schema/viewport';
 import { setRemoteBesideTab } from '@liveworkspace/workbench/lib/split-presence';
 import { parseArticleCaret, parseArticleHold } from '@livedocuments/api-schema';
@@ -207,14 +208,14 @@ export function receiveRoomOp(
   } else if (op.kind === 'tab-saved') {
     // A peer's save landed (docs/specs/006-document/delta-saves.md "A peer's save moves the base copy"): its element
     // ops came first and are in the baseline, so the baseline's tab is what it stored unless something else differs.
-    // A tab not loaded here has no baseline to prove.
-    if (!loadedTabIdsRef.current.has(op.tabId)) return;
     // A save too large to relay (livedesign's delta-saves.md "A save too large to relay"): its ops never came, so the
     // tab is read again in place, what was edited here and not saved yet going back on top.
     if (op.refetch === true) {
-      void opts.resyncFromServer({ tabIds: [op.tabId] });
+      readSavedTab(op.tabId, loadedTabIdsRef.current.has(op.tabId), opts.resyncFromServer);
       return;
     }
+    // A tab not loaded here has no baseline to prove.
+    if (!loadedTabIdsRef.current.has(op.tabId)) return;
     const tab = saveBaseline.tabs.current.find((t) => t.id === op.tabId);
     // Not while a save from here is going out: it was made over the copy before (own-writes.ts).
     if (tab && !(ownWrites && isTabWriteHeld(ownWrites, op.tabId)))

@@ -27,6 +27,7 @@ export function memBackend(): OfflineBackend {
     put: async (r) => void map.set(r.id, r),
     delete: async (id) => void map.delete(id),
     all: async () => [...map.values()],
+    has: async (id) => map.has(id),
     // One synchronous step, like the IndexedDB transaction it stands in for.
     update: async (id, change) => {
       const next = change(map.get(id));

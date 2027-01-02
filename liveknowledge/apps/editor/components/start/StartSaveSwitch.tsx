@@ -6,6 +6,7 @@ import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
 import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
 import { useToast } from '@/hooks/ui/useToast';
 import { ConversionInProgressError, syncFailureMessage } from '@/lib/offline/offline-convert';
+import { takeOfflineFailure } from '@liveworkspace/workbench/lib/offline/take-offline';
 import type { StartPalette } from './start-palette';
 import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
@@ -46,7 +47,10 @@ export function StartSaveSwitch({ palette }: { palette: StartPalette }) {
         toast.error(
           move === 'server'
             ? syncFailureMessage(e)
-            : 'Couldn’t move this knowledgebase to this browser. It stays safe on the server.',
+            : takeOfflineFailure(
+                e,
+                'Couldn’t move this knowledgebase to this browser. It stays safe on the server.',
+              ),
         );
       }}
       ink={{

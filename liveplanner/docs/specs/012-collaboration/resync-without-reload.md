@@ -154,6 +154,18 @@ was last stored, and reads again only the loaded tabs stored since the copy it s
 With nothing stored in between that one small request is all it costs, and nothing on screen changes. What was typed here
 before the join goes back on top, as live edits do.
 
+## A save the room never heard of
+
+An editor tells the room of its own saves, so a save made with no room open reached nobody else: the page was closing or
+reloading, or had just come back online. Someone who reconnected and reloaded at once left everyone else with the old name on
+a tab, or without the new tab (Work Tracker 2224). So the others learn of it from what was stored. A tab save says where its
+editor stood in the room (`X-Room-Cursor`); one that says nothing had no room, and the api tells the room itself once the
+tab is stored, with the same `tab-saved` an editor sends for a save it could not relay (`refetch`).
+
+An editor asked to read a tab it has open reads that tab. One that has not opened it shows its name alone, and a tab added
+since not at all, so it reads the item's stored list instead, as at a join, once for all the tabs saved within
+300 ms (`readSavedTab`, `LIST_READ_MS`). A name given by hand, one a template gave and a new tab all arrive this way.
+
 ## No toast
 
 The recovery is silent, but for an edit made here that gave way to someone else's (above). It's an internal correction the user didn't cause and

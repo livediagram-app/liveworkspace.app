@@ -25,7 +25,7 @@ import { MAX_TAB_BYTES, bodyExceedsCap, storeTab } from '../limits';
 import { mediaOwner } from '../media';
 import { getParticipant } from '../liveworkspace/profiles';
 import { badRequest, conflict, json, notFound, payloadTooLarge } from '../responses';
-import { applyRoomLedger, fetchRoomLedger } from '../room-client';
+import { applyRoomLedger, fetchRoomLedger, relayTabSaved } from '../room-client';
 import { grantOn, readBody, type DocumentRouteContext } from './context';
 
 // The stored tab as getTab answers it.
@@ -91,6 +91,7 @@ export const { refuseTokenTabPut, handleTabPut, writeTabSave } = createTabPut<
   saysWhoMadeTab: true,
   written: null,
   indexApp: indexAppClient,
+  tellRoom: (...args) => relayTabSaved(...args),
   // A board's elements take no comments.
   comments: null,
   forReader: elementsForReader,

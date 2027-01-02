@@ -15,6 +15,7 @@ import {
 import type { LiveDoc, DocumentResponse, DocumentSummary } from '@livedocuments/api-schema';
 import type { Tab } from '@livedocuments/document';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
+import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import {
   isOfflineId,
   offlineLoadDocument,
@@ -120,7 +121,14 @@ export async function apiSharedTabs(
 // + folder ops — anything that doesn't touch element content. Element
 // changes go through apiSaveTab. Callers pass `tabs` (id + order +
 // folder); `tabIds` stays accepted as the legacy folder-less shape.
-export async function apiSaveDocumentMeta(
+export const apiSaveDocumentMeta = (
+  ...args: Parameters<typeof apiSaveDocumentMetaWhereItIs>
+): ReturnType<typeof apiSaveDocumentMetaWhereItIs> =>
+  args[3]?.unload
+    ? apiSaveDocumentMetaWhereItIs(...args)
+    : whileItStays(args[1].id, () => apiSaveDocumentMetaWhereItIs(...args));
+
+async function apiSaveDocumentMetaWhereItIs(
   ownerId: string,
   d: {
     id: string;

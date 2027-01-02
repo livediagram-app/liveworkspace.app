@@ -247,6 +247,8 @@ of each tab the flush sends, in this browser, and the next load decides what to 
     the same toast: nothing of theirs is lost, nor of this person's;
   - otherwise they changed something the draft changed too. The draft never overwrites their work: it is
     removed, and a warning toast says "Couldn't apply your last unsaved edit to “Tab name”: the tab changed since."
+    The toast stays up until it is closed and has a **Copy Edit** button, which copies what the draft added or changed: it is
+    the only copy left. So does one that came back to a tab already edited since it loaded.
   - A draft written before it kept the fingerprints (or with no baseline to compare) is judged by its elements alone:
     landed when the stored elements are the draft's or hold every element change it made, else put back or dropped
     by the revision alone.

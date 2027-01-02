@@ -16,6 +16,7 @@ import type { Appearance, Tab } from '@livehuddle/document';
 import { createOrResumeItem, type CreatedOrResumed, IndexError } from '@liveworkspace/index-client';
 import { ITEM_GRANT_HEADER } from '@liveworkspace/index-client/browser';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
+import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import {
   isOfflineId,
   offlineLoadDocument,
@@ -128,7 +129,12 @@ export async function apiSharedTabs(
 // + folder ops — anything that doesn't touch element content. Element
 // changes go through apiSaveTab. Callers pass `tabs` (id + order +
 // folder); `tabIds` stays accepted as the legacy folder-less shape.
-export async function apiSaveDocumentMeta(
+export const apiSaveDocumentMeta = (
+  ...args: Parameters<typeof apiSaveDocumentMetaWhereItIs>
+): ReturnType<typeof apiSaveDocumentMetaWhereItIs> =>
+  whileItStays(args[1].id, () => apiSaveDocumentMetaWhereItIs(...args));
+
+async function apiSaveDocumentMetaWhereItIs(
   ownerId: string,
   d: {
     id: string;

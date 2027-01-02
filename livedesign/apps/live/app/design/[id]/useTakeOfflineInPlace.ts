@@ -1,17 +1,17 @@
-import { handTemplatePick, readTemplatePick } from '@liveworkspace/explorer';
+// Take Offline from inside the editor, with no reload (@liveworkspace/workbench/hooks/persistence/useTakeOfflineInPlace),
+// bound to this editor's offline store, telemetry and names.
+import { createTakeOfflineInPlace } from '@liveworkspace/workbench/hooks/persistence/useTakeOfflineInPlace';
 import { SyncStillSavingError, takeCloudOffline } from '@/lib/offline/offline-convert';
 import { track } from '@/lib/telemetry';
-import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
-import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { SYNC_SAVE_WAIT_MS } from './useSyncInPlace';
 
-const SAVE_POLL_MS = 100;
+const useTakeItemOffline = createTakeOfflineInPlace({
+  SyncStillSavingError,
+  takeCloudOffline,
+  trackTakenOffline: () => track('Document', 'Moved', 'TakenOffline'),
+  SYNC_SAVE_WAIT_MS,
+});
 
-// Take Offline from inside the editor, with no reload (docs/specs/006-design/offline-mode.md "Taking offline in
-// place"), for the start screen's Sync Design to Server switch, which shows only on a fresh design nobody else
-// has, so it asks nothing. Waits for the pending save, closes the room so the server delete never reaches this
-// editor as a deletion, then takes the design offline. The offline index announces the move, which the badge and
-// every later save follow on their own; a failure reopens the room and the design stays on the server.
 export function useTakeOfflineInPlace(deps: {
   designId: string | null;
   ownerId: string;
@@ -19,26 +19,12 @@ export function useTakeOfflineInPlace(deps: {
   setDesignServerStored: (stored: boolean) => void;
   refreshDesignList: (ownerId: string) => void;
 }): () => Promise<void> {
-  const latest = useLatest(deps);
-  return async () => {
-    const { designId, ownerId, hasUnsavedChanges } = latest.current;
-    if (!designId || ownerId === 'self') return;
-    const deadline = Date.now() + SYNC_SAVE_WAIT_MS;
-    while (hasUnsavedChanges()) {
-      if (Date.now() > deadline) throw new SyncStillSavingError();
-      await new Promise((r) => setTimeout(r, SAVE_POLL_MS));
-    }
-    latest.current.setDesignServerStored(false);
-    try {
-      await takeCloudOffline(designId, ownerId, null, () => latest.current.hasUnsavedChanges());
-    } catch (e) {
-      latest.current.setDesignServerStored(true);
-      throw e;
-    }
-    // A template picked now has no server folder to go to.
-    if (readTemplatePick()?.itemId === designId) handTemplatePick(null);
-    latest.current.refreshDesignList(ownerId);
-    debugLog('[offline] taken offline in place');
-    track('Document', 'Moved', 'TakenOffline');
-  };
+  const { designId, ownerId } = deps;
+  return useTakeItemOffline({
+    itemId: designId,
+    ownerId,
+    hasUnsavedChanges: deps.hasUnsavedChanges,
+    setServerStored: deps.setDesignServerStored,
+    refreshList: deps.refreshDesignList,
+  });
 }

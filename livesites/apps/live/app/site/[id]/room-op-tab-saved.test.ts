@@ -155,7 +155,8 @@ describe('a save too large to relay', () => {
     expect(prepared.ops.length).toBeGreaterThan(0);
   });
 
-  it('reads the tab again on receipt, for a loaded tab only, without adopting the save', () => {
+  it('reads the tab again on receipt, or the list for one not loaded, without adopting the save', () => {
+    vi.useFakeTimers();
     const resyncFromServer = vi.fn(async () => {});
     const onSaved = vi.fn();
     const opts = (loaded: string[]) =>
@@ -176,6 +177,11 @@ describe('a save too large to relay', () => {
     receiveRoomOp('peer', op, {} as PresenceCoalescer, opts([]));
     expect(resyncFromServer).toHaveBeenCalledTimes(1);
     expect(resyncFromServer).toHaveBeenCalledWith({ tabIds: ['t1'] });
+    // Its name is all it shows, and that is in the list (resync-without-reload.md "A save the room never heard of").
+    vi.runAllTimers();
+    vi.useRealTimers();
+    expect(resyncFromServer).toHaveBeenCalledTimes(2);
+    expect(resyncFromServer).toHaveBeenLastCalledWith({ joined: true });
     expect(onSaved).not.toHaveBeenCalled();
   });
 });

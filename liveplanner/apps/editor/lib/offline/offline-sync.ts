@@ -31,7 +31,7 @@ export { OfflineSyncIncompleteError };
 // What the upload carried, as far as a later write would change it: every edit stamps savedAt
 // (tabs, name, deck, folder, card types), a card write moves itemsRev, a sheet write its rev, a comment its thread's.
 // A star or an open changes neither, and needs no new upload.
-function uploadMark(rec: OfflineProjectRecord): string {
+export function uploadMark(rec: OfflineProjectRecord): string {
   return JSON.stringify([
     rec.savedAt,
     rec.itemsRev ?? 0,

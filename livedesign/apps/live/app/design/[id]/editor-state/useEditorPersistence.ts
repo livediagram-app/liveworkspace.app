@@ -8,6 +8,8 @@ import type { Tab } from '@livedesign/design';
 import { apiSaveSelf } from '@/lib/api-client';
 import { autosaveReadOnly } from '../editor-page-helpers';
 import { useSyncInPlace } from '../useSyncInPlace';
+import { useFollowMove } from '@liveworkspace/workbench/hooks/persistence/useFollowMove';
+import { isOfflineIdSync, subscribeOfflineIds } from '@/lib/offline/offline-store';
 import { useTakeOfflineInPlace } from '../useTakeOfflineInPlace';
 import { useAutosave } from '../useAutosave';
 import { createRemoteOpJournal, type RemoteOpJournal } from '../save-baseline';
@@ -182,6 +184,16 @@ export function useEditorPersistence({
     hasUnsavedChanges,
     setDesignServerStored: realtime.setDesignServerStored,
     refreshDesignList: () => refreshDesignList(),
+  });
+  // Either move made in another tab of this browser: this one follows it in place.
+  useFollowMove({
+    itemId: designId,
+    hydrated,
+    serverStored: realtime.designServerStored,
+    setServerStored: realtime.setDesignServerStored,
+    subscribeOfflineIds,
+    isOfflineIdSync,
+    onMoved: () => refreshDesignList(),
   });
 
   // Persist self only when name or color actually changed. Without

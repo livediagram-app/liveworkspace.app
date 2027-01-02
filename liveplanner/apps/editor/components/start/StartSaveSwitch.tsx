@@ -7,6 +7,7 @@ import { useIsOfflineProject } from '@/hooks/persistence/useIsOfflineProject';
 import { useToast } from '@/hooks/ui/useToast';
 import { ConversionInProgressError, syncFailureMessage } from '@/lib/offline/offline-convert';
 import type { PlanPalette as StartPalette } from '@/components/plan/plan-palette';
+import { takeOfflineFailure } from '@liveworkspace/workbench/lib/offline/take-offline';
 import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 const KIND = kindWords('liveplanner').one;
@@ -46,7 +47,10 @@ export function StartSaveSwitch({ palette }: { palette: StartPalette }) {
         toast.error(
           move === 'server'
             ? syncFailureMessage(e)
-            : 'Couldn’t move this plan to this browser. It stays safe on the server.',
+            : takeOfflineFailure(
+                e,
+                'Couldn’t move this plan to this browser. It stays safe on the server.',
+              ),
         );
       }}
       ink={{

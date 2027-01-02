@@ -5,7 +5,6 @@ import { steadyCopy } from './steady-copy';
 // the server's copy.
 afterEach(() => vi.restoreAllMocks());
 
-const wait = () => Promise.resolve();
 const refuse = () => new Error('still saving');
 
 describe('steadyCopy', () => {
@@ -14,34 +13,26 @@ describe('steadyCopy', () => {
     const made = await steadyCopy({
       copy,
       savedAtNow: async () => 5,
-      saving: () => false,
       refuse,
-      wait,
     });
     expect(made.savedAt).toBe(5);
     expect(copy).toHaveBeenCalledTimes(1);
   });
 
-  it('is made again when a save landed while it was made, or one is still on its way', async () => {
+  it('is made again when a save landed while it was made', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     let server = 5;
-    let saving = false;
-    let round = 0;
     const copy = vi.fn(async () => {
       const savedAt = server;
-      round += 1;
-      if (round === 1) server = 6;
-      saving = round === 2;
+      server = 6;
       return { savedAt };
     });
     const made = await steadyCopy({
       copy,
       savedAtNow: async () => server,
-      saving: () => saving,
       refuse,
-      wait,
     });
-    expect(copy).toHaveBeenCalledTimes(3);
+    expect(copy).toHaveBeenCalledTimes(2);
     expect(made.savedAt).toBe(6);
   });
 
@@ -49,9 +40,9 @@ describe('steadyCopy', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     let server = 1;
     const copy = vi.fn(async () => ({ savedAt: server++ }));
-    await expect(
-      steadyCopy({ copy, savedAtNow: async () => server, saving: () => false, refuse, wait }),
-    ).rejects.toThrow('still saving');
+    await expect(steadyCopy({ copy, savedAtNow: async () => server, refuse })).rejects.toThrow(
+      'still saving',
+    );
     expect(copy).toHaveBeenCalledTimes(3);
   });
 });

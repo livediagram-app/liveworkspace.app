@@ -16,14 +16,23 @@ import {
   conversionInProgress,
   oneConversion,
 } from '@liveworkspace/workbench/lib/offline/one-conversion';
-import { createTakeOffline, everyTab } from '@liveworkspace/workbench/lib/offline/take-offline';
-import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
-import { offlineDeleteProject, offlinePutRecord, type OfflineProjectRecord } from './offline-store';
+import {
+  cloudCopyOf,
+  createTakeOffline,
+  everyTab,
+} from '@liveworkspace/workbench/lib/offline/take-offline';
+import { API_BASE, ApiError, apiDelete, apiFetch, apiHeaders } from '@/lib/api/core';
+import {
+  offlineDeleteIfUnchanged,
+  offlinePutRecord,
+  type OfflineProjectRecord,
+} from './offline-store';
 import { fetchAllSheets } from '../api/sheets';
 import { planChangesWait } from '../offline-queue/plan-queue';
 import {
   OfflineSyncIncompleteError,
   syncOfflineProject,
+  uploadMark,
   type OfflineSyncResult,
 } from './offline-sync';
 
@@ -31,8 +40,17 @@ export { ConversionInProgressError, conversionInProgress };
 
 // Offline → Cloud ("Sync Project"), in ./offline-sync. Returns the (unchanged) project id, for an editor
 // syncing in place.
-export function saveOfflineToCloud(offlineId: string, ownerId: string): Promise<OfflineSyncResult> {
-  return oneConversion(offlineId, () => syncOfflineProject(offlineId, ownerId));
+//
+// `saving`: whether the editor it is open in has an edit still to save.
+export function saveOfflineToCloud(
+  offlineId: string,
+  ownerId: string,
+  saving: () => boolean = () => false,
+): Promise<OfflineSyncResult> {
+  return oneConversion(offlineId, () => syncOfflineProject(offlineId, ownerId), {
+    saving,
+    refuse: () => new SyncStillSavingError(),
+  });
 }
 
 // The whole item as the record it becomes. Everything but its tabs' place is the only other copy's: the server's is
@@ -94,12 +112,18 @@ export const takeCloudOffline = createTakeOffline<OfflineProjectRecord>({
   changesWait: (projectId, ownerId) => planChangesWait(projectId, ownerId),
   refuse: () => new SyncStillSavingError(),
   putRecord: (rec) => offlinePutRecord(rec),
-  deleteRecord: (id) => offlineDeleteProject(id),
+  takeBackRecord: async (rec) =>
+    (await offlineDeleteIfUnchanged(rec.id, (now) => uploadMark(now) === uploadMark(rec)))
+      .outcome === 'deleted',
   deleteCloudCopy: (projectId, ownerId) =>
     apiDelete(`${API_BASE}/projects/${projectId}`, ownerId, {
       action: 'take offline',
       extra: { [PROJECT_CONVERSION_HEADER]: 'offline' },
     }),
+  cloudCopy: (projectId, ownerId) =>
+    cloudCopyOf(async () =>
+      apiFetch(`${API_BASE}/projects/${projectId}`, { headers: await apiHeaders(ownerId) }),
+    ),
 });
 
 // Toast copy for a failed Sync Project, shared by the Explorer menus (via

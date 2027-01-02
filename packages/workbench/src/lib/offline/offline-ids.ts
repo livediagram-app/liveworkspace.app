@@ -9,6 +9,7 @@
 // bound in each lib/offline/offline-ids.ts.
 
 import { debugLog } from '../debug-log';
+import { tellLeftServer, tellStore } from './item-moves';
 
 // One change to the set of offline ids, as broadcast to the other tabs.
 export type OfflineIdChange = { kind: 'add' | 'remove'; id: string };
@@ -25,6 +26,8 @@ export type OfflineIdsDeps<Rec extends { id: string }> = {
   channel: string;
   /** Every record the store holds. */
   allRecords: () => Promise<Rec[]>;
+  /** Whether it holds this one, asked before each save (./item-moves). */
+  holds: (id: string) => Promise<boolean>;
   /** Told of the one read of every record per page load, so Offline's list is rebuilt from it. */
   publish: (records: Rec[]) => void;
   /** Whether a failed read means the store would not open in time. */
@@ -88,6 +91,18 @@ export function createOfflineIds<Rec extends { id: string }>(deps: OfflineIdsDep
     return (await loadIds()).has(id);
   }
 
+  // What this tab believes of the item put right by the store itself, so a save goes where the item is even in a tab no
+  // message reached. A store that can't be read leaves it as it was: the save then says so itself.
+  async function checkOfflineId(id: string): Promise<void> {
+    const believed = await isOfflineId(id);
+    if (storeUnavailable) return;
+    const held = await deps.holds(id).catch(() => believed);
+    if (held === believed) return;
+    debugLog('[offline-ids] moved unheard', { here: held });
+    applyChange({ kind: held ? 'add' : 'remove', id });
+  }
+  tellStore({ name: deps.channel, check: checkOfflineId });
+
   // How many items this browser holds (the local Trash included), off the same cached index: a
   // cheap upper bound that lets a caller (the Inbox's offline read) skip reading every record when there is nothing.
   async function offlineIdCount(): Promise<number> {
@@ -117,6 +132,7 @@ export function createOfflineIds<Rec extends { id: string }>(deps: OfflineIdsDep
       removedIds.delete(change.id);
       pendingIds.add(change.id);
       idCache?.add(change.id);
+      tellLeftServer();
     } else {
       pendingIds.delete(change.id);
       idCache?.delete(change.id);

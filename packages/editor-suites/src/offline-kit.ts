@@ -20,5 +20,6 @@ export type SuiteBackend<Rec extends StoredRecord> = {
   put: Bound<[rec: Rec], Promise<void>>;
   delete: (id: string) => Promise<void>;
   all: () => Promise<Rec[]>;
+  has: (id: string) => Promise<boolean>;
   update: Bound<[id: string, change: (rec: Rec | undefined) => unknown], Promise<void>>;
 };

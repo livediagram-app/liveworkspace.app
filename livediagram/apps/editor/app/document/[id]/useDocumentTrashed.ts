@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { trashPurgeDueAt, type TrashedDocument } from '@livediagram/api-schema';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { track } from '@/lib/telemetry';
+import { movedTo } from '@liveworkspace/workbench/lib/offline/item-moves';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { isDocumentDeleted } from '@liveworkspace/workbench/lib/document-tombstones';
 
@@ -37,6 +38,8 @@ export function useDocumentTrashed(opts: {
     (next: boolean) => {
       // Deleted from this page (the Explorer's delete of the open document): it is already on its way to the
       // Explorer, so the room's echo of the delete must not flash the deleted page first.
+      // Taken offline in another tab of this browser: this one goes on with the copy kept here (useFollowMove).
+      if (next && documentId && movedTo(documentId) === 'here') return;
       if (next && documentId && isDocumentDeleted(documentId)) {
         debugLog('[trash] own delete, leaving for the Explorer');
         return;

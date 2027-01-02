@@ -9,7 +9,7 @@
 // old path and names.
 import { useEffect, useRef } from 'react';
 import { tellOfLeaving } from '../../lib/offline/leaving';
-import { isPageLeaving, onLeaveKeep, saveHeldTyping } from '../../lib/page-leave';
+import { isPageGoing, isPageLeaving, onLeaveKeep, saveHeldTyping } from '../../lib/page-leave';
 import {
   isDeckSaveWaiting,
   isSaveFailing,
@@ -72,7 +72,7 @@ let told = false;
 function tellOfflineStores(): void {
   if (told) return;
   told = true;
-  onLeaveKeep(tellOfLeaving(isPageLeaving));
+  onLeaveKeep(tellOfLeaving(isPageLeaving, isPageGoing));
 }
 
 export function useUnloadFlushCore<Tab extends { id: string }, R, C = never>(

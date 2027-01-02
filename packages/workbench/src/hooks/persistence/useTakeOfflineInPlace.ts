@@ -1,5 +1,6 @@
 import { handTemplatePick, readTemplatePick } from '@liveworkspace/explorer';
 import { debugLog } from '../../lib/debug-log';
+import { BothCopiesError } from '../../lib/offline/take-offline';
 import { useLatest } from '../ui/useLatest';
 
 // What each editor hands in, once, at module scope in its `useTakeOfflineInPlace.ts`: its offline store's
@@ -23,7 +24,8 @@ const SAVE_POLL_MS = 100;
 // place"), for the start screen's Sync to Server switch, which shows only on a fresh item nobody else
 // has, so it asks nothing. Waits for the pending save, closes the room so the server delete never reaches this
 // editor as a deletion, then takes the item offline. The offline index announces the move, which the badge and
-// every later save follow on their own; a failure reopens the room and the item stays on the server.
+// every later save follow on their own; what is edited while it runs waits and is saved here after it
+// (lib/offline/item-moves.ts). A failure reopens the room and the item stays on the server.
 export function createTakeOfflineInPlace({
   SyncStillSavingError,
   takeCloudOffline,
@@ -31,31 +33,32 @@ export function createTakeOfflineInPlace({
   SYNC_SAVE_WAIT_MS,
 }: TakeOfflineInPlaceDeps) {
   return function useTakeOfflineInPlace(deps: {
-    documentId: string | null;
+    itemId: string | null;
     ownerId: string;
     hasUnsavedChanges: () => boolean;
-    setDocumentServerStored: (stored: boolean) => void;
-    refreshDocumentList: (ownerId: string) => void;
+    setServerStored: (stored: boolean) => void;
+    refreshList: (ownerId: string) => void;
   }): () => Promise<void> {
     const latest = useLatest(deps);
     return async () => {
-      const { documentId, ownerId, hasUnsavedChanges } = latest.current;
-      if (!documentId || ownerId === 'self') return;
+      const { itemId, ownerId, hasUnsavedChanges } = latest.current;
+      if (!itemId || ownerId === 'self') return;
       const deadline = Date.now() + SYNC_SAVE_WAIT_MS;
       while (hasUnsavedChanges()) {
         if (Date.now() > deadline) throw new SyncStillSavingError();
         await new Promise((r) => setTimeout(r, SAVE_POLL_MS));
       }
-      latest.current.setDocumentServerStored(false);
+      latest.current.setServerStored(false);
       try {
-        await takeCloudOffline(documentId, ownerId, null, () => latest.current.hasUnsavedChanges());
+        await takeCloudOffline(itemId, ownerId, null, () => latest.current.hasUnsavedChanges());
       } catch (e) {
-        latest.current.setDocumentServerStored(true);
+        // Kept here as well, and so saved here.
+        if (!(e instanceof BothCopiesError)) latest.current.setServerStored(true);
         throw e;
       }
       // A template picked now has no server folder to go to.
-      if (readTemplatePick()?.itemId === documentId) handTemplatePick(null);
-      latest.current.refreshDocumentList(ownerId);
+      if (readTemplatePick()?.itemId === itemId) handTemplatePick(null);
+      latest.current.refreshList(ownerId);
       debugLog('[offline] taken offline in place');
       trackTakenOffline();
     };

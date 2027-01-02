@@ -49,6 +49,9 @@ type KeptTab = {
   keys: string[];
   set: Record<string, unknown>;
   elements?: unknown[];
+  // What each field and each element changed or removed here was made over, by hash, beside `elements`: where another window
+  // saved the tab since, those it left alone still take the edit. An entry of the version before has none.
+  was?: { fields: Record<string, string[]>; elements: Record<string, string[]> };
 };
 export type UnsavedEntry = {
   v: 1;
@@ -129,7 +132,40 @@ export function keepTab(tab: TabLike, bases: readonly (TabLike | null)[] | null)
     }
     if (!held.every((b) => same(b[key], now[key]))) set[key] = values[key];
   }
-  return { ...whole, set, ...(elements ? { elements } : {}) };
+  if (!elements) return { ...whole, set };
+  const unchanged = new Set(elements.filter((el) => typeof el === 'string'));
+  const was: NonNullable<KeptTab['was']> = { fields: {}, elements: {} };
+  for (const key of new Set([...Object.keys(set), ...held.flatMap((b) => Object.keys(b))]))
+    if (key in set || !(key in values)) was.fields[key] = held.map((b) => contentHash(b[key]));
+  for (const base of held)
+    for (const [id, el] of elementsById(base)!)
+      if (!unchanged.has(id)) (was.elements[id] ??= []).push(contentHash(el));
+  return { ...whole, set, elements, was };
+}
+
+// A kept tab put onto a copy another window saved since: what was added, changed or removed here goes in where that
+// window left it alone, and everything else is as stored. Null where the entry does not say what it was made over.
+function ontoSaved(kept: KeptTab, stored: TabLike | undefined): TabLike | null {
+  const { elements, was } = kept;
+  const theirs = elementsById(stored);
+  if (!stored || !elements || !was || !theirs) return null;
+  const now = stored as TabLike & Record<string, unknown>;
+  const mine = new Map(elements.flatMap((el) => (typeof el === 'string' ? [] : [[idOf(el)!, el]])));
+  const out: Record<string, unknown> = { ...now };
+  for (const [key, over] of Object.entries(was.fields)) {
+    if (!over.includes(contentHash(now[key]))) continue;
+    if (key in kept.set) out[key] = kept.set[key];
+    else delete out[key];
+  }
+  out.elements = [
+    ...[...theirs].flatMap(([id, el]) => {
+      if (!was.elements[id]?.includes(contentHash(el))) return [el];
+      return mine.has(id) ? [mine.get(id)] : [];
+    }),
+    // Added here. One changed here and removed there stays removed, as between two people.
+    ...[...mine].flatMap(([id, el]) => (theirs.has(id) || id in was.elements ? [] : [el])),
+  ];
+  return out as TabLike;
 }
 
 function restoredTab(kept: KeptTab, stored: TabLike | undefined): TabLike {
@@ -428,11 +464,12 @@ export function createUnsavedEdits<Tab extends TabLike, Rec extends RecordLike &
     for (const kept of entry.tabs) {
       const stored = (rec.tabs as Tab[]).find((t) => t.id === kept.id);
       if (stored && contentHash(stored) === kept.is) continue;
-      if (!known(kept.over, stored)) {
+      const onto = known(kept.over, stored) ? restoredTab(kept, stored) : ontoSaved(kept, stored);
+      if (!onto) {
         debugLog('[offline-store] last edit left out: the tab was saved since', { tab: kept.id });
         continue;
       }
-      const tab = fit(restoredTab(kept, stored) as Tab, stored);
+      const tab = fit(onto as Tab, stored);
       if (tab && !(stored && same(tab, stored))) next = config.upsertTab(next, tab, entry.at);
     }
     for (const { id, over } of entry.gone) {

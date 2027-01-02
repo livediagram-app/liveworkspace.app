@@ -27,6 +27,8 @@ export type OfflineBackend = {
   put(rec: OfflineDesignRecord): Promise<void>;
   delete(id: string): Promise<void>;
   all(): Promise<OfflineDesignRecord[]>;
+  // Whether there is one, without reading it: asked before each save.
+  has(id: string): Promise<boolean>;
   // The read and the write in ONE transaction, so another browser tab's write cannot land between
   // them and be overwritten (two transactions let it: the module's write chain only orders this tab).
   update(id: string, change: OfflineRecordChange): Promise<void>;
@@ -144,6 +146,7 @@ const indexedDbBackend: OfflineBackend = {
   put: (rec) => run('readwrite', (s) => s.put(rec)).then(() => undefined),
   delete: (id) => run('readwrite', (s) => s.delete(id)).then(() => undefined),
   all: () => run('readonly', (s) => s.getAll() as IDBRequest<OfflineDesignRecord[]>),
+  has: async (id) => (await run('readonly', (s) => s.count(id))) > 0,
   update: idbUpdate,
 };
 

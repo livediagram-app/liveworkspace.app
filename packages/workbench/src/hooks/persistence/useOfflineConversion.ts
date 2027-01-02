@@ -1,5 +1,6 @@
 'use client';
 
+import { takeOfflineFailure } from '../../lib/offline/take-offline';
 import { useConfirm } from '../ui/useConfirm';
 import { useToast } from '../ui/useToast';
 import { toastName } from '../../lib/toast-name';
@@ -93,7 +94,10 @@ export function createOfflineConversion({
         // reports for itself.
         if (e instanceof ConversionInProgressError) return;
         toast.error(
-          `Couldn’t take ${toastName(liveDoc.name) ?? 'this'} offline. It stays safe on the server.`,
+          takeOfflineFailure(
+            e,
+            `Couldn’t take ${toastName(liveDoc.name) ?? 'this'} offline. It stays safe on the server.`,
+          ),
         );
       }
     };

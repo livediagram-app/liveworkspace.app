@@ -3,6 +3,7 @@
 // engine) and a cloud project to the api. A session on a tab-scoped link names its tab on every call. Types only
 // from the engine, so this module costs the main bundle nothing.
 
+import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import { outliving } from '@liveworkspace/workbench/lib/page-leave';
 import type {
   SheetCreateRequest,
@@ -86,7 +87,12 @@ export function sheetAsCreate(sheet: SheetJson): SheetCreateRequest {
   };
 }
 
-export async function createSheet(
+export const createSheet = (
+  ...args: Parameters<typeof createSheetWhereItIs>
+): ReturnType<typeof createSheetWhereItIs> =>
+  whileItStays(args[0].projectId, () => createSheetWhereItIs(...args));
+
+async function createSheetWhereItIs(
   scope: SheetsScope,
   create: SheetCreateRequest,
   by: SheetPerson,
@@ -112,7 +118,12 @@ export async function createSheet(
   ).sheet;
 }
 
-export async function writeSheet(
+export const writeSheet = (
+  ...args: Parameters<typeof writeSheetWhereItIs>
+): ReturnType<typeof writeSheetWhereItIs> =>
+  whileItStays(args[0].projectId, () => writeSheetWhereItIs(...args));
+
+async function writeSheetWhereItIs(
   scope: SheetsScope,
   sheetId: string,
   request: SheetWriteRequest,
@@ -135,7 +146,12 @@ export async function writeSheet(
 
 // `whenUnreferenced`: the editor deleting a Sheet with its element; the api deletes the sheet once nothing in the
 // project references it (sheet-store.md "Deleting a sheet").
-export async function deleteSheet(
+export const deleteSheet = (
+  ...args: Parameters<typeof deleteSheetWhereItIs>
+): ReturnType<typeof deleteSheetWhereItIs> =>
+  whileItStays(args[0].projectId, () => deleteSheetWhereItIs(...args));
+
+async function deleteSheetWhereItIs(
   scope: SheetsScope,
   sheetId: string,
   opts: { whenUnreferenced?: boolean } = {},

@@ -4,6 +4,7 @@ import type { ActionDTO, PersonDTO, PersonSummary } from '@livemanage/api-schema
 import { writeFile, type PersonDetails, type PersonFile } from '@livemanage/people';
 import { API_BASE, ApiError, apiFetch, apiHeaders, expectOk } from '../api/core';
 import { askKept, isKeptHere, keepFile } from '../offline/kept';
+import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 
 export type Who = { id: string; name: string };
 /** `body.error` is the API's own word for what was wrong. */
@@ -22,13 +23,25 @@ async function answeredOf<T>(res: Response): Promise<Answered<T>> {
     : { ok: false, status: res.status, body: body as Refusal['body'] };
 }
 
-/** `path` is what follows the person's id: '', 'records', 'records/<id>'. */
-export async function askPerson<T>(
+/** `path` is what follows the person's id: '', 'records', 'records/<id>'. A change waits while they move between this
+ *  browser and the account, and is then made where they are (offline.md). */
+export const askPerson = <T>(
   id: string,
-  { who, shareCode, password }: AskAs,
+  as: AskAs,
   method: string,
   path = '',
   body?: unknown,
+): Promise<Answered<T>> =>
+  method === 'GET'
+    ? askWhereTheyAre(id, as, method, path, body)
+    : whileItStays(id, () => askWhereTheyAre<T>(id, as, method, path, body));
+
+async function askWhereTheyAre<T>(
+  id: string,
+  { who, shareCode, password }: AskAs,
+  method: string,
+  path: string,
+  body: unknown,
 ): Promise<Answered<T>> {
   if (await isKeptHere(id)) {
     const answer = await askKept(id, { method, path: path ? path.split('/') : [], body }, who);

@@ -3,6 +3,7 @@
 // plan's apply the same pure writes to its own record (../offline/offline-threads.ts). A session on a
 // tab-scoped link names its tab on every call.
 
+import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import type { CardThreadWriteResponse, CardThreadsResponse } from '@liveplanner/api-schema';
 import { storedThreadField, type ItemPerson } from '@liveplanner/items';
 import type {
@@ -140,7 +141,12 @@ function requestOf(action: ThreadAction): { method: string; path: string; body?:
 }
 
 /** Sends one thread action and answers what it changed. */
-export async function writeThread(
+export const writeThread = (
+  ...args: Parameters<typeof writeThreadWhereItIs>
+): ReturnType<typeof writeThreadWhereItIs> =>
+  whileItStays(args[0].projectId, () => writeThreadWhereItIs(...args));
+
+async function writeThreadWhereItIs(
   scope: ItemsScope,
   action: ThreadAction,
   who: ThreadWriter,

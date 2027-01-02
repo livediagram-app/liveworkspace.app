@@ -6,6 +6,7 @@ import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
 import { useIsOfflineDesign } from '@/hooks/persistence/useIsOfflineDesign';
 import { useToast } from '@/hooks/ui/useToast';
 import { ConversionInProgressError, syncFailureMessage } from '@/lib/offline/offline-convert';
+import { takeOfflineFailure } from '@liveworkspace/workbench/lib/offline/take-offline';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import type { StartPalette } from './start-palette';
 import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
@@ -47,7 +48,10 @@ export function StartSaveSwitch({ palette }: { palette: StartPalette }) {
         toast.error(
           move === 'server'
             ? syncFailureMessage(e, ctx.designName)
-            : `Couldn’t move ${toastName(ctx.designName) ?? 'this design'} to this browser. It’s safe on the server.`,
+            : takeOfflineFailure(
+                e,
+                `Couldn’t move ${toastName(ctx.designName) ?? 'this design'} to this browser. It’s safe on the server.`,
+              ),
         );
       }}
       ink={{

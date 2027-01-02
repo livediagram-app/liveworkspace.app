@@ -284,14 +284,21 @@ export async function offlineSaveSiteMeta(
   await store.saveMeta(id, patch, now);
 }
 
-export async function offlineSaveTab(id: string, tab: Tab, now: number): Promise<void> {
+// `base`: the tab as last saved from this browser tab; another one may have saved it since.
+export async function offlineSaveTab(
+  id: string,
+  tab: Tab,
+  now: number,
+  base?: Tab,
+  opts?: { apart: boolean },
+): Promise<void> {
   // No create-on-missing: a save must never resurrect a deleted site.
   // A pending debounced autosave can land AFTER a sync-to-cloud deleted
   // the record; recreating it here would shadow the freshly-synced cloud
   // copy behind a 1-tab offline ghost (the local analog of the server's
   // old create-on-first-write bug). Records are only ever created by
   // offlineCreateSite / offlinePutRecord.
-  await store.saveTab(id, tab, now);
+  await store.saveTab(id, tab, now, base, opts);
 }
 
 export const offlineDeleteTab = store.deleteTab;

@@ -18,6 +18,7 @@ import type { Project, ProjectResponse, ProjectSummary } from '@liveplanner/api-
 import type { Tab } from '@liveplanner/project';
 import type { StarterRulesAsk } from './starter-rules-ask';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
+import { whileItStays } from '@liveworkspace/workbench/lib/offline/item-moves';
 import { isOfflineId, offlineLoadProject, offlineSaveProjectMeta } from '../offline/offline-store';
 import { createOrResumeItem, type CreatedOrResumed, IndexError } from '@liveworkspace/index-client';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
@@ -123,7 +124,12 @@ export async function apiSharedTabs(
 // + folder ops — anything that doesn't touch element content. Element
 // changes go through apiSaveTab. Callers pass `tabs` (id + order +
 // folder); `tabIds` stays accepted as the legacy folder-less shape.
-export async function apiSaveProjectMeta(
+export const apiSaveProjectMeta = (
+  ...args: Parameters<typeof apiSaveProjectMetaWhereItIs>
+): ReturnType<typeof apiSaveProjectMetaWhereItIs> =>
+  whileItStays(args[1].id, () => apiSaveProjectMetaWhereItIs(...args));
+
+async function apiSaveProjectMetaWhereItIs(
   ownerId: string,
   d: {
     id: string;

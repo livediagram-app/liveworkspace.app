@@ -40,6 +40,12 @@ const HELD_AT_100 = [
   'src/lib/offline/offline-stats.ts',
   'src/lib/offline/sync-to-cloud.ts',
   'src/lib/offline/take-offline.ts',
+  // A move and the saves made while it runs (006 offline-mode.md "Edits made while it moves", Work Tracker 2222).
+  'src/lib/offline/item-moves.ts',
+  'src/lib/offline/while-it-moves.ts',
+  'src/lib/offline/page-locks.ts',
+  'src/lib/offline/edit-rule.ts',
+  'src/hooks/persistence/useFollowMove.ts',
   'src/lib/resync-tab-list.ts',
   // The one tab menu every editor binds (action-parity.md "The tab menu", Work Tracker 1442).
   'src/components/chrome/TabMenu.tsx',

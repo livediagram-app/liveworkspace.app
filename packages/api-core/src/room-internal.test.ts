@@ -100,6 +100,10 @@ describe('the other calls', () => {
       expect((await ask('POST', '/mutation', body))!.status).toBe(400);
     }
     expect(calls).toHaveLength(1);
+    // Every product's tab save sends this one.
+    const saved = { kind: 'tab-saved', tabId: 't1' };
+    expect((await ask('POST', '/mutation', { op: saved }))!.status).toBe(204);
+    expect(calls).toHaveLength(2);
   });
 
   it('read a tab’s selections and its ledger, in this room’s epoch', async () => {

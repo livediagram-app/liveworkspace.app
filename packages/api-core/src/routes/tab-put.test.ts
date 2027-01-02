@@ -80,6 +80,8 @@ function setup(
   const { tabs = [stored()], scope = null, grant, writer, pages = [], writes = [], ...rest } = over;
   const order: string[] = [];
   const waits: unknown[] = [];
+  const told: [string, string, number][] = [];
+  const telling = Promise.resolve();
   const getTab = vi.fn(async () => (tabs.length > 1 ? tabs.shift()! : tabs[0]!));
   const write = vi.fn(async (_step: object, _tab: Tab, _at: object) => {
     const next = writes.shift() ?? 4;
@@ -156,6 +158,10 @@ function setup(
     saysWhoMadeTab: false,
     written: null,
     indexApp: () => null,
+    tellRoom: (_env, itemId, tabId, rev) => {
+      told.push([itemId, tabId, rev]);
+      return telling;
+    },
     comments: { newBy: (next, previous) => [{ next, previous }], email, push },
     forReader: (elements, owner) => elements.map((e) => ({ ...e, seenBy: owner })),
     ...rest,
@@ -174,13 +180,14 @@ function setup(
       verifiedUserId: null,
       accountEmail: 'ana@example.test',
       resolveOwner: () => 'user_ana',
-      waitUntil: (p: unknown) => void waits.push(p),
+      // The word to the room is `told`'s to check.
+      waitUntil: (p: unknown) => void (p === telling || waits.push(p)),
       ...more,
     }) as Ctx;
   const save = (body: unknown = tab(), headers?: Record<string, string>, more?: Partial<Ctx>) =>
     routes.handleTabPut(ctxOf(body, headers, more), item, 't1', 'user_ana');
   const written = (call = 0) => write.mock.calls[call]![1];
-  return { routes, ctxOf, save, write, written, getTab, merges, email, push, order, waits };
+  return { routes, ctxOf, save, write, written, getTab, merges, email, push, order, waits, told };
 }
 
 const quiet = (level: 'info' | 'warn') => vi.spyOn(console, level).mockImplementation(() => {});
@@ -287,6 +294,20 @@ describe('what is written', () => {
         elements: [{ id: 'a', by: 'Ana', seenBy: 'user_ana' }],
       },
     });
+  });
+
+  // docs/specs/012-collaboration/resync-without-reload.md "A save the room never heard of".
+  it('tells the room itself where the editor had none open to tell', async () => {
+    const closed = setup();
+    expect((await closed.save()).status).toBe(200);
+    expect(closed.told).toEqual([['i1', 't1', 4]]);
+    await closed.save(tab(), {}, { waitUntil: undefined });
+    expect(closed.told).toHaveLength(1);
+    const open = setup();
+    await open.save(tab(), { 'X-Room-Cursor': 'e:3' });
+    const refused = setup();
+    await refused.save({ name: 'no elements' });
+    expect([...open.told, ...refused.told]).toEqual([]);
   });
 
   it('puts a new tab last, and says who made it where a rule may ask', async () => {

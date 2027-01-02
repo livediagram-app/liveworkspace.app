@@ -10,6 +10,8 @@ import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { toastName } from '../../lib/toast-name';
 import { useLatest } from '../ui/useLatest';
 import type { TabDraftEvent } from '../../lib/api/tab-drafts';
+import { debugLog } from '../../lib/debug-log';
+import type { ToastOptions } from '../ui/useToast';
 
 // The tab fields a draft touches.
 type DraftTab = {
@@ -29,6 +31,45 @@ export function draftDroppedMessage(tabName: string | null): string {
 export function draftRestoredMessage(tabName: string | null): string {
   return `Restored your last unsaved edit to ${toastName(tabName) ?? 'this tab'}.`;
 }
+
+/** The dropped edit's Copy: what it added or changed, for the person to paste. None where it only took things away. */
+export function copyAction(
+  changed: readonly unknown[],
+  copyOf: (elements: never[]) => string,
+): ToastOptions | undefined {
+  if (changed.length === 0) return undefined;
+  return {
+    action: {
+      label: 'Copy Edit',
+      ariaLabel: 'Copy the edit that was not applied',
+      onSelect: () =>
+        void navigator.clipboard
+          ?.writeText(copyOf([...changed] as never[]))
+          .catch((err: unknown) => debugLog('[tab-draft] edit not copied', { error: String(err) })),
+    },
+    // Up until it is read: it is the only copy left.
+    sticky: true,
+  };
+}
+
+/** The words in some elements, one a line, for an editor whose canvas takes no pasted elements. */
+export function wordsOf(elements: readonly unknown[]): string {
+  const words: string[] = [];
+  const read = (value: unknown, key?: string): void => {
+    if (typeof value === 'string') {
+      if (key && /^(label|text|title|name|caption|value)$/.test(key) && value.trim())
+        words.push(value);
+    } else if (value && typeof value === 'object')
+      for (const [k, v] of Object.entries(value)) read(v, Array.isArray(value) ? key : k);
+  };
+  read([...elements]);
+  return words.join('\n');
+}
+
+type WithId = { id: string };
+const elementsOf = (tab: DraftTab | undefined): WithId[] =>
+  Array.isArray(tab?.elements) ? (tab.elements as WithId[]) : [];
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 // The tab with the draft in place, when the tab on screen is still the stored one the load put there (its elements
 // the baseline's own): a tab edited since keeps its edits, and its next save carries them.
@@ -61,7 +102,13 @@ export function useTabDrafts<T extends DraftTab>(opts: {
   // The tabs whose content has landed: a draft goes on screen only over its loaded tab.
   loadedTabIds: ReadonlySet<string>;
   applyLoaded: (apply: (tabs: T[]) => T[]) => void;
-  toast: { info: (message: string) => void; warning: (message: string) => void };
+  toast: {
+    info: (message: string) => void;
+    warning: (message: string, options?: ToastOptions) => void;
+  };
+  // The clipboard's text for some elements, as the editor's own Copy writes it (its lib/clipboard-payload.ts), so an edit
+  // that could not be put back can be pasted.
+  copyOf: (elements: never[]) => string;
   // Set while the item takes nobody's edits for now (kept in GitHub and locked): a draft goes there instead of on
   // screen, one overtaken since included.
   whileShut?: ((draft: T) => void) | null;
@@ -95,7 +142,10 @@ export function useTabDrafts<T extends DraftTab>(opts: {
         whileShut(event.tab as T);
         continue;
       }
-      latest.current.toast.warning(draftDroppedMessage(event.name));
+      latest.current.toast.warning(
+        draftDroppedMessage(event.name),
+        copyAction(event.changed ?? [], latest.current.copyOf),
+      );
     }
   }, [replays, itemId, selfId, latest]);
   useEffect(() => {
@@ -113,6 +163,14 @@ export function useTabDrafts<T extends DraftTab>(opts: {
       // A tab edited since it loaded keeps those edits: the draft goes, so no later load brings it back over them.
       if (withDraft(o.tabsRef.current, baseline, draft) === o.tabsRef.current) {
         o.drafts.discard(selfId, itemId, tab.id);
+        const was = new Map(
+          elementsOf(baseline.find((t) => t.id === tab.id)).map((el) => [el.id, el] as const),
+        );
+        const changed = elementsOf(draft).filter((el) => !same(was.get(el.id), el));
+        o.toast.warning(
+          draftDroppedMessage(typeof draft.name === 'string' ? draft.name : null),
+          copyAction(changed, o.copyOf),
+        );
         continue;
       }
       o.applyLoaded((tabs) => withDraft(tabs, baseline, draft));

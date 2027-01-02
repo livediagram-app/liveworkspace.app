@@ -13,7 +13,8 @@ const saved: RoomOp = { kind: 'tab-saved', tabId: 't1', rev: 4, digest: 'c'.repe
 // A save too large to relay (livedesign's delta-saves.md "A save too large to relay"): its ops never came, so its
 // tab-saved carries refetch and a session with the tab loaded reads that tab again rather than adopting the save.
 describe('a received tab-saved asking for a refetch', () => {
-  it('reads the tab again, for a loaded tab only, without adopting the save', () => {
+  it('reads the tab again, or the list for one not loaded, without adopting the save', () => {
+    vi.useFakeTimers();
     const resyncFromServer = vi.fn(async () => {});
     const onSaved = vi.fn();
     const opts = (loaded: string[]) =>
@@ -34,6 +35,11 @@ describe('a received tab-saved asking for a refetch', () => {
     receiveRoomOp('peer', op, {} as PresenceCoalescer, opts([]), new Map(), new Map());
     expect(resyncFromServer).toHaveBeenCalledTimes(1);
     expect(resyncFromServer).toHaveBeenCalledWith({ tabIds: ['t1'] });
+    // Its name is all it shows, and that is in the list (resync-without-reload.md "A save the room never heard of").
+    vi.runAllTimers();
+    vi.useRealTimers();
+    expect(resyncFromServer).toHaveBeenCalledTimes(2);
+    expect(resyncFromServer).toHaveBeenLastCalledWith({ joined: true });
     expect(onSaved).not.toHaveBeenCalled();
   });
 });

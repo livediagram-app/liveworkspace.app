@@ -52,7 +52,7 @@ import { mediaOwner } from '../media';
 import { getParticipant } from '../person/profiles';
 import { pushItemOf, pushNewComments } from '../person/push';
 import { badRequest, conflict, json, notFound, payloadTooLarge } from '../responses';
-import { applyRoomLedger, fetchRoomLedger, relayPages } from '../room-client';
+import { applyRoomLedger, fetchRoomLedger, relayPages, relayTabSaved } from '../room-client';
 import { grantOn, readBody, type DocumentRouteContext } from './context';
 
 // The stored tab as getTab answers it.
@@ -198,6 +198,7 @@ const tabPut: Put = createTabPut<DocumentRouteContext, TabSaveDocument, Tab, Sto
   saysWhoMadeTab: true,
   written: notePageSaved,
   indexApp: indexAppClient,
+  tellRoom: (...args) => relayTabSaved(...args),
   comments: {
     newBy: newCommentsBy,
     email: (env, { tabId: _tab, elements: _elements, ...mail }) => emailComments(env, mail),

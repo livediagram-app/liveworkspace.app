@@ -10,10 +10,12 @@ import {
   type SetStateAction,
 } from 'react';
 import { debugLog } from '../../lib/debug-log';
+import { saveDelayMs, saveRetryDelayMs } from './autosave-timing';
 import { useTabCatchUp } from './useTabCatchUp';
 import { tabListChanges, tabListEntries } from '../../lib/peer-tab-list';
 import { metaTabEntries } from '../../lib/api/tab-calls';
 import { TabStaleError } from '../../lib/api/tab-stale';
+import { tellEditRule, type EditRule } from '../../lib/offline/edit-rule';
 import { lastTokenAnswer, onSessionMayBeBack } from '../../lib/api/token-answer-note';
 import {
   forgetDeckRefusal,
@@ -82,6 +84,9 @@ export type AutosaveDeps<Tab, Prepared, R, J extends Journal, Writes, S> = {
       saveChanges?: string | null;
       changesetSeen?: number;
       refuseStale?: boolean;
+      // The tab as last saved from here, which this save's changes were made over (offline-mode.md "Two tabs of one
+      // browser").
+      base?: Tab;
     },
   ) => Promise<number | null>;
   apiDeleteTab: (
@@ -143,6 +148,9 @@ export type AutosaveDeps<Tab, Prepared, R, J extends Journal, Writes, S> = {
     changedByPeersSince: (journal: J, mark: number, ids: Set<string>) => string[];
     graceMs: number;
   };
+  // The editor's rule for an edit made over an older copy of a tab (its rebase-local-edits.ts), which the Offline store
+  // puts a save on by where another tab of this browser saved since.
+  rebaseLocalEdits: EditRule;
   createTabSaveQueue: () => {
     run: <T>(tabId: string, op: () => Promise<T>) => Promise<T>;
   };
@@ -267,6 +275,7 @@ export function useAutosaveCore<
     currentRef.current = { hydrated, itemId, isReadOnly, tabs, itemName };
   }, [hydrated, itemId, isReadOnly, tabs, itemName]);
   const { computeTabSaveDiff } = deps;
+  useEffect(() => tellEditRule(deps.rebaseLocalEdits), [deps]);
   // New tabs whose first save has gone out and not been seen to land: on the wire, or failed, when it may have reached
   // the server all the same. One undone or deleted meanwhile is owed a delete, or it stays in the item as a tab nobody
   // made ("Retrying a failed save"). Kept until a save of the tab, or its delete, lands.
@@ -365,6 +374,7 @@ export function useAutosaveCore<
   // A different item gets a clean slate: the block is about THIS one.
   useEffect(() => {
     writesForbiddenRef.current = false;
+    landedTabsRef.current.clear();
     resaveMetaRef.current = false;
     failedRef.current = false;
     strayTabIdsRef.current.clear();
@@ -416,6 +426,8 @@ export function useAutosaveCore<
   // Each tab as its last save took it, by id (`trackPrevious`): the next save's changes remove what it held and
   // this one lacks.
   const preparedTabsRef = useRef(new Map<string, Tab>());
+  // Each tab as its last save stored it, until the baseline holds it: what a save queued behind it is made over.
+  const landedTabsRef = useRef(new Map<string, Tab>());
 
   const retryLater = useCallback(() => {
     if (retryTimerRef.current !== null) return;
@@ -529,6 +541,7 @@ export function useAutosaveCore<
         for (const t of stored.splice(0)) {
           const now = deps.baseline.after(journal, mark, [t], itemName).tabs;
           const saved = now.find((s) => s.id === t.id);
+          landedTabsRef.current.delete(t.id);
           lastSavedTabsRef.current = lastSavedTabsRef.current.map((s) =>
             s.id === t.id && saved ? { ...saved, folder: s.folder, folderColor: s.folderColor } : s,
           );
@@ -560,7 +573,10 @@ export function useAutosaveCore<
         const put = async () => {
           // Queued before the tab was read again: what this save holds is the older tab.
           if (guard?.overtaken()) throw new TabStaleError(t.id);
+          const base =
+            landedTabsRef.current.get(t.id) ?? lastSavedTabsRef.current.find((s) => s.id === t.id);
           return deps.apiSaveTab(selfId, itemId, t, sessionShareCode, {
+            ...(base ? { base } : {}),
             ...(guard ? { refuseStale: true } : {}),
             // A loaded tab's content is authoritative, so an empty body is an intentional clear (reset-canvas /
             // delete-all) the server backstop should accept; an unloaded placeholder is never in the set, so it
@@ -590,6 +606,7 @@ export function useAutosaveCore<
         );
         const write = queued.then((rev) => {
           if (rev !== null) revs.set(t.id, rev);
+          landedTabsRef.current.set(t.id, t);
           stored.push(t);
           moveStored();
           if (!deps.notesRevisions) return;
@@ -643,6 +660,7 @@ export function useAutosaveCore<
         .then(() => {
           // The snapshot is saved; peers' ops that arrived since go back on top of it. An older save landing after
           // a newer one leaves the baseline alone.
+          for (const id of savedTabIds) landedTabsRef.current.delete(id);
           if (gen > baselineGenRef.current) {
             baselineGenRef.current = gen;
             const next = deps.baseline.after(journal, mark, tabs, itemName);
@@ -777,13 +795,3 @@ export function useAutosaveCore<
 
 // The metadata's own lane in the save queue, beside each tab's (no tab has this id).
 const META_WRITES = ' meta';
-
-// The autosave's debounce: none while the page is in the background, where it may not live to the next.
-const SAVE_DEBOUNCE_MS = 600;
-const saveDelayMs = () =>
-  typeof document !== 'undefined' && document.visibilityState === 'hidden' ? 0 : SAVE_DEBOUNCE_MS;
-
-// 5s, 10s, 20s, 40s, then a minute between attempts.
-function saveRetryDelayMs(attempt: number): number {
-  return Math.min(60_000, 5_000 * 2 ** attempt);
-}

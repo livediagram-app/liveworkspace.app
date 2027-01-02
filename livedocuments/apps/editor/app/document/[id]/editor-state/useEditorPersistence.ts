@@ -8,6 +8,8 @@ import type { Tab } from '@livedocuments/document';
 import { apiSaveSelf } from '@/lib/api-client';
 import { autosaveReadOnly } from '../editor-page-helpers';
 import { useSyncInPlace } from '../useSyncInPlace';
+import { useFollowMove } from '@liveworkspace/workbench/hooks/persistence/useFollowMove';
+import { isOfflineIdSync, subscribeOfflineIds } from '@/lib/offline/offline-store';
 import { useTakeOfflineInPlace } from '../useTakeOfflineInPlace';
 import { useAutosave } from '../useAutosave';
 import { createRemoteOpJournal, type RemoteOpJournal } from '../save-baseline';
@@ -177,11 +179,21 @@ export function useEditorPersistence({
   });
   // Take Offline in place, for the start screen's switch (docs/specs/006-document/offline-mode.md "Taking offline in place").
   const takeOfflineInPlace = useTakeOfflineInPlace({
-    documentId,
+    itemId: documentId,
     ownerId: selfParticipant.id,
     hasUnsavedChanges,
-    setDocumentServerStored: realtime.setDocumentServerStored,
-    refreshDocumentList: () => refreshDocumentList(),
+    setServerStored: realtime.setDocumentServerStored,
+    refreshList: () => refreshDocumentList(),
+  });
+  // Either move made in another tab of this browser: this one follows it in place.
+  useFollowMove({
+    itemId: documentId,
+    hydrated,
+    serverStored: realtime.documentServerStored,
+    setServerStored: realtime.setDocumentServerStored,
+    subscribeOfflineIds,
+    isOfflineIdSync,
+    onMoved: () => refreshDocumentList(),
   });
 
   // Persist self only when name or color actually changed. Without

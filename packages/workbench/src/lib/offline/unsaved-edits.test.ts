@@ -159,6 +159,29 @@ describe('the last edits as the page goes', () => {
     expect(xOf('t1')).toBe(2);
   });
 
+  // offline-mode.md "Edits made while it moves": the last moment of a Sync, where a page closing beside it can't yet know
+  // the record has gone to the server.
+  it.each([
+    [
+      'sends the record again where a page closed on an edit as it went',
+      { tabs: [tab('t1', 2)] },
+      2,
+    ],
+    ['lets the record go where that page left nothing new', { deletedIds: ['never-there'] }, null],
+  ])('%s', async (_when, change, x) => {
+    const [syncing, closing] = [await open(), await open()];
+    const remove = disk.delete.bind(disk);
+    vi.spyOn(disk, 'delete').mockImplementationOnce((id) => {
+      const gone = remove(id);
+      closing.close(change);
+      return gone;
+    });
+    const found = await syncing.s.offlineDeleteIfUnchanged('o1', (rec) => rec.savedAt === 1);
+    expect(found.outcome).toBe(x === null ? 'deleted' : 'changed');
+    expect(disk.has('o1') ? xOf('t1') : null).toBe(x);
+    expect(kept()).toEqual([]);
+  });
+
   it('go once their own write has landed, and are not wanted if it lands unheard', async () => {
     const p = await open();
     p.flush({ tabs: [tab('t1', 2)] });
@@ -183,6 +206,38 @@ describe('the last edits as the page goes', () => {
     expect([xOf('t1'), xOf('t2')]).toEqual([9, 2]);
     expect(disk.get('o1')!.savedAt).toBe(5000);
     expect(kept()).toEqual([]);
+  });
+
+  // offline-mode.md "Two tabs of one browser": what each changed stays, in one tab too.
+  it('go into a tab another window saved since, where that one left them alone', async () => {
+    const at = (els: Record<string, number>, more: object = {}): Tab => ({
+      ...tab('t1', 0),
+      elements: Object.entries(els).map(([id, x]) => ({ id, x })),
+      ...more,
+    });
+    disk.get('o1')!.tabs[0] = at({ a: 1, b: 1, c: 1, d: 1 }, { pages: 'one' });
+    const p = await open();
+    p.close({ tabs: [at({ a: 2, b: 2, d: 1, mine: 1 }, { name: 'Mine' })] });
+    const theirs = at({ a: 1, b: 9, c: 1, theirs: 1 }, { pages: 'one', folder: 'F' });
+    disk.set('o1', upsertTabWith(disk.get('o1')!, theirs, 5000));
+    await page().s.loadItem('o1');
+    // b was changed there too and stays; c was removed here and d there.
+    expect(disk.get('o1')!.tabs[0]).toEqual(
+      at({ a: 2, b: 9, theirs: 1, mine: 1 }, { name: 'Mine', folder: 'F' }),
+    );
+    expect(kept()).toEqual([]);
+  });
+
+  it('of the version before, which say nothing of what they were made over, are left out then', async () => {
+    const p = await open();
+    p.close({ tabs: [tab('t1', 2)] });
+    const key = kept()[0]!;
+    const entry = JSON.parse(localStorage.getItem(key)!) as { tabs: { was?: unknown }[] };
+    delete entry.tabs[0]!.was;
+    localStorage.setItem(key, JSON.stringify(entry));
+    disk.set('o1', upsertTabWith(disk.get('o1')!, tab('t1', 1, { folder: 'F' }), 5000));
+    await page().s.loadItem('o1');
+    expect(xOf('t1')).toBe(1);
   });
 
   it('never come back over an edit made and undone after them', async () => {

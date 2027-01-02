@@ -27,7 +27,7 @@ import { MAX_TAB_BYTES, bodyExceedsCap, storeTab } from '../limits';
 import { getParticipant } from '../person/profiles';
 import { pushItemOf, pushNewComments } from '../person/push';
 import { badRequest, conflict, json, notFound, payloadTooLarge } from '../responses';
-import { applyRoomLedger, fetchRoomLedger } from '../room-client';
+import { applyRoomLedger, fetchRoomLedger, relayTabSaved } from '../room-client';
 import { withoutTabImageIds } from '../tab-image-ids';
 import { keepStoredStructure } from '../tab-structure';
 import { grantOn, readBody, type PlanRouteContext } from './context';
@@ -117,6 +117,7 @@ export const { refuseTokenTabPut, handleTabPut, writeTabSave } = createTabPut<
   saysWhoMadeTab: false,
   written: null,
   indexApp: indexAppClient,
+  tellRoom: (...args) => relayTabSaved(...args),
   comments: {
     newBy: newCommentsBy,
     email: (env, { tabId: _tab, elements: _elements, ...mail }) => emailComments(env, mail),

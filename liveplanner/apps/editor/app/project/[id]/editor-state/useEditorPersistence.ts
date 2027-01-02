@@ -7,6 +7,8 @@ import { elementBounds } from '@liveplanner/project';
 import { apiSaveSelf } from '@/lib/api-client';
 import { autosaveReadOnly } from '../editor-page-helpers';
 import { useSyncInPlace } from '../useSyncInPlace';
+import { useFollowMove } from '@liveworkspace/workbench/hooks/persistence/useFollowMove';
+import { isOfflineIdSync, subscribeOfflineIds } from '@/lib/offline/offline-store';
 import { useTakeOfflineInPlace } from '../useTakeOfflineInPlace';
 import { useAutosave } from '../useAutosave';
 import { useRoomResync } from '../useRoomResync';
@@ -168,6 +170,16 @@ export function useEditorPersistence(
     hasUnsavedChanges,
     setProjectServerStored: realtime.setProjectServerStored,
     refreshProjectList: () => refreshProjectList(),
+  });
+  // Either move made in another tab of this browser: this one follows it in place.
+  useFollowMove({
+    itemId: projectId,
+    hydrated,
+    serverStored: realtime.projectServerStored,
+    setServerStored: realtime.setProjectServerStored,
+    subscribeOfflineIds,
+    isOfflineIdSync,
+    onMoved: () => refreshProjectList(),
   });
 
   // Persist self only when name or color actually changed. Without
