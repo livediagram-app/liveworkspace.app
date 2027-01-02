@@ -85,7 +85,9 @@ export function createDeleteRefusal(product: AgentProduct) {
   return function deleteRefusal(status: number, tab: boolean): string {
     if (status === 410) return 'It is already in the Trash (see list_trash).';
     if (status === 403)
-      return `You may view this ${word} but not change it (a read-only connection changes nothing).`;
+      return tab
+        ? `You may view this ${word} but not change it.`
+        : `Only the owner of this ${word}, or its space, can delete it: a share link never can.`;
     if (status === 404)
       return tab
         ? `No such tab in this ${word}: read_${noun} lists its tabs.`

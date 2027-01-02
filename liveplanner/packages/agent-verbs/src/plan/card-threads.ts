@@ -255,7 +255,7 @@ export function threadListing(
 // Words for a refusal the api gives a thread write (docs/specs/026-plan/plan-agents.md "Errors that teach").
 const THREAD_REFUSALS: Readonly<Record<string, string>> = {
   forbidden:
-    'that comment was written by a person (or by someone else): an agent edits and deletes only its own comments.',
+    'you may only view this plan, or that comment was written by a person (or by someone else): an agent edits and deletes only its own comments.',
   thread_not_found: 'that thread is gone. list_threads lists the threads.',
   comment_not_found: 'that comment is gone. list_threads lists the comments.',
   comments_full: 'that thread holds the most comments it can (200): start a new thread.',

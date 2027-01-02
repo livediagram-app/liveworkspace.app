@@ -106,8 +106,9 @@ describe('deleteRefusal', () => {
 
   it('says why, by status and what was deleted', () => {
     expect(deleteRefusal(410, false)).toBe('It is already in the Trash (see list_trash).');
-    expect(deleteRefusal(403, true)).toBe(
-      'You may view this sketch but not change it (a read-only connection changes nothing).',
+    expect(deleteRefusal(403, true)).toBe('You may view this sketch but not change it.');
+    expect(deleteRefusal(403, false)).toBe(
+      'Only the owner of this sketch, or its space, can delete it: a share link never can.',
     );
     expect(deleteRefusal(404, true)).toBe(
       'No such tab in this sketch: read_sketch lists its tabs.',
