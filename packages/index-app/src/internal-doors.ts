@@ -19,6 +19,8 @@ import {
   type ImportResult,
   type InternalItemHandlers,
   EXPORT_SITE_VIEW,
+  EXPORT_DRAWING_RULES,
+  EXPORT_RULES_HEADER,
   EXPORT_VIEW_HEADER,
   MAX_ID,
   etagVersion,
@@ -181,7 +183,11 @@ export async function exportItem(
     ifVersion: etagVersion(request.headers.get('If-None-Match')),
   });
   if (result.status === 'not_found') return notFound();
-  const headers = new Headers({ ETag: exportEtag(result.version), 'Cache-Control': 'no-store' });
+  const headers = new Headers({
+    ETag: exportEtag(result.version),
+    'Cache-Control': 'no-store',
+    [EXPORT_RULES_HEADER]: EXPORT_DRAWING_RULES,
+  });
   if (site) headers.set(EXPORT_VIEW_HEADER, EXPORT_SITE_VIEW);
   if (result.status === 'unchanged') return new Response(null, { status: 304, headers });
   if (result.status === 'empty') return new Response(null, { status: 204, headers });

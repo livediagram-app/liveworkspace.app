@@ -8,8 +8,10 @@
 import { useState } from 'react';
 import { formatPrice, TIER_NAMES, type OrganisationBilling } from '@liveworkspace/subscription';
 import {
+  BillingDialog,
   billingErrorMessage,
   mayManageBilling,
+  mayOpenBilling,
   payerLine,
   PayerNotice,
   TermsConsent,
@@ -37,6 +39,7 @@ export function BillingTab({
 }) {
   const host = useBilling();
   const [opening, setOpening] = useState(false);
+  const [managing, setManaging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Back from the checkout or the portal brings the page as it was left: the button is let go (busy-buttons.md).
   usePageRestore(() => setOpening(false));
@@ -120,7 +123,9 @@ export function BillingTab({
               </p>
             ) : null}
             {/* What Subscribe agrees to, before the checkout (subscription.md "The terms before payment"). */}
-            {host && !subscribed ? <TermsConsent className={`text-xs ${MUTED}`} /> : null}
+            {host && !subscribed ? (
+              <TermsConsent className={`text-xs ${MUTED}`} admins="organisation" />
+            ) : null}
             {error ? (
               <p
                 role="alert"
@@ -132,11 +137,13 @@ export function BillingTab({
           </div>
           {host ? (
             subscribed ? (
-              mayManageBilling(billing, true) ? (
+              mayManageBilling(billing, true) || mayOpenBilling(billing, true) ? (
                 <button
                   type="button"
                   disabled={opening}
-                  onClick={() => leave('portal')}
+                  onClick={() =>
+                    mayManageBilling(billing, true) ? leave('portal') : setManaging(true)
+                  }
                   className="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-lg bg-white px-4 text-[13px] font-semibold text-brand-800 shadow-sm transition duration-micro hover:bg-brand-50 disabled:opacity-60"
                 >
                   {opening ? 'Opening…' : 'Manage Billing'}
@@ -150,6 +157,16 @@ export function BillingTab({
           ) : null}
         </div>
       </section>
+      {managing ? (
+        <BillingDialog
+          owner={`o:${organisationId}`}
+          name={billing.name}
+          paid={billing}
+          organisation
+          onClose={() => setManaging(false)}
+          onCancelled={onRetry}
+        />
+      ) : null}
       {/* Somebody else's card paid, and is not charged again (subscription.md "Whose card pays"). */}
       <PayerNotice
         paid={billing}

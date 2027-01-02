@@ -21,6 +21,7 @@ import { noteMultiplayer } from './plan-room-presence';
 import { noteFollow } from './plan-room-follows';
 import { releaseCardHold } from './plan-room-card-locks';
 import { frameCapFor, frameChars } from '@liveworkspace/api-kit/participant-pending';
+import { withCoarsePictures } from '@liveworkspace/model-core/coarse-picture';
 import { parseRoomFrame } from '@liveworkspace/api-kit/room-frame';
 
 // Max ops a single session may broadcast per 1s window. Far above any
@@ -196,7 +197,7 @@ function sendCatchup(room: PlanRoom, ws: WebSocket, epoch: string | null, lastSe
     ops: visible,
     resync,
   };
-  let frame = JSON.stringify(payload);
+  let frame = withCoarsePictures(JSON.stringify(payload));
   // Past the frame size, the client re-fetches instead (docs/specs/015-api/api.md "Ordering and catch-up"; Work
   // Tracker 986). The text's length is a floor on its bytes, so a small one is never encoded.
   if (frame.length * 3 > ROOM_FRAME_MAX_BYTES && jsonBytes(frame) > ROOM_FRAME_MAX_BYTES) {

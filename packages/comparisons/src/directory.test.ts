@@ -29,6 +29,13 @@ describe('COMPARED_TOOLS', () => {
       'squarespace',
       'wix',
     ]);
+    expect(comparedTools('livemanage')?.map((t) => t.slug)).toEqual([
+      'google-sheets',
+      'google-docs',
+      'fellow',
+      'lattice',
+      '15five',
+    ]);
     expect(comparedTools('liveworkspace')).toBeNull();
   });
 });

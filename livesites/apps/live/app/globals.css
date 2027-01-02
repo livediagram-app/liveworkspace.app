@@ -15,46 +15,12 @@
 @import '@liveworkspace/automations-ui/automation-scenes.css';
 @import '@liveworkspace/workbench/styles/peer-activity.css';
 @import '@liveworkspace/workbench/styles/tools-swap.css';
+@import '@liveworkspace/workbench/styles/editor-base.css';
 
 /* The Design panel's every other group (docs/specs/004-interface-design/site-editor.md "Groups in containers"):
  * counted among the panel's groups alone, so a group the selection has no use for (never drawn) or anything else
  * between them never breaks the alternation, and folding one changes nothing. */
 @custom-variant panel-even (&:nth-child(even of [data-panel-section]));
-
-/* A phone: narrower than `sm`, or a touch screen under 500px tall (one held sideways). The JS twin
- * is PHONE_MEDIA_QUERY (@liveworkspace/workbench/lib/responsive.ts); the two state the same query. Phone-only layout uses
- * `phone:` rather than `max-sm:`, so a phone in landscape gets it too. */
-@custom-variant phone {
-  @media (max-width: 639px) {
-    @slot;
-  }
-  /* Not in a frame laid out by its width (FRAME_LAYOUT_ATTR; live-embeds.md "Laid out by its frame"). */
-  @media (pointer: coarse) and (max-height: 499px) {
-    &:where(:root:not([data-frame-layout]) *) {
-      @slot;
-    }
-  }
-}
-
-/* A phone held sideways (docs/specs/007-editor/live-app.md "A phone held sideways"): the header and the
- * tab bar fold away there. The JS twin is LANDSCAPE_PHONE_MEDIA_QUERY (@liveworkspace/workbench/lib/responsive.ts); the two
- * state the same query. */
-@custom-variant landscape-phone {
-  @media (pointer: coarse) and (orientation: landscape) and (max-height: 499px) {
-    &:where(:root:not([data-frame-layout]) *) {
-      @slot;
-    }
-  }
-}
-
-/* A short window, whatever the pointer: a phone held sideways, or a desktop browser zoomed to 200% (720x450). Panels
- * that need their height (the start panel, docs/specs/007-editor/start-diagramming.md "On a short window") trim
- * their clearances here. */
-@custom-variant short-window {
-  @media (max-height: 499px) {
-    @slot;
-  }
-}
 
 /* Scan the shared UI package so utility classes used only inside its
  * components (e.g. the <Brand> mark's hover-rotate) are generated here too.
@@ -102,86 +68,10 @@
   }
 }
 
-@layer base {
-  /* The pointer cursor on every enabled button now lives in the shared theme
-   * (@livesites/tailwind-config), so every app gets it. */
-
-  /* The keyboard-focus ring (WCAG 2.4.7) now lives in the shared theme
-   * (@livesites/tailwind-config) so every app gets the same branded ring;
-   * see there for the rationale. */
-
-  /* An SVG node focused by a pointer press drew the browser's default focus outline round
-   * the whole drawing. A pointer focus shows no ring;
-   * keyboard focus (:focus-visible) keeps it. */
-  svg :focus:not(:focus-visible) {
-    outline: none;
-  }
-}
-
-/* iOS Safari refuses to honour `user-scalable=no` for accessibility,
- * and `maximum-scale=1` is not always respected on focus, so the
- * canonical fix is to ensure every focusable input is already at
- * 16px+ on mobile. iOS only triggers focus-zoom when the focused
- * input's effective font-size is under 16px, so this is the lever
- * that actually works.
- *
- * Previously lived inside @layer base + bare element selectors
- * (input, textarea, select). Tailwind utility classes (.text-sm,
- * .text-xs, etc.) sit in @layer utilities, which always wins over
- * @layer base in v4's cascade, so an input with `text-sm` kept its
- * 14px and iOS still zoomed on focus, the bug the user hit on the
- * EditorHeader's inline rename input.
- *
- * Move the rule out of @layer base and bump the selector specificity
- * with [class] so it sits at (0,0,1,1), one notch above any pure
- * utility-class selector (0,0,1,0). The mobile media query keeps the
- * dense desktop chrome (text-xs / text-[10px] in tabs, palette,
- * settings dialog) at its site size. Anything explicitly larger
- * (text-base / text-lg) on mobile loses to this rule and forcibly
- * drops to 16px, which is fine because 16px is already the site
- * floor for mobile-readable text and avoiding the focus-zoom is the
- * non-negotiable win.
- */
-@media (max-width: 640px) {
-  input[class],
-  textarea[class],
-  select[class] {
-    font-size: 16px;
-  }
-}
-
-/*
- * Animation tokens. Each `--animate-*` variable creates a Tailwind
- * `animate-<name>` utility that runs the matching @keyframes on mount.
- * Durations are the motion tokens of the shared theme
- * (docs/specs/004-interface-design/motion.md): micro (150ms) for small
- * surfaces and cascade items, short (200ms) for step swaps and drawers, long
- * (250ms) for dialogs and sheets. `fade-in`, and the dialog shell's `fly-up-in` and `sheet-up`, live in the shared
- * theme.
- * Transform-based animations (pop-in, fly-up-in) must only be used on
- * elements that don't carry their own inline `transform` style, otherwise
- * the animation overrides positioning. Use the opacity-only `fade-in`
- * variants for elements that already use transform for positioning
- * (popover, plus buttons, mode banner, portal menus).
- */
+/* More entrances, beside those of editor-base.css. */
 @theme {
-  --animate-pop-in: pop-in var(--transition-duration-micro) cubic-bezier(0.34, 1.56, 0.64, 1);
-  --animate-slide-row-in: slide-row-in var(--transition-duration-micro)
-    cubic-bezier(0.16, 1, 0.3, 1);
   --animate-slide-row-out: slide-row-out var(--transition-duration-micro) cubic-bezier(0.4, 0, 1, 1)
     forwards;
-  /* Dropdown listbox opening: a short drop/rise toward the trigger so the
-     menu visibly unfolds (PaletteDropdown; -down for below-the-trigger,
-     -up for the flipped variant). Pair with origin-top / origin-bottom. */
-  /* Menus unfold FROM their trigger. The keyframe is direction-agnostic (a
-     uniform scale + a settle); which corner it grows out of is the
-     transform-origin the caller sets, so a menu anchored top-right visibly
-     comes out of the top-right control rather than appearing whole. See
-     PaletteDropdown. */
-  --animate-dropdown-down: dropdown-open var(--transition-duration-micro)
-    cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-dropdown-up: dropdown-open var(--transition-duration-micro)
-    cubic-bezier(0.16, 1, 0.3, 1);
   /* A list item that opens or closes its own space: the row's height eases
      between 0 and its natural size (grid-template-rows 0fr <-> 1fr, on a
      one-row grid wrapping an overflow-hidden child), so its neighbours glide
@@ -190,65 +80,6 @@
   --animate-row-open: row-open var(--transition-duration-long) cubic-bezier(0.16, 1, 0.3, 1);
   --animate-row-close: row-close var(--transition-duration-long) cubic-bezier(0.4, 0, 0.2, 1)
     forwards;
-  /* Empty-state illustration motion (--animate-empty-*) now lives in the
-     shared tailwind theme (@livesites/tailwind-config) so every app's
-     EmptyState animates alike; see ../packages/ui/src/EmptyState.tsx. */
-}
-
-@keyframes pop-in {
-  0% {
-    transform: scale(0);
-  }
-  60% {
-    transform: scale(1.06);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-/* One keyframe for every direction: a uniform scale out of the
-   transform-origin, which the caller pins to the trigger's corner. Uniform
-   rather than the old scaleY-only, because a corner origin is what carries the
-   direction: squashing the Y axis on top of it read as a blind coming down
-   rather than a menu growing out of a button. The tiny overshoot in the easing
-   (cubic-bezier 0.16,1,0.3,1) does the rest. */
-@keyframes dropdown-open {
-  from {
-    opacity: 0;
-    transform: scale(0.86);
-  }
-  60% {
-    opacity: 1;
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/*
- * Explorer design-row enter / exit. Used by the Explorer to make
- * add + delete feel responsive when the list has many similarly-
- * named sites. Max-height collapse + horizontal translate +
- * fade gives a real sense of motion; the row above slides up into
- * the gap as the deleted row collapses out.
- *
- * Max-height 80px is generous (rows are ~36-44px tall today): the
- * row's actual content sets its rendered height; max-height only
- * affects the animation interpolation.
- */
-@keyframes slide-row-in {
-  from {
-    transform: translateX(-12px);
-    opacity: 0;
-    max-height: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-    max-height: 80px;
-  }
 }
 
 @keyframes row-open {
@@ -311,108 +142,6 @@
   [data-panel-translucent] {
     opacity: 1;
   }
-}
-
-/*
- * Reduced motion (accessibility, docs/specs/007-editor/user-preferences.md). Honour BOTH the operating
- * system's `prefers-reduced-motion` setting AND the per-user "Reduce
- * motion" preference, which adds `.reduce-motion` to <html>. Decorative
- * animations + transitions collapse to ~instant so motion-sensitive users
- * get a calm, static UI; nothing is hidden or disabled, it just stops
- * moving (docs/specs/004-interface-design/motion.md "Reduced motion").
- *
- * Animations collapse to 0.01ms rather than 0, so animationend still fires for
- * the JS that waits on it. Transitions collapse to 0s: every
- * element's transition-property defaults to `all`, so any non-zero duration on
- * `*` would turn every style write into a transition, and a position written
- * and measured in the same frame would read back the old value (the tab
- * menu's viewport clamp looped on exactly that). Nothing waits on
- * transitionend.
- */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0s !important;
-    scroll-behavior: auto !important;
-  }
-}
-:root.reduce-motion *,
-:root.reduce-motion *::before,
-:root.reduce-motion *::after {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0s !important;
-  scroll-behavior: auto !important;
-}
-
-/* Staggered entrance (`.stagger-enter`, `--stagger-i`): shared by every app and the site, in
- * @liveworkspace/tailwind-config theme.css. */
-
-/*
- * Context-menu "falling stack": each direct child of a right-click menu
- * drops in just after the previous one, so the categories cascade into place
- * rather than appearing all at once. A 10ms beat, capped at the cascade cap
- * from the eleventh child on, so the whole menu settles within 250ms
- * (docs/specs/004-interface-design/motion.md). The reduced-motion blocks above
- * already collapse the drop to ~instant, and the delay reset below drops the
- * cascade too, so motion-sensitive users get the whole menu at once.
- */
-@keyframes menu-drop {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.lvd-menu-stagger > * {
-  animation: menu-drop var(--transition-duration-micro) ease-out both;
-}
-.lvd-menu-stagger > *:nth-child(1) {
-  animation-delay: 0ms;
-}
-.lvd-menu-stagger > *:nth-child(2) {
-  animation-delay: 10ms;
-}
-.lvd-menu-stagger > *:nth-child(3) {
-  animation-delay: 20ms;
-}
-.lvd-menu-stagger > *:nth-child(4) {
-  animation-delay: 30ms;
-}
-.lvd-menu-stagger > *:nth-child(5) {
-  animation-delay: 40ms;
-}
-.lvd-menu-stagger > *:nth-child(6) {
-  animation-delay: 50ms;
-}
-.lvd-menu-stagger > *:nth-child(7) {
-  animation-delay: 60ms;
-}
-.lvd-menu-stagger > *:nth-child(8) {
-  animation-delay: 70ms;
-}
-.lvd-menu-stagger > *:nth-child(9) {
-  animation-delay: 80ms;
-}
-.lvd-menu-stagger > *:nth-child(10) {
-  animation-delay: 90ms;
-}
-.lvd-menu-stagger > *:nth-child(n + 11) {
-  animation-delay: var(--motion-cascade-cap);
-}
-@media (prefers-reduced-motion: reduce) {
-  .lvd-menu-stagger > * {
-    animation-delay: 0ms !important;
-  }
-}
-:root.reduce-motion .lvd-menu-stagger > * {
-  animation-delay: 0ms !important;
 }
 
 /* Dropdown tile glyphs lift on hover (docs/specs/004-interface-design/dropdown-tile-grid.md).

@@ -50,7 +50,11 @@ The dialog lists its categories down the left, with a **Search settings** field 
 
 <NotFor app="liveknowledge">
 
+<NotFor app="livemanage">
+
 Only a guest sees **sub-categories**: Account holds <Per livediagram="Notifications and API Tokens" liveplanner="Notifications, API Tokens and Your Data" livedocuments="Notifications and API Tokens" livedesign="Notifications, API Tokens and Your Data" livesites="Notifications, API Tokens and Your Data" livehuddle="Notifications and API Tokens" all="Notifications and API Tokens (and Your Data in liveplanner and livedesign)" />, which are <Per liveplanner="listed under headings of their own" all="categories of their own" /> once you sign in. Everything else in a category is in its sections, so nothing is hidden behind another level. On a computer, click Account (or its arrow) to show them beneath it, and again to fold them away. On a phone, tap Account and they are listed at the bottom of its page.
+
+</NotFor>
 
 </NotFor>
 
@@ -64,7 +68,7 @@ Each category groups its settings into cards, one card per section, with a short
 
 </AppNote>
 
-<NotFor app="liveplanner,liveknowledge,livesites">
+<NotFor app="liveplanner,liveknowledge,livesites,livemanage">
 
 **Editor.** Under **Canvas**:
 
@@ -133,7 +137,7 @@ Under **Draw**:
 
 <NotFor app="liveknowledge">
 
-- **Theme**: **Light**, **Dark** or **System**, which follows your device. This is the editor's own chrome, not <Per livediagram="a diagram's" livehuddle="a board's" all="a tab's" /> <Per liveplanner={<a href="/help/user-interface/themes/">theme</a>} livesites={<a href="/help/site/style/">theme</a>} all={<a href="/help/canvas/themes/">theme</a>} />, although <Per liveplanner="every tab theme has a light and a dark half that follows it" all="a tab on the Default theme follows it" />. The same control sits <Per liveplanner="at the end of the tab bar" livesites="at the foot of the Pages sidebar" all="in the bottom bar" />. Saved on this device only (see below). See [<Per liveplanner="Appearance" all="Dark Mode" />](/help/tools/dark-mode/).
+- **Theme**: **Light**, **Dark** or **System**, which follows your device. This is the editor's own chrome<NotFor app="livemanage">, not <Per livediagram="a diagram's" livehuddle="a board's" all="a tab's" /> <Per liveplanner={<a href="/help/user-interface/themes/">theme</a>} livesites={<a href="/help/site/style/">theme</a>} all={<a href="/help/canvas/themes/">theme</a>} />, although <Per liveplanner="every tab theme has a light and a dark half that follows it" all="a tab on the Default theme follows it" />.</NotFor><ForApps app="livemanage">.</ForApps> The same control sits <Per liveplanner="at the end of the tab bar" livesites="at the foot of the Pages sidebar" all="in the bottom bar" />. Saved on this device only (see below). See [<Per liveplanner="Appearance" all="Dark Mode" />](/help/tools/dark-mode/).
 - **Button Labels**: names the buttons <Per livesites="in the editor" all="along the bottom" /> (<Per livediagram={<>such as <strong>Learn</strong>, <strong>Tools</strong>, <strong>Layers</strong>, <strong>Style</strong> and <strong>Tidy</strong></>} liveplanner={<><strong>Learn</strong>, <strong>Tools</strong> and the appearance switch in the bottom bar, and <strong>Trash</strong>, <strong>Types</strong>, <strong>Board</strong> and <strong>Style</strong> in the bottom-right corner</>} livedocuments={<>such as <strong>Tools</strong> in the bottom bar, and the buttons in the bottom-right corner</>} livehuddle={<>such as <strong>Learn</strong> and <strong>Tools</strong> in the bottom bar</>} livesites={<>such as <strong>Style</strong> at the bottom right</>} all={<>such as <strong>Learn</strong> and <strong>Tools</strong></>} />) beside their icons, on a screen wide enough for them. <strong>Settings</strong> is always an icon alone; point at it for its name.<ForApps app="livedocuments"> The appearance switch is always an icon.</ForApps> On by default; turn it off for icons alone. A phone always shows icons alone.
 - **UI Scale**: makes the panels, <Per liveplanner="the menu button" all="the toolbar" /> and the buttons in the bottom-right corner<NotFor app="liveplanner"> (zoom, undo and redo<ForApps app="livediagram">, layers</ForApps>)</NotFor> bigger or smaller, from 80% to 120%, with 100% in the middle of the slider. <Per liveplanner="Your boards, sheets, dialogs and menus" all="The canvas, dialogs and menus" /> stay as they are, so it is not the same as your browser's zoom. Beneath it, **Panel Scale**, **Toolbar Scale** and **Corner Buttons Scale** size each of those on its own (**Toolbar Scale**<ForApps app="livediagram">, which also sizes Draw's dock and its flyouts,</ForApps> goes up to 140%); moving **UI Scale** again sets all three back to the same size. The chrome resizes as you drag. Desktop only: a phone always uses 100%.
 
@@ -149,13 +153,21 @@ Under **Draw**:
 ## Keyboard
 
 - **Keyboard Shortcuts**: the switch that turns the editor's keyboard shortcuts on and off. Off means all of them, chords like undo included, not just the single-letter keys. Saved on this device only (see below).
-- **All Shortcuts**: the full shortcut reference, in collapsible groups. The **Keyboard Shortcuts** command in [search](/help/search-panel/) opens Settings straight on this category.<NotFor app="livesites"> See [Keyboard Shortcuts](/help/tips-and-tricks/keyboard-shortcuts/).</NotFor>
+- **All Shortcuts**: the full shortcut reference, in collapsible groups. The **Keyboard Shortcuts** command in [search](/help/search-panel/) opens Settings straight on this category.<NotFor app="livesites,livemanage"> See [Keyboard Shortcuts](/help/tips-and-tricks/keyboard-shortcuts/).</NotFor>
+
+<NotFor app="livemanage">
 
 ## Panels
 
+</NotFor>
+
 <NotFor app="liveknowledge">
 
+<NotFor app="livemanage">
+
 - **Panel Opacity**: fades <Per liveplanner="the panels" all="every panel and the toolbar" />, from 30% to 100%<ForApps app="livediagram,livehuddle"> (100% by default)</ForApps>, so <Per liveplanner="what is behind them" all="the canvas" /> shows through (buttons and the Explorer stay opaque); a panel snaps back to fully opaque while you hover or focus it.<NotFor app="liveplanner"> See <NotFor app="livesites">[Panel Opacity](/help/palette/panel-opacity/)</NotFor><ForApps app="livesites">Panel Opacity</ForApps>.</NotFor>
+
+</NotFor>
 
 </NotFor>
 
@@ -200,7 +212,11 @@ Below it, the **Collaborate** section holds **Enable Collaborate Panel**: the li
 
 </NotFor>
 
+<NotFor app="livemanage">
+
 ## Getting Started
+
+</NotFor>
 
 <ForApps app="livedesign,livedocuments">
 
@@ -268,7 +284,7 @@ Once called <Noun plural capital />.
 
 <NotFor app="liveknowledge">
 
-**Account** shows who you are (a guest, or your name and email when signed in), <Per livediagram={<><strong>Reset All Settings</strong> and <strong>Delete Account</strong></>} livehuddle={<><strong>Reset All Settings</strong> and <strong>Delete Account</strong></>} liveplanner={<>and under <strong>Danger Zone</strong>, <strong>Reset All Settings</strong> and <strong>Delete Account</strong>, which removes your liveplanner plans, folders and settings and signs you out, with no undo</>} all={<><strong>Reset All Settings</strong> and <strong>Delete Account</strong></>} />.
+**Account** shows who you are (<NotFor app="livemanage">a guest, or </NotFor>your name and email<NotFor app="livemanage"> when signed in</NotFor>), <Per livediagram={<><strong>Reset All Settings</strong> and <strong>Delete Account</strong></>} livehuddle={<><strong>Reset All Settings</strong> and <strong>Delete Account</strong></>} liveplanner={<>and under <strong>Danger Zone</strong>, <strong>Reset All Settings</strong> and <strong>Delete Account</strong>, which removes your liveplanner plans, folders and settings and signs you out, with no undo</>} all={<><strong>Reset All Settings</strong> and <strong>Delete Account</strong></>} />.
 
 <AppNote app="livediagram">
 
@@ -276,7 +292,7 @@ When this browser still holds pages, boards or designs that belong in livedocume
 
 </AppNote>
 
-**Reset All Settings** puts every setting back to its default once you confirm. Signed in, that is every setting in every liveworkspace app; your profile, API tokens, connections and sign-ins stay as they are, and so does your choice about anonymous usage events. As a guest, it is this app's settings in this browser.<NotFor app="livesites"> Tours offer themselves again afterwards.</NotFor>
+**Reset All Settings** puts every setting back to its default once you confirm. Signed in, that is every setting in every liveworkspace app; your profile, API tokens, connections and sign-ins stay as they are, and so does your choice about anonymous usage events.<NotFor app="livemanage"> As a guest, it is this app's settings in this browser.</NotFor><NotFor app="livesites"> Tours offer themselves again afterwards.</NotFor>
 
 <AppNote app="livehuddle">
 
@@ -284,7 +300,7 @@ When this browser still holds pages, boards or designs that belong in livedocume
 
 </AppNote>
 
-<Per livehuddle="For a guest it holds Notifications and API Tokens, below, and Your Data, a prompt to sign in:" liveplanner="It holds three sub-categories:" all="It holds two sub-categories:" />
+<NotFor app="livemanage"><Per livehuddle="For a guest it holds Notifications and API Tokens, below, and Your Data, a prompt to sign in:" liveplanner="It holds three sub-categories:" all="It holds two sub-categories:" /></NotFor>
 
 </NotFor>
 
@@ -292,7 +308,7 @@ When this browser still holds pages, boards or designs that belong in livedocume
 
 <NotFor app="liveknowledge">
 
-- **In-Editor Notifications**: the brief confirmation shown when you do something whose result isn't on screen, like moving a <Noun /> to a folder<NotFor app="liveplanner"> or linking a tab</NotFor>. **Errors and warnings are always shown**, whatever this is set to, so a failure is never silently swallowed. A notification stays put while you point at it or tab into it, and Escape closes the one you are on. With it off, brief confirmations no longer pop up, but they still go into the notification list under the bell in <Per livesites="the foot of the Pages sidebar" all="the bottom bar" />.
+- **In-Editor Notifications**: the brief confirmation shown when you do something whose result isn't on screen, like moving a <Noun /> to a folder<NotFor app="liveplanner,livemanage"> or linking a tab</NotFor>. **Errors and warnings are always shown**, whatever this is set to, so a failure is never silently swallowed. A notification stays put while you point at it or tab into it, and Escape closes the one you are on. With it off, brief confirmations no longer pop up, but they still go into the notification list under the bell in <Per livesites="the foot of the Pages sidebar" all="the bottom bar" />.
 
 </NotFor>
 
@@ -305,7 +321,7 @@ When this browser still holds pages, boards or designs that belong in livedocume
 
 <NotFor app="liveknowledge">
 
-- **Email**: once signed in, one switch per email (in this order: <NotFor app="livehuddle">someone comments on your work, mentions you or assigns you an action, </NotFor>someone responds to a team invite, someone joins your <Noun />, then <ForApps app="liveplanner">someone fills in your form, then </ForApps>tips and check-ins and milestones last). A guest sees a sign-in prompt instead. See [Email Notifications](/help/account-and-data/email-notifications/).
+- **Email**: once signed in, one switch per email (in this order: <NotFor app="livehuddle">someone comments on your work, mentions you or assigns you an action, </NotFor>someone responds to a team invite, someone joins your <Noun />, then <ForApps app="liveplanner">someone fills in your form, then </ForApps>tips and check-ins and milestones last).<NotFor app="livemanage"> A guest sees a sign-in prompt instead.</NotFor> See [Email Notifications](/help/account-and-data/email-notifications/).
 
 </NotFor>
 
@@ -345,17 +361,29 @@ Anywhere Settings says something needs an account, it ends with a **Sign In** li
 
 ## Settings follow you, most of them
 
-<NotFor app="liveknowledge">
+<NotFor app="liveknowledge,livemanage">
 
 Settings are **stored against your identity, not your browser**, and apply to every <Noun /> you open on every device you sign in from. For a guest, "your identity" is <Per livedocuments={<>the <a href="/help/account-and-data/guest-identity/">guest identity</a> liveworkspace gives this browser, so the preferences last as long as that does</>} liveplanner={<>the <a href="/help/account-and-data/guest-identity/">guest identity</a> liveworkspace gives this browser, so the preferences last as long as that does</>} all={<>the per-browser id, so the preferences last as long as that browser does and <a href="/help/getting-started/guest-vs-account/">migrate with your <Noun plural /></a> if you later sign up</>} />.
 
 </NotFor>
 
+<ForApps app="livemanage">
+
+Settings are **stored against your account, not your browser**, and apply to every person you open on every device you sign in from.
+
+</ForApps>
+
 A few things deliberately stay on the device you are using:
 
 - **Theme** (light, dark or system) in **Appearance**.
 - The **Keyboard Shortcuts** switch, so you can keep shortcuts on where you have a full keyboard and off where you don't.
+
+<NotFor app="livemanage">
+
 - **Hide Participant Cursors** in **Panels**.
+
+</NotFor>
+
 - **Explorer view**: List, Card or Details.
 
 <AppNote app="livesites">
@@ -367,9 +395,18 @@ A few things deliberately stay on the device you are using:
 <NotFor app="liveplanner,liveknowledge,livesites">
 
 - **Panel positions**: which corner each panel docks into.
+
+<NotFor app="livemanage">
+
 - **Tool settings**: <Per livediagram="the eraser's brush, the laser's pen, the spotlight and Draw mode's pens" livedocuments="the laser's pen, the spotlight and the presenter's settings" livedesign="the laser's pen and the spotlight" livehuddle="the avatar" all="the editor's tools, such as the laser's pen and the spotlight" />.
 
+</NotFor>
+
+<NotFor app="livemanage">
+
 <ForApps app="livediagram">The **Presenting** settings follow your account like the rest. </ForApps>The canvas-behaviour toggles ([alignment guides](/help/palette/alignment-guides/)<NotFor app="livehuddle">, [auto-attach arrows](/help/palette/auto-attach-arrows/), [quick-add on hover](/help/palette/quick-add-on-hover/)</NotFor> and [panel opacity](/help/palette/panel-opacity/)) <ForApps app="livedocuments">used to sit in the palette's own gear menu. They now </ForApps>live here, under **Editor** and **Panels**, so every setting has one home.
+
+</NotFor>
 
 </NotFor>
 

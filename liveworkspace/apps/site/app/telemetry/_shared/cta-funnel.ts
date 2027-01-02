@@ -48,6 +48,7 @@ const SURFACE_LABELS: Readonly<Record<string, string>> = {
   Dashboard: 'Telemetry Dashboard',
   Help: 'Help Centre',
   Community: 'Community',
+  Example: 'Example Sites',
 };
 
 // What each slot's button says, so a row reads as the thing on the page. An app words a slot its
@@ -81,6 +82,8 @@ const SLOT_LABELS: Readonly<Record<string, string>> = {
   GalleryDraw: 'Gallery: Blank Canvas Link',
   Closing: 'Closing Band: Start Drawing',
   Card: 'Footer Card: Start Drawing',
+  // livesites' example sites: in each one's footer, and where its order, sign-up or contact button leads.
+  StartYourOwn: 'Start Your Own Site',
 };
 
 // Where one surface words a slot differently from the rest.

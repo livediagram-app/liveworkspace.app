@@ -199,6 +199,7 @@ export const BESIDE_SUGGESTED: Readonly<Record<App, BesideKindId>> = {
   liveknowledge: 'diagram',
   livehuddle: 'plan',
   livesites: 'article',
+  livemanage: 'article',
 };
 
 export const isBesideKindId = (value: unknown): value is BesideKindId =>

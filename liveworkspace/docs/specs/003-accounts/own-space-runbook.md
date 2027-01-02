@@ -92,8 +92,8 @@ Wait after each step, a day where it says so. `status` between them: `problems` 
 7. **A day later, count again.** `status`: every number under `left` is 0, `space_made_and_nothing_asked` and
    `services_to_tell` included. Then `off job`.
 
-Keep the output of `alone`: files archived before spaces had an Archive, which only their owner sees. The job leaves them
-as they are and Thomas decides what becomes of them.
+`alone` counts files archived before spaces had an Archive, which only their owner saw. They join their space's Archive as
+it is converted, and the index's cron moves the rest, so the number falls to 0 by itself.
 
 ## Putting accounts back
 
@@ -117,5 +117,7 @@ node scripts/own-spaces.ts put-back user_... $ENV
 minutes = 30 + 15 x (accounts / accounts in one run)
 accounts in one run = the smaller of 240,000 / average_ms and what staging managed between two runs
 ```
+
+Guests go five at a time: 1,200,000 / average_ms in one run, and never more than 600.
 
 A run works for 4 minutes of every 15. It is the pauses above that take the days, not the job.

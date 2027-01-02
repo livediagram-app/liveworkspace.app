@@ -45,7 +45,7 @@ export type SiteVideo = StillChoice & {
 
 type EmbedChoice = StillChoice & {
   title?: string;
-  /** Its picture before it opens: https, or a small raster of our own file. */
+  /** Its picture before it opens (https). A file of ours keeps none: its site link draws it (render-media.ts fileStill). */
   poster?: string;
   /** When Pressed or As It Nears; absent, a website's is `press` and a file's `near`. */
   load?: 'press' | 'near';
@@ -66,8 +66,8 @@ export type SiteEmbed =
       itemId: string;
       /** The file's site link (view only, no comments): never an editing link's code. */
       code: string;
-      /** The file's own name when it was chosen, for the editor alone, as its `poster` is: a published page asks for both
-       *  through the site link instead (render-media.ts). `title` is only ever what a person typed. */
+      /** The file's own name when it was chosen, for the editor alone: a published page asks for it, as for the file's
+       *  picture, through the site link instead (render-media.ts). `title` is only ever what a person typed. */
       name?: string;
       /** The one tab shown; absent, every tab. */
       tab?: { id: string; name: string };

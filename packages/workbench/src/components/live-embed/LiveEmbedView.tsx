@@ -1,9 +1,10 @@
 'use client';
 
 // A live embed's face (liveworkspace/docs/specs/004-index/live-embeds.md "What a reader sees"; each host's
-// docs/specs/013-workspace/embeds.md "Live embeds"): the Embed element showing another app's file. The snapshot is
-// always underneath; on screen and in a place among the page's few, the file's own read-only frame fades in over it.
-// A reader who cannot open the file sees the snapshot made unreadable, asked of its owner, and Open in its own app; a
+// docs/specs/013-workspace/embeds.md "Live embeds"): the Embed element showing another app's file. Its picture is
+// always underneath, the file's own as this reader may see it over the coarse one the host keeps; on screen and in a
+// place among the page's few, the file's own read-only frame fades in over that.
+// A reader who cannot open the file sees the coarse picture alone, asked of its owner, and Open in its own app; a
 // file gone says so; a failure offers Try Again. The face is pointer-inert but for its few controls, so the canvas
 // drags, selects and pans over it, and the frame takes the pointer only while Use the file is on. Those controls sit
 // above the element, clear of the file's own content, counter-scaled to one size on screen at any zoom.
@@ -17,9 +18,14 @@ import {
   lucideLock,
   lucideRefreshCw,
 } from '@liveworkspace/icons/lucide';
-import type { LiveItem, LiveTab } from '@liveworkspace/element-model/live-item';
+import {
+  coarsePosterOf,
+  type LiveItem,
+  type LiveTab,
+} from '@liveworkspace/element-model/live-item';
 import { liveEmbedItemHref } from './live-embed-target';
-import { freshLivePoster } from './live-poster';
+import { appearanceNow, livePictureOf } from './live-poster';
+import { useLivePicture } from './useLivePicture';
 import { useDeferredAuth } from '../providers/deferred-auth';
 import { RequestAccessButton } from '../request-access/RequestAccessButton';
 import { liveEmbedWords as words, liveNameOr, tabWordOf } from './live-embed-words';
@@ -46,7 +52,7 @@ export type LiveEmbedViewProps = {
   liveTabFixed?: boolean | undefined;
   // An Editor's write of the kept tab (null: the whole file); absent, the chip moves only the reader's own frame.
   onKeepTab?: ((tab: LiveTab | null, fixed: boolean) => void) | undefined;
-  // An Editor's quiet write of a redrawn snapshot (live-embeds.md "Kept fresh"); absent, nothing is redrawn.
+  // An Editor's quiet write of a redrawn coarse picture (live-embeds.md "Kept fresh"); absent, nothing is redrawn.
   onRefreshPoster?: ((poster: string) => void) | undefined;
   // This app's name, as the frame shows its workbench's ("livedocuments").
   hostName: string;
@@ -135,6 +141,8 @@ export function LiveEmbedView({
   const href =
     liveItem && host !== null ? liveEmbedItemHref(liveItem.app, liveItem.itemId, host) : null;
   const noAccess = frame.state === 'no-access';
+  const coarse = coarsePosterOf(livePoster);
+  const picture = useLivePicture(rootRef, noAccess ? null : (liveItem?.itemId ?? null));
   // The tab's name shows once this file's frame has opened for this reader (so they can open it); before that a
   // reader without access would see it, and a reload after an Editor's change keeps it.
   const [opener, setOpener] = useState<string | null>(null);
@@ -190,7 +198,8 @@ export function LiveEmbedView({
         ) : null}
         <div data-live-embed-body="" className="relative min-h-0 w-full flex-1">
           <Snapshot
-            poster={livePoster}
+            coarse={coarse}
+            picture={picture}
             app={liveItem?.app}
             look={
               noAccess
@@ -215,7 +224,7 @@ export function LiveEmbedView({
           ) : null}
 
           {!liveItem ? (
-            livePoster ? null : (
+            coarse ? null : (
               <Centre>
                 <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
                   {words.emptyTitle(canChoose, chooseBy)}
@@ -312,12 +321,9 @@ export function LiveEmbedView({
   );
 }
 
-const appearanceNow = (): 'light' | 'dark' =>
-  document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-
-// Kept fresh (live-embeds.md "The snapshot picture"): once an Editor's frame is live, the file's preview is read again
-// (once per file per page load, shared) and written back only when it differs from the stored picture. The latest
-// poster and write are read when the read lands, so a change in between is compared against, never overwritten blindly.
+// Kept fresh (live-embeds.md "The snapshot picture"): once an Editor's frame is live, the coarse picture of the file as
+// this page read it (once per file per page load, shared) is written back only when it differs from the stored one. The
+// latest poster and write are read when the read lands, so a change in between is compared against, never overwritten blindly.
 function useFreshPoster(
   item: LiveItem | null,
   poster: string | undefined,
@@ -332,7 +338,8 @@ function useFreshPoster(
   useEffect(() => {
     if (!itemId || !canWrite) return;
     let current = true;
-    void freshLivePoster(itemId, appearanceNow()).then((next) => {
+    void livePictureOf(itemId, appearanceNow()).then((read) => {
+      const next = read?.coarse;
       const { poster: now, write: save } = latest.current;
       if (current && next && next !== now) save?.(next);
     });
@@ -384,27 +391,42 @@ function Controls({ children, at }: { children: ReactNode; at: 'above' | 'inside
   );
 }
 
-// The snapshot under everything: the picture as last seen, else the app's logo on a quiet card.
+// What is under everything: the coarse picture, and over it the file's own once this reader's has landed, the same box
+// for both so nothing shifts; with neither, the app's logo on a quiet card.
 function Snapshot({
-  poster,
+  coarse,
+  picture,
   app,
   look,
 }: {
-  poster: string | undefined;
+  coarse: string | undefined;
+  picture: string | undefined;
   app: LiveItem['app'] | undefined;
-  // obscured: a reader without access, for whom no word of it may be readable.
+  // obscured: a reader without access, who has the coarse picture alone.
   look: 'clear' | 'dim' | 'obscured';
 }) {
-  if (poster)
+  // The coarse one goes once the other is painted: a see-through drawing must not show it behind.
+  const [painted, setPainted] = useState<string | null>(null);
+  const shown = look === 'obscured' ? undefined : picture;
+  const layer = (src: string, kind: 'coarse' | 'picture') => (
+    <img
+      key={kind}
+      src={src}
+      alt=""
+      aria-hidden
+      draggable={false}
+      data-snapshot={look}
+      data-picture={kind}
+      onLoad={kind === 'picture' ? () => setPainted(src) : undefined}
+      className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-[filter] duration-200 motion-reduce:transition-none ${LOOK[look]}`}
+    />
+  );
+  if (coarse || shown)
     return (
-      <img
-        src={poster}
-        alt=""
-        aria-hidden
-        draggable={false}
-        data-snapshot={look}
-        className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-[filter] duration-200 motion-reduce:transition-none ${LOOK[look]}`}
-      />
+      <>
+        {coarse && (!shown || painted !== shown) ? layer(coarse, 'coarse') : null}
+        {shown ? layer(shown, 'picture') : null}
+      </>
     );
   return (
     <div
@@ -420,8 +442,8 @@ function Snapshot({
   );
 }
 
-// No word of the snapshot survives the obscured look: a 24 px blur over a poster drawn at most 480 px wide is wider
-// than any of its letters, and the slight scale keeps the blur's soft edge out of the frame.
+// The obscured look softens the coarse picture's own blocks; the slight scale keeps the blur's soft edge out of the
+// frame.
 const LOOK = {
   clear: '',
   dim: 'blur-[1.5px] saturate-50',

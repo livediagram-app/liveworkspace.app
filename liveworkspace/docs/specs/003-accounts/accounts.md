@@ -951,7 +951,7 @@ background request one day, but neither works in every browser, so the bounce st
 
 Beside its HttpOnly refresh cookie (on `/api/auth`), each app's API keeps four readable cookies on its
 whole site, so its public pages can tell who is signed in without loading the session. Every app has a prefix of its own (`ld_` livediagram, `lp_` liveplanner, `ldoc_`
-livedocuments, `ldes_` livedesign, `lh_` livehuddle, `lkb_` liveknowledge, `lsite_` livesites), on these and on its refresh, PKCE and silent sign-in cookies,
+livedocuments, `ldes_` livedesign, `lh_` livehuddle, `lkb_` liveknowledge, `lsite_` livesites, `lpeople_` livemanage), on these and on its refresh, PKCE and silent sign-in cookies,
 because cookies ignore the port: every app on `localhost` in development shares one cookie jar, and two apps with one
 name would read and overwrite each other's session:
 
@@ -1427,7 +1427,7 @@ Every check of a liveworkspace token (`@liveworkspace/auth-client` `createVerifi
 each app's API, the index, Drive and this Worker's own bearer check) accepts the issuer it is configured with and its
 twin on the other host, and the same for each audience. The twins are one named constant,
 `BARE_WWW_TRANSITION` in `@liveworkspace/sites/www`, with the date before which they must not be dropped. It lists
-liveworkspace.app and the four apps that were live before the move: livehuddle, liveknowledge and livesites opened on `www.`, so
+liveworkspace.app and the four apps that were live before the move: livehuddle, liveknowledge, livesites and livemanage opened on `www.`, so
 no token, file or origin of theirs from before it exists to keep working. The key
 set is the same on both hosts, so a check fetches it from wherever its `ACCOUNTS_URL` points. Two places check tokens
 inside Better Auth, which only knows its own issuer: the account API's `vouchedPerson` and closing an account both
@@ -1508,7 +1508,7 @@ Each setting is stored in one scope:
   (`COMMON_SETTING_KEYS`, below). Its
   `splitSettings` and `joinSettings` turn an editor's flat preferences into the two scopes and back.
 - **an app's site id** (`livediagram.app`, `liveplanner.app`, `livedocuments.app`, `livedesign.app`,
-  `livehuddle.app`, `liveknowledge.app` and `livesites.app`, as `REGISTERED_APP_SITES` in `@liveworkspace/sites` spells them):
+  `livehuddle.app`, `liveknowledge.app`, `livesites.app` and `livemanage.app`, as `REGISTERED_APP_SITES` in `@liveworkspace/sites` spells them):
   shown by that app only.
 
 An app reads its own scope and `all`, and shows only the settings that mean something to it. It
@@ -1884,6 +1884,9 @@ account`, it says the code deletes the account and everything in it in every app
   closes their account. It says who, that nothing more is copied, that their copy stays in their Drive, and that any admin
   can connect their own, with a button to the space's Google Drive card. It can't be turned off: their files stopped
   being copied.
+- **Your picture gallery opens to your space** goes to a person whose own space has other people in it, a week before they
+  can browse the pictures it had before ([own-space.md](own-space.md#converting-the-ones-from-before)). It can't be turned
+  off.
 - **Every email has a plain-text part** beside its HTML, with the same words and each link written out. Every value
   a person chose (a name, a team's name, a token's name) is escaped wherever it lands in the HTML.
 
@@ -2211,14 +2214,16 @@ old organisation's admin may have no part in it now. A merge names nobody: the a
 ### Telling people about billing
 
 The subscription service sends no mail, so it asks accounts to: `POST /api/account/internal/billing/notice` `{ kind,
-owner, payer, endsAt, paidUntilThen }`, with an OAuth client's credentials as the reads above (`src/billing-notice.ts`). Each is short
-and plain, carries no card and nobody else's address, and can't be turned off, as it is about money.
+owner, payer, endsAt, paidUntilThen, by, mayResume }` (the last two for `cancelled`), with an OAuth client's credentials as the reads above (`src/billing-notice.ts`). Each is short
+and plain, carries no card and nobody else's address, goes only to a verified one, and can't be turned off, as it is about money.
 
-| `kind`        | To                                                            | Says                                                                          |
-| ------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `stopped`     | the person who paid                                           | their card won't be charged again for the space, and the day its Pro ends     |
-| `card_needed` | the space's joined admins (an organisation's admins) but them | who paid, why they no longer do, the day Pro ends, and one button, Add a Card |
-| `reminder`    | the same                                                      | the same day again, that nobody has added a card, and the button              |
+| `kind`              | To                                                            | Says                                                                                                                                                                                                           |
+| ------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stopped`           | the person who paid                                           | their card won't be charged again for the space, and the day its Pro ends                                                                                                                                      |
+| `card_needed`       | the space's joined admins (an organisation's admins) but them | who paid, why they no longer do, the day Pro ends, and one button, Add a Card                                                                                                                                  |
+| `reminder`          | the same                                                      | the same day again, that nobody has added a card, and the button                                                                                                                                               |
+| `admins_may_manage` | the person whose card pays, where there is another admin      | from which day the other admins can cancel Pro or pay instead, and that they never see the card. `409 nobody_to_tell` when nobody was sent it                                                                  |
+| `cancelled`         | the person whose card pays                                    | which other admin cancelled Pro (`by`, by name), the day it ends, that their card won't be charged again unless it is resumed, and a button to Manage Billing to resume. `mayResume` false leaves resuming out |
 
 **Why they no longer pay** is said from what accounts holds as it sends, and changes nothing about who is stopped. To the
 person and to the admins: "no longer in it" for someone who ever had a place in the space; "no longer runs it as an

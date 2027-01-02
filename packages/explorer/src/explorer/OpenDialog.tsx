@@ -15,6 +15,8 @@ import {
   type PickerTeam,
   type PlacementSpace,
 } from '../dialogs/PlacementBrowser';
+import { PrivateMoveReview } from '../dialogs/PrivateMoveReview';
+import { recordsIn, showsATeam } from '../dialogs/shows-a-team';
 import { ConfirmDialog } from '@liveworkspace/ui';
 import { folderDefaultEntries, folderDeleteConfirmation } from '../defaults/entries';
 import type { ShareUrl } from '../types';
@@ -143,6 +145,9 @@ export function OpenDialog() {
     return made ? pick(made) : null;
   };
 
+  const teamCalled = (teamId: string | null) =>
+    (teamId && (ctx.teamName(teamId) ?? teams.find((t) => t.id === teamId)?.name)) || 'the team';
+
   if (!dialog) return null;
   switch (dialog.kind) {
     case 'move-local-item':
@@ -178,6 +183,21 @@ export function OpenDialog() {
           currentSpace={archived ? ARCHIVED_PLACEMENT : null}
           onPickSpace={() => void actions.archive(item)}
           onClose={close}
+          reviews={(dest) => showsATeam(item, dest)}
+          reviewFirst={dialog.to}
+          review={({ dest, back }) => (
+            <PrivateMoveReview
+              name={item.title || 'Untitled'}
+              team={teamCalled(dest.teamId)}
+              records={recordsIn(item)}
+              onBack={back}
+              onCancel={close}
+              onMove={() => {
+                close();
+                void actions.move(item, dest);
+              }}
+            />
+          )}
         />
       );
     }

@@ -100,6 +100,30 @@ describe('TeamPlan', () => {
     expect(screen.getByRole('button', { name: 'Manage Billing' })).toBeTruthy();
   });
 
+  // subscription.md "Whose card pays": our own billing page, when somebody else's card pays.
+  it('opens its billing page for an admin whose card does not pay, and not for a member', async () => {
+    const payer = {
+      who: 'other',
+      name: 'Ada Byron',
+      left: false,
+      manage: false,
+      addCard: true,
+      cancel: true,
+      chargedFrom: null,
+      takenOn: false,
+    } as const;
+    const calls = show({
+      me: meResponse({ teams: [team(GARDEN, 'Garden', 'admin', 'pro', { payer })] }),
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Manage Billing' }));
+    expect(await screen.findByRole('dialog', { name: 'Billing for Garden' })).toBeTruthy();
+    expect(calls.some((c) => c.path === '/portal')).toBe(false);
+    cleanup();
+    show({ me: meResponse({ teams: [team(GARDEN, 'Garden', 'member', 'pro', { payer })] }) });
+    await screen.findByText('3 seats');
+    expect(screen.queryByRole('button', { name: 'Manage Billing' })).toBeNull();
+  });
+
   // subscription.md "Whose card pays".
   it('says whose card pays, and offers Add a Card once they have left', async () => {
     const ends = Date.UTC(2027, 1, 10);

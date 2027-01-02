@@ -10,10 +10,16 @@
 //   - a boolean binds as 1 / 0 and `undefined` is refused, as D1 does.
 // Every call is synchronous underneath (the Durable Object's SQLite is in-process); the promises are D1's shape.
 //
+// What an item keeps of an embedded file's picture is coarse (liveworkspace/docs/specs/004-index/live-embeds.md "The
+// snapshot picture"), whatever wrote it: every text bound or read here goes through `withCoarsePictures`, so what was
+// stored before the rule reads by it too, and no stored row is rewritten for it.
+//
 // `onWrite` runs only when a call changed a row (a statement or a trigger it fired: SQLite's `total_changes()`
 // moved). The room counts those calls to tell a request that wrote from a read (its edit key for History
 // and Most Used, outbox.ts recordItemEditor), so a read, a batch of reads, and a write that matched nothing call it
 // never.
+
+import { withCoarsePictures } from '@liveworkspace/model-core/coarse-picture';
 
 // The slice of `SqlStorage` this uses, so a test can hand it node:sqlite.
 export type ItemSql = {
@@ -42,6 +48,33 @@ function toSql(value: unknown): Bindable {
   if (typeof value === 'boolean') return value ? 1 : 0;
   if (value === undefined) throw new TypeError('D1_TYPE_ERROR: undefined is not a bindable value');
   return value as Bindable;
+}
+
+const coarse = <T>(value: T): T =>
+  (typeof value === 'string' ? withCoarsePictures(value) : value) as T;
+
+// The item's SQLite with every text in and out kept to the rule above.
+function coarseSql(sql: ItemSql): ItemSql {
+  return {
+    exec: (query, ...bindings) => {
+      const cursor = sql.exec(query, ...bindings.map(coarse));
+      return {
+        get columnNames() {
+          return cursor.columnNames;
+        },
+        toArray: () => {
+          const rows = cursor.toArray();
+          for (const row of rows)
+            for (const column in row) {
+              const was = row[column];
+              const kept = coarse(was);
+              if (kept !== was) row[column] = kept;
+            }
+          return rows;
+        },
+      };
+    },
+  };
 }
 
 type Meta = { changes: number; rows_read?: number; rows_written?: number };
@@ -87,7 +120,7 @@ export class ItemDb {
   private readonly hooks: ItemDbHooks;
 
   constructor(sql: ItemSql, hooks: ItemDbHooks) {
-    this.sql = sql;
+    this.sql = coarseSql(sql);
     this.hooks = hooks;
   }
 

@@ -6,6 +6,12 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { CanvasZoomProvider } from '../canvas/CanvasZoomContext';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  COARSE_PICTURE,
+  OTHER_COARSE_PICTURE,
+  SHARP_PICTURE,
+} from '@liveworkspace/model-core/testing/pictures';
+import type { LivePicture } from './live-poster';
 import type { LiveEmbedFrame } from './useLiveEmbedFrame';
 
 let frame: LiveEmbedFrame;
@@ -23,23 +29,25 @@ vi.mock('./useLiveEmbedFrame', async (importOriginal) => ({
   useLiveEmbedFrame: () => ({ ...frame, retry }),
 }));
 
-const fresh = vi.fn<(itemId: string, appearance: 'light' | 'dark') => Promise<string | null>>();
+const read = vi.fn<(itemId: string, appearance: 'light' | 'dark') => Promise<LivePicture | null>>();
 vi.mock('./live-poster', () => ({
-  freshLivePoster: (id: string, a: 'light' | 'dark') => fresh(id, a),
+  appearanceNow: () => 'light',
+  heldLivePicture: () => undefined,
+  livePictureOf: (id: string, a: 'light' | 'dark') => read(id, a),
 }));
 
 const { LiveEmbedView } = await import('./LiveEmbedView');
 
 const ITEM = { app: 'liveplanner', itemId: 'p1' } as const;
-const POSTER = 'data:image/webp;base64,AA==';
+const POSTER = COARSE_PICTURE;
 const HREF = 'https://www.liveplanner.app/project/p1';
 
 beforeEach(() => {
   frame = { state: 'idle' };
   slotWanted = [];
   retry.mockClear();
-  fresh.mockReset();
-  fresh.mockResolvedValue(null);
+  read.mockReset();
+  read.mockResolvedValue(null);
 });
 
 afterEach(() => {
@@ -330,16 +338,16 @@ describe('a live embed’s snapshot, kept fresh', () => {
     ready,
     tab: null,
   });
-  const NEW = 'data:image/webp;base64,BB==';
+  const NEW = OTHER_COARSE_PICTURE;
   const settle = () => act(async () => {});
 
   it('redraws it once an Editor’s frame says hello, writing a picture that differs', async () => {
-    fresh.mockResolvedValue(NEW);
+    read.mockResolvedValue({ picture: SHARP_PICTURE, coarse: NEW });
     const write = vi.fn();
     frame = live(false);
     const { rerender } = view({ onRefreshPoster: write });
     await settle();
-    expect(fresh).not.toHaveBeenCalled();
+    expect(write).not.toHaveBeenCalled();
     frame = live(true);
     rerender(
       <LiveEmbedView
@@ -352,22 +360,82 @@ describe('a live embed’s snapshot, kept fresh', () => {
       />,
     );
     await settle();
-    expect(fresh).toHaveBeenCalledWith('p1', 'light');
-    expect(write).toHaveBeenCalledWith(NEW);
+    expect(read).toHaveBeenCalledWith('p1', 'light');
+    // The coarse one alone: the picture itself never goes into the host.
+    expect(write.mock.calls).toEqual([[NEW]]);
   });
 
   it('writes nothing when the picture is the same, or for anyone who may not choose', async () => {
-    fresh.mockResolvedValue(POSTER);
+    read.mockResolvedValue({ picture: SHARP_PICTURE, coarse: POSTER });
     const write = vi.fn();
     frame = live(true);
     view({ onRefreshPoster: write });
     await settle();
     expect(write).not.toHaveBeenCalled();
     cleanup();
-    fresh.mockClear();
+    read.mockResolvedValue({ picture: SHARP_PICTURE, coarse: NEW });
     view({ onRefreshPoster: write, canChoose: false });
     view({ canChoose: true });
     await settle();
-    expect(fresh).not.toHaveBeenCalled();
+    expect(write).not.toHaveBeenCalled();
+  });
+});
+
+// live-embeds.md "The snapshot picture": the file's own picture, as this reader may see it, over the coarse one.
+describe('a live embed’s picture', () => {
+  const settle = () => act(async () => {});
+  const sources = (container: HTMLElement) =>
+    [...container.querySelectorAll('img')].map((img) => img.src);
+
+  it('is the file’s own over the coarse one, which goes once it is painted', async () => {
+    read.mockResolvedValue({ picture: SHARP_PICTURE, coarse: POSTER });
+    const { container } = view();
+    expect(sources(container)).toEqual([POSTER]);
+    await settle();
+    expect(sources(container)).toEqual([POSTER, SHARP_PICTURE]);
+    fireEvent.load(container.querySelector('[data-picture="picture"]')!);
+    expect(sources(container)).toEqual([SHARP_PICTURE]);
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it('is the coarse one alone for a reader without access, whatever was read or stored', async () => {
+    read.mockResolvedValue({ picture: SHARP_PICTURE, coarse: POSTER });
+    frame = { state: 'no-access' };
+    const { container } = view();
+    await settle();
+    expect(sources(container)).toEqual([POSTER]);
+    expect(read).not.toHaveBeenCalled();
+    cleanup();
+    // A picture an older page stored is not drawn, by anyone.
+    for (const state of ['no-access', 'idle', 'failed'] as const) {
+      frame = { state };
+      read.mockResolvedValue(null);
+      const older = view({ livePoster: SHARP_PICTURE });
+      await settle();
+      expect(older.container.innerHTML).not.toContain(SHARP_PICTURE);
+      cleanup();
+    }
+  });
+
+  it('is asked for only near the screen', async () => {
+    let seen: ((entries: { isIntersecting: boolean }[]) => void) | undefined;
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: typeof seen) {
+          seen = cb;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    read.mockResolvedValue({ picture: SHARP_PICTURE, coarse: POSTER });
+    const { container } = view();
+    await settle();
+    expect(read).not.toHaveBeenCalled();
+    act(() => seen!([{ isIntersecting: true }]));
+    await settle();
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(sources(container)).toContain(SHARP_PICTURE);
   });
 });

@@ -189,6 +189,7 @@ const LINK_APPS: readonly (readonly [ArtApp, string])[] = [
   ['livehuddle', 'Space'],
   ['liveknowledge', 'Knowledgebase'],
   ['livesites', 'Site'],
+  ['livemanage', 'Person'],
 ];
 
 /** One place on the Link screen: its icon plate, its name over its line, and Current on the one it goes to now. */

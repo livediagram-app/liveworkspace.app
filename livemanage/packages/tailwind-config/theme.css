@@ -1,0 +1,80 @@
+/* livemanage's palette (docs/specs/004-interface-design/colour.md): the shared theme, then its brand ramps in gold in
+ * every block the shared theme paints one in; @liveworkspace/tailwind-config's theme-budget.test.ts keeps them equal. */
+@import '@liveworkspace/tailwind-config/theme.css';
+
+/* Light: the brand ramp every light surface paints with. */
+@theme {
+  /* Gold. White never goes on 500 (1.6:1): a gold fill takes dark text. 600 is what shared controls put white on, so it
+   * is deep enough to hold it (5.1:1), and 700 is gold text on white (6.3:1). */
+  --color-brand-50: #fefbe8;
+  --color-brand-100: #fdf5c4;
+  --color-brand-200: #fbea8c;
+  --color-brand-300: #f9dc55;
+  --color-brand-400: #f7d033;
+  --color-brand-500: #f5c518;
+  --color-brand-600: #8f6800;
+  --color-brand-700: #7d5a00;
+  --color-brand-800: #634700;
+  --color-brand-900: #4a3500;
+  --color-brand-950: #2b1e00;
+}
+
+/* Dark, Steel: gold at Steel's saturation. */
+.dark {
+  --color-brand-50: #f8f4e2;
+  --color-brand-100: #f0e8c4;
+  --color-brand-200: #e3d694;
+  --color-brand-300: #d3c06a;
+  --color-brand-400: #cdb552;
+  --color-brand-500: #a08a35;
+  --color-brand-600: #6f5f22;
+  --color-brand-700: #5d4f1c;
+  --color-brand-800: #4b4017;
+  --color-brand-900: #3b3212;
+  --color-brand-950: #29230d;
+}
+
+/* The app's chrome keeps the light ramp whatever a tab's style (equal to @theme). */
+[data-app-chrome] {
+  --color-brand-50: #fefbe8;
+  --color-brand-100: #fdf5c4;
+  --color-brand-200: #fbea8c;
+  --color-brand-300: #f9dc55;
+  --color-brand-400: #f7d033;
+  --color-brand-500: #f5c518;
+  --color-brand-600: #8f6800;
+  --color-brand-700: #7d5a00;
+  --color-brand-800: #634700;
+  --color-brand-900: #4a3500;
+  --color-brand-950: #2b1e00;
+}
+
+/* And the dark one (equal to .dark). */
+.dark [data-app-chrome] {
+  --color-brand-50: #f8f4e2;
+  --color-brand-100: #f0e8c4;
+  --color-brand-200: #e3d694;
+  --color-brand-300: #d3c06a;
+  --color-brand-400: #cdb552;
+  --color-brand-500: #a08a35;
+  --color-brand-600: #6f5f22;
+  --color-brand-700: #5d4f1c;
+  --color-brand-800: #4b4017;
+  --color-brand-900: #3b3212;
+  --color-brand-950: #29230d;
+}
+
+/* Explorer: Midnight, the light ramp as it is. */
+.dark[data-palette='midnight'] {
+  --color-brand-50: #fefbe8;
+  --color-brand-100: #fdf5c4;
+  --color-brand-200: #fbea8c;
+  --color-brand-300: #f9dc55;
+  --color-brand-400: #f7d033;
+  --color-brand-500: #f5c518;
+  --color-brand-600: #8f6800;
+  --color-brand-700: #7d5a00;
+  --color-brand-800: #634700;
+  --color-brand-900: #4a3500;
+  --color-brand-950: #2b1e00;
+}

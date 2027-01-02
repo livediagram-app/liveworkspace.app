@@ -111,6 +111,7 @@ export function McpConsent({ product }: { product: string; noun?: string }) {
     ['livedesign', 'Designs'],
     ['liveknowledge', 'Knowledgebases'],
     ['livesites', 'Websites'],
+    ['livemanage', 'People'],
   ];
   const apps = [...all.filter(([a]) => a === product), ...all.filter(([a]) => a !== product)];
   return (

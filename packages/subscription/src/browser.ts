@@ -51,6 +51,8 @@ export type SubscriptionBrowserClient = {
   /** A person's, a team's, or an organisation's (`o:<id>`, for its admins). */
   checkout: (owner: PayerScope, returnTo: string) => Promise<RedirectResponse>;
   portal: (owner: PayerScope, returnTo: string) => Promise<RedirectResponse>;
+  /** Ends what somebody else's card pays for with the month paid for, as another of its admins (`payer.cancel`). */
+  cancel: (owner: PayerScope) => Promise<void>;
   /** One team's plan as `/me` shows it, for a team its organisation's admin entered (not in their token); null when
    *  signed out. Rejects (404) for a team the person neither is in nor runs. */
   team: (teamId: string) => Promise<TeamSubscription | null>;
@@ -139,6 +141,9 @@ export function createSubscriptionBrowserClient(
     ownerView: (owner) => signedIn<OwnerView>(`/owner?scope=${encodeURIComponent(owner)}`),
     checkout: (owner, returnTo) => write<RedirectResponse>('/checkout', { owner, returnTo }),
     portal: (owner, returnTo) => write<RedirectResponse>('/portal', { owner, returnTo }),
+    cancel: async (owner) => {
+      await write<unknown>('/cancel', { owner });
+    },
     team: async (teamId) =>
       (await signedIn<{ team: TeamSubscription }>(`/team?id=${encodeURIComponent(teamId)}`))
         ?.team ?? null,

@@ -1,8 +1,8 @@
 {
   "name": "liveworkspace",
   "displayName": "liveworkspace",
-  "description": "Make and change your liveworkspace diagrams, slide decks, articles, plans, designs, websites and knowledgebases from Claude, through one connection, with skills that teach Claude each app's way of working.",
-  "version": "0.2.0",
+  "description": "Make and change your liveworkspace diagrams, slide decks, articles, plans, designs, websites, knowledgebases and notes on people from Claude, through one connection, with skills that teach Claude each app's way of working.",
+  "version": "0.3.0",
   "author": {
     "name": "liveworkspace",
     "url": "https://www.liveworkspace.app"
@@ -21,7 +21,8 @@
     "wireframes",
     "websites",
     "knowledgebase",
-    "wiki"
+    "wiki",
+    "people"
   ],
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://www.liveworkspace.app/help/account-and-data/connect-ai-mcp/",

@@ -12,7 +12,7 @@ export const SUITE = {
   name: 'liveworkspace',
   // LIVEWORKSPACE_TOKEN, LIVEWORKSPACE_DEBUG, ...: read before each app's own.
   envPrefix: 'LIVEWORKSPACE',
-  // Published unscoped, so `npx liveworkspace` finds its command among the package's six.
+  // Published unscoped, so `npx liveworkspace` finds its command among the package's seven.
   npmPackage: 'liveworkspace',
   version:
     typeof __LIVEWORKSPACE_CLI_VERSION__ === 'string'

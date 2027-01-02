@@ -1,3 +1,4 @@
+import { EXAMPLE_SITE_NAMES } from '@livesites/api-schema/publish';
 import { describe, expect, it } from 'vitest';
 import { nameFrom, validateName } from './address';
 import { lookalikeBrand } from './checks/lookalike';
@@ -21,6 +22,10 @@ describe('addresses', () => {
     expect(validateName('sites')).toBe('reserved');
     expect(validateName('paypal-login')).toBe('brand');
     expect(validateName('harbour-and-hearth')).toBeNull();
+  });
+
+  it('keeps the example sites’ addresses for livesites', () => {
+    for (const name of EXAMPLE_SITE_NAMES) expect(validateName(name)).toBe('reserved');
   });
 
   it('reads digits as letters and needs bait beside a brand', () => {

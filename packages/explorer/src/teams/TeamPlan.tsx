@@ -8,8 +8,10 @@
 import { useState } from 'react';
 import { TIER_NAMES } from '@liveworkspace/subscription';
 import {
+  BillingDialog,
   billingErrorMessage,
   mayManageBilling,
+  mayOpenBilling,
   payerLine,
   payerNotice,
   PayerNotice,
@@ -52,6 +54,7 @@ export function TeamPlan({
   const billing = useBilling();
   const { organisations } = useTeams();
   const [opening, setOpening] = useState(false);
+  const [managing, setManaging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Back from the portal brings the page as it was left: the button is let go (busy-buttons.md).
   usePageRestore(() => setOpening(false));
@@ -104,6 +107,18 @@ export function TeamPlan({
       {opening ? <Spinner /> : null}
       Manage Billing
     </Button>
+  ) : mayOpenBilling(team, admin) && billing ? (
+    <Button
+      variant="secondary"
+      className={`${CARD_BUTTON} ${CARD_EDGE}`}
+      onPointerEnter={() => void BillingDialog.preload()}
+      onClick={() => setManaging(true)}
+    >
+      Manage Billing
+    </Button>
+  ) : null;
+  const dialog = managing ? (
+    <BillingDialog owner={owner} name={space.name} paid={team} onClose={() => setManaging(false)} />
   ) : null;
   // Whose card pays, and what an admin can do once somebody else's stops (subscription.md "Whose card pays").
   const pays = paidBy ? null : payerLine(team, { admin });
@@ -160,6 +175,7 @@ export function TeamPlan({
         </p>
       ) : null}
       {action}
+      {dialog}
     </PictureCard>
   );
 }

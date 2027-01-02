@@ -45,6 +45,7 @@ describe('rawSinks', () => {
       'range.createContextualFragment(x);',
       'el.setHTMLUnsafe(x); Document.parseHTMLUnsafe(x);',
       'document.write(x); document.writeln(x);',
+      '<iframe srcDoc={x} />',
     ].join('\n');
     assert.deepEqual(rawSinks('a.tsx', text), [
       'a.tsx:1: dangerouslySetInnerHTML',
@@ -59,6 +60,7 @@ describe('rawSinks', () => {
       'a.tsx:9: setHTMLUnsafe',
       'a.tsx:10: document.write',
       'a.tsx:10: document.write',
+      'a.tsx:11: srcDoc prop',
     ]);
   });
 

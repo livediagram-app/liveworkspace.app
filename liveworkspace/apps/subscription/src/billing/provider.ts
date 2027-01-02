@@ -4,6 +4,7 @@
 
 import type { Currency, PayerScope } from '@liveworkspace/subscription';
 import { environmentOf, type Env } from '../env';
+import type { SubscriptionRow } from '../subscriptions/state';
 import { mockProvider } from './mock';
 import { stripeApi } from './stripe/api';
 import { STRIPE, stripeConfig } from './stripe/config';
@@ -48,6 +49,8 @@ export type BillingProvider = {
   ) => Promise<{ url: string } | 'already_subscribed' | 'billing_unavailable'>;
   /** Where to send the person to manage what they pay for, or that the provider can't say yet. */
   openPortal: (open: PortalOpen, now: number) => Promise<{ url: string } | 'billing_unavailable'>;
+  /** Sets the subscription a row holds to end with its period, and writes the row from it. */
+  cancel: (row: SubscriptionRow, now: number) => Promise<'cancelled' | 'not_subscribed'>;
 };
 
 type ProviderEnv = Pick<

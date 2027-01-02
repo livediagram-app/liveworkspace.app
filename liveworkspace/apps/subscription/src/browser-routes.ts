@@ -30,8 +30,10 @@ import { safeReturnTo } from './origins';
 import { withinBudget } from './rate';
 import { accountName, canCountMembers, spaceMembers, teamAdminNow, teamMemberNow } from './seats';
 import { ownerNamed, ownerOfNamed, ownScopeOf, payerNamed, spaceOfOwner } from './spaces';
-import { firstChargeAt, mayAddCard } from './payers/rules';
-import { payerOf, type PayerRow } from './payers/store';
+import { afterPayerChanged } from './organisations';
+import { firstChargeAt, mayAddCard, mayCancel } from './payers/rules';
+import { tellAboutCancel } from './payers/notices';
+import { noteCancelledBy, payerOf, type PayerRow } from './payers/store';
 import { portalRefusal, teamBillingRefusal } from './team-billing';
 import { recordTeamRequest } from './team-requests';
 import { entitlementAt, tierAt } from './subscriptions/entitlement';
@@ -134,7 +136,7 @@ async function billingRequest(
   request: Request,
   env: Env,
   caller: Caller,
-  what: 'checkout' | 'portal',
+  what: 'checkout' | 'portal' | 'cancel',
 ): Promise<Billing | Response> {
   const body = await readObject(request);
   const asked = payerNamed(body?.owner);
@@ -150,8 +152,9 @@ async function billingRequest(
     const mayPay = what === 'portal' && standing === 'member' && !owner.startsWith('p:');
     if (standing !== 'billing' && !unnamedTeam && !mayPay) return refusal('not_team_admin');
   }
-  const returnTo = safeReturnTo(env, body?.returnTo);
-  if (!returnTo) return badRequest();
+  // A cancel leaves no page, so there is nowhere to come back to.
+  const returnTo = what === 'cancel' ? '' : safeReturnTo(env, body?.returnTo);
+  if (returnTo === null) return badRequest();
   if (!(await withinBudget(env, `account:${caller.userId}`))) return refusal('rate_limited');
   const now = Date.now();
   // A team its organisation pays for has no billing of its own (subscription.md "Organisations"): said before
@@ -245,6 +248,37 @@ async function portal(request: Request, env: Env, _url: URL, caller: Caller): Pr
   return typeof opened === 'string' ? refusal(opened) : json(opened);
 }
 
+/** An admin ends what somebody else's card pays for, with the month paid for (subscription.md "What the other admins may
+ *  do"). Whoever pays does it in the billing page. */
+async function cancel(
+  request: Request,
+  env: Env,
+  _url: URL,
+  caller: Caller,
+  later?: Later,
+): Promise<Response> {
+  const asked = await billingRequest(request, env, caller, 'cancel');
+  if (asked instanceof Response) return asked;
+  const { owner, row, payer, now } = asked;
+  if (!row || tierAt(row, now) === 'free') return refusal('not_subscribed');
+  if (!mayCancel(row, payer, caller.userId, now)) return refusal('not_payer');
+  const provider = billingProvider(env);
+  if (!provider || provider.name !== row.provider) return refusal('billing_unavailable');
+  const subscription = row.provider_ref!;
+  // Before it is asked for, so an answer lost on the way still leaves whoever pays told of it.
+  await noteCancelledBy(env.SUBSCRIPTION_DB, subscription, caller.userId, now);
+  const done = await provided(() => provider.cancel(row, now));
+  if (done !== 'cancelled') return refusal(done);
+  console.info('[subscription] cancelled by another admin', { subscription });
+  await afterPayerChanged(env, owner, now);
+  const telling = tellAboutCancel(env, subscription, now).catch((error: unknown) =>
+    console.error('[subscription] telling a payer of a cancel failed', { error: String(error) }),
+  );
+  if (later) later(telling);
+  else await telling;
+  return json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
+}
+
 /**
  * A space's member asks its admins for Pro (someone else's My Work, its owner) (subscription.md "Ask an Admin"), with the limit that prompted it
  * and a note of their own. The request is kept for the admins to read in Settings: nothing is sent, and the member is
@@ -308,7 +342,15 @@ async function endedDismiss(
   return json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
-type SignedIn = (request: Request, env: Env, url: URL, caller: Caller) => Promise<Response>;
+/** Keeps work going once the answer is sent. */
+type Later = (work: Promise<unknown>) => void;
+type SignedIn = (
+  request: Request,
+  env: Env,
+  url: URL,
+  caller: Caller,
+  later?: Later,
+) => Promise<Response>;
 
 const SIGNED_IN: Record<string, { method: 'GET' | 'POST'; run: SignedIn }> = {
   '/me': { method: 'GET', run: me },
@@ -316,6 +358,7 @@ const SIGNED_IN: Record<string, { method: 'GET' | 'POST'; run: SignedIn }> = {
   '/owner': { method: 'GET', run: (_request, env, url, caller) => ownerView(env, url, caller) },
   '/checkout': { method: 'POST', run: checkout },
   '/portal': { method: 'POST', run: portal },
+  '/cancel': { method: 'POST', run: cancel },
   '/team-request': { method: 'POST', run: teamRequest },
   '/ended/dismiss': { method: 'POST', run: endedDismiss },
   // An organisation's billing (subscription.md "Organisations").
@@ -332,6 +375,7 @@ export async function handleBrowser(
   env: Env,
   url: URL,
   path: string,
+  later?: Later,
 ): Promise<Response> {
   if (path === '/prices') {
     return request.method === 'GET' ? prices(request, env, url) : methodNotAllowed('GET');
@@ -341,5 +385,5 @@ export async function handleBrowser(
   if (request.method !== route.method) return methodNotAllowed(route.method);
   const caller = await callerOf(request, env);
   if (!caller) return refusal('unauthorised');
-  return route.run(request, env, url, caller);
+  return route.run(request, env, url, caller, later);
 }
