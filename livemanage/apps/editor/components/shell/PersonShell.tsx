@@ -16,14 +16,9 @@ import {
 } from '@liveworkspace/ui';
 import { SnapshotsDoorProvider } from '@liveworkspace/snapshots/ui';
 import { EditorCornerActions } from '@liveworkspace/workbench/components/chrome/EditorCornerActions';
-import { FooterMore } from '@liveworkspace/workbench/components/chrome/FooterMore';
-import {
-  TAB_BAR_CLASS,
-  TAB_LIST_CLASS,
-  TAB_NAME_BUTTON_CLASS,
-  TAB_NAME_CLASS,
-  tabShapeClass,
-} from '@liveworkspace/workbench/components/chrome/tab-shape';
+import { TAB_BAR_CLASS } from '@liveworkspace/workbench/components/chrome/tab-shape';
+import { TabFrame } from '@liveworkspace/workbench/components/chrome/TabFrame';
+import { TabStrip } from '@liveworkspace/workbench/components/chrome/TabStrip';
 import { useVisibilityActions } from '@liveworkspace/workbench/components/chrome/useVisibilityActions';
 import { useButtonLabelsSetting } from '@liveworkspace/workbench/hooks/ui/useDockNames';
 import { ExplorerMenuButtons } from '@liveworkspace/workbench/components/chrome/phone-apps/ExplorerMenuButtons';
@@ -39,13 +34,15 @@ import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'reac
 import { newBesideHref } from '@/lib/explorer-host';
 import { useOfflineMoves } from '@/hooks/persistence/useOfflineMoves';
 import { ChromeControls } from '../chrome/ChromeControls';
-import { MoreMenu, useMoreRows } from '../person/Banner';
+import { useMoreRows } from '../person/Banner';
 import * as Icon from '../person/icons';
 import { useCan, usePersonPage, VIEWS, VIEW_GROUPS, type View } from '../person/context';
+import { useModalGround } from '../person/useModalGround';
 import { usePersonSnapshots } from '../person/usePersonSnapshots';
 import type { Command } from '../panels/SearchPanel';
 import { ItemTools } from './ItemTools';
 import { PeopleSidebar } from './PeopleSidebar';
+import { PhoneHeader } from './PhoneHeader';
 import { usePeopleSidebar } from './usePeopleSidebar';
 
 const Explorer = dynamic(() => import('../panels/Explorer').then((m) => m.Explorer), {
@@ -117,9 +114,55 @@ function OpenCount() {
   );
 }
 
-/** On a phone the chosen view's tab may sit past the edge. */
-const intoView = (tab: HTMLElement | null) =>
-  tab?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+const TABS = VIEWS.map((id) => ({ kind: 'loose' as const, tab: { id } }));
+/** The first of each group but the first, which a line stands before. */
+const STARTS: ReadonlySet<View> = new Set(VIEW_GROUPS.slice(1).map(([first]) => first));
+/** A swipe along the views moves them alone: never the page, nor Safari back a page where they end. */
+const SWIPE = 'touch-pan-x overscroll-x-contain';
+/** A tap anywhere in the 44px up from the strip's foot, which clips what is below it. */
+const TAP = 'pointer-coarse:[&_[data-tab-key]]:before:!-top-1';
+
+/** The views as the foot's tabs, in the strip every editor has. */
+function Views({ icons }: { icons: boolean }) {
+  const { view, setView } = usePersonPage();
+  return (
+    <TabStrip
+      label="Views"
+      scrollerClassName={SWIPE}
+      runs={TABS}
+      activeId={view}
+      readOnly
+      renderTab={({ id }) => {
+        const on = id === view;
+        return (
+          <Fragment key={id}>
+            {STARTS.has(id) ? (
+              <span aria-hidden className="mx-2 h-5 w-px shrink-0 self-center bg-box/50" />
+            ) : null}
+            <TabFrame
+              id={id}
+              name={VIEW_WORDS[id]}
+              active={on}
+              readOnly
+              href={id === 'timeline' ? '#' : `#v=${id}`}
+              {...(icons ? { lead: VIEW_ICONS[id] } : {})}
+              afterName={id === 'actions' ? <OpenCount /> : null}
+              className={`${TAP} ${on ? 'text-own-ink' : ''}`}
+              onSelect={() => {
+                if (on)
+                  document.getElementById('person')?.scrollTo({
+                    top: 0,
+                    behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+                  });
+                else setView(id);
+              }}
+            />
+          </Fragment>
+        );
+      }}
+    />
+  );
+}
 
 /** Snapshots are offered to everything in the frame, Tools' History among it. */
 function WithSnapshots({ children }: { children: ReactNode }) {
@@ -128,13 +171,14 @@ function WithSnapshots({ children }: { children: ReactNode }) {
 }
 
 export function PersonShell({ children }: { children: ReactNode }) {
-  const { person, as, offline, draft, view, setView, open, over } = usePersonPage();
+  const { person, as, offline, draft, setView, open, over } = usePersonPage();
   const can = useCan();
   const [explorer, setExplorer] = useState<HTMLElement | null>(null);
   const [moves, setMoves] = useState(0);
   const moved = useCallback(() => setMoves((n) => n + 1), []);
   const { shareable, teamId } = useWhoCanOpen(explorer !== null, moves);
   const phone = useIsMobileViewport();
+  useModalGround(draft ? null : person.details.style.colour);
   useAiSourceScope({
     itemId: offline || draft ? null : person.id,
     teamId: offline || draft ? null : teamId,
@@ -205,7 +249,7 @@ export function PersonShell({ children }: { children: ReactNode }) {
     ),
   ];
 
-  const logo = (
+  const logo = (phoneWordmarkClassName?: string) => (
     <>
       <ExplorerMenuButtons
         app="livemanage"
@@ -214,63 +258,55 @@ export function PersonShell({ children }: { children: ReactNode }) {
         itemId={person.id}
         inbox={inbox}
         wordmarkClassName={sidebar.open ? '' : 'hidden'}
+        phoneWordmarkClassName={phoneWordmarkClassName}
       />
       {/* Folded to portraits there is only room for the mark. */}
       {sidebar.open && !phone ? <BetaBadge /> : null}
     </>
   );
-  const controls = (
-    <ChromeControls
-      labelled={labelled && !phone}
-      onOpenSearch={() => setSearching(true)}
-      onOpenSettings={() => setSettings({ category: null })}
+  const corner = (
+    <EditorCornerActions
+      phoneRow
+      showShare={can('share')}
+      shareable={shareable}
+      visibility={{ team, offline, community: false }}
+      onOpenShare={toShare}
+      {...(can('delete') && !offline
+        ? { onTakeOffline: () => open({ kind: 'take-offline' }) }
+        : {})}
+      {...(visibilityActions ? { visibilityActions } : {})}
+      onOpenAccount={() => setSettings({ category: 'account' })}
+      copyDescription=""
+      itemName={person.name}
     />
   );
-
   return (
     <WithSnapshots>
       <div className="flex h-dvh flex-col overflow-hidden bg-card text-ink">
         <div className="relative min-h-0 flex-1">
           {phone ? null : (
-            <PeopleSidebar logo={logo} stale={explorer !== null} teamId={teamId} shown={sidebar} />
+            <PeopleSidebar
+              logo={logo()}
+              stale={explorer !== null}
+              teamId={teamId}
+              shown={sidebar}
+            />
           )}
           <div
             className="relative flex h-full min-w-0 flex-col"
             style={phone ? undefined : { marginLeft: sidebar.width }}
           >
             {phone ? (
-              <div
-                data-region="header"
-                className="flex h-14 shrink-0 items-center gap-1 border-b border-edge bg-card px-1.5"
-              >
-                {logo}
-                <span className="min-w-0 truncate text-base font-medium text-ink">
-                  {person.name}
-                </span>
-                <MoreMenu />
-              </div>
-            ) : null}
-            {/* Clear of the page's scrollbar, which runs to the top beside it. */}
-            <div className={phone ? undefined : 'pr-3'}>
-              <EditorCornerActions
-                showShare={can('share')}
-                shareable={shareable}
-                visibility={{ team, offline, community: false }}
-                onOpenShare={toShare}
-                {...(can('delete') && !offline
-                  ? { onTakeOffline: () => open({ kind: 'take-offline' }) }
-                  : {})}
-                {...(visibilityActions ? { visibilityActions } : {})}
-                onOpenAccount={() => setSettings({ category: 'account' })}
-                copyDescription=""
-                itemName={person.name}
-              />
-            </div>
+              <PhoneHeader name={person.name} logo={logo} actions={corner} />
+            ) : (
+              // Clear of the page's scrollbar, which runs to the top beside it.
+              <div className="pr-3">{corner}</div>
+            )}
             <main
               id="person"
               tabIndex={-1}
               data-person-backdrop={person.details.style.backdrop}
-              className="flex min-h-0 flex-1 scroll-pt-40 flex-col overflow-y-auto outline-none"
+              className="flex min-h-0 flex-1 scroll-pt-40 flex-col overflow-y-auto outline-none phone:scroll-pt-4 phone:scroll-pb-20 phone:overscroll-y-none"
             >
               <div className="mx-auto flex w-full max-w-[2560px] flex-1 flex-col">{children}</div>
             </main>
@@ -282,56 +318,14 @@ export function PersonShell({ children }: { children: ReactNode }) {
                 paddingBottom: safeInset('bottom'),
                 ...safeInlinePadding('0.75rem'),
               }}
-              className={`${TAB_BAR_CLASS} phone:gap-1`}
+              className={TAB_BAR_CLASS}
             >
-              <nav
-                aria-label="Views"
-                className="flex min-w-0 flex-1 items-end self-stretch overflow-x-auto overflow-y-hidden px-1 [scrollbar-width:none]"
-              >
-                <div className={TAB_LIST_CLASS}>
-                  {VIEW_GROUPS.map((group, i) => (
-                    <Fragment key={group[0]}>
-                      {i > 0 ? (
-                        <span
-                          aria-hidden
-                          className="mx-2 h-5 w-px shrink-0 self-center bg-box/50"
-                        />
-                      ) : null}
-                      {group.map((name) => {
-                        const on = name === view;
-                        return (
-                          <div
-                            key={name}
-                            ref={on ? intoView : undefined}
-                            className={`${tabShapeClass({ active: on, editing: false })} pr-3.5! ${on ? 'text-own-ink' : ''}`}
-                          >
-                            <a
-                              href={name === 'timeline' ? '#' : `#v=${name}`}
-                              data-tab-key=""
-                              aria-current={on ? 'page' : undefined}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                if (on)
-                                  document.getElementById('person')?.scrollTo({
-                                    top: 0,
-                                    behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-                                  });
-                                else setView(name);
-                              }}
-                              className={`${TAB_NAME_BUTTON_CLASS} gap-1.5`}
-                            >
-                              {VIEW_ICONS[name]}
-                              <span className={TAB_NAME_CLASS}>{VIEW_WORDS[name]}</span>
-                              {name === 'actions' ? <OpenCount /> : null}
-                            </a>
-                          </div>
-                        );
-                      })}
-                    </Fragment>
-                  ))}
-                </div>
-              </nav>
-              {phone ? <FooterMore>{controls}</FooterMore> : controls}
+              <Views icons={!phone} />
+              <ChromeControls
+                labelled={labelled && !phone}
+                onOpenSearch={() => setSearching(true)}
+                onOpenSettings={() => setSettings({ category: null })}
+              />
             </footer>
           </div>
         </div>
