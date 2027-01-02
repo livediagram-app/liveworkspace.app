@@ -924,7 +924,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      (`viewer-ids-suite`), the participants route (`participants-suite`, and `participants-accounts-suite` for livedesign and
      livesites), the outbox (`outbox-suite` over `outbox-kit`), snapshots (`snapshots-suite`), grants in the room
      (`room-grants-suite`), a Participant in the room (`room-participant-suite` over `room-participant-kit`), the team
-     notices (`team-notices-suite` over `team-notices-kit`) and an item drawn for a preview (`drawing-suite` over
+     notices (`team-notices-suite` and `own-space-notices-suite` over `team-notices-kit`) and an item drawn for a preview (`drawing-suite` over
      `drawing-kit`). The test database and the route context are one core each (`item-sqlite-d1`, `route-context`), which a
      product's `test-sqlite-d1.ts` and `routes/test-route-context.ts` bind to its tables, its rooms' RPCs and its context.
      A suite with a speed budget is handed the CPU clock (`cpu`), or imports it itself: `vitest-budgets` follows a test

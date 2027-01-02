@@ -44,7 +44,7 @@ export function describeOwnSpaceNotices(
     const inside = (...ids: (keyof typeof IN_IT)[]) =>
       accounts().teamPeople.set(
         SPACE,
-        ids.map((id) => IN_IT[id]!),
+        ids.map((id) => IN_IT[id]),
       );
     beforeEach(() => {
       accounts().email(EVE, 'eve@x.test');

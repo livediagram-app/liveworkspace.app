@@ -305,7 +305,7 @@ describe('an assigned action', () => {
     const SPACE = `my_${OWNER}`;
     const give = async (to: string, by: string) => {
       const w = world(SPACE);
-      const actions = [{ ...CATCHUP.actions[0]!, assignee: to }];
+      const actions = [{ ...CATCHUP.actions[0], assignee: to }];
       const done = await w.send(
         'POST',
         'records',
@@ -319,7 +319,8 @@ describe('an assigned action', () => {
     };
     it('tells a member, and its keeper by a member', async () => {
       expect(await give(PAT, OWNER)).toEqual(['user_pat@example.com']);
-      expect(reach.spaceRead).toContain(SPACE);
+      // Who is in it, for the address and for whether they may open it, and no ask of the index.
+      expect(reach.spaceRead).toEqual([SPACE, SPACE]);
       expect(await give(OWNER, PAT)).toEqual(['user_owner@example.com']);
     });
     it('tells nobody removed from it or never in it', async () => {

@@ -14,7 +14,7 @@ import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { teamIdSeenBy, type OwnClaim } from '@liveworkspace/api-schema/own-space';
 
 /** A caller's teams claim, as far as naming a space needs it. */
-type CallerTeams = readonly OwnClaim[] | null | undefined;
+export type CallerTeams = readonly OwnClaim[] | null | undefined;
 
 /** An item's space as `caller` is told of it: null for their own (@liveworkspace/api-schema own-space.ts), its id where
  *  they are in it. The id of the space made for a person names that person, so somebody outside it (a link visitor) is
