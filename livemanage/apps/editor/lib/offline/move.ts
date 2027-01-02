@@ -8,7 +8,7 @@ import { writeFile, type PersonFile } from '@livemanage/people';
 import { API_BASE, ApiError, apiDelete, apiFetch, apiHeaders } from '../api/core';
 import { createPerson, type Who } from '../person/client';
 import { offlinePhoto, syncedPhoto } from '../person/photo';
-import { keepFile, readKept, removeKept } from './kept';
+import { keepFile, readKept, removeKept, removeUnchanged } from './kept';
 import { fileOf, MemoryPerson } from '@livemanage/person-file';
 
 class StillChangingError extends Error {
@@ -78,12 +78,10 @@ export const syncToAccount = (id: string, who: Who): Promise<string> =>
       const there = await readFromAccount(id, who).catch(() => null);
       return there && same(fileOf(there), ask.file) ? id : createPerson(who, ask);
     });
-    const now = await readKept(id);
-    if (now && now.savedAt !== rec.savedAt) {
+    if (!(await removeUnchanged(id, rec.savedAt))) {
       await apiDelete(`${API_BASE}/persons/${synced}?permanent=1`, who.id, { action: 'undo sync' });
       throw new StillChangingError();
     }
-    await removeKept(id);
     return synced;
   });
 
@@ -96,7 +94,6 @@ export const takeOffline = (id: string, who: Who): Promise<void> =>
         return { person, savedAt: person.savedAt };
       },
       savedAtNow: async () => (await read()).savedAt,
-      saving: () => false,
       refuse: () => new StillChangingError(),
     });
     const file = fileOf(person);

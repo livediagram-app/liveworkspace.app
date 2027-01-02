@@ -41,7 +41,7 @@ import { useGuestReady } from '@/hooks/persistence/useGuestReady';
 import { useToast } from '@/hooks/ui/useToast';
 import { apiTeamMembers, type TeamMember } from '@/lib/api/team-people';
 import { today } from '@/lib/person/dates';
-import { isKeptHere } from '@/lib/offline/kept';
+import { isKeptHere, onKept } from '@/lib/offline/kept';
 import { readCachedSharePassword, writeCachedSharePassword } from '@/lib/api/core';
 import { openLink, type AskAs } from '@/lib/person/client';
 import { refusalWords, usePerson } from '@/lib/person/usePerson';
@@ -199,7 +199,12 @@ function Trashed({ id, mine }: { id: string; mine: boolean }) {
 function Asked({ id, who, code }: { id: string; who: AskAs['who'] | null; code: string | null }) {
   const [kept, setKept] = useState<boolean | null>(null);
   useEffect(() => {
-    void isKeptHere(id).then(setKept, () => setKept(false));
+    const ask = () => void isKeptHere(id).then(setKept, () => setKept(false));
+    ask();
+    // Moved in another tab of this browser: their page is where they are now.
+    return onKept((moved) => {
+      if (moved === id) ask();
+    });
   }, [id]);
   const guestReady = useGuestReady(!who && kept === true);
   if (kept === null || !guestReady) return <Waiting />;

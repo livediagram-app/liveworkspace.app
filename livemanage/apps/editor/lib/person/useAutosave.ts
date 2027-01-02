@@ -2,6 +2,8 @@
 
 // Saves what is being written a moment after typing stops, one save at a time, each on the version it was made from.
 // When someone else saved first, nothing is overwritten: what was typed is kept, and the writer chooses.
+import { tellOfLeaving } from '@liveworkspace/workbench/lib/offline/leaving';
+import { isPageGoing, isPageLeaving, onLeaveKeep } from '@liveworkspace/workbench/lib/page-leave';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Refusal } from './client';
 
@@ -105,9 +107,12 @@ export function useAutosave<T>(
 
   // Leaving saves what was typed in the last moment.
   useEffect(() => {
+    // Heard before this page's own listener, so the save made as it goes waits for nothing (item-moves.ts).
+    const untell = onLeaveKeep(tellOfLeaving(isPageLeaving, isPageGoing));
     const leave = () => void flush();
     window.addEventListener('pagehide', leave);
     return () => {
+      untell();
       window.removeEventListener('pagehide', leave);
       void flush();
     };

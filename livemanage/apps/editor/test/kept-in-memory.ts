@@ -9,6 +9,7 @@ export function keepInMemory(): Map<string, KeptRecord> {
     put: async (rec) => void held.set(rec.id, structuredClone(rec)),
     delete: async (id) => void held.delete(id),
     all: async () => [...held.values()],
+    has: async (id) => held.has(id),
     update: async (id, change) => {
       const next = change(structuredClone(held.get(id)));
       if (next === 'delete') held.delete(id);
