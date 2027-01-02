@@ -158,8 +158,19 @@ describe('opening someone', () => {
         : { ok: false, status: 0, body: {} };
     });
     show('/person/p1#v=performance');
+    // Whether the page holds what's written, as the refusal is first drawn: a click can land that soon.
+    let held: boolean | undefined;
+    const drawn = new MutationObserver(() => {
+      if (held !== undefined || !screen.queryByText('Try Again')) return;
+      const leave = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(leave);
+      held = leave.defaultPrevented;
+    });
+    drawn.observe(document.body, { subtree: true, childList: true });
     fireEvent.change(await screen.findByLabelText('Strengths'), { target: { value: 'Calm' } });
     await screen.findByRole('button', { name: 'Try Again' }, { timeout: 3000 });
+    drawn.disconnect();
+    expect(held).toBe(true);
     const views = screen.getByRole('navigation', { name: 'Views' });
     fireEvent.click(within(views).getByRole('link', { name: 'Year' }));
     const asks = await screen.findByRole('dialog', { name: 'Close Without Saving?' });
