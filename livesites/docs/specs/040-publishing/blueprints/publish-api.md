@@ -273,6 +273,13 @@ publish, Roll Back and timed change of it runs too:
    `publish_pictures` is emptied, so the next publish reads and stores every picture again.
 4. `deletePrefix('sites/<siteId>/')`, `kept` 2 becomes 0, then `registry.filesDeleted(siteId)`.
 
+`clearing` 1 means the site may have files and no build to point at, and makes it due while it is `unpublished` and its
+30 days are up. A publish of a site whose files were deleted (`build_id` null) sets it again with
+`registry.filesComing(siteId)` before its first copy or upload; only `goLive` clears it. So a publish that fails a check,
+stops part way or dies with its Worker is swept by the next daily run with nothing to run after it. The publish holds the
+site's turn, so the run answers `busy` while it lasts. A site held or taken down meanwhile keeps the files, and they go
+30 days after it is restored.
+
 Stopped part way, the site stays `clearing` and is swept again the next day. A publish in between finds no remembered
 picture, clears `clearing` as it goes live, and its prune deletes the builds still at 2.
 

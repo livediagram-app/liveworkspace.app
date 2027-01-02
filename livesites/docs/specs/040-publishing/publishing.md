@@ -128,6 +128,8 @@ everything afresh, at the old address if it has not been released yet, else at o
   problems, and a timed change can still be saved, but neither copies a picture, video or caption to the published side.
   A picture removed from the gallery before the next publish is therefore not in it. Fonts are shared by every site and
   are not deleted.
+- A publish after a deletion that fails or stops part way, a person's or a rule's, leaves nothing for good: what it had
+  copied or uploaded goes with the next daily run. One that goes live keeps everything.
 - Past its 30 days an address is still the site's until it is released, which happens when names are next looked up;
   the panel then stops saying it is kept for 30 days.
 - The api's daily run deletes them, oldest first, a fixed number of sites a day, so files go within days of their
