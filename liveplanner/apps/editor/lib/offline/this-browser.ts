@@ -10,7 +10,7 @@ import {
   type OfflineWriteOutcome,
 } from '@liveworkspace/explorer/this-browser';
 import { inboxSnapshot } from './inbox-snapshot';
-import { localOpensOf } from './offline-opens';
+import { localOpensOf } from '@liveworkspace/workbench/lib/offline/local-opens';
 import type { OfflineProjectRecord } from './offline-store';
 import { backfillPreviews, forgetPreview, schedulePreview } from './offline-preview-keeper';
 

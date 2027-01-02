@@ -46,11 +46,6 @@ const ALLOWED: Readonly<Record<string, string>> = {
     'help-article Note and Tip admonitions',
   'packages/workbench/src/components/request-access/RequestAccess.tsx': 'a chip',
   'liveworkspace/apps/site/components/community/forum/ForumBits.tsx': 'a chip',
-  'livediagram/apps/editor/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
-  'liveplanner/apps/editor/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
-  'livedocuments/apps/editor/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
-  'livehuddle/apps/editor/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
-  'liveknowledge/apps/editor/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
   'packages/workbench/src/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
   'livesites/apps/live/components/publish/PublishProgress.tsx':
     "a publish's result card, Live or failed, with its links and problems",

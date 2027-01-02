@@ -103,7 +103,6 @@
     "./lib/go-to-element": "./src/lib/go-to-element.ts",
     "./lib/library-draft": "./src/lib/library-draft.ts",
     "./lib/locked-element-ids": "./src/lib/locked-element-ids.ts",
-    "./lib/meta-keep-local": "./src/lib/meta-keep-local.ts",
     "./lib/new-tab-seed": "./src/lib/new-tab-seed.ts",
     "./lib/office-export/docx-body": "./src/lib/office-export/docx-body.ts",
     "./lib/office-export/docx-styles": "./src/lib/office-export/docx-styles.ts",

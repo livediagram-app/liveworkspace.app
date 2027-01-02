@@ -99,6 +99,19 @@ function cataloguePairs(source: string): string[] {
 }
 
 const CATALOGUE = join(APP_ROOT, 'components/dialogs/settings/settings-catalogue.ts');
+// The catalogue, and each file of shared rows it shows (@liveworkspace/workbench's settings/rows).
+const catalogueSources = (): string[] => {
+  const own = readFileSync(CATALOGUE, 'utf8');
+  const shared = [
+    ...own.matchAll(/'@liveworkspace\/workbench\/(components\/dialogs\/settings\/rows\/[\w-]+)'/g),
+  ];
+  return [
+    own,
+    ...shared.map((m) =>
+      readFileSync(join(APP_ROOT, `../../../packages/workbench/src/${m[1]}.ts`), 'utf8'),
+    ),
+  ];
+};
 
 const emitted = (() => {
   const pairs = new Set<string>();
@@ -111,7 +124,7 @@ const emitted = (() => {
   ].flatMap(sourceFiles)) {
     for (const pair of pairsIn(readFileSync(file, 'utf8'))) pairs.add(pair);
   }
-  for (const pair of cataloguePairs(readFileSync(CATALOGUE, 'utf8'))) pairs.add(pair);
+  for (const pair of catalogueSources().flatMap(cataloguePairs)) pairs.add(pair);
   return [...pairs].sort();
 })();
 

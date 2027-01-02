@@ -40,14 +40,24 @@ afterEach(() => {
 describe('SettingsTokenPairings', () => {
   it('renders nothing for a token with no pairings', () => {
     const { container } = render(
-      <SettingsTokenPairings noun="item" pairings={[]} now={NOW} onUnpair={vi.fn()} />,
+      <SettingsTokenPairings
+        words={{ one: 'item', several: 'items' }}
+        pairings={[]}
+        now={NOW}
+        onUnpair={vi.fn()}
+      />,
     );
     expect(container.innerHTML).toBe('');
   });
 
   it('lists each workbench with its name, origin in monospace and when it was paired', () => {
     render(
-      <SettingsTokenPairings noun="item" pairings={[ACME, UNNAMED]} now={NOW} onUnpair={vi.fn()} />,
+      <SettingsTokenPairings
+        words={{ one: 'item', several: 'items' }}
+        pairings={[ACME, UNNAMED]}
+        now={NOW}
+        onUnpair={vi.fn()}
+      />,
     );
     const list = screen.getByRole('list', { name: 'Paired workbenches' });
     expect(screen.getByText('Paired workbenches')).toBeTruthy();
@@ -66,7 +76,7 @@ describe('SettingsTokenPairings', () => {
   it('names each pairing’s scope', () => {
     render(
       <SettingsTokenPairings
-        noun="item"
+        words={{ one: 'item', several: 'items' }}
         pairings={[ACME, { ...UNNAMED, scope: 'workspace' }]}
         now={NOW}
         onUnpair={vi.fn()}
@@ -80,7 +90,12 @@ describe('SettingsTokenPairings', () => {
 
   it('names each Unpair by the workbench and its origin', () => {
     render(
-      <SettingsTokenPairings noun="item" pairings={[ACME, UNNAMED]} now={NOW} onUnpair={vi.fn()} />,
+      <SettingsTokenPairings
+        words={{ one: 'item', several: 'items' }}
+        pairings={[ACME, UNNAMED]}
+        now={NOW}
+        onUnpair={vi.fn()}
+      />,
     );
     const unpair = screen.getByRole('button', {
       name: 'Unpair Acme Editor at https://127.0.0.1:5175',
@@ -93,7 +108,14 @@ describe('SettingsTokenPairings', () => {
 
   it('asks before unpairing, then unpairs that pairing', () => {
     const onUnpair = vi.fn();
-    render(<SettingsTokenPairings noun="item" pairings={[ACME]} now={NOW} onUnpair={onUnpair} />);
+    render(
+      <SettingsTokenPairings
+        words={{ one: 'item', several: 'items' }}
+        pairings={[ACME]}
+        now={NOW}
+        onUnpair={onUnpair}
+      />,
+    );
     fireEvent.click(screen.getByRole('button', { name: /^Unpair Acme Editor at/ }));
     expect(onUnpair).not.toHaveBeenCalled();
     expect(
@@ -109,7 +131,14 @@ describe('SettingsTokenPairings', () => {
   });
 
   it('asks about an unnamed workbench by its display name', () => {
-    render(<SettingsTokenPairings noun="item" pairings={[UNNAMED]} now={NOW} onUnpair={vi.fn()} />);
+    render(
+      <SettingsTokenPairings
+        words={{ one: 'item', several: 'items' }}
+        pairings={[UNNAMED]}
+        now={NOW}
+        onUnpair={vi.fn()}
+      />,
+    );
     fireEvent.click(screen.getByRole('button', { name: /^Unpair Unnamed workbench at/ }));
     expect(
       screen.getByRole('alertdialog', {
@@ -121,7 +150,14 @@ describe('SettingsTokenPairings', () => {
 
   it('cancels without unpairing', () => {
     const onUnpair = vi.fn();
-    render(<SettingsTokenPairings noun="item" pairings={[ACME]} now={NOW} onUnpair={onUnpair} />);
+    render(
+      <SettingsTokenPairings
+        words={{ one: 'item', several: 'items' }}
+        pairings={[ACME]}
+        now={NOW}
+        onUnpair={onUnpair}
+      />,
+    );
     fireEvent.click(screen.getByRole('button', { name: /^Unpair Acme Editor at/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(onUnpair).not.toHaveBeenCalled();
