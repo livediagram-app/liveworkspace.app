@@ -179,6 +179,14 @@ describe('useTabDrafts', () => {
     expect(discarded).toEqual(['me/d1/t1']);
   });
 
+  it('a dropped draft that only renamed its tab names it, with nothing to copy', () => {
+    const { emit, toast, tabsRef } = mount();
+    tabsRef.current = [{ ...storedTab, elements: [el('a', 'typed')] }];
+    replays.set('me/d1/t1', { ...draftTab, name: 'Plan', elements: undefined as never });
+    emit({});
+    expect(toast.warning).toHaveBeenCalledWith(draftDroppedMessage('Plan'), undefined);
+  });
+
   it('a restored draft with no name says this tab', () => {
     const { emit, toast } = mount();
     replays.set('me/d1/t1', { ...draftTab, name: 7 as never });

@@ -63,6 +63,11 @@ describe('locks within this page', () => {
     await save;
   });
 
+  it('holds where there is no browser at all', async () => {
+    vi.stubGlobal('navigator', undefined);
+    expect(await withLock('x', alone, async () => 'ran')).toBe('ran');
+  });
+
   it('keeps each name to itself', async () => {
     const h = held();
     const other = withLock('y', alone, () => h.until);
