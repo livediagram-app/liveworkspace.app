@@ -15,7 +15,8 @@ import {
   type FrameDevice,
 } from './devices';
 
-const KEY = (siteKey: string) => `livesites:frame:${siteKey}`;
+/** Where a site's frame is kept in this browser; the Preview reads it too. */
+export const frameKey = (siteKey: string) => `livesites:frame:${siteKey}`;
 
 export const FRAME_LABEL: Readonly<Record<Breakpoint, string>> = {
   desktop: 'Desktop',
@@ -41,7 +42,7 @@ const FRAME_EVENT: Readonly<Record<Breakpoint, string>> = {
 export function readFrame(siteKey: string | null): FrameDevice | null {
   if (!siteKey || typeof localStorage === 'undefined') return null;
   try {
-    return parseFrame(localStorage.getItem(KEY(siteKey)));
+    return parseFrame(localStorage.getItem(frameKey(siteKey)));
   } catch {
     return null;
   }
@@ -50,7 +51,7 @@ export function readFrame(siteKey: string | null): FrameDevice | null {
 export function writeFrame(siteKey: string | null, frame: FrameDevice): void {
   if (!siteKey || typeof localStorage === 'undefined') return;
   try {
-    localStorage.setItem(KEY(siteKey), JSON.stringify(frame));
+    localStorage.setItem(frameKey(siteKey), JSON.stringify(frame));
   } catch {
     // Private browsing: the choice lasts the page load.
   }
@@ -60,8 +61,11 @@ export function writeFrame(siteKey: string | null, frame: FrameDevice): void {
 export const frameSiteKey: { current: string | null } = { current: null };
 
 /** The frame a site opens on: what it remembers, else Desktop; a phone on iPhone 17 unless it remembers a phone. */
-export function openingFrame(siteKey: string | null, phone: boolean): FrameDevice {
-  const kept = readFrame(siteKey);
+export const openingFrame = (siteKey: string | null, phone: boolean): FrameDevice =>
+  openOn(readFrame(siteKey), phone);
+
+/** The frame to open on, given the one remembered (null when there is none). */
+export function openOn(kept: FrameDevice | null, phone: boolean): FrameDevice {
   if (phone)
     return kept && frameBreakpoint(kept) === 'phone'
       ? kept

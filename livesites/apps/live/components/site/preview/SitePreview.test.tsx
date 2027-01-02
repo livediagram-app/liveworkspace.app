@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 // The Preview (docs/specs/004-interface-design/site-editor.md "Preview"): the Publish panel foot's button, the view drawn at
 // /site/<id>/preview, and the presses its page answers (page links inside the preview, sections, forms off).
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Site } from '@livesites/design/site';
 import { bakerySite } from '@livesites/site-build/testing';
+import { DEFAULT_FRAME } from '../devices';
 import { resetSiteEditorForTests, setSiteEditor } from '../site-editor-store';
 import {
   PREVIEW_DESCRIPTION,
@@ -38,6 +39,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   vi.restoreAllMocks();
   window.history.replaceState(null, '', '/');
 });
@@ -115,11 +117,52 @@ describe('the Preview view', () => {
   it('switches the frame to a tablet’s and a phone’s width', () => {
     window.history.replaceState(null, '', '/site/abc/preview');
     render(<SitePreview />);
-    expect(frame().style.width).toBe('');
+    const page = frame();
+    expect(page.style.width).toBe('1440px');
     fireEvent.click(screen.getByRole('button', { name: 'Phone' }));
-    expect(frame().style.width).toBe('402px');
+    expect(page.style.width).toBe('402px');
+    expect(page.style.height).toBe('874px');
     fireEvent.click(screen.getByRole('button', { name: 'Tablet' }));
     expect(frame().style.width).toBe('834px');
+    // Sizes alone change: the same frame, never loaded again, keeps its scroll.
+    expect(frame()).toBe(page);
+  });
+
+  const body = () => document.querySelector('[data-device-body]');
+  const keep = (frame: object) =>
+    localStorage.setItem('livesites:frame:abc', JSON.stringify({ ...DEFAULT_FRAME, ...frame }));
+
+  it('shows the device the editor remembers, in its body, and follows it there', async () => {
+    keep({ device: 'iphone-se', landscape: true });
+    window.history.replaceState(null, '', '/site/abc/preview');
+    render(<SitePreview />);
+    expect([frame().style.width, frame().style.height]).toEqual(['667px', '375px']);
+    await waitFor(() => expect(body()).not.toBeNull());
+    keep({ device: 'pixel-10' });
+    act(() => void window.dispatchEvent(new StorageEvent('storage')));
+    expect(frame().style.width).toBe('412px');
+    expect(frame().getAttribute('sandbox')).toBe(PREVIEW_SANDBOX);
+  });
+
+  it('has no body at Custom or across the full window', async () => {
+    keep({ device: 'iphone-17' });
+    window.history.replaceState(null, '', '/site/abc/preview');
+    render(<SitePreview />);
+    await waitFor(() => expect(body()).not.toBeNull());
+    const page = frame();
+    fireEvent.click(screen.getByRole('button', { name: 'Full Window' }));
+    expect(body()).toBeNull();
+    expect(page.style.width).toBe('');
+    expect(frame()).toBe(page);
+    expect(screen.getByRole('button', { name: 'Phone' }).getAttribute('aria-pressed')).toBe(
+      'false',
+    );
+    cleanup();
+    keep({ device: 'custom', custom: { width: 700, height: 500 } });
+    render(<SitePreview />);
+    expect(frame().style.width).toBe('700px');
+    expect(frame().style.height).toBe('');
+    expect(body()).toBeNull();
   });
 
   it('says so for a route the site has no page at, with a way home', () => {

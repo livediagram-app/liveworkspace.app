@@ -14,6 +14,11 @@ import { deferPictures, fillPictures, leaveOutBroken } from '../pictures/site-pi
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import { previewLinkAction } from './preview-links';
 import { playPageChange, transitionDirection } from '../page-transition-play';
+import dynamic from 'next/dynamic';
+import { useAppearance } from '@livesites/ui';
+import type { PreviewView } from './preview-device';
+
+const DeviceBody = dynamic(() => import('../device/DeviceBody'), { ssr: false });
 
 /** How long the preview waits after an edit before it redraws, so typing doesn't redraw it on every key. */
 const REDRAW_MS = 250;
@@ -27,7 +32,8 @@ type Props = {
   route: string;
   ownerId: string | null;
   title: string;
-  width: number | null;
+  /** The page's size, how small it is drawn to fit, and the body round it (preview-device.ts). */
+  view: PreviewView;
   onPage: (route: string) => void;
   onFormTried: () => void;
   /** The site's page transition, and its pages' routes in order (an earlier one comes from the left). */
@@ -83,7 +89,7 @@ export function PreviewFrame({
   route,
   ownerId,
   title,
-  width,
+  view,
   onPage,
   onFormTried,
   transition,
@@ -143,18 +149,61 @@ export function PreviewFrame({
     const t = setTimeout(draw, REDRAW_MS);
     return () => clearTimeout(t);
   }, [html, route, ownerId]);
+  const { appearance } = useAppearance();
+  const { width, height, scale, body } = view;
+  const g = body?.geometry;
+  // One tree for a device, a width and the whole window, so a change between them only changes sizes: the page is
+  // never loaded again, and keeps its scroll. The body is outside the scaled box, drawn at the size it is shown.
   return (
-    <iframe
-      ref={ref}
-      title={title}
-      sandbox={PREVIEW_SANDBOX}
-      data-site-preview=""
-      className={
-        width
-          ? 'h-full shrink-0 border-0 bg-white shadow-xl ring-1 ring-slate-900/10 dark:ring-white/10'
-          : 'h-full w-full border-0 bg-white'
-      }
-      style={width ? { width } : undefined}
-    />
+    <div
+      data-preview-stage=""
+      className={body ? 'absolute left-1/2 top-6 shrink-0' : 'h-full shrink-0'}
+      style={{
+        width: g ? g.width * scale : (width ?? '100%'),
+        ...(g ? { height: g.height * scale, marginLeft: (-g.width * scale) / 2 } : {}),
+      }}
+    >
+      <div
+        className={`overflow-hidden ${
+          g
+            ? 'absolute'
+            : width
+              ? 'h-full shadow-xl ring-1 ring-slate-900/10 dark:ring-white/10'
+              : 'h-full'
+        }`}
+        style={
+          g
+            ? {
+                left: g.screen.x * scale,
+                top: g.screen.y * scale,
+                width: g.screen.width * scale,
+                height: g.screen.height * scale,
+                borderRadius: g.radii.map((r) => `${r * scale}px`).join(' '),
+              }
+            : undefined
+        }
+      >
+        <div
+          className={`origin-top-left ${g ? '' : 'h-full'}`}
+          style={g ? { width: width!, height: height!, transform: `scale(${scale})` } : undefined}
+        >
+          <iframe
+            ref={ref}
+            title={title}
+            sandbox={PREVIEW_SANDBOX}
+            data-site-preview=""
+            className={`block border-0 bg-white ${width ? '' : 'w-full'} ${height ? '' : 'h-full'}`}
+            style={{ ...(width ? { width } : {}), ...(height ? { height } : {}) }}
+          />
+        </div>
+      </div>
+      {g ? (
+        <DeviceBody
+          geometry={g}
+          scale={scale}
+          finish={appearance === 'dark' ? 'graphite' : 'silver'}
+        />
+      ) : null}
+    </div>
   );
 }

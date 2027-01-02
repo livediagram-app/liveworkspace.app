@@ -1,7 +1,7 @@
 'use client';
 
 // The Preview's bar (docs/specs/004-interface-design/site-editor.md "Preview"): a thin pill at the bottom centre over
-// the page, saying Preview, with the device switch, Forms are off while the page has a form, and Back to Editor. Hide
+// the page, saying Preview, with the device switch and Full Window, Forms are off while the page has a form, and Back to Editor. Hide
 // tucks it to a small Preview chip in the bottom left corner, which brings it back.
 import { useState } from 'react';
 import { lucideGlyph, Tooltip } from '@livesites/ui';
@@ -9,6 +9,7 @@ import {
   lucideArrowLeft,
   lucideChevronDown,
   lucideEye,
+  lucideMaximize2,
   lucideMonitor,
   lucideSmartphone,
   lucideTablet,
@@ -18,6 +19,7 @@ import type { Breakpoint } from '@livesites/design/site';
 const EyeIcon = lucideGlyph(lucideEye, 14);
 const BackIcon = lucideGlyph(lucideArrowLeft, 14);
 const HideIcon = lucideGlyph(lucideChevronDown, 14);
+const FullIcon = lucideGlyph(lucideMaximize2, 14);
 const DEVICE_ICONS: Record<Breakpoint, ReturnType<typeof lucideGlyph>> = {
   desktop: lucideGlyph(lucideMonitor, 14),
   tablet: lucideGlyph(lucideTablet, 14),
@@ -37,14 +39,29 @@ const BTN =
 type Props = {
   /** The device whose layout the page is drawn at. */
   device: Breakpoint;
+  /** The device each of the three shows, for its card ("Phone, iPhone SE"). */
+  deviceName: (device: Breakpoint) => string;
   /** Whether the window can show a device's layout: one it cannot is shown but not offered. */
   offers: (device: Breakpoint) => boolean;
   onDevice: (device: Breakpoint) => void;
+  /** Full Window is on: the page alone, as wide as the window. */
+  full: boolean;
+  /** Null on a phone, whose window the page always fills. */
+  onFull: (() => void) | null;
   hasForms: boolean;
   onBack: () => void;
 };
 
-export function PreviewBar({ device, offers, onDevice, hasForms, onBack }: Props) {
+export function PreviewBar({
+  device,
+  deviceName,
+  offers,
+  onDevice,
+  full,
+  onFull,
+  hasForms,
+  onBack,
+}: Props) {
   const [hidden, setHidden] = useState(false);
   if (hidden)
     return (
@@ -72,10 +89,12 @@ export function PreviewBar({ device, offers, onDevice, hasForms, onBack }: Props
         <div role="group" aria-label="Device" className="flex items-center gap-0.5 px-0.5">
           {DEVICES.map(({ id, label }) => {
             const Icon = DEVICE_ICONS[id];
-            const on = device === id;
+            const on = !full && device === id;
             const offered = on || offers(id);
+            const name = deviceName(id);
+            const card = name === label ? label : `${label}, ${name}`;
             return (
-              <Tooltip key={id} label={offered ? label : `${label}, Wider Than This Window`}>
+              <Tooltip key={id} label={offered ? card : `${label}, Wider Than This Window`}>
                 <button
                   type="button"
                   aria-pressed={on}
@@ -89,6 +108,19 @@ export function PreviewBar({ device, offers, onDevice, hasForms, onBack }: Props
               </Tooltip>
             );
           })}
+          {onFull ? (
+            <Tooltip label="Full Window">
+              <button
+                type="button"
+                aria-pressed={full}
+                aria-label="Full Window"
+                onClick={onFull}
+                className={`${BTN} w-7 ${full ? 'bg-white/15 text-white' : ''}`}
+              >
+                <FullIcon />
+              </button>
+            </Tooltip>
+          ) : null}
         </div>
         {hasForms ? (
           <>
