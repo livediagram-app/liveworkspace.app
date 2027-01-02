@@ -174,7 +174,9 @@ when an op arrives so a hand-crafted frame can't blow up a peer's panel:
      canvas). One Escape does one thing; it never answers the poll by accident.
    - **There is still no close button.** Skip IS the escape, and it is a real
      answer (counted separately) rather than a silent dodge. There is no
-     backdrop left to click, so Skip and Escape are the whole of it.
+     backdrop left to click, so Skip, Escape and the phone's drag are the whole of it.
+   - **On a phone its bar drags it.** The sheet opens with the shared grab handle: dragged down far enough, or
+     flicked, it slides away and counts as Skip; a shorter drag springs back, and a drag up does nothing.
 
 3. **Results.** A **`PollPanel`** built on the shared `MovablePanel`, opened as a popover
    from the **Poll button** of the [Session strip](session-tools.md#the-session-strip) in the
