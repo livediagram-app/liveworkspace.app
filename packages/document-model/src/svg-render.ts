@@ -213,6 +213,8 @@ export function boxedNeedsSvgRaster(
   if (el.type === 'video' && (el.liveItem || el.livePoster)) return true;
   // A picture's hero caption card (svgHeroCaption) is drawn by the SVG alone.
   if (el.type === 'image' && el.heroCaption) return true;
+  // A linked file's frame, and the box that stands for one (svgLinkedFile), too.
+  if (el.type === 'image' && el.linkedFile) return true;
   // A highlighted or gradient word (docs/specs/008-canvas/text-effects.md) is a band rect or a gradient fill only
   // the SVG draws.
   if (hasTextEffects(el)) return true;

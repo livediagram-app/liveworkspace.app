@@ -1,3 +1,4 @@
+import { chooseLinkedFile } from '@liveworkspace/workbench/components/linked-file/linked-file-desk';
 import {
   DEFAULT_TEXT_PRESET,
   type ComponentKind,
@@ -92,6 +93,8 @@ export function tileHandler(
       return actions.addTable;
     case 'image':
       return actions.addImage;
+    case 'file':
+      return () => chooseLinkedFile(null);
     case 'link-card':
       return actions.addLinkCard;
     case 'video':
@@ -149,6 +152,7 @@ export function tileActive(
     // glyph id), but their catalogues are open-ended and the picker tabs
     // render thousands of tiles, so pressed-state matching per glyph buys
     // nothing the mode banner and cursor don't already say.
+    case 'file':
     case 'sticker':
     case 'icon':
       return false;

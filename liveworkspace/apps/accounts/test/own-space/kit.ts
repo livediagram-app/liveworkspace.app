@@ -49,8 +49,8 @@ async function makeKeys() {
   return { pair, jwk, grantKey };
 }
 
-/** The whole of it, with the clock stopped. Undo with `vi.useRealTimers()` and `vi.restoreAllMocks()`. */
-export async function ownSpaceStack() {
+/** The whole of it, with the clock stopped. `files`: media asks the index back, as an uploaded file needs. Undo with `vi.useRealTimers()` and `vi.restoreAllMocks()`. */
+export async function ownSpaceStack({ files = false }: { files?: boolean } = {}) {
   const { pair, jwk, grantKey } = await (keys ??= makeKeys());
   let now = Date.UTC(2027, 0, 10, 12);
   vi.useFakeTimers({ now, toFake: ['Date'] });
@@ -126,6 +126,16 @@ export async function ownSpaceStack() {
       ? index.fetch(new Request(url, init), idx.env, ctx)
       : billingCall(billing.env, new URL(url).pathname.replace('/api/subscription', ''), init);
   };
+  if (files)
+    Object.assign(pics.env, {
+      INDEX_URL: `${BASE}/api/index`,
+      INDEX: {
+        fetch: async (url: string, init?: RequestInit) =>
+          index.fetch(new Request(url, init), idx.env, ctx),
+      },
+      ACCOUNTS: { fetch: async () => new Response(null, { status: 404 }) },
+      ACCOUNTS_KEY_MEDIA: 'accounts-media-key',
+    });
   const accounts = {
     BASE_URL: BASE,
     AUTH_DB: d1.db,

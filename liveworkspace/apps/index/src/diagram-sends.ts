@@ -20,7 +20,7 @@ import {
   type DiagramSend,
 } from '@liveworkspace/index-client';
 import { cutText } from '@liveworkspace/model-core/text-cut';
-import { loadItem } from './access';
+import { loadAppItem, getAppItemRow } from './access';
 import { callAppForJson } from './app-calls';
 import { attemptId, makeOnce } from './attempts';
 import { isId } from './codec';
@@ -32,7 +32,7 @@ import type { Env } from './env';
 import { badRequest, fail, forbidden, json, notFound, readObject } from './http';
 import { overRunLimit } from './kits';
 import { placeLink } from './plan-sends';
-import { getItemRow, toItem } from './rows';
+import { toItem } from './rows';
 
 const DIAGRAM_APP = 'livediagram' as const;
 const CAPTION_MAX = 240;
@@ -88,16 +88,16 @@ export async function handleDiagramSends(ctx: PersonContext): Promise<Response> 
   if (!ask) return badRequest();
 
   // The source: the person's own read, any level.
-  const source = await loadItem(env, ask.source.itemId, { person, share: null }, 'view');
+  const source = await loadAppItem(env, ask.source.itemId, { person, share: null }, 'view');
   if (source instanceof Response) return source.status === 403 ? notFound() : source;
   if (isPrivateFile(source.row.app)) return badRequest('private_file');
   if (source.row.app !== ask.source.app) return badRequest();
 
   // An existing diagram: the person's own edit on the whole of it, in livediagram, not put away.
   const target = ask.target ?? null;
-  let targetAccess: Awaited<ReturnType<typeof loadItem>> | null = null;
+  let targetAccess: Awaited<ReturnType<typeof loadAppItem>> | null = null;
   if (target) {
-    const diagram = await loadItem(env, target.itemId, { person, share: null }, 'edit');
+    const diagram = await loadAppItem(env, target.itemId, { person, share: null }, 'edit');
     if (diagram instanceof Response) return diagram;
     if (diagram.row.app !== DIAGRAM_APP) return badRequest();
     if (diagram.access.tabId !== null) return forbidden();
@@ -155,7 +155,7 @@ export async function handleDiagramSends(ctx: PersonContext): Promise<Response> 
     return fail(503, 'diagram_unavailable');
   }
   const id = res.body.id;
-  const row = isId(id) ? await getItemRow(env, id) : null;
+  const row = isId(id) ? await getAppItemRow(env, id) : null;
   // A new diagram is the person's own; a target's answer names the target.
   const mine = target ? row?.id === target.itemId : row?.owner_id === person.id;
   if (!row || !mine || row.app !== DIAGRAM_APP) {
@@ -202,7 +202,7 @@ export async function handleDiagramSends(ctx: PersonContext): Promise<Response> 
 export async function readDiagramSends(ctx: RouteContext, sourceId: string): Promise<Response> {
   const { env, caller } = ctx;
   if (ctx.request.method !== 'GET') return notFound();
-  const source = await loadItem(env, sourceId, caller, 'view');
+  const source = await loadAppItem(env, sourceId, caller, 'view');
   if (source instanceof Response) return source;
   const person = caller.person;
   // A visitor with no identity holds no diagram to open.
@@ -224,7 +224,7 @@ export async function readDiagramSends(ctx: RouteContext, sourceId: string): Pro
   const open = new Map<string, { title: string; tabId: string | null }>();
   await Promise.all(
     diagrams.map(async (id) => {
-      const diagram = await loadItem(env, id, { person, share: null }, 'view');
+      const diagram = await loadAppItem(env, id, { person, share: null }, 'view');
       if (diagram instanceof Response) {
         await diagram.body?.cancel();
         return;

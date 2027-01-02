@@ -7,6 +7,8 @@ import {
   type BesideOffer,
   type Item,
   type Level,
+  isApp,
+  type ItemApp,
 } from '@liveworkspace/index-client';
 import { BRAND_APPS } from '@liveworkspace/brand';
 
@@ -27,7 +29,8 @@ const LEVEL_VERBS: Record<Level, string> = {
 };
 
 /** An app's name as its logo spells it: "liveplanner". */
-export const appName = (app: App): string => `live${BRAND_APPS[app].word}`;
+export const appName = (app: ItemApp): string =>
+  isApp(app) ? `live${BRAND_APPS[app].word}` : 'File';
 
 /** "Anyone who can open this diagram can edit the file you connect." */
 export function connectRoleLine(level: Level, hostKind: string): string {

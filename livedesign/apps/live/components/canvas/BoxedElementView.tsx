@@ -57,6 +57,7 @@ import type { BoxedElementViewProps } from './BoxedElementView.types';
 import { useBoxedFaceParts } from './boxed-element-face-parts';
 import { useBoxedElementChrome } from './boxed-element-chrome';
 import { boxedElementStyle } from './boxed-element-style';
+import { useNamedByFile } from '@liveworkspace/workbench/components/linked-file/linked-file-names';
 import { isPanThrough } from '@liveworkspace/workbench/hooks/canvas/pan-through';
 
 // Wrapped in React.memo at the export below: with id-bearing
@@ -176,6 +177,8 @@ function BoxedElementViewImpl(props: BoxedElementViewProps) {
   // The element's wrapper node, so the context-menu handlers can read its
   // live screen rect to anchor the menu at the bottom-right corner.
   const wrapperRef = useRef<HTMLDivElement>(null);
+  // Read out by its file's name of now, when it shows one.
+  const named = useNamedByFile(element);
   // The face's own parts in its finish: Marker's frames and shapes, Professional's pills (finish.md "Faces").
   useFaceFinishPass(wrapperRef, faceFinish, element.id);
 
@@ -383,7 +386,7 @@ function BoxedElementViewImpl(props: BoxedElementViewProps) {
       // so its buttons stay reachable, as is one showing indicator buttons (its link, note, action or comments) and a
       // face that edits in place while selected for editing.
       role={elementRole(element, isSelected && !readOnly, indicators.items.length > 0)}
-      aria-label={elementAriaLabel(element)}
+      aria-label={elementAriaLabel(named)}
       // What the face's own parts are drawn in (docs/specs/008-canvas/finish.md "Faces"; app/face-finish.css).
       data-face-finish={faceFinish}
       onPointerDown={(e) => {

@@ -10,6 +10,7 @@ import type {
   InboxForm,
   InboxSuggestion,
   InboxThread,
+  ItemApp,
 } from '@liveworkspace/index-client';
 import { dueDayOf } from '@liveworkspace/index-client/action-due';
 import type { App } from '@liveworkspace/index-client';
@@ -40,11 +41,11 @@ export function waitingRows(
   } | null,
   viewerId: string | null,
   space: DashSpace,
-  inScope: (app: App) => boolean,
+  inScope: (app: ItemApp) => boolean,
 ): WaitingRow[] {
   if (!inbox) return [];
   const rows: WaitingRow[] = [];
-  const here = (r: { app: App; itemTeamId: string | null }) =>
+  const here = (r: { app: ItemApp; itemTeamId: string | null }) =>
     inScope(r.app) && inSpace(space, r.itemTeamId);
   for (const t of inbox.threads ?? [])
     if (!t.resolved && (t.mentionsYou || t.asks) && here(t))

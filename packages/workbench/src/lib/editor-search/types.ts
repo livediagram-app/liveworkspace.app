@@ -3,7 +3,7 @@
 // what each editor names for itself (its own kind of file, its element types, what a palette pick adds); each
 // editor's lib/search.ts binds them to its own nouns.
 
-import type { App } from '@liveworkspace/index-client';
+import type { ItemApp } from '@liveworkspace/index-client';
 
 // `team` set = a file in a team's library (docs/specs/013-workspace/): the panel renders an "in <team>" suffix,
 // like team folders. Personal ones leave it unset. Either way picking it opens it by id. `localOnly`: saved only in
@@ -68,7 +68,7 @@ export type WorkspaceItem = {
   kind: 'workspace';
   id: string;
   name: string;
-  app: App;
+  app: ItemApp;
   sharedVia: string | null;
 };
 

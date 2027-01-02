@@ -1,3 +1,6 @@
+import { useLinkedFilePlacing } from '@liveworkspace/workbench/components/linked-file/useLinkedFilePlacing';
+import { linkedFileSizeOn } from '@/lib/linked-file-size';
+import { createImage, type ImageElement } from '@livedesign/design';
 import { useUnusedImageOffer } from '@/hooks/canvas/useUnusedImageOffer';
 import { useRemoveBackground } from '@liveworkspace/workbench/hooks/canvas/useRemoveBackground';
 import { apiFetchImageBlob } from '@/lib/api-client';
@@ -360,6 +363,20 @@ export function useEditorElements({
     pages: pagesMode.pages,
   });
 
+  // Files from the Explorer (liveworkspace/docs/specs/004-index/linked-files.md): placed where a picture may be, and swapped
+  // as one is.
+  const linkedFiles = useLinkedFilePlacing<ImageElement>({
+    blocked: createBlocked || embedMode,
+    spot: getViewportCenter,
+    sizeAt: (file, at) => linkedFileSizeOn(activeTab, file, at),
+    make: createImage,
+    add: addBoxedAt,
+    change: (id, map) =>
+      commit((els) => els.map((el) => (el.id === id && el.type === 'image' ? map(el) : el)), {
+        picture: true,
+      }),
+  });
+
   // Inline-icon attach/detach mutators (a shape's single inline icon).
   // Cohesive slice extracted to useInlineIconMutators: editsBlocked, commit and the elements.
   const { dropIconOnElement, removeIconFromElement, dropIconElementOnShape } =
@@ -491,6 +508,7 @@ export function useEditorElements({
     addProcess,
     addAvatar,
     dropPaletteItem,
+    ...linkedFiles,
     addText,
     addSticky,
     addArrow,

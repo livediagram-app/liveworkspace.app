@@ -6,6 +6,7 @@
 // That: the next three by the same rule. Its look follows its place (ContinueLook): beside its words, over them in the
 // side column and the editors' panel, compact on a phone. With nothing to continue it draws its empty panel.
 
+import { isApp } from '@liveworkspace/index-client';
 import type { ReactNode } from 'react';
 import { Tooltip } from '@liveworkspace/ui';
 import type { ShownItem } from '../../data/overlay';
@@ -14,7 +15,7 @@ import { relativeSince } from '../../time';
 import { useNow } from '../../time';
 import { FOCUS_RING, MUTED } from '../../ui/classes';
 import { SIDEBAR_LABELS } from '../../views';
-import { kindWords, siteOf } from '../../words';
+import { kindWords, siteOf, itemWord } from '../../words';
 import { AppMark } from '../badges';
 import { useThisBrowserDrag } from '../../drag/drag';
 import { LocalItemPreview } from '../LocalItemPreview';
@@ -37,6 +38,7 @@ import {
   type LiveInfo,
 } from './HomeItem';
 import { ArrowRightIcon } from './home-icons';
+import { ItemMark } from '../../files/FileSign';
 
 type Candidate = ShownItem | ThisBrowserItem;
 const isIndexItem = (item: Candidate): item is ShownItem => 'app' in item;
@@ -203,8 +205,10 @@ function ContinueCard({
       </Link>
       <div className="flex min-w-0 flex-col justify-center gap-1.5 py-1">
         <span className={`flex min-w-0 items-center gap-1.5 text-[12.5px] font-semibold ${MUTED}`}>
-          <AppMark app={item.app} size={14} />
-          <span className="truncate">{`${kindWords(item.app).one} · ${site.name}`}</span>
+          <ItemMark item={item} size={14} />
+          <span className="truncate">
+            {isApp(item.app) ? `${itemWord(item)} · ${site.name}` : itemWord(item)}
+          </span>
         </span>
         <span className="flex min-w-0 items-center gap-1.5">
           <HomeItemName handle={handle} item={item} className={at.name} />

@@ -9,6 +9,11 @@ export function formatBytes(bytes: number): string {
   return `${NUMBER.format(Math.round(bytes / 1e6))} MB`;
 }
 
+/** 50 MB, for a limit set in units of 1,024 (Largest File), which decimal units would call 52 MB. */
+export function formatBinaryBytes(bytes: number): string {
+  return `${NUMBER.format(Math.round(bytes / (1024 * 1024)))} MB`;
+}
+
 /** 7 days, 30 days, 1 year. */
 export function formatDays(days: number): string {
   if (days > 0 && days % 365 === 0) return days === 365 ? '1 year' : `${days / 365} years`;

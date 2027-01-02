@@ -10,6 +10,7 @@ import {
   type MediaUsageResponse,
 } from '@liveworkspace/media';
 import type { Env } from './env';
+import { FILES_HELD, UPLOAD_HOLD_MS } from './files/store';
 import {
   answeredOwner,
   formsOf,
@@ -158,15 +159,16 @@ export async function shareImage(
     .run();
 }
 
-/** What a gallery stores, whoever sees it. */
+/** What a gallery stores, whoever sees it: `bytes` with its space's files, which share its File Storage (files/store.ts). */
 export async function ownerTotals(
   env: Env,
   gallery: Gallery,
 ): Promise<{ count: number; bytes: number }> {
   const row = await env.MEDIA_DB.prepare(
-    'SELECT COUNT(*) AS count, COALESCE(SUM(byte_size), 0) AS bytes FROM images WHERE owner IN (?, ?)',
+    `SELECT COUNT(*) AS count, COALESCE(SUM(byte_size), 0) + ${FILES_HELD('?1', '?2', '?3')} AS bytes
+       FROM images WHERE owner IN (?1, ?2)`,
   )
-    .bind(...formsOf(gallery))
+    .bind(...formsOf(gallery), Date.now() - UPLOAD_HOLD_MS)
     .first<{ count: number; bytes: number }>();
   return { count: row?.count ?? 0, bytes: row?.bytes ?? 0 };
 }
@@ -184,7 +186,8 @@ export async function insertImage(
   const result = await env.MEDIA_DB.prepare(
     `INSERT OR IGNORE INTO images (id, owner, app, content_type, byte_size, width, height, sha256, original_name, created_at, document, source, arrived_at)
      SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?12, ?13, ?14
-     WHERE (?11 IS NULL OR (SELECT COALESCE(SUM(byte_size), 0) FROM images WHERE owner IN (?15, ?16)) + ?5 <= ?11)
+     WHERE (?11 IS NULL OR (SELECT COALESCE(SUM(byte_size), 0) FROM images WHERE owner IN (?15, ?16))
+              + ${FILES_HELD('?15', '?16', '?17')} + ?5 <= ?11)
        AND NOT EXISTS (SELECT 1 FROM images held WHERE held.owner IN (?15, ?16) AND held.sha256 = ?8)`,
   )
     .bind(
@@ -203,6 +206,7 @@ export async function insertImage(
       row.source,
       row.arrived_at ?? null,
       ...formsOf(gallery),
+      createdAt - UPLOAD_HOLD_MS,
     )
     .run();
   if (!result.meta.changes) return null;

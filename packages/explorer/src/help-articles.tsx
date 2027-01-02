@@ -17,6 +17,11 @@ export const EXPLORER_HELP = {
     title: 'Learn about default folders',
     description: 'Where new work goes when you make it without choosing a place.',
   },
+  uploadedFiles: {
+    href: '/help/explorer/uploaded-files/',
+    title: 'Learn about files you upload',
+    description: 'Adding any file to a space, and opening, sharing and placing it.',
+  },
   home: {
     href: '/help/explorer/home/',
     title: 'Learn about Home',

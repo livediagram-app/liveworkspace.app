@@ -2,8 +2,10 @@
 
 import { isPrivateFile } from '@liveworkspace/index-client';
 import { mayBringBack } from '@liveworkspace/api-schema/archive-rules';
+import { renamedFile } from '@liveworkspace/files';
+import { FILE_KIND } from '@liveworkspace/index-client';
 import { copyName } from '@liveworkspace/model-core/names';
-import { loadItem } from '../access';
+import { isAppItem, loadItem } from '../access';
 import { archiveItem, isArchived, archivedRefusal } from '../archive';
 import { callApp } from '../app-calls';
 import { ownSpaceOf, scopeOf, type Person } from '../auth';
@@ -43,6 +45,10 @@ import { tellRevoked } from '../sharing';
 import { itemHistory } from '../history';
 import { recordVisitorCopy, recordVisitorOpen } from '../visitors';
 import { recordOpen } from './opens';
+import { copyFile } from '../files/media';
+import { settleFileName } from '../files/free-name';
+import { insertFile } from '../files/make';
+import { readFilePass } from '../files/pass';
 import { insertItem, itemFor, optionalId } from './create';
 import { clientIpOf } from './shared';
 import { tellStanding } from '../standing';
@@ -65,6 +71,8 @@ export async function handleItem(ctx: RouteContext, id: string): Promise<Respons
     if (method === 'PATCH') return updateItem(ctx, id);
     if (method === 'DELETE') return deleteItem(ctx, id);
   }
+  // What an address of the file's bytes is made from (files/pass.ts).
+  if (segments.length === 3 && method === 'GET' && sub === 'file') return readFilePass(ctx, id);
   if (segments.length === 3 && method === 'GET' && sub === 'history') return itemHistory(ctx, id);
   // Where the item and the caller stand for the Community (community-spaces.ts).
   if (segments.length === 3 && method === 'GET' && sub === 'community')
@@ -158,7 +166,8 @@ async function tryUpdate(
   if (body.title !== undefined) {
     const read = readTitle(body.title, row.title);
     if (!read) return badRequest('invalid_title');
-    title = read;
+    // A file keeps its extension, whatever is typed.
+    title = row.kind === FILE_KIND ? renamedFile(read, row.title) : read;
   }
   // A link confined to one tab reaches that tab alone: the item's name is its structure, as every app's rename
   // door holds (tab-scoped share links), so it renames nothing.
@@ -302,6 +311,8 @@ async function tryUpdate(
     // Deleted for good since (a rename), or moved or archived, or its new folder gone (a move: read again, which finds a deleted one gone).
     if (!after) return moving ? null : notFound();
     stored = after;
+    // Its name may be another file's where it is now.
+    if (row.kind === FILE_KIND) stored.title = (await settleFileName(env, id)) ?? stored.title;
     if (teamId && teamId !== row.team_id) afterMovedToTeam(env, ctx.waitUntil, [id], teamId);
     // Into another gallery: another team's, or another person's My Work.
     if (moving && (teamId !== row.team_id || (!teamId && ownerId !== row.owner_id)))
@@ -456,6 +467,8 @@ async function restoreItem(ctx: RouteContext, id: string): Promise<Response> {
     loaded.row,
     codes.map((l) => l.code),
   );
+  // Another file may have taken its name meanwhile.
+  if (back && loaded.row.kind === FILE_KIND) await settleFileName(env, id);
   // Deleted for good at the same moment: nothing came back.
   const row = await getItemRow(env, id);
   if (!row) return notFound();
@@ -485,11 +498,15 @@ async function copyItem(ctx: RouteContext, id: string): Promise<Response> {
   if (isArchived(from)) return archivedRefusal();
   const body = await readObject(request);
   if (!body) return badRequest();
-  let title = copyName(from.title);
+  const file = from.kind === FILE_KIND;
+  // A file is kept by an account (files/make.ts).
+  if (file && person.kind !== 'account') return forbidden('account_required');
+  // A file's copy has its name, numbered where that is taken: `Report (1).pdf`.
+  let title = file ? from.title : copyName(from.title);
   if (body.title !== undefined) {
     const read = readTitle(body.title);
     if (!read) return badRequest('invalid_title');
-    title = read;
+    title = file ? renamedFile(read, from.title) : read;
   }
   // Their own or their team's stays where it is; anything reached through a link goes where their new files do.
   const own = access.via !== 'link';
@@ -516,6 +533,22 @@ async function copyItem(ctx: RouteContext, id: string): Promise<Response> {
     trash_reason: null,
     archived_at: null,
   };
+  if (file) {
+    // Its bytes first, so the copy is never an item without them; bytes the item never came for are media's to clear.
+    const refused = await copyFile(env, from.id, row.id, {
+      space: spaceIdOf(row)!,
+      uploader: person.id,
+      name: title,
+    });
+    if (refused) return refused;
+    await insertFile(env, row, person.id, { copiedFrom: from.title });
+    touchItem(ctx.drive, row);
+    recordVisitorCopy(env, ctx.waitUntil, from, person, access, now);
+    return json(
+      { item: await itemFor(env, person, row, memberAccess(row, person)) },
+      { status: 201 },
+    );
+  }
   await insertItem(env, row, { copiedFrom: from.title }, 'created', person.id);
   // A link scoped to one tab copies only that tab. The app hears who copies, the link they came in by and their level, so
   // the copy carries only what they may read, the address they copy from, for what it counts per network (a
@@ -559,6 +592,8 @@ async function grantItem(ctx: RouteContext, id: string): Promise<Response> {
   // ("Opened by its editor address").
   if (loaded instanceof Response) return loaded;
   const { row, access } = loaded;
+  // A file opens in no app: there is nothing to grant (files.md "Reading").
+  if (!isAppItem(row)) return notFound();
   // An archived item is never granted: anyone in its space hears why.
   if (isArchived(row)) return archivedRefusal();
   const sub = caller.person ? caller.person.id : `link:${access.code}`;

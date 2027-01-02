@@ -1,4 +1,4 @@
-// What media holds for an owner (subscription.md "Meters"): Image Storage and Walkthroughs Stored. Media counts both
+// What media holds for an owner (subscription.md "Meters"): File Storage and Walkthroughs Stored. Media counts both
 // live, in the same tables it enforces them from, so this Worker keeps no copy that could drift: it asks media, in
 // one call for every owner, when a person reads their usage. Media knows the caller by the key the two already
 // share (this Worker's SUBSCRIPTION_KEY_LIVEWORKSPACE is media's SUBSCRIPTION_KEY).

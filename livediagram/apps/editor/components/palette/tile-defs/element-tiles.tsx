@@ -2,6 +2,7 @@ import { BADGE_PRESET_TILES, CARD_PRESET_TILES } from '../palette-element-preset
 import { BadgePresetGlyph } from '../BadgePresetGlyph';
 import { badgePresetFace } from '@livediagram/document';
 import {
+  lucideFile,
   lucideFileText,
   lucideGlobe,
   lucideImage,
@@ -145,9 +146,26 @@ export const ELEMENT_TILES: PaletteTileDef[] = [
     label: 'Add Embed File',
     description:
       'Shows a file from any of our apps (a canvas, plan, page, design or knowledgebase), live and read-only. Placing it opens Embed File, which asks the role for the file’s tab; everyone sees the embed with their own access.',
-    dividerAfter: true,
     action: { type: 'video', provider: 'live' },
     icon: <LiveEmbedTileArt />,
+  },
+  {
+    id: 'media:file',
+    tileGroup: 'embed',
+    blurb: 'A photo, PDF or any file',
+    caption: 'File',
+    section: 'media',
+    label: 'Add File',
+    description:
+      'Shows a file from your Explorer: a photo, a PDF, a video or any other. It stays linked to the file, and everyone sees it with their own access.',
+    needsImage: true,
+    dividerAfter: true,
+    action: { type: 'file' },
+    icon: (
+      <Glyph size={TILE_GLYPH_PX} units={24}>
+        <Prims prims={lucideFile} />
+      </Glyph>
+    ),
   },
   {
     id: 'tools:avatar',

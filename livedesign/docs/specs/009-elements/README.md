@@ -2,7 +2,7 @@
 
 Follow the references below only as needed; never upfront.
 
-- ./images.md - when working on Image element + per-owner gallery: the image element, the gallery on liveworkspace's media service, the `image_refs` reference index each design keeps, and placement grants
+- ./images.md - when working on Image element + per-owner gallery: the image element, the gallery on liveworkspace's media service, the `image_refs` reference index each design keeps, and placement grants; a file linked from the Explorer (`linkedFile`)
 - ./picture-crop-and-mask.md - when working on Picture crop, mask and greyscale: keep part of an image, cut it to a shape, draw it in grey; the crop overlay on the canvas
 - ./image-search.md - when working on Image search: the image picker's Search tab, openly licensed pictures from Openverse saved into the gallery
 - ./blueprints/README.md - when implementing or changing an element from its blueprint

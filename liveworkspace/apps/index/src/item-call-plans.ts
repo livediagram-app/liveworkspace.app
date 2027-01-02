@@ -4,19 +4,19 @@
 import { ITEM_CALL_APP } from '@liveworkspace/index-client';
 import type { Env } from './env';
 import { itemLink, newestCallOfSpace, tellItemCalls } from './item-call-reads';
-import { getItemRow, type ItemRow } from './rows';
+import { getAppItemRow, type AppItemRow } from './access';
 
-type CallLine = { callId: string; item: ItemRow; spaceId: string; line: string };
+type CallLine = { callId: string; item: AppItemRow; spaceId: string; line: string };
 
 /** The line back to the item for a send from `source`, when it is a call's Space whose item is still there. */
 export async function callLineOf(
   env: Env,
-  source: Pick<ItemRow, 'id' | 'app'>,
+  source: Pick<AppItemRow, 'id' | 'app'>,
 ): Promise<CallLine | null> {
   if (source.app !== ITEM_CALL_APP) return null;
   const call = await newestCallOfSpace(env, source.id);
   if (!call) return null;
-  const item = await getItemRow(env, call.item_id);
+  const item = await getAppItemRow(env, call.item_id);
   if (!item || item.trashed_at !== null) return null;
   return {
     callId: call.id,

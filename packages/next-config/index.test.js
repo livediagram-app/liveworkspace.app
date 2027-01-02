@@ -81,6 +81,15 @@ describe('liveworkspaceNextConfig', () => {
     expect(config.env).toEqual({ NEXT_PUBLIC_BUILD_YEAR: '2027', HELP_ART_APP: 'livehuddle' });
   });
 
+  it('raises the dev proxy body limit for an app that asks, and only in dev', () => {
+    quiet();
+    const limit = (env, devProxyBodyMax) =>
+      liveworkspaceNextConfig({ env, now, devProxyBodyMax }).experimental?.proxyClientMaxBodySize;
+    expect(limit({ NODE_ENV: 'development' }, '51mb')).toBe('51mb');
+    expect(limit({ NODE_ENV: 'development' })).toBeUndefined();
+    expect(limit({ NODE_ENV: 'production' }, '51mb')).toBeUndefined();
+  });
+
   it('writes no AGENTS.md and points agents at the latest release', () => {
     quiet();
     const config = liveworkspaceNextConfig({ env: {}, now });

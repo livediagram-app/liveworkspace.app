@@ -2,7 +2,7 @@
 
 Follow the references below only as needed; never upfront.
 
-- ./images.md - when working on Image element + per-owner gallery: Image element + per-owner gallery in liveworkspace's media service, with dedupe, the `image_refs` reference index and unused-image retention
+- ./images.md - when working on Image element + per-owner gallery: Image element + per-owner gallery in liveworkspace's media service, with dedupe, the `image_refs` reference index and unused-image retention; a file linked from the Explorer (`linkedFile`)
 - ./picture-crop-and-mask.md - when working on Picture crop, mask and greyscale: keep part of an image, cut it to a shape, draw it in grey; the crop overlay on the canvas
 - ./logo-strip.md - when working on The logo strip: a row stack of greyscale logo pictures for a Trusted by slide, its palette tile and slide layout
 - ./blueprints/README.md - when implementing or changing an element from its blueprint

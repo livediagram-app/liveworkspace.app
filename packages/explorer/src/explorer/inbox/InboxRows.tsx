@@ -43,7 +43,7 @@ import {
   SparkleIcon,
   UserIcon,
 } from '../../ui/icons';
-import { AppMark, CardStatusChip } from '../badges';
+import { CardStatusChip } from '../badges';
 import { SIDEBAR_LABELS } from '../../views';
 import { siteOf } from '../../words';
 import { ThisBrowserPill } from '../ThisBrowser';
@@ -74,6 +74,7 @@ import {
   type InboxEntry,
   type InboxReason,
 } from './sections';
+import { ItemMark } from '../../files/FileSign';
 
 /** The page's roomy row, or the editor panel's tighter one. */
 export type InboxDensity = 'comfortable' | 'compact';
@@ -550,7 +551,7 @@ export const InboxRow = memo(function InboxRow({
           {entry.kind === 'Course' ? <CourseTags course={entry.row} /> : null}
           <Tooltip label={`${appName} › ${path}`}>
             <span className="flex min-w-0 items-center gap-1">
-              <AppMark app={entry.row.app} size={13} />
+              <ItemMark item={{ app: entry.row.app, title: entry.row.itemTitle }} size={13} />
               {/* The app's name, then the item (inbox-reading.md "A row says ... where"): which app, at a glance. */}
               <span data-inbox-app="" className="shrink-0 text-slate-600 dark:text-slate-300">
                 {appName}

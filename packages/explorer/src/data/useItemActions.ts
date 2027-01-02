@@ -6,7 +6,14 @@
 // action is a stable function, so memoised rows keep their props.
 
 import { useMemo } from 'react';
-import { emptyWholeTrash, type IndexClient, type Item } from '@liveworkspace/index-client';
+import {
+  emptyWholeTrash,
+  isApp,
+  type App,
+  type IndexClient,
+  type Item,
+} from '@liveworkspace/index-client';
+import { fileOf, renamedFile } from '@liveworkspace/files';
 import type { ItemOverlay, ItemPatch } from './overlay';
 import { failureText } from './errors';
 import type { ToastApi } from '../ui/Toasts';
@@ -27,6 +34,9 @@ export function trashedToast(name: string, purgeAt: number | undefined, now = Da
 
 // Whose Trash an item sits in, as Trash events report it.
 const trashOf = (item: { teamId: string | null }) => (item.teamId ? 'Team' : 'Personal');
+
+// The app an event counts for: none for a file, which no app made.
+const appOf = (item: Item): App | undefined => (isApp(item.app) ? item.app : undefined);
 
 export type ItemActions = {
   rename: (item: Item, title: string) => Promise<boolean>;
@@ -131,14 +141,24 @@ export function createItemActions({
     }
   }
 
+  // A file's name is its own in its folder, so the index may keep it under another ("Plan (1).pdf"): that one shows.
+  const noteNamed = (item: Item, shown: string, answer: { item?: Item } | undefined) => {
+    const kept = answer?.item?.title;
+    if (!fileOf(item) || !kept || kept === shown) return;
+    overlay.patch(item.id, { title: kept }).settle();
+  };
+
   const actions: ItemActions = {
     rename: async (item, title) => {
-      const next = title.trim();
-      if (!next || next === item.title) return true;
+      const typed = title.trim();
+      if (!typed) return true;
+      // A file keeps its extension, whatever was typed (files.md "Names").
+      const next = fileOf(item) ? renamedFile(typed, item.title) : typed;
+      if (next === item.title) return true;
       const ok = await optimistic(
         item,
         { title: next },
-        () => client.updateItem(item.id, { title: next }),
+        async () => noteNamed(item, next, await client.updateItem(item.id, { title: next })),
         `Couldn’t rename ${named(item)}. Try again.`,
       );
       if (ok) onRenamed?.(item, next);
@@ -171,7 +191,7 @@ export function createItemActions({
         item.archivedAt
           ? { folderId: to.folderId, teamId: to.teamId, archivedAt: null }
           : { folderId: to.folderId, teamId: to.teamId },
-        () => client.updateItem(item.id, input),
+        async () => noteNamed(item, item.title, await client.updateItem(item.id, input)),
         `Couldn’t move ${named(item)}. Try again.`,
       );
       if (!ok) {
@@ -184,7 +204,7 @@ export function createItemActions({
         onOrganise?.(
           item.teamId === null ? 'Team·Added' : to.teamId === null ? 'Team·Removed' : 'Team·Moved',
           null,
-          item.app,
+          appOf(item),
         );
       }
       // Said with an Undo that moves it back, from Change Folder and the menus; out of Archived, no Undo (back in
@@ -271,12 +291,12 @@ export function createItemActions({
       const ok = await optimistic(
         item,
         { trashedAt: null, trashReason: null },
-        () => client.restoreItem(item.id),
+        async () => noteNamed(item, item.title, await client.restoreItem(item.id)),
         `Couldn’t restore ${named(item)}. It is still in the Trash.`,
         -1,
         1,
       );
-      if (ok) onOrganise?.('Trash·Restored', trashOf(item), item.app);
+      if (ok) onOrganise?.('Trash·Restored', trashOf(item), appOf(item));
       if (ok) toast.show(`${named(item)} restored.`, { tone: 'success' });
       return ok;
     },
@@ -292,14 +312,19 @@ export function createItemActions({
         item.trashedAt ? 0 : -1,
       );
       if (ok) {
-        onOrganise?.('Trash·Deleted', trashOf(item), item.app);
+        onOrganise?.('Trash·Deleted', trashOf(item), appOf(item));
         toast.show(`${named(item)} deleted for good.`);
       }
       return ok;
     },
     duplicate: async (item, title) => {
       try {
-        const { item: copy } = await client.copyItem(item.id, { title }, sharedAccess(item));
+        const { item: copy } = await client.copyItem(
+          item.id,
+          // A file's copy is numbered by the index ("Plan (1).pdf"), as a taken name is.
+          fileOf(item) ? {} : { title },
+          sharedAccess(item),
+        );
         reloadLists();
         toast.show(`Made ${quoted(copy.title)}.`, { tone: 'success' });
         return copy;

@@ -29,7 +29,12 @@ export function HomeNothing() {
   const { words, onCreate } = useExplorer();
   return (
     <div data-home-nothing="">
-      <EmptyPane view={{ kind: 'home' }} words={words} onCreate={createAt(onCreate, HOME_PLACE)} />
+      <EmptyPane
+        view={{ kind: 'home' }}
+        words={words}
+        onCreate={createAt(onCreate, HOME_PLACE)}
+        uploadTo={HOME_PLACE}
+      />
     </div>
   );
 }

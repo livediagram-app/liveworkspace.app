@@ -15,11 +15,12 @@ import {
   type ItemMeeting,
   type SourceChange,
 } from '@liveworkspace/index-client';
-import { loadItem } from './access';
+import { loadAppItem } from './access';
 import { callApp } from './app-calls';
 import type { Person } from './auth';
 import { appSiteOrigin } from './connection-rows';
 import type { Env } from './env';
+import type { AppItemRow } from './access';
 import type { ItemRow } from './rows';
 
 export type CallRow = {
@@ -54,7 +55,7 @@ const enc = encodeURIComponent;
 const ITEM_CALL_INVITES_READ_MAX = 50;
 
 /** The item's own address in its app. */
-export const itemLink = (env: Pick<Env, 'ENVIRONMENT'>, item: Pick<ItemRow, 'app' | 'id'>) =>
+export const itemLink = (env: Pick<Env, 'ENVIRONMENT'>, item: Pick<AppItemRow, 'app' | 'id'>) =>
   `${appSiteOrigin(env, item.app)}${APP_ITEMS[item.app].itemPath}${enc(item.id)}`;
 
 /** The way into a call: its Space's Participant link, or the Space itself once the link is gone; none once the Space
@@ -123,7 +124,7 @@ export async function openable(
   if (!person) return open;
   await Promise.all(
     ids.slice(0, ITEM_CALL_CHECKS_MAX).map(async (id) => {
-      const loaded = await loadItem(env, id, { person, share: null }, 'view');
+      const loaded = await loadAppItem(env, id, { person, share: null }, 'view');
       if (loaded instanceof Response) {
         await loaded.body?.cancel();
         return;

@@ -12,7 +12,6 @@ import { ConfirmDialog } from './lazy-dialogs';
 import { FAN_LIST, LIST_CARD, LIST_HEADER, WIDE_LIST } from '../ui/classes';
 import { DismissIcon } from '../ui/icons';
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
-import { AppMark } from './badges';
 import { ChangedDot, FileLineText, MarkBare, useFileFacts } from './FileMarks';
 import { useExplorer } from './context';
 import { useExtras } from './extras';
@@ -22,6 +21,7 @@ import { useWindowedRange } from './useWindow';
 import { revealAt, useRevealArrived } from './arrived-item';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
 import { quoted } from '../quoted';
+import { ItemMark } from '../files/FileSign';
 
 // What the link lets the person do, as its chip says it (share-roles.md).
 const ROLE_CHIP: Record<Level, string> = {
@@ -150,7 +150,7 @@ const SharedRow = memo(function SharedRow({
     >
       <span className="flex min-w-0 items-center gap-2">
         <RowThumb item={item} />
-        <AppMark app={item.app} />
+        <ItemMark item={item} />
         {line?.changed ? <ChangedDot className="size-[7px]" /> : null}
         <Link
           href={bits.href}

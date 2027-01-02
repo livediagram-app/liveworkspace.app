@@ -6,7 +6,7 @@
 
 import {
   DRIVE_LIST_PAGES_MAX,
-  isAppName,
+  isMirrorApp,
   type MirrorFolder,
   type MirrorItem,
   type DriveStoppedReason,
@@ -117,7 +117,7 @@ async function everyPage<T, K extends string>(
 // held before its launch included).
 function mirrorItems(items: readonly Item[], space: string): MirrorItem[] {
   return items.flatMap((i) =>
-    inSpace(i.teamId, space) && i.trashedAt === null && i.sharedVia === null && isAppName(i.app)
+    inSpace(i.teamId, space) && i.trashedAt === null && i.sharedVia === null && isMirrorApp(i.app)
       ? [
           {
             id: i.id,
@@ -141,7 +141,7 @@ function mirrorFolders(folders: readonly Folder[], space: string): MirrorFolder[
 // The space's Trash, of every registered app.
 function mirrorTrash(items: readonly Item[], space: string): MirrorTrashed[] {
   return items.flatMap((i) =>
-    inSpace(i.teamId, space) && i.trashedAt !== null && isAppName(i.app)
+    inSpace(i.teamId, space) && i.trashedAt !== null && isMirrorApp(i.app)
       ? [{ id: i.id, app: i.app, name: i.title, trashedAt: i.trashedAt ?? 0 }]
       : [],
   );

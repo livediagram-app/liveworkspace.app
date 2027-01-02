@@ -330,7 +330,7 @@ describe('My Work’s Dashboard', () => {
   });
 });
 
-describe('Most Used Images and Image Storage', () => {
+describe('Most Used Images and File Storage', () => {
   it('ranks the pictures by how many items place them, each opening Assets › Images at itself', async () => {
     const host = galleryHost(
       [
@@ -357,14 +357,14 @@ describe('Most Used Images and Image Storage', () => {
       '/explorer/images?at=img-2',
     );
     // The bytes all told, split by format, in a legend that names each.
-    const storage = await region('Image Storage');
+    const storage = await region('File Storage');
     expect(within(storage).getByText('5 MB')).toBeTruthy();
-    expect(within(storage).getByRole('img', { name: '5 MB in 3 pictures' })).toBeTruthy();
+    expect(within(storage).getByRole('img', { name: '5 MB in 3 files' })).toBeTruthy();
     expect(within(storage).getByText('PNG')).toBeTruthy();
     expect(within(storage).getByText('JPEG')).toBeTruthy();
     expect(within(storage).getByText('SVG')).toBeTruthy();
-    // The Image Storage card says it; no stat repeats it (Work Tracker 1687).
-    expect(screen.queryByRole('link', { name: /^Image Storage/ })).toBeNull();
+    // The File Storage card says it; no stat repeats it (Work Tracker 1687).
+    expect(screen.queryByRole('link', { name: /^File Storage/ })).toBeNull();
     // One list and one usage read, however many cards draw them.
     expect(host.list).toHaveBeenCalledTimes(1);
     expect(host.usage).toHaveBeenCalledTimes(1);
@@ -383,7 +383,7 @@ describe('Most Used Images and Image Storage', () => {
     renderDash({ kind: 'dashboard' }, filled(), { spaces: () => ({}) });
     await region('Recently Changed');
     expect(screen.queryByRole('region', { name: 'Most Used Images' })).toBeNull();
-    expect(screen.queryByRole('link', { name: /^Image Storage/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /^File Storage/ })).toBeNull();
   });
 
   it('gives Assets the list the Dashboard read a moment ago, and the picture it was opened at', async () => {
@@ -499,7 +499,7 @@ describe('the Trash on a space’s Dashboard (Work Tracker 1687)', () => {
     expect(stat.getAttribute('href')).toBe('/explorer/trash');
     // Amber: some are leaving soon.
     expect(stat.querySelector('.text-amber-700')).toBeTruthy();
-    expect(screen.queryByRole('link', { name: /^Image Storage/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /^File Storage/ })).toBeNull();
 
     const card = await region('Trash');
     const rows = within(card).getAllByRole('link', { name: /left|clean-up/ });

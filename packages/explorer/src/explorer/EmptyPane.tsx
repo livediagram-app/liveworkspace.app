@@ -25,6 +25,7 @@ import { ImageIcon, MailIcon, ShapesIcon, WalkthroughIcon } from '../ui/library-
 import { homeNothingLine } from '../data/viewLists';
 import type { ExplorerView } from '../views';
 import type { Words } from '../words';
+import type { Placement } from '../types';
 import { BrowserIcon } from './host';
 import { NewItemButton } from './NewChoices';
 
@@ -192,6 +193,7 @@ export function EmptyPane({
   onCreate,
   onCreateFolder,
   folderLabel = 'New Folder',
+  uploadTo,
   children,
   compact = false,
   title,
@@ -211,6 +213,8 @@ export function EmptyPane({
   /** New Folder (New Subfolder inside a folder) beside New in one menu, as the header's Create offers them. */
   onCreateFolder?: () => void;
   folderLabel?: string;
+  /** Where its Upload Files sends them, beside New in the same menu. */
+  uploadTo?: Placement | null;
   children?: ReactNode;
 }) {
   const copy = emptyCopy(view, words);
@@ -228,6 +232,7 @@ export function EmptyPane({
           alwaysMenu
           onCreate={onCreate}
           folder={onCreateFolder ? { label: folderLabel, onCreate: onCreateFolder } : undefined}
+          uploadTo={uploadTo}
           icon={<PlusIcon size={14} />}
           className={EMPTY_CTA}
         />

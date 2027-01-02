@@ -93,7 +93,7 @@ describe('an upload over the tier’s limit, Pro on', () => {
     refuses(() => refusal('owner', 'storage_full'));
     const { pick } = field('owner');
     await pick();
-    expect(await screen.findByText('Image Storage Is Full')).toBeTruthy();
+    expect(await screen.findByText('File Storage Is Full')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Choose Another' })).toBeNull();
   });
 

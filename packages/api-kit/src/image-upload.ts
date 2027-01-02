@@ -91,7 +91,7 @@ export async function readImageUpload(
 }
 
 /** The gallery's storage as the service counted it, to pass on with an app's own list of images: with Pro on, what
- *  the owner's pictures use of their Image Storage, for the library's meter. Nothing with Pro off. */
+ *  is used of the owner's File Storage, for the library's meter. Nothing with Pro off. */
 export function galleryStorageOf(listed: MediaListResponse): Pick<MediaListResponse, 'storage'> {
   return listed.storage ? { storage: listed.storage } : {};
 }

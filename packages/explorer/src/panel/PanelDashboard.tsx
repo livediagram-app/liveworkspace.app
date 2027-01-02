@@ -7,6 +7,8 @@
 // (PanelOpenExplorer.tsx) and the dashboard's Edit Widgets, in that order. Each dashboard widget opens the one widget
 // menu every app's widgets share (PanelWidgetMenu.tsx). The two cards and the dashboard load as chunks of their own.
 
+import { PaneDropCover, useFileDrop } from '../files/FileDrop';
+import { HOME_PLACE, PanelUpload } from './PanelUpload';
 import {
   lazy,
   Suspense,
@@ -159,18 +161,23 @@ export function PanelDashboard({
       {editing ? null : (
         <>
           {canCreate ? <PanelNew touch={sheet} /> : null}
+          <PanelUpload touch={sheet} />
           <PanelOpenExplorer itemId={currentId} touch={sheet} />
         </>
       )}
     </div>
   );
+  // Dropped on the panel, files go where its New and Upload Files put things.
+  const fileDrop = useFileDrop(editing ? null : HOME_PLACE);
   const share = shareItem && canManage(shareItem) ? shareItem : null;
   return (
     <div
       data-panel-dashboard=""
       data-editing={editing ? '' : undefined}
-      className="@container/dash flex flex-col gap-4 p-4"
+      {...fileDrop.handlers}
+      className="@container/dash relative flex flex-1 flex-col gap-4 p-4"
     >
+      <PaneDropCover over={fileDrop.over} place={HOME_PLACE} inset />
       {slot ? createPortal(doors, slot) : doors}
       {thisItem ? (
         <DashCard

@@ -16,6 +16,7 @@ Follow the references below only as needed; never upfront.
 - ./live-data.md - when working on live data: board and metric reads, the plan-data routes and door, the cards watch, Freeze, tables
 - ./plan-records.md - when working on plan records: the rows and cards read, the plan-records route and door, choices, limits and tests
 - ./live-embeds.md - when working on live embeds: the element's fields and checks, the embed ticket, the slots, the host's
+- ./linked-files.md - when implementing linked files: the stored field and its checks, the batched reads, the face, the chooser, drops and exports
   side of the frame's messages, snapshots, limits and tests
 - ./item-calls.md - when working on Start a Call Here: the wire, the index's routes and tables, livehuddle's door and room push, the editors' button, pill, store and Meetings, tests
 - ./write-up.md - when working on Write It Up: the wire, the index.s two routes, the default knowledgebase, tests
@@ -38,6 +39,8 @@ Follow the references below only as needed; never upfront.
 - ./dialog-hero-header.md - when implementing the dialog hero header: its files, the frame's and the art's API, the tokens, the tests
 - ./explorer-panel.md - when working on the editors' Explorer panel: its widgets, layout store, the widget menu, the
   header slot (New and Open Explorer), the phone's sheet and what loads when
+- ./files-in-the-explorer.md - when working on uploaded files in the Explorer: uploading, dropping, the uploads panel, the
+  viewer over the page, a file's address, dragging one into an app
 - ./containing-folder.md - when working on Open Containing Folder: the place rule, the provider on the page and in the
   panel, the brief ring, where the row is hidden
 - ./footer-tools-menu.md - when implementing the footer's Tools menu: its files, the item shape, the trigger and the rows

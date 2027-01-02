@@ -1,3 +1,5 @@
+import { isLinkedPicture, linkedFileIn } from '@liveworkspace/element-model/linked-file';
+import { LinkedFileMenuTiles } from '@liveworkspace/workbench/components/linked-file/LinkedFileMenuTiles';
 import { drawnTextSize, textPxRangeFor, type Element } from '@livedocuments/document';
 import { SheetLinkSection } from '@liveworkspace/workbench/components/sheet-links/SheetLinkSection';
 import { DataMenuGlyph } from '@liveworkspace/workbench/components/palette/context-menu-data-parts';
@@ -78,6 +80,8 @@ export function ElementContentSections({
   labelFillHandlers,
 }: ElementContentSectionsProps) {
   const surface = useCanvasSurface();
+  const linkedFile = linkedFileIn(target);
+  const photo = linkedFile !== null && isLinkedPicture(linkedFile);
   return (
     <>
       {/* Caption / Text: whole-element label formatting for a labelled
@@ -151,8 +155,31 @@ export function ElementContentSections({
       ) : null}
       {/* Image — pick / change / clear the bitmap (docs/specs/009-elements/images.md). */}
       {target.type === 'image' ? (
-        <MenuAccordionSection title="Image" icon={<ImageGlyph />} {...sectionProps('image')}>
-          {hasImage ? (
+        <MenuAccordionSection
+          title={linkedFile ? 'File' : 'Image'}
+          icon={<ImageGlyph />}
+          {...sectionProps('image')}
+        >
+          {linkedFile ? (
+            <LinkedFileMenuTiles
+              elementId={target.id}
+              file={linkedFile}
+              onClose={onClose}
+              // Cropping moves and resizes the box, which a lock holds (picture-crop-and-mask.md).
+              extra={
+                isLinkedPicture(linkedFile) && !target.locked ? (
+                  <MenuTile
+                    icon={<CropGlyph />}
+                    label="Crop Image"
+                    onClick={() => {
+                      startImageCrop(target.id);
+                      onClose();
+                    }}
+                  />
+                ) : undefined
+              }
+            />
+          ) : hasImage ? (
             <MenuTileGrid cols={imageTileCols(imageTiles(target, props))}>
               <MenuTile
                 icon={<ImageGlyph />}
@@ -204,7 +231,7 @@ export function ElementContentSections({
           )}
           {/* What a screen reader says for the picture (docs/specs/009-elements/images.md "Alt text"): only once
               there is a picture to describe. */}
-          {hasImage ? (
+          {hasImage || photo ? (
             <>
               <ContextMenuDivider />
               <ImageAltTextField
@@ -220,17 +247,22 @@ export function ElementContentSections({
               <ImageCreditRow credit={target.credit} />
             </>
           ) : null}
-          {/* Mask and Greyscale (docs/specs/009-elements/picture-crop-and-mask.md). */}
-          <ContextMenuDivider />
-          <ImagePictureControls target={target} ops={props.elementStyle} />
-          {/* The hero's caption card (docs/specs/009-elements/web-components-and-no-groups.md): any image can carry one. */}
-          <ContextMenuDivider />
-          <MenuToggleRow
-            label="Caption Card"
-            description="A title and a line of text over the image."
-            checked={!!target.heroCaption}
-            onToggle={() => props.onSetHeroCaption(!target.heroCaption)}
-          />
+          {/* What is done to a picture: not to a file shown in a frame. */}
+          {linkedFile && !photo ? null : (
+            <>
+              {/* Mask and Greyscale (docs/specs/009-elements/picture-crop-and-mask.md). */}
+              <ContextMenuDivider />
+              <ImagePictureControls target={target} ops={props.elementStyle} />
+              {/* The hero's caption card (docs/specs/009-elements/web-components-and-no-groups.md): any image can carry one. */}
+              <ContextMenuDivider />
+              <MenuToggleRow
+                label="Caption Card"
+                description="A title and a line of text over the image."
+                checked={!!target.heroCaption}
+                onToggle={() => props.onSetHeroCaption(!target.heroCaption)}
+              />
+            </>
+          )}
         </MenuAccordionSection>
       ) : null}
       {/* Table (docs/specs/008-canvas/canvas-and-palette.md "The Table dialog"): the row opens the Table dialog, which holds

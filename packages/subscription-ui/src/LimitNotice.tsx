@@ -34,7 +34,7 @@ export type LimitNoticeProps = {
   offer?: string;
   /** Also nudge from 80% of the limit, quietly and once a day, someone on Free who may upgrade (default true). */
   near?: boolean;
-  /** A heading over the sentence, where the notice stands alone: "Image Storage Is Full". */
+  /** A heading over the sentence, where the notice stands alone: "File Storage Is Full". */
   title?: string;
   /** The way on that is not an upgrade, drawn first: "Choose Another", "Watch It". With one, the offer steps back to
    *  a quiet **See Pro** beside it. Shown to everyone. */

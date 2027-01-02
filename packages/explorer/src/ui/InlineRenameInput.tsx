@@ -1,5 +1,6 @@
 'use client';
 
+import { stemOf } from '@liveworkspace/files';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TITLE_MAX } from '@liveworkspace/index-client';
 import { isComposingKey } from '@liveworkspace/ui';
@@ -32,12 +33,15 @@ export function InlineRenameInput({
   onCancel,
   ariaLabel,
   className,
+  file = false,
 }: {
   initial: string;
   onCommit: (name: string) => void;
   onCancel: () => void;
   ariaLabel: string;
   className?: string;
+  /** A file's name: its extension is left out of what is selected, since it keeps it. */
+  file?: boolean;
 }) {
   const ref = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState(initial);
@@ -46,7 +50,9 @@ export function InlineRenameInput({
 
   useLayoutEffect(() => {
     ref.current?.focus();
-    ref.current?.select();
+    if (file) ref.current?.setSelectionRange(0, stemOf(initial).length);
+    else ref.current?.select();
+    // oxlint-disable-next-line react/exhaustive-deps -- once, as it opens
   }, []);
 
   useEffect(() => {

@@ -12,4 +12,7 @@ export const MOVABLE_PANEL_INSIDE = [
   '[data-popover-scrim]',
   // A toast's press (its Undo of what was just done in the panel) leaves it open, so the undone work shows.
   '[data-toast-id]',
+  // The uploads the Explorer's panel started: the panel they stand in the corner of the page for stays as it is.
+  '[data-uploads]',
+  '[data-uploads-scrim]',
 ].join(',');

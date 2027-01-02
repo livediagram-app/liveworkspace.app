@@ -147,6 +147,9 @@ export function editorView({
     addAvatar: elementsSlice.addAvatar,
     addLogoStrip: elementsSlice.addLogoStrip,
     dropPaletteItem: elementsSlice.dropPaletteItem,
+    placeLinkedFile: elementsSlice.placeLinkedFile,
+    replaceLinkedFile: elementsSlice.replaceLinkedFile,
+    linkedFileSizeAt: elementsSlice.linkedFileSizeAt,
     // The empty Plan tab's board picker places its board in the middle of the view.
     getViewportCenter: viewportSlice.getViewportCenter,
     addTab: tabsSlice.addTab,

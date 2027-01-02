@@ -11,7 +11,7 @@ import { proOn } from '../flag';
 
 /** What the server said when it refused an upload for a tier's limit. */
 export type ImageLimitRefusal = {
-  /** `too_large`: the file is over Largest Image. `storage_full`: Image Storage has no room for it. */
+  /** `too_large`: the picture is over its own ceiling, 25 MB on every tier. `storage_full`: File Storage has no room for it. */
   kind: 'too_large' | 'storage_full';
   limit: number;
   /** The file's size, or what the gallery holds; null where the server could not say. */
@@ -20,7 +20,7 @@ export type ImageLimitRefusal = {
   owner: OwnerScope | null;
 };
 
-/** What a gallery uses of its owner's Image Storage, as the list route answers it with Pro on. */
+/** What a gallery uses of its owner's File Storage, as the list route answers it with Pro on. */
 export type ImageStorage = {
   used: number;
   limit: number;
@@ -129,7 +129,7 @@ export function imageTooLargeSentence(legacyMb: number): string {
 export function imageLimitSentence(refusal: ImageLimitRefusal): string {
   return refusal.kind === 'too_large'
     ? `This image is over ${formatBytes(refusal.limit)}, the largest that can be uploaded here.`
-    : 'Image storage is full. Delete some images to upload more.';
+    : 'File storage is full. Delete some files to upload more.';
 }
 
 /**

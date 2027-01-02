@@ -11,7 +11,7 @@
 // The palette ranking lives with the icon catalogues, so the api's icon search ranks alike.
 import { ownSpaceName } from '@liveworkspace/ui/own-space';
 import { matches, paletteRank } from '@liveworkspace/icons';
-import type { App } from '@liveworkspace/index-client';
+import type { ItemApp } from '@liveworkspace/index-client';
 import type {
   BlogItem,
   BlogSearchItem,
@@ -69,7 +69,7 @@ export type EditorSearchInput<T extends SearchableTab<SearchableElement>, Add, X
   // The index's finds in every app for the query (its `search` view, so only what the person can open), already cut
   // to the ones this panel does not list itself. Matched by the index; listed as they come.
   workspaceItems?:
-    readonly { id: string; title: string; app: App; sharedVia: string | null }[] | undefined;
+    readonly { id: string; title: string; app: ItemApp; sharedVia: string | null }[] | undefined;
   // The editor's own files.
   library: readonly { id: string; name: string; localOnly?: boolean }[];
   folders: readonly { id: string; name: string }[];

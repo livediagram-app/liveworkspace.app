@@ -81,7 +81,7 @@ describe('the words', () => {
   it('says what each tier keeps', () => {
     const base = { owner: ME, used: 0 } as const;
     expect(usageWords({ ...base, kind: 'images', limit: 500e6, maxImageBytes: 25e6 })).toEqual({
-      each: 'Each image up to 25 MB. Your images in every app count here.',
+      each: 'Each image up to 25 MB. Your images in every app and the files you upload count here.',
       note: 'Free keeps 500 MB. Pro keeps 5 GB a member.',
     });
     expect(usageWords({ ...base, kind: 'walkthroughs', limit: 1, maxMs: 300_000 }).note).toBe(

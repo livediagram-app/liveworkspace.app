@@ -2,7 +2,7 @@
 
 // A tier's limit met by an upload (docs/specs/026-plan/item-types.md "Image fields", "With Pro on"): the kit's
 // ImageLimitNotice under the control, in place of the plain line. "This Image Is Over 25 MB" with Choose Another, or
-// "Image Storage Is Full" with the offer for whoever may take it. Loaded when one first shows, so the card panel and
+// "File Storage Is Full" with the offer for whoever may take it. Loaded when one first shows, so the card panel and
 // the form builder carry none of it until then. Nothing with Pro off: no upload error then holds a limit.
 import { lazy, Suspense } from 'react';
 import type { ImageLimitRefusal } from '@liveworkspace/subscription-ui/images';

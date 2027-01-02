@@ -30,7 +30,9 @@ Scope, by file:
 | `liveworkspace/apps/index/migrations/0009_items_livehuddle.sql`    | The items rebuild that let in livehuddle's Spaces ([Rebuilding items](#rebuilding-items))                                                                                                                       |
 | `liveworkspace/apps/index/migrations/0026_items_liveknowledge.sql` | The second rebuild, which let in liveknowledge's Knowledgebases                                                                                                                                                 |
 | `liveworkspace/apps/index/migrations/0045_items_livesites.sql`     | The third rebuild, which let in livesites's Sites                                                                                                                                                               |
-| `liveworkspace/apps/index/migrations/0054_items_livemanage.sql`    | The fourth rebuild, which let in livemanage's People; `LATEST_REBUILD_MIGRATION`, the one the rehearsal runs                                                                                                    |
+| `liveworkspace/apps/index/migrations/0054_items_livemanage.sql`    | The fourth rebuild, which let in livemanage's People                                                                                                                                                            |
+| `liveworkspace/apps/index/migrations/0055_items_files.sql`         | The fifth rebuild, which let in uploaded files; `LATEST_REBUILD_MIGRATION`, the one the rehearsal runs                                                                                                          |
+| `liveworkspace/apps/index/src/files/`                              | Uploaded files: places, names, passes, and the calls to media ([files.md](../../006-media/blueprints/files.md))                                                                                                 |
 | `liveworkspace/apps/index/scripts/items-rebuild-check.ts`          | `snapshot`, `compare`, `foreignKeyProblems`, `itemsDescendants`: what a rebuild must leave unchanged                                                                                                            |
 | `liveworkspace/apps/index/scripts/items-rebuild-counts.ts`         | The rehearsal CLI: `rehearse <export.sql>`, `snapshot`, `compare`                                                                                                                                               |
 
@@ -274,14 +276,17 @@ The third rebuild, `0045_items_livesites.sql`, lets in livesites's Sites (`items
 was generated from the schema every earlier migration leaves (each child's `CREATE TABLE` as SQLite keeps it), so
 each child is made again with the DDL it has today. `pins` is the first child with a trigger: `pins_max` is dropped
 with its table and made again after the refill, beside the indexes. `livesites-migration.test.ts` fails if a table
-that references `items` is missing from it or one that doesn't is in it, and the rehearsal CLI runs this one
-(`LATEST_REBUILD_MIGRATION` in `scripts/items-rebuild-check.ts`). The owner rehearses it on a production export
-before it deploys.
+that references `items` is missing from it or one that doesn't is in it, and stays pinned to 0045.
 
 The fourth rebuild, `0054_items_livemanage.sql`, lets in livemanage's People (`items.app` takes `livemanage` and `items.kind`
-`person`), made the same way from the schema of its day; it is the one the rehearsal runs now, and
-`livemanage-migration.test.ts` holds it to the same rules, and to coming after every migration that changes `items` or references it. If main gains one before this
-merges, it is numbered after it and made again.
+`person`), made the same way from the schema of its day: those 32 tables, `site_sources` (0049, which came after 0045) and
+`items.made_by` with its index. `livemanage-migration.test.ts` holds it to the same rules and stays pinned to 0054.
+
+The fifth rebuild, `0055_items_files.sql`, lets in uploaded files (`items.app` takes `liveworkspace` and `items.kind` `file`).
+It was made the same way from the schema 0054 leaves, carries the same 33 tables, and is the one the rehearsal CLI runs now
+(`LATEST_REBUILD_MIGRATION` in `scripts/items-rebuild-check.ts`). `items-files-migration.test.ts` holds it to the same rules, and
+to coming after every migration that changes `items` or references it. If main gains one before this merges, it is numbered
+after it and made again. The owner rehearses it on a production export before it deploys.
 
 Before such a migration deploys it is rehearsed on a copy of
 production: `wrangler d1 export liveworkspace-index --remote --output prod.sql` (which only reads), then

@@ -177,7 +177,7 @@ async function upload(ctx: RouteContext, media: MediaClient): Promise<Response> 
   const teamGallery =
     team === null ? null : await requestGalleryOf({ own, team, teams: teamsOf(ctx, owner) });
   if (team !== null && !teamGallery) return notFound();
-  // The gallery it goes to: the team's (whose Image Storage it counts against), or the uploader's own.
+  // The gallery it goes to: the team's (whose File Storage it counts against), or the uploader's own.
   const named = teamGallery?.owner ?? own;
   const allowance = await imageUploadAllowance(env, MEDIA_APP, named, async () => {
     const grant = planId === null ? null : await grantOf(planId);

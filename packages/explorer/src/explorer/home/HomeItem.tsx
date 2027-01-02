@@ -5,7 +5,7 @@
 // faces of who is in it. Each item shows once on Home, so a rename is drawn wherever its card is.
 
 import { memo, type ReactNode } from 'react';
-import type { ItemPresence } from '@liveworkspace/index-client';
+import { type ItemPresence, FILE_KIND } from '@liveworkspace/index-client';
 import type { ShownItem } from '../../data/overlay';
 import { useItemDrag } from '../../drag/drag';
 import { FOCUS_RING, MUTED, RENAME_INPUT } from '../../ui/classes';
@@ -13,13 +13,14 @@ import { InlineRenameInput } from '../../ui/InlineRenameInput';
 import { ItemIcon } from '../../ui/icons';
 import { EllipsisTriggerButton, useRowMenu } from '../../ui/RowMenu';
 import { Tooltip } from '@liveworkspace/ui';
-import { AppMark, MadeByAiBadge } from '../badges';
+import { MadeByAiBadge } from '../badges';
 import { useExplorer } from '../context';
 import { ItemMenu } from '../menus';
 import { DogEarThumb, useItemBits } from '../rows';
 import { PinIcon, PinnedIcon } from './home-icons';
 import { usePins } from './pins';
 import type { LiveInfo } from './live-info';
+import { ItemMark } from '../../files/FileSign';
 
 // Live Now's words are in live-info.ts, which HomeDashboard takes up front without this module.
 export { editorWords, type LiveInfo } from './live-info';
@@ -67,6 +68,7 @@ export function HomeItemName({
     return (
       <InlineRenameInput
         initial={item.title}
+        file={item.kind === FILE_KIND}
         ariaLabel={`Rename ${handle.title}`}
         onCommit={handle.bits.commitRename}
         onCancel={handle.bits.cancelRename}
@@ -149,7 +151,7 @@ export function HomeThumb({
 
 /** The name row's lead: the app's mark. */
 export function NameLead({ item }: { item: ShownItem }) {
-  return <AppMark app={item.app} size={14} />;
+  return <ItemMark item={item} size={14} />;
 }
 
 export function AiMark({ item }: { item: ShownItem }) {

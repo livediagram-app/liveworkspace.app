@@ -460,7 +460,7 @@ function GalleryCard({
   );
 }
 
-/** What the gallery uses of its owner's Image Storage, as the server counted it (media.md "With Pro on"): the kit's
+/** What the gallery uses of its owner's File Storage, as the server counted it (media.md "With Pro on"): the kit's
  *  meter, over the images. Nothing with Pro off, where the host has no storage to say. */
 function StorageMeter({ storage, compact }: { storage: ImageStorage | null; compact: boolean }) {
   if (!storage) return null;

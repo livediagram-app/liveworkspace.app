@@ -27,7 +27,7 @@ const png = (size: number, seed = 1) => {
   bytes[size - 1] = seed;
   return bytes;
 };
-// Largest Image, the same 25 MB on every tier (Free and Pro).
+// The largest picture, the same 25 MB on every tier (Free and Pro).
 const FREE_MAX = IMAGE_MAX_BYTES;
 
 let db: SqliteD1;

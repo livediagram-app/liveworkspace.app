@@ -5,6 +5,7 @@ export * from './audit-labels';
 export * from './types';
 export * from './share-domains';
 export * from './client';
+export * from './delegate-client';
 export * from './empty-trash';
 export * from './create-or-resume';
 export * from './grant';

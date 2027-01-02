@@ -47,6 +47,8 @@ import { backfillMakers } from './makers';
 import { budgetOf } from './budget';
 import { sweep } from './purge';
 import { handleItemTeams } from './item-teams';
+import { handleInternalFiles, placeFile } from './files/make';
+import { handleFileRead } from './files/pass';
 import { handleItemMoves, tellPictures } from './picture-moves';
 import { handleEmbedItems } from './embed-scopes';
 import { handleWorkbenchClose } from './workbench-close';
@@ -103,6 +105,8 @@ const PERSON_ROUTES: Record<string, (ctx: PersonContext) => Promise<Response>> =
   // A team's or an organisation's Courses tab (space-courses.ts).
   'space-courses': (ctx) => handleSpaceCourses(ctx),
   'placement-defaults': handlePlacementDefaults,
+  // Where a file would go, asked by the media service before it takes one (files/make.ts).
+  files: placeFile,
   shared: handleShared,
   inbox: handleInbox,
   // A person's calendar feed in the app acting for them, and its cards (calendar-feeds.ts).
@@ -309,6 +313,10 @@ const routeLabel = createApiRouteLabel(
     'invite',
     'write-up',
     'offline-pointers',
+    'files',
+    'file',
+    'file-read',
+    'place',
   ]),
 );
 
@@ -353,6 +361,13 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (segments[0] === 'internal' && segments[1] === 'item-teams' && segments.length === 2) {
     return handleItemTeams(request, env);
   }
+  // The media service making a file's item, and checking who may read one (files/).
+  if (segments[0] === 'internal' && segments[1] === 'files') {
+    return handleInternalFiles(request, env, segments, waitUntil);
+  }
+  if (segments[0] === 'internal' && segments[1] === 'file-read' && segments.length === 2) {
+    return handleFileRead(request, env);
+  }
   // The media service, before it draws a published knowledgebase's embedded file (embed-scopes.ts).
   if (segments[0] === 'internal' && segments[1] === 'embed-items' && segments.length === 2) {
     return handleEmbedItems(request, env);
@@ -389,10 +404,10 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
   }
   // A guest's delegate asks for one item's grant, and nothing else (a live embed's ticket and session).
   if (caller.person?.grantOnly && !isGrantRoute(request.method, segments)) return notFound();
-  // The data export lists, and nothing else: `GET /items`.
+  // The data export lists, and reads the files among what it lists: `GET /items` and `GET /items/:id/file`.
   if (caller.person?.export) {
-    if (segments[0] !== 'items' || segments.length !== 1 || request.method !== 'GET')
-      return notFound();
+    const reads = segments.length === 1 || (segments.length === 3 && segments[2] === 'file');
+    if (segments[0] !== 'items' || !reads || request.method !== 'GET') return notFound();
   }
   const drive: DriveTouched = new Map();
   const response = await route({ request, env, url, segments, caller, waitUntil, drive });

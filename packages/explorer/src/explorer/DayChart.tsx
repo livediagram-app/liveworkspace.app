@@ -4,7 +4,7 @@
 // against the busiest day across the list (`peak`), so rows compare at a glance. Cells take the item's own app's
 // colour, matching its mark.
 
-import type { App } from '@liveworkspace/index-client';
+import { isApp, type ItemApp } from '@liveworkspace/index-client';
 import { BRAND_APPS } from '@liveworkspace/brand';
 import { memo, type CSSProperties } from 'react';
 
@@ -13,6 +13,9 @@ export function dayLevel(opens: number, peak: number): 0 | 1 | 2 | 3 | 4 {
   if (opens <= 0 || peak <= 0) return 0;
   return Math.min(4, Math.max(1, Math.ceil((opens / peak) * 4))) as 1 | 2 | 3 | 4;
 }
+
+// A file's: slate, as its sheet is.
+const FILE_RAMP = { 400: '#94a3b8', 600: '#475569' } as const;
 
 const LEVEL_OPACITY = ['', '0.4', '0.6', '0.8', '1'] as const;
 
@@ -31,9 +34,9 @@ export const DayChart = memo(function DayChart({
 }: {
   history: readonly number[];
   peak: number;
-  app: App;
+  app: ItemApp;
 }) {
-  const { ramp } = BRAND_APPS[app];
+  const ramp = isApp(app) ? BRAND_APPS[app].ramp : FILE_RAMP;
   // The ramp's 600 on a light panel, its 400 on a dark one, so a quiet day still reads on both.
   const colours = { '--day': ramp[600], '--day-dark': ramp[400] } as CSSProperties;
   return (

@@ -52,6 +52,8 @@ import {
   type WelcomeManifest,
   type WelcomeOptions,
 } from '@liveworkspace/explorer';
+import type { FilesHost } from '@liveworkspace/explorer/files';
+import { fileIdOf } from '@/lib/explorer/file-address';
 import { createIndexClient } from '@liveworkspace/index-client';
 import { useSearchShortcut } from '@liveworkspace/explorer/search-shortcut';
 import { BrandMark } from '@livediagram/ui';
@@ -126,6 +128,8 @@ import {
 import { loadSettings, useExplorerSettingsPanel } from './useExplorerSettingsPanel';
 import { useExplorerThisBrowser } from './useExplorerThisBrowser';
 import { useOfflinePointers } from '@/lib/explorer/offline-pointers';
+import { useFileAddress } from './useFileAddress';
+import { FileNotFound } from './FileNotFound';
 import { useItemArrival } from './useItemArrival';
 import { ExplorerUnreachable } from './ExplorerUnreachable';
 import { explorerPath, linkKeeping } from './explorer-link';
@@ -360,6 +364,8 @@ export function ExplorerShell() {
     () => (identity ? { id: identity.sub, teamIds: teams.map((team) => team.id) } : null),
     [identity, teams],
   );
+  // A file open over the page, at an address of its own (useFileAddress).
+  const file = useFileAddress({ pathname, view, viewer, client, kept });
   const replaceTo = useCallback(
     (href: string) => router.replace(keepFrom(href, kept), { scroll: false }),
     [router, kept],
@@ -377,9 +383,18 @@ export function ExplorerShell() {
     // Offline's items, the pointers' once read: a door from an Offline item opens Offline.
     local: thisBrowser ? thisBrowser.items : NO_LOCAL,
     localReady: pointers.loaded,
-    view,
+    view: file.view,
     replace: replaceTo,
   });
+  const filesHost = useMemo<FilesHost>(
+    () => ({
+      getToken: workspaceToken,
+      signedIn: identityKind ? identityKind === 'account' : undefined,
+      signInHref: explorerSignInHref,
+      address: file.address,
+    }),
+    [identityKind, explorerSignInHref, file.address],
+  );
 
   // The Search panel: the bottom bar's Search, the header's and the hero's search boxes, or Cmd/Ctrl+K or Cmd/Ctrl+.
   // (not while typing or in a dialog). The boxes hold the focus themselves; the bar's button has a stand-in field take
@@ -398,14 +413,17 @@ export function ExplorerShell() {
   useSearchShortcut(openSearch);
   // Its More group: All Results for the words, and Filter This List on a list that takes a filter.
   const searchMore = useMemo(() => searchMoreFor(view), [view]);
+  const openFile = file.address.open;
   // A result: the Explorer's own addresses move inside the page, anything else (an item, a settings page) loads.
   const openResult = useCallback(
     (href: string) => {
       const path = explorerPath(href);
-      if (path !== null) router.push(keepFrom(path, kept));
+      const fileId = fileIdOf(new URL(href, window.location.href).pathname);
+      if (fileId) openFile(fileId);
+      else if (path !== null) router.push(keepFrom(path, kept));
       else window.location.assign(href);
     },
-    [router, kept],
+    [router, kept, openFile],
   );
 
   // The Settings panel in place over the Explorer, and `?settings=` opening it (useExplorerSettingsPanel).
@@ -463,7 +481,12 @@ export function ExplorerShell() {
         className="flex min-h-dvh flex-col bg-slate-50 dark:bg-slate-950"
         style={FLOOR}
       >
-        {identity && !itemArrival.pending ? (
+        {identity && file.missing ? (
+          <>
+            <ExplorerHeader app={arrived.app} search={null} settings={settingsControl} />
+            <FileNotFound />
+          </>
+        ) : identity && !itemArrival.pending && !file.pending ? (
           <Explorer
             key={identity.sub}
             app={app}
@@ -530,6 +553,7 @@ export function ExplorerShell() {
             defaultFolderOptions={defaultFolderOptionsFor(app)}
             onLensSelected={trackLens}
             onViewToggled={trackViewToggled}
+            files={filesHost}
             footer={bottomBar}
           />
         ) : (
@@ -540,7 +564,7 @@ export function ExplorerShell() {
           </>
         )}
         {/* While the Explorer is up it draws the bar itself (its footer), handing it Google Drive's sync icon. */}
-        {identity && !itemArrival.pending ? null : bottomBar({})}
+        {identity && !itemArrival.pending && !file.pending && !file.missing ? null : bottomBar({})}
         {shownSettings && signedIn ? (
           <Suspense fallback={null}>
             <SiteSettingsDialog

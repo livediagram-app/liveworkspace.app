@@ -2,7 +2,8 @@
 // (query.ts); this keeps a row the person just changed honest (renamed, moved, shared) until the list is read
 // again, and tells the suggestions which values match nothing in a list loaded whole.
 
-import { APP_KINDS, type Item } from '@liveworkspace/index-client';
+import type { Item } from '@liveworkspace/index-client';
+import { kindOfApp } from '../words';
 import type { EditedValue } from './dimensions';
 import type { Lens, LensSubject } from './types';
 
@@ -26,7 +27,7 @@ export function itemSubject(
   const mode = item.summary?.mode;
   return {
     name: item.title,
-    opensIn: APP_KINDS[item.app],
+    opensIn: kindOfApp(item.app),
     mode: typeof mode === 'string' && mode ? mode : null,
     savedAt: item.updatedAt,
     space: item.sharedVia ? 'shared' : item.teamId ? `team:${item.teamId}` : 'mine',
@@ -45,7 +46,7 @@ export function thisBrowserSubject(
 ): LensSubject {
   return {
     name: item.title,
-    opensIn: APP_KINDS[app],
+    opensIn: kindOfApp(app),
     mode: null,
     savedAt: item.updatedAt,
     space: 'mine',

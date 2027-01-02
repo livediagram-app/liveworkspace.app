@@ -1,4 +1,6 @@
 import {
+  PDF_DECODER_WORKS,
+  PDF_WASM,
   FEATHER_WORK,
   INTER_WORK,
   LUCIDE_WORK,
@@ -39,7 +41,7 @@ export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
     licence: 'MIT OR NCSA',
     carrier: 'WebAssembly modules compiled with Emscripten',
     homepage: 'https://github.com/emscripten-core/emscripten',
-    trigger: { assets: new RegExp(`${WEBP_WASM.source}|${ORT_WASM.source}`) },
+    trigger: { assets: new RegExp(`${WEBP_WASM.source}|${ORT_WASM.source}|${PDF_WASM.source}`) },
     texts: text('emscripten-3.1.28-LICENSE.txt'),
   },
   ...RESVG_WORKS,
@@ -58,4 +60,6 @@ export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
     trigger: { sources: ['../packages/document-model/src/map-geometry.generated.ts'] },
     texts: text('natural-earth-5.1.2-LICENSE.txt'),
   },
+  // The Explorer's file viewer's PDF decoders (packages/file-viewer).
+  ...PDF_DECODER_WORKS,
 ];

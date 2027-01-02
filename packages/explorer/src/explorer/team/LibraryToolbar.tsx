@@ -5,8 +5,9 @@
 // address, the Filter field and the list agree; and Sort (Last Changed or Name), kept on this device. On a phone Sort is
 // an icon button opening a sheet, with an accent dot while an order other than the default is on (Work Tracker 1516).
 
+import { FileSign } from '../../files/FileSign';
 import { useState } from 'react';
-import type { Kind } from '@liveworkspace/index-client';
+import { type Kind, isApp } from '@liveworkspace/index-client';
 import { setDimensionValues, type ParsedLens } from '../../lens';
 import { appOfKind } from '../../lens/dimensions';
 import { AppMark } from '../badges';
@@ -15,7 +16,7 @@ import { PortalMenu } from '../../ui/Menu';
 import { LazyChoiceSheet, preloadChoiceSheet } from '../../ui/lazy-choice-sheet';
 import { TOOLBAR_CONTROL } from '../../ui/classes';
 import { CaretDownIcon, CheckIcon, SortIcon } from '../../ui/icons';
-import { siteOf } from '../../words';
+import { siteOf, FILE_WORDS } from '../../words';
 import { LIBRARY_SORTS, type KindCount, type LibrarySort } from './library';
 import { Tooltip } from '@liveworkspace/ui';
 
@@ -72,8 +73,10 @@ export function KindChips({
             on={on}
             data-kind-chip={kind}
             onClick={() => pick(on ? null : kind)}
-            logo={<AppMark app={app} size={16} />}
-            label={siteOf(app).name}
+            logo={
+              isApp(app) ? <AppMark app={app} size={16} /> : <FileSign glyph="file" size={14} />
+            }
+            label={isApp(app) ? siteOf(app).name : FILE_WORDS.many}
             count={count}
           />
         );

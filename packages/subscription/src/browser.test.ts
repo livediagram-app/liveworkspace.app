@@ -2,17 +2,22 @@
 // nothing when nobody is signed in, and the way into checkout, the portal and the mock provider's pages.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSubscriptionBrowserClient, SubscriptionRequestError } from './browser';
+import { FILE_MAX_BYTES } from './image-sizes';
+import { TIER_LIMITS } from './tiers';
 
 type Seen = { url: string; init: RequestInit };
 
-function setup(answer: () => Response, options: { token?: string | null; origin?: string } = {}) {
+function setup(
+  answer: (url: string) => Response,
+  options: { token?: string | null; origin?: string } = {},
+) {
   const seen: Seen[] = [];
   const client = createSubscriptionBrowserClient({
     origin: options.origin,
     getToken: async () => (options.token === undefined ? 'token-1' : options.token),
     fetch: (async (url: string, init: RequestInit = {}) => {
       seen.push({ url, init });
-      return answer();
+      return answer(url);
     }) as typeof fetch,
   });
   return { client, seen };
@@ -51,6 +56,29 @@ describe('a page', () => {
     const { client, seen } = setup(() => Response.json({ ok: true }), { origin: `${worst}//` });
     await client.me();
     expect(seen[0]!.url).toBe(`${worst}/api/subscription/me`);
+  });
+
+  it('fills in Largest File where a service deployed before it sent none, and keeps what one sent', async () => {
+    const { fileMaxBytes: _, ...before } = TIER_LIMITS.free;
+    const mine = { owner: 'p:user_ada', limits: before };
+    const garden = { owner: 't:team_1', limits: { ...TIER_LIMITS.pro, fileMaxBytes: 7 } };
+    const { client } = setup((url) =>
+      Response.json(
+        url.includes('/me')
+          ? { personal: mine, teams: [garden] }
+          : url.includes('/team')
+            ? { team: mine }
+            : url.includes('team_2')
+              ? { owner: 't:team_2', limits: null }
+              : mine,
+      ),
+    );
+    const me = await client.me();
+    expect(me?.personal.limits).toEqual(TIER_LIMITS.free);
+    expect(me?.teams[0]?.limits.fileMaxBytes).toBe(7);
+    expect((await client.ownerView('p:user_ada'))?.limits?.fileMaxBytes).toBe(FILE_MAX_BYTES);
+    expect((await client.ownerView('t:team_2'))?.limits).toBeNull();
+    expect((await client.team('team_1'))?.limits.fileMaxBytes).toBe(FILE_MAX_BYTES);
   });
 
   it('asks nothing when nobody is signed in: reads are null, writes are refused', async () => {

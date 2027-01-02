@@ -18,11 +18,14 @@ const CRC_TABLE = (() => {
   return table;
 })();
 
-export function crc32(bytes: Uint8Array): number {
-  let crc = 0xffffffff;
+// The running value over more bytes, from 0xffffffff.
+function crcOver(bytes: Uint8Array, from: number): number {
+  let crc = from;
   for (let i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]!) & 0xff]! ^ (crc >>> 8);
-  return (crc ^ 0xffffffff) >>> 0;
+  return crc;
 }
+
+export const crc32 = (bytes: Uint8Array): number => (crcOver(bytes, 0xffffffff) ^ 0xffffffff) >>> 0;
 
 // ---------- Times ----------------------------------------------------------------------------------------------
 
@@ -63,7 +66,55 @@ async function deflateRaw(bytes: Uint8Array): Promise<Uint8Array> {
 }
 
 /** A file ready to append: its local header and data, and its directory entry once its offset is known. */
-export type ZipFile = { bytes: Uint8Array[]; length: number; entry: Omit<ZipEntry, 'offset'> };
+export type ZipFile = {
+  bytes: Uint8Array[];
+  /** What follows them, read as it is appended: a file too large to hold (`zipStream`). */
+  rest?: () => Promise<ReadableStream<Uint8Array>>;
+  length: number;
+  entry: Omit<ZipEntry, 'offset'>;
+};
+
+/**
+ * A file stored as it is without ever being held: read once for its CRC, which the header before it says, and again as it
+ * is appended. `open` gives its bytes from the start each time.
+ */
+export async function zipStream(
+  name: string,
+  open: () => Promise<ReadableStream<Uint8Array>>,
+  at: number,
+): Promise<ZipFile> {
+  let crc = 0xffffffff;
+  let size = 0;
+  for await (const chunk of chunksOf(await open())) {
+    crc = crcOver(chunk, crc);
+    size += chunk.length;
+  }
+  const { time, date } = dosDateTime(at);
+  const entry = {
+    name,
+    method: STORED,
+    crc: (crc ^ 0xffffffff) >>> 0,
+    compressedSize: size,
+    size,
+    time,
+    date,
+  } satisfies ZipFile['entry'];
+  const header = localHeader(entry);
+  return { bytes: [header], rest: open, length: header.length + size, entry };
+}
+
+export async function* chunksOf(stream: ReadableStream<Uint8Array>): AsyncGenerator<Uint8Array> {
+  const reader = stream.getReader();
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return;
+      yield value;
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
+}
 
 /**
  * One file as the zip holds it. `store` keeps it as it is (a picture); otherwise it is deflated, unless that would

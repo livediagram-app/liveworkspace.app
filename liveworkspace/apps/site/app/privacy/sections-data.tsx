@@ -164,12 +164,23 @@ export const DATA_SECTIONS: LegalSection[] = [
           and belong to you or to the space you saved them in.
         </li>
         <li>
-          <strong>Images and files you upload</strong> are kept in Cloudflare object storage, with
-          the file&rsquo;s original name. Before a picture (JPEG, PNG, WebP or GIF) is stored,
-          identifying metadata such as GPS location and camera details is stripped from it; a PDF,
-          or a PNG, WebP or GIF that is damaged, is stored as it was uploaded. We also draw and keep
-          preview pictures of your documents there, for their cards and links. An uploaded image
-          that no document uses is removed by a daily clean-up once it is more than 30 days old.
+          <strong>Images and files you add inside a document</strong> are kept in Cloudflare object
+          storage, with the file&rsquo;s original name. Before a picture (JPEG, PNG, WebP or GIF) is
+          stored, identifying metadata such as GPS location and camera details is stripped from it;
+          a PDF, or a PNG, WebP or GIF that is damaged, is stored as it was uploaded. We also draw
+          and keep preview pictures of your documents there, for their cards and links. An uploaded
+          image that no document uses is removed by a daily clean-up once it is more than 30 days
+          old.
+        </li>
+        <li>
+          <strong>Files you upload to the Explorer</strong> are kept in Cloudflare object storage,
+          each exactly as you sent it, with its name, size and type, who uploaded it and the space
+          and folder it is in. Nothing is taken out of it: a photo keeps what the camera saved in
+          it, which can include where it was taken, and whoever can open the file can download it
+          with that in it. We also keep a small picture of a photo, PDF or video for its card. A
+          file is kept until it is deleted for good, after the same days in the Trash as your
+          documents. An upload that never finishes is removed by a daily clean-up once it is a day
+          old.
         </li>
         <li>
           <strong>Walkthroughs you record.</strong> Calls are never recorded. A walkthrough is

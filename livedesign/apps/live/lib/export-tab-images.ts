@@ -6,6 +6,7 @@
 // onto the export canvas without tainting it — then decode it to an
 // HTMLImageElement for the canvas path. Browser-only (uses Image / FileReader);
 // never reached in the no-DOM test runs.
+import { linkedFileHrefKey, linkedFilesIn } from '@liveworkspace/element-model/linked-file';
 import { pageImageIds, photosOf, type Tab } from '@livedesign/design';
 import {
   addLivePictures,
@@ -44,13 +45,19 @@ function tabImageIds(tab: Pick<Tab, 'elements' | 'pages'>): string[] {
   );
 }
 
+/** The Explorer's files a tab shows, by the keys their drawing asks for. */
+const tabFileKeys = (tab: Pick<Tab, 'elements'>): string[] =>
+  linkedFilesIn(tab.elements).map((file) => linkedFileHrefKey(file.id));
+
 /** Those ids, and each photo page's preview, sorted and joined: the key a tab's bitmaps are fetched on, so an edit
  *  that moves a shape, or one on another tab, does not fetch every photo again. */
 export function tabImageKey(tab: Pick<Tab, 'elements' | 'pages' | 'photos'>): string {
   const previews = Object.entries(photosOf(tab)).flatMap(([pageId, p]) =>
     p.preview ? [`${photoImageKey(pageId)}:${p.preview}`] : [],
   );
-  return [...tabImageIds(tab), ...embeddedFileIds(tab.elements), ...previews].sort().join(',');
+  return [...tabImageIds(tab), ...embeddedFileIds(tab.elements), ...tabFileKeys(tab), ...previews]
+    .sort()
+    .join(',');
 }
 
 // Identify + de-duplicate the image ids on a tab (tabImageIds), fetch + decode each once,
@@ -100,6 +107,14 @@ export async function loadTabImages(
     }),
   );
   await embeds;
+  // Files from the Explorer, each with this person's own access (liveworkspace/docs/specs/004-index/linked-files.md
+  // "Exports and everywhere else"); one left out is drawn as its quiet box.
+  if (tabFileKeys(tab).length > 0) {
+    const files = await import('@liveworkspace/workbench/components/linked-file/linked-file-export')
+      .then((m) => m.linkedFileExports(tab.elements))
+      .catch(() => []);
+    for (const { key, href, image } of files) map.set(key, { href, image });
+  }
   return map;
 }
 

@@ -16,7 +16,7 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from 'react';
-import type { App } from '@liveworkspace/index-client';
+import { type ItemApp, FILE_KIND } from '@liveworkspace/index-client';
 import { BrandGlyph } from '@liveworkspace/brand';
 import type { ShownItem } from '../data/overlay';
 import { canBringBackItem } from '@liveworkspace/api-schema/archive-rules';
@@ -42,7 +42,7 @@ export type DogEarSize = 'card' | 'compact' | 'mini';
 
 /** The custom properties that light a sheet by its app: the folder's light for a folder of that one app, and the
  *  fold's underside (its colour, and a step of it over the surface where the fold turns). */
-export function dogEarTint(app: App): CSSProperties {
+export function dogEarTint(app: ItemApp): CSSProperties {
   const fold = (dark: boolean) =>
     `color-mix(in oklab, ${prismColour(app, dark)} ${dark ? 55 : 35}%, ${dark ? 'var(--color-slate-800)' : '#ffffff'})`;
   return {
@@ -81,7 +81,7 @@ export function DogEar({
   children,
 }: {
   attrs: HTMLAttributes<HTMLDivElement> & Record<`data-${string}`, string | undefined>;
-  app: App;
+  app: ItemApp;
   size?: DogEarSize;
   selected?: boolean;
   trashed?: boolean;
@@ -363,6 +363,7 @@ export const FileCard = memo(function FileCard({
               <span className="pointer-events-auto flex min-w-0 flex-1">
                 <InlineRenameInput
                   initial={item.title}
+                  file={item.kind === FILE_KIND}
                   ariaLabel={`Rename ${title}`}
                   onCommit={bits.commitRename}
                   onCancel={bits.cancelRename}

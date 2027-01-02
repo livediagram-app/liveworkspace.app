@@ -2,7 +2,7 @@
 
 Follow the references below only as needed; never upfront.
 
-- ./images.md - when working on Image element + per-owner gallery: Image element + per-owner R2-backed gallery with dedupe, the `image_refs` reference index and unused-image retention
+- ./images.md - when working on Image element + per-owner gallery: Image element + per-owner R2-backed gallery with dedupe, the `image_refs` reference index and unused-image retention; a file linked from the Explorer (`linkedFile`)
 - ./image-search.md - when working on Image search: the image picker's Search tab, finding openly licensed pictures on Openverse from the browser, copying a pick into the gallery through the import image pipeline, and the `credit` it leaves on the element
 - ./blueprints/README.md - when implementing or changing an element from its blueprint
 - ./annotations.md - when working on Annotations: Palette marker (themed circle + note glyph): hover to read its note, click to edit

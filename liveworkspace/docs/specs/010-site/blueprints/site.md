@@ -264,7 +264,7 @@ glyph-per-module split (#1525) saved 2.8 KiB. `/explorer` is below its baseline 
 panels moved out of its first load. The page's HTML (51.7 KiB gzipped on `/`) is not part of this budget.
 
 The site's `build` ends with `scripts/first-load-budget.ts` (`lib/first-load/budget.ts`): it sums the same numbers
-from `out/` and fails the build when `/` passes 216 KiB or `/explorer` 390 KiB. `app/first-load-lazy.test.ts` keeps
+from `out/` and fails the build when a page passes its budget (`/` 217 KiB, `/explorer` 397). `app/first-load-lazy.test.ts` keeps
 the error files' imports light and the check in the build.
 
 **The root error boundary reads light or dark off the page it replaces (2026-11-14, Work Tracker 772).**
@@ -293,6 +293,13 @@ dialog. What the view needs before the card (`useTeamDetails`, `teamHeadline`, `
 `teams/team-details.ts`, and the card is a `lazy` import inside `Suspense`, its members skeleton standing in, fetched
 by the Explorer's idle preload with the lazy sections. Measured the same way: 380.5 to 377.5 KiB (386,555 bytes), the
 same 19 scripts. `panes-lazy-load.test.ts` keeps the card out of a static import. The budget stays at 380 KiB.
+
+**Files raise `/explorer` to 397 KiB (2027-01-01, Work Tracker 1709).** Uploaded files took `/explorer` from 386.8 KiB in 25
+scripts to 394.9 in 27. What a page pays with no file on it is what every list, menu and folder needs before one is there: a
+file's word and sign, the Upload Files row, the places that take a drop, the guard that keeps a stray one from leaving the page,
+and a file's address (6.7 KiB together), and two more cuts Turbopack made (1.4 KiB). Everything else is fetched with the first
+file: its picture on a card (`FilePicture`), the queue and the walk of a dropped folder, what draws thumbnails, the uploads
+panel, the viewer and its dialogs.
 
 **Suggested edits in the Inbox (2026-11-22, Work Tracker 1362).** The Inbox's suggested edits and the toasts' page
 column took `/explorer` to 389,325 bytes (380.2 KiB), over its budget. The Inbox pane is already its own chunk, so the
@@ -892,13 +899,14 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 
 The site keeps nothing on a server. In the browser:
 
-| Key                                 | Storage          | Written by                   | Holds                                                 |
-| ----------------------------------- | ---------------- | ---------------------------- | ----------------------------------------------------- |
-| `liveworkspace:explorer-app`        | `localStorage`   | `lib/explorer/arrival.ts`    | the last app the person came from                     |
-| the device preferences key per host | `localStorage`   | `@liveworkspace/settings-ui` | device settings (read by `lib/explorer/telemetry.ts`) |
-| `liveworkspace:handoff`             | `sessionStorage` | `lib/accounts.ts`            | the hand-off bind for this tab                        |
-| `liveworkspace:google`              | `sessionStorage` | `sign-in-flow-model.ts`      | the Google return-trip mark                           |
-| `liveworkspace:drive-consent`       | `sessionStorage` | `lib/drive/pages.ts`         | the Drive consent's state and return path             |
+| Key                                   | Storage          | Written by                   | Holds                                                 |
+| ------------------------------------- | ---------------- | ---------------------------- | ----------------------------------------------------- |
+| `liveworkspace:explorer-app`          | `localStorage`   | `lib/explorer/arrival.ts`    | the last app the person came from                     |
+| the device preferences key per host   | `localStorage`   | `@liveworkspace/settings-ui` | device settings (read by `lib/explorer/telemetry.ts`) |
+| `liveworkspace:handoff`               | `sessionStorage` | `lib/accounts.ts`            | the hand-off bind for this tab                        |
+| `liveworkspace:share-password:<code>` | `localStorage`   | `SharedFilePage.tsx`         | the password that opened a file's link                |
+| `liveworkspace:google`                | `sessionStorage` | `sign-in-flow-model.ts`      | the Google return-trip mark                           |
+| `liveworkspace:drive-consent`         | `sessionStorage` | `lib/drive/pages.ts`         | the Drive consent's state and return path             |
 
 Every access is wrapped so a blocked storage reads as empty.
 
@@ -926,7 +934,9 @@ Every access is wrapped so a blocked storage reads as empty.
 `liveworkspace/apps/site/wrangler.toml`, account `851be7d244b76a6557bcbe6c4ded80f5`, main `worker/index.ts`, compatibility date `2026-05-29`.
 
 The script ([Markdown for agents](../markdown-for-agents.md)) is `negotiatePage` from `@liveworkspace/agent-markdown/negotiate`
-over the `ASSETS` binding. It runs first only on the Markdown pages; `agent-markdown.test.ts` pins `run_worker_first`
+over the `ASSETS` binding. It runs first only on the Markdown pages and on a file's address (`/file/*`), which it answers
+with that address's one static page (`filePageFor`: `/explorer/file`, or `/file/share` for a link) under `X-Robots-Tag: noindex,
+nofollow` and `Referrer-Policy: no-referrer`; `agent-markdown.test.ts` pins `run_worker_first`
 in both environments to the sitemap's pages but the build's `--skip` (`/community`, `/status`, `/telemetry`), plus
 `/pricing`. The build writes the Markdown after `scripts/first-load-budget.ts`
 (`packages/agent-markdown/scripts/agent-markdown.ts --out out --name liveworkspace --skip … --link 'Help Centre=/help/llms.txt'`).

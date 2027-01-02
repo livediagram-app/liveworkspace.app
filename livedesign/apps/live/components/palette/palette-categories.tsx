@@ -154,7 +154,7 @@ export const PALETTE_CATEGORIES: {
     label: 'Media',
     group: 2,
     description:
-      'Pictures and figures: an uploaded image or a circular avatar; in Pages, embeds and a Link Card.',
+      'Pictures and figures: an uploaded image or a circular avatar; in Pages, files, embeds and a Link Card.',
     icon: <MediaTabIcon />,
   },
   {

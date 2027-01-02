@@ -9,6 +9,7 @@ import {
   APP_FILE_FORMATS,
   bytesToBase64Url,
   type AppName,
+  type MirrorApp,
   type MirrorFolder,
   type MirrorItem,
 } from '@liveworkspace/drive';
@@ -16,6 +17,7 @@ import { fakePngBase64Url, FakeGoogle } from '@liveworkspace/drive/fake-google';
 import { importDriveKey, openRefreshToken, sealRefreshToken } from '@liveworkspace/drive/server';
 import { IndexError } from '@liveworkspace/index-client';
 import type { AppDoors, ImportAnswer } from './app-doors';
+import type { UploadedFiles } from './uploaded-files';
 import type {
   IndexApi,
   Picture,
@@ -121,7 +123,7 @@ class FakeIndex implements IndexApi {
     this.clock = clock;
   }
 
-  addItem(input: Partial<IndexItem> & { name: string; app?: AppName }): IndexItem {
+  addItem(input: Partial<IndexItem> & { name: string; app?: MirrorApp }): IndexItem {
     const now = this.clock.now();
     const item: IndexItem = {
       id: input.id ?? `item${++this.seq}`,
@@ -356,6 +358,18 @@ export function harness(options: { budget?: number } = {}) {
   let budget = options.budget;
   const index = new FakeIndex(clock);
   const doors = new FakeDoors(index);
+  // The uploaded files' bytes by item, as the media service gives them.
+  const uploaded = new Map<string, { text: string; mimeType: string }>();
+  const opened: { space: string; adminId: string; id: string }[] = [];
+  const uploads: UploadedFiles = {
+    open: async (space, id) => {
+      opened.push({ space: space.id, adminId: space.adminId, id });
+      const file = uploaded.get(id);
+      if (!file) return null;
+      const bytes = new TextEncoder().encode(file.text);
+      return { stream: new Blob([bytes]).stream(), size: bytes.length, mimeType: file.mimeType };
+    },
+  };
   const alarm = new FakeAlarm();
   const sql = nodeSql();
   const store = new MirrorStore(sql);
@@ -373,6 +387,7 @@ export function harness(options: { budget?: number } = {}) {
     environment: 'development',
     index,
     doors,
+    files: uploads,
     rasterise: async () => fakePngBase64Url(440),
     now: clock.now,
     newMeter: () => {
@@ -388,7 +403,7 @@ export function harness(options: { budget?: number } = {}) {
     mirror = new Mirror(depsOf(current));
     return mirror;
   };
-  const requests = () => googleRequests + index.requests + doors.requests;
+  const requests = () => googleRequests + index.requests + doors.requests + opened.length;
 
   async function connect(user = GOOGLE_USER) {
     const admin = { id: PERSON, name: 'Ada Lovelace' };
@@ -468,6 +483,8 @@ export function harness(options: { budget?: number } = {}) {
     clock,
     google,
     index,
+    uploaded,
+    opened,
     doors,
     alarm,
     sql,

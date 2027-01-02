@@ -14,11 +14,12 @@ import {
   expectedItemParent,
   fileState,
   rowKey,
+  UPLOADED_FILE,
   type DriveRow,
   type MirrorItem,
   type OutboundOp,
 } from '@liveworkspace/drive';
-import { DriveApiError, type DriveFile } from '@liveworkspace/drive/server';
+import { DriveApiError, type DriveContent, type DriveFile } from '@liveworkspace/drive/server';
 import { driveLog, driveWarn, errorKind } from '../log';
 import { PassAborted } from './context';
 import { BudgetSpent } from './meter';
@@ -54,7 +55,23 @@ function rowFromFile(
 
 // The file's contents and thumbnail, or null when the app no longer has the item. `updatedAt` is the later of the
 // content's version and the index's (a rename moves the index's without a save), so the next pass sees it mirrored.
-async function contentFor(state: PassState, item: MirrorItem) {
+async function contentFor(
+  state: PassState,
+  item: MirrorItem,
+): Promise<{
+  content: DriveContent;
+  mimeType: string;
+  updatedAt: number;
+  thumbnailPng: string | null;
+} | null> {
+  if (item.app === UPLOADED_FILE) {
+    state.rt.meter.charge();
+    const file = await state.rt.deps.files.open(state.rt.space, item.id);
+    if (!file) return null;
+    // Drive makes its own thumbnail of a file it knows.
+    const { mimeType, ...content } = file;
+    return { content, mimeType, updatedAt: item.updatedAt, thumbnailPng: null };
+  }
   const { doors } = state.rt;
   const { rasterise } = state.rt.deps;
   const exported = await doors.exportFile(item.app, item.id);
@@ -70,7 +87,8 @@ async function contentFor(state: PassState, item: MirrorItem) {
     driveWarn('thumbnail-failed', { id: item.id, error: errorKind(err) });
   }
   return {
-    text: exported.body,
+    content: exported.body,
+    mimeType: APP_FILE_FORMATS[item.app].mimeType,
     updatedAt: Math.max(exported.version, item.updatedAt),
     thumbnailPng,
   };
@@ -92,8 +110,8 @@ async function createItemFile(
   const file = await state.rt.drive.createFile({
     name: driveFileName(item.app, item.name),
     parentId,
-    mimeType: APP_FILE_FORMATS[item.app].mimeType,
-    content: content.text,
+    mimeType: content.mimeType,
+    content: content.content,
     thumbnailPng: content.thumbnailPng,
     appProperties: {
       [DRIVE_PROP_ITEM_ID]: item.id,
@@ -176,9 +194,9 @@ async function runOp(state: PassState, op: OutboundOp): Promise<boolean> {
           ...(op.untrash ? { trashed: false } : {}),
           ...(content
             ? {
-                content: content.text,
+                content: content.content,
                 thumbnailPng: content.thumbnailPng,
-                mimeType: APP_FILE_FORMATS[op.item.app].mimeType,
+                mimeType: content.mimeType,
               }
             : {}),
         });

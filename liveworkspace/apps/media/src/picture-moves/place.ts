@@ -103,7 +103,7 @@ async function letGo(env: Env, image: ImageRow, now: number): Promise<void> {
 }
 
 /** Places one picture `moveWhole` left: its files are given the new gallery's own copy, made when it has none. Past the
- *  gallery's Image Storage if need be: the caps limit uploads, and a move never loses a picture. `copied` when bytes were
+ *  gallery's File Storage if need be: the caps limit uploads, and a move never loses a picture. `copied` when bytes were
  *  stored, null when the picture's bytes are missing (nothing changes). */
 export async function placeOne(
   env: Env,

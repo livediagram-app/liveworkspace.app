@@ -36,7 +36,8 @@ import {
   readObject,
   unauthorized,
 } from './http';
-import { loadItem, type Loaded } from './access';
+import type { Access } from './rows';
+import { loadAppItem, type AppItemRow } from './access';
 import { tellApp } from './notices';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -57,8 +58,8 @@ async function reach(
   id: string,
   need: 'view' | 'edit',
   whole: boolean,
-): Promise<Loaded | Response> {
-  const loaded = await loadItem(ctx.env, id, ctx.caller, need);
+): Promise<{ row: AppItemRow; access: Access } | Response> {
+  const loaded = await loadAppItem(ctx.env, id, ctx.caller, need);
   if (loaded instanceof Response) return loaded;
   if (whole && loaded.access.tabId !== null) return forbidden();
   return loaded;

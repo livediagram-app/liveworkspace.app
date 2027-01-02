@@ -40,6 +40,7 @@ import {
   type SpaceDash,
   type SpaceDashLinkLevel,
   type UpdateFolderInput,
+  type ItemApp,
 } from '@liveworkspace/index-client';
 import {
   compareTrashDue,
@@ -228,7 +229,7 @@ export function createFakeIndex(
     return item;
   };
 
-  const pinnedItems = (app?: App) =>
+  const pinnedItems = (app?: ItemApp) =>
     pins.flatMap((id) => {
       const item = items.find((i) => i.id === id);
       return item && item.trashedAt === null && !item.archivedAt && (!app || item.app === app)
@@ -540,7 +541,7 @@ export function createFakeIndex(
                   grew = true;
                 }
             }
-            const apps: Partial<Record<App, number>> = {};
+            const apps: Partial<Record<ItemApp, number>> = {};
             for (const i of items)
               if (i.folderId && tree.has(i.folderId) && i.trashedAt === null)
                 apps[i.app] = (apps[i.app] ?? 0) + 1;
@@ -626,6 +627,7 @@ export function createFakeIndex(
           return item ? [{ ...item }] : [];
         }),
       })),
+    recordOpen: (id: string) => answer('recordOpen', [id], undefined, () => undefined),
     updateItem: (id: string, input: Partial<Item>) =>
       answer('updateItem', [id, input], undefined, () => {
         const item = find(id);

@@ -8,12 +8,12 @@ side imports, so a change here is a change there.
 
 | Term   | Meaning                                                                                                |
 | ------ | ------------------------------------------------------------------------------------------------------ |
-| item   | One Canvas, Plan, Document, Design, Space, Knowledgebase, Site or Person. Its id is a UUID the index   |
-|        | gives it when it is made.                                                                              |
+| item   | One Canvas, Plan, Document, Design, Space, Knowledgebase, Site or Person, or one uploaded file. Its id |
+|        | is a UUID the index gives it when it is made (a file's, its uploader's browser).                       |
 | app    | `livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `livehuddle`, `liveknowledge`,            |
-|        | `livesites` or `livemanage` (below).                                                                   |
+|        | `livesites` or `livemanage` (below). A file's is `liveworkspace`: the platform's own, no app.          |
 | kind   | `canvas`, `plan`, `document`, `design`, `space`, `knowledgebase`, `site` or `person`: one per app, the |
-|        | word people see.                                                                                       |
+|        | word people see. And `file`, for what was uploaded.                                                    |
 | person | Who is asking: an account (`user_…`) or a guest (`guest_…`). The same id in every app.                 |
 | index  | The service at `liveworkspace.app/api/index` and its database. The only record of everything           |
 |        | about an item except its content.                                                                      |
@@ -171,12 +171,29 @@ and cookie have lapsed, so no app can be handed the id again, and accounts asks 
 ([accounts.md](../003-accounts/accounts.md#guests-who-never-come-back) "Guests who never come back"): every item it
 owns goes, as a closed account's do ([Closing an account](#closing-an-account)).
 
+An uploaded **file** (its kind `file`, its app `liveworkspace`, `FILE_APP`) is an item of the platform's own
+([files.md](../006-media/files.md)). It is listed, moved, renamed, shared, archived, trashed, restored, copied and searched as
+every item is, by the same routes and rules, with these differences:
+
+- It is made by the media service once its bytes are whole, never by `POST /items`, and its bytes are copied and purged
+  there, where an app would be asked for its content.
+- Its name is its own in its folder, and its extension stays through a rename. The answer to a create, a copy, a rename, a move
+  or a restore says the name it has.
+- Its links are an Editor's or a Viewer's, a Viewer's when no level is named.
+- What only an app's item has (a grant, connected tabs, calls, approvals, sends, webhooks, Live Data, automation targets)
+  answers as missing.
+- It is listed only to a caller that sends `X-Index-Files`, as every client of `@liveworkspace/index-client` does. A page or a
+  tool from before files is listed none of them.
+
+`items` takes `liveworkspace` and `file` since the fifth rebuild (`0055_items_files.sql`, rehearsed on a production export
+before it deploys: [blueprints/items.md](blueprints/items.md#rebuilding-items)).
+
 ## Items
 
 ```ts
 type Item = {
   id: string;
-  app: App;
+  app: App | 'liveworkspace';
   kind: Kind;
   title: string;
   ownerId: string; // the person who owns it
@@ -603,7 +620,7 @@ What a space's Dashboard tab reads from the index (one-explorer.md "[A space's
 Dashboard](one-explorer.md#a-spaces-dashboard)"). The shapes and limits are `@liveworkspace/index-client`'s
 `space-dash.ts`.
 
-- **`GET /space-dash?team=<id>`** (no `team`: the person's own space; `all=1`: every space the person is in at once, their own and each team's, each list bounded per space, the spaces going in as one `json_each` parameter, so it holds at the most teams an account may join, for Home's widgets) → `{items, added, changed, today, recent, activity,
+- **`GET /space-dash?team=<id>`** (no `team`: the person's own space; `all=1`: every space the person is in at once, their own and each team's, each list bounded per space, the spaces going in as one `json_each` parameter, so it holds at the most teams an account may join, for Home's widgets) → `{items, added, changed, today, files, recent, activity,
 trash, links}`.
   A team the person is not in now (the token's claim, then accounts asked once, as `inTeamNow`) is 404 `not_found`,
   the same answer as a team that doesn't exist; a `team` that is no id is 400 `invalid_team`. A guest has a space of

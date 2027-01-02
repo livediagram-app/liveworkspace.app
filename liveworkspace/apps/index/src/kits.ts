@@ -34,7 +34,7 @@ import { isInOwnSpace } from './my-work';
 import { newFilePlace } from './new-file-place';
 import { settleOwnSpace } from './own-spaces';
 import { drainTombstonesSoon, purgeRows } from './purge';
-import { getItemRow, type ItemRow } from './rows';
+import { getAppItemRow, type AppItemRow } from './access';
 
 export async function handleKits(ctx: PersonContext): Promise<Response> {
   const { request, segments, person } = ctx;
@@ -91,11 +91,11 @@ async function newFolder(
 
 // An item that counts as a run's part: live, made by the person, in the run's folder, of the part's app.
 const isOwnPart = (
-  row: ItemRow | null,
+  row: AppItemRow | null,
   person: Person,
   folderId: string,
   part: KitPart,
-): row is ItemRow =>
+): row is AppItemRow =>
   !!row &&
   row.owner_id === person.id &&
   row.folder_id === folderId &&
@@ -111,13 +111,13 @@ async function madeParts(
   folderId: string,
   project: string,
   made: Record<string, string>,
-): Promise<Map<string, ItemRow>> {
-  const out = new Map<string, ItemRow>();
+): Promise<Map<string, AppItemRow>> {
+  const out = new Map<string, AppItemRow>();
   await Promise.all(
     kit.parts.map(async (part) => {
       const id = made[part.slot];
       if (!id) return;
-      const row = await getItemRow(env, id);
+      const row = await getAppItemRow(env, id);
       if (isOwnPart(row, person, folderId, part)) out.set(part.slot, row);
     }),
   );
@@ -134,7 +134,7 @@ async function partsUnheard(
   kit: Kit,
   folderId: string,
   project: string,
-  out: Map<string, ItemRow>,
+  out: Map<string, AppItemRow>,
 ): Promise<void> {
   const missing = kit.parts.filter((part) => !out.has(part.slot));
   if (missing.length === 0) return;
@@ -149,7 +149,7 @@ async function partsUnheard(
     for (const found of results) {
       if (taken.has(found.id) || found.app !== part.app) continue;
       if (found.title !== kitPartTitle(project, part)) continue;
-      const row = await getItemRow(env, found.id);
+      const row = await getAppItemRow(env, found.id);
       if (!isOwnPart(row, person, folderId, part)) continue;
       taken.add(row.id);
       out.set(part.slot, row);
@@ -167,7 +167,7 @@ async function makePart(
   project: string,
   part: KitPart,
   connect: TemplateConnect[] = [],
-): Promise<ItemRow | null> {
+): Promise<AppItemRow | null> {
   const res = await callAppForJson(
     env,
     part.app,
@@ -182,7 +182,7 @@ async function makePart(
     KIT_CREATE_TIMEOUT_MS,
   );
   const id = res.ok ? res.body.id : undefined;
-  const row = isId(id) ? await getItemRow(env, id) : null;
+  const row = isId(id) ? await getAppItemRow(env, id) : null;
   if (isOwnPart(row, person, folderId, part)) return row;
   console.warn('[kits] part not made', {
     app: part.app,
@@ -226,7 +226,7 @@ async function startKit(ctx: PersonContext): Promise<Response> {
 
   const made = input.folderId
     ? await madeParts(env, person, kit, folder.id, input.name, input.made ?? {})
-    : new Map<string, ItemRow>();
+    : new Map<string, AppItemRow>();
   const missing = kit.parts.filter((part) => !made.has(part.slot));
   // The parts that show no other first, at once; then each that does (a Site), told of the parts it shows that were
   // made, so it never links one that is not there (kits.md "Links between parts").
@@ -281,9 +281,9 @@ async function removeKit(ctx: PersonContext): Promise<Response> {
   if (!folder) return notFound('folder_not_found');
   // Only the person's own items in the run's folder; anything else named is left alone.
   const rows = (
-    await Promise.all(Object.values(input.made).map((id) => getItemRow(env, id)))
+    await Promise.all(Object.values(input.made).map((id) => getAppItemRow(env, id)))
   ).filter(
-    (row): row is ItemRow => !!row && row.owner_id === person.id && row.folder_id === folder.id,
+    (row): row is AppItemRow => !!row && row.owner_id === person.id && row.folder_id === folder.id,
   );
   if (rows.length > 0) {
     await purgeRows(

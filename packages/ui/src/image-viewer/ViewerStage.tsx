@@ -4,14 +4,22 @@
 // picture, fitted to the room left by the top bar, drawn at the view's zoom and pan. While its address loads, a spinner;
 // once it has loaded, it fades in; one that can't be shown says so in its place. The ground fades as a finger pulls a
 // fitted picture down to close it.
-import { useEffect, useState, type RefObject } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { lucideImage } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '../icons/lucide-glyph';
 import { Spinner } from '../Spinner';
 import { useViewerGestures } from './use-viewer-gestures';
 import { useViewerSource, warnMissing } from './use-viewer-source';
 import type { ViewerImage } from './types';
-import { fitSize, type Size, type View } from './zoom';
+import type { ZoomView } from './use-zoom-view';
+import { fitSize, type Size } from './zoom';
 
 const BrokenIcon = /* @__PURE__ */ lucideGlyph(lucideImage, 24);
 
@@ -34,26 +42,32 @@ export function useRoomSize(room: RefObject<HTMLElement | null>): Size {
   return size;
 }
 
+// The image viewer's own room: under its top bar, between its arrows.
+const ROOM = 'inset-x-4 bottom-4 top-14 sm:inset-x-16';
+
 export function ViewerStage({
   image,
-  view,
-  setView,
-  natural,
-  onNatural,
+  zoomed: { view, setView, natural, setNatural },
   room,
   roomSize,
   onMove,
   onClose,
+  roomClassName = ROOM,
+  loadingFace,
+  onMissing,
 }: {
   image: ViewerImage;
-  view: View;
-  setView: (next: View) => void;
-  natural: Size | null;
-  onNatural: (size: Size) => void;
+  zoomed: ZoomView;
   room: RefObject<HTMLDivElement | null>;
   roomSize: Size;
   onMove: (dir: 1 | -1) => void;
   onClose: () => void;
+  /** Where the room stands in the stage, for a host with bars of its own. */
+  roomClassName?: string;
+  /** Drawn while the picture loads, in place of the spinner. */
+  loadingFace?: ReactNode;
+  /** The host's own word on a picture that can't be shown: told once it can't, it draws it, and this draws nothing. */
+  onMissing?: () => void;
 }) {
   const source = useViewerSource(image);
   // Whether the <img> has loaded (ready: fade in) or failed to.
@@ -72,6 +86,14 @@ export function ViewerStage({
   const missing = source.state === 'missing' || state === 'failed';
   const loading = !missing && state !== 'ready';
   const zoomed = view.scale > 1;
+  // Told once for each picture that can't be shown, whatever the host hands in on a later render.
+  const tell = useRef(onMissing);
+  useLayoutEffect(() => {
+    tell.current = onMissing;
+  });
+  useEffect(() => {
+    if (missing) tell.current?.();
+  }, [missing, image.key]);
 
   return (
     <>
@@ -90,22 +112,23 @@ export function ViewerStage({
         ref={room}
         data-viewer-room=""
         {...handlers}
-        className={`absolute inset-x-4 bottom-4 top-14 flex touch-none select-none items-center justify-center sm:inset-x-16 ${
+        className={`absolute ${roomClassName} flex touch-none select-none items-center justify-center ${
           zoomed ? 'cursor-grab active:cursor-grabbing' : ''
         }`}
       >
         {source.state === 'shown' && !missing ? (
           <img
-            key={image.key}
+            key={source.url}
             src={source.url}
             alt={image.alt ?? image.name}
             draggable={false}
             onLoad={(e) => {
               const el = e.currentTarget;
-              onNatural({ width: el.naturalWidth, height: el.naturalHeight });
+              setNatural({ width: el.naturalWidth, height: el.naturalHeight });
               setDrawn({ key: image.key, state: 'ready' });
             }}
             onError={() => {
+              if (source.again()) return;
               warnMissing(image.key);
               setDrawn({ key: image.key, state: 'failed' });
             }}
@@ -122,7 +145,8 @@ export function ViewerStage({
             }}
           />
         ) : null}
-        {loading ? (
+        {loading && loadingFace !== undefined ? loadingFace : null}
+        {loading && loadingFace === undefined ? (
           <span
             role="status"
             aria-label="Loading image"
@@ -132,7 +156,7 @@ export function ViewerStage({
             <Spinner size={28} />
           </span>
         ) : null}
-        {missing ? (
+        {missing && !onMissing ? (
           <span
             role="img"
             aria-label={`${image.name}: this image can't be shown`}

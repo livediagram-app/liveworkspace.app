@@ -7,7 +7,6 @@ import {
   compare,
   foreignKeyProblems,
   itemsDescendants,
-  LATEST_REBUILD_MIGRATION,
   rowCounts,
   snapshot,
 } from '../scripts/items-rebuild-check';
@@ -18,11 +17,14 @@ import { body, call, makeItem, person, useHarness } from './test-support';
 // the rebuild keeps every row of items and of every table that cascades from it, with their indexes, foreign keys
 // and cascades.
 
+// Pinned to its own file: the newest rebuild since is checked in items-files-migration.test.ts.
+const REBUILD_FILE = '0054_items_livemanage.sql';
+
 const MIGRATIONS = fileURLToPath(new URL('../migrations/', import.meta.url).href);
 const FILES = readdirSync(MIGRATIONS)
   .filter((f) => f.endsWith('.sql'))
   .sort();
-const REBUILD = readFileSync(MIGRATIONS + LATEST_REBUILD_MIGRATION, 'utf8');
+const REBUILD = readFileSync(MIGRATIONS + REBUILD_FILE, 'utf8');
 
 function migrated(upTo: (file: string) => boolean): DatabaseSync {
   const sql = new DatabaseSync(':memory:');
@@ -142,24 +144,15 @@ function seed(sql: DatabaseSync): void {
   `);
 }
 
-describe(LATEST_REBUILD_MIGRATION, () => {
-  it('comes after every migration that changes items or references it', () => {
-    // A database that already has those would otherwise be rebuilt from an older shape, and lose what they added.
-    const touching = FILES.filter((f) =>
-      /REFERENCES items\b|ALTER TABLE items\b/.test(readFileSync(MIGRATIONS + f, 'utf8')),
-    );
-    expect(touching.at(-1)).toBe(LATEST_REBUILD_MIGRATION);
-  });
-
+describe(REBUILD_FILE, () => {
   it('rebuilds every table that references items, and no other', () => {
-    const before = migrated((f) => f < LATEST_REBUILD_MIGRATION);
+    const before = migrated((f) => f < REBUILD_FILE);
     const carried = [...REBUILD.matchAll(/^CREATE TABLE (\w+) \(/gm)].map((m) => m[1]!).sort();
-    // A table that later comes to reference items must be carried by the next rebuild too.
     expect(carried).toEqual(['items_next', ...itemsDescendants(before)].sort());
   });
 
   it('keeps every row, column, foreign key, CHECK and index', () => {
-    const sql = migrated((f) => f < LATEST_REBUILD_MIGRATION);
+    const sql = migrated((f) => f < REBUILD_FILE);
     seed(sql);
     const before = snapshot(sql);
     // Every table the rebuild touches has rows in it.
@@ -184,7 +177,7 @@ describe(LATEST_REBUILD_MIGRATION, () => {
   });
 
   it('still cascades from items, approvals, webhooks, share links and folders', () => {
-    const sql = migrated((f) => f < LATEST_REBUILD_MIGRATION);
+    const sql = migrated((f) => f < REBUILD_FILE);
     seed(sql);
     rebuild(sql);
     sql.exec(`DELETE FROM share_links WHERE code = 'c1'`);

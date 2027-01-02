@@ -57,6 +57,7 @@ export function tileSignature(tile: PaletteTileDef): string | null {
     case 'text':
     case 'table':
     case 'image':
+    case 'file':
     case 'annotation':
     case 'link-card':
       return a.type;
@@ -78,6 +79,8 @@ export function elementSignature(el: Element): string {
       return el.arrowEnds === 'none' ? 'arrow:none' : 'arrow:';
     case 'video':
       return `video:${el.embedProvider ?? ''}`;
+    case 'image':
+      return el.linkedFile ? 'file' : 'image';
     default:
       return el.type;
   }

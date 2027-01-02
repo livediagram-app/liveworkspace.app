@@ -3,6 +3,7 @@
 // copy from page load. Each opening reads afresh, a return to the page reads again with the rows kept, and a read
 // again that fails keeps them.
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
+import { APPS } from '@liveworkspace/index-client';
 import type { Item } from '@liveworkspace/index-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { comeBackToPage, leaveReturnClock } from '@liveworkspace/explorer/return-to-tab-testing';
@@ -31,7 +32,7 @@ describe('useRecentFiles', () => {
     await waitFor(() => expect(titles(again.result.current)).toEqual(['Roadmap 2027']));
     expect(listItems).toHaveBeenCalledTimes(2);
     expect(listItems).toHaveBeenLastCalledWith(
-      { view: 'recent', limit: CONNECT_RECENT_LIMIT },
+      { view: 'recent', apps: APPS, limit: CONNECT_RECENT_LIMIT },
       expect.anything(),
     );
   });

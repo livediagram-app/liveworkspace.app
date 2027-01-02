@@ -52,7 +52,9 @@ export function PopoverScrim({ onClose }: { onClose?: () => void }) {
       onMouseDown={(e) => e.preventDefault()}
       onClick={close}
       onContextMenu={(e) => e.preventDefault()}
-      className="pointer-events-auto fixed inset-0 z-[var(--z-toolbar)] cursor-default bg-slate-900/25 motion-safe:animate-fade-in dark:bg-slate-950/55"
+      // Lifted while one of the Explorer's files is dragged out of its panel (@liveworkspace/explorer drag.tsx FILE_DRAGGING):
+      // the page under it is where it goes.
+      className="pointer-events-auto fixed inset-0 transition-opacity duration-micro [[data-file-dragging]_&]:pointer-events-none [[data-file-dragging]_&]:opacity-0 z-[var(--z-toolbar)] cursor-default bg-slate-900/25 motion-safe:animate-fade-in dark:bg-slate-950/55"
     />
   );
 }

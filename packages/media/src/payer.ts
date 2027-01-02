@@ -1,7 +1,7 @@
 // Whose tier sets an upload's limits with Pro on (liveworkspace/docs/specs/006-media/media.md "With Pro on", "Who
-// pays"). What is kept (Image Storage, Walkthroughs Stored) is always the uploader's own tier's: it is their gallery
-// and their recordings, charged to them. What one upload may be (Largest Image, Walkthrough Length) is the better of
-// their own and, when the upload is for an item, the item's owner's: a grant on one item lends a bigger upload into
+// pays"). What is kept (File Storage, Walkthroughs Stored) is always the uploader's own tier's: it is their gallery
+// and their recordings, charged to them. What one upload may be (a picture's own ceiling, Walkthrough Length) is
+// the better of their own and, when the upload is for an item, the item's owner's: a grant on one item lends a bigger upload into
 // that item, never a bigger gallery everywhere. The service works it out for what it stores, and each app's api works
 // out the same answer before it reads a body, so both refuse the same upload. Nothing here reads a tier from a
 // request: only owners, whose entitlements the caller's own key reads.
@@ -51,10 +51,10 @@ export type PayerLimits = {
   walkthroughMaxMs: number;
   /** Null is no limit. */
   walkthroughsStored: number | null;
-  /** The scope an offer at Largest Image or Walkthrough Length is for: the uploader's own, unless the item's
+  /** The scope an offer at a picture's own ceiling or Walkthrough Length is for: the uploader's own, unless the item's
    *  owner's tier is the better one. Null for a guest with no better item owner. */
   owner: OwnerScope | null;
-  /** The scope an offer at Image Storage or Walkthroughs Stored is for: always the uploader's own. Null for a guest. */
+  /** The scope an offer at File Storage or Walkthroughs Stored is for: always the uploader's own. Null for a guest. */
   storageOwner: OwnerScope | null;
 };
 

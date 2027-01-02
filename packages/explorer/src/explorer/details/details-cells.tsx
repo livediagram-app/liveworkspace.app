@@ -6,9 +6,11 @@
 
 import type { ReactNode } from 'react';
 import type { ShownItem } from '../../data/overlay';
-import type { App, Level } from '@liveworkspace/index-client';
+import type { Level } from '@liveworkspace/index-client';
 import { EyeIcon, FolderSolidIcon, Glyph, PencilLineIcon, VoteIcon } from '../../ui/icons';
-import { AppMark } from '../badges';
+import { ItemMark } from '../../files/FileSign';
+import type { MarkedItem } from '../../words';
+import { fileOf, fileSize } from '@liveworkspace/files';
 import type { DetailsColumn } from './details-columns';
 import {
   formatAgo,
@@ -52,12 +54,12 @@ export function NoValue({ label }: { label: string }) {
 }
 
 /** What the item is: its app's logo and its kind ("Plan", "Canvas"). */
-export function TypeCell({ app, label }: { app: App; label: string }) {
+export function TypeCell({ item, label }: { item: MarkedItem; label: string }) {
   return (
     <Tooltip label={label}>
       <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-slate-100 py-0.5 pr-2 pl-1.5 text-xs font-medium text-slate-700 dark:bg-slate-700/60 dark:text-slate-200">
         <span aria-hidden className="inline-flex">
-          <AppMark app={app} size={12} />
+          <ItemMark item={item} size={12} />
         </span>
         <span className="text-optical-line min-w-0 truncate">{label}</span>
       </span>
@@ -121,7 +123,9 @@ export function AccessCell({ level }: { level: Level }) {
   );
 }
 
-export function SizeCell({ item }: { item: Pick<ShownItem, 'summary'> }) {
+export function SizeCell({ item }: { item: Pick<ShownItem, 'kind' | 'summary'> }) {
+  const file = fileOf(item);
+  if (file) return <span className={`tabular-nums ${WORDS}`}>{fileSize(file.size)}</span>;
   const { bytes, elements } = item.summary;
   if (typeof bytes !== 'number') return <NoValue label={NOT_COUNTED} />;
   const full = formatSize({ bytes, elements: typeof elements === 'number' ? elements : undefined });

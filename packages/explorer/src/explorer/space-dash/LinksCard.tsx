@@ -2,7 +2,7 @@
 
 // Shared by Link on a space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A space's Dashboard", Work
 // Tracker 1687, design option 2): what in the space is open to people outside it. One bar split by each item's most
-// open link, with a legend, as Image Storage splits its bytes; then the items to look at first (an Editor or Public
+// open link, with a legend, as File Storage splits its bytes; then the items to look at first (an Editor or Public
 // link, or one expiring within the week), then the last changed, each with its level. A row opens the item, whose
 // Share holds its links; "+4 more" unfolds the rest the read holds, in place.
 
@@ -12,12 +12,12 @@ import type { SpaceDashLinkLevel } from '@liveworkspace/index-client';
 import { FOCUS_RING, FOCUS_ROW } from '../../ui/classes';
 import { firstControl, useFocusHandOver } from '../../ui/useFocusHandOver';
 import { GlobeIcon, LinkIcon, ShieldIcon } from '../../ui/icons';
-import { AppMark } from '../badges';
 import { useExplorer } from '../context';
 import { useHomeItem } from '../home/HomeItem';
 import { DashCard, DashUnread } from './DashCard';
 import { BarSkeleton, RowsSkeleton } from './DashSkeleton';
 import type { ShownDash } from './useSpaceDash';
+import { ItemMark } from '../../files/FileSign';
 
 /** How many rows show before "+N more". */
 export const LINKS_SHOWN = 5;
@@ -214,7 +214,7 @@ const LinkRow = memo(function LinkRow({ row, now }: { row: Row; now: number | nu
         aria-hidden
         className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-50 ring-1 ring-slate-200/80 dark:bg-slate-900/60 dark:ring-slate-700"
       >
-        <AppMark app={row.item.app} size={18} />
+        <ItemMark item={row.item} size={18} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-[13.5px] font-medium leading-[18px] text-slate-900 dark:text-slate-100">

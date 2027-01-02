@@ -99,6 +99,7 @@ export const ORDER: readonly string[] = [
   'explorer/filters',
   'explorer/personal-space',
   'explorer/team-spaces',
+  'explorer/uploaded-files',
   'explorer/image-gallery',
   'explorer/profile',
   'collaboration/teams',

@@ -4,6 +4,7 @@
 import {
   ARTICLE_ZONE_MAX,
   ARTICLE_ZONE_MIN,
+  type ArticleZoneAlign,
   type ArticleZoneKind,
 } from '@liveworkspace/article/article-flow';
 import { zoneAnchorOf } from './article-zones';
@@ -73,6 +74,8 @@ export type ZonePlan = {
   bounds: PageRect;
   // An object wider than the text is scaled down to it.
   scale: number;
+  // Where it starts across the text; absent for the middle, as every zone's is.
+  align?: ArticleZoneAlign;
 };
 
 /** The zone a set of newly added elements goes into: an object zone hugging a single object, else
@@ -94,6 +97,10 @@ export function zonePlanFor(
       height: zoneSide(single.height * scale),
       bounds,
       scale,
+      // A linked file's frame is read with the words over it, so it starts where they do. A photo is as wide as they are.
+      ...(single.type === 'image' && single.linkedFile && single.linkedFile.group !== 'image'
+        ? { align: 'left' as const }
+        : {}),
     };
   }
   // The whole of what is drawn, not only the points the elements belong to a zone by: an arrow's far end counts.

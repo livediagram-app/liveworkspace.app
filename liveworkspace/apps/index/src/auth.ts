@@ -22,6 +22,7 @@ import { createPersonVerifier } from '@liveworkspace/auth-client';
 import {
   DELEGATED_TEAMS_MAX,
   INDEX_APP_HEADER,
+  INDEX_FILES_HEADER,
   INDEX_PERSON_HEADER,
   INDEX_TEAMS_HEADER,
   INDEX_DRIVE_TEAM_HEADER,
@@ -62,6 +63,8 @@ export type Person = {
   // Set when an app's server (or accounts) acts for a guest: only `POST /items/:id/grant` answers them, for a live
   // embed's ticket and session (one-explorer-contracts.md "Reaching the index").
   grantOnly?: true;
+  // The caller said it knows what a file is (INDEX_FILES_HEADER): its lists hold files too.
+  files?: true;
   // The browser the person's own token came from (one-explorer-contracts.md "Offline pointers"): a guest's id (one per
   // browser), else the accounts session the access token was minted under (`sid`). Absent for a token with no session
   // and whenever a service acts for the person.
@@ -224,6 +227,13 @@ async function withOwn(env: Env, personId: string): Promise<Pick<Person, 'id' | 
 
 // The caller, null for a refused delegate (401), or `guest` for the Drive mirror naming a guest (403).
 export async function callerOf(request: Request, env: Env): Promise<Caller | null | 'guest'> {
+  const caller = await namedCaller(request, env);
+  if (caller && caller !== 'guest' && caller.person && request.headers.has(INDEX_FILES_HEADER))
+    caller.person.files = true;
+  return caller;
+}
+
+async function namedCaller(request: Request, env: Env): Promise<Caller | null | 'guest'> {
   const delegated = await delegatedPersonOf(request, env);
   if (delegated === 'refused') return null;
   if (delegated === 'guest') return 'guest';

@@ -47,6 +47,7 @@ import { useCanvasSelectionInput } from './useCanvasSelectionInput';
 
 import { useOffscreenContent } from '@/hooks/canvas/useOffscreenContent';
 import { TabLoadOverlay } from '@liveworkspace/workbench/components/canvas/TabLoadOverlay';
+import { FileDropOutline } from '@liveworkspace/workbench/components/linked-file/FileDropOutline';
 import { PaletteDragGhost } from '@/components/canvas/PaletteDragGhost';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { PathEditToolbar } from '@/components/canvas/path/PathEditToolbar';
@@ -170,6 +171,7 @@ function CanvasView(props: CanvasProps) {
   const paletteDrop = usePaletteDrop({
     onDropFile: props.onDropFile,
     onDropLibraryItem: props.onDropLibraryItem,
+    onDropLinkedFile: props.onDropLinkedFile,
     onDropPalette: props.onDropPalette,
     viewportZoom,
     wrapperRef,
@@ -501,6 +503,11 @@ function CanvasView(props: CanvasProps) {
             {/* Drag-to-add ghost (docs/specs/010-palette/palette-drag-ghost.md): previews where a dragged palette shape
           will land, following the cursor over the canvas. */}
             <PaletteDragGhost zoom={viewportZoom} />
+            <FileDropOutline
+              zoom={viewportZoom}
+              sizeAt={props.linkedFileSizeAt}
+              wrapperRef={wrapperRef}
+            />
             {/* Map (docs/specs/008-canvas/minimap.md) now renders inside CanvasChrome's docking layer
           (docs/specs/007-editor/panel-docking.md) so it snaps + stacks like the other floating panels. */}
             {/* Touch long-press "hold" ring at the finger: the docs/specs/008-canvas/canvas-and-palette.md

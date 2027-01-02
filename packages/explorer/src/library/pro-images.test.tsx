@@ -192,8 +192,8 @@ describe('the Image Gallery', () => {
     await screen.findByText('No images yet');
     fireEvent.change(screen.getByLabelText('Upload an image'), { target: { files: [png()] } });
     const notice = await limitNotice();
-    expect(notice.textContent).toContain('Image Storage Is Full');
-    expect(notice.textContent).toContain('Your images are all safe. Delete some to upload more.');
+    expect(notice.textContent).toContain('File Storage Is Full');
+    expect(notice.textContent).toContain('Your files are all safe. Delete some to upload more.');
     expect(screen.queryByRole('button', { name: /Upgrade|See Pro|Choose Another/ })).toBeNull();
   });
 });

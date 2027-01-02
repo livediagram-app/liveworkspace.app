@@ -162,6 +162,7 @@ export const ELEMENT_FIELD_WORDS: Record<ElementField, FieldWords | null> = {
   markerSize: field('marker size'),
   bpmn: unquoted('process symbol'),
   imageId: unquoted('image'),
+  linkedFile: { name: 'file', words: (value) => textOf(value, 'name') },
   originalImageId: unquoted('original image'),
   naturalWidth: unquoted('image size'),
   naturalHeight: unquoted('image size'),

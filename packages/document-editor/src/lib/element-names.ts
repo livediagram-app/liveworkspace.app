@@ -3,6 +3,7 @@
 // aria-labels and live announcements read the same names everywhere, so
 // they can't drift.
 
+import { linkedFileIn } from '@liveworkspace/element-model/linked-file';
 import {
   CHART_TYPE_LABELS,
   chartTypeOf,
@@ -20,7 +21,7 @@ export function kindLabel(el: Element): string {
   if (el.type === 'text') return 'Text';
   if (el.type === 'sticky') return 'Sticky note';
   if (el.type === 'table') return 'Table';
-  if (el.type === 'image') return 'Image';
+  if (el.type === 'image') return linkedFileIn(el) ? 'File' : 'Image';
   if (el.type === 'article-note') return 'Margin note';
   if (el.type === 'freehand') {
     // A highlighter stroke and the polygon tool's outline (docs/specs/008-canvas/polygon-tool.md) are both
@@ -125,6 +126,9 @@ export function elementAriaLabel(el: Element): string {
   // A picture is named by its alt text (docs/specs/009-elements/images.md "Alt text"), by its kind without any.
   const alt = el.type === 'image' && typeof el.alt === 'string' ? el.alt.trim() : '';
   if (alt) return alt;
+  // A file from the Explorer is named by what it is called (linked-files.md).
+  const file = linkedFileIn(el);
+  if (file) return `File "${file.name}"`;
   const kind = kindLabel(el);
   const label = ('label' in el && typeof el.label === 'string' ? el.label : '').trim();
   return label ? `${kind} "${label}"` : kind;

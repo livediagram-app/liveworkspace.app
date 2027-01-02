@@ -3,8 +3,9 @@
 // Pro off never makes one of these.
 
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
+import { FILE_MAX_BYTES } from './image-sizes';
 import type { OwnerScope, PayerScope } from './owner';
-import type { LimitKey } from './tiers';
+import type { LimitKey, Limits } from './tiers';
 import {
   SUBSCRIPTION_API_PATH,
   type MeResponse,
@@ -95,6 +96,13 @@ function errorCode(body: unknown): string {
   return 'unknown';
 }
 
+/** An answer's limits with Largest File filled in, where a service deployed before it had the limit sent none. */
+function withFileMax<T extends { limits: Limits | null }>(answer: T): T {
+  const limits: Partial<Limits> | null | undefined = answer.limits;
+  if (!limits || typeof limits.fileMaxBytes === 'number') return answer;
+  return { ...answer, limits: { ...limits, fileMaxBytes: FILE_MAX_BYTES } };
+}
+
 export function createSubscriptionBrowserClient(
   config: SubscriptionBrowserConfig,
 ): SubscriptionBrowserClient {
@@ -137,16 +145,26 @@ export function createSubscriptionBrowserClient(
 
   return {
     prices: () => request<PricesResponse>('/prices'),
-    me: () => signedIn<MeResponse>('/me'),
-    ownerView: (owner) => signedIn<OwnerView>(`/owner?scope=${encodeURIComponent(owner)}`),
+    me: async () => {
+      const me = await signedIn<MeResponse>('/me');
+      if (!me?.personal || !me.teams) return me;
+      return { ...me, personal: withFileMax(me.personal), teams: me.teams.map(withFileMax) };
+    },
+    ownerView: async (owner) => {
+      const view = await signedIn<OwnerView>(`/owner?scope=${encodeURIComponent(owner)}`);
+      return view && withFileMax(view);
+    },
     checkout: (owner, returnTo) => write<RedirectResponse>('/checkout', { owner, returnTo }),
     portal: (owner, returnTo) => write<RedirectResponse>('/portal', { owner, returnTo }),
     cancel: async (owner) => {
       await write<unknown>('/cancel', { owner });
     },
-    team: async (teamId) =>
-      (await signedIn<{ team: TeamSubscription }>(`/team?id=${encodeURIComponent(teamId)}`))
-        ?.team ?? null,
+    team: async (teamId) => {
+      const answer = await signedIn<{ team: TeamSubscription }>(
+        `/team?id=${encodeURIComponent(teamId)}`,
+      );
+      return answer?.team ? withFileMax(answer.team) : null;
+    },
     organisation: (organisationId) =>
       signedIn<OrganisationBilling>(`/organisation?id=${encodeURIComponent(organisationId)}`),
     organisationCoverage: (organisation, change) =>

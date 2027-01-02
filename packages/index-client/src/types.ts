@@ -4,6 +4,7 @@
 import type {
   AccountEventType,
   App,
+  ItemApp,
   AppEventType,
   EventApp,
   EventType,
@@ -49,7 +50,8 @@ export type TrashReason = 'deleted' | 'empty';
 
 export type Item = {
   id: string;
-  app: App;
+  // The app it opens in, or FILE_APP for a file (kind `file`).
+  app: ItemApp;
   kind: Kind;
   title: string;
   // The person who owns it.
@@ -347,7 +349,7 @@ export type FolderPreview = {
   folderId: string;
   itemCount: number;
   items: Item[];
-  apps?: Partial<Record<App, number>>;
+  apps?: Partial<Record<ItemApp, number>>;
 };
 
 /** A pending suggested edit on a page the reader owns (one-explorer-contracts.md "Inbox"), on a live item they reach.
@@ -478,7 +480,7 @@ export type Page<T, K extends string> = { [key in K]: T[] } & { nextCursor: stri
 // filters combine with and.
 export type ItemFilters = {
   // Only these apps' items (or-ed); with `app` as well, both must hold.
-  apps?: readonly App[];
+  apps?: readonly ItemApp[];
   // Words, each found in the title or the item's folder's name, taken literally.
   q?: string;
   // Only items made this way (`ai`: by an AI tool through MCP).
@@ -496,7 +498,7 @@ export type ItemFilters = {
 };
 
 export type ItemListQuery = ItemFilters & {
-  app?: App;
+  app?: ItemApp;
   view?: ItemView;
   folder?: string;
   // With `folder`: its subfolders' items too, at any depth.
@@ -527,13 +529,13 @@ export type MineCount = { count: number; more: boolean };
  *  list holds (`more` past the cap); `apps`, the space's items at every depth by app (an app with none left out), what
  *  each app's Opens in lists (`appsMore` past the cap, the numbers then those of its newest). */
 export type ListCounts = {
-  apps: Partial<Record<App, number>>;
+  apps: Partial<Record<ItemApp, number>>;
   appsMore: boolean;
   total: number;
   more: boolean;
 };
 
-export type SharedListQuery = ItemFilters & { app?: App; limit?: number; cursor?: string };
+export type SharedListQuery = ItemFilters & { app?: ItemApp; limit?: number; cursor?: string };
 
 export type CreateItemInput = {
   // The id the client minted (an offline item synced up, an API client's); the index makes one without it.
@@ -576,7 +578,7 @@ export type UpdateFolderInput = {
 // own files; `no_access`, the person can't move that one.
 export type FolderMoveBlock = {
   id: string;
-  app: App;
+  app: ItemApp;
   title: string;
   reason: 'other_app' | 'no_access';
 };

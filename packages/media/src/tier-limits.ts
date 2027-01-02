@@ -1,6 +1,6 @@
 // The most any tier allows of an upload (liveworkspace/docs/specs/006-media/media.md "With Pro on"). These are
 // ceilings, never a person's limit: with Pro on an editor and an app's api let a file through up to them, and the
-// server's entitlement decides what this person may send. Derived from the tiers (Largest Image is the subscription
+// server's entitlement decides what this person may send. Derived from the tiers (a picture's own ceiling is the subscription
 // package's own one number), so a new tier's number is one edit.
 
 import { IMAGE_MAX_BYTES_ANY_TIER, TIER_LIMITS, TIERS } from '@liveworkspace/subscription';

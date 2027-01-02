@@ -46,6 +46,8 @@
     "@liveworkspace/drive": "workspace:*",
     "@liveworkspace/explorer": "workspace:*",
     "@liveworkspace/feedback": "workspace:*",
+    "@liveworkspace/file-viewer": "workspace:*",
+    "@liveworkspace/files": "workspace:*",
     "@liveworkspace/help-registry": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",

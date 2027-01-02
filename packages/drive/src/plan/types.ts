@@ -1,7 +1,7 @@
 // The two sides a pass compares (liveworkspace/docs/specs/005-drive/drive.md "The service"): the space's work as the index
 // holds it, and the mirror's rows, the last Drive state the service knows for each item and folder.
 
-import type { AppName } from '../formats';
+import type { MirrorApp } from '../formats';
 
 export type DriveRowKind = 'item' | 'folder';
 
@@ -10,7 +10,7 @@ export type DriveRow = {
   // The liveworkspace item or folder id.
   id: string;
   // The item's app; null for a folder.
-  app: AppName | null;
+  app: MirrorApp | null;
   driveFileId: string;
   // The file as the service last wrote or read it.
   name: string;
@@ -30,7 +30,7 @@ export type DriveRow = {
 /** A live item of the space. */
 export type MirrorItem = {
   id: string;
-  app: AppName;
+  app: MirrorApp;
   name: string;
   folderId: string | null;
   updatedAt: number;
@@ -40,4 +40,4 @@ export type MirrorItem = {
 export type MirrorFolder = { id: string; name: string; parentId: string | null; updatedAt: number };
 
 /** An item in the space's Trash. */
-export type MirrorTrashed = { id: string; app: AppName; name: string; trashedAt: number };
+export type MirrorTrashed = { id: string; app: MirrorApp; name: string; trashedAt: number };

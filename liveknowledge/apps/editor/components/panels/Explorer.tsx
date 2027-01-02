@@ -29,6 +29,12 @@ import { API_BASE, getSessionSharePassword } from '@/lib/api-client';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { explorerLibrary } from '@/lib/explorer-library';
 import { explorerTeamsHost } from '@liveworkspace/workbench/lib/explorer-teams-host';
+import {
+  EDITOR_UPLOADS_FLOOR,
+  manageFiles,
+  useExplorerFiles,
+} from '@liveworkspace/workbench/hooks/persistence/useExplorerFiles';
+import { UploadsCorner } from '@liveworkspace/explorer/files';
 import { itemHref, newDocumentHref, shareUrl, useTokenTeams } from '@/lib/explorer-host';
 import { explorerShareHost } from '@/lib/explorer-share-host';
 import { explorerCommunity } from '@/lib/explorer-community-host';
@@ -108,6 +114,8 @@ function ExplorerImpl({
   );
   // The person's teams, made and run in place (New Team, a team's Members) for a signed-in person.
   const teams = useTokenTeams(isSignedIn);
+  // Files added and opened from the panel, as this person.
+  const files = useExplorerFiles(authLoaded ? isSignedIn === true : undefined);
 
   // Open, the panel reaches under the palette strip: the trays just under it step aside (PaletteTray).
   const shown = popoverOpen === true;
@@ -179,6 +187,7 @@ function ExplorerImpl({
           renderAppLogo={renderAppLogo}
           app="liveknowledge"
           onOrganise={trackOrganise}
+          files={files}
           client={indexClient}
           itemHref={itemHref}
           current={currentDocumentId ? current : null}
@@ -237,6 +246,8 @@ function ExplorerImpl({
           }
         />
       </MovablePanel>
+      {/* Outside the panel: what is on its way still shows with the Explorer closed. */}
+      <UploadsCorner onManageFiles={manageFiles} floor={EDITOR_UPLOADS_FLOOR} />
     </>
   );
 }

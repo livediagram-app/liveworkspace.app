@@ -22,8 +22,8 @@ const ofBox = (was: object, now: object, over: Partial<DetailsInput> = {}) =>
 describe('an element’s fields', () => {
   it.each([true, false])('names a note with its old and new words (same pictures: %s)', (same) => {
     expect(
-      ofBox({ note: 'image storage limit' }, { note: 'file storage limit' }, { same }),
-    ).toEqual(['**Cart**, note: image storage limit, now file storage limit']);
+      ofBox({ note: 'photo storage limit' }, { note: 'file storage limit' }, { same }),
+    ).toEqual(['**Cart**, note: photo storage limit, now file storage limit']);
   });
 
   it.each([
@@ -52,6 +52,12 @@ describe('an element’s fields', () => {
       { link: { kind: 'tab', tabId: 't2' } },
       { link: { kind: 'document', documentId: 'd2', name: 'Plan' } },
       'link: tab Old, now Plan',
+    ],
+    [
+      'another of the Explorer’s files',
+      { linkedFile: { id: 'f1', name: 'Old.pdf', group: 'pdf' } },
+      { linkedFile: { id: 'f2', name: 'New.pdf', group: 'pdf' } },
+      'file: Old.pdf, now New.pdf',
     ],
     ['a link to a tab nobody has', {}, { link: { kind: 'tab', tabId: 'gone' } }, 'link added'],
     [

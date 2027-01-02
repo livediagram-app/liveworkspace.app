@@ -263,6 +263,12 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M8.2 10.8l6.6-3.4M8.2 13.2l6.6 3.4" />
     </Glyph>
   ),
+  'uploaded-files': (
+    <Glyph>
+      <path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z" />
+      <path d="M13 3v6h6M12 17.5v-5M9.5 15l2.5-2.5 2.5 2.5" />
+    </Glyph>
+  ),
   'team-spaces': (
     <Glyph>
       <circle cx="9" cy="9" r="3" />

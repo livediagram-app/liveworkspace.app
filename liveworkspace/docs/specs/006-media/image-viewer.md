@@ -2,8 +2,9 @@
 
 One full-screen viewer for pictures, shared by every app (`@liveworkspace/ui/image-viewer`). It opens a picture over
 whatever is on the screen, a card's panel included, and closing it leaves that exactly as it was. liveplanner opens
-it from any picture on an open card (liveplanner/docs/specs/026-plan/plan-board.md "Viewing a card's pictures"); the
-Explorer's file viewer (Work Tracker 1709) opens it for an image file with the same contract.
+it from any picture on an open card (liveplanner/docs/specs/026-plan/plan-board.md "Viewing a card's pictures"). The
+Explorer's [file viewer](./file-viewer.md) shows an image file with the same stage, zoom and gestures, built from this
+viewer's parts ("The parts").
 
 ## What it shows
 
@@ -101,9 +102,17 @@ Each picture:
 | `name`         | What it is called: the top bar's title and the dialog's name ("Screenshot", "mock-v2.png").                    |
 | `alt`          | The picture's alt text; the name when absent.                                                                  |
 | `src`          | A URL, or a loader answering one (null: it can't be shown). The loader is told an AbortSignal for a move away. |
+| `renews`       | Optional: its loader's address runs out, so one that won't load is asked for once more (`again`) first.        |
 | `release`      | Optional: given back each URL a loader answered, once the viewer has done with it.                             |
 | `download`     | Optional: saves the original. Absent: no Download.                                                             |
 | `openInNewTab` | Optional: opens the original in a new tab. Absent: no Open in New Tab.                                         |
 
 The viewer keeps no state of its own between openings, holds no app's names, and needs no provider: an app mounts
 it while it is open and drops it when `onClose` runs.
+
+## The parts
+
+`@liveworkspace/ui/viewer-parts` holds what the viewer is made of, for a viewer with bars of its own (the file viewer):
+the modal (over everything, its focus, its Escape, its keys), the stage (one picture, its zoom, pan, pinch, swipes and
+fade), the zoom's state, and the Previous and Next buttons. A rule of this page about any of them holds in both viewers.
+A host of the stage says where the picture's room is, and may draw its own loading and can't-be-shown faces.

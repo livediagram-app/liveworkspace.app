@@ -305,7 +305,7 @@ A picture an assistant adds goes where the editor would put it, and an assistant
 Tracker 2141). The rules are the apps' ([media.md](../006-media/media.md#team-galleries)); these tools only name the
 file or the space. "The file" is each app's own item (`documentId`, `designId`, `siteId`).
 
-- **`upload_image`** takes the file the picture is for and files it in that file's space, under the space's Image
+- **`upload_image`** takes the file the picture is for and files it in that file's space, under the space's File
   Storage. A file in a space made for somebody else files it there. With no file, or one the person can't add to, it goes to
   their own space. The answer says where it went: `gallery`, the space's name ([their own by its name](#a-persons-own-space-by-its-name) too), with `teamId` for any space but their own. Images
   a page's Markdown names by URL are filed for that page's file the same way.

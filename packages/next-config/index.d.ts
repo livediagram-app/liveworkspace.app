@@ -17,4 +17,6 @@ export declare function liveworkspaceNextConfig(options?: {
   now?: Date;
   /** The app's own build-time values, inlined beside the shared ones (the help centre's HELP_ART_APP). */
   inlineEnv?: Record<string, string>;
+  /** The largest request the dev server forwards (the site's file uploads); Next's own limit is 10 MB. */
+  devProxyBodyMax?: `${number}mb`;
 }): import('next').NextConfig;
