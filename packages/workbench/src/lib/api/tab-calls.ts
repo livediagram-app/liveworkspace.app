@@ -4,12 +4,12 @@
 // places its copy had drifted, and keeps only its own extra calls.
 import { forgetTabCopy, noteTabCopied, noteTabStamp } from './tab-stamps';
 import {
+  TAB_BASE_DIGEST_HEADER,
   TAB_BASE_REV_HEADER,
   TAB_STALE_BASE,
-  elementsDigestSync,
 } from '@liveworkspace/api-schema/tab-delta';
 import { dedupeInFlight } from '../dedupe';
-import { elementsWithOwnSaves } from '../own-unanswered-saves';
+import { elementsWithOwnSaves, fieldsOntoStored } from '../own-unanswered-saves';
 import { createTabDeltaSaves, type TabDeltaConfig } from './tab-delta-save';
 import {
   createTabDrafts,
@@ -18,7 +18,7 @@ import {
   type TabDraftStore,
 } from './tab-drafts';
 import { TabStaleError } from './tab-stale';
-import { createUnansweredSaves } from './tab-unanswered';
+import { createUnansweredSaves, sentDigest } from './tab-unanswered';
 
 type ApiHeaders = (
   ownerId: string,
@@ -485,28 +485,30 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
         url,
         tab: wire as { elements: DeltaElement[] },
       });
+      const lastSaved = args.lastSavedTabs?.find((s) => s.id === t.id);
+      // This editor's own saves with no answer yet: the api may hold one of them, or refuse it.
+      const ownSaves = unanswered.of(args.itemId, t.id);
       // A draft of what goes, over the base copy's revision, so an edit the api refuses or never gets comes back on
       // the next load (delta-saves.md "Drafts of unsaved changes"). Written before anything is sent.
       const baseRev = drafts ? deltas?.base(args.itemId, t.id)?.rev : undefined;
       if (drafts && baseRev !== undefined) {
         // What this editor's own saves over that copy sent: the api may hold one of them by the next load.
-        const own = unanswered
-          .of(args.itemId, t.id)
+        const own = ownSaves
           .filter((s) => s.over === baseRev && JSON.stringify(core.tabForWire(s.tab)) !== bodyOf())
-          .map((s) => elementsDigestSync(s.elements));
-        const before = args.lastSavedTabs?.find((s) => s.id === t.id);
+          .map((s) => ({ save: s, wire: core.tabForWire(s.tab) as Record<string, unknown> }));
         drafts.write(args.ownerId, args.itemId, t.id, {
           baseRev,
           tab: bodyOf(),
           changed: planned?.changed ?? null,
           removed: planned?.removed ?? null,
-          ...(own.length > 0 ? { own } : {}),
-          ...(before
+          ...(own.length > 0 ? { own: own.map((s) => sentDigest(s.save, s.wire)) } : {}),
+          ...(lastSaved
             ? {
                 over: draftChangesOver(
-                  core.tabForWire(before) as Record<string, unknown>,
+                  core.tabForWire(lastSaved) as Record<string, unknown>,
                   wire as Record<string, unknown>,
                 ),
+                sent: own.map((s) => draftChangesOver(s.wire, wire as Record<string, unknown>)),
               }
             : {}),
         });
@@ -520,12 +522,20 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       const out = unanswered.inFlight(args.itemId, t.id);
       const follows = out !== null && heldBase !== null && out.over === heldBase.rev;
       const knownRev = heldBase ? heldBase.rev + (follows ? 1 : 0) : null;
-      const put = (body: string, over: number | null, keepalive: boolean) =>
+      // Someone else's save can make that revision instead: what the save it follows sent goes too, for the api to tell.
+      const followed = (): Record<string, string> =>
+        follows
+          ? { [TAB_BASE_DIGEST_HEADER]: sentDigest(out, core.tabForWire(out.tab) as object) }
+          : {};
+      const put = (body: string, over: number | null, keepalive: boolean, more = {}) =>
         core.apiFetch(
           url,
           {
             method: 'PUT',
-            headers: over === null ? headers : { ...headers, [TAB_BASE_REV_HEADER]: String(over) },
+            headers:
+              over === null
+                ? headers
+                : { ...headers, [TAB_BASE_REV_HEADER]: String(over), ...more },
             body,
             keepalive,
           },
@@ -539,12 +549,11 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
         if (!read.ok) return;
         const stored = ((await read.json()) as { tab?: { rev?: unknown; elements?: unknown } }).tab;
         if (typeof stored?.rev !== 'number' || !Array.isArray(stored.elements)) return;
-        const sent = unanswered.of(args.itemId, t.id).map((s) => s.elements);
         const elements = deltas?.onto(
           heldBase && {
             elements: elementsWithOwnSaves(
               heldBase.elements,
-              sent,
+              ownSaves.map((s) => s.elements),
               stored.elements as DeltaElement[],
             ),
           },
@@ -552,11 +561,19 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
           stored.elements as DeltaElement[],
         );
         if (!elements) return;
-        const res = await put(JSON.stringify({ ...(wire as object), elements }), stored.rev, false);
+        // A field left alone here (the name, the theme) stays as stored.
+        const fieldsOf = (tab: unknown) => core.tabForWire(tab as Tab) as Record<string, unknown>;
+        const fields = fieldsOntoStored(
+          lastSaved && fieldsOf(lastSaved),
+          ownSaves.map((s) => fieldsOf(s.tab)),
+          fieldsOf(t),
+          fieldsOf(stored),
+        );
+        const res = await put(JSON.stringify({ ...fields, elements }), stored.rev, false);
         if (res.ok) landed();
       };
       const whole = (keepalive = keepaliveFor(bodyOf())) => {
-        void put(bodyOf(), knownRev, keepalive)
+        void put(bodyOf(), knownRev, keepalive, followed())
           .then(async (res) => {
             if (res.ok) landed();
             else if (knownRev !== null && (await isStaleRefusal(res))) await ontoStored();

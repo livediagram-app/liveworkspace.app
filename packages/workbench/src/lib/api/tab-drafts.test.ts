@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { cpuBudgetMs, cpuLeastMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { elementsDigestSync } from '@liveworkspace/api-schema/tab-delta';
+import { elementsDigestSync, tabSaveDigest } from '@liveworkspace/api-schema/tab-delta';
 import {
   TAB_DRAFT_MAX_CHARS,
   createTabDrafts,
@@ -425,6 +425,58 @@ describe('a draft over a newer copy that left its change alone', () => {
     expect(verdict).toEqual({ kind: 'replay', tab: mine });
   });
 
+  describe('over a save of this editor’s own that the api stored with something of somebody’s', () => {
+    const baseline: T = { id: 't1', name: 'A', elements: [el('a'), el('b'), el('c')] };
+    const own: T = { id: 't1', name: 'Own', elements: [el('a', 'own'), el('b', 'own'), el('n')] };
+    // Since: `a` changed again, the name, `b` and `n` taken back; `c` deleted in both.
+    const last: T = { id: 't1', name: 'A', elements: [el('a', 'last'), el('b')] };
+    const draft = {
+      ...{ v: 1 as const, baseRev: 4, tab: last, changed: null, removed: null },
+      over: draftChangesOver(baseline, last),
+      own: [tabSaveDigest(own)],
+      sent: [draftChangesOver(own, last)],
+    };
+    const judged = (tab: T) => judgeTabDraft<T>(draft, { rev: 5, elements: tab.elements, tab });
+
+    it('puts back every part, keeping theirs', () => {
+      expect(judged({ ...own, elements: [...own.elements, el('t')] })).toEqual({
+        kind: 'replay',
+        tab: { id: 't1', name: 'A', elements: [el('a', 'last'), el('b'), el('t')] },
+      });
+      expect(judged(own)).toEqual({ kind: 'replay', tab: last });
+    });
+
+    it('leaves a part only the save changed to whoever changed it since', () => {
+      const theirs = { ...own, name: 'Theirs', elements: [el('a', 'own'), el('b', 'theirs')] };
+      expect(judged(theirs)).toEqual({
+        kind: 'replay',
+        tab: { id: 't1', name: 'Theirs', elements: [el('a', 'last'), el('b', 'theirs')] },
+      });
+    });
+
+    it('is still dropped when they changed what it changed', () => {
+      expect(judged({ ...own, elements: [el('a', 'theirs')] }).kind).toBe('stale');
+    });
+  });
+
+  it('never takes somebody’s name for the tab for an own save with the same elements', () => {
+    const own = { ...baseline, writing: { title: 'own' } };
+    const last = { ...baseline, writing: { title: 'last' } };
+    const verdict = judgeTabDraft<T>(
+      {
+        ...{ v: 1, baseRev: 4, tab: last, changed: null, removed: null },
+        over: draftChangesOver(baseline, last),
+        own: [tabSaveDigest(own)],
+        sent: [draftChangesOver(own, last)],
+      },
+      stored(5, { name: 'Theirs' }),
+    );
+    expect(verdict).toMatchObject({
+      kind: 'replay',
+      tab: { name: 'Theirs', writing: { title: 'last' } },
+    });
+  });
+
   it('drops a draft whose fingerprints a load cannot read', async () => {
     const { map, load } = setup();
     for (const over of [
@@ -438,6 +490,9 @@ describe('a draft over a newer copy that left its change alone', () => {
     }
     // One with an own save kept reads it too.
     map.set(KEY, { ...draftOf(), tab: JSON.stringify(mine), own: ['d'] });
+    expect((await load(4, baseline.elements)).kind).toBe('replay');
+    // One whose own saves' parts cannot be read is judged without them.
+    map.set(KEY, { ...draftOf(), tab: JSON.stringify(mine), sent: ['x', 7] });
     expect((await load(4, baseline.elements)).kind).toBe('replay');
   });
 });
