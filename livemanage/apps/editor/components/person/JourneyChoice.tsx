@@ -21,6 +21,8 @@ const LOOKS: Readonly<Record<string, Look>> = {
   'sales-ramp-up': { icon: Icon.Handshake, tint: 'blue' },
   'marketing-ramp-up': { icon: Icon.Megaphone, tint: 'blue' },
   'support-ramp-up': { icon: Icon.Headphones, tint: 'blue' },
+  'first-month-with-customers': { icon: Icon.Store, tint: 'blue' },
+  'hands-on-ramp-up': { icon: Icon.Wrench, tint: 'blue' },
   'operations-ramp-up': { icon: Icon.Settings, tint: 'blue' },
   'senior-starter': { icon: Icon.Briefcase, tint: 'blue' },
   'first-time-manager': { icon: Icon.Crown, tint: 'own' },

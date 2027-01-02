@@ -157,7 +157,9 @@ export const readPersonOp = defineOp({
 });
 
 const about = {
-  title: z.string().describe('Job role, such as Senior Engineer'),
+  title: z
+    .string()
+    .describe('Job role, such as Hotel Receptionist or Senior Engineer. Any words will do'),
   team: z.string().describe('The team they are in, as typed. It links to nothing'),
   relation: z.string().describe('How they relate to you, such as "Reports to you"'),
   since: day('When they started').nullable(),
