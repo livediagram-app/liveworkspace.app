@@ -2,7 +2,7 @@
 // from the stored plan, with the renderer the exports and the server's previews use, once in light and once in dark,
 // for the Explorer's cards (@liveworkspace/explorer/this-browser-previews keeps it). A Form tab is its form, a canvas its
 // elements with the plan's cards on its boards and its Sheets' cells; a Dashboard, or a tab with nothing drawn, has
-// none (the card keeps Offline's picture). Loaded on its own, off the editor's first load (offline-preview-keeper.ts).
+// none (the card keeps the app's logo). Loaded on its own, off the editor's first load (offline-preview-keeper.ts).
 
 import { drawnCount, migrateStoredTab, tabKindOf, type Appearance } from '@liveplanner/project';
 import {

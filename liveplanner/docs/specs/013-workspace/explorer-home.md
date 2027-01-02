@@ -60,7 +60,7 @@ questions (Work Tracker 1645), so plans can be told apart at a glance.
   off the page's critical path. Each is kept in this browser's preview store
   (`@liveworkspace/explorer/this-browser-previews`, IndexedDB, at most 200 per app, each at most 512 KB), where the
   Explorer on liveplanner's own address (liveworkspace's build, which can't run liveplanner's renderer) reads it too.
-  A card asks for its picture only once it scrolls near the screen and never waits on it: it shows Offline's picture
+  A card asks for its picture only once it scrolls near the screen and never waits on it: it shows the liveplanner logo
   until the kept one is read, then the read picture from a page-wide cache. The editor's Explorer panel, which runs
   liveplanner's code, also draws a missing or stale one when its card first shows (`ThisBrowserHost.drawPreview`).
 - A plan deleted, synced to the account or cleared from this browser drops its kept picture with it.

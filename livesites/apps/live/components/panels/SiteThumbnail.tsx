@@ -64,7 +64,7 @@ export function SiteThumbnail({
   // the share code instead of ownership / team membership.
   shareCode?: string | null;
   // Offline Mode (docs/specs/006-site/offline-mode.md): an offline site has no server snapshot, so
-  // show the browser it lives in (LocalPreview) instead of fetching a thumbnail.
+  // show its app's logo with the Offline mark (LocalPreview) instead of fetching a thumbnail.
   offline?: boolean;
   // The list says nothing is drawn (docs/specs/006-site/site-snapshots.md): there is no snapshot to
   // ask for, so show the undrawn sketch at once and send no request.
