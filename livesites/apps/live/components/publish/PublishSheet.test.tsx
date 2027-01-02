@@ -95,6 +95,15 @@ describe('the Publish sheet', () => {
     expect(screen.getByText(/Publish the site first, then connect your domain/)).toBeTruthy();
   });
 
+  it('asks for an address again once an unpublished site’s old one was released', () => {
+    show(liveStatus({ state: 'unpublished', address: null, changes: null }));
+    expect(screen.getByLabelText<HTMLInputElement>('Address').value).toBe('harbour-and-hearth');
+    const publish = screen.getByRole('button', { name: /^Publish/ });
+    expect(publish.getAttribute('type')).toBe('submit');
+    expect(publish.getAttribute('form')).toBe('publish-first-form');
+    expect(document.getElementById('publish-first-form')?.tagName).toBe('FORM');
+  });
+
   it('offers Preview in the foot, directly left of Publish, to try the site first', () => {
     show(liveStatus({ state: 'never', address: null, changes: null }));
     const foot = document.querySelector('[data-publish-foot]')!;

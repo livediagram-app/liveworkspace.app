@@ -122,7 +122,7 @@ site for 30 days so publishing again brings it back. The builds are kept, so pub
 After 30 days unpublished, the address is released and the published files are deleted: every build, and the copies of
 pictures, videos and captions made for them. The site itself stays as it was in the editor, with its own pictures,
 content and version history. Its publish history keeps its lines, without Roll Back, and publishing again builds
-everything afresh, at the old address while nobody has taken it, else at one chosen then.
+everything afresh, at the old address if it has not been released yet, else at one chosen then (the old one again, if nobody has taken it).
 
 - The api's daily run deletes them, oldest first, a fixed number of sites a day, so files go within days of their
   thirtieth, not to the hour.
@@ -408,7 +408,7 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
    "Your Site Is Live", the primary address as a link, **Copy Link** and **Open Site**, and anything worth a look
    after it (at most three, then "and 2 more"). While it shows, the Free Address section (3) folds away when the
    card's address is the free one, so the address is shown once; **Done**, or closing the panel, brings it back.
-3. **Free Address:** before the first publish, the address field with the suggestion and its verdict under it
+3. **Free Address:** before the first publish, and on an unpublished site whose old address was released, the address field with the suggestion and its verdict under it
    ("Available · Your site goes live at this address.", or why not). After it, the address card: its state dot, `livesites.app/live/<name>`, "Live · free
    address" (or "Sends visitors to www.example.com" while a custom domain is Live), **Copy Link** and **Open Site**
    as icon buttons, and **Change Address**, which opens the field in place.

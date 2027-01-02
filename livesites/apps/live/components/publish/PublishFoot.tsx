@@ -46,7 +46,7 @@ export function PublishFoot({
   running: boolean;
   /** The site as it is now would be stopped (no pages). */
   blocked: boolean;
-  /** Before the first publish: the address form the button submits, and whether its name may be used. */
+  /** With no address yet: the address form the button submits, and whether its name may be used. */
   firstPublish: { formId: string; ready: boolean } | null;
 }) {
   const action = usePublishAction();

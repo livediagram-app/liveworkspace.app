@@ -177,9 +177,12 @@ function PublishPanel({
   const running = !!run && run.outcome === null;
   const showMe = useShowProblem();
   const blocked = usePublishBlocked();
-  // The first publish's name: the suggestion until it is typed over. Checked only while it is being chosen.
+  // A first publish's name, and the one after an old address was released: the suggestion until it is typed over.
+  // Checked only while it is being chosen.
   const [typed, setTyped] = useState<string | null>(null);
-  const choosing = status?.state === 'never' && mode === 'publish';
+  const needsAddress =
+    status?.state === 'never' || (status?.state === 'unpublished' && !status.address);
+  const choosing = needsAddress && mode === 'publish';
   const name = typed ?? status?.suggestion ?? '';
   // Checked and published as it will be kept: a hyphen still being typed at the end is not part of it.
   const chosen = finishName(name);
@@ -233,7 +236,7 @@ function PublishPanel({
       <StateNotice status={status} />
       {/* The success card carries the free address, Copy Link and Open Site: the section folds while it shows. */}
       <Reveal open={!(run?.outcome === 'done' && status.domain?.state !== 'live')}>
-        {status.state === 'never' ? (
+        {needsAddress ? (
           <FirstAddress
             base={status.freeAddressBase}
             name={name}
@@ -357,7 +360,8 @@ function Notice({ tone, children }: { tone: 'info' | 'warning' | 'error'; childr
   );
 }
 
-/** Before the first publish: the free address, chosen in its field, which the foot's Publish submits. */
+/** Before the first publish, or once the old address was released: the free address, chosen in its field, which the
+ *  foot's Publish submits. */
 function FirstAddress({
   base,
   name,
