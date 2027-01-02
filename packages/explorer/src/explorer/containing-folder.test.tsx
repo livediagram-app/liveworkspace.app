@@ -87,7 +87,7 @@ function Host({ items, start }: { items: Item[]; start: ExplorerView }) {
 describe('Open Containing Folder on the page', () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem('liveworkspace:explorer-view-mode', 'list');
+    localStorage.setItem('liveworkspace:explorer-view-mode', 'details');
   });
   afterEach(() => vi.useRealTimers());
 

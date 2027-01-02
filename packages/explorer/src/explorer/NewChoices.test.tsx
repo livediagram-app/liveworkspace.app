@@ -81,7 +81,7 @@ function stubPhone(phone: boolean) {
   window.matchMedia = mql as unknown as typeof window.matchMedia;
 }
 
-beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'list'));
+beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'details'));
 afterEach(() => {
   vi.unstubAllGlobals();
   // @ts-expect-error jsdom has none; a test that stubbed it takes it away again.

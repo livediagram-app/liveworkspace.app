@@ -290,7 +290,7 @@ export const EXPLORER = stack('Explorer', 'How people find and arrange their fil
   chart('Home', 'Loaded', 'Home Retried', 'Home was slow to load, or was asked for again.', {
     rising: 'bad',
   }),
-  chart('UI', 'Toggled', 'Views Switched', 'List, cards or details picked in the Explorer.', {
+  chart('UI', 'Toggled', 'Views Switched', 'Cards or details picked in the Explorer.', {
     typeIn: startsWith('ExplorerView'),
     rising: 'neutral',
   }),

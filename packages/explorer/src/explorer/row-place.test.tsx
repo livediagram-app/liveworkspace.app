@@ -33,10 +33,10 @@ describe('ownerLabel', () => {
   });
 });
 
-describe('Recent rows', () => {
-  beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'list'));
+describe('Recent’s cards', () => {
+  beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'card'));
 
-  it('carry a location chip (folder, My Work, team) and an Owner column', async () => {
+  it('carry a location chip (folder, My Work, team) and an owner line', async () => {
     const opened = { lastOpenedAt: 5_000_000 };
     const items = [
       makeItem(1, { ...opened, folderId: 'f1' }),
@@ -57,7 +57,7 @@ describe('Recent rows', () => {
         teams={[{ id: 't1', name: 'Design' }]}
       />,
     );
-    const row = (i: number) => document.querySelector(`[data-item-row="item-${i}"]`);
+    const row = (i: number) => document.querySelector(`[data-item-card="item-${i}"]`);
     await waitFor(() => expect(row(4)).toBeTruthy());
     await waitFor(() => expect(row(1)!.textContent).toContain('Launch'));
     expect(row(2)!.textContent).toContain('My Work');
@@ -66,6 +66,5 @@ describe('Recent rows', () => {
     expect(row(4)!.querySelector('button[title]')).toBeNull();
     expect(row(1)!.textContent).toContain('You');
     expect(row(4)!.textContent).toContain('Shared with you');
-    expect(document.body.textContent).toContain('Owner');
   });
 });

@@ -146,7 +146,7 @@ Used or Recent, or See More followed: `Home·Selected·MostUsed` / `Recent` / `S
 them all, `apps/site/app/telemetry/_shared/home-picks.ts`; an editor's own workbench frame reports the same picks
 from its Explorer, through `onHome` in `app/embed/workbench/ExplorerHost.tsx`, so a pick is counted by the one
 Explorer it was made in and never twice), the
-filter lens, the Inbox, the List / Card / Details toggle, Home's banner closed and its Try Again
+filter lens, the Inbox, the Card / Details toggle, Home's banner closed and its Try Again
 (`Home·Loaded·Retry`), the Share dialog (links copied and revoked, and each link made by level,
 lifetime and tab, extended, rescoped or given a password: `<Noun>·Shared`), folders made,
 renamed (`Folder·Renamed`), re-parented and deleted, default folders set and cleared (`Folder·Changed` / `Cleared`, `Kind` or
@@ -155,7 +155,7 @@ into, within and out of a team (`Team·Added` / `Moved` / `Removed` with the ite
 counting them. The Timeline's events (`Timeline·*`) and Home's What Happened ones (`Home·Selected·WhatHappened`,
 `SeeTimeline`, `Home·Opened·Group`) are retired (November 2026), and so are Home's old arrivals
 (`Home·Opened·Landing` / `Nav`, which stopped when the Explorer moved here), and so is a guest's sign-in banner
-(`UI·Selected` / `Closed·SignInBannerExplorer`, `UI·Opened·SignInReasonsExplorer`, gone 2026-11-20): nothing sends them, and every app's
+(`UI·Selected` / `Closed·SignInBannerExplorer`, `UI·Opened·SignInReasonsExplorer`, gone 2026-11-20), and so is the switch to List View (`UI·Toggled·ExplorerViewList`, which went with the view, Work Tracker 2192): nothing sends them, and every app's
 dashboard drops them as a retired feature (`apps/site/app/telemetry/_shared/retired-explorer.ts`). An app that draws the shared Explorer itself (its panel, its Explorer page, the
 Workbench) reports the same events through its own hosts, so each is counted once, where it happened.
 

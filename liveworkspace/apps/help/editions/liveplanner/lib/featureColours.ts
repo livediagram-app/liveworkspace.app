@@ -92,7 +92,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'vote-panel': '#0891b2',
   'vote-results': '#f59e0b',
   // Palette → Data elements
-  'list-and-card-views': '#0ea5e9',
+  'card-and-details-views': '#0ea5e9',
   home: '#8b5cf6',
   activity: '#f43f5e',
   folders: '#f59e0b',

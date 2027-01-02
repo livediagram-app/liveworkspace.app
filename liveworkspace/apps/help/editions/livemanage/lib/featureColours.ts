@@ -60,7 +60,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   folders: '#f59e0b',
   'default-folders': '#f59e0b',
   filters: '#6366f1',
-  'list-and-card-views': '#0ea5e9',
+  'card-and-details-views': '#0ea5e9',
   activity: '#f43f5e',
   profile: '#0891b2',
   settings: '#475569',

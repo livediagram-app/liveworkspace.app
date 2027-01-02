@@ -72,8 +72,8 @@ export const EXPLORER_TELEMETRY_EVENTS = {
   'Activity·Changed': ['All', 'MyActions', 'AssignedByMe', 'Comments', 'FormResponses', 'Courses'],
   'Activity·Added': ['Reply'],
   'Activity·Resolved': ['Thread', 'Action', 'Card'],
-  // The List / Card / Details toggle, and Home's banner closed.
-  'UI·Toggled': ['ExplorerViewList', 'ExplorerViewCard', 'ExplorerViewDetails', 'HomeBannerOff'],
+  // The Card / Details toggle, and Home's banner closed.
+  'UI·Toggled': ['ExplorerViewCard', 'ExplorerViewDetails', 'HomeBannerOff'],
   // The Share dialog: a link, an embed or a live image copied, a live image's tab picked, Show Me, and a
   // pass revoked (under the item's own noun: a Plan is liveplanner's Project, the others' a Document). (A guest's
   // sign-in banner, its Sign In, reasons and close, went in November 2026.)

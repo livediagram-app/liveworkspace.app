@@ -151,7 +151,7 @@ export const ORDER: readonly string[] = [
   'collaboration/live-presence',
   'explorer/explorer-page',
   'explorer/explorer-panel',
-  'explorer/list-and-card-views',
+  'explorer/card-and-details-views',
   'explorer/filters',
   'explorer/home',
   'explorer/start-a-project',

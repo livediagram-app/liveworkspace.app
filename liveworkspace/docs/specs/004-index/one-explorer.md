@@ -272,19 +272,18 @@ share):
   the Gallery from two to six across, shapes and items from two to eight.
 - **Home** is one column below 60rem, and from there a main and a side column, the main column 8 of 12 parts and from
   120rem 9 of 12, with Continue and Pinned as one row over them while they head the two ([Home's layout](#homes-layout)).
-- **Lists** (Details, List, Shared With Me, Invites, Inbox's list) run the pane's width up to a 1920 px window, as
+- **Lists** (Details, Shared With Me, Invites, Inbox's list) run the pane's width up to a 1920 px window, as
   Linear's and Drive's do: their name column takes the room and the Details view shows more columns as it widens.
   From 72rem the Details view's data columns widen too (Type 8.5rem, Created 8.5rem and so on), so "Knowledgebase"
   or a full date shows whole while the name still has the most room. Past a 100rem pane (a 2560 px monitor) a list
   stops at 88rem (`WIDE_LIST`), so a row's columns stay near its name. The **Trash** runs the pane's whole width at
   every size (owner, Work Tracker 1913: "It'd actually help if it used all of it because it fit more on the screen"):
-  its Card view adds columns as a folder's Cards do, and its List view, a name and two actions a row, lays its rows
-  out in columns (`ROW_COLUMNS`), one below an 80rem list, two from 80rem and three from 130rem, so a wide screen
-  shows two or three times as many while Restore and Delete Forever stay beside what they act on.
+  its Card View adds columns as a folder's Cards do, and its Details View's table widens with the pane.
 - **A team's People** fills a wide screen the same way (owner, Work Tracker 1997: "the people page on a team or
   space only uses a small amount of width on a widescreen monitor, like trash did recently"): no cap, the invite
   field and the list take the pane less the side cards (20rem, beside them from a 56rem pane), and the members and Waiting
-  to Join stand in columns by the Trash's own rule (`ROW_COLUMNS`, one rule in `ui/classes.ts` for both). The rule
+  to Join stand in columns (`ROW_COLUMNS` in `ui/classes.ts`): one below an 80rem list, two from 80rem and three from
+  130rem. The rule
   follows the list's own width, not the pane's (the list is its own size container), so People, which gives its
   side cards their room, turns two columns once its list reaches 80rem (a 1920 px window) and three at 130rem;
   a row keeps its name, Role, Added and ⋯ menu together, and the column heads (Name, Role, Added) stand over each
@@ -320,7 +319,7 @@ then fans in"):
   dashboard is first drawn, its panels with their loading looks if the read is still out: what fills them later
   simply appears in them.
 - **Files: the folder and file tiles.** On the shared 10 ms cascade beat, folders then files in the order they are
-  drawn: the Cards grid left to right and down, the List and Details rows (and Shared With Me's) top to bottom. It
+  drawn: the Cards grid left to right and down, the Details rows (and Shared With Me's) top to bottom. It
   plays when the whole list has arrived (folders and files together), never on its loading placeholders.
 - **The cap.** The delay stops at the shared cascade cap (`--motion-cascade-cap`, 100 ms), so however big the folder,
   the last tile lands by 250 ms; everything past the cap arrives together with it.
@@ -970,12 +969,12 @@ all drawn by one shared part (`explorer/FolderInside.tsx`):
 - **App badges.** On a folder card's front pocket (below), a row of overlapping round app logos, like an avatar
   stack: one for every app with at least one item anywhere inside the folder, its subfolders included. The host
   app's logo comes first, then the others by how many items they have. Up to four logos on a card (three on a phone),
-  then a quiet "+N"; up to three, then a "+N" chip, in a list or Details row and on the panel's cards. Each logo is the
+  then a quiet "+N"; up to three, then a "+N" chip, in a Details row and on the panel's cards. Each logo is the
   app's prism in its accent on a white (dark: slate) disc with a ring the colour of the surface behind it, 26 px on a
-  card (22 px on a phone), 16 px on the panel's cards, and 16 px just after the name (and its count) in a list or
+  card (22 px on a phone), 16 px on the panel's cards, and 16 px just after the name in a
   Details row, never pushed off into the next column.
 - **Subfolders change the icon.** A folder holding other folders wears a stacked folder glyph (two sheets, one behind
-  the other) wherever its folder glyph shows: the list and Details rows, the panel's card
+  the other) wherever its folder glyph shows: the Details rows, the panel's card
   and a subfolder's paper in a parent's card.
 - **Empty means empty.** A folder with nothing in it at all (no item of any app, no subfolder) holds no papers
   and its pocket reads "Empty"; in a row it wears a muted, outlined folder (the panel's card: a muted outline, its
@@ -1007,7 +1006,7 @@ whichever apps are chosen.
   pocket, which reads "No plans" (the chosen app's word) or its folders ("2 folders"). A press on the logos opens the
   folder; hovering, or a long press, names what is inside, and a screen reader hears "In other apps: 1 document and 3
   canvases".
-- **Its row** (List and Details) keeps a filled or stacked glyph, in slate, with those apps' logos as its badges and the
+- **Its row** (in Details View) keeps a filled or stacked glyph, in slate, with those apps' logos as its badges and the
   same words.
 - **Opened**, it says "No plans in this folder" and what it holds from other apps, with a quiet **Show All Apps** link
   under New that lists them; Home's Folder widget says the same in its own space. The page asks the folder's own preview for this, only once its list has come back empty.
@@ -1050,7 +1049,7 @@ Explorer and liveworkspace.app (`explorer/FolderPrism.tsx`):
   the blur off for a scroll and on again in each pause made the papers behind flash through the pocket under a
   finger on an iPad (Work Tracker 1867), and the screen's height of margin means a card has its frost before a
   fling brings it into view.
-- **Rows.** In the List and Details layouts a folder's glyph is filled with a gradient of the first three apps'
+- **Rows.** In Details View a folder's glyph is filled with a gradient of the first three apps'
   colours inside it (slate for one holding only folders; the muted outline for an empty one), 18 px.
 - **No empty row.** A folder with no app's items (empty, or holding only folders) has no badges, so its pocket holds
   no badge row: it shrinks to its name and count, and the papers behind show more (Work Tracker 1853). A view of only
@@ -1084,10 +1083,10 @@ what differs), and the frost's budget.
   `@liveworkspace/explorer/preview-fade`, drawn by each editor's thumbnail and liveworkspace.app's preview): CSS
   over a data attribute the picture's own load sets, so a grid of hundreds of cards runs no timer and no render per
   card, and a faded-out skeleton's animation is paused. It covers every place a host's picture shows: the file
-  cards, the folder cards' papers, List rows, Details' hover preview, Home and the panel.
+  cards, the folder cards' papers, Shared With Me's rows, Details' hover preview, Home and the panel.
 - **The pocket.** The folder's frosted pocket over the sheet's foot holds the name (15 px extra bold, 13.5 px on a
   phone, two lines at most, then an ellipsis), the line under it and the coin row. It grows to fit a second line.
-  The sheet is a link named "Open <title>" and the name a link named by its words, as a List row's is.
+  The sheet is a link named "Open <title>" and the name a link named by its words, as a Details row's is.
 - **The line under the name.** In sentence case, with what the item is: "Canvas · 10 days ago", "Slide deck · 2
   hours ago". The kind is the app's ("Canvas", "Plan", "Design", "Space", "Knowledgebase"), and a document's is its
   leading page kind ("Slide deck", "Article", "Infographic", "Flashcards"; "Document" until one is chosen) from
@@ -1117,18 +1116,18 @@ what differs), and the frost's budget.
   the folder answers ("Move into <name>"). Under reduced motion nothing moves.
 - **In the Trash.** The sheet and its preview are greyed, the line says "Deletes in 12 days" ("Deletes today" in its
   last 24 hours, "Removed at the next clean-up" once its date has come; [how days are counted](#days-left-in-the-trash)), and Restore sits at the end of the coin row; its menu holds Delete Forever. A space's Trash keeps its own
-  page (the band, the space's header, Empty Trash) and offers Card and List (Details reads as List there): in Card
-  view its items are these cards; in List view each row has the greyed dog-ear thumbnail, the same "Deletes in 12
-  days" with its meter (amber near the end), when it was deleted, Restore and Delete Forever.
-- **List and Home.** A List row draws the same: a small dog-ear thumbnail, the app's glyph, the brand dot, the name
-  and the bare marks, then the faces and the same line in its Updated column; a folder row's Updated reads in the
-  same sentence case ("12 min ago"). Shared With Me's rows are the same, leaving out Shared and View only, which the
-  list and its Role chip already say. Home's Pinned tiles, Recent's cards and a Folder widget's are the same card,
+  page (the band, the space's header, Empty Trash) and offers Card View and Details View as every list does: in Card
+  View its items are these cards; in Details View each row has the same "Deletes in 12
+  days" with its meter (amber near the end), when it was deleted, Restore and Delete Forever
+  ([Card View and Details View](#card-view-and-details-view)).
+- **Shared With Me and Home.** A Shared With Me row draws the same: a small dog-ear thumbnail, the app's glyph, the
+  brand dot, the name and the bare marks, then the same line in its Updated column, leaving out Shared and View only,
+  which the list and its Role chip already say. Home's Pinned tiles, Recent's cards and a Folder widget's are the same card,
   compact (the Live mark stays on the preview's top-left corner), their preview standing down into the pocket's top so
   a stretched row never opens a band between them (112 px tall at the card's least height); a phone's mini tiles drop
   the line and the coins, their preview standing down to a one-line pocket that leads with the app's glyph. Every
   small picture of an item on Home and in its dialogs (Recent's, Live Now's, a Folder widget's and Before That's rows,
-  Replace a Pin's and Pick a Knowledgebase's choices) is the List row's dog-ear thumbnail, its fold in the app's
+  Replace a Pin's and Pick a Knowledgebase's choices) is Shared With Me's dog-ear thumbnail, its fold in the app's
   colour. Continue's large preview is the hero's own frame, not a card, and keeps it.
 - **Cost.** The card asks nothing of its own: its marks and words come from the list read (`lastEdit`, `call`,
   `access`, `purgeAt`, `summary`) and the pins store, read once a page. Its one blur is the pocket's, under the
@@ -1147,7 +1146,7 @@ plain sheet) stands wherever an app's logo does, named by its word ("PDF", "Spre
   with a play disc and how long it runs; a PDF's first page standing upright on slate; a sound's waves. A file with no
   picture shows its sign over its extension. A picture is asked for only where the file has one (`summary.file.thumb`),
   and by that version, so a rename never fetches it again.
-- **Everywhere an item is listed** a file is: cards, List, Details (its word under Type, its size under Size), a folder's
+- **Everywhere an item is listed** a file is: cards, Details (its word under Type, its size under Size), a folder's
   fan and badges, Recent, Shared With Me, Pinned, a space's Dashboard, Search, Archived and the Trash. **Opens in** has
   **Files** after the apps (`opens-in:file`).
 - **Its menu** is an item's: Open, Open in New Tab, Share, Copy Link, Rename, Duplicate, Change Folder, Pin, Hide from
@@ -1233,16 +1232,44 @@ it is there to drop on.
 The words count **whole days, rounded down**, to the item's own purge date, so they never say more time than is left
 (Work Tracker 2166). They change nothing else: the order, the meter's length and the purge keep to the date itself.
 
-| Time left                                   | A card, and a row in List view | The Dashboard's card, Offline's Trash, a deleted file's own page |
-| ------------------------------------------- | ------------------------------ | ---------------------------------------------------------------- |
-| The whole stay, to the first 12 hours of it | Deletes in under 7 days        | Under 7 days left                                                |
-| 48 hours or more                            | Deletes in 2 days (or more)    | 2 days left (or more)                                            |
-| 24 hours to under 48                        | Deletes in 1 day               | 1 day left                                                       |
-| Under 24 hours                              | Deletes today                  | Less than a day left                                             |
-| Its date has come                           | Removed at the next clean-up   | Removed at the next clean-up                                     |
+| Time left                                   | A card, and a row in Details View | The Dashboard's card, Offline's Trash, a deleted file's own page |
+| ------------------------------------------- | --------------------------------- | ---------------------------------------------------------------- |
+| The whole stay, to the first 12 hours of it | Deletes in under 7 days           | Under 7 days left                                                |
+| 48 hours or more                            | Deletes in 2 days (or more)       | 2 days left (or more)                                            |
+| 24 hours to under 48                        | Deletes in 1 day                  | 1 day left                                                       |
+| Under 24 hours                              | Deletes today                     | Less than a day left                                             |
+| Its date has come                           | Removed at the next clean-up      | Removed at the next clean-up                                     |
 
 A stay is 7 days on Free and 30 on Pro. In its first 12 hours an item names the whole stay ("under 7 days"), since "6 days"
 a moment after a delete reads as a day lost; from then on it is 6, 5, 4 and so on, with no number skipped.
+
+#### Card View and Details View
+
+Files are shown in **two views**, and no more: **Card View**, the default, and **Details View**. The third, List View,
+was removed from every place that had it (owner, Work Tracker 2192: "card view, which is the default, and we've got
+details view. List view just doesn't need it").
+
+- **The switch** is two icon buttons at the top right of every list: My Work's Files, a folder, a team's Files, Recent,
+  Search results, Archived, and a space's Trash and Archive. Each has a hover card saying what it is. Shared With Me and
+  Offline keep a fixed list of their own, with no switch.
+- **One choice for them all**, kept on the device (`liveworkspace:explorer-view-mode`, `card` or `details`). Someone who
+  has never chosen gets cards. A phone always shows cards and has no switch; the choice made on a wider screen waits
+  there.
+- **Someone with List View saved gets Card View.** The saved `list` (this key's, or an app's older one) reads as cards,
+  as any value that is neither view does, and is not written over until they next choose.
+- **Card View** is the folder and file cards above. It says everything List View's rows did: the marks, who is here or
+  changed it, where it lives, and on Recent and Search results whose it is.
+- **Details View** is a table: Name, Type, Comments, Access, Size, Created and Updated, each column showing as the pane
+  has room for it. A header sorts by its column and the sort is kept on the device; folders stay first. Resting on a row
+  shows its picture.
+- **In a space's Trash and Archive** the table has columns of its own, inside the page's own card. The Trash: Name, Type,
+  Size, **Deleted** (a file the clean-up moved there says "was empty"), **Time Left** (the meter and its words), and
+  **Restore** and **Delete Forever** at the row's end, the second asking first. The Archive: Name, Type, Size,
+  **Archived**, **Bring Back** for whoever may, and the ⋯ menu. Each opens in the index's own order, what goes soonest
+  first and the newest archived first; a sort there lasts while the page is open and never changes a folder's. A list narrower than 36rem
+  keeps the name its room: the buttons are their icons alone, and the time left its words without the meter.
+- **Telemetry**: a real switch sends `UI / Toggled / ExplorerViewCard` or `ExplorerViewDetails`. `ExplorerViewList` is
+  retired: nothing sends it, and the dashboards drop what was counted before.
 
 #### Cards on a phone
 
@@ -1985,14 +2012,14 @@ redrawn):
   was, as before.
 - **In the order they go** (Work Tracker 2089): the item deleted for good soonest is at the top and the last at the
   bottom, by each item's own date, ties by name, across the whole list however many pages it has
-  ([one-explorer-contracts.md](one-explorer-contracts.md) "How long the Trash keeps an item"), in List and Card view and
-  in Offline's Trash. Restoring or deleting one takes out its row alone: the rest keep their order and the page its
+  ([one-explorer-contracts.md](one-explorer-contracts.md) "How long the Trash keeps an item"), in Card View and, until
+  a header is pressed, Details View, and in Offline's Trash. Restoring or deleting one takes out its row alone: the rest keep their order and the page its
   scroll position.
-- **Rows**: the item's picture (dimmed until the row is pointed at; the item glyph without one), the app's mark under
-  All, the name, "Deleted 3 Oct" (or why an empty one was tidied away) and **a meter of the days it has left**, a
+- **Rows**, in Details View: the item's glyph, the app's mark, the name, its type and size, the day it was deleted (and
+  that an empty one was tidied away) and **a meter of the days it has left**, a
   short bar with its words ("24 days left", "Removed at the next clean-up"), counted to the item's own `purgeAt` and
-  filled against its space's days, slate while it has time and amber while it is leaving soon (above). Then **Restore** (with its icon) and **Delete Forever** (the bin and its words; the bin alone on
-  a phone, named in full and in its tooltip), which asks first. Every action, its words and who may take it are
+  filled against its space's days, slate while it has time and amber while it is leaving soon (above). Then **Restore** (with its icon) and **Delete Forever** (the bin,
+  named in full and in its tooltip), which asks first. A card has Restore on it and Delete Forever in its ⋯ menu. Every action, its words and who may take it are
   unchanged: the index decides, as before.
 
 #### Archived
@@ -2010,8 +2037,8 @@ every app's Explorer and on liveworkspace.app.
   `?space=offline`.
 - **What it shows.** Drawn as the Trash is: the **band** (`ShelfIntro`: the archive box in an amber tile, "Out of the way,
   kept safe", what is kept here and who can bring one back, and how many), then one card under the space's header with its
-  disc, name and count. In List each row is the file's picture, the app's mark, its name, "Archived 3 Oct", **Bring Back**, and
-  its ⋯ menu; in Card, file cards with **Bring Back** on the card, where a Trash card has Restore, for whoever may bring it back (`canBringBackItem`), on desktop and phone. The tab has a **Help** button, as the Trash's has, opening the article on Archived. There is no time limit, so no meter. In someone's own My
+  disc, name and count. In Details View each row is the file's glyph, the app's mark, its name, type and size, the day it was archived, **Bring Back**, and
+  its ⋯ menu; in Card View, file cards with **Bring Back** on the card, where a Trash card has Restore, for whoever may bring it back (`canBringBackItem`), on desktop and phone. The tab has a **Help** button, as the Trash's has, opening the article on Archived. There is no time limit, so no meter. In someone's own My
   Work a file only they can see there says **Only you can see it**, on its row and on its card, its tooltip why ("A file only its maker sees there" in
   the contracts).
 - **Archived, in the sidebar** (under More, after Recent, `ArchiveIcon`) is **everything archived that the person can
@@ -2683,7 +2710,7 @@ editor, resolves it).
 - **Then the item itself.** The place opens with the item marked: its row or card is scrolled to the middle of the
   list and wears the selected ring (the host's brand, `data-arrived`, with `aria-current`), until the person leaves
   the view. An Offline row wears a soft wash of the brand instead, with no ring (owner, 2027-01-01: in liveworkspace.app's
-  slate the ring read as a stray black border). Lists draw only the rows on screen, so each list view (List, Card, Details, Shared With Me) first brings
+  slate the ring read as a stray black border). Lists draw only the rows on screen, so each view (Card, Details, Shared With Me) first brings
   the item into its window: it loads further pages until the item is in the list (at most ten more), reveals the card
   batch that holds it, and scrolls to where its row will be (`useRevealArrived` in
   `packages/explorer/src/explorer/arrived-item.ts`). No single look is trusted: a card grid draws every card before it
@@ -3143,7 +3170,7 @@ walks the index, asks each item's app for an export of its content, and keeps Dr
   keeps the Explorer within its first-load budget (liveworkspace/docs/specs/010-site/blueprints/site.md "Performance
   and limits").
 - **Explorer lists** are index queries with indexes on owner, team, folder, app and last-opened, and
-  are paged. On screen a long list holds only what is in view: List and Details rows are windowed, and
+  are paged. On screen a long list holds only what is in view: Details rows are windowed, and
   the Cards layout (the default) reveals 60 cards at a time and keeps only the rows of item cards on
   screen, and a few either side, in the DOM, with spacers for the rest. Before that, a 2,000-item
   library scrolled to its end held 1,800 cards (35,000 nodes), and on an iPad in WebKit starting a

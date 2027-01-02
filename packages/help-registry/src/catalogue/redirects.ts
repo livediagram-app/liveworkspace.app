@@ -40,6 +40,7 @@ export const HELP_REDIRECTS: readonly HelpRedirect[] = [
   { from: 'policies/terms', to: 'https://www.liveworkspace.app/terms' },
   // The apps' retired articles (each product help app's public/_redirects until the merge).
   { from: 'explorer/timeline', to: 'explorer/home' },
+  { from: 'explorer/list-and-card-views', to: 'explorer/card-and-details-views' },
   { from: 'self-hosting/*', to: '', apps: ['livedocuments', 'livedesign'] },
   { from: 'self-hosting', to: '', apps: ['livedocuments', 'livedesign'] },
   { from: 'selection-modes/slide-deck/*', to: 'selection-modes', apps: ['livedesign'] },

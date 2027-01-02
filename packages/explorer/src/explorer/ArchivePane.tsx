@@ -1,31 +1,19 @@
 'use client';
 
 // One space's Archive (one-explorer.md "Archived"), drawn as its Trash is (TrashPane.tsx): the band saying what the
-// Archive is for and how many it holds, then the archived files as one card under the space's header. In List each row is
-// the file's picture, its name and when it was archived, Bring Back, and its menu (Rename, Change Folder, Delete); in
-// Card, the file card, with Bring Back on it where a Trash card has Restore. Nothing here opens: a name says the file is archived and offers to
+// Archive is for and how many it holds, then the archived files as one card under the space's header: in Card
+// View the file card, with Bring Back on it where a Trash card has Restore; in Details View the table, with when each was
+// archived, Bring Back, and its menu (Rename, Change Folder, Delete). Nothing here opens: a name says the file is archived and offers to
 // bring it back. The list is the view's own paged list, so nothing more is fetched. Offline's Archive lists what this
 // browser archived.
 
-import { FILE_KIND } from '@liveworkspace/index-client';
+import type { Folder } from '@liveworkspace/index-client';
 import { useSharedSpace } from '@liveworkspace/ui/own-space';
-import { memo, useCallback, useMemo, useRef } from 'react';
-import { canBringBackItem } from '@liveworkspace/api-schema/archive-rules';
+import { useMemo, useRef } from 'react';
 import { Button } from '@liveworkspace/ui';
-import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 import type { ShownItem } from '../data/overlay';
-import {
-  CARD_GRID,
-  LIST_CARD,
-  MUTED,
-  RENAME_INPUT,
-  ROW_COLUMN_RULES,
-  ROW_COLUMNS,
-  ROW_COLUMNS_FRAME,
-} from '../ui/classes';
-import { MyWorkIcon, RestoreIcon, TeamIcon } from '../ui/icons';
-import { InlineRenameInput } from '../ui/InlineRenameInput';
-import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
+import { CARD_GRID, LIST_CARD } from '../ui/classes';
+import { MyWorkIcon, TeamIcon } from '../ui/icons';
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
 import { firstControl, useFocusHandOver } from '../ui/useFocusHandOver';
 import {
@@ -33,85 +21,17 @@ import {
   ThisBrowserArchivedGroup,
   useThisBrowserArchived,
 } from './ArchivedThisBrowser';
-import { OnlyYou } from './badges';
 import { useExplorer } from './context';
 import { EmptyPane, SkeletonRows } from './EmptyPane';
 import { useHostExtras } from './host';
 import { FileCard } from './FileCard';
-import { ItemMenu } from './menus';
-import { PaneHeader } from './PaneHeader';
-import { RowThumb, useItemBits } from './rows';
+import { DetailsView } from './lazy-panes';
+import { PaneHeader, type ViewMode } from './PaneHeader';
 import { ArchivedIntro } from './ShelfIntro';
 import { TrashGroupHeader } from './TrashPane';
 import { trashSpace } from './trash-days';
-import { ItemMark } from '../files/FileSign';
 
-const ArchiveRow = memo(function ArchiveRow({
-  item,
-  renaming,
-  onBringBack,
-}: {
-  item: ShownItem;
-  renaming: boolean;
-  onBringBack: (item: ShownItem) => void;
-}) {
-  const { Link } = useExplorer();
-  const bits = useItemBits(item);
-  const menu = useRowMenu({ disabled: renaming });
-  const name = item.title || 'Untitled';
-  return (
-    <li
-      data-archive-row={item.id}
-      onContextMenu={menu.onContextMenu}
-      className={`group flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 transition hover:bg-slate-50/80 dark:hover:bg-slate-700/30 ${ROW_COLUMN_RULES}`}
-    >
-      <RowThumb item={item} />
-      <div className="min-w-[10rem] flex-1">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <ItemMark item={item} size={14} />
-          {renaming ? (
-            <InlineRenameInput
-              initial={item.title}
-              file={item.kind === FILE_KIND}
-              ariaLabel={`Rename ${name}`}
-              onCommit={bits.commitRename}
-              onCancel={bits.cancelRename}
-              className={RENAME_INPUT}
-            />
-          ) : (
-            <Link
-              href={bits.href}
-              className="truncate text-sm font-medium text-slate-800 hover:text-brand-700 dark:text-slate-100 dark:hover:text-brand-300"
-            >
-              {name}
-            </Link>
-          )}
-        </div>
-        <p className={`mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ${MUTED}`}>
-          <span>{`Archived ${DAY_MONTH.format(item.archivedAt ?? 0)}`}</span>
-          {item.archivedAlone ? <OnlyYou /> : null}
-        </p>
-      </div>
-      <div className="flex shrink-0 items-center gap-1 max-sm:ml-12">
-        {canBringBackItem(item) ? (
-          <Button
-            variant="secondary"
-            size="xs"
-            aria-label={`Bring Back ${name}`}
-            onClick={() => onBringBack(item)}
-          >
-            <RestoreIcon />
-            Bring Back
-          </Button>
-        ) : null}
-        <EllipsisTriggerButton {...menu.triggerProps} label={`Menu for ${name}`} />
-      </div>
-      {menu.open ? (
-        <ItemMenu item={item} anchor={menu.triggerRef.current} onClose={menu.close} />
-      ) : null}
-    </li>
-  );
-});
+const NO_FOLDERS: Folder[] = [];
 
 // A card here names no place or owner: it is in its space's Archive.
 const CARD_OPTIONS = { showFolder: false, showOwner: false, showAlone: true, bringBack: true };
@@ -126,7 +46,7 @@ export function ArchivePane({
   onLoadMore,
 }: {
   team: string | null;
-  mode: 'card' | 'list';
+  mode: ViewMode;
   items: ShownItem[];
   // More pages wait: the counts say "+", even while a failed page offers Try Again below.
   hasMore: boolean;
@@ -134,10 +54,9 @@ export function ArchivePane({
   loadingMore: boolean;
   onLoadMore: () => void;
 }) {
-  const { actions, teamName, words, renamingId } = useExplorer();
+  const { teamName, words, renamingId } = useExplorer();
   const space = trashSpace(team, teamName);
   const shared = useSharedSpace(team);
-  const bringBack = useCallback((item: ShownItem) => void actions.bringBack(item), [actions]);
   const list = useRef<HTMLDivElement>(null);
   useFocusAfterRemoval(
     list,
@@ -182,21 +101,18 @@ export function ArchivePane({
             ))}
           </ul>
         ) : (
-          <div className={ROW_COLUMNS_FRAME}>
-            <ul data-archive-rows="" className={ROW_COLUMNS}>
-              {items.map((item) => (
-                <ArchiveRow
-                  key={item.id}
-                  item={item}
-                  renaming={renamingId === item.id}
-                  onBringBack={bringBack}
-                />
-              ))}
-            </ul>
-          </div>
+          // Its pages load as its end comes near, so Show more is the cards' alone.
+          <DetailsView
+            shelf="archive"
+            folders={NO_FOLDERS}
+            items={items}
+            hasMore={hasMore && !moreFailed}
+            loadingMore={loadingMore}
+            onLoadMore={onLoadMore}
+          />
         )}
       </section>
-      {hasMore && !moreFailed ? (
+      {mode === 'card' && hasMore && !moreFailed ? (
         <div className="flex justify-center">
           <Button
             variant="secondary"

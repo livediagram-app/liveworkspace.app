@@ -16,6 +16,7 @@ import { createCtaFunnel } from '../_shared/cta-funnel';
 import { createEventExplanation } from '../_shared/event-explanation';
 import { INTRO_VIDEO } from '../_shared/intro-video';
 import { ITEM_CALLS } from '../_shared/item-call-metrics';
+import { isRetiredExplorerEvent } from '../_shared/retired-explorer';
 import { SIGN_UPS_BY_SOURCE } from '../_shared/signup-sources';
 import { SIGN_UP_SPLITS } from '../_shared/signup-splits';
 import { SNAPSHOTS } from '../_shared/snapshot-walkthrough-metrics';
@@ -92,7 +93,9 @@ export const LIVEMANAGE: TelemetryAppConfig = {
     parseTimingType,
   }),
   // How a sign-in was counted before its method was; the platform still counts it for older pages.
-  isRetired: (category, _action, type) => category === 'Session' && type === 'AlreadySignedIn',
+  isRetired: (category, action, type) =>
+    (category === 'Session' && type === 'AlreadySignedIn') ||
+    isRetiredExplorerEvent(category, action, type),
   funnel: FUNNEL,
   pageViews: { apps: ['Marketing', 'Live', 'Help', 'Dashboard', 'Community'], appOf: pageViewApp },
   community: {

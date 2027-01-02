@@ -182,7 +182,7 @@ describe("the Explorer's telemetry on liveworkspace.app", () => {
 
   it('keeps 1,000 events to a handful of requests', () => {
     t.setExplorerConsent(true);
-    for (let i = 0; i < 1000; i++) t.trackViewToggled('ExplorerViewList');
+    for (let i = 0; i < 1000; i++) t.trackViewToggled('ExplorerViewDetails');
     vi.advanceTimersByTime(TELEMETRY_FLUSH_DELAY_MS);
     // A full buffer (25) flushes at once: 40 batches for 1,000 rapid toggles, never one per event.
     expect(fetchMock.mock.calls.length).toBe(40);

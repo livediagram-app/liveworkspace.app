@@ -1338,8 +1338,6 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone switched the Explorer to Card view, showing a large preview of each design.',
   'UI|Toggled|ExplorerViewDetails':
     'Someone switched the Explorer to Details view, a sortable table of type, comments, access, size and dates.',
-  'UI|Toggled|ExplorerViewList':
-    'Someone switched the Explorer to List view, showing designs as compact rows.',
   'UI|Toggled|HiddenLayersExport':
     'Someone turned on including hidden layers when exporting an image.',
   'UI|Toggled|IsometricExport':

@@ -574,8 +574,6 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone switched the Explorer to Card view, showing a large preview of each site.',
   'UI|Toggled|ExplorerViewDetails':
     'Someone switched the Explorer to Details view, a sortable table of type, comments, access, size and dates.',
-  'UI|Toggled|ExplorerViewList':
-    'Someone switched the Explorer to List view, showing sites as compact rows.',
   'UI|Toggled|Light': "Someone set the editor's appearance to Light.",
   'UI|Toggled|MiddleMousePanOff':
     'Someone turned off panning the canvas by holding the middle mouse button, in Settings > Controls.',

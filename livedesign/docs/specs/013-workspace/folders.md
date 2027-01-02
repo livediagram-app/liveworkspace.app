@@ -334,9 +334,8 @@ live app does (the account userId when signed in, the guest token's `guest_…` 
 otherwise), so a guest sees the designs + folders + Image Gallery their
 guest id owns. AuthControls in the page header
 surfaces a "Sign in" CTA for guests who want to upgrade. The page is
-modelled on Windows Explorer: a sidebar tree drives navigation, a
-breadcrumb + list view on the right shows the focused folder's
-contents. A **bottom bar** mirrors the editor's tab-bar strip (minus the
+modelled on Windows Explorer: a sidebar tree drives navigation, with
+a breadcrumb and the focused folder's contents on the right. A **bottom bar** mirrors the editor's tab-bar strip (minus the
 tabs): the shared right-hand control cluster (`ChromeControls`: search,
 the open-source GitHub link, Settings, dark-mode toggle). It's sticky so
 it stays in view as the dashboard scrolls; Settings opens the same synced
@@ -353,12 +352,10 @@ it stays in view as the dashboard scrolls; Settings opens the same synced
   - Breadcrumb showing the path from the space's name ("Ada’s Space") through every
     ancestor of the focused folder. Each segment is a button that
     jumps the focus.
-  - List view with four columns: Name, Updated, Visibility, action.
-    The Visibility column shows a "Shared" badge on designs that
-    have an active share link (blank otherwise), and is hidden below
-    the mobile breakpoint to keep rows readable. Direct subfolders and
-    direct designs render in the same list (Windows Explorer pattern).
-    Folder rows open the folder; design rows open the design.
+  - Card View (the default) or Details View
+    ([Card View and Details View](../006-design/design-snapshots.md#card-view-and-details-view)). Direct subfolders and
+    direct designs render together, folders first (Windows Explorer pattern).
+    A folder opens the folder; a design opens the design.
   - "Shared With Me" replaces the list with a Role + Updated table
     of accepted shares; each row is a link into the shared design.
   - "Image Gallery" replaces the list with a drop-zone (upload via

@@ -1,6 +1,6 @@
 # Explorer Details view
 
-The Details view is the shared Explorer's: a sortable table, one row per folder or item, beside List and Cards. Its
+The Details view is the shared Explorer's: a sortable table, one row per folder or item, beside Cards. Its
 columns come from the index's item rows and the summary each item pushes.
 
 livediagram keeps per-tab stats (`tab_stats`, `apps/api/src/db/tab-stats.ts`): each tab's element and comment

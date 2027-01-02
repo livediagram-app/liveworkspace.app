@@ -53,14 +53,12 @@ describe('the Explorer’s first load', () => {
     expect(read('lazy-dialogs.ts')).toContain("import('../teams/NewTeamDialog')");
   });
 
-  it('Trash and Shared With Me ask their confirmation from its own chunk', () => {
-    for (const file of ['TrashPane.tsx', 'SharedList.tsx']) {
-      const imports = staticImports(read(file));
-      expect(imports, file).toContain('./lazy-dialogs');
+  it('Shared With Me asks its confirmation from its own chunk, and the Trash through the dialogs’', () => {
+    expect(staticImports(read('SharedList.tsx'))).toContain('./lazy-dialogs');
+    for (const file of ['TrashPane.tsx', 'details/shelf-cells.tsx', 'SharedList.tsx'])
       expect(read(file), file).not.toMatch(
         /import \{[^}]*\bConfirmDialog\b[^}]*\} from '@liveworkspace\/ui'/,
       );
-    }
     expect(read('lazy-dialogs.ts')).toContain("import('@liveworkspace/ui/confirm-dialog')");
   });
 

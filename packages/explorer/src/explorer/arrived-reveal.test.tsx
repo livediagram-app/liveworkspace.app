@@ -11,12 +11,11 @@ import { ArrivedItemContext, ARRIVED_MAX_PAGES, ARRIVED_MAX_REVEALS } from './ar
 import { CardView, CARD_BATCH } from './CardView';
 import { ExplorerProvider } from './context';
 import { DetailsView } from './DetailsView';
-import { ListView } from './ListView';
 import { ROW_HEIGHT } from './rows';
 import { SharedList } from './SharedList';
 
 const many = (n: number): Item[] => Array.from({ length: n }, (_, i) => makeItem(i));
-type Layout = 'list' | 'details' | 'shared' | 'card';
+type Layout = 'details' | 'shared' | 'card';
 
 /** A view over `all`, loaded `page` items at a time, with `arrived` the door's item. */
 function Paged({
@@ -45,8 +44,7 @@ function Paged({
   };
   if (layout === 'card') return <CardView {...props} />;
   if (layout === 'details') return <DetailsView {...props} />;
-  if (layout === 'shared') return <SharedList {...props} />;
-  return <ListView {...props} />;
+  return <SharedList {...props} />;
 }
 
 function mount(arrived: string, children: ReactNode) {
@@ -85,7 +83,7 @@ const itemRow = (id: string) =>
   document.querySelector(`[data-item-row="${id}"],[data-item-card="${id}"]`);
 
 describe('the arrived item in a long list', () => {
-  it.each(['list', 'details', 'shared'] as const)(
+  it.each(['details', 'shared'] as const)(
     'the %s view brings the last of 30 rows into its window',
     async (layout) => {
       const all = many(30);
@@ -102,7 +100,7 @@ describe('the arrived item in a long list', () => {
     },
   );
 
-  it.each(['list', 'details', 'shared', 'card'] as const)(
+  it.each(['details', 'shared', 'card'] as const)(
     'the %s view loads further pages until the item is in the list, then stops',
     async (layout) => {
       const all = many(30);
@@ -141,7 +139,7 @@ describe('the arrived item in a long list', () => {
           itemHref={(i) => `/open/${i.id}`}
           onCreate={vi.fn()}
         >
-          <Paged layout="list" all={many(300)} page={100} onLoad={onLoad} />
+          <Paged layout="details" all={many(300)} page={100} onLoad={onLoad} />
         </ExplorerProvider>
       </ToastProvider>,
     );

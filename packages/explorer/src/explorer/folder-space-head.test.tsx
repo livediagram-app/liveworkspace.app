@@ -94,7 +94,7 @@ const noPath = () => {
 
 beforeEach(() => {
   localStorage.clear();
-  localStorage.setItem('liveworkspace:explorer-view-mode', 'list');
+  localStorage.setItem('liveworkspace:explorer-view-mode', 'details');
 });
 afterEach(() => {
   cleanup();

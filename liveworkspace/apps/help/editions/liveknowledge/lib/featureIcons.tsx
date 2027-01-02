@@ -436,7 +436,7 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M3 4.5h18l-7 8v6l-4 2v-8z" />
     </Glyph>
   ),
-  'list-and-card-views': (
+  'card-and-details-views': (
     <Glyph>
       <path d="M3 7h6M3 12h6M3 17h6" />
       <rect x="12.5" y="5" width="8.5" height="6" rx="1.5" />

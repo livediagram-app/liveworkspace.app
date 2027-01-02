@@ -1,7 +1,7 @@
 'use client';
 
 // The pane header (livediagram's PaneHeader): Back (the back bar's chevron, where there is a level above) and the title on the left; on the right the
-// section's own actions, the List / Card / Details toggle, Help (where the host has an article for the view), and
+// section's own actions, the Card / Details toggle, Help (where the host has an article for the view), and
 // Create (the New menu's rows wherever it makes an item: New <kind>, New Folder where folders apply, New Project; a
 // folder alone is one button). A phone's one-row
 // toolbar (`phoneRow`, a team's Library; Work Tracker 1516): the section's actions at the left, New at the right, Help
@@ -13,7 +13,7 @@ import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useControlsSlot } from './space-tabs/controls-slot';
 import { BackChevron, Button } from '@liveworkspace/ui';
-import { CaretDownIcon, DetailsViewIcon, GridViewIcon, ListViewIcon, PlusIcon } from '../ui/icons';
+import { CaretDownIcon, DetailsViewIcon, GridViewIcon, PlusIcon } from '../ui/icons';
 import type { Placement } from '../types';
 import { useExplorer } from './context';
 import { HelpButton } from './HomeHero';
@@ -23,8 +23,7 @@ import { useExtras, type ViewModeTelemetry } from './extras';
 import { useIsPhone } from './useViewMode';
 import { HoverCard } from '@liveworkspace/ui';
 
-export type ViewMode = 'list' | 'card' | 'details';
-const VIEW_MODES: readonly ViewMode[] = ['list', 'card', 'details'];
+export type ViewMode = 'card' | 'details';
 
 export type Crumb = { name: string; onClick?: () => void };
 
@@ -39,7 +38,6 @@ export function PaneHeader({
   actions,
   viewMode,
   onSetViewMode,
-  viewModes,
   leading,
   createLabel = 'Create',
   phoneRow = false,
@@ -62,8 +60,6 @@ export function PaneHeader({
   actions?: ReactNode;
   viewMode?: ViewMode;
   onSetViewMode?: (mode: ViewMode) => void;
-  /** The layouts offered, where not all three. */
-  viewModes?: readonly ViewMode[];
   /** What stands where the heading would (a team's Library tab: its kind chips). */
   leading?: ReactNode;
   /** The create menu's button ("Create"; "New" on a team's Library tab). */
@@ -172,9 +168,7 @@ export function PaneHeader({
   const controlsInRow = (
     <>
       {actions}
-      {viewMode && onSetViewMode ? (
-        <ViewToggle mode={viewMode} onChange={onSetViewMode} modes={viewModes} />
-      ) : null}
+      {viewMode && onSetViewMode ? <ViewToggle mode={viewMode} onChange={onSetViewMode} /> : null}
       {help ? <HelpButton href={help} /> : null}
       {create}
     </>
@@ -255,20 +249,11 @@ const segment = (active: boolean) =>
 
 // The telemetry name of a real switch to each layout (`UI / Toggled / <type>`).
 const VIEW_TOGGLE_TELEMETRY = {
-  list: 'ExplorerViewList',
   card: 'ExplorerViewCard',
   details: 'ExplorerViewDetails',
 } as const satisfies Record<ViewMode, ViewModeTelemetry>;
 
-function ViewToggle({
-  mode,
-  onChange,
-  modes = VIEW_MODES,
-}: {
-  mode: ViewMode;
-  onChange: (mode: ViewMode) => void;
-  modes?: readonly ViewMode[];
-}) {
+function ViewToggle({ mode, onChange }: { mode: ViewMode; onChange: (mode: ViewMode) => void }) {
   const { words } = useExplorer();
   const { onViewToggled } = useExtras();
   // Only a real switch is counted: pressing the side already on changes nothing.
@@ -276,23 +261,21 @@ function ViewToggle({
     if (next !== mode) onViewToggled?.(VIEW_TOGGLE_TELEMETRY[next]);
     onChange(next);
   };
-  const button = (m: ViewMode, label: string, description: string, icon: ReactNode) =>
-    modes.includes(m) ? (
-      <HoverCard title={label} line={label} description={description}>
-        <button
-          type="button"
-          onClick={() => choose(m)}
-          aria-label={label}
-          aria-pressed={mode === m}
-          className={`${segment(mode === m)} w-7 px-0`}
-        >
-          {icon}
-        </button>
-      </HoverCard>
-    ) : null;
+  const button = (m: ViewMode, label: string, description: string, icon: ReactNode) => (
+    <HoverCard title={label} line={label} description={description}>
+      <button
+        type="button"
+        onClick={() => choose(m)}
+        aria-label={label}
+        aria-pressed={mode === m}
+        className={`${segment(mode === m)} w-7 px-0`}
+      >
+        {icon}
+      </button>
+    </HoverCard>
+  );
   return (
     <div role="group" aria-label="View mode" className={`${SEGMENTS} max-sm:hidden`}>
-      {button('list', 'List view', 'Compact rows.', <ListViewIcon />)}
       {button(
         'card',
         'Card view',

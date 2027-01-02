@@ -178,7 +178,7 @@ export const ORDER: readonly string[] = [
   'explorer/drawio-import',
   'explorer/microsoft-whiteboard-import',
   'explorer/explorer-panel',
-  'explorer/list-and-card-views',
+  'explorer/card-and-details-views',
   'explorer/home',
   'explorer/activity',
   'explorer/recent',

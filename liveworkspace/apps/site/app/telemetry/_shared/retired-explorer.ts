@@ -6,6 +6,8 @@
 //   page view stays: it is a page view like any other.
 // - Home's Landing and Nav arrivals (`Home·Opened·Landing` / `Nav`), which stopped when the Explorer moved to
 //   liveworkspace.app: only the first-run Home (`Home·Opened·Welcome`) is still reported.
+// - The switch to List View (`UI·Toggled·ExplorerViewList`), which went with the view (one-explorer.md "Card View and
+//   Details View"): what was counted before stays stored, and no chart draws it.
 
 // The categories retired whole. Each app's schema keeps them so stored rows still validate, but the dashboard
 // drops them before anything renders, so no config gives them a colour.
@@ -20,11 +22,13 @@ const RETIRED_EXPLORER_EVENTS = new Set([
   'Home|Opened|Group',
   'Home|Opened|Landing',
   'Home|Opened|Nav',
+  'UI|Toggled|ExplorerViewList',
   'UI|Selected|Sidebar.Timeline',
   'UI|Selected|ExplorerPanel.Timeline',
 ]);
 
-/** Whether an event is one of the Explorer's retired ones: the Timeline's, What Happened's or Home's old arrivals. */
+/** Whether an event is one of the Explorer's retired ones: the Timeline's, What Happened's, Home's old arrivals or
+ *  the switch to List View. */
 export function isRetiredExplorerEvent(
   category: string,
   action: string,

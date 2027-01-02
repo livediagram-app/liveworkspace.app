@@ -61,7 +61,7 @@ const lastList = (index: ReturnType<typeof createFakeIndex>) =>
   index.calls.filter((c) => c.method === 'listItems').at(-1)!.args[0] as ItemListQuery;
 
 describe('the filter lens', () => {
-  beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'list'));
+  beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'details'));
 
   // The lens has no field of its own (Work Tracker 1574): the Search panel's Filter This List writes `?q=` and the
   // list reads it, words and tokens alike.
@@ -178,8 +178,8 @@ describe('the filter lens', () => {
     await waitFor(() => expect(titles().sort()).toEqual(['Inner plan', 'Top plan']));
     expect(lastList(index)).toMatchObject({ folder: 'f1', deep: true, source: ['ai'] });
     expect(document.querySelector('[data-folder-row]')).toBeNull();
-    // Each row from a subfolder names its folder; every AI-made row wears the pill.
-    expect(document.querySelectorAll('[data-file-mark="ai"]')).toHaveLength(2);
+    // Every AI-made row wears its mark.
+    expect(screen.getAllByText('Made by AI').length).toBeGreaterThanOrEqual(2);
   });
 
   it('carries the lens from one list across places to another, and not into a place', async () => {
@@ -252,7 +252,7 @@ describe('the filter lens', () => {
 
 // One toolbar row (Work Tracker 1607): the chips at its left, the layout switch, Help and Create at its right.
 describe('the toolbar row', () => {
-  beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'list'));
+  beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'details'));
 
   const toolbar = () => document.querySelector<HTMLElement>('[data-pane-toolbar]');
   const row = () => toolbar()!.firstElementChild as HTMLElement;

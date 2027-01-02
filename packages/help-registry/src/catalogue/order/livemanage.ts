@@ -61,7 +61,7 @@ export const ORDER: readonly string[] = [
   'explorer/folders',
   'explorer/folders/default-folders',
   'explorer/filters',
-  'explorer/list-and-card-views',
+  'explorer/card-and-details-views',
   'explorer/activity',
   'explorer/profile',
   'explorer/explorer-panel',

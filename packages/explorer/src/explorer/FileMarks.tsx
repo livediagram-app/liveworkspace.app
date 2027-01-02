@@ -1,7 +1,7 @@
 'use client';
 
 // The marks a file wears and the line under its name (one-explorer.md "The file card: a dog-ear sheet"), as the file
-// card, a List row and Home's Pinned tiles draw them: each mark a glyph named for a screen reader and on hover, Made by
+// card, a Shared With Me row and Home's Pinned tiles draw them: each mark a glyph named for a screen reader and on hover, Made by
 // AI's in violet; the app's coin; the brand dot of a change since you looked; the live dot of who is here.
 
 import { isApp } from '@liveworkspace/index-client';
@@ -11,7 +11,7 @@ import { BrandGlyph } from '@liveworkspace/brand';
 import { Tooltip } from '@liveworkspace/ui';
 import type { ShownItem } from '../data/overlay';
 import { usePersonName } from '../data/usePeople';
-import { relativeSince, useNow } from '../time';
+import { useNow } from '../time';
 import { ArchiveIcon, EyeIcon, GlobeIcon, LinkIcon, SparkleIcon, TeamIcon } from '../ui/icons';
 import { siteOf } from '../words';
 import { FileSign, glyphOfFile } from '../files/FileSign';
@@ -71,7 +71,7 @@ export function MarkCoin({ mark, className = '' }: { mark: FileMark; className?:
   );
 }
 
-/** A mark's bare glyph (a List row, the phone's capsule): the AI's violet, the rest the row's slate. */
+/** A mark's bare glyph (a Shared With Me row, the phone's capsule): the AI's violet, the rest the row's slate. */
 export function MarkBare({ mark, size = 14 }: { mark: FileMark; size?: number }) {
   return (
     <Tooltip label={mark.label}>
@@ -143,20 +143,6 @@ export function FileLineText({
       >
         {line.text}
       </span>
-    </span>
-  );
-}
-
-/** When a row's folder (or anything without a file's line) last changed, in the file line's sentence case and quiet
- *  type ("12 min ago"), so folder and file rows read alike. */
-export function RelativeTimeText({ at, className = '' }: { at: number; className?: string }) {
-  const now = useNow();
-  return (
-    <span
-      data-relative-time=""
-      className={`min-w-0 truncate text-[13px] font-medium text-slate-600 dark:text-slate-300 ${className}`}
-    >
-      {now ? relativeSince(at, now) : ''}
     </span>
   );
 }

@@ -199,7 +199,7 @@ cut-out. The client also strips the snapshot's fixed `width`/`height` (keeping t
 
 - **SVG from the app, PNG from the platform.** livehuddle draws SVG only; the share card's PNG is liveworkspace's
   ([liveworkspace/docs/specs/006-media/previews.md](../../../../liveworkspace/docs/specs/006-media/previews.md)).
-- The List/Card toggle covers the main browse views and the team
+- The Card/Details toggle covers the main browse views and the team
   library; the "Shared With Me" page keeps its fixed layout (it already
   shows the thumbnail).
 

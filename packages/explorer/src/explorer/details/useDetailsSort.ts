@@ -1,7 +1,8 @@
 'use client';
 
 // The Details view's sort: device-local, beside the layout choice, the same for every folder. A choice the
-// person made in an app's own Explorer (its older key) carries over.
+// person made in an app's own Explorer (its older key) carries over. A space's Trash and Archive open in their own
+// order each time, and a sort there is kept nowhere.
 
 import { useCallback, useState } from 'react';
 import { readStored, writeStored } from '../../ui/storage';
@@ -9,7 +10,9 @@ import {
   nextDetailsSort,
   parseDetailsSort,
   serialiseDetailsSort,
+  SHELF_SORT,
   type DetailsColumnId,
+  type DetailsShelf,
   type DetailsSort,
 } from './details-columns';
 
@@ -19,16 +22,23 @@ const LEGACY_DETAILS_SORT_KEYS = [
   'livediagram:explorer-details-sort',
 ] as const;
 
-export function useDetailsSort(): [DetailsSort, (column: DetailsColumnId) => void] {
+export function useDetailsSort(
+  shelf?: DetailsShelf,
+): [DetailsSort, (column: DetailsColumnId) => void] {
   const [sort, setSort] = useState<DetailsSort>(() =>
-    parseDetailsSort(readStored(DETAILS_SORT_KEY, LEGACY_DETAILS_SORT_KEYS)),
+    shelf
+      ? SHELF_SORT[shelf]
+      : parseDetailsSort(readStored(DETAILS_SORT_KEY, LEGACY_DETAILS_SORT_KEYS)),
   );
-  const sortBy = useCallback((column: DetailsColumnId) => {
-    setSort((now) => {
-      const next = nextDetailsSort(now, column);
-      writeStored(DETAILS_SORT_KEY, serialiseDetailsSort(next));
-      return next;
-    });
-  }, []);
+  const sortBy = useCallback(
+    (column: DetailsColumnId) => {
+      setSort((now) => {
+        const next = nextDetailsSort(now, column);
+        if (!shelf) writeStored(DETAILS_SORT_KEY, serialiseDetailsSort(next));
+        return next;
+      });
+    },
+    [shelf],
+  );
   return [sort, sortBy];
 }

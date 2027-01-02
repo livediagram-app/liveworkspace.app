@@ -472,7 +472,7 @@ prefetcher's code loads with the first intent.
 
 Long lists stay small in the DOM:
 
-- **List and Details** use 48 px rows, windowed against whichever element scrolls.
+- **Details and Shared With Me** use 48 px rows, windowed against whichever element scrolls.
 - **Details** is a table whose columns are headed by their names and whose cells say their values in words: the
   item's glyph in its app's colour before its name, its type as a chip in that colour ("Plan"), its comments as a
   bubble and a count, what the person may do ("Can edit"), its size, when it was made (the day) and when it last
