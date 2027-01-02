@@ -14,12 +14,9 @@ export async function forgetPictures(env: Env, owner: string): Promise<string[]>
   const converted = typeof row?.converted_at === 'number';
   const ids = converted ? [] : await deleteOwnerRows(env, owner);
   await deleteOwnerItems(env, owner);
-  await env.MEDIA_DB.batch([
-    env.MEDIA_DB.prepare('DELETE FROM own_space_undo WHERE person_id = ?').bind(owner),
-    // Converted, it stays: the space made for them may live on, and it is what says how its gallery is kept.
-    env.MEDIA_DB.prepare(
-      'DELETE FROM own_spaces WHERE person_id = ? AND converted_at IS NULL',
-    ).bind(owner),
-  ]);
+  // Converted, it stays: the space made for them may live on, and it is what says how its gallery is kept.
+  await env.MEDIA_DB.prepare('DELETE FROM own_spaces WHERE person_id = ? AND converted_at IS NULL')
+    .bind(owner)
+    .run();
   return ids;
 }

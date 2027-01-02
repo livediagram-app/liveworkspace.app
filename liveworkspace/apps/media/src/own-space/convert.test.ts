@@ -1,5 +1,5 @@
 // A person's own space in the media service (liveworkspace/docs/specs/003-accounts/blueprints/own-space.md "media"),
-// through the Worker: converting, putting back, and the same bytes held twice. Nothing is ever lost on the way.
+// through the Worker: converting, and the same bytes held twice. Nothing is ever lost on the way.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { convertOwnSpace } from './convert';
 import { ADA, BEA, OWN, ownWorld, SPACE, type OwnWorld } from './testing';
@@ -26,9 +26,8 @@ const item = (id: string, owner = ADA) =>
 describe('the door', () => {
   it('opens to the index with its key alone, and refuses what names no person', async () => {
     w.picture(ADA, []);
-    expect((await w.own('count')).status).toBe(200);
-    expect((await w.own('count', SPACE, ADA, 'ld-key')).status).toBe(401);
-    expect((await w.own('drop')).status).toBe(400);
+    expect((await w.own('convert', SPACE, ADA, 'ld-key')).status).toBe(401);
+    for (const op of ['drop', 'put_back', 'count']) expect((await w.own(op)).status).toBe(400);
     expect((await w.own('convert', SPACE, 'team_1')).status).toBe(400);
     expect((await w.own('convert', '')).status).toBe(400);
     expect(all('own_spaces')).toEqual([]);
@@ -39,10 +38,7 @@ describe('the door', () => {
 
   it("leaves a guest's gallery where it is, and keeps nothing of them", async () => {
     const p = w.picture('guest:abc', []);
-    expect((await w.own('convert', 'my_guest_1', 'guest_1')).body).toEqual({
-      ok: true,
-      counts: { images: 0, library: 0, letGo: 0 },
-    });
+    expect((await w.own('convert', 'my_guest_1', 'guest_1')).body).toEqual({ ok: true });
     expect(w.row(p)).toMatchObject({ owner: 'guest:abc', private_to: null });
     expect(all('own_spaces')).toEqual([]);
   });
@@ -57,10 +53,7 @@ describe('converting', () => {
     item('i2', BEA);
     const before = everything();
     const objects = new Map(w.objects);
-    const counts = { images: 1, library: 1, letGo: 1 };
-    expect((await w.own('count')).body).toEqual({ counts });
-    expect((await w.own('convert')).body).toEqual({ ok: true, counts });
-    expect((await w.own('count')).body).toEqual({ counts });
+    expect((await w.own('convert')).body).toEqual({ ok: true });
     expect(w.row(placed)).toMatchObject({ owner: OWN, private_to: ADA });
     expect(w.row(left)).toMatchObject({ owner: `left:${OWN}`, private_to: ADA });
     expect(w.row(bea)).toMatchObject({ owner: BEA, private_to: null });
@@ -71,20 +64,15 @@ describe('converting', () => {
       ['team', SPACE, ADA],
       ['personal', BEA, null],
     ]);
-    // Put back, not a value differs.
-    expect((await w.own('put_back')).body).toEqual({ ok: true, left: 0, counts });
-    expect(everything()).toEqual(before);
-    expect(all('own_space_undo')).toEqual([]);
-    expect(all('own_spaces')).toEqual([]);
   });
 
   it('may run twice, or two at once, and changes nothing the second time', async () => {
     w.picture(ADA, ['doc']);
     item('i1');
     await Promise.all([w.own('convert'), w.own('convert')]);
-    const once = { ...everything(), undo: all('own_space_undo'), own: all('own_spaces') };
+    const once = { ...everything(), own: all('own_spaces') };
     await w.own('convert');
-    expect({ ...everything(), undo: all('own_space_undo'), own: all('own_spaces') }).toEqual(once);
+    expect({ ...everything(), own: all('own_spaces') }).toEqual(once);
   });
 
   it('takes what landed under the old name since, on a second pass', async () => {
@@ -98,8 +86,7 @@ describe('converting', () => {
     await w.own('convert');
     expect(w.row(late)).toMatchObject({ owner: OWN, private_to: ADA });
     expect(await w.sees(OWN, BEA)).toEqual([]);
-    expect((await w.own('put_back')).body).toMatchObject({ left: 0 });
-    expect(w.gallery(ADA)).toEqual([first, late].sort());
+    expect(await w.sees(ADA)).toEqual([first, late].sort());
   });
 
   it('leaves everything as it was when it fails halfway', async () => {
@@ -109,7 +96,6 @@ describe('converting', () => {
     w.sql.exec('DROP TABLE own_spaces');
     await expect(convertOwnSpace(w.env, ADA, SPACE)).rejects.toThrow();
     expect(everything()).toEqual(before);
-    expect(all('own_space_undo')).toEqual([]);
   });
 });
 
@@ -129,65 +115,7 @@ describe('the same bytes twice', () => {
           expect(w.holds('b')).toEqual(lateUsed ? [late] : []);
           expect(await w.sees(ADA)).toEqual([held, late].sort());
           expect(await w.sees(OWN, BEA)).toEqual(theirs === 'private' ? [] : [held]);
-          expect((await w.own('count')).body).toMatchObject({ counts: { images: 2 } });
-          const back = (await w.own('put_back')).body;
-          // The bytes are under the old name already, so the one in the space stays there, reachable all the same.
-          expect(back).toMatchObject({ left: 1, counts: { images: 2 } });
-          expect(await w.sees(ADA)).toEqual([held, late].sort());
-          expect(await w.owns(held, 'a')).toBe(theirs === 'private' ? ADA : OWN);
         });
-});
-
-describe('putting back', () => {
-  it('leaves what was added since, still open to everyone who could open it', async () => {
-    const old = w.picture(ADA, []);
-    await w.own('convert');
-    const { image } = await w.upload(OWN, BEA);
-    expect((await w.own('put_back')).body).toMatchObject({ left: 1 });
-    expect(w.gallery(ADA)).toEqual([old]);
-    expect(await w.sees(ADA)).toEqual([old, image.id].sort());
-    expect(await w.sees(OWN, BEA)).toEqual([image.id]);
-    // What Ada adds from then on is hers alone, as before.
-    const mine = await w.upload(ADA, undefined);
-    expect(w.gallery(ADA)).toContain(mine.image.id);
-    expect(await w.sees(OWN, BEA)).toEqual([image.id]);
-  });
-
-  it('leaves a picture that moved on with its file, and one moved back to the space', async () => {
-    w.file('gone', null, ADA);
-    w.file('back', null, ADA);
-    const gone = w.picture(ADA, ['gone']);
-    const back = w.picture(ADA, ['back']);
-    await w.own('convert');
-    for (const doc of ['gone', 'back']) w.file(doc, SPACE, ADA);
-    const moves = () =>
-      w.app(
-        '/moves',
-        {},
-        { method: 'POST' },
-        { 'X-Media-App': 'index', Authorization: 'Bearer index-media-key' },
-      );
-    w.move('gone', 'team_1', ADA);
-    w.move('back', 'team_1', ADA);
-    await moves();
-    w.move('back', SPACE, ADA);
-    await moves();
-    expect(w.owner(gone)).toBe('team:team_1');
-    expect(w.owner(back)).toBe(OWN);
-    expect((await w.own('put_back')).body).toMatchObject({ left: 1 });
-    expect(w.owner(gone)).toBe('team:team_1');
-    expect(w.owner(back)).toBe(OWN);
-    expect(await w.sees(ADA)).toEqual([back]);
-  });
-
-  it('puts nothing back for someone taken out of the space', async () => {
-    const p = w.picture(ADA, []);
-    await w.own('convert');
-    await w.own('point', 'team_new');
-    expect((await w.own('put_back')).body).toMatchObject({ left: 1 });
-    expect(w.row(p)).toMatchObject({ owner: OWN, private_to: ADA });
-    expect(all('own_spaces')).toMatchObject([{ space_id: 'team_new' }]);
-  });
 });
 
 describe('the pointer', () => {
@@ -233,15 +161,6 @@ describe('opening', () => {
       expect(w.row(left)).toMatchObject({ owner: `left:${OWN}`, private_to: null });
       expect(all('library_items')).toMatchObject([{ id: 'i1', scope_id: SPACE, private_to: null }]);
     }
-  });
-
-  it('loses nothing when the account is put back afterwards', async () => {
-    const p = w.picture(ADA, ['doc']);
-    await w.own('convert');
-    await w.own('open');
-    await w.own('put_back');
-    expect(await w.sees(ADA)).toEqual([p]);
-    expect(w.holds('doc')).toEqual([p]);
   });
 
   it('does nothing before the space is converted, for another space, for anyone else’s, or for a guest', async () => {
