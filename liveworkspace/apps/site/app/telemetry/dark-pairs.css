@@ -113,8 +113,6 @@
 @source inline("dark:hover:bg-slate-500");
 @source inline("dark:hover:bg-slate-600");
 @source inline("dark:hover:bg-slate-700/40");
-@source inline("dark:hover:bg-slate-700/50");
-@source inline("dark:hover:bg-slate-700/60");
 @source inline("dark:hover:bg-slate-800/50");
 @source inline("dark:hover:bg-slate-900");
 @source inline("dark:hover:border-brand-400/60");

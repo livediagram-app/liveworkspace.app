@@ -48,11 +48,11 @@ function sharedQuery(query: string): Shared {
   };
   const shared: Shared = {
     subscribe(cb) {
-      if (subscribers.size === 0) list.addEventListener('change', notify);
+      if (subscribers.size === 0) list.addEventListener?.('change', notify);
       subscribers.add(cb);
       return () => {
         if (!subscribers.delete(cb) || subscribers.size > 0) return;
-        list.removeEventListener('change', notify);
+        list.removeEventListener?.('change', notify);
         // Nobody left: the next caller asks matchMedia afresh, as a caller mounting alone always did.
         if (queries.get(query) === shared) queries.delete(query);
       };

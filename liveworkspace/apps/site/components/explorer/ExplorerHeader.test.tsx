@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { APP_SITES, PLATFORM_SITE } from '@liveworkspace/sites';
+import { APP_SITES, appsByCategory, PLATFORM_SITE } from '@liveworkspace/sites';
 
 // The Explorer's header (liveworkspace/docs/specs/010-site/site.md "The Explorer", The header): in no app it carries
 // the site header's Product and Support menus, from a chunk of their own; opened for an app, or on an app's own
@@ -82,7 +82,9 @@ describe('ExplorerHeader', () => {
     const menu = await screen.findByRole('menu', { name: 'liveworkspace sites' });
     const rows = [...menu.querySelectorAll('[role=menuitem]')];
     expect(rows.map((row) => row.getAttribute('href'))).toEqual(
-      [...APP_SITES, PLATFORM_SITE].map((site) => site.url),
+      [...appsByCategory(APP_SITES).flatMap(({ apps }) => apps), PLATFORM_SITE].map(
+        (site) => site.url,
+      ),
     );
     for (const row of rows) expect(row.getAttribute('href')).not.toContain('/explorer');
     expect(menu.querySelector('[aria-current="page"]')!.getAttribute('href')).toBe(

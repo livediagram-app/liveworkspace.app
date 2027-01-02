@@ -41,6 +41,7 @@
     "./lazy-panel": "./src/lazy-panel.tsx",
     "./image-viewer": "./src/image-viewer/index.ts",
     "./category-rail": "./src/CategoryRail.tsx",
+    "./rail-list": "./src/rail-list/index.ts",
     "./search-input": "./src/SearchInput.tsx",
     "./tile-picker": "./src/tile-picker/TilePicker.tsx",
     "./tile-picker/tile-scene": "./src/tile-picker/tile-scene.tsx",
