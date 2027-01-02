@@ -63,9 +63,11 @@ describe.each(EDITORS)('the cookie choice in %s', (editor) => {
     const privacy = catalogue.slice(catalogue.indexOf("id: 'privacy'"));
     const rows = privacy.slice(0, privacy.indexOf('\n  },\n'));
     expect(rows).toContain("{ kind: 'cookieChoice', ...COOKIE_CHOICE_ROW_TEXT }");
-    const model = read(`${dir}/settings-model.tsx`);
+    // The model is the shared one in every editor, and draws the row with the one Cookie Choice row.
+    expect(read(`${dir}/settings-model.tsx`)).toContain('createSettingsModel<');
+    const model = read('packages/workbench/src/components/dialogs/settings/settings-model.tsx');
     expect(model).toMatch(
-      /case 'cookieChoice':\s+return \{ \.\.\.row, kind: 'custom', render: \(\) => <CookieChoiceRow row=\{row\} \/> \};/,
+      /case 'cookieChoice':\s+return custom\(row, \(\) => <CookieChoiceRow row=\{row\} \/>\);/,
     );
   });
 });

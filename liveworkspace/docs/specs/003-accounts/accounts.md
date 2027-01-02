@@ -1137,6 +1137,11 @@ last one's "Maya mentioned you in …" ([push.md "Signing out"](push.md#signing-
 (`forgetPushDevice`, `@liveworkspace/auth-client/push-sign-out`), and it costs nothing in a browser with no
 subscription.
 
+**The browser extension is told.** Once the liveworkspace session has ended, and before the page leaves, the same
+sign-outs tell the extension, which clears what it keeps for the person
+([extension.md "Sign-in"](../024-extension/extension.md#sign-in)). The page waits at most a second, and not at all in a
+browser without it.
+
 **Signed out of this app only.** When `next` is null after a person's own Sign Out (the accounts site didn't answer
 within 5 s, or there was no refresh token), only this app signed out, and the page says so where it lands rather than
 letting the person believe every app did. Before it leaves, the page notes the time in its tab's sessionStorage

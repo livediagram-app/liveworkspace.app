@@ -309,16 +309,20 @@ const SECTIONS: LegalSection[] = [
           <strong>Addresses.</strong> If you connect a domain, it must be one you have the right to
           use. It stays yours, and so does looking after it. A domain that has not connected after 7
           days is released. When you unpublish a site or move it to the Trash it goes offline, and
-          its free address is kept for it for 30 days, then may be used by someone else.
+          its free address is kept for it for 30 days, then may be used by someone else. Its
+          published versions are deleted after those 30 days; the site itself stays yours to edit
+          and publish again.
         </p>
         <p>
           <strong>Reports and takedowns.</strong> Anyone can report a published site, at{' '}
           <code>/.well-known/report</code> on its address. A site on a free address reported from
           three networks within a day, at least once for phishing, fraud or malware, is put on hold:
           nobody can visit it until we look at it. We may take down a site that breaks these terms:
-          it stops being served at every address, and it cannot be published again unless we restore
-          it. You can still open and edit it, and you can ask us to review a hold or a takedown
-          through our <a href={CONTACT_URL}>contact form</a>.
+          it stops being served at every address, a domain you connected is disconnected from it,
+          and it cannot be published again unless we restore it. After that you can connect the
+          domain again. We email the site&rsquo;s owner about a hold, a takedown and the outcome.
+          You can still open and edit it, and you can ask us to review a hold or a takedown through
+          our <a href={CONTACT_URL}>contact form</a>.
         </p>
       </>
     ),

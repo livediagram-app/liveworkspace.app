@@ -17,7 +17,8 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
 - **Merging**: the site's `pages` and `sections` are id'd lists. A change sends, beside the site, the steps that
   made it (`siteSteps`: puts and removes by id, the same steps a tab's pages use), so two people editing different
   sections or pages at once both keep theirs, in the editor and in the stored tab. Within one section the last
-  writer wins, as for one element. `settings`, `theme` and `components` are whole values, last writer wins.
+  writer wins, as for one element; words being typed stay the typist's until they finish
+  ([Site editor](../004-interface-design/site-editor.md) "Typing goes on while others change the page"). `settings`, `theme` and `components` are whole values, last writer wins.
 
 ## Pages and routes
 

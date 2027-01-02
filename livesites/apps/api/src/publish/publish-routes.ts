@@ -57,6 +57,12 @@ const domainTaken = () =>
     message: 'That domain is used by another livesites site.',
   });
 
+const takenDown = () =>
+  refuse(403, {
+    error: 'taken_down',
+    message: 'This site was taken down, so a domain can’t be added to it.',
+  });
+
 const publishFirst = () =>
   refuse(409, { error: 'not_published', message: 'Publish the site first.' });
 
@@ -409,6 +415,7 @@ async function domainDoor(rest: string, method: string, d: DomainDeps): Promise<
       });
     const reg = await registry.site(siteId);
     if (!reg?.name) return publishFirst();
+    if (reg.state === 'taken-down') return takenDown();
     const body = await readOptionalBody(ctx.request);
     const hostname = normaliseHostname(typeof body.hostname === 'string' ? body.hostname : '');
     const refusal = validateCustomDomain(hostname, ourDomains(ctx.env));
@@ -440,6 +447,7 @@ async function domainDoor(rest: string, method: string, d: DomainDeps): Promise<
     });
     if (!set.ok) {
       await deleteCustomHostname(saas, created.id);
+      if (set.reason === 'taken_down') return takenDown();
       return set.reason === 'taken' ? domainTaken() : publishFirst();
     }
     return json(await d.status());

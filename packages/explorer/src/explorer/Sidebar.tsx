@@ -365,7 +365,12 @@ export function Sidebar() {
       </SidebarGroup>
       <SidebarGroup
         title="Spaces"
-        after={!signedIn && signInHref ? <SidebarSignInNudge href={signInHref} /> : null}
+        // Not while a guest's People is open: it asks for an account itself (one-explorer.md "A guest's People").
+        after={
+          !signedIn && signInHref && view.kind !== 'people' ? (
+            <SidebarSignInNudge href={signInHref} />
+          ) : null
+        }
         action={
           !signedIn && signInHref ? null : canRun ? (
             <HeaderIconButton label={SIDEBAR_LABELS.newTeam} onClick={() => setNewTeam(true)}>

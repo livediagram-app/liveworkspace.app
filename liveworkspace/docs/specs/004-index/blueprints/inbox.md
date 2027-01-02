@@ -279,6 +279,8 @@ column}`, each word 200 characters at most. A card with no open assigned action 
   Trash and reached as a rule's notice is (owner, scope, or any live link to the item), newest 50, and answers
   `cardNotices` (`cardNoticeOf`; a row whose `text` does not read as a move with a card is left out). The rules'
   notices read leaves `cn:` rows out, so `notices` is as before.
+- The daily run that deletes automation messages past 30 days leaves these (`sweepAutomationNotices` reads every id but
+  `cn:`).
 - Rows cascade from `items`; an account's purge deletes the person's `automation_notices` rows (`account-purge.ts`
   `byPerson`), card notices among them.
 

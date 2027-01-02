@@ -85,7 +85,8 @@ type Cached = {
 
 export async function ensurePictures(
   db: D1Database,
-  bucket: R2Bucket,
+  /** Null to check only: nothing is written, and nothing remembered as kept. */
+  bucket: R2Bucket | null,
   siteId: string,
   addresses: readonly string[],
   source: PictureSource,
@@ -147,6 +148,7 @@ export async function ensurePictures(
       bytes: bytes.byteLength,
     };
     images[address] = asset;
+    if (!bucket) continue;
     await db
       .prepare(
         `INSERT INTO publish_pictures (address, sha, width, height, content_type, bytes) VALUES (?, ?, ?, ?, ?, ?)

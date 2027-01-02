@@ -95,6 +95,15 @@ describe('the Publish sheet', () => {
     expect(screen.getByText(/Publish the site first, then connect your domain/)).toBeTruthy();
   });
 
+  it('asks for an address again once an unpublished site’s old one was released', () => {
+    show(liveStatus({ state: 'unpublished', address: null, changes: null }));
+    expect(screen.getByLabelText<HTMLInputElement>('Address').value).toBe('harbour-and-hearth');
+    const publish = screen.getByRole('button', { name: /^Publish/ });
+    expect(publish.getAttribute('type')).toBe('submit');
+    expect(publish.getAttribute('form')).toBe('publish-first-form');
+    expect(document.getElementById('publish-first-form')?.tagName).toBe('FORM');
+  });
+
   it('offers Preview in the foot, directly left of Publish, to try the site first', () => {
     show(liveStatus({ state: 'never', address: null, changes: null }));
     const foot = document.querySelector('[data-publish-foot]')!;
@@ -254,6 +263,7 @@ describe('the Publish sheet', () => {
     expect(screen.getAllByRole('button', { name: /^Roll back to/ })).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Unpublish' }));
     expect(screen.getByText(/stays yours for 30 days/)).toBeTruthy();
+    expect(screen.getByText(/After 30 days its published versions are deleted/)).toBeTruthy();
   });
 
   it('stops saying the site is live once it is unpublished', async () => {
@@ -275,6 +285,19 @@ describe('the Publish sheet', () => {
     await waitFor(() => expect(getPublishState().status?.state).toBe('unpublished'));
     await waitFor(() => expect(getPublishState().run).toBeNull());
   });
+
+  it.each(['suspended', 'taken-down'] as const)(
+    'offers no Roll Back on a %s site, which the server would refuse, and offers it once restored',
+    (state) => {
+      const build = { id: 'b1', at: Date.now() - 60_000, by: 'Ada', kind: 'publish' as const };
+      const history = [{ ...build, ofBuild: null, pages: 5, bytes: 1, kept: true, speed: [] }];
+      show(liveStatus({ state, history }));
+      expect(screen.getByText('History')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: /^Roll back to/ })).toBeNull();
+      act(() => acceptStatus('site-1', liveStatus({ history })));
+      expect(screen.getAllByRole('button', { name: /^Roll back to/ }).length).toBeGreaterThan(0);
+    },
+  );
 
   it('keeps an Editor who is not the owner to Publish and Roll Back', () => {
     show(liveStatus({ can: { publish: true, manage: false, signedIn: true } }));

@@ -24,7 +24,10 @@ How [extension.md](../extension.md) is built: the package `@liveworkspace/extens
 | `src/background/overlay.ts`                                       | `showOverlay(tab, command)`: injects `content/overlay.js` once per page (`activeTab` + `scripting`), then sends the command                                                                                                                                                    |
 | `src/background/destinations.ts`                                  | where Capture, Clip, Make a Card and side panel drops land: `places()` and `save()` with Undo, per kind (below)                                                                                                                                                                |
 | `src/background/ask.ts`                                           | Ask over the `ask` port: the page's passages, the workspace's matches, livedocuments' `/api/ask` streamed back                                                                                                                                                                 |
-| `src/background/external.ts`                                      | `serveExternal(version)`: the `runtime.onMessageExternal` listener; answers `hello`, `get-settings` and `set-settings` (`EXTERNAL_SETTINGS`) from `trustedOrigins()` (the sites' origins) only                                                                                 |
+| `src/background/kept.ts`                                          | whose things are kept, and clearing them: `keepFor` at each answer, `forgetPerson` at a sign-out ("Messages", Signing out)                                                                                                                                                     |
+| `src/offscreen/*`                                                 | the page a sign-out opens for a moment to clear the lists in localStorage                                                                                                                                                                                                      |
+| `src/shared/{cached,kept-for}.ts`                                 | the pages' kept lists; `keptFor` and how an open page hears of a sign-out                                                                                                                                                                                                      |
+| `src/background/external.ts`                                      | `serveExternal(version)`: the `runtime.onMessageExternal` listener; answers `hello`, `get-settings`, `set-settings` (`EXTERNAL_SETTINGS`) and `signed-out` from `trustedOrigins()` (the sites' origins) only                                                                   |
 | `src/background/links.ts`                                         | Live links: registering the content script when `<all_urls>` is granted, the badge and hover-card reads (`LIVE_TTL_MS`, `BADGE_IDS_MAX`)                                                                                                                                       |
 | `src/content/overlay/*`                                           | the command bar, the picker, the capture tray and markup, the save sheet, the toast: React in a closed shadow root                                                                                                                                                             |
 | `src/content/links/*`                                             | Live links on any page: plain DOM, no React (about 33 KB)                                                                                                                                                                                                                      |
@@ -35,7 +38,9 @@ How [extension.md](../extension.md) is built: the package `@liveworkspace/extens
 
 ## EXT-S1 Manifest and permissions
 
-- `permissions`: `storage`, `alarms`, `sidePanel`, `contextMenus`, `scripting`, `activeTab`, `notifications`, `search`.
+- `permissions`: `storage`, `alarms`, `sidePanel`, `contextMenus`, `scripting`, `activeTab`, `notifications`, `search`, `offscreen`.
+  `offscreen` is for one thing, clearing the pages' kept lists ("Messages", Signing out); the browser asks the person
+  nothing for it.
 - `host_permissions`: liveworkspace and every app's sites (`www.` and bare) in production; `http://localhost/*` and
   `http://127.0.0.1/*` in a development build, named "liveworkspace (local)".
 - `optional_host_permissions`: `<all_urls>`, asked for only when Live links is turned on and given back when it is turned
@@ -94,6 +99,22 @@ How [extension.md](../extension.md) is built: the package `@liveworkspace/extens
   `true` for them. The page side is `extension-detect.ts` (`detectExtension`, `readExtensionSettings`,
   `changeExtensionSetting`) in `packages/settings-ui/src/account-panels/extension/`, which reads a `settings` answer
   through `readSettingsReply` (shared) and drops anything malformed.
+- **Signing out.** `{ type: 'signed-out' }` runs `signedOut()` (`src/background/main.ts`), then answers the same. It
+  forgets the token (`auth.forget`, which also voids an answer already on its way), then `clearKept`
+  (`src/background/kept.ts`): the Cache API's previews; the session store's `inboxNotified`, `callsSeen`, `panelItem`
+  and `pendingAsk`; the notifications showing; `team` and `lastPlaces` in the settings; and the pages' lists.
+  The lists are in localStorage, which a service worker can't reach, so it opens `src/offscreen/index.html` (reason
+  `LOCAL_STORAGE`), whose script runs `forgetCached` (`src/shared/cached.ts`) as it loads, and closes it.
+  `chrome.storage.local` `keptFor` names whose things are kept: an account, `''` for nobody with everything cleared, or
+  absent when unknown (a copy from before this), which a signed-out answer clears once. It is written last, so a clear
+  that failed is tried again at the next check. `keepFor(sub)` runs the same clear when an answer names nobody or
+  another account; `team` and `lastPlaces` go only when it knows they were someone else's, so a new browser keeps the
+  ones the browser's own sync brought. Open pages watch `keptFor` and ask who is signed in when it empties; a page writes a
+  kept list only while the lists have an owner, so an answer landing after the clear is not kept. The background counts
+  sign-outs, and `items.home` and `inbox.read` refuse an answer asked for before one.
+  The page side is `tellExtension` (`@liveworkspace/auth-client/extension-sign-out`), called by `askSignOut`
+  (`@liveworkspace/auth-client/sign-out`) and the site's `lib/session.ts`; it fetches `tellExtensionSignedOut`
+  (`@liveworkspace/sites/extension`) only to sign out, so no page's first load carries it.
 - Ask streams over a port named `ask`; the side panel and the command bar open it, the background closes it when the
   answer ends.
 

@@ -159,6 +159,7 @@ function streamed(root: Root): Map<string, Element> {
 function clean(node: Parent, boundaries: Map<string, Element>): void {
   const out: Child[] = [];
   const children = node.children as Child[];
+  const inCode = isElement(node) && node.tagName === 'code';
   for (let i = 0; i < children.length; i++) {
     const child = children[i]!;
     if (child.type === 'comment' || child.type === 'doctype') continue;
@@ -202,8 +203,9 @@ function clean(node: Parent, boundaries: Map<string, Element>): void {
     }
     // Two elements side by side with no text between them are laid out apart on the page (a card's title over its
     // line): a space keeps their words apart ("Blank Diagram An empty canvas", not "Blank DiagramAn empty canvas").
+    // Never inside code, whose lines are spans with their own line ends: a space there would change a file's indents.
     const before = out[out.length - 1];
-    if (before?.type === 'element' && before.tagName !== 'br') out.push(space());
+    if (!inCode && before?.type === 'element' && before.tagName !== 'br') out.push(space());
     out.push(child);
   }
   (node as { children: Child[] }).children = out;

@@ -3,6 +3,7 @@
 // liveworkspace one, and answers the hop through liveworkspace.app the page then takes to clear its cookie there; safe
 // in the browser, with no secrets.
 
+import { tellExtension } from './extension-sign-out';
 import { bearerPushRemover, forgetPushDevice, type PushDeviceRemover } from './push-sign-out';
 import { noteSignedOutHere } from './signed-out-here';
 
@@ -18,6 +19,9 @@ export interface SignOutAnswer {
 // tab for the page it lands on to say so (signed-out-here.ts). Off for the sign-out after Delete Account.
 // First, while the session still holds, this browser's phone notifications on this address are forgotten
 // (push-sign-out.ts), so the next person here never sees this one's; `forgetPush` is how (tests hand in their own).
+// Last, with the liveworkspace session ended, the browser extension is told (`tell`), before the page leaves:
+// what it keeps is for that session, so a sign-out of this app alone leaves it be. After Delete Account the session
+// went with the account, whatever the answer here.
 export async function askSignOut(
   returnTo: string,
   {
@@ -25,14 +29,29 @@ export async function askSignOut(
     fetchImpl = fetch,
     noteHereOnly = false,
     forgetPush = (remove) => forgetPushDevice(remove),
+    tell = tellExtension,
   }: {
     apiBase?: string;
     fetchImpl?: typeof fetch;
     noteHereOnly?: boolean;
     forgetPush?: (remove: PushDeviceRemover) => Promise<void>;
+    tell?: () => Promise<void>;
   } = {},
 ): Promise<SignOutAnswer> {
   await forgetPush(bearerPushRemover({ apiBase, fetchImpl }));
+  const answer = await askApi(returnTo, { apiBase, fetchImpl, noteHereOnly });
+  if (answer.next !== null || !noteHereOnly) await tell();
+  return answer;
+}
+
+async function askApi(
+  returnTo: string,
+  {
+    apiBase,
+    fetchImpl,
+    noteHereOnly,
+  }: { apiBase: string; fetchImpl: typeof fetch; noteHereOnly: boolean },
+): Promise<SignOutAnswer> {
   try {
     const response = await fetchImpl(
       `${apiBase}/auth/sign-out?return=${encodeURIComponent(returnTo)}`,

@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { apiFetchDesignThumbnailUrl } from '@/lib/api-client';
 import { LocalPreview } from '@liveworkspace/explorer/local-preview';
 import { PreviewFade } from '@liveworkspace/explorer/preview-fade';
 import {
@@ -10,7 +9,7 @@ import {
   peekThumbnail,
   thumbnailKey,
   type ThumbnailEntry,
-} from '@liveworkspace/workbench/lib/thumbnail-cache';
+} from '@/lib/thumbnail-cache';
 import { ThumbnailLoader } from '@liveworkspace/workbench/components/panels/ThumbnailLoader';
 
 // A cached SVG snapshot of a design (docs/specs/006-design/design-snapshots.md) so you can recognise it
@@ -125,10 +124,7 @@ export function DesignThumbnail({
     let cancelled = false;
     // The cache owns the blob URL (and revokes it on eviction), so there is
     // nothing to release when this thumbnail unmounts.
-    loadThumbnail(
-      { ownerId, itemId: designId, version, shareCode: shareCode ?? null },
-      apiFetchDesignThumbnailUrl,
-    )
+    loadThumbnail({ ownerId, itemId: designId, version, shareCode: shareCode ?? null })
       .then((entry) => {
         if (!cancelled) setLoaded({ ...entry, key: fetchKey });
       })

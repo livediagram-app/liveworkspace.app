@@ -64,8 +64,8 @@ export const HANDLING_SECTIONS: LegalSection[] = [
             one note per browser, for up to 50 documents and 50 archived ones, stored with our index
             on Cloudflare under your guest id or account and the browser it came from. It expires 45
             days after the app last sent it, and visiting the app sends it again, at most once a day
-            when nothing has changed, so it lasts while you keep coming back, and lapses by itself
-            after you close your account. Deleting or syncing a document takes it out of the note.
+            when nothing has changed, so it lasts while you keep coming back. Closing your account
+            deletes it at once. Deleting or syncing a document takes it out of the note.
           </li>
           <li>
             <strong>Where you came from.</strong> Each app and liveworkspace.app may also keep the
@@ -374,12 +374,12 @@ export const HANDLING_SECTIONS: LegalSection[] = [
         <p>
           Other things are kept only as long as they are useful: anonymous product events for 60
           days, changes made by connected AI tools for 30 days, so they can be undone, Timeline
-          entries for 30 days, most Inbox updates for 14 (an automation&rsquo;s messages stay with
-          the item), Forum reports and reports about a published site for 90 and a space&rsquo;s log
-          for 365. A guest&rsquo;s documents have no account to delete: remove them in the Explorer,
-          or ask us. A guest id that no app has been handed for 400 days can&rsquo;t be used again,
-          so its preferences, display name and colour are then deleted, and so is every document in
-          its space, the Trash included, as a closed account&rsquo;s are.
+          entries for 30 days, most Inbox updates for 14 (an automation&rsquo;s messages for 30),
+          Forum reports and reports about a published site for 90 and a space&rsquo;s log for 365. A
+          guest&rsquo;s documents have no account to delete: remove them in the Explorer, or ask us.
+          A guest id that no app has been handed for 400 days can&rsquo;t be used again, so its
+          preferences, display name and colour are then deleted, and so is every document in its
+          space, the Trash included, as a closed account&rsquo;s are.
         </p>
         <p>
           Our databases are run by Cloudflare, which keeps rolling backups of them so they can be

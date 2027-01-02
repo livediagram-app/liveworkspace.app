@@ -18,7 +18,7 @@ import {
   type InboxCardNotice,
 } from '@liveworkspace/index-client';
 import { cutText } from '@liveworkspace/model-core/text-cut';
-import { AUTOMATION_NOTICES_READ_MAX, AUTOMATION_NOTICE_DAYS } from './automation-step-notices';
+import { AUTOMATION_NOTICES_READ_MAX, noticesSince } from './automation-step-notices';
 import { isId, isPartId } from './codec';
 import type { Env } from './env';
 import { noContent, readObject } from './http';
@@ -205,7 +205,7 @@ export function cardNoticesQuery(
       WHERE n.person_id = ? AND n.at >= ? AND n.id LIKE 'cn:%' AND i.trashed_at IS NULL
         AND i.archived_at IS NULL AND ${reachable}
       ORDER BY n.at DESC LIMIT ${AUTOMATION_NOTICES_READ_MAX}`,
-    args: [personId, now - AUTOMATION_NOTICE_DAYS * 86_400_000, ...reachArgs],
+    args: [personId, noticesSince(now), ...reachArgs],
   };
 }
 

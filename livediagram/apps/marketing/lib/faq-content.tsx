@@ -515,11 +515,15 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
             Yes. Link a repository to a folder of canvases with the CLI, and it keeps a snapshot of
             each one in the repository, so coding agents find your diagrams by name and read them as
             text. livediagram stays the home of every canvas. See{' '}
-            <a href="/help/developers/repositories/">diagrams in your repository</a>.
+            <a href="/help/developers/repositories/">diagrams in your repository</a>, or{' '}
+            <a href="https://www.liveworkspace.app/blog/diagram-version-control">
+              the guide to keeping architecture diagrams in GitHub
+            </a>
+            , with before and after pictures on each pull request.
           </>
         ),
         aText:
-          'Yes. Link a repository to a folder of canvases with the CLI, and it keeps a snapshot of each one in the repository, so coding agents find your diagrams by name and read them as text. livediagram stays the home of every canvas. See diagrams in your repository.',
+          'Yes. Link a repository to a folder of canvases with the CLI, and it keeps a snapshot of each one in the repository, so coding agents find your diagrams by name and read them as text. livediagram stays the home of every canvas. See diagrams in your repository, or the guide to keeping architecture diagrams in GitHub, with before and after pictures on each pull request.',
       },
     ],
   },

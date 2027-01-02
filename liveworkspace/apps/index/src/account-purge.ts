@@ -10,6 +10,7 @@
 //   (deleted-teams.ts).
 // - Their folders, opens (Recent), use days (Most Used), Shared with me rows, placement
 //   defaults, Home's pins and layout, Notify notices and their own `favourited` events go.
+// - The notes of their Offline files, every browser's and app's, go first (offline-pointers.ts).
 // - Rows on other people's items that only name them (comment threads they are in, actions assigned to
 //   or by them, events they did or a team's are about, webhook deliveries of what they did) keep
 //   the row but name ANONYMISED_PERSON instead; a thread whose latest comment is theirs names its author
@@ -42,6 +43,7 @@ import { type Budget, budgetOf, budgetSpent } from './budget';
 import { hostedPassStatements } from './connection-rows';
 import type { Env } from './env';
 import { MAKER, settleMakers } from './makers';
+import { deleteOfflinePointers } from './offline-pointers';
 import { keepOwnSpace } from './own-spaces';
 import { myWorkId } from './my-work';
 import { badRequest, json, notFound, readObject, unauthorized } from './http';
@@ -497,6 +499,12 @@ export async function purgePerson(
   const teams = JSON.stringify(
     person.startsWith('guest_') ? [...new Set([...teamIds, myWorkId(person)])] : teamIds,
   );
+  // The notes of their Offline files, in KV. Out of reach, the rest still goes, and the pass counts as unfinished so the
+  // cron tries them again.
+  const notesGone = await deleteOfflinePointers(env, person, budget).catch((err: unknown) => {
+    console.warn('[index] offline notes', String(err));
+    return false;
+  });
   // What each app must hear (person-notices.ts), recorded before the rows that name them are rewritten.
   if (budgetSpent(budget)) return { done: false, items: 0, purged: [] };
   budget.calls--;
@@ -522,7 +530,7 @@ export async function purgePerson(
     if (!(await untilDone(budget, statement)))
       return { done: false, items: own.purged.length, purged: own.purged };
   }
-  const done = await anonymiseThreads(db, budget, person);
+  const done = (await anonymiseThreads(db, budget, person)) && notesGone;
   return { done, items: own.purged.length, purged: own.purged };
 }
 

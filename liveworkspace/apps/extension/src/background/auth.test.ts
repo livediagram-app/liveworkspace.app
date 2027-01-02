@@ -117,6 +117,47 @@ describe('auth', () => {
     expect(stored()).toMatchObject({ email: null, expiresAt: 1_000_000 + 5 * 60_000 });
   });
 
+  it('hands out no token until what was kept for somebody else is settled', async () => {
+    let settle: () => void = () => undefined;
+    const auth = createAuth({
+      fetch: (async () =>
+        new Response(JSON.stringify(account().body))) as unknown as typeof globalThis.fetch,
+      now: () => 1_000_000,
+      store: { get: async () => null, set: async () => undefined },
+      keepFor: () => new Promise<void>((done) => (settle = done)),
+    });
+    const got = vi.fn();
+    void auth.token().then(got);
+    await new Promise((done) => setTimeout(done, 5));
+    void auth.token().then(got);
+    await new Promise((done) => setTimeout(done, 5));
+    expect(got).not.toHaveBeenCalled();
+    settle();
+    await vi.waitFor(() => expect(got).toHaveBeenCalledTimes(2));
+  });
+
+  it('never takes back a token asked for before the person signed out', async () => {
+    let answer: (r: Response) => void = () => undefined;
+    const answers = [new Promise<Response>((done) => (answer = done))];
+    const fetch = vi.fn(async (url: string) =>
+      url.endsWith('/get-session')
+        ? new Response('{}')
+        : ((await answers.shift()) ?? new Response(JSON.stringify({ kind: 'guest' }))),
+    );
+    const set = vi.fn(async (_held: Held | null) => undefined);
+    const auth = createAuth({
+      fetch: fetch as unknown as typeof globalThis.fetch,
+      now: () => 1_000_000,
+      store: { get: async () => null, set },
+    });
+    const asked = auth.token();
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
+    await auth.forget();
+    answer(new Response(JSON.stringify(account().body)));
+    expect(await asked).toBeNull();
+    expect(set.mock.calls.every(([held]) => held === null)).toBe(true);
+  });
+
   it('keeps the token in chrome.storage.session by default', async () => {
     const auth = createAuth({
       fetch: (async () => new Response(JSON.stringify(account().body))) as unknown as typeof fetch,

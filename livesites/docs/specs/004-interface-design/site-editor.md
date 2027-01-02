@@ -54,6 +54,29 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
   leaving without typing changes nothing, and Escape puts back the words as they were, in their own capitals, with
   what is drawn among them (a link's logo, a Rise heading's moving words). While they are typed into, words select as
   in any text field: Mod+A takes all of them, and a drag the ones it passes.
+- **Typing goes on while others change the page** (Work Tracker 2220). While someone types into words, another
+  person's change to anything else on the page, the same section included, is drawn at once and the typing is not
+  touched: the cursor, the selection and what has been typed stay as they are.
+  - **Around the words** everything follows the change: the other parts of the section, its layout, its style, its
+    place on the page and the site's look. The words' own look (their text style, size and colour) follows it too, with
+    the typed words in it.
+  - **Another layout** (Swap Layout, a shuffled look) builds the section's parts anew with the words kept: the typing goes
+    on in the same words, where the new layout has them.
+  - **The same words.** The words being typed are the typist's until they finish, and the page keeps showing them. When
+    they finish, the later change stands, as everywhere
+    ([Two people, one element](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md)): theirs
+    is saved, one toast says "Someone else changed these words too. Yours are kept, and Undo brings theirs back.", and
+    Undo does. Finishing without having typed anything, or with Escape, shows the other person's words.
+  - **The words went.** Someone deleted them, their section or their page, hid them at the size shown, or moved them to
+    another page: typing ends and nothing is selected. What was typed is saved if the words are still on the site. If
+    they were deleted they stay deleted, and when something had been typed the toast Undo uses says so: "Someone else
+    has changed this since, so their change stays."
+  - **The next keys do nothing.** After that, no key reaches the editor, so words typed on never run a shortcut, until
+    the person presses somewhere with a pointer, or presses Escape or Tab. A phone's keyboard closes.
+  - **Input methods.** While a word is being composed (an accent, Japanese, Chinese, a phone's keyboard suggesting a
+    word) its section stays exactly as it is, and the change is drawn as soon as the word is done. Other sections
+    change at once.
+  - **Undo** takes back the typist's words in one step, and nothing anyone else changed while they typed.
 - The page's header and footer are the site's: drawn on every page, edited once.
 - **Page transitions on the canvas** (Thomas, 2026-12-29: "the new page style transitions should also take effect in
   the editor when changing page"): changing page in the editor (the Pages sidebar, its rail, the phone's Pages sheet,

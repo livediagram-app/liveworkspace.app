@@ -32,7 +32,11 @@ export type EmailKind =
   // A rule's Send Email (docs/specs/013-workspace/automations.md; @liveworkspace/automations/room email.ts).
   | 'AutomationEmail'
   // A published site's Contact form (docs/specs/040-publishing/hosting.md "Contact answers").
-  | 'EnquiriesWaiting';
+  | 'EnquiriesWaiting'
+  // A site put on hold, taken down or restored (docs/specs/040-publishing/abuse.md "What its owner is emailed").
+  | 'SiteHeld'
+  | 'SiteTakenDown'
+  | 'SiteRestored';
 
 export type RenderedEmail = {
   kind: EmailKind;

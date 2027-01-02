@@ -508,6 +508,22 @@ describe('custom domains', () => {
     await forgetPublishedSite(db.env, 'never');
   });
 
+  it('can’t be added to a site that is taken down, and nothing is asked of Cloudflare', async () => {
+    const cf = cloudflare([{ status: 'active', ssl: 'active' }]);
+    vi.stubGlobal('fetch', cf.fetch);
+    const { call, registry } = await setUp(SAAS);
+    await call('owner', 'POST', '', { name: 'bakery-down' });
+    await registry.core.moderate('D', 'take-down', null, 'moderator');
+    const res = await call('owner', 'POST', '/domain', { hostname: 'www.bakery.co.uk' });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ error: 'taken_down' });
+    expect(cf.calls).toEqual([]);
+    await registry.core.moderate('D', 'restore', null, 'moderator');
+    expect((await call('owner', 'POST', '/domain', { hostname: 'www.bakery.co.uk' })).status).toBe(
+      200,
+    );
+  });
+
   it("is Pro's: a Free owner is refused", async () => {
     vi.stubGlobal('fetch', fonts.fetch);
     const subscription: Env['SUBSCRIPTION'] = {

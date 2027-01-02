@@ -605,6 +605,13 @@ One stream. Each help event counts for its scope (the app whose help it is, or l
 where it is about an article, carries the article's id, so one dashboard reads every app's help and each app's
 alone. Moving with the app switch is counted too, by the scope moved to.
 
+Turning usage events off in Settings turns them off in help too. An app's help follows the app's own setting in the
+browser. The All Apps help, on liveworkspace.app, follows the signed-in person's setting, the one the site follows: it
+asks for it before the first event goes, holds a few events until the answer is in, and sends them only when it says
+on. With no answer (offline, the accounts service failing) it sends nothing. Signed out, the browser decides: nothing
+is sent when it asks sites not to track (Global Privacy Control or Do Not Track). That signal also holds for someone
+signed in, whatever their setting.
+
 ## Roles
 
 The help centre is public and has no roles: it shows the same to signed-in people, guests and the signed out.

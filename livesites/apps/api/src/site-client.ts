@@ -33,6 +33,7 @@ import type {
   StandingGrant,
 } from '@liveworkspace/index-app';
 import type { ConnectedTabWrite } from '@liveworkspace/index-client';
+import type { Cleared } from './publish/clear-published';
 import type { Env } from './types';
 
 // The source side of a copy, and whether it went through the site's open Community post's link.
@@ -70,6 +71,8 @@ type SiteRoomClient = {
   // kept already, for a message sent twice.
   takeEnquiry(answer: NewAnswer): Promise<Taken | 'gone'>;
   enquiryKept(id: string): Promise<boolean>;
+  // Its published files deleted, 30 days after it was unpublished (publish/clear-published.ts).
+  clearPublished(): Promise<Cleared>;
   exportTables(): Promise<ExportTablesResult>;
   // Whether the site holds this tab (a workbench ticket's check).
   hasTab(tabId: string): Promise<boolean>;
@@ -148,6 +151,7 @@ export function siteRoom(env: Pick<Env, 'SITE_ROOM'>, siteId: string): SiteRoomC
     recordVisits: (pages) => room.recordVisits(siteId, pages),
     takeEnquiry: (answer) => room.takeEnquiry(siteId, answer),
     enquiryKept: (id) => room.enquiryKept(siteId, id),
+    clearPublished: () => room.clearPublished(siteId),
     exportTables: () => room.exportTables(siteId),
     hasTab: (tabId) => room.hasTab(siteId, tabId),
     addConnectedTab: (write) => room.addConnectedTab(siteId, write),
@@ -192,6 +196,7 @@ type SiteRoomRpc = {
   recordVisits(siteId: string, pages: unknown[]): Promise<void>;
   takeEnquiry(siteId: string, answer: NewAnswer): Promise<Taken | 'gone'>;
   enquiryKept(siteId: string, id: string): Promise<boolean>;
+  clearPublished(siteId: string): Promise<Cleared>;
   exportTables(siteId: string): Promise<ExportTablesResult>;
   hasTab(siteId: string, tabId: string): Promise<boolean>;
   addConnectedTab(siteId: string, write: ConnectedTabWrite): Promise<ConnectedTabOutcome>;

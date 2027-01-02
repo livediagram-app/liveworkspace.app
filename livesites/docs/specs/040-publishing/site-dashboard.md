@@ -152,7 +152,8 @@ finer than the day, any identifier, or the address someone came from beyond its 
 - At most **100** different names are kept for a site a day. Past it, visits are kept under **Other Websites**, so a flood
   of made-up names can't fill the storage.
 - **A day is a UTC day.**
-- **400 days** are kept, then dropped: a full year and the month to compare it with.
+- **400 days** are kept, then dropped by the site's own daily upkeep, visited or not: a full year and the month to compare
+  it with.
 - **Deleting the site** for good deletes its counts with its storage, and so does closing the owner's account. A copy of
   a site starts with none. How many answers someone has seen goes with their account.
 - **Download Your Data** has them as two tables in the site's folder, Visits and Referring Websites.

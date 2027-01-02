@@ -14,6 +14,7 @@ import { RUNNING_WAIT_MS, STOPPED } from './constants';
 import { metaDelete, metaDeleteUnder, metaSet } from './publish-schema';
 import { PublishFailure, publishSite, type PublishContext } from './publish-service';
 import { liveManifest, partWords, siteParts } from './waiting';
+import { clearing, copying } from './files-turn';
 
 /** Publishes under way, by site: one at a time, and a rule waits for the one before it. */
 const running = new Map<string, Promise<unknown>>();
@@ -21,8 +22,15 @@ const running = new Map<string, Promise<unknown>>();
 export const publishRunning = (siteId: string): boolean => running.has(siteId);
 
 /** The publish under way ends, whatever comes of it, or `ms` pass. */
-export async function publishSettled(siteId: string, ms: number): Promise<boolean> {
-  const one = running.get(siteId);
+export const publishSettled = (siteId: string, ms: number): Promise<boolean> =>
+  settled(running, siteId, ms);
+
+async function settled(
+  under: ReadonlyMap<string, Promise<unknown>>,
+  siteId: string,
+  ms: number,
+): Promise<boolean> {
+  const one = under.get(siteId);
   if (!one) return true;
   let timer: ReturnType<typeof setTimeout> | undefined;
   await Promise.race([
@@ -32,7 +40,26 @@ export async function publishSettled(siteId: string, ms: number): Promise<boolea
     }),
   ]);
   clearTimeout(timer);
-  return !running.has(siteId);
+  return !under.has(siteId);
+}
+
+/** `work`, which deletes the site's published files, with no publish or copy (files-turn.ts) under way and none begun
+ *  until it ends. Null, and nothing done, while one is. */
+export async function clearInTurn<T>(siteId: string, work: () => Promise<T>): Promise<T | null> {
+  if (running.has(siteId) || clearing.has(siteId) || copying.has(siteId)) return null;
+  const one = work();
+  clearing.set(siteId, one);
+  try {
+    return await one;
+  } finally {
+    clearing.delete(siteId);
+  }
+}
+
+// Files being deleted are gone before a publish puts any there.
+async function cleared(siteId: string): Promise<void> {
+  if (!(await settled(clearing, siteId, RUNNING_WAIT_MS)))
+    throw new PublishFailure('publish_running', 'This site is busy. Try again in a minute.', 409);
 }
 
 /** `work` with the site's publishing to itself, once what is under way has ended: two that waited go one after the
@@ -40,9 +67,11 @@ export async function publishSettled(siteId: string, ms: number): Promise<boolea
 export async function inTurn<T>(siteId: string, work: () => Promise<T>): Promise<T> {
   const until = Date.now() + RUNNING_WAIT_MS;
   // Read again after each wait: another that waited may have gone first.
-  while (running.has(siteId))
+  while (running.has(siteId) || clearing.has(siteId)) {
+    await cleared(siteId);
     if (Date.now() >= until || !(await publishSettled(siteId, RUNNING_WAIT_MS)))
       throw new PublishFailure('publish_running', 'This site is being published already.', 409);
+  }
   const one = work();
   running.set(siteId, one);
   try {
@@ -122,6 +151,7 @@ export async function runPublish(
   input: RunInput,
   emit: (e: PublishEvent) => void,
 ): Promise<Awaited<ReturnType<typeof publishSite>>> {
+  while (clearing.has(pc.siteId)) await cleared(pc.siteId);
   // Two presses at the same moment: checked where the first is noted, with nothing awaited between.
   if (running.has(pc.siteId))
     throw new PublishFailure('publish_running', 'This site is being published already.', 409);

@@ -36,7 +36,8 @@ const keyOf = (address: string) => `video:${address}`;
 
 export async function ensureVideos(
   db: D1Database,
-  bucket: R2Bucket,
+  /** Null to check only, as for pictures. */
+  bucket: R2Bucket | null,
   siteId: string,
   addresses: readonly string[],
   web: (url: string) => Promise<Uint8Array | null>,
@@ -69,6 +70,7 @@ export async function ensureVideos(
     }
     const sha = await keepSiteFile(bucket, siteId, bytes, type);
     videos[address] = { sha, contentType: type, bytes: bytes.byteLength };
+    if (!bucket) continue;
     await db
       .prepare(
         `INSERT INTO publish_pictures (address, sha, width, height, content_type, bytes) VALUES (?, ?, 0, 0, ?, ?)

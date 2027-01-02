@@ -16,7 +16,7 @@ import type {
   PublishStatus,
 } from '@livesites/api-schema/publish';
 import { freeAddressBase, freeAddressUrl } from '@livesites/api-schema/publish';
-import { DOMAIN_UNVERIFIED_RELEASE_MS, HISTORY_SHOWN } from './constants';
+import { DOMAIN_UNVERIFIED_RELEASE_MS, HISTORY_SHOWN, UNPUBLISHED_RELEASE_MS } from './constants';
 import { ensurePublishSchema, type BuildRow } from './publish-schema';
 import {
   badgeShown,
@@ -168,6 +168,9 @@ export async function publishStatus(
           url: urlOf(pc, reg),
         }
       : null,
+    ...(reg?.state === 'unpublished' && reg.name && reg.unpublishedAt !== null
+      ? { addressReleasesAt: reg.unpublishedAt + UNPUBLISHED_RELEASE_MS }
+      : {}),
     liveBuild: liveRow ? summaryOf(liveRow, byId) : null,
     changes,
     ...(changed ? { changed } : {}),

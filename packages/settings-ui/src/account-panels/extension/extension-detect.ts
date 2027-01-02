@@ -4,9 +4,10 @@
 // anything, logs an error or waits for long: no extension, no answer, or a slow one all read as "not installed", and a
 // settings call that gets no good answer reads as null.
 import {
-  EXTENSION_ID,
+  askExtension,
   helloHas,
   readSettingsReply,
+  type AskExtensionOptions,
   type ExtensionHello,
   type ExtensionRequest,
   type ExtensionSettings,
@@ -17,52 +18,17 @@ import {
 export type ExtensionPresence =
   { installed: true; version: string; settings: boolean } | { installed: false };
 
-/** The part of `chrome.runtime` a web page has when an installed extension lists its origin. */
-export type PageRuntime = {
-  sendMessage?: (id: string, message: unknown, callback: (reply: unknown) => void) => void;
-  lastError?: unknown;
-};
+export { canAskExtension, pageRuntime, type PageRuntime } from '@liveworkspace/sites/extension';
 
 /** How long to wait for the answer: the extension answers in a few milliseconds. */
 export const DETECT_TIMEOUT_MS = 1500;
 
-/** The page's `chrome.runtime`, which the browser defines only when some installed extension may be messaged. */
-export const pageRuntime = (): PageRuntime | undefined =>
-  (globalThis as { chrome?: { runtime?: PageRuntime } }).chrome?.runtime;
+export type AskOptions = AskExtensionOptions;
 
-/** Whether a `hello` could be sent at all: false means it is certainly not installed (or not a Chromium browser). */
-export const canAskExtension = (runtime: PageRuntime | undefined = pageRuntime()) =>
-  typeof runtime?.sendMessage === 'function';
-
-export type AskOptions = { runtime?: PageRuntime; id?: string; timeoutMs?: number };
-
-/** Sends one request and resolves with the answer, or undefined for no extension, a browser error, a throw or no
- *  answer in time. Never rejects. */
-function ask(
+const ask = (
   request: ExtensionRequest,
-  { runtime = pageRuntime(), id = EXTENSION_ID, timeoutMs = DETECT_TIMEOUT_MS }: AskOptions,
-): Promise<unknown> {
-  return new Promise((resolve) => {
-    if (!canAskExtension(runtime)) return resolve(undefined);
-    let settled = false;
-    const finish = (reply: unknown) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      resolve(reply);
-    };
-    const timer = setTimeout(() => finish(undefined), timeoutMs);
-    try {
-      runtime!.sendMessage!(id, request, (reply) => {
-        // Read, so the browser logs no "Unchecked runtime.lastError" when the extension isn't there.
-        const failed = Boolean(runtime!.lastError);
-        finish(failed ? undefined : reply);
-      });
-    } catch {
-      finish(undefined);
-    }
-  });
-}
+  { timeoutMs = DETECT_TIMEOUT_MS, ...options }: AskOptions,
+): Promise<unknown> => askExtension(request, timeoutMs, options);
 
 const isHello = (reply: unknown): reply is ExtensionHello =>
   typeof reply === 'object' &&

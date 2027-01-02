@@ -11,6 +11,15 @@
     "./menu-tile-names-suite": "./src/menu-tile-names-suite.tsx",
     "./offline-action-suite": "./src/offline-action-suite.tsx",
     "./search-panel-suite": "./src/search-panel-suite.tsx",
+    "./settings-ui-scale-suite": "./src/settings-ui-scale-suite.tsx",
+    "./settings-reset-row-suite": "./src/settings-reset-row-suite.tsx",
+    "./settings-delete-account-suite": "./src/settings-delete-account-suite.tsx",
+    "./settings-tokens-row-suite": "./src/settings-tokens-row-suite.tsx",
+    "./settings-illustrations-suite": "./src/settings-illustrations-suite.tsx",
+    "./settings-icons-suite": "./src/settings-icons-suite.tsx",
+    "./accounts-bridge-suite": "./src/accounts-bridge-suite.tsx",
+    "./settings-dialog-suite": "./src/settings-dialog-suite.tsx",
+    "./settings-scope-suite": "./src/settings-scope-suite.tsx",
     "./*": "./src/*.ts"
   },
   "scripts": {

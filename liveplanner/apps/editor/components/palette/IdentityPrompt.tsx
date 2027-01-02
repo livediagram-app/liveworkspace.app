@@ -1,93 +1,27 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { Button, useEscape } from '@liveplanner/ui';
-import { HeaderCloseWell } from '@liveworkspace/ui';
+// The visitor name prompt (docs/specs/007-editor/new-project-route.md), every editor's
+// (@liveworkspace/workbench/components/palette/IdentityPrompt), with this one's noun and help.
+import type { ComponentProps } from 'react';
+import { IdentityPrompt as SharedIdentityPrompt } from '@liveworkspace/workbench/components/palette/IdentityPrompt';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
-import { DialogFooter } from '@liveworkspace/workbench/components/dialogs/DialogFooter';
-import { useModalGuard } from '@liveworkspace/workbench/hooks/ui/useModalGuard';
-import { randomName, type Participant } from '@/lib/identity';
-import { CanvasModalCard } from '@liveworkspace/workbench/components/palette/CanvasModalCard';
-import { IdentityNameRow } from '@liveworkspace/workbench/components/palette/IdentityNameRow';
-import { SparkleIcon } from './template-picker-icons';
 
-// The visitor name prompt (docs/specs/007-editor/new-project-route.md): someone joining another person's project
-// confirms the name others will see on their cursor and comments before they join. Join keeps the name typed, Cancel,
-// the X and Escape the one they had. A signed-in visitor's name is their account's, shown locked.
-export function IdentityPrompt({
-  participant,
-  projectName,
-  lockedName,
-  onJoin,
-  onCancel,
-}: {
-  participant: Participant;
+type IdentityPromptProps = Pick<
+  ComponentProps<typeof SharedIdentityPrompt>,
+  'participant' | 'lockedName' | 'onJoin' | 'onCancel'
+> & {
   // Greets the visitor by the project ("Welcome to 'API sketch'").
   projectName?: string;
-  // The account's name: the input reads it, locked.
-  lockedName?: string | null;
-  onJoin: (name: string) => void;
-  onCancel: () => void;
-}) {
-  // Over the canvas: silence its shortcut and paste listeners behind it (@liveworkspace/workbench/lib/modal-guard).
-  useModalGuard(true);
-  const nameLocked = !!lockedName;
-  const [name, setName] = useState(lockedName ?? participant.name);
-  // The participant resolves after mount (a 'Guest' placeholder first): the field follows it until the visitor types.
-  const nameEdited = useRef(false);
-  useEffect(() => {
-    if (nameLocked || nameEdited.current) return;
-    setName(participant.name);
-  }, [participant.name, nameLocked]);
-  useEscape(onCancel);
-  const effectiveName = name.trim() || participant.name;
-  const title = projectName?.trim() ? `Welcome to '${projectName.trim()}'` : 'Welcome to this plan';
+};
+
+export function IdentityPrompt({ projectName, ...rest }: IdentityPromptProps) {
   return (
-    <CanvasModalCard label="Confirm your name" width="sm:w-[26rem]">
-      <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-6 pb-5 pt-6 dark:border-slate-800">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-            {title}
-          </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-300">
-            {nameLocked
-              ? 'This is the name from your account; others will see it on this plan.'
-              : 'Pick the name people will see while you collaborate on this plan.'}
-          </p>
-        </div>
-        {/* Pulled 8px up and down: the 44px pill centres on the title's 28px line. */}
-        <div className="-my-2 shrink-0">
-          <HeaderCloseWell
-            help={<HelpArticleLink article="guestIdentity" variant="header" />}
-            onClose={onCancel}
-          />
-        </div>
-      </div>
-      <div className="flex-1 overflow-y-auto px-6 pb-8 pt-5">
-        <IdentityNameRow
-          randomName={randomName}
-          participant={participant}
-          name={name}
-          effectiveName={effectiveName}
-          nameLocked={nameLocked}
-          onChangeName={(next) => {
-            nameEdited.current = true;
-            setName(next);
-          }}
-        />
-      </div>
-      <DialogFooter>
-        <p className="mr-auto text-[11px] text-slate-500 dark:text-slate-400">
-          Other participants will see this name on your cursor and comments.
-        </p>
-        <Button variant="secondary" size="xs" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button size="xs" onClick={() => onJoin(effectiveName)} className="gap-1.5 px-4 shadow-sm">
-          <SparkleIcon />
-          Join
-        </Button>
-      </DialogFooter>
-    </CanvasModalCard>
+    <SharedIdentityPrompt
+      {...rest}
+      noun="plan"
+      help={<HelpArticleLink article="guestIdentity" variant="header" />}
+      itemName={projectName}
+      canComment
+    />
   );
 }

@@ -29,11 +29,17 @@ counter moved under it, so the KV always ends on the latest state (a takedown ra
   is stamped when the registry first opens after it, so it gets its 7 days from then), `verified_at` the first time it
   went Live.
 - `sites (site_id TEXT PRIMARY KEY, owner TEXT NOT NULL, state TEXT NOT NULL, build_id TEXT, name TEXT, primary_host TEXT, free INTEGER NOT NULL, show_badge INTEGER NOT NULL, frame_origins TEXT, version INTEGER NOT NULL, updated_at INTEGER NOT NULL, unpublished_at INTEGER, trashed_live INTEGER NOT NULL DEFAULT 0)`:
-  `trashed_live` is 1 while a site that was live when it was trashed is in the Trash. Columns added after a table
+  `trashed_live` is 1 while a site that was live when it was trashed is in the Trash. `files_from` is the earliest the 30
+  days of an unpublished site's files count from: null for most, the moment the column was added for every site
+  unpublished then, and now at a restore to unpublished. `clearing` is 1 from the claim of its files until they are gone. Columns added after a table
   was made are added by `ensure()` (`ALTER TABLE … ADD COLUMN` when `PRAGMA table_info` lacks them): the registry's own
   SQLite, no D1 migration.
 - `reports (id TEXT PRIMARY KEY, site_id TEXT NOT NULL, reason TEXT NOT NULL, note TEXT, email TEXT, network TEXT NOT NULL, at INTEGER NOT NULL, UNIQUE (site_id, network))`.
-- `moderation (id INTEGER PRIMARY KEY, site_id TEXT NOT NULL, action TEXT NOT NULL, reason TEXT, by TEXT NOT NULL, at INTEGER NOT NULL)`.
+- `moderation (id INTEGER PRIMARY KEY, site_id TEXT NOT NULL, action TEXT NOT NULL, reason TEXT, by TEXT NOT NULL, at INTEGER NOT NULL, kind TEXT, owed INTEGER NOT NULL DEFAULT 0, busy_until INTEGER, had_domain INTEGER NOT NULL DEFAULT 0)`:
+  `kind` the report reason it was for, the only part an email says; `owed` 1 until the owner's email has gone;
+  `busy_until` a send under way.
+- `left_hostnames (cf_id TEXT PRIMARY KEY, site_id TEXT NOT NULL, at INTEGER NOT NULL)`: custom hostnames freed here and
+  still to be deleted at Cloudflare.
 
 KV values: `host:<h>` is `{"siteId":"…"}` or `{"redirect":"<name>.<SITES_DOMAIN>"}`; `site:<id>` is
 `{"state":"live"|"unpublished"|"suspended"|"taken-down","buildId":"…","primary":"<host>","frameOrigins":[…]}`
@@ -92,7 +98,7 @@ All under `/api/sites/<id>/publish`, answered inside the site's Durable Object a
 - **participate**: `gateParticipate`. **edit**: `gateEdit`. **account**: `ctx.verifiedUserId` (a guest is
   `403 sign_in_required`). **manage**: edit, an account, and a grant with no share code (the owner, or a team member
   through the team).
-- `PublishStatus`: `{ state, address, liveBuild, changes, history, domain, customDomains, can, badge, suggestion, sitesDomain, freeAddressBase, skipped }`.
+- `PublishStatus`: `{ state, address, addressReleasesAt?, liveBuild, changes, history, domain, customDomains, can, badge, suggestion, sitesDomain, freeAddressBase, skipped }` (`addressReleasesAt`: an unpublished site still holding its address, `unpublishedAt` + 30 days).
   `address` is `{ name, host, freeUrl, url }`: `host` the internal key, `freeUrl` the free address's URL, `url` the
   primary address's. `freeAddressBase` is `freeAddressUrl` without the name (`https://www.livesites.app/live/`), what
   the address field shows before the name.
@@ -225,13 +231,71 @@ and still never verified, so a domain that went Live or was replaced during the 
 - `POST /api/moderation/sites/<siteId>` with `Authorization: Bearer <MODERATION_TOKEN>` and `{ action: 'hold' |
 'restore' | 'take-down', reason }`; `GET /api/moderation/reports?since=<ms>` and `GET /api/moderation/sites?host=`.
   Without `MODERATION_TOKEN` the doors answer `404`.
-- The automatic hold (3 networks in 24 hours, one serious) runs in the registry when a report is added.
+  A hold or takedown may carry `kind`, one of the report reasons (else `400`), for the owner's email.
+- The automatic hold (3 networks in 24 hours, one serious, counted since the last restore) runs in the registry when a
+  report is added; its `kind` is the newest serious report's.
+- **The owner's email** (`publish/moderation-mail.ts` `sendOwedMail`): a moderation row that changed the site's state is
+  written `owed = 1`, and every older row of the site `owed = 0`, in the same step as the state. The report and moderation
+  doors send it under `waitUntil`; the daily run sends what is left (`OWED_MAIL_A_DAY`). `claimMail(id)` holds the row for
+  `MAIL_HOLD_MS`, so two senders never both send; then `settleMail(id, sent)`. The owner and the name are the site's own
+  (`outline()`); the address is `accountEmails`, which throws when accounts can't be reached, so that is tried again while
+  an owner with no address is settled.
+- **A takedown's domain**: `moderate(…, 'take-down')` moves the `domains` row to `left_hostnames` in the same step as the
+  state, writes the KV's site record first, then drops the hostname's. `domain-sweep.ts` `removeLeftHostnames` deletes
+  them at Cloudflare, called by the moderation door, by `forget-site.ts` and by the daily run. `setDomain` takes a hostname
+  out of the table when a site adopts it, and refuses a taken-down site.
+
+## The daily run
+
+`publish/daily-run.ts` `publishUpkeep(env)`, from `scheduled` beside the domain release. Each step is caught by itself:
+
+1. `dropOldReports()`: reports older than `REPORT_KEEP_MS`.
+2. `removeLeftHostnames`, at most `LEFT_HOSTNAMES_A_DAY`.
+3. `sendOwedMail`, at most `OWED_MAIL_A_DAY`.
+4. `sweepPublishedFiles` (`publish/files-sweep.ts`): `filesDue(limit)`, oldest first, then for each site
+   `siteRoom(env, id).clearPublished()`, `FILES_SWEEP_AT_ONCE` at a time. A site that fails is put behind the others
+   (`filesLater`) and the rest go on.
+
+**Deleting one site's files** (`publish/clear-published.ts`) runs in the site's own Durable Object, which is where every
+publish, Roll Back and timed change of it runs too:
+
+1. With a publish under way, or a copy of pictures outside one, it answers `busy` and does nothing. Otherwise it takes
+   the site's turn (`clearInTurn`): `runPublish` and `inTurn` wait for it, at most `RUNNING_WAIT_MS`. A rule's checks
+   and a timed change's own pictures copy pictures without publishing, so they wait for it too (`whileCopying`,
+   `publish/files-turn.ts`): a picture remembered while its file was being deleted would be missing from every publish
+   after. Inside that turn each reads the registry: a site with no build (`filesDeleted`) has had its files deleted,
+   so the checks run with no bucket (`buildChecked`'s `checkOnly`: nothing put, nothing remembered in
+   `publish_pictures`) and `keepRulePictures` copies nothing.
+2. `registry.claimFiles(siteId)`: in one step, only while the site is `unpublished`, and `unpublished_at` and `files_from`
+   are both 30 days old, it sets `build_id` null and `clearing` 1. From here a restore from the Trash finds no build.
+3. The room forgets what it remembers of the files before any goes: `publish_builds.kept` 1 becomes 2 (going), and
+   `publish_pictures` is emptied, so the next publish reads and stores every picture again.
+4. `deletePrefix('sites/<siteId>/')`, `kept` 2 becomes 0, then `registry.filesDeleted(siteId)`.
+
+`clearing` 1 means the site may have files and no build to point at, and makes it due while it is `unpublished` and its
+30 days are up. A publish of a site whose files were deleted (`build_id` null) sets it again with
+`registry.filesComing(siteId)` before its first copy or upload; only `goLive` clears it. So a publish that fails a check,
+stops part way or dies with its Worker is swept by the next daily run with nothing to run after it. The publish holds the
+site's turn, so the run answers `busy` while it lasts. A site held or taken down meanwhile keeps the files, and they go
+30 days after it is restored.
+
+Stopped part way, the site stays `clearing` and is swept again the next day. A publish in between finds no remembered
+picture, clears `clearing` as it goes live, and its prune deletes the builds still at 2.
+
+| What happens                          | Before the claim                     | After the claim                                    |
+| ------------------------------------- | ------------------------------------ | -------------------------------------------------- |
+| A publish, by a person                | `busy`; or the claim finds it live   | Waits, then builds and uploads everything          |
+| Roll Back                             | The same                             | Waits, then "That version isn't kept any more."    |
+| Restore from the Trash                | The claim finds it live              | Stays unpublished: there is no build to go back to |
+| A timed change, a rule's Publish Site | Never publish a site that isn't live | The same                                           |
+| A hold or takedown                    | The claim finds it held              | The files go; a restore leaves it unpublished      |
 
 ## Constants
 
 `KEEP_BUILDS = 10`, `PUBLISH_PER_HOUR = 60`, `NAME_HOLD_MS = 30 days`, `UNPUBLISHED_RELEASE_MS =
 30 days`, `DOMAIN_CHECK_FLOOR_MS = 10_000`, `REPORT_KEEP_MS = 90 days`, `HOLD_NETWORKS = 3`, `HOLD_WINDOW_MS = 24 h`,
-`UPLOAD_BATCH = 8`, `DOMAIN_UNVERIFIED_RELEASE_MS = 7 days`.
+`UPLOAD_BATCH = 8`, `DOMAIN_UNVERIFIED_RELEASE_MS = 7 days`, `FILES_SWEEP_A_DAY = 200`, `FILES_SWEEP_AT_ONCE = 5`,
+`LEFT_HOSTNAMES_A_DAY = 100`, `OWED_MAIL_A_DAY = 100`, `MAIL_HOLD_MS = 5 minutes`.
 
 ## Bindings and secrets
 
@@ -266,4 +330,4 @@ of `APP_BASE_URL`; Cloudflare's test keys need no hostname.
 `publish-routes.test.ts` (roles, guests, limits, NDJSON, failures leave live untouched), `publish-service.test.ts`,
 `registry-core.test.ts` (atomic claims, holds, redirects, takedown beats publish), `cloudflare-saas.test.ts` (state
 mapping, every call mocked), `domain-sweep.test.ts`, `challenge.test.ts` (the person check), `site-contact.test.ts`,
-`trash-site.test.ts`, `fonts.test.ts` and `videos.test.ts`, all in `apps/api/src/publish/`.
+`trash-site.test.ts`, `moderation-mail.test.ts`, `takedown-domain.test.ts`, `files-sweep.test.ts`, `daily-run.test.ts`, `fonts.test.ts` and `videos.test.ts`, all in `apps/api/src/publish/`.

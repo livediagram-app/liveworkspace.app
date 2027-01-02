@@ -125,10 +125,9 @@ export function SpaceTabs({
   }
   const open = unfolded ?? kind !== null;
 
-  // An emptied Trash or Archive, or its page opened on one that holds nothing, lands on the space's first tab, Files:
-  // never a blank page.
-  const nothingHere =
-    (current === 'trash' && trashCount === 0) || (current === 'archive' && archiveCount === 0);
+  // An emptied Archive, or its page opened on one that holds nothing, lands on the space's first tab, Files: never a
+  // blank page. An empty Trash stays open and says so itself (one-explorer.md "A space's tabs", Work Tracker 2193).
+  const nothingHere = current === 'archive' && archiveCount === 0;
   const team = teamOfSpace(space);
   const offline = 'offline' in space;
   useEffect(() => {

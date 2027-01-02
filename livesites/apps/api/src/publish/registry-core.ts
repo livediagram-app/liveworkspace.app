@@ -11,23 +11,22 @@ import { validateName, type NameRefusal } from '@livesites/site-build';
 import {
   freeAddressKey,
   hostKey,
-  REPORT_REASONS,
   siteKey,
   type DomainState,
   type HostRecord,
-  type ReportReason,
   type SiteRecord,
   type SiteState,
 } from '@livesites/api-schema/publish';
+import { NAME_HOLD_MS, UNPUBLISHED_RELEASE_MS } from './constants';
+import { RegistryLeavings, type LeftHostname } from './registry-leavings';
 import {
-  HOLD_NETWORKS,
-  HOLD_WINDOW_MS,
-  HOUR_MS,
-  NAME_HOLD_MS,
-  REPORT_KEEP_MS,
-  REPORTS_PER_NETWORK_HOUR,
-  UNPUBLISHED_RELEASE_MS,
-} from './constants';
+  RegistryModeration,
+  type Moderation,
+  type ModerationAction,
+  type OwedMail,
+  type ReportInput,
+  type StoredReport,
+} from './registry-moderation';
 import { ADDED_COLUMNS, SCHEMA } from './registry-schema';
 
 /** The slice of SQLite the registry uses: `SqlStorage.exec` in the Durable Object, node's SQLite in tests. */
@@ -121,34 +120,14 @@ export type DomainUpdate = { state: DomainState; detail: string | null; records:
 /** A custom domain to record for a site, added in Cloudflare. */
 export type DomainClaim = DomainUpdate & { hostname: string; cfId: string | null };
 
-export type ReportInput = {
-  host: string;
-  reason: ReportReason;
-  note: string | null;
-  email: string | null;
-  network: string;
-};
-
-export type ModerationAction = 'hold' | 'restore' | 'take-down';
-
-export type StoredReport = {
-  id: string;
-  siteId: string;
-  host: string | null;
-  reason: ReportReason;
-  note: string | null;
-  email: string | null;
-  at: number;
-};
-
-const SERIOUS = new Set<string>(REPORT_REASONS.filter((r) => r.serious).map((r) => r.id));
-
 export class RegistryCore {
   private ready = false;
   private readonly sql: RegistrySql;
   private readonly kv: RegistryKv | null;
   private readonly sitesDomain: string;
   private readonly now: () => number;
+  private readonly moderation: RegistryModeration;
+  private readonly leavings: RegistryLeavings;
 
   constructor(
     sql: RegistrySql,
@@ -160,6 +139,8 @@ export class RegistryCore {
     this.kv = kv;
     this.sitesDomain = sitesDomain;
     this.now = now;
+    this.moderation = new RegistryModeration(sql, now);
+    this.leavings = new RegistryLeavings(sql, now);
   }
 
   private ensure() {
@@ -177,6 +158,12 @@ export class RegistryCore {
       if (column === 'verified_at')
         this.sql.run(
           "UPDATE domains SET verified_at = ? WHERE verified_at IS NULL AND status = 'live'",
+          this.now(),
+        );
+      // Files unpublished before they were ever deleted get their 30 days from now (publishing.md "Unpublish").
+      if (column === 'files_from')
+        this.sql.run(
+          'UPDATE sites SET files_from = ? WHERE unpublished_at IS NOT NULL',
           this.now(),
         );
     }
@@ -267,8 +254,8 @@ export class RegistryCore {
   }
 
   /** Frees what has lapsed: held names past their date, and the names of sites unpublished for 30 days. Answers the
-   *  hostnames whose KV entries go with them. */
-  private release(): string[] {
+   *  hostnames whose KV entries go with them. `keep`: a site being put back, whose name nobody has taken yet. */
+  private release(keep: string | null = null): string[] {
     const now = this.now();
     const gone = this.sql.rows<{ name: string }>(
       "SELECT name FROM names WHERE state = 'held' AND held_until IS NOT NULL AND held_until <= ?",
@@ -276,14 +263,19 @@ export class RegistryCore {
     );
     const lapsed = this.sql.rows<{ name: string; site_id: string }>(
       `SELECT n.name, n.site_id FROM names n JOIN sites s ON s.site_id = n.site_id
-        WHERE n.state = 'active' AND s.state = 'unpublished' AND s.unpublished_at IS NOT NULL AND s.unpublished_at <= ?`,
+        WHERE n.state = 'active' AND s.state = 'unpublished' AND s.unpublished_at IS NOT NULL AND s.unpublished_at <= ?
+          AND s.site_id IS NOT ?`,
       now - UNPUBLISHED_RELEASE_MS,
+      keep,
     );
     for (const { name } of gone) this.sql.run('DELETE FROM names WHERE name = ?', name);
     for (const { name, site_id } of lapsed) {
       this.sql.run('DELETE FROM names WHERE name = ?', name);
+      // Its address goes with it, so a publish at another name never names this one.
       this.sql.run(
-        'UPDATE sites SET name = NULL, version = version + 1 WHERE site_id = ? AND name = ?',
+        `UPDATE sites SET name = NULL, primary_host = CASE WHEN primary_host = ? THEN NULL ELSE primary_host END,
+           version = version + 1 WHERE site_id = ? AND name = ?`,
+        this.freeHost(name),
         site_id,
         name,
       );
@@ -306,7 +298,7 @@ export class RegistryCore {
   async goLive(input: GoLive): Promise<GoLiveResult> {
     this.ensure();
     const now = this.now();
-    const released = this.release();
+    const released = this.release(input.siteId);
     const row = this.siteRow(input.siteId);
     if (row && (row.state === 'taken-down' || row.state === 'suspended'))
       return { ok: false, error: 'taken_down' };
@@ -333,7 +325,7 @@ export class RegistryCore {
       } else {
         this.sql.run(
           `UPDATE sites SET state = 'live', build_id = ?, name = ?, primary_host = COALESCE(?, primary_host), owner = ?,
-             unpublished_at = NULL, trashed_live = 0, version = version + 1, updated_at = ? WHERE site_id = ?`,
+             unpublished_at = NULL, trashed_live = 0, clearing = 0, version = version + 1, updated_at = ? WHERE site_id = ?`,
           input.buildId,
           name,
           this.domainRow(input.siteId)?.status === 'live' ? null : this.freeHost(name),
@@ -344,7 +336,7 @@ export class RegistryCore {
       }
     } else {
       this.sql.run(
-        `UPDATE sites SET state = 'live', build_id = ?, owner = ?, unpublished_at = NULL, trashed_live = 0, version = version + 1,
+        `UPDATE sites SET state = 'live', build_id = ?, owner = ?, unpublished_at = NULL, trashed_live = 0, clearing = 0, version = version + 1,
            updated_at = ? WHERE site_id = ?`,
         input.buildId,
         input.owner,
@@ -410,7 +402,7 @@ export class RegistryCore {
       const back = row.state === 'unpublished' && !!row.name && !!row.build_id;
       this.sql.run(
         back
-          ? "UPDATE sites SET state = 'live', unpublished_at = NULL, trashed_live = 0, version = version + 1, updated_at = ? WHERE site_id = ?"
+          ? "UPDATE sites SET state = 'live', unpublished_at = NULL, trashed_live = 0, clearing = 0, version = version + 1, updated_at = ? WHERE site_id = ?"
           : 'UPDATE sites SET trashed_live = 0, updated_at = ? WHERE site_id = ?',
         this.now(),
         siteId,
@@ -467,10 +459,14 @@ export class RegistryCore {
   async setDomain(
     siteId: string,
     domain: DomainClaim,
-  ): Promise<{ ok: true; site: RegistrySite } | { ok: false; reason: 'taken' | 'not_published' }> {
+  ): Promise<
+    | { ok: true; site: RegistrySite }
+    | { ok: false; reason: 'taken' | 'not_published' | 'taken_down' }
+  > {
     this.ensure();
     const row = this.siteRow(siteId);
     if (!row) return { ok: false, reason: 'not_published' };
+    if (row.state === 'taken-down') return { ok: false, reason: 'taken_down' };
     const holder = this.domainHolder(domain.hostname);
     if (holder && holder !== siteId) return { ok: false, reason: 'taken' };
     const previous = this.domainRow(siteId);
@@ -496,6 +492,7 @@ export class RegistryCore {
       now,
       domain.state === 'live' ? now : null,
     );
+    this.leavings.adoptHostname(domain.cfId);
     this.applyPrimary(siteId);
     await this.syncSite(siteId);
     return { ok: true, site: this.site(siteId)! };
@@ -533,6 +530,80 @@ export class RegistryCore {
     return this.site(siteId);
   }
 
+  // Frees a site's custom domain at once, what it has at Cloudflare left to be deleted after. Answers the hostname.
+  private freeDomain(siteId: string): string | null {
+    const d = this.domainRow(siteId);
+    if (!d) return null;
+    this.sql.run('DELETE FROM domains WHERE site_id = ?', siteId);
+    if (d.cf_id) this.leavings.leaveHostname(d.cf_id, siteId);
+    this.applyPrimary(siteId);
+    return d.hostname;
+  }
+
+  // The site's record first, so nothing of it is served at a hostname the host still knows, then the hostname's, unless
+  // another site has taken it meanwhile.
+  private async syncFreed(siteId: string, hostname: string | null): Promise<void> {
+    await this.syncSite(siteId);
+    if (hostname && !this.domainHolder(hostname)) await this.kv?.delete(hostKey(hostname));
+  }
+
+  /** A site deleted for good: offline, its domain freed, and nobody written to about it. */
+  async forget(siteId: string): Promise<void> {
+    this.ensure();
+    const freed = this.freeDomain(siteId);
+    this.moderation.forgetMail(siteId);
+    await this.unpublish(siteId);
+    await this.syncFreed(siteId, freed);
+  }
+
+  /** The files of a site deleted for good are gone: it has no build to keep. */
+  forgotFiles(siteId: string): void {
+    this.ensure();
+    this.sql.run(
+      'UPDATE sites SET build_id = NULL, clearing = 0, version = version + 1 WHERE site_id = ?',
+      siteId,
+    );
+  }
+
+  leftHostnames(limit: number, siteId: string | null = null): LeftHostname[] {
+    this.ensure();
+    return this.leavings.leftHostnames(limit, siteId);
+  }
+  isLeftHostname(cfId: string): boolean {
+    this.ensure();
+    return this.leavings.isLeft(cfId);
+  }
+  /** How deleting a hostname left behind ended. */
+  settleHostname(cfId: string, gone: boolean): void {
+    this.ensure();
+    if (gone) this.leavings.adoptHostname(cfId);
+    else this.leavings.hostnameLater(cfId);
+  }
+
+  filesDue(limit: number): string[] {
+    this.ensure();
+    return this.leavings.filesDue(limit);
+  }
+  /** Claims a site's published files for deletion, only while it has been unpublished for 30 days. */
+  async claimFiles(siteId: string): Promise<boolean> {
+    this.ensure();
+    if (!this.leavings.claimFiles(siteId)) return false;
+    await this.syncSite(siteId);
+    return true;
+  }
+  filesComing(siteId: string): void {
+    this.ensure();
+    this.leavings.filesComing(siteId);
+  }
+  filesDeleted(siteId: string): void {
+    this.ensure();
+    this.leavings.filesDeleted(siteId);
+  }
+  filesLater(siteId: string): void {
+    this.ensure();
+    this.leavings.filesLater(siteId);
+  }
+
   /** Claims never Live that were added at or before `before` (the release sweep's cut-off), oldest first. */
   unverifiedDomains(before: number, limit = 100): UnverifiedDomain[] {
     this.ensure();
@@ -561,8 +632,7 @@ export class RegistryCore {
     const row = this.siteRow(siteId);
     if (!row) return;
     const d = this.domainRow(siteId);
-    const primary =
-      d?.status === 'live' ? d.hostname : row.name ? this.freeHost(row.name) : row.primary_host;
+    const primary = d?.status === 'live' ? d.hostname : row.name ? this.freeHost(row.name) : null;
     if (primary !== row.primary_host)
       this.sql.run(
         'UPDATE sites SET primary_host = ?, version = version + 1 WHERE site_id = ?',
@@ -588,119 +658,90 @@ export class RegistryCore {
     input: ReportInput,
   ): Promise<{ siteId: string | null; kept: boolean; held: boolean }> {
     this.ensure();
-    const now = this.now();
-    this.sql.run('DELETE FROM reports WHERE at < ?', now - REPORT_KEEP_MS);
     const siteId = this.siteOfHost(input.host);
     if (!siteId) return { siteId: null, kept: false, held: false };
-    const recent = this.sql.rows<{ n: number }>(
-      'SELECT COUNT(*) AS n FROM reports WHERE network = ? AND at > ?',
-      input.network,
-      now - HOUR_MS,
-    )[0]!.n;
-    if (recent >= REPORTS_PER_NETWORK_HOUR) return { siteId, kept: false, held: false };
-    this.sql.run(
-      `INSERT INTO reports (id, site_id, reason, note, email, network, at) VALUES (?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT (site_id, network) DO UPDATE SET reason = excluded.reason, note = excluded.note,
-         email = excluded.email, at = excluded.at`,
-      crypto.randomUUID(),
-      siteId,
-      input.reason,
-      input.note,
-      input.email,
-      input.network,
-      now,
-    );
-    const site = this.siteRow(siteId)!;
-    let held = false;
-    if (site.state === 'live' && !this.domainRow(siteId)) {
-      const window = this.sql.rows<{ reason: string }>(
-        'SELECT reason FROM reports WHERE site_id = ? AND at > ?',
-        siteId,
-        now - HOLD_WINDOW_MS,
-      );
-      if (window.length >= HOLD_NETWORKS && window.some((r) => SERIOUS.has(r.reason))) {
-        this.moderateRow(siteId, 'hold', `${window.length} reports in a day`, 'automatic');
-        held = true;
-      }
+    if (!this.moderation.keep(siteId, input)) return { siteId, kept: false, held: false };
+    const free = this.siteRow(siteId)!.state === 'live' && !this.domainRow(siteId);
+    const hold = free ? this.moderation.holdOf(siteId) : null;
+    if (hold) {
+      this.moderateRow(siteId, hold);
+      await this.syncSite(siteId);
     }
-    if (held) await this.syncSite(siteId);
-    return { siteId, kept: true, held };
+    return { siteId, kept: true, held: !!hold };
   }
 
-  private moderateRow(siteId: string, action: ModerationAction, reason: string | null, by: string) {
+  // A site's new state and its log row, in one step. Answers the hostname a takedown freed.
+  private moderateRow(siteId: string, done: Moderation): string | null {
     const row = this.siteRow(siteId)!;
+    const stopped = row.state === 'suspended' || row.state === 'taken-down';
     const state: SiteState =
-      action === 'take-down'
+      done.action === 'take-down'
         ? 'taken-down'
-        : action === 'hold'
+        : done.action === 'hold'
           ? 'suspended'
-          : row.unpublished_at
-            ? 'unpublished'
-            : 'live';
+          : !stopped
+            ? row.state
+            : row.unpublished_at
+              ? 'unpublished'
+              : 'live';
+    const now = this.now();
+    // Nobody could publish it meanwhile, so its files have 30 days from now.
+    const filesFrom = stopped && state === 'unpublished' ? now : null;
     this.sql.run(
-      'UPDATE sites SET state = ?, version = version + 1, updated_at = ? WHERE site_id = ?',
+      `UPDATE sites SET state = ?, files_from = COALESCE(?, files_from), version = version + 1, updated_at = ?
+        WHERE site_id = ?`,
       state,
-      this.now(),
+      filesFrom,
+      now,
       siteId,
     );
-    this.sql.run(
-      'INSERT INTO moderation (site_id, action, reason, by, at) VALUES (?, ?, ?, ?, ?)',
-      siteId,
-      action,
-      reason,
-      by,
-      this.now(),
-    );
+    const freed = state === 'taken-down' ? this.freeDomain(siteId) : null;
+    this.moderation.log(siteId, done, state !== row.state, freed !== null);
+    return freed;
   }
 
-  /** Holds, restores or takes down a site; the host shows the neutral page from its next lookup. */
+  /** Holds, restores or takes down a site; the host shows the neutral page from its next lookup. A takedown frees its
+   *  custom domain, which a restore never puts back (abuse.md "Takedown"). */
   async moderate(
     siteId: string,
     action: ModerationAction,
     reason: string | null,
     by: string,
+    kind: Moderation['kind'] = null,
   ): Promise<RegistrySite | null> {
     this.ensure();
     if (!this.siteRow(siteId)) return null;
-    this.moderateRow(siteId, action, reason, by);
-    await this.syncSite(siteId);
+    const freed = this.moderateRow(siteId, { action, reason, by, kind });
+    await this.syncFreed(siteId, freed);
     return this.site(siteId);
+  }
+
+  dropOldReports(): number {
+    this.ensure();
+    return this.moderation.dropOldReports();
   }
 
   reportsSince(since: number, limit = 200): StoredReport[] {
     this.ensure();
-    return this.sql
-      .rows<{
-        id: string;
-        site_id: string;
-        reason: ReportReason;
-        note: string | null;
-        email: string | null;
-        at: number;
-      }>(
-        'SELECT id, site_id, reason, note, email, at FROM reports WHERE at >= ? ORDER BY at DESC LIMIT ?',
-        since,
-        limit,
-      )
-      .map((r) => ({
-        id: r.id,
-        siteId: r.site_id,
-        host: this.siteRow(r.site_id)?.primary_host ?? null,
-        reason: r.reason,
-        note: r.note,
-        email: r.email,
-        at: r.at,
-      }));
+    return this.moderation.reportsSince(since, limit);
   }
 
-  moderationOf(
-    siteId: string,
-  ): { action: ModerationAction; reason: string | null; by: string; at: number }[] {
+  moderationOf(siteId: string): ReturnType<RegistryModeration['of']> {
     this.ensure();
-    return this.sql.rows(
-      'SELECT action, reason, by, at FROM moderation WHERE site_id = ? ORDER BY id DESC',
-      siteId,
-    );
+    return this.moderation.of(siteId);
+  }
+
+  owedMail(limit: number, siteId: string | null = null): OwedMail[] {
+    this.ensure();
+    return this.moderation.owed(limit, siteId);
+  }
+  claimMail(id: number): boolean {
+    this.ensure();
+    return this.moderation.claimMail(id);
+  }
+  settleMail(id: number, done: boolean): void {
+    this.ensure();
+    this.moderation.settleMail(id, done);
   }
 
   private async dropHosts(hosts: string[]) {

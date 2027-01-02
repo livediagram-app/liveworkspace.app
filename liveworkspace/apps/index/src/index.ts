@@ -16,6 +16,7 @@ import { handleDiagramSends, readDiagramSends } from './diagram-sends';
 import { handleKnowledgeSends, readKnowledgeSends } from './knowledge-sends';
 import { handleItemCalls, handleSpaceCall } from './item-calls';
 import { handleWriteUp } from './write-up';
+import { sweepAutomationNotices } from './automation-step-notices';
 import { callerOf, isGrantRoute } from './auth';
 import { handleTeamsDeleted, sweepDeletedTeams } from './deleted-teams';
 import { sendDriveSignals, type DriveTouched } from './drive';
@@ -497,6 +498,13 @@ const worker = {
     await step('team audit', async () => {
       const { deleted, more } = await sweepTeamAudit(env);
       console.info(`[index] team audit swept: ${deleted}${more ? ', more left for tomorrow' : ''}`);
+    });
+    // Automation messages the Inbox no longer lists (automation-step-notices.ts).
+    await step('automation notices', async () => {
+      const { deleted, more } = await sweepAutomationNotices(env);
+      console.info(
+        `[index] automation notices swept: ${deleted}${more ? ', more left for tomorrow' : ''}`,
+      );
     });
   },
 };

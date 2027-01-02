@@ -3,14 +3,10 @@
 // a share link, New, Help, the offline view), all from the sites registry (@liveworkspace/sites).
 
 import {
-  placeHash,
   type DefaultFolderOption,
   type ExplorerView,
   type HelpHref,
-  type ItemHref,
   type LensOption,
-  type Placement,
-  type ShareUrl,
 } from '@liveworkspace/explorer';
 import type { App } from '@liveworkspace/index-client';
 import {
@@ -21,116 +17,17 @@ import {
   TEMPLATE_FAMILIES as PLAN_FAMILIES,
   type TemplateFamily as PlanFamily,
 } from '@liveplanner/api-schema';
-import {
-  APP_ITEMS,
-  APP_NAMES,
-  APP_SITES,
-  EXPLORER_FROM_PARAM,
-  isAppName,
-  siteOfApp,
-  siteUrlHere,
-  type AppName,
-} from '@liveworkspace/sites';
+import { APP_ITEMS, EXPLORER_FROM_PARAM, isAppName, type AppName } from '@liveworkspace/sites';
 import { explorerViewArticlePath } from '@/lib/help/platform-help';
+import type { Arrival } from './arrival';
+import { keepFrom } from './keep-from';
 import { appOrigin, workspaceHref } from './page-app';
 
-// ---------- Which app the person came from -------------------------------------------------------------------
-
-export const LAST_APP_KEY = 'liveworkspace:explorer-app';
-
-/** The app a site's address belongs to: its origin, with or without `www.` or `staging.`, live or on its local port. */
-export function appOfUrl(url: string | null | undefined): AppName | null {
-  if (!url) return null;
-  let host: string;
-  try {
-    host = new URL(url).host.replace(/^(?:www|staging)\./, '');
-  } catch {
-    return null;
-  }
-  for (const app of APP_NAMES) {
-    const site = APP_SITES.find((s) => s.id === APP_ITEMS[app].site);
-    if (!site) continue;
-    const ownHost = new URL(site.url).host.replace(/^www\./, '');
-    if (host === ownHost || host === site.id) return app;
-  }
-  return null;
-}
-
-export type Arrival = {
-  // The app whose logo the header shows, whose items the lists open filtered to, and whose kind New makes.
-  app: AppName | null;
-  // How it was decided: `?from=` or the referrer.
-  via: 'from' | 'referrer' | null;
-};
-
-/** `?from=<app>` (set by the apps' links and redirects), then the referrer. Anyone else is in no app: on
- *  liveworkspace.app they see every app's work (liveworkspace/docs/specs/010-site/site.md "The Explorer", Which app). */
-export function arrival(search: string, referrer: string): Arrival {
-  const from = new URLSearchParams(search).get(EXPLORER_FROM_PARAM);
-  if (isAppName(from)) return { app: from, via: 'from' };
-  const referred = appOfUrl(referrer);
-  if (referred) return { app: referred, via: 'referrer' };
-  return { app: null, via: null };
-}
-
-/** The last app this browser came from: what New makes, and whose welcome and hero Home shows, in no app. It never
- *  filters the lists. */
-export function readLastApp(): AppName | null {
-  try {
-    const last = localStorage.getItem(LAST_APP_KEY);
-    return isAppName(last) ? last : null;
-  } catch {
-    return null;
-  }
-}
-
-export function rememberApp(app: AppName) {
-  try {
-    localStorage.setItem(LAST_APP_KEY, app);
-  } catch {
-    // A convenience only.
-  }
-}
-
-// ---------- Every app's addresses ----------------------------------------------------------------------------
-
-// Where the person works on an item: on an app's own address, that app's own origin (the page's), so its links stay
-// there; anywhere else, the app's site.
-const appUrl = (app: App) => appOrigin(app);
-// What is handed to other people (a share link): the app's own site, its staging one from a staging page.
-const publicUrl = (app: App) => siteUrlHere(siteOfApp(app));
-
-/** An item, in its own app: its share code when the person reaches it through a link, and the place an Inbox row
- *  points at (`#t=<tab>&el=<element>&open=…`, or a card's `&item=`: the editors' deep link, `placeHash`). */
-export const itemHref: ItemHref = (item, at) => {
-  const query = item.sharedVia ? `?s=${encodeURIComponent(item.sharedVia)}` : '';
-  return `${appItemHref(item.app, item.id)}${query}${placeHash(at)}`;
-};
-
-/** An item of the person's own, in its app, by its id alone (a project kit's part). */
-export const appItemHref = (app: App, id: string): string =>
-  `${appUrl(app)}${APP_ITEMS[app].itemPath}${encodeURIComponent(id)}`;
-
-/** A share link opens in the item's app, at the address whose page head names the item. */
-export const shareUrl: ShareUrl = (link, item) =>
-  `${publicUrl(item.app)}${APP_ITEMS[item.app].sharePath}${encodeURIComponent(link.code)}`;
-
-/** New: the app's own New flow, filed where the person pressed it. `variant` is one of the app's other ways to make its
- *  kind (APP_CREATE_VARIANTS): livehuddle's 'meeting', its Start a Meeting (`?as=meeting`). */
-export function newItemHref(app: App, placement: Placement | null, variant?: string): string {
-  const params = new URLSearchParams();
-  if (variant) params.set('as', variant);
-  if (placement?.folderId) params.set('folder', placement.folderId);
-  if (placement?.teamId) params.set('team', placement.teamId);
-  const query = params.toString();
-  return `${appUrl(app)}${APP_ITEMS[app].newPath}${query ? `?${query}` : ''}`;
-}
-
-/** A kind of work on Home's hero: the app's New flow with its start query (`?category=`, workKindQuery), in that app,
- *  where its start opens on that category before anything is made. */
-export function startHref(app: App, query: string): string {
-  return `${appUrl(app)}${APP_ITEMS[app].newPath}?${query}`;
-}
+// Modules of their own, as a page outside the Explorer uses them alone (a guest's sign-in, a project kit's Open, a
+// link in the Community): this one would bring it the rest.
+export { appItemHref, itemHref, newItemHref, shareUrl, startHref } from './item-addresses';
+export { keepFrom };
+export { appOfUrl, arrival, LAST_APP_KEY, readLastApp, rememberApp, type Arrival } from './arrival';
 
 // Each view's Help article, in the app's own help centre (every app's has the Explorer's articles).
 // A view with no article (Invites) shows no Help button.
@@ -151,7 +48,7 @@ export function helpHrefFor(app: App): HelpHref {
   return (view) => {
     // A view that is a part of an article opens at it (`#`).
     const [slug, part] = VIEW_HELP[view.kind]?.split('#') ?? [];
-    return slug ? `${appUrl(app)}/help/${slug}/${part ? `#${part}` : ''}` : undefined;
+    return slug ? `${appOrigin(app)}/help/${slug}/${part ? `#${part}` : ''}` : undefined;
   };
 }
 
@@ -287,21 +184,6 @@ export const RETIRED_TARGETS = {
 } as const;
 
 type RetiredView = keyof typeof RETIRED_TARGETS;
-
-/** An Explorer address (`/explorer…`, its query and hash kept) carrying `?from=<app>`, so a reload or a copied
- *  address of a later page opens in the same app (Work Tracker 1681). Anything else, or no app, is left as it is. */
-export function keepFrom(href: string, app: AppName | null): string {
-  if (!app || !/^\/explorer(?:[/?#]|$)/.test(href)) return href;
-  const hashAt = href.indexOf('#');
-  const hash = hashAt === -1 ? '' : href.slice(hashAt);
-  const rest = hashAt === -1 ? href : href.slice(0, hashAt);
-  const queryAt = rest.indexOf('?');
-  const path = queryAt === -1 ? rest : rest.slice(0, queryAt);
-  const params = new URLSearchParams(queryAt === -1 ? '' : rest.slice(queryAt + 1));
-  if (params.get(EXPLORER_FROM_PARAM) === app) return href;
-  params.set(EXPLORER_FROM_PARAM, app);
-  return `${path}?${params}${hash}`;
-}
 
 /** The app every move inside the Explorer keeps on its address as `?from=` (Work Tracker 1681): the app the person
  *  came from. */

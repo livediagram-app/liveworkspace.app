@@ -25,7 +25,7 @@ export const claudeArchitectureDiagram: BlogArticle = {
   apps: ['livediagram'],
   topic: 'ai',
   published: '2026-12-29',
-  updated: '2026-12-29',
+  updated: '2027-01-02',
   owner: 'livediagram',
   reviewBy: '2027-03-29',
   picture: {
@@ -148,7 +148,7 @@ export const claudeArchitectureDiagram: BlogArticle = {
         },
         {
           kind: 'p',
-          text: `Then put the diagram where people will trip over it: export it as an SVG or as Mermaid for the README, with a link to the live one beside it ([Export](${EXPORT})).`,
+          text: `Then put the diagram where people will trip over it: export it as an SVG or as Mermaid for the README, with a link to the live one beside it ([Export](${EXPORT})). If your team reviews everything in pull requests, [keep the diagram in the repository](/blog/diagram-version-control) and each change to it arrives with a before and after picture.`,
         },
       ],
     },

@@ -181,7 +181,7 @@ export class RuleSite {
 /** Why a rule leaves the site alone whatever waits: never published, taken offline, held. Null: it is live. */
 export async function siteStandsStill(pc: PublishContext): Promise<string | null> {
   const reg = await pc.registry.site(pc.siteId);
-  if (!reg?.name || !reg.buildId) return FIRST_BY_HAND;
+  if (!reg) return FIRST_BY_HAND;
   if (reg.state === 'live') return null;
   return reg.state === 'unpublished' ? TAKEN_OFFLINE : HELD;
 }

@@ -84,6 +84,25 @@ describe('Sign Out from the Explorer', () => {
     expect(leave).toHaveBeenCalledTimes(1);
   });
 
+  it('tells the browser extension once signed out, before the page leaves, and not when refused', async () => {
+    const { leave, signOut } = await mountExplorer();
+    const sendMessage = vi.fn((_id: string, _message: unknown, reply: (r: unknown) => void) => {
+      expect(leave).not.toHaveBeenCalled();
+      reply({ type: 'signed-out' });
+    });
+    vi.stubGlobal('chrome', { runtime: { sendMessage } });
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({}, { status: 500 }));
+    await act(async () => void (await signOut()));
+    expect(sendMessage).not.toHaveBeenCalled();
+    await act(async () => void (await signOut()));
+    expect(sendMessage).toHaveBeenCalledExactlyOnceWith(
+      expect.any(String),
+      { type: 'signed-out' },
+      expect.any(Function),
+    );
+    expect(leave).toHaveBeenCalled();
+  });
+
   it('stays put when the sign-out is refused', async () => {
     const { hook, leave, signOut } = await mountExplorer();
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({}, { status: 500 }));

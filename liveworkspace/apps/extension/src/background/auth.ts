@@ -59,6 +59,11 @@ function emailOf(token: string): string | null {
   }
 }
 
+/** Refuses an answer asked for before a sign-out (main.ts counts them), so none of it is kept. */
+export function refuseAfterSignOut(asked: number, now: number) {
+  if (asked !== now) throw new RpcError('signed_out', 'Sign in to liveworkspace');
+}
+
 export function createAuth(deps: Partial<Deps> = {}) {
   const doFetch = deps.fetch ?? ((input, init) => fetch(input, init));
   const now = deps.now ?? Date.now;
@@ -67,7 +72,9 @@ export function createAuth(deps: Partial<Deps> = {}) {
   // Whose the last token was; a forgotten one is still theirs until liveworkspace.app says otherwise.
   let account: string | null = null;
   let pending: Promise<Held | null> | null = null;
-  const listeners = new Set<(signedIn: boolean) => void>();
+  // Counts the times it was forgotten: an answer asked for before a sign-out never brings the token back.
+  let forgotten = 0;
+  const listeners = new Set<(signedIn: boolean, before: string | null) => void>();
 
   async function ask(): Promise<Held | null> {
     // The name is read beside the token, not after it: one round trip, not two.
@@ -115,20 +122,31 @@ export function createAuth(deps: Partial<Deps> = {}) {
     }
   }
 
+  async function askNow(): Promise<Held | null> {
+    for (;;) {
+      const asked = forgotten;
+      const next = await ask();
+      if (asked !== forgotten) continue;
+      // Settled before the token is held: a list loading beside this one is never written, then cleared with the last
+      // account's.
+      await deps.keepFor?.(next?.sub ?? null);
+      if (asked === forgotten) return next;
+    }
+  }
+
   async function current(force = false): Promise<Held | null> {
     if (held === undefined) {
       held = await store.get();
       account = held?.sub ?? null;
     }
     if (!force && held && now() < held.expiresAt - RENEW_BEFORE_MS) return held;
-    pending ??= ask()
+    pending ??= askNow()
       .then(async (next) => {
         const was = account;
         account = next?.sub ?? null;
         held = next;
         await store.set(next);
-        await deps.keepFor?.(account);
-        if (was !== account) for (const listen of listeners) listen(Boolean(next));
+        if (was !== account) for (const listen of listeners) listen(Boolean(next), was);
         return next;
       })
       .finally(() => {
@@ -160,10 +178,12 @@ export function createAuth(deps: Partial<Deps> = {}) {
     },
     /** Forget the token: the next call asks again (a 401 from an API, or the person signed out). */
     forget: async () => {
+      forgotten += 1;
       held = null;
       await store.set(null);
     },
-    onChange: (listen: (signedIn: boolean) => void) => {
+    /** Told when who is signed in changes, with whoever was before (null for nobody). */
+    onChange: (listen: (signedIn: boolean, before: string | null) => void) => {
       listeners.add(listen);
       return () => listeners.delete(listen);
     },

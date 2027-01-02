@@ -3,7 +3,7 @@ import { setRemoteBesideTab } from '@liveworkspace/workbench/lib/split-presence'
 import type { RoomHandlers } from '@/lib/api-client';
 import type { PresenceCoalescer } from '@liveworkspace/workbench/lib/presence-coalescer';
 import { applyRoomOpToTabs, remoteRoomOp, remoteTabOp, withFormPatch } from './room-op-apply';
-import { keepUnsavedTabChanges } from './meta-keep-local';
+import { keepUnsavedTabChanges } from '@liveworkspace/workbench/lib/meta-keep-local';
 import { foldRemoteOpIntoBaseline } from './save-baseline';
 import {
   isSupersededByOwnWrite,
