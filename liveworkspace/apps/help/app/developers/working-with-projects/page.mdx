@@ -28,7 +28,7 @@ Paths are relative to `https://www.liveplanner.app/api`. For the exact request a
 
 ## List your plans
 
-A plan **list** returns the plans in your own space, as metadata only, not the tab contents. Add `?team=all` to include every team you have joined, `q=` to search by name, `limit=` for one page of that many, or `archived=1` for what is archived instead, in every space you are in (with `team=<id>` or `team=personal`, in that one alone):
+A plan **list** returns the plans in your own space, as metadata only, not the tab contents. Add `?team=all` to include every team you have joined, `q=` to search by name, `limit=` for one page of that many, or `archived=1` for what is archived instead, in every space you are in (with `team=<id>` or `team=personal`, in that one alone). Use `shared=1` on its own (with `q=` and `limit=` if you like) for the plans other people shared with you, each with your `role` and its `ownerName`:
 
 ```bash
 curl https://www.liveplanner.app/api/projects \

@@ -64,7 +64,7 @@
                 "type": "object",
                 "propertyNames": { "type": "string" },
                 "additionalProperties": {},
-                "description": "Words and pictures by role: eyebrow, heading, body, note, brand, image {src, alt, art: a built-in picture (arches, sun, waves, grid, blob, stripes, rings, stack, portrait, plate, leaf, peaks) shown while there is no src; show, keep (top-left, left, center...): this picture's own choice}, buttons [{text, page|url|email}], items [{title, subtitle, text, meta, image, icon, points, button, link}] (subtitle: a features item's line under its title, such as a company; meta there: its dates or price; link {page|url|email}: a Work project's; a Logos item's image may name a built-in logo mark: image {mark}; a point is words, or {text, page | url | email} for a footer column's line that links), fields [{title, meta}], details (features, where each meta sits: above|beside|column, the last in features.list), pictures {show: whole (never cut: logos, words, screenshots) | own (its own shape) | fill (cut to its frame: photos), shape: auto|1/1|4/3|4/5|16/9|21/9, size: small|medium|large|full (work.showcase)} for work, gallery, features and hero, concept {rows: [{label, note?}], label?} (a concept.* graphic's rows in order, within its fewest and most, a note where it draws one; label is a cycle's or hub's centre, alone it changes only that). fill_section keeps what is left out (items matched by place, or by an id); add_section fills it with sample words; null leaves a part out on both. Keep a hero heading under 60 letters, the rest in its body; Display, the biggest size, goes once on a page, in its hero."
+                "description": "Words and pictures by role: eyebrow, heading, body, note, brand, image {src, alt, art: a built-in picture (arches, sun, waves, grid, blob, stripes, rings, stack, portrait, plate, leaf, peaks) shown while no src; show, keep (top-left, left, center...): its own choice}, buttons [{text, page|url|email}], items [{title, subtitle, text, meta, image, icon, points, button, link}] (subtitle: a features item's line under its title; meta there: dates or price; link {page|url|email}: a Work project's (image share: true if src is that page's share picture); a Logos item's image may be a built-in logo: {mark}; a point: words, or {text, page|url|email} for a footer link), fields [{title, meta}], details (features' meta: above|beside|column, column only in features.list), pictures {show: whole (never cut: logos, words, screenshots) | own (its own shape) | fill (cut to its frame: photos), shape: auto|1/1|4/3|4/5|16/9|21/9, size: small|medium|large|full (work.showcase)} for work, gallery, features and hero, concept {rows: [{label, note?}], label?} (a concept.* graphic's rows in order, within its fewest and most, notes where drawn; label is a cycle's or hub's centre, alone changing only it). fill_section keeps what is left out (items matched by place or id); add_section fills it with sample words; null drops a part on both. Hero headings under 60 letters, the rest in body; Display size once a page, in the hero."
               },
               "props": {
                 "description": "set_node: Design props (text, textStyle, color, background, padding, gap, align, columns, src, alt, art, link, hidden, opacity (per cent)...); null clears one. src is a picture address (https://, or /api/images/<id>?d=<site> for a gallery picture); art names a built-in picture by id.",
@@ -232,7 +232,7 @@
   {
     "name": "find_sites",
     "title": "Find sites",
-    "description": "Search the user’s sites by name: their own space AND the shared libraries of every team they belong to. Returns a compact list (id, name, updated time, which library it lives in, and a link to open it). Lightweight and image-free so you can scan many results, then read_site the one you want.",
+    "description": "Search the user’s sites by name: their own space AND the shared libraries of every team they belong to. Returns id, name, updated time, library and link; read_site reads one.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -244,7 +244,7 @@
           "description": "Max results (default 20).",
           "type": "integer",
           "minimum": 1,
-          "maximum": 50
+          "maximum": 51
         },
         "archived": {
           "description": "true: only archived sites, from every space (never listed otherwise); library names the space.",
@@ -253,6 +253,10 @@
         "archivedIn": {
           "description": "Only those archived in this space: \"personal\", or a team's id or name.",
           "type": "string"
+        },
+        "shared": {
+          "description": "true: only sites others shared with the person.",
+          "type": "boolean"
         }
       },
       "$schema": "http://json-schema.org/draft-07/schema#"
@@ -266,7 +270,10 @@
     "inputSchema": {
       "type": "object",
       "properties": {
-        "siteId": { "type": "string", "description": "The site id (from find_sites)." },
+        "siteId": {
+          "type": "string",
+          "description": "The site id (from find_sites), or a share link."
+        },
         "tabId": { "description": "Which tab to read; defaults to the first.", "type": "string" },
         "view": {
           "description": "site (the default): the site view; with ref one page or section and its node ids. comments: its open comment threads in full.",
@@ -797,6 +804,7 @@
                             "type": "string",
                             "enum": [
                               "scheduled",
+                              "on_date",
                               "manual",
                               "incoming_webhook",
                               "tab_added",
@@ -806,18 +814,23 @@
                               "snapshot_taken",
                               "joined",
                               "access_requested",
+                              "approval_given",
                               "comment_added",
                               "thread_resolved",
                               "threads_resolved",
                               "action_assigned",
                               "action_done",
+                              "site_published",
+                              "publish_failed",
+                              "connected_changed",
+                              "changes_waiting",
                               "agent_changed"
                             ]
                           }
                         },
                         "required": ["kind"],
                         "additionalProperties": {},
-                        "description": "What starts the rule, exactly one: {\"kind\":\"scheduled\",\"every\":\"day\"|\"weekday\"|\"week\"|\"month\",\"days\"?:[0 Sunday to 6 Saturday, for week],\"dayOfMonth\"?:1 to 31 (for month; past the month’s end is its last day),\"at\":\"HH:MM\" on the quarter hour}; {\"kind\":\"manual\"} (Run by Hand: run it with Run Rule); {\"kind\":\"incoming_webhook\"} (another tool calls the rule’s own address with its secret, made once the rule is saved; its JSON body’s values read as {{webhook.<name>}}, up to 5 names deep, and \"tab\" in the body names a tab); {\"kind\":\"tab_added\"} (a tab is added); {\"kind\":\"tab_removed\"} (a tab is removed); {\"kind\":\"edited\",\"minutes\":5 to 1440,\"tab\"?:tab} (the content changed, then nothing changed for that long; once per burst of edits, never for a rule’s own changes); {\"kind\":\"not_edited\",\"days\":1 to 365,\"at\":\"HH:MM\" on the quarter hour} (nothing changed for that many days; once each time it goes that long untouched); {\"kind\":\"snapshot_taken\"} (someone takes a snapshot by hand); {\"kind\":\"joined\"} (a person opens it through a share link for the first time); {\"kind\":\"access_requested\"} (someone asks for access); {\"kind\":\"comment_added\",\"tab\"?:tab} (someone starts a thread or replies on one); {\"kind\":\"thread_resolved\",\"tab\"?:tab} (a thread is resolved); {\"kind\":\"threads_resolved\",\"tab\"?:tab} (the last open thread on a tab is resolved); {\"kind\":\"action_assigned\"} (an action gets a new assignee); {\"kind\":\"action_done\"} (an action is turned done); {\"kind\":\"agent_changed\",\"tab\"?:tab} (an agent, through an API token, changes a tab’s site; once per write, {{person}} is the token’s name). Nobody is behind scheduled, incoming_webhook, edited, not_edited: such a rule holds no who condition and no email to \"trigger\". A tab or a person may be its id or its name (\"Tab 1\", \"Ana Costa\"), as list_rules lists them; a template is its kind, as list_templates lists them. A name the item lacks is kept as written: the rule saves and list_rules says it needs attention. A notify step names a connection by its id; connections are added in the editor."
+                        "description": "What starts the rule, exactly one: {\"kind\":\"scheduled\",\"every\":\"day\"|\"weekday\"|\"week\"|\"month\",\"days\"?:[0 Sunday to 6 Saturday, for week],\"dayOfMonth\"?:1 to 31 (for month; past the month’s end is its last day),\"at\":\"HH:MM\" on the quarter hour}; {\"kind\":\"on_date\",\"on\":\"YYYY-MM-DD\",\"at\":\"HH:MM\",\"until\"?:{\"on\":\"YYYY-MM-DD\",\"at\":\"HH:MM\"},\"yearly\"?:true} (once, or every year from then; again at until, a step that shows or hides doing the opposite); {\"kind\":\"manual\"} (Run by Hand: run it with Run Rule); {\"kind\":\"incoming_webhook\"} (another tool calls the rule’s own address with its secret, made once the rule is saved; its JSON body’s values read as {{webhook.<name>}}, up to 5 names deep, and \"tab\" in the body names a tab); {\"kind\":\"tab_added\"} (a tab is added); {\"kind\":\"tab_removed\"} (a tab is removed); {\"kind\":\"edited\",\"minutes\":5 to 1440,\"tab\"?:tab} (the content changed, then nothing changed for that long; once per burst of edits, never for a rule’s own changes); {\"kind\":\"not_edited\",\"days\":1 to 365,\"at\":\"HH:MM\" on the quarter hour} (nothing changed for that many days; once each time it goes that long untouched); {\"kind\":\"snapshot_taken\"} (someone takes a snapshot by hand); {\"kind\":\"joined\"} (a person opens it through a share link for the first time); {\"kind\":\"access_requested\"} (someone asks for access); {\"kind\":\"approval_given\"} (its approval request is approved by everyone asked); {\"kind\":\"comment_added\",\"tab\"?:tab} (someone starts a thread or replies on one); {\"kind\":\"thread_resolved\",\"tab\"?:tab} (a thread is resolved); {\"kind\":\"threads_resolved\",\"tab\"?:tab} (the last open thread on a tab is resolved); {\"kind\":\"action_assigned\"} (an action gets a new assignee); {\"kind\":\"action_done\"} (an action is turned done); {\"kind\":\"site_published\"} (the site goes live with new changes, by a person or a rule); {\"kind\":\"publish_failed\"} (a publish is stopped, and the live site stays as it was); {\"kind\":\"connected_changed\",\"source\"?:id of an item it shows,\"name\"?,\"moves\"?:{\"to\":column name,\"card\"?:card id,\"title\"?}} (5 minutes after its last edit; no source: anything it shows; moves: only a card moving to that column); {\"kind\":\"changes_waiting\",\"days\":1 to 90,\"at\":\"HH:MM\"} (changes left unpublished that long); {\"kind\":\"agent_changed\",\"tab\"?:tab} (an agent, through an API token, changes a tab’s site; once per write, {{person}} is the token’s name). Nobody is behind scheduled, on_date, incoming_webhook, edited, not_edited, connected_changed, changes_waiting: such a rule holds no who condition and no email to \"trigger\". A tab or a person may be its id or its name (\"Tab 1\", \"Ana Costa\"), as list_rules lists them; a template is its kind, as list_templates lists them. A name the item lacks is kept as written: the rule saves and list_rules says it needs attention. A notify step names a connection by its id; connections are added in the editor."
                       },
                       "conditions": {
                         "type": "array",
@@ -827,7 +840,7 @@
                           "required": ["kind"],
                           "additionalProperties": {}
                         },
-                        "description": "Up to 10, every one must hold: {\"kind\":\"tab\",\"tabs\":[tabs, at least one],\"not\"?:true} (the run’s tab is one of them); {\"kind\":\"who\",\"who\":[{\"person\":person} or {\"role\":\"editor\"|\"participant\"|\"agent\"}],\"not\"?:true} (who started the rule); {\"kind\":\"weekday\",\"days\":[0 Sunday to 6 Saturday, at least one]} (today is one of them); {\"kind\":\"text\",\"value\":a value’s name (comment, webhook.<name>),\"op\":\"contains\"|\"not_contains\",\"text\":1 to 200 characters} (that value holds the text, any case). Defaults to none."
+                        "description": "Up to 10, every one must hold: {\"kind\":\"tab\",\"tabs\":[tabs, at least one],\"not\"?:true} (the run’s tab is one of them); {\"kind\":\"who\",\"who\":[{\"person\":person} or {\"role\":\"editor\"|\"participant\"|\"agent\"}],\"not\"?:true} (who started the rule); {\"kind\":\"weekday\",\"days\":[0 Sunday to 6 Saturday, at least one]} (today is one of them); {\"kind\":\"text\",\"value\":a value’s name (comment, webhook.<name>),\"op\":\"contains\"|\"not_contains\",\"text\":1 to 200 characters} (that value holds the text, any case); {\"kind\":\"site_unpublished\",\"not\"?:true} (the site, or something it shows, differs from what is live); {\"kind\":\"site_problems\",\"not\"?:true} (a check would stop a publish now). Defaults to none."
                       },
                       "steps": {
                         "type": "array",
@@ -837,7 +850,7 @@
                           "required": ["kind"],
                           "additionalProperties": {}
                         },
-                        "description": "Up to 20 actions, run in order: {\"kind\":\"take_snapshot\",\"name\":1 to 120 characters, values allowed}; {\"kind\":\"revert_snapshot\",\"snapshot\":a snapshot’s id,\"name\"?:its name} (the rule’s last step; only a person saves it, never an API token); {\"kind\":\"email\",\"to\":{\"owner\":true} or {\"trigger\":true} (whoever started it) or {\"person\":person} or {\"addresses\":[1 to 10 emails]},\"subject\":1 to 200 characters,\"body\":1 to 2000 characters} (values allowed in both); {\"kind\":\"notify\",\"via\":\"slack\"|\"teams\"|\"webhook\",\"webhook\":a connection’s id,\"text\":1 to 2000 characters, values allowed}; {\"kind\":\"ai\",\"task\":\"summarise\",\"tab\"?:\"run\" (the run’s tab) or a tab’s id} (makes {{summary}} for the steps after it; top level only); {\"kind\":\"wait\",\"hours\":1 to 720} (the steps after it run later; top level only); {\"kind\":\"if\",\"conditions\":[conditions, at least one],\"then\":[actions],\"else\":[actions]} (top level only; its lists hold actions, never a wait, an ai, a notify or another if); {\"kind\":\"plan_card\",\"target\":{\"app\":\"liveplanner\",\"item\":the item's id,\"title\":its title},\"board\":a Board tab's id,\"column\":a column's name,\"title\":1 to 200 characters,\"description\"?:text,\"assignee\"?:a person's id or a value,\"dueDays\"?:0 to 365,\"linkBack\"?:true,\"skipIfOpen\"?:false} (values allowed; top level only); {\"kind\":\"kb_page\",\"target\":{\"app\":\"liveknowledge\",\"item\":the item's id,\"title\":its title},\"parent\"?:a page's id,\"title\":1 to 200 characters,\"body\":Markdown, 1 to 20000 characters} (values allowed; top level only); {\"kind\":\"space_post\",\"target\":{\"app\":\"livehuddle\",\"item\":the item's id,\"title\":its title},\"spaceTab\":the Space's tab id,\"text\":1 to 2000 characters} (values allowed; top level only); {\"kind\":\"doc_tab\",\"target\":{\"app\":\"livedocuments\" or \"livediagram\",\"item\":the item's id,\"title\":its title},\"docTemplate\":a template of that app,\"name\":1 to 200 characters} (values allowed; top level only); {\"kind\":\"inbox_notice\",\"to\":[1 to 10 of {\"person\":person} or {\"value\":a value naming one}],\"text\":1 to 2000 characters} (values allowed; top level only). A step's text may hold values: {{item.name}}, {{item.url}}, {{tab.name}}, {{tab.url}}, {{comment}} (only under comment_added), {{summary}} (only after an ai step), {{person}}, {{now.date}}, {{rule}}, {{now}}, {{now + Nd}} and {{now - Nd}} (a day N days from today)."
+                        "description": "Up to 20 actions, run in order: {\"kind\":\"take_snapshot\",\"name\":1 to 120 characters, values allowed}; {\"kind\":\"revert_snapshot\",\"snapshot\":a snapshot’s id,\"name\"?:its name} (the rule’s last step; only a person saves it, never an API token); {\"kind\":\"email\",\"to\":{\"owner\":true} or {\"trigger\":true} (whoever started it) or {\"person\":person} or {\"addresses\":[1 to 10 emails]},\"subject\":1 to 200 characters,\"body\":1 to 2000 characters} (values allowed in both); {\"kind\":\"notify\",\"via\":\"slack\"|\"teams\"|\"webhook\",\"webhook\":a connection’s id,\"text\":1 to 2000 characters, values allowed}; {\"kind\":\"ai\",\"task\":\"summarise\",\"tab\"?:\"run\" (the run’s tab) or a tab’s id} (makes {{summary}} for the steps after it; top level only); {\"kind\":\"wait\",\"hours\":1 to 720} (the steps after it run later; top level only); {\"kind\":\"if\",\"conditions\":[conditions, at least one],\"then\":[actions],\"else\":[actions]} (top level only; its lists hold actions, never a wait, an ai, a notify or another if); {\"kind\":\"plan_card\",\"target\":{\"app\":\"liveplanner\",\"item\":the item's id,\"title\":its title},\"board\":a Board tab's id,\"column\":a column's name,\"title\":1 to 200 characters,\"description\"?:text,\"assignee\"?:a person's id or a value,\"dueDays\"?:0 to 365,\"linkBack\"?:true,\"skipIfOpen\"?:false} (values allowed; top level only); {\"kind\":\"kb_page\",\"target\":{\"app\":\"liveknowledge\",\"item\":the item's id,\"title\":its title},\"parent\"?:a page's id,\"title\":1 to 200 characters,\"body\":Markdown, 1 to 20000 characters} (values allowed; top level only); {\"kind\":\"space_post\",\"target\":{\"app\":\"livehuddle\",\"item\":the item's id,\"title\":its title},\"spaceTab\":the Space's tab id,\"text\":1 to 2000 characters} (values allowed; top level only); {\"kind\":\"doc_tab\",\"target\":{\"app\":\"livedocuments\" or \"livediagram\",\"item\":the item's id,\"title\":its title},\"docTemplate\":a template of that app,\"name\":1 to 200 characters} (values allowed; top level only); {\"kind\":\"site_publish\",\"target\":{\"app\":\"livesites\",\"item\":the item's id,\"title\":its title}} (every waiting change goes live; never a first publish; top level only); {\"kind\":\"inbox_notice\",\"to\":[1 to 10 of {\"person\":person} or {\"value\":a value naming one}],\"text\":1 to 2000 characters} (values allowed; top level only); {\"kind\":\"publish_site\"} (every waiting change, as the rule’s author; never a first publish); {\"kind\":\"show_notice\",\"words\":up to 200 letters,\"link\"?:{\"words\",\"to\":{\"kind\":\"page\",\"pageId\"}|{\"kind\":\"url\",\"url\"}|{\"kind\":\"email\",\"email\"}},\"ask\"?:true} (a bar on every page; goes live by itself, without unfinished edits; comes down at an on_date’s until; ask: a person says yes first, always so for values from outside the site); {\"kind\":\"change_part\",\"section\":section id,\"node\":node id,\"name\"?,\"text\"?:words,\"link\"?:as show_notice’s to, or null,\"picture\"?:{\"src\",\"alt\"},\"ask\"?:true} (text, link or picture at least; live, put back and ask as show_notice); {\"kind\":\"show_section\",\"section\":section id,\"show\":true|false,\"name\"?,\"except\"?:[\"tablet\",\"phone\"],\"live\":true} (live: as show_notice; without it the draft changes, for publish_site to send; undone at an on_date’s until); {\"kind\":\"put_back\",\"change\"?:id of the rule whose change comes down,\"name\"?} (absent: this rule’s own). A step's text may hold values: {{item.name}}, {{item.url}}, {{tab.name}}, {{tab.url}}, {{comment}} (only under comment_added), {{summary}} (only after an ai step), {{site.address}}, {{site.changes}}, {{site.problems}}, {{card.title}} (only under connected_changed), {{card.column}} (only under connected_changed), {{person}}, {{now.date}}, {{rule}}, {{now}}, {{now + Nd}} and {{now - Nd}} (a day N days from today)."
                       },
                       "chain": {
                         "type": "boolean",
@@ -889,6 +902,7 @@
                         "type": "string",
                         "enum": [
                           "scheduled",
+                          "on_date",
                           "manual",
                           "incoming_webhook",
                           "tab_added",
@@ -898,11 +912,16 @@
                           "snapshot_taken",
                           "joined",
                           "access_requested",
+                          "approval_given",
                           "comment_added",
                           "thread_resolved",
                           "threads_resolved",
                           "action_assigned",
                           "action_done",
+                          "site_published",
+                          "publish_failed",
+                          "connected_changed",
+                          "changes_waiting",
                           "agent_changed"
                         ]
                       }
@@ -1001,6 +1020,7 @@
                                 "type": "string",
                                 "enum": [
                                   "scheduled",
+                                  "on_date",
                                   "manual",
                                   "incoming_webhook",
                                   "tab_added",
@@ -1010,11 +1030,16 @@
                                   "snapshot_taken",
                                   "joined",
                                   "access_requested",
+                                  "approval_given",
                                   "comment_added",
                                   "thread_resolved",
                                   "threads_resolved",
                                   "action_assigned",
                                   "action_done",
+                                  "site_published",
+                                  "publish_failed",
+                                  "connected_changed",
+                                  "changes_waiting",
                                   "agent_changed"
                                 ]
                               }

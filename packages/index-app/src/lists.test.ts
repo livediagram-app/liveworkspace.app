@@ -12,6 +12,8 @@ import {
   listAllItems,
   listAskedOf,
   listItemsAsked,
+  listSharedAsked,
+  sharedRowsOf,
 } from './lists';
 
 const post = (body: unknown) =>
@@ -98,6 +100,19 @@ describe('listAskedOf (GET /api/<collection>)', () => {
     expect(asked(`limit=${LIST_LIMIT_MAX}`)).toEqual({ team: 'personal', limit: LIST_LIMIT_MAX });
   });
 
+  it('takes what others shared with the caller with shared=1, which is in no team and no Archive', () => {
+    expect(asked('shared=1')).toEqual({ team: undefined, shared: true });
+    expect(asked('shared=true&q=+team+budget&limit=5')).toEqual({
+      team: undefined,
+      q: 'team budget',
+      limit: 5,
+      shared: true,
+    });
+    expect(asked('shared=0')).toEqual({ team: 'personal' });
+    for (const query of ['shared=yes', 'shared=1&team=all', 'shared=1&archived=1'])
+      expect(asked(query), query).toEqual({ error: 'invalid_query' });
+  });
+
   it('takes what is archived alone with archived=1 or true, in every space or the one named, and the live list with 0 or false', () => {
     expect(asked('archived=1')).toEqual({ team: undefined, archived: true });
     expect(asked('archived=1&team=t1')).toEqual({ team: 't1', archived: true });
@@ -180,5 +195,59 @@ describe('indexRefusal', () => {
     });
     vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(indexRefusal(new Error('down'))).toEqual({ status: 503, error: 'index_unavailable' });
+  });
+});
+
+describe('sharedRowsOf', () => {
+  const shared = (id: string, ownerId: string, teamId: string | null = null) =>
+    ({ item: { id, ownerId, teamId, folderId: 'theirs' }, level: 'view' }) as never;
+  const summaryOf = (item: Item) => ({ id: item.id, folderId: item.folderId, teamId: item.teamId });
+  const row = { folderId: null, teamId: null, role: 'view' };
+
+  it('adds the role and the owner’s name, asked once for each, and drops the folder and space', async () => {
+    const names = vi.fn(async () => new Map([['bo', { name: 'Bo' }]]));
+    const all = [shared('1', 'bo'), shared('2', 'bo'), shared('3', 'cy'), shared('4', 'di', 't1')];
+    expect(await sharedRowsOf(all, summaryOf, names)).toEqual([
+      { id: '1', ...row, ownerName: 'Bo' },
+      { id: '2', ...row, ownerName: 'Bo' },
+      { id: '3', ...row },
+      { id: '4', ...row },
+    ]);
+    expect(names.mock.calls).toEqual([[['bo', 'cy']]]);
+  });
+
+  it('hands the reader no owner id and no link code', async () => {
+    const whole = (item: Item) => ({ id: item.id, ownerId: item.ownerId, shareCode: 'CODE' });
+    const names = async () => new Map([['bo', { name: 'Bo' }]]);
+    expect(await sharedRowsOf([shared('1', 'bo')], whole, names)).toEqual([
+      { id: '1', ownerId: '', shareCode: null, ...row, ownerName: 'Bo' },
+    ]);
+  });
+
+  it('asks for no name when only teams’ items are shared', async () => {
+    const names = vi.fn(async () => new Map<string, { name: string }>());
+    expect(await sharedRowsOf([shared('4', 'di', 't1')], summaryOf, names)).toHaveLength(1);
+    expect(names).not.toHaveBeenCalled();
+  });
+});
+
+describe('listSharedAsked (shared=1)', () => {
+  const row = (id: string) => ({ item: { id } });
+
+  it('reads the index’s Shared With Me in this app, one page for a limit and every page without', async () => {
+    const listShared = vi
+      .fn()
+      .mockResolvedValueOnce({ shared: [row('a')], nextCursor: 'more' })
+      .mockResolvedValueOnce({ shared: [row('a')], nextCursor: 'more' })
+      .mockResolvedValueOnce({ shared: [row('b')], nextCursor: null });
+    const client = { listShared } as unknown as IndexClient;
+    expect(await listSharedAsked(client, 'liveplanner', { q: 'budget', limit: 20 })).toEqual([
+      row('a'),
+    ]);
+    expect(listShared.mock.calls).toEqual([[{ app: 'liveplanner', q: 'budget', limit: 20 }]]);
+    expect(await listSharedAsked(client, 'liveplanner', {})).toEqual([row('a'), row('b')]);
+    expect(listShared.mock.calls[2]).toEqual([
+      { app: 'liveplanner', limit: LIST_LIMIT_MAX, cursor: 'more' },
+    ]);
   });
 });

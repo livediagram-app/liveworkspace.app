@@ -155,6 +155,20 @@
         "!$TURBO_ROOT$/**/.wrangler/**"
       ]
     },
+    // A share link to one tab (src/one-tab-links.test.ts) is tried over each app's real api routes, which this package
+    // does not depend on, so those sources are inputs.
+    "@liveworkspace/mcp-service#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livediagram/apps/api/src/**",
+        "$TURBO_ROOT$/liveplanner/apps/api/src/**",
+        "$TURBO_ROOT$/livedocuments/apps/api/src/**",
+        "$TURBO_ROOT$/livedesign/apps/api/src/**",
+        "$TURBO_ROOT$/liveknowledge/apps/api/src/**",
+        "$TURBO_ROOT$/livesites/apps/api/src/**"
+      ]
+    },
     // The Callout guard (src/callout/callout-guard.test.ts) reads every package's and app's .tsx for a hand-tinted
     // note box, so those sources are inputs: the pull request that adds one runs the guard itself, instead of
     // merging green and failing every later pull request (three on 2026-11-23, docs/ci.md "Before a push").

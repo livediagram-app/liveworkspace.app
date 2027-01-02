@@ -30,6 +30,13 @@ describe('tabIdNamed', () => {
     expect(tabIdNamed(TABS, ' overview ')).toBe('t1');
   });
 
+  it('answers nothing for a tab a one-tab share link keeps back, as for one that does not exist', () => {
+    const hidden = { id: 'x', name: '', outOfScope: true };
+    for (const given of ['x', '', 'nowhere'])
+      expect(tabIdNamed([hidden, TABS[0]!], given)).toBeUndefined();
+    expect(tabIdNamed([hidden, TABS[0]!], 'overview')).toBe('t1');
+  });
+
   it('answers nothing for a name two tabs share, or one no tab has', () => {
     expect(tabIdNamed(TABS, 'Notes')).toBeUndefined();
     expect(tabIdNamed(TABS, 'Budget')).toBeUndefined();

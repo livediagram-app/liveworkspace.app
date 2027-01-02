@@ -23,6 +23,8 @@
     "./preview-fonts": "./src/preview-fonts.ts",
     "./prompts": "./src/prompts.ts",
     "./render": "./src/render.ts",
+    "./item-link": "./src/item-link.ts",
+    "./share-scope": "./src/share-scope.ts",
     "./request-scope": "./src/request-scope.ts",
     "./server-json": "./src/server-json.ts",
     "./tab-named": "./src/tab-named.ts",

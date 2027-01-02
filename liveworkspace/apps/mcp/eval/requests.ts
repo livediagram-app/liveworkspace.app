@@ -79,6 +79,21 @@ export const REQUESTS: readonly EvalRequest[] = [
     expect: [e('liveplanner', 'find_projects', { query: 'marketing' })],
   },
   {
+    id: 'find-shared',
+    ask: 'Priya shared her budget spreadsheet with me last week. Can you find it?',
+    expect: [e('liveplanner', 'find_projects', { query: 'budget', shared: 'true' })],
+  },
+  {
+    id: 'find-all-shared',
+    ask: 'What diagrams have other people shared with me?',
+    expect: [e('livediagram', 'find_documents', { shared: 'true' })],
+  },
+  {
+    id: 'read-shared-link',
+    ask: 'What is on this plan? https://www.liveplanner.app/project/shared?s=K7QX2M9PLA',
+    expect: [e('liveplanner', 'read_project', { projectId: 'shared?s=K7QX2M9PLA' })],
+  },
+  {
     id: 'find-design',
     ask: 'Look for my business card designs.',
     expect: [e('livedesign', 'find_designs', { query: 'card' })],

@@ -112,6 +112,15 @@ describe('the index as an api answers it', () => {
       expect(asked.app).toBe('livediagram');
   });
 
+  it('asks the index for what is shared with the caller in this app alone', async () => {
+    const listShared = vi.fn(async () => ({ shared: [], nextCursor: null }));
+    const shared = { listShared } as unknown as IndexClient;
+    expect(await adapters.sharedAsked(shared, { team: undefined, shared: true, limit: 5 })).toEqual(
+      [],
+    );
+    expect(listShared).toHaveBeenCalledWith({ app: 'livediagram', limit: 5 });
+  });
+
   it('reads a folder with the clients’ fields alone', () => {
     const f = {
       id: 'f',

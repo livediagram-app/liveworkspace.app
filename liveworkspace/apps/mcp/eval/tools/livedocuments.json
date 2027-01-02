@@ -702,7 +702,7 @@
   {
     "name": "find_documents",
     "title": "Find documents",
-    "description": "Search the user’s documents by name: their own space AND the shared libraries of every team they belong to. Returns a compact list (id, name, updated time, which library it lives in, and a link to open it). Lightweight and image-free so you can scan many results, then read_document the one you want.",
+    "description": "Search the user’s documents by name: their own space AND the shared libraries of every team they belong to. Returns id, name, updated time, library and link; read_document reads one.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -714,7 +714,7 @@
           "description": "Max results (default 20).",
           "type": "integer",
           "minimum": 1,
-          "maximum": 50
+          "maximum": 51
         },
         "archived": {
           "description": "true: only archived documents, from every space (never listed otherwise); library names the space.",
@@ -723,6 +723,10 @@
         "archivedIn": {
           "description": "Only those archived in this space: \"personal\", or a team's id or name.",
           "type": "string"
+        },
+        "shared": {
+          "description": "true: only documents others shared with the person.",
+          "type": "boolean"
         }
       },
       "$schema": "http://json-schema.org/draft-07/schema#"
@@ -736,7 +740,10 @@
     "inputSchema": {
       "type": "object",
       "properties": {
-        "documentId": { "type": "string", "description": "The document id (from find_documents)." },
+        "documentId": {
+          "type": "string",
+          "description": "The document id (from find_documents), or a share link."
+        },
         "tabId": { "description": "Which tab to read; defaults to the first.", "type": "string" },
         "view": {
           "description": "How to read the tab. outline (default): one line per element with its ref, label and arrows, nested by container. graph: what connects to what. layout: where things sit. comments: open threads in full. show: one element in full (needs ref). find: elements holding some text (needs q). pages: a Pages tab's pages with their rectangles, each article as Markdown, and the layouts on offer.",
@@ -1487,6 +1494,7 @@
                             "type": "string",
                             "enum": [
                               "scheduled",
+                              "on_date",
                               "manual",
                               "incoming_webhook",
                               "tab_added",
@@ -1496,6 +1504,7 @@
                               "snapshot_taken",
                               "joined",
                               "access_requested",
+                              "approval_given",
                               "comment_added",
                               "thread_resolved",
                               "threads_resolved",
@@ -1509,7 +1518,7 @@
                         },
                         "required": ["kind"],
                         "additionalProperties": {},
-                        "description": "What starts the rule, exactly one: {\"kind\":\"scheduled\",\"every\":\"day\"|\"weekday\"|\"week\"|\"month\",\"days\"?:[0 Sunday to 6 Saturday, for week],\"dayOfMonth\"?:1 to 31 (for month; past the month’s end is its last day),\"at\":\"HH:MM\" on the quarter hour}; {\"kind\":\"manual\"} (Run by Hand: run it with Run Rule); {\"kind\":\"incoming_webhook\"} (another tool calls the rule’s own address with its secret, made once the rule is saved; its JSON body’s values read as {{webhook.<name>}}, up to 5 names deep, and \"tab\" in the body names a tab); {\"kind\":\"tab_added\"} (a tab is added); {\"kind\":\"tab_removed\"} (a tab is removed); {\"kind\":\"edited\",\"minutes\":5 to 1440,\"tab\"?:tab} (the content changed, then nothing changed for that long; once per burst of edits, never for a rule’s own changes); {\"kind\":\"not_edited\",\"days\":1 to 365,\"at\":\"HH:MM\" on the quarter hour} (nothing changed for that many days; once each time it goes that long untouched); {\"kind\":\"snapshot_taken\"} (someone takes a snapshot by hand); {\"kind\":\"joined\"} (a person opens it through a share link for the first time); {\"kind\":\"access_requested\"} (someone asks for access); {\"kind\":\"comment_added\",\"tab\"?:tab} (someone starts a thread or replies on one); {\"kind\":\"thread_resolved\",\"tab\"?:tab} (a thread is resolved); {\"kind\":\"threads_resolved\",\"tab\"?:tab} (the last open thread on a tab is resolved); {\"kind\":\"action_assigned\"} (an action gets a new assignee); {\"kind\":\"action_done\"} (an action is turned done); {\"kind\":\"version_named\",\"tab\"?:tab} (someone names a version of a tab; its name reads as {{version.name}}); {\"kind\":\"version_restored\",\"tab\"?:tab} (someone restores a tab to an earlier version; its name, when it has one, reads as {{version.name}}); {\"kind\":\"agent_changed\",\"tab\"?:tab} (an agent, through an API token, changes a tab’s pages or writes an article; once per write, {{person}} is the token’s name). Nobody is behind scheduled, incoming_webhook, edited, not_edited: such a rule holds no who condition and no email to \"trigger\". A tab or a person may be its id or its name (\"Tab 1\", \"Ana Costa\"), as list_rules lists them; a template is its kind, as list_templates lists them. A name the item lacks is kept as written: the rule saves and list_rules says it needs attention. A notify step names a connection by its id; connections are added in the editor. A Restore a Version step names one of a tab’s named versions by its id, as list_versions lists them."
+                        "description": "What starts the rule, exactly one: {\"kind\":\"scheduled\",\"every\":\"day\"|\"weekday\"|\"week\"|\"month\",\"days\"?:[0 Sunday to 6 Saturday, for week],\"dayOfMonth\"?:1 to 31 (for month; past the month’s end is its last day),\"at\":\"HH:MM\" on the quarter hour}; {\"kind\":\"on_date\",\"on\":\"YYYY-MM-DD\",\"at\":\"HH:MM\",\"yearly\"?:true} (once, or every year from then); {\"kind\":\"manual\"} (Run by Hand: run it with Run Rule); {\"kind\":\"incoming_webhook\"} (another tool calls the rule’s own address with its secret, made once the rule is saved; its JSON body’s values read as {{webhook.<name>}}, up to 5 names deep, and \"tab\" in the body names a tab); {\"kind\":\"tab_added\"} (a tab is added); {\"kind\":\"tab_removed\"} (a tab is removed); {\"kind\":\"edited\",\"minutes\":5 to 1440,\"tab\"?:tab} (the content changed, then nothing changed for that long; once per burst of edits, never for a rule’s own changes); {\"kind\":\"not_edited\",\"days\":1 to 365,\"at\":\"HH:MM\" on the quarter hour} (nothing changed for that many days; once each time it goes that long untouched); {\"kind\":\"snapshot_taken\"} (someone takes a snapshot by hand); {\"kind\":\"joined\"} (a person opens it through a share link for the first time); {\"kind\":\"access_requested\"} (someone asks for access); {\"kind\":\"approval_given\"} (its approval request is approved by everyone asked); {\"kind\":\"comment_added\",\"tab\"?:tab} (someone starts a thread or replies on one); {\"kind\":\"thread_resolved\",\"tab\"?:tab} (a thread is resolved); {\"kind\":\"threads_resolved\",\"tab\"?:tab} (the last open thread on a tab is resolved); {\"kind\":\"action_assigned\"} (an action gets a new assignee); {\"kind\":\"action_done\"} (an action is turned done); {\"kind\":\"version_named\",\"tab\"?:tab} (someone names a version of a tab; its name reads as {{version.name}}); {\"kind\":\"version_restored\",\"tab\"?:tab} (someone restores a tab to an earlier version; its name, when it has one, reads as {{version.name}}); {\"kind\":\"agent_changed\",\"tab\"?:tab} (an agent, through an API token, changes a tab’s pages or writes an article; once per write, {{person}} is the token’s name). Nobody is behind scheduled, on_date, incoming_webhook, edited, not_edited: such a rule holds no who condition and no email to \"trigger\". A tab or a person may be its id or its name (\"Tab 1\", \"Ana Costa\"), as list_rules lists them; a template is its kind, as list_templates lists them. A name the item lacks is kept as written: the rule saves and list_rules says it needs attention. A notify step names a connection by its id; connections are added in the editor. A Restore a Version step names one of a tab’s named versions by its id, as list_versions lists them."
                       },
                       "conditions": {
                         "type": "array",
@@ -1529,7 +1538,7 @@
                           "required": ["kind"],
                           "additionalProperties": {}
                         },
-                        "description": "Up to 20 actions, run in order: {\"kind\":\"take_snapshot\",\"name\":1 to 120 characters, values allowed}; {\"kind\":\"revert_snapshot\",\"snapshot\":a snapshot’s id,\"name\"?:its name} (the rule’s last step; only a person saves it, never an API token); {\"kind\":\"email\",\"to\":{\"owner\":true} or {\"trigger\":true} (whoever started it) or {\"person\":person} or {\"addresses\":[1 to 10 emails]},\"subject\":1 to 200 characters,\"body\":1 to 2000 characters} (values allowed in both); {\"kind\":\"add_tab\",\"template\":a template’s id,\"name\":1 to 120 characters, values allowed}; {\"kind\":\"notify\",\"via\":\"slack\"|\"teams\"|\"webhook\",\"webhook\":a connection’s id,\"text\":1 to 2000 characters, values allowed}; {\"kind\":\"ai\",\"task\":\"summarise\",\"tab\"?:\"run\" (the run’s tab) or a tab’s id} (makes {{summary}} for the steps after it; top level only); {\"kind\":\"wait\",\"hours\":1 to 720} (the steps after it run later; top level only); {\"kind\":\"if\",\"conditions\":[conditions, at least one],\"then\":[actions],\"else\":[actions]} (top level only; its lists hold actions, never a wait, an ai, a notify or another if); {\"kind\":\"plan_card\",\"target\":{\"app\":\"liveplanner\",\"item\":the item's id,\"title\":its title},\"board\":a Board tab's id,\"column\":a column's name,\"title\":1 to 200 characters,\"description\"?:text,\"assignee\"?:a person's id or a value,\"dueDays\"?:0 to 365,\"linkBack\"?:true,\"skipIfOpen\"?:false} (values allowed; top level only); {\"kind\":\"kb_page\",\"target\":{\"app\":\"liveknowledge\",\"item\":the item's id,\"title\":its title},\"parent\"?:a page's id,\"title\":1 to 200 characters,\"body\":Markdown, 1 to 20000 characters} (values allowed; top level only); {\"kind\":\"space_post\",\"target\":{\"app\":\"livehuddle\",\"item\":the item's id,\"title\":its title},\"spaceTab\":the Space's tab id,\"text\":1 to 2000 characters} (values allowed; top level only); {\"kind\":\"doc_tab\",\"target\":{\"app\":\"livedocuments\" or \"livediagram\",\"item\":the item's id,\"title\":its title},\"docTemplate\":a template of that app,\"name\":1 to 200 characters} (values allowed; top level only); {\"kind\":\"inbox_notice\",\"to\":[1 to 10 of {\"person\":person} or {\"value\":a value naming one}],\"text\":1 to 2000 characters} (values allowed; top level only); {\"kind\":\"name_version\",\"tab\":\"run\" (the run’s own tab) or tab,\"name\":1 to 120 characters, values allowed} (fails when the tab already holds its 25 named versions); {\"kind\":\"restore_version\",\"tab\":tab,\"version\":the id of one of that tab’s named versions,\"name\"?:its name} (touches one tab and ends no session, so steps may follow it; a version unnamed or gone since fails the run). A step's text may hold values: {{item.name}}, {{item.url}}, {{tab.name}}, {{tab.url}}, {{comment}} (only under comment_added), {{summary}} (only after an ai step), {{version.name}} (only under version_named, version_restored), {{person}}, {{now.date}}, {{rule}}, {{now}}, {{now + Nd}} and {{now - Nd}} (a day N days from today)."
+                        "description": "Up to 20 actions, run in order: {\"kind\":\"take_snapshot\",\"name\":1 to 120 characters, values allowed}; {\"kind\":\"revert_snapshot\",\"snapshot\":a snapshot’s id,\"name\"?:its name} (the rule’s last step; only a person saves it, never an API token); {\"kind\":\"email\",\"to\":{\"owner\":true} or {\"trigger\":true} (whoever started it) or {\"person\":person} or {\"addresses\":[1 to 10 emails]},\"subject\":1 to 200 characters,\"body\":1 to 2000 characters} (values allowed in both); {\"kind\":\"add_tab\",\"template\":a template’s id,\"name\":1 to 120 characters, values allowed}; {\"kind\":\"notify\",\"via\":\"slack\"|\"teams\"|\"webhook\",\"webhook\":a connection’s id,\"text\":1 to 2000 characters, values allowed}; {\"kind\":\"ai\",\"task\":\"summarise\",\"tab\"?:\"run\" (the run’s tab) or a tab’s id} (makes {{summary}} for the steps after it; top level only); {\"kind\":\"wait\",\"hours\":1 to 720} (the steps after it run later; top level only); {\"kind\":\"if\",\"conditions\":[conditions, at least one],\"then\":[actions],\"else\":[actions]} (top level only; its lists hold actions, never a wait, an ai, a notify or another if); {\"kind\":\"plan_card\",\"target\":{\"app\":\"liveplanner\",\"item\":the item's id,\"title\":its title},\"board\":a Board tab's id,\"column\":a column's name,\"title\":1 to 200 characters,\"description\"?:text,\"assignee\"?:a person's id or a value,\"dueDays\"?:0 to 365,\"linkBack\"?:true,\"skipIfOpen\"?:false} (values allowed; top level only); {\"kind\":\"kb_page\",\"target\":{\"app\":\"liveknowledge\",\"item\":the item's id,\"title\":its title},\"parent\"?:a page's id,\"title\":1 to 200 characters,\"body\":Markdown, 1 to 20000 characters} (values allowed; top level only); {\"kind\":\"space_post\",\"target\":{\"app\":\"livehuddle\",\"item\":the item's id,\"title\":its title},\"spaceTab\":the Space's tab id,\"text\":1 to 2000 characters} (values allowed; top level only); {\"kind\":\"doc_tab\",\"target\":{\"app\":\"livedocuments\" or \"livediagram\",\"item\":the item's id,\"title\":its title},\"docTemplate\":a template of that app,\"name\":1 to 200 characters} (values allowed; top level only); {\"kind\":\"site_publish\",\"target\":{\"app\":\"livesites\",\"item\":the item's id,\"title\":its title}} (every waiting change goes live; never a first publish; top level only); {\"kind\":\"inbox_notice\",\"to\":[1 to 10 of {\"person\":person} or {\"value\":a value naming one}],\"text\":1 to 2000 characters} (values allowed; top level only); {\"kind\":\"name_version\",\"tab\":\"run\" (the run’s own tab) or tab,\"name\":1 to 120 characters, values allowed} (fails when the tab already holds its 25 named versions); {\"kind\":\"restore_version\",\"tab\":tab,\"version\":the id of one of that tab’s named versions,\"name\"?:its name} (touches one tab and ends no session, so steps may follow it; a version unnamed or gone since fails the run). A step's text may hold values: {{item.name}}, {{item.url}}, {{tab.name}}, {{tab.url}}, {{comment}} (only under comment_added), {{summary}} (only after an ai step), {{version.name}} (only under version_named, version_restored), {{person}}, {{now.date}}, {{rule}}, {{now}}, {{now + Nd}} and {{now - Nd}} (a day N days from today)."
                       },
                       "chain": {
                         "type": "boolean",
@@ -1581,6 +1590,7 @@
                         "type": "string",
                         "enum": [
                           "scheduled",
+                          "on_date",
                           "manual",
                           "incoming_webhook",
                           "tab_added",
@@ -1590,6 +1600,7 @@
                           "snapshot_taken",
                           "joined",
                           "access_requested",
+                          "approval_given",
                           "comment_added",
                           "thread_resolved",
                           "threads_resolved",
@@ -1695,6 +1706,7 @@
                                 "type": "string",
                                 "enum": [
                                   "scheduled",
+                                  "on_date",
                                   "manual",
                                   "incoming_webhook",
                                   "tab_added",
@@ -1704,6 +1716,7 @@
                                   "snapshot_taken",
                                   "joined",
                                   "access_requested",
+                                  "approval_given",
                                   "comment_added",
                                   "thread_resolved",
                                   "threads_resolved",

@@ -59,6 +59,12 @@ export function routerEnv(env: WorkerEnv, ctx: ExecutionContext): Env {
     TOKEN_API: env.LIVEDIAGRAM_API,
     // view_image reads each app's picture route on its api (mcp.md "Seeing a picture").
     APIS: Object.fromEntries(APPS.map((spec) => [spec.binding, env[`${spec.binding}_API`]])),
+    APP_ORIGINS: Object.fromEntries(
+      APPS.flatMap(({ binding }) => {
+        const origin = env[`${binding}_BASE_URL`];
+        return origin ? [[binding, origin]] : [];
+      }),
+    ),
     ...(env.CONSENT_BASE_URL ? { CONSENT_BASE_URL: env.CONSENT_BASE_URL } : {}),
   };
 }

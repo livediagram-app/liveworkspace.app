@@ -58,6 +58,23 @@ describe('the tool-pick eval', () => {
       calls: [],
       discovery: true,
     });
+    // What others shared, and a share link pasted as the ref, judged by the argument each app's tool takes.
+    const verdict = async (id: string, name: string, input: Record<string, unknown>) =>
+      judge(
+        REQUESTS.find((r) => r.id === id)!,
+        [(await readCall(world, 'one', name, input)).calls],
+      );
+    expect(
+      await verdict('find-shared', 'find_items', { query: 'budget', where: 'shared' }),
+    ).toMatchObject({ rightTool: true, rightArgs: true });
+    expect(await verdict('find-shared', 'find_items', { query: 'budget' })).toMatchObject({
+      rightArgs: false,
+    });
+    expect(
+      await verdict('read-shared-link', 'read_item', {
+        ref: 'https://www.liveplanner.app/project/shared?s=K7QX2M9PLA',
+      }),
+    ).toMatchObject({ rightTool: true, rightArgs: true });
     const used = await readCall(world, 'one', 'change_with_app_tool', {
       tool: 'change_cards',
       arguments: { projectId: 'P-launch' },

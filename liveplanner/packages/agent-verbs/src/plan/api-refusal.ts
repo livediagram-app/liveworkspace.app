@@ -13,7 +13,11 @@ import {
   readFieldLimit,
   type FieldLimit,
 } from '@liveplanner/items';
-import { archiveRefusalWords, createDeleteRefusal } from '@liveworkspace/agent-verbs/api-refusal';
+import {
+  archiveRefusalWords,
+  createDeleteRefusal,
+  shareRefusalWords,
+} from '@liveworkspace/agent-verbs/api-refusal';
 import { AGENT_PRODUCT } from '../agent-product';
 import { VerbRefusal } from '../define';
 import { SHEET_REFUSAL_WORDS } from '../sheets/sheet-refusals';
@@ -95,12 +99,13 @@ const BY_CODE: Readonly<Record<string, string>> = {
   not_a_form_tab: 'that tab holds no form: add one with add_form.',
   // Archived (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived").
   ...archiveRefusalWords(AGENT_PRODUCT),
+  ...shareRefusalWords(AGENT_PRODUCT),
   [READ_ONLY_TOKEN_CODE]: READ_ONLY_TOKEN_WORDS,
 };
 
 const BY_STATUS: Readonly<Record<number, string>> = {
   401: 'the token is not accepted: sign in again.',
-  403: 'you may view this plan but not change it (or not this part of it).',
+  403: 'you may view this plan but not change it (or not this part of it), or it is no longer shared with you.',
   404: 'no such plan or item, or it is not shared with you. find_projects lists them.',
   410: 'that plan is in the Trash: restore it with restore_project first.',
   413: 'that is more than the plan can hold.',

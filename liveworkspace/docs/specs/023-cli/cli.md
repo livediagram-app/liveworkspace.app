@@ -37,7 +37,7 @@ version with `--version`. In any app a leading `help` word is `--help` (`livedia
 
 `find` runs each app's own list (`<noun> ls <words…> --json`) and prints each match as the MCP's ref,
 `<kind>:<id>` (`plan:9f2c…`), with its name and app; `--kind` keeps one kind, `-q` prints refs alone, `--json` prints
-`{ items: [{ ref, kind, name, app }] }`, and any other flag (`--trash`, `--archived`, `--limit`) goes to every list.
+`{ items: [{ ref, kind, name, app }] }`, and any other flag (`--shared`, `--trash`, `--archived`, `--limit`) goes to every list.
 An app that fails prints its error and the rest still print; the exit code is the first failure's. Every app's
 commands take a ref of their own kind wherever they take a file, so a ref from `find` or the MCP pastes straight in;
 a ref of another kind is a usage error naming its app.

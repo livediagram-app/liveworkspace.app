@@ -5,7 +5,7 @@
 // wrong contract. Error results are exempt and carry text only.
 import { EMPTY_SITE_STALE_DAYS, TRASH_REASONS } from '@livesites/api-schema';
 import { z } from 'zod';
-import { foundArchived } from './archive-tools';
+import { foundArchived, foundShared } from './archive-tools';
 import { listedTab } from './tab-folder-tools';
 
 const url = z.string().describe('Link that opens the site in the livesites editor.');
@@ -25,6 +25,7 @@ export const findSitesOutput = {
           .describe('Where it lives: "personal", or the name of the team whose library holds it.'),
         url,
         archived: foundArchived,
+        ...foundShared,
       }),
     )
     .describe('The matches, most relevant first.'),

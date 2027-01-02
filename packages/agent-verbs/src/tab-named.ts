@@ -10,12 +10,14 @@ type ReachableTab = { readonly outOfScope?: boolean; readonly connection?: unkno
 export const defaultTabOf = <T extends ReachableTab>(tabs: readonly T[]): T | undefined =>
   tabs.find((t) => !t.outOfScope && !t.connection) ?? tabs.find((t) => !t.outOfScope);
 
-type NamedTab = { readonly id: string; readonly name: string };
+type NamedTab = { readonly id: string; readonly name: string; readonly outOfScope?: boolean };
 
-/** The id of the tab `given` names, by id first, else by a name one tab alone has (any case); undefined for none. */
+/** The id of the tab `given` names, by id first, else by a name one tab alone has (any case); undefined for none. A tab
+ *  outside the one a tab's own share link opens is none, like one that does not exist. */
 export function tabIdNamed(tabs: readonly NamedTab[], given: string): string | undefined {
-  if (tabs.some((t) => t.id === given)) return given;
+  const reachable = tabs.filter((t) => !t.outOfScope);
+  if (reachable.some((t) => t.id === given)) return given;
   const key = given.trim().toLowerCase();
-  const named = tabs.filter((t) => t.name.trim().toLowerCase() === key);
+  const named = reachable.filter((t) => t.name.trim().toLowerCase() === key);
   return named.length === 1 ? named[0]!.id : undefined;
 }

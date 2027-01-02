@@ -5,7 +5,7 @@ import {
   type AddressFailure as SharedAddressFailure,
 } from '@liveworkspace/agent-verbs/addressing';
 import { AGENT_PRODUCT } from './agent-product';
-import { listAllSites } from './find-sites';
+import { listAllSites, sharedSites } from './find-sites';
 
 export {
   AddressError,
@@ -20,4 +20,8 @@ export const {
   parseFileUrl: parseSiteUrl,
   resolveFile: resolveSite,
   resolveTab,
-} = createAddressing({ product: AGENT_PRODUCT, listAllFiles: listAllSites });
+} = createAddressing({
+  product: AGENT_PRODUCT,
+  listAllFiles: listAllSites,
+  sharedFiles: sharedSites,
+});

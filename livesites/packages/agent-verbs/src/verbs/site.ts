@@ -1,10 +1,16 @@
 // The site verbs that read (docs/specs/015-api/cli.md "Commands").
 
 import { z } from 'zod';
-import { defineVerb } from '../define';
+import { defineVerb, VerbRefusal } from '../define';
 import { ARCHIVED_READ_MAX } from '@liveworkspace/agent-verbs/verbs/archive';
-import { listAllSites, searchSites, type FoundSite } from '../find-sites';
+import { listAllSites, searchSites, sharedSites, type FoundSite } from '../find-sites';
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
+import {
+  libraryColumn,
+  sharedFlag,
+  sharedRowOf,
+  sharedRowShape,
+} from '@liveworkspace/agent-verbs/listing';
 import { readTrash, namesMatching } from '@liveworkspace/agent-verbs/trash';
 import { columns, day, siteItemOf, LIST_DEFAULT_LIMIT, LIST_MAX_LIMIT, moreLine } from './shared';
 
@@ -16,6 +22,7 @@ const listedSite = z.object({
   updated: z.string(),
   // In the Trash: how long until it is purged.
   purges: z.string().optional(),
+  ...sharedRowShape,
 });
 type ListedSite = z.infer<typeof listedSite>;
 
@@ -27,6 +34,7 @@ function siteRows(found: readonly FoundSite[], refs: ReadonlyMap<string, string>
     name: d.name,
     library: d.library,
     updated: day(d.updatedAt),
+    ...sharedRowOf(d),
   }));
 }
 
@@ -46,7 +54,7 @@ function siteListText({
       siteItems.map((d) => [
         d.ref,
         JSON.stringify(d.name),
-        d.library,
+        libraryColumn(d),
         d.purges ? `deleted ${d.updated} · purged in ${d.purges}` : d.updated,
       ]),
     ),
@@ -76,6 +84,7 @@ export const siteLs = defineVerb({
       .boolean()
       .optional()
       .describe('List what is archived instead, in every space you are in'),
+    shared: sharedFlag,
     team: z
       .string()
       .optional()
@@ -93,7 +102,22 @@ export const siteLs = defineVerb({
     query: z.string().optional(),
   }),
   listKey: 'sites',
-  run: async (ctx, { query, limit, archived: everywhere, team, trash }) => {
+  run: async (ctx, { query, limit, archived: everywhere, team, trash, shared }) => {
+    if (shared) {
+      if (everywhere || team !== undefined || trash)
+        throw new VerbRefusal({
+          status: 400,
+          code: 'usage',
+          message: '--shared goes with none of --archived, --team and --trash',
+          hint: 'livesites site ls --shared',
+        });
+      const found = await sharedSites(ctx.api, query);
+      return {
+        sites: siteRows(found.slice(0, limit), shortestUniquePrefixes(found.map((d) => d.id))),
+        more: Math.max(0, found.length - limit),
+        ...(query ? { query } : {}),
+      };
+    }
     const archived = everywhere || team !== undefined;
     if (trash) {
       const trashed = await readTrash(ctx.api, ctx.now());

@@ -25,7 +25,7 @@
     },
     {
       "name": "change_person_details",
-      "does": "Change their job title, team, relation, start day, email, how often you catch up, the nudge, the planned catchup or the rating scale.",
+      "does": "Change their job role, team, relation, start day, email, how often you catch up, the nudge, the planned catchup or the rating scale.",
       "readOnly": false
     },
     {
@@ -50,7 +50,7 @@
     },
     {
       "name": "add_person_record",
-      "does": "Add a catchup, a performance entry (good or bad), a meeting or a comment to someone’s timeline.",
+      "does": "Add a catchup, a performance entry (good or bad), a meeting, a comment, a journey (phases of steps) or an action of its own (one in `actions`) to someone’s timeline.",
       "readOnly": false
     },
     {
@@ -95,12 +95,12 @@
     },
     {
       "name": "connect_person_file",
-      "does": "Connect a diagram, plan, doc, design, knowledgebase, site or huddle to someone, so it shows on their Dashboard.",
+      "does": "Connect a diagram, plan, doc, design, knowledgebase, site or huddle to someone, so it shows on their Files tab.",
       "readOnly": false
     },
     {
       "name": "disconnect_person_file",
-      "does": "Take a connected file off someone’s Dashboard.",
+      "does": "Take a connected file off someone’s Files tab.",
       "readOnly": false
     },
     {

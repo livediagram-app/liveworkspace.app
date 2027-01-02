@@ -18,5 +18,6 @@ export const {
   readLibraries,
   matchFiles: matchDesigns,
   searchFiles: searchDesigns,
+  sharedFiles: sharedDesigns,
   listAllFiles: listAllDesigns,
 } = createFind<DesignSummary, Folder, 'designs'>(AGENT_PRODUCT);

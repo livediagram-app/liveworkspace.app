@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { columns, day, LIST_MAX_LIMIT, minute, moreLine } from './listing';
+import {
+  columns,
+  day,
+  libraryColumn,
+  LIST_MAX_LIMIT,
+  minute,
+  moreLine,
+  sharedRowOf,
+} from './listing';
 
 describe('the list helpers', () => {
   it('print dates in UTC, whatever the machine', () => {
@@ -16,6 +24,15 @@ describe('the list helpers', () => {
       ]),
     ).toEqual(['a    long name  x', 'abc  b          yy']);
     expect(columns([])).toEqual([]);
+  });
+
+  it('say whose a shared row is and what you may do with it, and nothing more of any other', () => {
+    expect(sharedRowOf({ owner: 'Ada', role: 'view' })).toEqual({ owner: 'Ada', role: 'view' });
+    expect(sharedRowOf({})).toEqual({});
+    expect(libraryColumn({ library: 'shared', role: 'view', owner: 'Ada' })).toBe(
+      'shared · view · Ada',
+    );
+    expect(libraryColumn({ library: 'personal' })).toBe('personal');
   });
 
   it('offer a --limit that shows the rest only while the flag would take it', () => {

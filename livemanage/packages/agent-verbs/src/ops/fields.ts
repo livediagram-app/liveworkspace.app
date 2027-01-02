@@ -4,7 +4,7 @@ import { z } from 'zod';
 const DAY_SHAPE = /^\d{4}-\d{2}-\d{2}$/;
 export const day = (what: string) =>
   z.string().regex(DAY_SHAPE, 'Give a day as YYYY-MM-DD').describe(`${what} (YYYY-MM-DD).`);
-export const personId = z.string().describe('The person’s id, from find_persons.');
+export const personId = z.string().describe('The person’s id, from find_persons, or a share link.');
 export const version = z
   .number()
   .int()

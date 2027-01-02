@@ -9936,6 +9936,9 @@ importers:
       '@liveplanner/agent-verbs':
         specifier: workspace:^
         version: link:../../../liveplanner/packages/agent-verbs
+      '@liveplanner/api':
+        specifier: workspace:*
+        version: link:../../../liveplanner/apps/api
       '@liveplanner/api-schema':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/api-schema
@@ -9945,6 +9948,9 @@ importers:
       '@liveworkspace/cli-kit':
         specifier: workspace:*
         version: link:../../../packages/cli-kit
+      '@liveworkspace/index-service':
+        specifier: workspace:*
+        version: link:../index
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config

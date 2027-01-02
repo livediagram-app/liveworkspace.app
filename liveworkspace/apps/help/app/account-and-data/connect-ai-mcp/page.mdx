@@ -128,6 +128,8 @@ Once liveworkspace is listed in Claude's connector directory, you won't need the
 The connection gives your AI tool fourteen core tools that work on any item: `find_items`, `read_item`, `create_item`, `share_item`, `rename_item`, `list_folders`, `move_item`, `style_item`, `trash_item`, `restore_item`, `view_image`, `list_app_tools`, `read_with_app_tool` and `change_with_app_tool`. An item is named by a ref, its kind and its id (`diagram:` followed by the id, for example). The editing tools of each app (boxes and arrows, slides, article text, cards, sheet cells, knowledgebase pages) come on request: the AI asks `list_app_tools` for the kind it is working on, then runs one with `read_with_app_tool` or `change_with_app_tool`, so it sees fourteen tools to start with, not every app's whole list. Between them they can:
 
 - **Find <Noun plural capital />**: search your <Noun plural /> by name, across your own space and every [team](/help/collaboration/teams/) you belong to.
+- **Find what others shared with you**: search the <Noun plural /> on your [Shared With Me](/help/explorer/explorer-page/) page, each with its owner's name and what you may do with it. Ask for something "shared with me". A <Noun /> is there once you have opened its link.
+- **Open a share link**: paste a share link you were given and the AI reads the <Noun /> it opens, as opening it in your browser would, so it then shows on your Shared With Me page too. The link decides what the AI can do: with a link that only lets you view, it reads and changes nothing. A link with a password opens only in your browser, and the AI never needs the password.
 
 <NotFor app="livemanage">
 

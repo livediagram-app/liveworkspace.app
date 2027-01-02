@@ -33,6 +33,7 @@ import {
 } from '@liveknowledge/agent-verbs';
 import { knowledgeApi } from './knowledge-client';
 import { changeNext } from './change-next';
+import { pageOrOnlyPage, treeOrOnePage } from './one-page-tree';
 import { pageRowNamed } from './page-named';
 import { registerTool } from './tool-annotations';
 import { textResult } from './tool-helpers';
@@ -78,17 +79,19 @@ export function registerKnowledgeReadTools(server: McpServer, env: Env): void {
 
   registerTool(server, env, mcpListPages, async (args, extra) => {
     const api = await knowledgeApi(server, env, extra);
-    const { pages, reviewEvery } = await api.json<KnowledgePagesResponse>(
-      knowledgePath(args.documentId, 'pages') + labelsQuery(args.labels, '?'),
-    );
+    const readTree = (labels?: readonly string[]) =>
+      treeOrOnePage(api, args.documentId, labels, () =>
+        api.json<KnowledgePagesResponse>(
+          knowledgePath(args.documentId, 'pages') + labelsQuery(labels, '?'),
+        ),
+      );
+    const { pages, reviewEvery } = await readTree(args.labels);
     let rows = pages;
     if (args.under !== undefined) {
       // A page and the rows under it: the tree is in order, so they follow it until the depth comes back up. A
       // label-scoped list leaves out the pages between, so the subtree is read off the whole tree and the labelled
       // rows kept from it (the page named need not carry the labels itself).
-      const tree = args.labels?.length
-        ? (await api.json<KnowledgePagesResponse>(knowledgePath(args.documentId, 'pages'))).pages
-        : pages;
+      const tree = args.labels?.length ? (await readTree()).pages : pages;
       const top = pageRowNamed(tree, args.under);
       const at = tree.indexOf(top);
       const end = tree.findIndex((p, i) => i > at && p.depth <= top.depth);
@@ -144,8 +147,10 @@ export function registerKnowledgeReadTools(server: McpServer, env: Env): void {
       maxChars: String(args.max_chars ?? READ_PAGE_DEFAULT_CHARS),
       ...(args.heading ? { heading: args.heading } : {}),
     });
-    const { page } = await api.json<KnowledgePageReadResponse>(
-      `${knowledgePath(args.documentId, 'pages', args.page)}?${query.toString()}`,
+    const { page } = await pageOrOnlyPage(api, args.documentId, args.page, (named) =>
+      api.json<KnowledgePageReadResponse>(
+        `${knowledgePath(args.documentId, 'pages', named)}?${query.toString()}`,
+      ),
     );
     return textResult({
       ...ref(page),

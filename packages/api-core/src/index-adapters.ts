@@ -9,6 +9,7 @@ import {
   indexRefusal,
   listAllItems,
   listItemsAsked,
+  listSharedAsked,
   type ListAsked,
 } from '@liveworkspace/index-app';
 import type { Folder, IndexClient, Item, ShareLinkExpiry } from '@liveworkspace/index-client';
@@ -135,5 +136,9 @@ export function createIndexAdapters<
 
     /** An API client's list as it asked (@liveworkspace/index-app `listAskedOf`). */
     listAsked: (client: IndexClient, asked: ListAsked) => listItemsAsked(client, bind.app, asked),
+
+    /** What others shared with an API client's person (`shared=1`), as the Explorer's Shared With Me lists it. */
+    sharedAsked: (client: IndexClient, asked: ListAsked) =>
+      listSharedAsked(client, bind.app, asked),
   };
 }

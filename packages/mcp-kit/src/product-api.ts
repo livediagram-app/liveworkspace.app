@@ -10,7 +10,9 @@ import {
 } from '@liveworkspace/telemetry';
 import { withAgentHeaders, type McpAgentHeaders } from './agent-name';
 import type { Env } from './env';
+import { oneTabClient, type OneTabItem } from './one-tab';
 import { keepAlive } from './request-scope';
+import { shareHeaders } from './share-scope';
 import { currentTool } from './tool-scope';
 
 export { ApiError } from '@liveworkspace/api-client';
@@ -25,6 +27,8 @@ export function createProductApi(f: {
   agentHeaders: McpAgentHeaders;
   /** The product's label for a failure (its api-schema). */
   errorTypeToken: (kind: string, tool: string | null) => string;
+  /** The product's item, where a share link may open one tab of it (one-tab.ts). */
+  oneTab?: OneTabItem;
 }) {
   // Service-binding requests ignore the host; the path is what the api routes on (it dispatches on the segment after
   // `/api`). A stable internal host keeps logs readable.
@@ -36,13 +40,15 @@ export function createProductApi(f: {
     token: string,
     headers: Readonly<Record<string, string>> = {},
   ): ApiClient {
-    return createApiClient({
+    const client = createApiClient({
       baseUrl: apiBase,
       // Every call says it came through the MCP and which client made it (mcp-server.md §2, Work Tracker 1381).
       fetch: async (request) => env.API.fetch(await withAgentHeaders(request, f.agentHeaders)),
-      headers: () => ({ Authorization: `Bearer ${token}`, ...headers }),
+      // The share link the running tool was given, when it was given one (item-link.ts).
+      headers: () => ({ Authorization: `Bearer ${token}`, ...shareHeaders(), ...headers }),
       onFailure: (kind) => reportApiFailure(env, kind),
     });
+    return f.oneTab ? oneTabClient(client, f.oneTab) : client;
   }
 
   function apiFetch(

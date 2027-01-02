@@ -62,3 +62,4 @@ export { documentListText, documentRows, type ListedDocument } from './verbs/doc
 export { MIRROR_LEVELS, STATUS_ORDER, SYNC_WATCH_TYPE, type StatusRow } from './verbs/link';
 export { workbenchNameOf, workbenchOriginOf } from './verbs/workbench';
 export * from './images';
+export { AGENT_PRODUCT } from './agent-product';

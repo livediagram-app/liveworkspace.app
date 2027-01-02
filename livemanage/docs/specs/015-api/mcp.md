@@ -6,6 +6,9 @@ both front doors are made from it.
 
 - What an assistant adds is marked with its name and whose account it used, and shows that on the timeline.
 - A list of people returns names. Reading someone's file is its own call.
+- `find_persons` with `shared: true` (`person ls --shared`) lists who others shared with you, exactly the Explorer's Shared
+  With Me: each one's name, your role and the owner. Any tool's `personId` also takes a share link, opened at its own level
+  as [the one MCP says](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#items-shared-with-the-person).
 - No tool sends the summary email, shares a person or marks a part to share. Those are for a human, and the API refuses an API
   token that tries (`403 needs_a_person`): a share link, a team's library or an own space other people are in (new, or out of the Archive), a plan board for their actions, a rule that emails the
   summary, and a change to the address it goes to. A file a token brings in has no part marked to share, and a catchup an

@@ -5,7 +5,7 @@
 // wrong contract. Error results are exempt and carry text only.
 import { EMPTY_DOCUMENT_STALE_DAYS, TRASH_REASONS } from '@livedocuments/api-schema';
 import { z } from 'zod';
-import { foundArchived } from './archive-tools';
+import { foundArchived, foundShared } from './archive-tools';
 import { addedTabFolder, listedTab } from './tab-folder-tools';
 
 const url = z.string().describe('Link that opens the document in the livedocuments editor.');
@@ -30,6 +30,7 @@ export const findDocumentsOutput = {
           .describe('Where it lives: "personal", or the name of the team whose library holds it.'),
         url,
         archived: foundArchived,
+        ...foundShared,
       }),
     )
     .describe('The matches, most relevant first.'),

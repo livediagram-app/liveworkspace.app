@@ -23,6 +23,7 @@ export const metadata = helpMetadata({
 ```bash
 livediagram document ls                  # newest first; doc is short for document
 livediagram document ls billing          # names, or folder names, containing "billing"
+livediagram document ls --shared         # what others shared with you
 livediagram document ls --archived       # what is archived, in every space
 livediagram document ls --trash          # what you deleted, with how long each has left
 livediagram folder ls                    # your folders, as paths with their ids
@@ -37,6 +38,7 @@ livediagram document view "Auth flow"    # one line per tab: its counts and revi
 ```bash
 liveplanner project ls                   # newest first
 liveplanner project ls sprint            # names containing "sprint"
+liveplanner project ls --shared          # what others shared with you
 liveplanner project ls --archived        # what is archived, in every space
 liveplanner project ls --trash           # what you deleted, with how long each has left
 liveplanner folder ls                    # your folders, as paths with their ids
@@ -51,6 +53,7 @@ liveplanner project view "Sprint 14"     # one line per tab: its counts and revi
 ```bash
 livedocuments document ls                # newest first; doc is short for document
 livedocuments document ls launch         # names containing "launch"
+livedocuments document ls --shared       # what others shared with you
 livedocuments document ls --archived     # what is archived, in every space
 livedocuments document ls --trash        # what you deleted, with how long each has left
 livedocuments folder ls                  # your folders, as paths with their ids
@@ -65,6 +68,7 @@ livedocuments document view "Launch deck"   # one line per tab: its counts and r
 ```bash
 livedesign design ls                     # newest first; doc is short for design
 livedesign design ls logo                # names, or folder names, containing "logo"
+livedesign design ls --shared            # what others shared with you
 livedesign design ls --archived          # what is archived, in every space
 livedesign design ls --trash             # what you deleted, with how long each has left
 livedesign folder ls                     # your folders, as paths with their ids
@@ -79,6 +83,7 @@ livedesign design view "Brand kit"       # one line per tab: its counts and revi
 ```bash
 livesites site ls                       # newest first; design and doc work too
 livesites site ls studio                # names, or folder names, containing "studio"
+livesites site ls --shared              # what others shared with you
 livesites site ls --archived            # what is archived, in every space
 livesites site ls --trash               # what you deleted, with how long each has left
 livesites folder ls                     # your folders, as paths with their ids
@@ -88,7 +93,7 @@ livesites site view "Harbour Studio"    # one line per tab: its counts and revis
 
 </AppNote>
 
-The list covers your own space and every team you have joined, newest first. `--limit <n>` shows fewer, and a query and `--limit` narrow `--trash` and `--archived` as they do the live list. `--team <team>` lists what is archived in one space: a team's id or name, or `personal` for your own space.
+The list covers your own space and every team you have joined, newest first. `--limit <n>` shows fewer, and a query and `--limit` narrow `--shared`, `--trash` and `--archived` as they do the live list. `--shared` lists your Shared With Me page: each row says whose it is and what you may do with it. `--team <team>` lists what is archived in one space: a team's id or name, or `personal` for your own space.
 
 ## Naming a <Noun capital />
 

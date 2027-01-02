@@ -5,7 +5,7 @@
 // exempt and carry text only. The page tools' outputs are knowledge-schema.ts.
 import { EMPTY_DOCUMENT_STALE_DAYS, TRASH_REASONS } from '@liveknowledge/api-schema';
 import { z } from 'zod';
-import { foundArchived } from './archive-tools';
+import { foundArchived, foundShared } from './archive-tools';
 
 const url = z.string().describe('Link that opens the knowledgebase in the liveknowledge editor.');
 const documentId = z.string().describe('The knowledgebase id.');
@@ -29,6 +29,7 @@ export const findDocumentsOutput = {
           .describe('Where it lives: "personal", or the name of the team whose library holds it.'),
         url,
         archived: foundArchived,
+        ...foundShared,
       }),
     )
     .describe('The matches, most relevant first.'),
