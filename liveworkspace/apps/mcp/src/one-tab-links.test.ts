@@ -1,12 +1,14 @@
 // A share link to one tab (liveworkspace/docs/specs/021-mcp/mcp.md "A link to one tab"), through every app's own tools
 // over its real api routes: the tab reads, and changes as the link's role allows, by the item's id and by the link's
 // address; a second tab stays hidden, and naming it or anything on it is refused as something unknown is.
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { AppId } from './apps';
 import {
   HIDDEN,
   ITEM,
   NOWHERE,
   OPEN,
+  loadApp,
   oneTabWorld,
   wordsWithout,
   type Level,
@@ -17,6 +19,9 @@ import {
 vi.mock('@liveworkspace/mcp-kit/render', () => ({ svgToPngBase64: async () => 'AAAA' }));
 
 afterEach(() => vi.restoreAllMocks());
+
+/** Loads the app before a block's tests, so none of them spends its own 5 s on it. */
+const loadsFirst = (app: AppId) => beforeAll(() => loadApp(app), 60_000);
 
 const LEVELS: Level[] = ['view', 'participate', 'edit'];
 const EMPTY = { elements: [] };
@@ -112,6 +117,8 @@ const keepsQuiet = (text: string) => {
 };
 
 describe('a plan’s one tab', () => {
+  loadsFirst('liveplanner');
+
   it.each(LEVELS)('reads through every reading tool, on a %s link', async (level) => {
     const plan = await planWorld();
     plan.asOneTab(level);
@@ -213,6 +220,8 @@ describe('a plan’s one tab', () => {
 });
 
 describe('a plan’s one Form tab', () => {
+  loadsFirst('liveplanner');
+
   it.each([
     { level: 'view', edits: false },
     { level: 'participate', edits: false },
@@ -268,6 +277,8 @@ const CANVASES = [
 ] as const;
 
 describe.each(CANVASES)('one tab in $app', ({ app, read, style, rename }) => {
+  loadsFirst(app);
+
   it.each([
     { level: 'view', comments: false, edits: false },
     { level: 'participate', comments: true, edits: false },
@@ -316,6 +327,8 @@ describe.each(CANVASES)('one tab in $app', ({ app, read, style, rename }) => {
 });
 
 describe('one page in liveknowledge', () => {
+  loadsFirst('liveknowledge');
+
   it.each(LEVELS)('on a %s link', async (level) => {
     const world = await oneTabWorld('liveknowledge', { open: EMPTY, hidden: EMPTY });
     world.asOneTab(level);
@@ -351,6 +364,8 @@ describe('one page in liveknowledge', () => {
 });
 
 describe('somebody with the whole item', () => {
+  loadsFirst('liveplanner');
+
   it('is asked for nothing more, and named no tab', async () => {
     const plan = await planWorld();
     const callsOf = async (name: string, args: Record<string, unknown> = {}) => {

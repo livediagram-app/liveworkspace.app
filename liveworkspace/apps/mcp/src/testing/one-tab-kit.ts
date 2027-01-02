@@ -84,6 +84,14 @@ const exec = {
   passThroughOnException: () => {},
 } as unknown as ExecutionContext;
 
+/** Loads an app's tools and api routes, before the tests that call them: all its modules, which on a CI runner with no
+ *  transform cache has taken 13 s, where a test has 5 s. Later calls for the same app cost nothing. */
+export async function loadApp(app: AppId): Promise<void> {
+  await ROUTES[app]!();
+  // The app's package loads on its first request, whatever that asks for (app-workers.ts).
+  await appFetcher(app, {} as never, exec).fetch('https://app.internal/');
+}
+
 /** One app with one item of two tabs (`contents`), its tools called as its owner, as somebody its link gives one tab,
  *  or as somebody with the whole item. */
 export async function oneTabWorld(app: AppId, contents: { open: unknown; hidden: unknown }) {
