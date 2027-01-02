@@ -54,7 +54,7 @@ section once a connected form closes, and leave a page out of the navigation bet
 
 ## Triggers of its own
 
-Beside the shared ones (Scheduled, On a Date, Run by Hand, Incoming Webhook, Tab Added, Tab Removed, Edited, Then
+Beside the shared ones (Scheduled, On a Date, Run by Hand, Incoming Webhook, Edited, Then
 Quiet, Not Edited For, Snapshot Taken, Someone Joined, Access Requested, Approval Given, and the comment and action
 triggers). The first five stand in a **Website** group of their own in the pickers:
 
@@ -175,6 +175,8 @@ the rest is done; and saving the rule again is refused, on that step, until it i
 | `{{site.changes}}`   | **What Changed**    | what the publish sent ("Home, Menu and the Theme"), or, under any other trigger, what is waiting      |
 | `{{card.title}}`     | **Card Title**      | the card whose move started the rule; empty under any other trigger                                   |
 | `{{card.column}}`    | **Card Column**     | the column it moved to                                                                                |
+| `{{action}}`         | **Job**             | the job a comment gave or ticked off, only under Action Assigned and Action Done                      |
+| `{{assignee}}`       | **Given To**        | whose job it is, by name, only under Action Assigned                                                  |
 | `{{site.problems}}`  | **Problems Found**  | what stopped the publish, or what it found worth a look; under any other trigger, the same checks now |
 | `{{answer.all}}`     | **Every Answer**    | every answer under its question, only under Contact Form Answered                                     |
 | `{{answer.email}}`   | **Visitor's Email** | the form's first email field, when it reads as an address                                             |
@@ -185,37 +187,116 @@ a person is asked before they are put on it.
 
 ## Templates
 
-| Template                                | Rule                                                                                         |
-| --------------------------------------- | -------------------------------------------------------------------------------------------- |
-| **Feedback to Slack**                   | Comment Added → Post to Slack "{{person}} on {{tab.name}}: {{comment}}"                      |
-| **Feedback Addressed**                  | All Threads Resolved → Send Email to the owner                                               |
-| **Ready for Build**                     | Run by Hand → Take Snapshot "Handoff {{now.date}}" → Post to Slack with `{{item.url}}`       |
-| **Tell Slack When This Changes**        | Edited, Then Quiet (30 minutes) → Post to Slack                                              |
-| **Snapshot Every Friday**               | Weekly on Friday at 17:00 → Take Snapshot "Week of {{now.date}}"                             |
-| **Weekly Summary by Email**             | Weekly on Friday at 16:00 → Summarise with AI → Send Email with `{{summary}}`                |
-| **Tell Me When an Agent Edits**         | Agent Made Changes → Send Email to the owner                                                 |
-| **Is This Still Current?**              | Not Edited For 90 days → Send Email to the owner                                             |
-| **Access Requests to Slack**            | Access Requested → Post to Slack                                                             |
-| **Publish Every Friday**                | Weekly on Friday at 17:00, if Has Unpublished Changes and not Has Problems → Publish Site    |
-| **Republish When an Article Changes**   | Connected Content Changed → Publish Site                                                     |
-| **Publish When Approved**               | Approval Given → Publish Site                                                                |
-| **Tell Me When It's Live**              | Site Published → Send Email to the owner, with `{{site.address}}` and `{{site.changes}}`     |
-| **Tell Slack When a Publish Fails**     | Publish Failed → Post to Slack with `{{site.problems}}`                                      |
-| **Remind Me About Unpublished Changes** | Changes Waiting for 7 days → Send Email to the owner with `{{site.changes}}`                 |
-| **Put an Offer Up and Take It Down**    | On a Date with an end → Show a Section, live by itself (the section is the person's to pick) |
-| **Closed for the Holidays**             | On a Date with an end, Every Year → Show a Notice (opens its own window)                     |
-| **Sale or Offer**                       | On a Date with an end → Show a Notice                                                        |
-| **Event Finished**                      | On a Date → Change Part of a Page to "See You Next Year", its link taken away                |
-| **Update From a Plan**                  | Connected Content Changed, a card moves to Sold Out → Change Part of a Page to "Sold Out"    |
+The ready-made rules show what a website can do by itself, so people see it and then think beyond it. There are
+thirty-five, in six groups. Each says in one plain sentence what it does for the site, shows its steps as a picture
+before it is chosen, asks at most three questions, and is an ordinary rule once it is on.
 
-Five are for a Contact form's answers, in a section of their own: **Email Me Each Enquiry**, **Make Each Enquiry a
-Card**, **Enquiries to Slack**, **Right Person for Each Enquiry** (an If / Else on the Answer) and **Follow Up if Nobody
-Has Replied** (Wait 2 days, if Not Replied, email the owner).
+| Template                                | For the site                                                                       | Trigger                                 | Steps                                                          | Asks                                      |
+| --------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------- | ----------------------------------------- |
+| **Publishing**                          |                                                                                    |                                         |                                                                |                                           |
+| **Publish Every Friday**                | Your week's changes go live on Friday at five, if nothing is wrong.                | Scheduled                               | If Has Unpublished Changes and not Has Problems, Publish Site  | The day and time                          |
+| **Publish When Approved**               | The site goes live the moment someone you trust says yes.                          | Approval Given                          | Publish Site                                                   | Whose approval (anyone asked, by default) |
+| **Tell Me When It's Live**              | You get an email with the address and what changed.                                | Site Published                          | Send Email                                                     | Nothing                                   |
+| **Remind Me About Unpublished Changes** | A nudge when edits have waited a week, so they aren't forgotten.                   | Changes Waiting                         | Send Email                                                     | How many days                             |
+| **Publish and Tell Everyone**           | One press keeps a snapshot, publishes, and tells the team what's new.              | Run by Hand                             | Take Snapshot, Publish Site, Notify                            | Who to tell                               |
+| **Publish From Another Tool**           | Something you already use can tell the site to go live.                            | Incoming Webhook                        | Publish Site                                                   | Nothing                                   |
+| **Enquiries**                           |                                                                                    |                                         |                                                                |                                           |
+| **Email Me Each Enquiry**               | When someone fills in your form, what they wrote lands in your inbox.              | Contact Form Answered                   | Send Email                                                     | Nothing                                   |
+| **Make Each Enquiry a Card**            | Every enquiry becomes a card on your plan, so none is forgotten.                   | Contact Form Answered                   | Make a Card from the Answer                                    | The plan and column                       |
+| **Enquiries to Slack**                  | Each enquiry is posted in a channel, so whoever is free can answer.                | Contact Form Answered                   | Post to Slack or Teams                                         | The channel                               |
+| **Right Person for Each Enquiry**       | One kind of enquiry goes to one person, the rest to another.                       | Contact Form Answered                   | If / Else on an answer, Send Email either way                  | The word, and the two people              |
+| **Follow Up if Nobody Has Replied**     | If an enquiry is still unanswered after two days, you hear about it.               | Contact Form Answered                   | Wait 2 days, if Not Replied, Send Email                        | How long, and who to remind               |
+| **Dates**                               |                                                                                    |                                         |                                                                |                                           |
+| **Closed for the Holidays**             | A notice goes up on one date and comes down on another, every year if you like.    | On a Date, with an end                  | Show a Notice, Change Part of a Page, back at the end          | Its own window: the dates and the words   |
+| **Sale or Offer**                       | New words, prices or a banner for set dates, then back to normal.                  | On a Date, with an end                  | Show a Notice, Show or Hide a Section, back at the end         | Its own window: the dates and the words   |
+| **Event Finished**                      | Once the day has passed, Book Now becomes See You Next Year.                       | On a Date                               | Change Part of a Page, Send Email                              | The date, and the button and its words    |
+| **Summer Opening Hours**                | Your summer hours appear in June and your usual ones return in September.          | On a Date, with an end, every year      | Change Part of a Page, back at the end                         | Its own window: the dates and the hours   |
+| **Fresh Content**                       |                                                                                    |                                         |                                                                |                                           |
+| **Republish When an Article Changes**   | Edit an article in your knowledgebase and the page keeps up.                       | Connected Content Changed               | Publish Site                                                   | Nothing                                   |
+| **Update From a Plan**                  | Move a card to Sold Out and the site says so until the next day, once you say yes. | Connected Content Changed, a card moves | Change Part of a Page (asks a person first), Wait, Put It Back | The plan and column, and the words        |
+| **Share What's New**                    | When the site changes, a short summary goes to your Space.                         | Site Published                          | Summarise with AI, Post in a Space                             | The Space and its tab                     |
+| **Keep a Record of Each Month**         | A page on how the site stands, written for you every month.                        | Scheduled                               | Summarise with AI, Write a Page in a Knowledgebase             | The knowledgebase                         |
+| **Is This Still Current?**              | A reminder when nobody has touched the site for three months.                      | Not Edited For                          | Send Email                                                     | How many days                             |
+| **Watching**                            |                                                                                    |                                         |                                                                |                                           |
+| **Problem Found**                       | A check every morning, and an email only if something is broken.                   | Scheduled                               | If Has Problems, Send Email                                    | The time                                  |
+| **Tell Slack When a Publish Fails**     | Your channel hears at once if the site couldn't go live, and why.                  | Publish Failed                          | Post to Slack or Teams                                         | The channel                               |
+| **Weekly Site Summary**                 | A short Friday email on the site and what is waiting to go live.                   | Scheduled                               | Summarise with AI, Send Email                                  | The day and time                          |
+| **Snapshot Every Friday**               | A copy of the site is kept each week, so you can always go back.                   | Scheduled                               | Take Snapshot                                                  | The day and time                          |
+| **Snapshot After a Busy Day**           | When editing goes quiet for an hour, a copy is kept.                               | Edited, Then Quiet                      | Take Snapshot                                                  | How long to wait                          |
+| **Reset a Practice Site**               | Let people try things, then put the site back every night.                         | Scheduled                               | Revert to Snapshot                                             | The snapshot, and the time                |
+| **Teamwork**                            |                                                                                    |                                         |                                                                |                                           |
+| **Feedback to Slack**                   | New comments on the site are posted where your team talks.                         | Comment Added                           | Post to Slack or Teams                                         | The channel                               |
+| **Feedback Addressed**                  | You hear when the last comment is dealt with.                                      | All Threads Resolved                    | Notify                                                         | Who to tell                               |
+| **Tell Them It's Sorted**               | When a comment is resolved, the team is told, with a link.                         | Thread Resolved                         | Notify                                                         | Who to tell                               |
+| **Put Jobs on the Plan**                | A job given to someone in a comment becomes a card.                                | Action Assigned                         | Create a Card in a Plan                                        | The plan, its board and column            |
+| **Tell Me When a Job Is Done**          | You hear as soon as a job from a comment is ticked off.                            | Action Done                             | Notify                                                         | Who to tell                               |
+| **Welcome New Editors**                 | Anyone who joins to edit gets an email on how you like things done.                | Someone Joined                          | If Who Did It is an Editor, Send Email                         | The words                                 |
+| **Access Requests to Slack**            | When someone asks to edit, your channel sees it.                                   | Access Requested                        | Post to Slack or Teams                                         | The channel                               |
+| **Tell Me When an Agent Edits**         | Know when an AI agent has changed the site.                                        | Agent Made Changes                      | Send Email                                                     | Nothing                                   |
+| **Keep Notes on Each Version**          | Every snapshot adds a dated page to a document, ready for your notes.              | Snapshot Taken                          | Add a Tab to a Document                                        | The document and its template             |
 
-Each Post to Slack leaves its connection to pick, the offer its section, and Event Finished and Update From a Plan the
-part they change; nothing else is left to the person. The
-weekly site summary is **Weekly Summary by Email** above. Anything about visitors waits for Work Tracker 2107. **Tell
-Slack When a Publish Fails** is Slack's, as the owner is emailed about a rule's stopped publish already.
+- **Everything a site's rules can do is in one of them.** Every trigger and every step a site offers is used by at
+  least one template, and a test that walks the kinds fails when one is not, so a kind added later brings its template.
+- **Gone from the first gallery**, each with its reason. Rules people made from one keep running.
+
+  | Was                                  | Why                                                                                   |
+  | ------------------------------------ | ------------------------------------------------------------------------------------- |
+  | **Ready for Build**                  | it hands a design to a developer; for a site that moment is Publish When Approved     |
+  | **Tell Slack When This Changes**     | it posted about edits nobody can see yet; Share What's New says it once they are live |
+  | **Put an Offer Up and Take It Down** | it is part of Sale or Offer, whose window can show a section too                      |
+  | **Weekly Summary by Email**          | renamed Weekly Site Summary, and the same template                                    |
+
+- **Words from the plan are asked about.** Update From a Plan asks a person before the page changes, and Put It Back
+  takes the words down a day later, so a page never says Sold Out for good because someone forgot.
+- **Keep Notes on Each Version adds the page, not the notes.** A tab is added to a document from a template of that
+  document's app, and nothing can be written on it, so a summary made for it would be thrown away.
+
+### What a site can't use
+
+Tab Added and Tab Removed can't happen on a site of one tab, and Publish a Site is another app's way in to this one. None
+is in a site's pickers, its agents' rule format or Describe a Rule. A rule already saved with one still loads, reads
+and can be saved again.
+
+### Which come first
+
+The gallery opens on three for the kind of site it is, read from the template it was made from
+([Site templates](../030-site/site-templates.md) "Categories"):
+
+| Kind of site      | First                           | Second                              | Third                           |
+| ----------------- | ------------------------------- | ----------------------------------- | ------------------------------- |
+| Food & Drink      | Closed for the Holidays         | Email Me Each Enquiry               | Update From a Plan              |
+| Local Services    | Email Me Each Enquiry           | Make Each Enquiry a Card            | Follow Up if Nobody Has Replied |
+| Health & Wellness | Closed for the Holidays         | Email Me Each Enquiry               | Follow Up if Nobody Has Replied |
+| Shops & Makers    | Sale or Offer                   | Closed for the Holidays             | Update From a Plan              |
+| Creative          | Email Me Each Enquiry           | Publish When Approved               | Feedback to Slack               |
+| Business          | Publish When Approved           | Republish When an Article Changes   | Right Person for Each Enquiry   |
+| Events            | Event Finished                  | Email Me Each Enquiry               | Share What's New                |
+| Community         | Event Finished                  | Share What's New                    | Welcome New Editors             |
+| Property & Travel | Follow Up if Nobody Has Replied | Summer Opening Hours                | Email Me Each Enquiry           |
+| Personal          | Email Me Each Enquiry           | Remind Me About Unpublished Changes | Is This Still Current?          |
+| No template       | Tell Me When It's Live          | Publish Every Friday                | Email Me Each Enquiry           |
+
+- The heading names the site's own template: **Suggested for a Bakery**. With none, or one since gone, it is
+  **A Good Start**.
+- One that is on already gives its place to the next in its group, then to any other. It is known by what the rule
+  does, or by its name.
+- Email Me Each Enquiry is left out of the three while the site has no form.
+
+### Offered where it helps
+
+Four places offer two or three templates beside what they are about, in a small quiet block. Each opens that template,
+and nothing behind it. One that is on is never offered, so a block empties as it is used and then goes; there is no
+button to dismiss it. Only who may make rules sees one, and its code loads only when it shows.
+
+| Place                                        | Offers                                                                                                                     | While                                                  |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| The **Publish panel**, **Let It Run Itself** | Closed for the Holidays from October to December (else the site's own first), Publish Every Friday, Tell Me When It's Live | the site is live, nothing waits, warns or is on a date |
+| A Contact form's **Where Answers Go**        | Follow Up if Nobody Has Replied, Right Person for Each Enquiry                                                             | it sends somewhere and nothing is wrong                |
+| **Connect Content**, **More It Can Do**      | Update From a Plan, Share What's New                                                                                       | something is connected                                 |
+| The **Dashboard**, **Let It Run Itself**     | the site's own three                                                                                                       | it is live                                             |
+
+With all three of its own on, the Dashboard's card says how many rules look after the site, which runs next and when
+("Next: Publish Every Friday, tomorrow at 17:00"), with **See Rules**.
 
 ## Steps in other apps
 
@@ -228,7 +309,8 @@ and a chain stops after 3 hops or on a rule it already ran. Their values are thi
 rights of that rule's author alone, checked by the index and again by the site. The site's History names the rule. In
 the picker, sites with the same name each show their address, or "Not published yet".
 
-No starter of its own uses them yet.
+Share What's New, Keep a Record of Each Month, Put Jobs on the Plan, Keep Notes on Each Version and the ones that
+notify are [templates](#templates) that use them.
 
 ## Agents
 
@@ -239,6 +321,9 @@ No starter of its own uses them yet.
 - **What an API token may do**: list rules and the Audit Trail (a read-only token too), and add, change, turn on and
   off, duplicate, delete, test and run them when its person is an Editor of the whole site. It never saves a rule
   holding Revert to Snapshot, never makes or reads an Incoming Webhook's secret, and adds no connection.
+- **Templates**: `list_rules` with `templates: true` lists the thirty-five, each with its group, its sentence and what it
+  asks; `change_rules`' `start {template, answers?, name?}` adds one as an ordinary rule. In the CLI, `rule templates`
+  and `rule start`. One that needs an answer and has none is refused with what to answer.
 - **Naming**: a rule by its id or exact name; a tab and a person by id or name; `test` and `run` take the tab a
   run is about where the trigger is about one.
 - **Refusals**: those the routes answer, in words with the next call to make, and a rule or tab it cannot name,
@@ -258,15 +343,23 @@ over this app's kinds, with pictures of its own in the pickers:
 | **Changes Waiting**           | three waiting marks and a calendar                              | the days and the time                    |
 | **Contact Form Answered**     | a form's button pressed, and its words dropping into a tray     | the form (Any Form or one)               |
 
-- The Templates gallery holds the table above in five sections: **Run the Website** (the eleven that publish or change the live site, first), **Feedback and Handoff** (Feedback to Slack, Feedback
-  Addressed, Ready for Build), **Stay in the Loop** (Tell Slack When This Changes, Weekly Summary by Email, Access
-  Requests to Slack), **Keep It Safe** (Snapshot Every Friday, Is This Still Current?) and **Agents** (Tell Me
-  When an Agent Edits).
+- The Templates gallery is the platform's
+  [suggesting gallery](../../../../liveworkspace/docs/specs/018-automations/automations.md#a-gallery-that-suggests)
+  over the [table above](#templates): three for this kind of site, then the six groups. Search reads "closed",
+  "holiday" and "Christmas" alike. Words it knows a site can't do yet (Instagram, WhatsApp and the like) are answered
+  with that, and a way to describe the rule.
+- Closed for the Holidays, Sale or Offer and Summer Opening Hours open the
+  [timed changes window](../040-publishing/timed-changes.md), with the page in it. Each is named after its template
+  there, and **Open in Builder** is beside Turn On. A section that is hidden may be shown for the same dates. Closed
+  for the Holidays starts on Christmas, the closure most sites have; its words follow the dates.
+- Event Finished and Update From a Plan pick their words by pressing them on the page, in the same picker. Event Finished
+  starts on a button that books, buys or signs up, where the site has one.
 - The Audit Trail has no Tab column: a site is one tab, so no run is about one of several.
 - Which AI ([ai-keys.md "In the apps"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#in-the-apps)): Describe a Rule runs on the key of the space the site is in, when it has one and the person is in that space, else built-in AI, and its dialog shows the source line with Try an Example above the box; Summarise with AI always runs on built-in AI, and its panel says so.
-- Describe a Rule offers examples a site fits ("Publish every Friday at 5 if anything changed", "Republish when an
-  article changes", "Email me the link when the site goes live"). "Say we're closed over Christmas" opens Closed for the
-  Holidays with its dates and words filled in, to check before it is turned on.
+- Describe a Rule's examples are four of the templates: "Say we're closed over Christmas", "Email me each enquiry",
+  "Publish every Friday at five" and "Remind me if nobody replies in 2 days". Sent as it is, an example opens its
+  template's own rule, with no AI asked; changed by a word, it is drafted. A drafted closure opens in Closed for the
+  Holidays, to check before it is turned on.
 - The empty state's **How Rules Work** opens the help centre's Automations article (`/help/tools/automations`).
 
 ## Shortcuts

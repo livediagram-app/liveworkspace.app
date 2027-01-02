@@ -55,8 +55,12 @@ in the visits' place. An Offline site has no dashboard until it is synced.
    row with a green tick, a heading and a sentence, with no picture or buttons of its own, never a bare line.
    [Timed changes](timed-changes.md#what-people-see) have a card beside it: what is coming, what shows and when it
    ends, and what waits for a yes.
-3. **Visits** and **Came From**.
-4. **Pages**, most visited first, each with its views ("4,817 views", "1 view"), and "1 to Fix" on a page with problems
+3. **Let It Run Itself**, a quiet card on a live site: the three
+   [ready-made rules](../013-workspace/automations.md#offered-where-it-helps) this kind of site is suggested, each opening
+   on its questions. One that is on gives way to another. With all of them on it says how many rules look after the
+   site, which runs next and when, with **See Rules**. Only a signed-in Editor of the whole site sees it.
+4. **Visits** and **Came From**.
+5. **Pages**, most visited first, each with its views ("4,817 views", "1 view"), and "1 to Fix" on a page with problems
    of its own. Five across where there is room, two on a phone. Choosing one shows that page's own last 7 and 30 days and
    where its visitors came from.
 
