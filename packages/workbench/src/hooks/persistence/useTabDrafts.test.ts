@@ -2,9 +2,11 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TabDraftEvent } from '../../lib/api/tab-drafts';
+import type { ToastOptions } from '../ui/useToast';
 import {
   draftDroppedMessage,
   draftRestoredMessage,
+  wordsOf,
   useTabDrafts,
   withDraft,
   type TabDraftDoors,
@@ -101,6 +103,7 @@ describe('useTabDrafts', () => {
       loadedTabIds: new Set(over.loaded ?? ['t1']) as ReadonlySet<string>,
       applyLoaded,
       toast,
+      copyOf: (els: unknown[]) => JSON.stringify(els),
       whileShut: over.whileShut ?? null,
     };
     const hook = renderHook((p: typeof props) => useTabDrafts(p), { initialProps: props });
@@ -162,13 +165,17 @@ describe('useTabDrafts', () => {
     expect(applyLoaded).not.toHaveBeenCalled();
   });
 
-  it('a tab edited since its load keeps its edits, the draft goes, and nothing is said', () => {
+  it('a tab edited since its load keeps its edits, and the draft goes with a way to copy it', () => {
     const { emit, applyLoaded, toast, tabsRef } = mount();
     tabsRef.current = [{ ...storedTab, elements: [el('a', 'typed')] }];
     replays.set('me/d1/t1', { ...draftTab, name: 7 as never });
     emit({});
     expect(applyLoaded).not.toHaveBeenCalled();
     expect(toast.info).not.toHaveBeenCalled();
+    expect(toast.warning).toHaveBeenCalledWith(
+      draftDroppedMessage(null),
+      expect.objectContaining({ sticky: true }),
+    );
     expect(discarded).toEqual(['me/d1/t1']);
   });
 
@@ -185,7 +192,7 @@ describe('useTabDrafts', () => {
     emit({ kind: 'stale', name: 'Board', ownerId: 'someone' });
     expect(toast.warning).not.toHaveBeenCalled();
     emit({ kind: 'stale', name: 'Board' });
-    expect(toast.warning).toHaveBeenCalledWith(draftDroppedMessage('Board'));
+    expect(toast.warning).toHaveBeenCalledWith(draftDroppedMessage('Board'), undefined);
   });
 
   it('says a draft dropped before the item id is known, once it is', () => {
@@ -194,8 +201,35 @@ describe('useTabDrafts', () => {
     expect(toast.warning).not.toHaveBeenCalled();
     hook.rerender({ ...props, itemId: 'd1' });
     expect(toast.warning).toHaveBeenCalledTimes(1);
-    expect(toast.warning).toHaveBeenCalledWith(draftDroppedMessage('Board'));
+    expect(toast.warning).toHaveBeenCalledWith(draftDroppedMessage('Board'), undefined);
     hook.rerender({ ...props, itemId: 'd1', hydrated: false });
     expect(toast.warning).toHaveBeenCalledTimes(1);
+  });
+
+  it('an overtaken draft can be copied: what it changed, as the editor copies elements', async () => {
+    const written: string[] = [];
+    const writeText = vi.fn(async (text: string) => void written.push(text));
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    const { emit, toast } = mount();
+    emit({ kind: 'stale', name: 'Board', changed: [el('b', 'mine')] });
+    const [, options] = toast.warning.mock.calls[0]! as [string, ToastOptions];
+    expect(options.action?.label).toBe('Copy Edit');
+    options.action!.onSelect();
+    expect(written).toEqual([JSON.stringify([el('b', 'mine')])]);
+    writeText.mockRejectedValueOnce(new Error('denied'));
+    options.action!.onSelect();
+    await Promise.resolve();
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('wordsOf', () => {
+  it('reads the words of elements, one a line, and nothing that is not words', () => {
+    expect(
+      wordsOf([
+        { id: 'a', type: 'text', label: 'Hello', fill: 'red' },
+        { id: 'b', rows: [{ cells: [{ text: 'World' }, { text: ' ' }] }], x: 4, note: null },
+      ]),
+    ).toBe('Hello\nWorld');
   });
 });

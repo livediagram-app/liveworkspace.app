@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { noteLoadedRev, type ChangesetSeen } from '../../lib/changeset-seen';
+import { onLeftServer } from '../../lib/offline/item-moves';
 
 // The changeset revision each loaded tab holds (docs/specs/024-agents/agent-changesets.md "The
 // editor"), twice over:
@@ -12,6 +13,14 @@ import { noteLoadedRev, type ChangesetSeen } from '../../lib/changeset-seen';
 export function useChangesetSeen() {
   const seenRef = useRef<ChangesetSeen>(new Map());
   const [seen, setSeen] = useState<ReadonlyMap<string, number>>(() => new Map());
+  useEffect(
+    () =>
+      onLeftServer(() => {
+        seenRef.current.clear();
+        setSeen(new Map());
+      }),
+    [],
+  );
   // Call it beside the update that puts the content in place, in the same synchronous block, so
   // React commits both together.
   const noteSeen = useCallback((tabId: string, rev: number) => {

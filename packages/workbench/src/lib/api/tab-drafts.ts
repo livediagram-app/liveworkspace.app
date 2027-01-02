@@ -118,6 +118,8 @@ export type TabDraftEvent = {
   name: string | null;
   // The tab of a dropped one, as the draft had it: the only copy left.
   tab?: unknown;
+  // The elements of it that the edit added or changed.
+  changed?: unknown[];
 };
 
 const isIdList = (v: unknown): v is string[] =>
@@ -255,6 +257,14 @@ function ontoStored(
   return { ...theirs, ...fields, id: draft.id, elements };
 }
 
+// The draft's own elements that it added or changed; every one of them where it kept no word of which.
+function changedIn(draft: Omit<TabDraftRecord, 'tab'> & { tab: DraftTab }): unknown[] {
+  const ids = draft.over ? Object.keys(draft.over.elements) : draft.changed;
+  return ids
+    ? draft.tab.elements.filter((el) => ids.includes(elementId(el) as string))
+    : draft.tab.elements;
+}
+
 /** The verdict on `draft` over the tab as stored (`tab`: the whole of it, when the caller has it): put back while the
  *  api holds its revision, or this editor's own save over it. Past that, a draft that kept what it changed over the
  *  save baseline is landed when every part of that is stored, put back onto the stored tab when nobody changed any
@@ -380,6 +390,7 @@ export function createTabDrafts<T extends { id: string }>(store: TabDraftStore) 
           tabId,
           name: verdict.name,
           tab: normalize(draft.tab as unknown as T),
+          changed: changedIn(draft),
         });
       }
       return verdict;

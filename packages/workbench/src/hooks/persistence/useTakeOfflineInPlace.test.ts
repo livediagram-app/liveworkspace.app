@@ -27,6 +27,7 @@ vi.mock('@liveworkspace/explorer', async (orig) => ({
   handTemplatePick: pick.hand,
 }));
 
+import { BothCopiesError } from '../../lib/offline/take-offline';
 import { createTakeOfflineInPlace } from './useTakeOfflineInPlace';
 
 // An editor's bindings, faked.
@@ -114,5 +115,12 @@ describe('useTakeOfflineInPlace', () => {
     await settled;
     expect(convert.takeCloudOffline).not.toHaveBeenCalled();
     expect(deps.setDocumentServerStored).not.toHaveBeenCalled();
+  });
+
+  it('leaves the room closed when both copies are left, as the one here is the one saved to', async () => {
+    const { take, order } = setup();
+    convert.takeCloudOffline.mockRejectedValueOnce(new BothCopiesError());
+    await expect(take()).rejects.toBeInstanceOf(BothCopiesError);
+    expect(order).toEqual(['stored:false']);
   });
 });

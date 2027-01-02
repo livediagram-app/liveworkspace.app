@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { whileItStays } from './item-moves';
 import { createOfflineIds, type OfflineIdChange } from './offline-ids';
 
 // Each product's 006 offline-mode.md "Persistence architecture": every tab of a browser keeps its own cache of offline
@@ -9,6 +10,7 @@ class StoreUnavailable extends Error {}
 
 let records: { id: string }[];
 let readFails: Error | null;
+let holdsFails = false;
 const allRecords = vi.fn(async () => {
   if (readFails) throw readFails;
   return records;
@@ -18,6 +20,10 @@ const warn = vi.fn();
 const ids = createOfflineIds({
   channel: CHANNEL,
   allRecords,
+  holds: async (id) => {
+    if (holdsFails) throw new Error('store closed');
+    return records.some((r) => r.id === id);
+  },
   publish,
   isStoreUnavailable: (err) => err instanceof StoreUnavailable,
   warn,
@@ -127,5 +133,34 @@ describe('reading the store', () => {
     expect(await ids.isOfflineId('d1')).toBe(false);
     expect(allRecords).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledExactlyOnceWith('OfflineStore.Unavailable');
+  });
+});
+
+// offline-mode.md "Edits made while it moves": asked before each save, never trusting that a message arrived.
+describe('an item moved without this tab being told', () => {
+  it('is put right by the store before a save, in both directions, telling who listens', async () => {
+    const heard: string[] = [];
+    records = [{ id: 'a' }];
+    expect(await ids.isOfflineId('a')).toBe(true);
+    const stop = ids.subscribeOfflineIds((id) => heard.push(id));
+    records = [];
+    expect(await whileItStays('a', () => ids.isOfflineId('a'))).toBe(false);
+    records = [{ id: 'a' }];
+    expect(await whileItStays('a', () => ids.isOfflineId('a'))).toBe(true);
+    expect(await whileItStays('a', () => ids.isOfflineId('a'))).toBe(true);
+    expect(heard).toEqual(['a', 'a']);
+    stop();
+  });
+
+  it('stays as it was where the store cannot be read', async () => {
+    records = [{ id: 'a' }];
+    expect(await ids.isOfflineId('a')).toBe(true);
+    holdsFails = true;
+    records = [];
+    expect(await whileItStays('a', () => ids.isOfflineId('a'))).toBe(true);
+    holdsFails = false;
+    ids.resetOfflineIds();
+    readFails = new StoreUnavailable('timeout');
+    expect(await whileItStays('a', () => ids.isOfflineId('a'))).toBe(false);
   });
 });

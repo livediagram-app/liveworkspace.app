@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { tellEditRule } from './edit-rule';
 import {
   applyMeta,
   createOfflineStore,
@@ -204,5 +205,70 @@ describe('the operations', () => {
     });
     expect(ids.has('o1')).toBe(false);
     expect(await s.offlineGetRecord('o1')).toBeNull();
+  });
+});
+
+// offline-mode.md "Two tabs of one browser": a tab saves what it changed, never its older copy of the rest.
+describe('a tab another tab of this browser saved since', () => {
+  type Words = Tab & { words?: Record<string, string> };
+  const tab = (words: Record<string, string>): Words => ({ id: 't1', name: 'Tab 1', words });
+  const rule = vi.fn((stored: Words, here: Words, base: Words): Words => {
+    const words = { ...stored.words };
+    for (const [key, word] of Object.entries(here.words ?? {}))
+      if (word !== base.words?.[key]) words[key] = word;
+    return { ...stored, words };
+  });
+  afterEach(() => {
+    tellEditRule(null);
+    rule.mockClear();
+  });
+  const words = (db: { rows: Map<string, Rec> }) => (db.rows.get('o1')!.tabs[0] as Words).words;
+
+  it('keeps what each of them changed, asking the rule only where the other wrote', async () => {
+    tellEditRule(rule);
+    const { s, db } = store();
+    const first = tab({ a: '1', b: '1' });
+    await s.createRecord(rec({ tabs: [first] }));
+    await s.saveTab('o1', tab({ a: '2', b: '1' }), 5, first);
+    await s.saveTab('o1', tab({ a: '3', b: '1' }), 6, tab({ a: '2', b: '1' }));
+    expect(rule).not.toHaveBeenCalled();
+    // The other tab, which read the record first.
+    db.rows.set('o1', { ...db.rows.get('o1')!, tabs: [tab({ a: '3', b: 'theirs' })], savedAt: 7 });
+    await s.saveTab('o1', tab({ a: '4', b: '1' }), 8, tab({ a: '3', b: '1' }));
+    expect(words(db)).toEqual({ a: '4', b: 'theirs' });
+    // What is stored is not this tab's copy, so the next one asks again.
+    await s.saveTab('o1', tab({ a: '5', b: '1' }), 9, tab({ a: '4', b: '1' }));
+    expect(words(db)).toEqual({ a: '5', b: 'theirs' });
+  });
+
+  it('puts the tab in whole with no rule, for a new tab, and where nothing says what it was made over', async () => {
+    const { s, db } = store();
+    await s.createRecord(rec({ tabs: [tab({ a: 'theirs' })] }));
+    await s.saveTab('o1', tab({ a: 'mine' }), 5, tab({ a: '1' }));
+    expect(words(db)).toEqual({ a: 'mine' });
+    tellEditRule(rule);
+    await s.saveTab('o1', { id: 't2', name: 'New' }, 6, undefined);
+    await s.saveTab('o1', tab({ a: 'again' }), 7);
+    expect(words(db)).toEqual({ a: 'again' });
+    expect(rule).not.toHaveBeenCalled();
+  });
+
+  it('asks again where what it stored is not what its screen shows', async () => {
+    tellEditRule(rule);
+    const { s, db } = store();
+    const first = tab({ picture: 'r2' });
+    await s.createRecord(rec({ tabs: [first] }));
+    await s.saveTab('o1', tab({ picture: 'data:', a: '1' }), 5, first, { apart: true });
+    await s.saveTab('o1', tab({ picture: 'r2', a: '2' }), 6, tab({ picture: 'r2', a: '1' }));
+    expect(words(db)).toEqual({ picture: 'data:', a: '2' });
+  });
+
+  it('gives two writes of one moment two save times', async () => {
+    const { s, db } = store();
+    await s.createRecord(rec({ savedAt: 5 }));
+    await s.saveTab('o1', tab({}), 5);
+    expect(db.rows.get('o1')!.savedAt).toBe(6);
+    await s.saveMeta('o1', { name: 'Two' }, 4);
+    expect(db.rows.get('o1')!.savedAt).toBe(7);
   });
 });

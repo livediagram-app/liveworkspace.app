@@ -209,6 +209,7 @@ describe('the next load', () => {
         name: 'Board',
         // The only copy left of it.
         tab: { id: 't1', name: 'Board', elements: [el('a'), el('b', 'mine')] },
+        changed: [el('b', 'mine')],
       },
     ]);
   });

@@ -122,6 +122,7 @@ export function describeApiTabs({
           },
         },
         expect.any(Number),
+        undefined,
       );
       expect(calls).toHaveLength(0);
     });

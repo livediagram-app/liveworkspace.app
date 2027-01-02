@@ -1,5 +1,6 @@
 import { handTemplatePick, readTemplatePick } from '@liveworkspace/explorer';
 import { debugLog } from '../../lib/debug-log';
+import { BothCopiesError } from '../../lib/offline/take-offline';
 import { useLatest } from '../ui/useLatest';
 
 // What each editor hands in, once, at module scope in its `useTakeOfflineInPlace.ts`: its offline store's
@@ -23,7 +24,8 @@ const SAVE_POLL_MS = 100;
 // place"), for the start screen's Sync to Server switch, which shows only on a fresh item nobody else
 // has, so it asks nothing. Waits for the pending save, closes the room so the server delete never reaches this
 // editor as a deletion, then takes the item offline. The offline index announces the move, which the badge and
-// every later save follow on their own; a failure reopens the room and the item stays on the server.
+// every later save follow on their own; what is edited while it runs waits and is saved here after it
+// (lib/offline/item-moves.ts). A failure reopens the room and the item stays on the server.
 export function createTakeOfflineInPlace({
   SyncStillSavingError,
   takeCloudOffline,
@@ -50,7 +52,8 @@ export function createTakeOfflineInPlace({
       try {
         await takeCloudOffline(documentId, ownerId, null, () => latest.current.hasUnsavedChanges());
       } catch (e) {
-        latest.current.setDocumentServerStored(true);
+        // Kept here as well, and so saved here.
+        if (!(e instanceof BothCopiesError)) latest.current.setDocumentServerStored(true);
         throw e;
       }
       // A template picked now has no server folder to go to.

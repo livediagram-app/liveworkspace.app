@@ -1,5 +1,6 @@
 import { ApiError } from '@liveworkspace/workbench/lib/api/api-error';
 import { SessionTokenUnavailableError } from '@liveworkspace/workbench/lib/api/core';
+import { MOVE_WAIT_MS } from '@liveworkspace/workbench/lib/offline/item-moves';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { nounCapitalised, type Bound } from './bindings';
 
@@ -52,7 +53,15 @@ export const apiCoreMock = (): object => ({
   ApiError,
   SessionTokenUnavailableError,
   apiDelete,
+  apiHeaders: async () => ({}),
+  // Take Offline asks the server itself after a delete that failed: what it says of its copy.
+  apiFetch: async () => {
+    if (cloud.status === null) throw new Error('offline');
+    return new Response(null, { status: cloud.status });
+  },
 });
+/** What the server answers of the item, null for nothing at all. */
+export const cloud: { status: number | null } = { status: 200 };
 
 const images: Mocks<'embedTabImages' | 'uploadEmbeddedImages'> = {
   embedTabImages: vi.fn(async (tabs: unknown) => tabs),
@@ -104,10 +113,7 @@ const componentsApi: Mocks<'apiLoadComponents' | 'cloudPutComponent'> = {
 };
 export const componentsApiMock = (): object => componentsApi;
 
-type Convert = Bound<
-  [id: string, owner: string, teamId?: null, saving?: () => boolean],
-  Promise<unknown>
->;
+type Saving = () => boolean;
 
 export type OfflineConvertBindings = {
   /** The header that tells the api a delete is a move (`DOCUMENT_CONVERSION_HEADER`). */
@@ -115,9 +121,12 @@ export type OfflineConvertBindings = {
   convert: {
     ConversionInProgressError: new () => Error;
     conversionInProgress: (id: string) => boolean;
-    saveOfflineToCloud: Convert;
+    saveOfflineToCloud: Bound<[id: string, owner: string, saving?: Saving], Promise<unknown>>;
     syncFailureMessage: (error: unknown) => string;
-    takeCloudOffline: Convert;
+    takeCloudOffline: Bound<
+      [id: string, owner: string, shareCode?: null, saving?: Saving],
+      Promise<unknown>
+    >;
   };
   OfflineSyncIncompleteError: new (reason: 'kept_changing') => Error;
   /** Whether a presentation deck goes with the item, or an old record's is left behind. */
@@ -148,6 +157,7 @@ export function describeOfflineConvert({
   beforeEach(() => {
     calls.length = 0;
     states.length = 0;
+    cloud.status = 200;
     vi.clearAllMocks();
   });
 
@@ -288,6 +298,17 @@ export function describeOfflineConvert({
   });
 
   describe('takeCloudOffline (cloud -> offline)', () => {
+    // The move, with the record it put here as it stands when it goes to take it back.
+    const takeWithRecord = (
+      now: (rec: { savedAt: number }) => object = (rec) => rec,
+    ): Promise<unknown> => {
+      store.offlinePutRecord.mockImplementationOnce(async (rec: { savedAt: number }) => {
+        calls.push('offlinePutRecord');
+        states.push(now(rec));
+      });
+      return takeCloudOffline('d1', 'owner');
+    };
+
     // docs/specs/006-document/offline-mode.md "Take offline": the server's copy is deleted, so it must hold nothing the copy here does not.
     it('makes the copy again when something was saved while it was made', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -312,7 +333,7 @@ export function describeOfflineConvert({
         const taken = expect(takeCloudOffline('d1', 'owner', null, () => true)).rejects.toThrow(
           'Try again in a moment',
         );
-        await vi.advanceTimersByTimeAsync(5_000);
+        await vi.advanceTimersByTimeAsync(MOVE_WAIT_MS + 1_000);
         await taken;
         expect(calls).toEqual([]);
       } finally {
@@ -352,16 +373,40 @@ export function describeOfflineConvert({
       // Both copies registered under one id would shadow the live cloud document
       // behind a stale offline fork. Data-safe: the server still holds it all.
       apiDelete.mockRejectedValueOnce(new Error('500'));
-      await expect(takeCloudOffline('d1', 'owner')).rejects.toThrow();
-      expect(store.offlineDeleteItem).toHaveBeenCalledWith('d1');
+      await expect(takeWithRecord()).rejects.toThrow('500');
+      expect(store.offlineDeleteIfUnchanged).toHaveBeenCalledWith('d1', expect.any(Function));
+      expect(calls).toEqual(['offlinePutRecord', 'offlineDeleteItem']);
     });
 
-    it('still surfaces the delete failure even if the rollback also fails', async () => {
-      // The rollback is best-effort; the caller must not be told the conversion
-      // succeeded because the cleanup threw on the way out.
+    // docs/specs/006-document/offline-mode.md "Edits made while it moves": a delete whose answer was lost may have been
+    // done, and then the copy here is the only one.
+    it('keeps the local copy when the server has none any more, and the move is done', async () => {
+      apiDelete.mockRejectedValueOnce(new Error('connection lost'));
+      cloud.status = 404;
+      await takeWithRecord();
+      expect(store.offlineDeleteIfUnchanged).not.toHaveBeenCalled();
+    });
+
+    it('keeps both copies, saying so, when the server cannot say', async () => {
+      apiDelete.mockRejectedValueOnce(new Error('connection lost'));
+      cloud.status = null;
+      await expect(takeWithRecord()).rejects.toThrow(/This browser has a full copy/);
+      expect(store.offlineDeleteIfUnchanged).not.toHaveBeenCalled();
+    });
+
+    it('keeps both copies when a closing tab wrote its last edit to the one here', async () => {
       apiDelete.mockRejectedValueOnce(new Error('500'));
-      store.offlineDeleteItem.mockRejectedValueOnce(new Error('idb gone'));
-      await expect(takeCloudOffline('d1', 'owner')).rejects.toThrow('500');
+      await expect(takeWithRecord((rec) => ({ ...rec, savedAt: rec.savedAt + 1 }))).rejects.toThrow(
+        /This browser has a full copy/,
+      );
+      expect(calls).toEqual(['offlinePutRecord']);
+    });
+
+    it('says both copies are left when the rollback also fails', async () => {
+      // The caller must not be told the conversion succeeded because the cleanup threw on the way out.
+      apiDelete.mockRejectedValueOnce(new Error('500'));
+      store.offlineDeleteIfUnchanged.mockRejectedValueOnce(new Error('idb gone'));
+      await expect(takeCloudOffline('d1', 'owner')).rejects.toThrow(/This browser has a full copy/);
     });
 
     it('refuses an item the server does not have', async () => {

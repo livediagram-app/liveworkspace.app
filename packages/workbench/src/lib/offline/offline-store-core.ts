@@ -8,6 +8,8 @@ import {
   dropThisBrowserPress,
   keepThisBrowserPress,
 } from '@liveworkspace/explorer/this-browser-pressed';
+import { ontoStoredTab } from './edit-rule';
+import { noteMoved } from './item-moves';
 import { isLeaving, onLeaving } from './leaving';
 import {
   createUnsavedEdits,
@@ -176,6 +178,9 @@ export function createOfflineStore<
 >(config: OfflineStoreConfig<Rec, Tab, Item, Summary>) {
   const { backend } = config;
   const unsaved = createUnsavedEdits<Tab, Rec>(config.unsaved);
+  // The tabs whose stored copy is what this browser tab last put there, and the record's save time that was true at: one
+  // that moved on was written by another tab since.
+  const ownCopies = new Map<string, { at: number; tabs: Set<string> }>();
 
   // Every mutation rewrites the WHOLE record after reading it, so two concurrent ops (two tab autosaves, or a tab
   // save racing a rename) could each read the same snapshot and the later put would silently drop the earlier
@@ -206,7 +211,12 @@ export function createOfflineStore<
     return backend()
       .update(id, (rec) => (after = change((before = rec))))
       .then(() => {
-        if (after && after !== 'delete') unsaved.noteWrite(before, after);
+        if (after && after !== 'delete') {
+          unsaved.noteWrite(before, after);
+          const own = ownCopies.get(id);
+          if (own && own.at !== before?.savedAt) own.tabs.clear();
+          if (own) own.at = after.savedAt;
+        }
         config.noteThisBrowser(id, after);
       });
   }
@@ -220,7 +230,11 @@ export function createOfflineStore<
       let missing = false;
       await offlineUpdateRecord(id, (rec) => {
         missing = rec === undefined;
-        return writable(rec) ? change(rec) : undefined;
+        if (!writable(rec)) return undefined;
+        const next = change(rec);
+        // Two writes in one millisecond, from two tabs, are two save times: a sync and another tab tell by it that
+        // something was written.
+        return next.savedAt > rec.savedAt ? next : { ...next, savedAt: rec.savedAt + 1 };
       });
       if (missing && config.isOfflineIdSync(id)) {
         config.forgetId(id);
@@ -281,11 +295,42 @@ export function createOfflineStore<
       console.warn('[offline-store] last edits not put back', { error: String(err) });
     });
 
-  /** One tab's save (the autosave's). */
-  async function saveTab(id: string, tab: Tab, now: number): Promise<void> {
-    await unsaved.track(id, { tabs: [tab] }, now, () =>
-      writeLive(id, (rec) => config.unsaved.upsertTab(rec, tab, now)),
-    );
+  // One tab into the record. Where another tab of this browser saved it since this one read it, only what changed here
+  // goes in, over what is stored (offline-mode.md "Two tabs of one browser"): put in whole, this tab's older copy went
+  // over the other's work.
+  async function putTab(
+    id: string,
+    tab: Tab,
+    base: Tab | undefined,
+    now: number,
+    apart = false,
+  ): Promise<void> {
+    const own = ownCopies.get(id) ?? { at: -1, tabs: new Set<string>() };
+    ownCopies.set(id, own);
+    let whole = true;
+    await writeLive(id, (rec) => {
+      const stored = rec.tabs.find((t) => t.id === tab.id);
+      whole = true;
+      if (!stored || !base || (own.at === rec.savedAt && own.tabs.has(tab.id)))
+        return config.unsaved.upsertTab(rec, tab, now);
+      const there = config.migrateTab(stored);
+      whole = JSON.stringify(there) === JSON.stringify(base);
+      const next = whole ? tab : (ontoStoredTab(there, tab, base) ?? tab);
+      return config.unsaved.upsertTab(rec, next, now);
+    });
+    if (whole && !apart) own.tabs.add(tab.id);
+  }
+
+  /** One tab's save (the autosave's). `base`: the tab as this browser tab last had it saved, which is what it changed it
+   *  from; left out for a tab nobody else can have written. `apart`: what is put there is not what the screen shows. */
+  async function saveTab(
+    id: string,
+    tab: Tab,
+    now: number,
+    base?: Tab,
+    { apart }: { apart: boolean } = { apart: false },
+  ): Promise<void> {
+    await unsaved.track(id, { tabs: [tab] }, now, () => putTab(id, tab, base, now, apart));
     // What this page kept as it seemed to go ("Leave site?" answered with Stay) is older than this.
     unsaved.dropMineBefore(id, now);
   }
@@ -301,8 +346,13 @@ export function createOfflineStore<
   }
 
   /** What is unsaved as the page goes: kept at once, then written as any save, which a closing page may not live to
-   *  see land. Never awaited, never throws. */
-  function flush(id: string, change: UnsavedChange<Tab>, now: number): void {
+   *  see land. Never awaited, never throws. `bases`: the tabs as last saved from here. */
+  function flush(
+    id: string,
+    change: UnsavedChange<Tab>,
+    now: number,
+    bases: readonly Tab[] = [],
+  ): void {
     const kept = unsaved.keep(id, change, now);
     // A tab whose files are still on their way is not written before them: the next read puts it back once they are in.
     const waits = new Set(kept ? change.tabs?.filter((t) => config.files?.onTheWay(t)) : []);
@@ -311,7 +361,12 @@ export function createOfflineStore<
         .filter((t) => !waits.has(t))
         .map((t) =>
           unsaved.track(id, { tabs: [t] }, now, () =>
-            writeLive(id, (rec) => config.unsaved.upsertTab(rec, t, now)),
+            putTab(
+              id,
+              t,
+              bases.find((b) => b.id === t.id),
+              now,
+            ),
           ),
         ),
       ...(change.deletedIds ?? []).map((tabId) => deleteTab(id, tabId, now)),
@@ -393,6 +448,7 @@ export function createOfflineStore<
   // A whole record replaces whatever was unsaved under its id, and a delete of the one before it.
   async function putRecord(rec: Rec): Promise<void> {
     await backend().put(rec);
+    ownCopies.delete(rec.id);
     unsaved.drop(rec.id);
     dropThisBrowserPress(config.unsaved.store, rec.id);
     unsaved.noteRecord(rec, true);
@@ -438,6 +494,31 @@ export function createOfflineStore<
   ): Promise<OfflineDeleteOutcome<Rec>> {
     // Another window may have closed on an edit since the upload was read: then the record differs, and is sent again.
     await settleUnsaved(id);
+    const found = await deleteUnlessChanged(id, unchanged);
+    if (found.outcome === 'changed') return found;
+    // Said before anything else: a tab closing from here on sends its last edit to the server.
+    if (found.outcome === 'deleted') noteMoved(id, 'server');
+    config.forgetId(id);
+    // One that closed just before it could be told left its edit for a record that has gone: back with it, and again.
+    if (found.outcome === 'deleted' && unsaved.has(id)) {
+      await backend().put(found.rec);
+      noteMoved(id, 'here');
+      config.rememberId(id);
+      await settleUnsaved(id);
+      const again = await deleteUnlessChanged(id, unchanged);
+      if (again.outcome === 'changed') return again;
+      noteMoved(id, 'server');
+      config.forgetId(id);
+    }
+    unsaved.drop(id);
+    ownCopies.delete(id);
+    return found;
+  }
+
+  function deleteUnlessChanged(
+    id: string,
+    unchanged: (rec: Rec) => boolean,
+  ): Promise<OfflineDeleteOutcome<Rec>> {
     return serializeOfflineWrite(async () => {
       let found = { outcome: 'missing' } as OfflineDeleteOutcome<Rec>;
       await offlineUpdateRecord(id, (rec) => {
@@ -446,10 +527,6 @@ export function createOfflineStore<
         found = { outcome: same ? 'deleted' : 'changed', rec };
         return same ? 'delete' : undefined;
       });
-      if (found.outcome !== 'changed') {
-        unsaved.drop(id);
-        config.forgetId(id);
-      }
       return found;
     });
   }

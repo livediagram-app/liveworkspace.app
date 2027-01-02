@@ -3,10 +3,12 @@
 // noted (the changeset-seen map), or what its own saves were answered with, whichever is later. Kept
 // apart from changeset-seen, which says which changesets this editor has applied: a save's revision
 // may include changesets the api merged that the editor has not received yet.
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { onLeftServer } from '../../lib/offline/item-moves';
 
 export function useTabRevisions(seen: ReadonlyMap<string, number>) {
   const savedRef = useRef(new Map<string, number>());
+  useEffect(() => onLeftServer(() => savedRef.current.clear()), []);
   const noteSaved = useCallback((tabId: string, rev: number) => {
     const saved = savedRef.current;
     if ((saved.get(tabId) ?? -1) < rev) saved.set(tabId, rev);
