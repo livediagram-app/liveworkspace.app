@@ -77,6 +77,13 @@ async function save(page: Page) {
   await page.getByRole('button', { name: 'Sync Canvas' }).click();
 }
 
+// The Share dialog stays open over the canvas once it has synced.
+async function closeShare(page: Page) {
+  const dialog = page.getByRole('dialog', { name: /^Share / });
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(dialog).toBeHidden();
+}
+
 const sorted = async (read: Promise<(string | undefined)[]>) => (await read).sort();
 
 test('the second tab’s edits are in the canvas after the first tab saves it to the server', async ({
@@ -115,7 +122,7 @@ test('the second tab’s edits are in the canvas after the first tab saves it to
   const all = ['circle', 'diamond', 'hexagon', 'square', 'triangle'];
   await expect.poll(() => sorted(storedOf(page)), { timeout: 20_000 }).toEqual(all);
   // Both tabs follow it, so an edit in the first goes over nothing the second made.
-  await page.keyboard.press('Escape');
+  await closeShare(page);
   await expect(shapes(page, 'Hexagon')).toHaveCount(1);
   await add(page, 'Square', { x: 900, y: 480 });
   await expect.poll(() => sorted(storedOf(page))).toEqual([...all, 'square'].sort());
@@ -132,7 +139,7 @@ test('an edit made in the second tab just before the save is in the canvas', asy
   await add(other, 'Circle');
   await save(page);
   await expect(page.getByText(/^Synced\./)).toBeVisible({ timeout: 20_000 });
-  await page.keyboard.press('Escape');
+  await closeShare(page);
   await add(page, 'Diamond');
   await page.waitForTimeout(2_500);
   expect(await sorted(storedOf(page))).toEqual(['circle', 'diamond', 'square']);
