@@ -25,6 +25,13 @@ app's commands are that app's (`<app>/docs/specs/015-api/blueprints/cli.md`).
 | `../.github/scripts/cli-release.mjs` (+ test) | The release (CLI-S3)                                                                                                                                                                                 |
 | `../.github/workflows/deploy-production.yml`  | The `cli` job: after `deploy`, `id-token: write`, npm 11.21.3, then the release script; a commit without the script or `apps/cli` publishes nothing                                                  |
 
+## Files from `api`
+
+`../packages/cli-kit/src/app/answer.ts`: `readAnswer` (called by `callApi`) sorts an answer into `{ text, status }` or
+a `FileAnswer` `{ bytes, type, status }`; `writeFile` (called by `createRun` instead of `render`) refuses or writes it
+through `CliIo.stdoutBytes`, which `nodeIo()` resolves once `process.stdout` has taken the bytes. A closed pipe is
+`runBin`'s, as for text.
+
 ## Decisions
 
 - **CLI-S1, the version.** `SUITE.version` is `__LIVEWORKSPACE_CLI_VERSION__` when the build defines it, else the
@@ -60,4 +67,5 @@ app's commands are that app's (`<app>/docs/specs/015-api/blueprints/cli.md`).
 | Each app over the suite's paths and client                       | each app's `apps/cli` suites (`testing/suites/*`)   |
 | The release decision, file comparison, provenance, first publish | `../.github/scripts/cli-release.test.mjs`           |
 | The OAuth client                                                 | `apps/mcp/src/oauth.test.ts`                        |
+| A file from `api` byte for byte into a file and a pipe           | `apps/cli/src/api-file.test.ts` (the built command) |
 | The package packs                                                | CI's Build: `npm pack --dry-run` in `apps/cli/dist` |

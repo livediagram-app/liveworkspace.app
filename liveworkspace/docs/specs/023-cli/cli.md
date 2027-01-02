@@ -103,6 +103,21 @@ included) and `update.json`. The usage count's notice is said once for every app
 app and how to turn the count off, and its state is `~/.cache/liveworkspace/state.json`. `LIVEWORKSPACE_DEBUG`, `LIVEWORKSPACE_TELEMETRY` and `LIVEWORKSPACE_NO_UPDATE_CHECK`
 apply to every app; each app's own names (`LIVEDIAGRAM_DEBUG`, …) keep working beside them.
 
+## Files from `api`
+
+`api` prints an answer by its `Content-Type`:
+
+- **Text** (`text/*`, JSON with `application/json` or `+json`, XML with `+xml` too, SVG, JavaScript) prints as text,
+  with a final newline.
+- **Anything else is a file** (a picture, a PDF, a zip): its bytes are written to stdout as they came, nothing added,
+  so `api GET /images/<id> > photo.png` is the original. The command waits for stdout to take them all, so a slow
+  pipe never cuts the end off.
+- **No `Content-Type`**: text when the bytes are valid UTF-8, else a file.
+- **A terminal is never sprayed.** With a terminal on stdout a file prints nothing: a usage error (exit 2) names its
+  type and size ("That is a file (image/png, 48 KB), not text") and hints the same command with `> file`.
+- `--json`, with or without fields, refuses a file the same way. `-q` changes nothing.
+- An error answer (status 400 and up) prints as text whatever its type, and sets the exit code.
+
 ## Every app's requests
 
 - **A rate limit is waited out.** A `429` answer with `rate_limited` is tried again after 5, 15 and 30 seconds
