@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 type Row = { id: string; title: string };
 
 const ROW =
-  'relative -ml-3 flex min-h-11 items-center rounded-[10px] px-3 text-[15px] leading-snug text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-600 dark:text-white dark:hover:bg-slate-800 aria-[current=location]:bg-slate-100 aria-[current=location]:font-semibold dark:aria-[current=location]:bg-slate-800';
+  'relative -ml-3 flex min-h-11 items-center rounded-[10px] px-3 py-1.5 text-[15px] leading-snug text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-600 dark:text-white dark:hover:bg-slate-800 aria-[current=location]:bg-slate-100 aria-[current=location]:font-semibold dark:aria-[current=location]:bg-slate-800';
 
 function useCurrent(rows: readonly Row[]): string | null {
   const [current, setCurrent] = useState<string | null>(null);
