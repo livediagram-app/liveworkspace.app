@@ -79,6 +79,8 @@ Ctrl-C, or SIGTERM from a process manager, stops a command that runs until you s
 
 `api` calls any route on the app's API, signed in as you, for anything the commands do not cover yet. Give the path after `/api` (a leading `/api` is dropped for you), and `--body` a file or `-` for stdin. It prints the response body, and an error answer sets the exit code above.
 
+A file, such as a picture or a PDF, is written exactly as stored, so send it to a file: `api GET /images/<id> > photo.png`. In a terminal the CLI prints nothing of it and tells you its type and size, and `--json` refuses it too.
+
 <AppNote app="livediagram">
 
 ```bash
