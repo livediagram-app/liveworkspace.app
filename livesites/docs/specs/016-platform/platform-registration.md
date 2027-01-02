@@ -20,7 +20,7 @@ livesites was registered **listed, held**: every list a person sees names it fro
 liveworkspace.app's front door, the Explorer, the Settings panel, the status page, the sign-in email), as
 liveknowledge's registration did, and its CI group was `held: true` until the launch change lifted it.
 
-livesites is live and **hidden in three places only: site headers, app switchers and footers**. Everywhere else it is
+livesites is live and **hidden in two places only: site headers and footers**. Everywhere else it is
 listed as every other app is ([Where livesites is listed](#where-livesites-is-listed)).
 
 **Specs first.** Registering an app changes platform code under `packages/` and `liveworkspace/`, which is a platform
@@ -49,7 +49,8 @@ change: it updated [liveworkspace/docs/specs](../../../../liveworkspace/docs/spe
 Thomas, 2026-12-30: "The only places that we should be hiding it right now is in the headers, app switches, and also the
 footer. So it should everywhere else should be comparable with other apps." The rule and its one switch are in
 [Hidden in some places](../../../../liveworkspace/docs/specs/002-architecture/integrating-an-app.md#hidden-in-some-places).
-It holds on staging and in production; a local stack hides nothing.
+It holds on staging and in production; a local stack hides nothing. livesites joined the app switchers, under Knowledge,
+when they grouped the apps (Work Tracker 2202).
 
 "Listed now" is a list that held livesites back on staging and in production until this change. "Already" listed it.
 
@@ -57,13 +58,12 @@ It holds on staging and in production; a local stack hides nothing.
 
 | Place                                       | File                                                                    | What changed       |
 | ------------------------------------------- | ----------------------------------------------------------------------- | ------------------ |
-| Every site's app switcher, its phone card   | `packages/ui/src/SiteSwitcher.tsx` (`switcher`)                         | Asks for its place |
 | The Explorer's and Community's header logo  | `liveworkspace/apps/site/components/AppPageHeader.tsx` (`header`)       | Asks for its place |
 | liveworkspace.app's footer, Our Apps        | `liveworkspace/apps/site/components/Footer.tsx` (`footer`)              | Asks for its place |
 | The help centre's footer, Help for Each App | `liveworkspace/apps/help/editions/all/components/Footer.tsx` (`footer`) | Asks for its place |
 
 The products' own headers and footers (`packages/ui` `SiteHeader`, `SiteFooter`, `ProductNav`), liveworkspace.app's
-header menus and the help centre's headers name no app but their own, besides the switcher.
+header menus and the help centre's headers name no app but their own, besides the switcher, which lists livesites under Knowledge.
 
 ### Shown
 

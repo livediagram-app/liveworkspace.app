@@ -120,9 +120,37 @@ row is unchanged. With the card
 open, a tap on the logo is not intercepted and follows the link. Outside taps close it through `useClickOutside`, as
 before.
 
+### The categories (`packages/sites/src/index.ts`, `packages/ui/src/rail-list/`)
+
+`APP_CATEGORIES` names the categories in order, `AppSite` (`Site` plus a required `category` and `makes`) is an app's
+row, and `appsByCategory` groups a list of them, leaving out an empty category. Two shared parts draw them:
+
+- `RailList`: a rail with the chosen group's list beside it, and an optional foot. Used by the switcher's card and the
+  Explorer's Which Apps panel. Every group's list is in the same grid cell, the others `invisible` and `inert`. A mouse
+  over a rail row shows its group after `RAIL_HOVER_MS` (120); focus shows it at once; a touch never does by hovering.
+- `TabBar`: the bar of tabs, as a tab list or, inside a menu, as `menuitemradio`s. Used by the switcher on a phone, the
+  Explorer's sheet, and the front door's orbit (`look="hero"`).
+
+The switcher is in every page's first load, so its phone form (`TabbedLists`, with `TabBar`) is a chunk of its own, fetched
+once a phone's page is up; a tap that beats it opens the wide form.
+
+Arrow keys are `moveInRows` (`rows.ts`): a control carries `data-arrow`, and its line of controls `data-arrow-row`. The
+switcher's card is still one `useMenu` menu: the arrows are taken on the way down, before `useMenu` sees them, which keeps
+Escape, Tab, Enter and typing.
+
+`packages/sites/src/fourteen-apps-testing.ts` is a list of fourteen apps (five, five and four) for tests and pictures
+alone; `SiteSwitcher`, `HubArt` and `HeaderScope` take it as `sites`. Nothing that ships imports it.
+
+### The orbit (`components/landing/HubArt.tsx`, `HubStage.tsx`)
+
+`HubArt` is a server component: it draws every category's tiles, lines and glows, and hands them to `HubStage`, the one
+client part, which holds which category shows. `HubStage` waits `HUB_TURN_MS` (4500) between categories, and only while
+nothing is picked, pressed still, pointed at, focused, hidden, off the screen or under reduced motion (`useWhileSeen`
+from `@liveworkspace/brand`). `lw-stream` moves each line's dashes by `transform`, one dash and gap at a time.
+
 ### The current site's row (`packages/ui/src/SiteSwitcher.tsx`)
 
-A click on the current site's row, its preview pane or the phone's account strip is cancelled (`preventDefault`) and
+A click on the current site's row is cancelled (`preventDefault`) and
 only closes the card when the link's address, resolved against the page's, is the page's own (origin, path and query;
 the hash ignored): `isThisPage(href)`. A modified click (Cmd, Ctrl, Shift, Alt or a middle button) is never
 cancelled. No header passes `hrefFor` on the Explorer, so every row there is the site's home (Work Tracker 1866).

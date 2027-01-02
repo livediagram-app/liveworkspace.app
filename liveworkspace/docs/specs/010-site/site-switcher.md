@@ -2,29 +2,29 @@
 
 Every app's public and Explorer headers carry one way to move between liveworkspace's sites: **hover the
 logo** (on a touch screen, tap it). A card
-drops down from it: a list of the sites on the left and a preview pane on the right. Each row is
-one line, the site's prism and its name without ".app", and is one click to that site. The apps come
-first, then a divider, then **liveworkspace**, the account every app shares. The app you're on is
-marked "here".
+drops down from it: the three **categories** of apps down the left, the chosen category's apps on the right, and
+**liveworkspace**, the account every app shares, across the foot. Each app is one click away. The site you're on is
+marked "You're here".
 
 ## The card
 
-The list stayed short as apps were added: one 34px line per site, where it was a name and a
-pitch under it, so the card grew past the first fold once there were seven (November 2026).
+The apps are grouped, so the card keeps one short shape however many apps there are (Work Tracker 2202; owner: "It's
+going to become a very long list"). [The list](#the-list) says which category each app is in.
 
-- **Preview pane**: the site you point at, or move to with the keyboard, shows on the right:
-  its prism large, its name, its one-line pitch and an Open button, tinted with its accent. It
-  starts on (and returns to) the site you're on, whose button reads "You're here". The pane is a
-  link to the same place as its row, so a click on it works too; it is hidden from assistive
-  technology and the tab order, since the row already is that link.
-- **Pitches still reach everyone**: each row carries its pitch as its accessible description, so
-  a screen reader reads it with the name.
-- **On a phone** (below `sm`), where nothing hovers, the card spans the screen and has no
-  preview pane: liveworkspace is a tinted strip across the top, with its pitch, and the apps sit
-  below it in two columns of 44px tap targets (one column under 360px, where the longer names
-  would be cut), the one you're on shaded. A tap on a tile or the
-  strip goes to that site. liveworkspace's list row is hidden there (the strip stands in for it)
-  but kept for a screen reader.
+- **The rail** (left, 13rem, on a pale slate ground): one row a category, its name over its apps' small logos,
+  overlapped. The chosen one is a raised white row with a chevron. Pointing at a row chooses it after a short wait
+  (120 ms), so a pointer on its way to the apps can cross another row without changing it. Focus and a press choose it at
+  once.
+- **The apps** (right): the chosen category's, one a row: the prism, the name with "live" in the app's colour, and one
+  line of what it makes ("Boards · sheets · forms"). There is no preview pane: each row says it all.
+- **The foot**: liveworkspace, "One account across every app", on a soft grey wash.
+- **It opens on the category of the site you're on**, and on Work from liveworkspace.app.
+- **One height**: every category's apps are laid in the same place, the others unseen, so the card is as tall as the
+  longest category and nothing moves as you look through them. A category with one or two apps leaves white space.
+- **Every link is in the page**: the unseen categories' links are in the HTML too, out of reach of the keyboard and
+  a screen reader (`inert`) until their category is chosen. The rail's logos are drawn when the card is first wanted.
+- **On a phone** (below `sm`) the card spans the screen: liveworkspace across the top, the categories as a bar of
+  tabs under it, then the chosen category's apps, every row at least 44px tall.
 
 It replaced each app's section switcher, the "Home / Editor / Explorer / Help / …" menu beside the
 logo (October 2026). An app's own surfaces are still linked from its pages: the header's call to
@@ -60,8 +60,11 @@ step for the Explorer or a landing page, one click away through the logo (Novemb
   touch screen (an iPad with a trackpad) keeps the pointer behaviour, decided by the input each
   press actually used. The logo and the chevron are each a tap target at least 44px tall
   (`touch-target-y`), so the logo, its name and the chevron together make one wide target.
-- **Keyboard**: the chevron is a menu button. Tab reaches it after the logo; Enter, Space or an
-  arrow opens the card with focus on the first site, arrows move between sites, Escape closes it
+- **Keyboard**: the chevron is a menu button. Tab reaches it after the logo; Enter, Space or Down
+  opens the card with focus on the chosen category (Up opens it on liveworkspace). Up and Down move in a column, on to
+  liveworkspace at its end and round again; Right goes from a category to its apps and Left comes back; Home and End go
+  to a column's ends. On a phone Left and Right move along the tabs, and Up and Down between the tabs and the apps.
+  Tab leaves the card, Escape closes it
   and returns focus to the chevron. Enter on the logo still goes home.
 - Sites are plain links to each site's own origin (`https://www.livediagram.app`, …; app links always use `www.`), since every site
   is a different origin.
@@ -87,8 +90,8 @@ the apps' work on the Explorer is the header's Which apps picker's job.
 
 ## The current site's row
 
-The row of the site you're on is marked "here" (`aria-current="page"`). When it leads to the page already open (the
-same address, the hash aside), a click on it, on its preview pane or on the phone's liveworkspace strip only closes the
+The row of the site you're on is marked "You're here" (`aria-current="page"`). When it leads to the page already open (the
+same address, the hash aside), a click on it only closes the
 card: it never reloads the page. Anywhere else (the Explorer, whose liveworkspace row leads to liveworkspace.app's
 home) it is a link like any other.
 
@@ -103,10 +106,27 @@ app's; the search is the gallery's). The app whose address the page is on is the
 ## The list
 
 `@liveworkspace/sites` (`packages/sites`) holds the list: each site's name, URL, one-line pitch and
-accent colour. Every app's switcher reads it, so adding an app is one row there, not an edit in each
-app. **livesites is hidden here for now**, on staging and in production: the switcher asks for the `switcher` place
-([Hidden in some places](../002-architecture/integrating-an-app.md#hidden-in-some-places)), so on livesites's own pages
-the preview pane still names it and the list does not. A local stack lists it. It lists livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livemanage (`APP_SITES`; livehuddle's
+accent colour, and each app's **category** and what it makes. Every app's switcher reads it, so adding an app is one row
+there, not an edit in each app.
+
+**The categories** are `APP_CATEGORIES`, beside the list, in the order they show. An app's row names its own
+(`category`), and the type asks for it, so a new app can't be added without one. `appsByCategory(apps)` groups any list
+of apps; a category with nothing to show is left out. The switcher, the front door's orbit
+([site.md](site.md#the-front-door-)) and the Explorer's Which Apps
+([one-explorer.md](../004-index/one-explorer.md#which-apps-by-category)) all read it.
+
+| Category      | Apps                                    |
+| ------------- | --------------------------------------- |
+| **Work**      | livediagram, liveplanner, livedesign    |
+| **Knowledge** | livedocuments, liveknowledge, livesites |
+| **People**    | livehuddle, livemanage                  |
+
+`makes` is the row's line of what the app makes ("Diagrams · whiteboards · mind maps"), read by the same three places.
+The `pitch` stays for everywhere else.
+
+The switcher asks for the `switcher` place
+([Hidden in some places](../002-architecture/integrating-an-app.md#hidden-in-some-places)); no app is hidden there today.
+It lists livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livemanage (`APP_SITES`; livehuddle's
 row, pitch "Meet up in shared Spaces", emerald `#10b981`, deep `#047857`, light `#34d399`, since its launch;
 liveknowledge's, pitch "A team knowledgebase, for people and for AI", lime `#84cc16`, deep `#3f6212`, light `#a3e635`,
 since its registration; livesites's, pitch "Build and publish websites from your work", cyan `#06b6d4`, deep `#155e75`,
