@@ -11,7 +11,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="site/breakpoints-and-overrides" title="Breakpoints and Overrides" description="Show a page on any device, and change one breakpoint without the others." categoryTitle="Your Site" categorySlug="site">
 
-Every page of a site is laid out at three **breakpoints**: **Desktop** at 1024 pixels wide and more, **Tablet** from 640 to 1023, and **Phone** under 640. The canvas shows the page on one device at a time, as large as the room between the sidebars allows.
+Every page of a site is laid out at three **breakpoints**: **Desktop** at 1024 pixels wide and more, **Tablet** from 640 to 1023, and **Phone** under 640. The canvas shows the page on one device at a time, in a drawing of that device, as large as the room on the canvas allows.
 
 ## Choosing a Device
 
@@ -22,7 +22,20 @@ The **device selector** at the far left of the toolbar at the top shows the devi
 - **Phone**: iPhone Duo Folded, iPhone 17 Pro Max, Pixel 10, Galaxy Z Fold7 Folded, iPhone 17, iPhone 17e, iPhone SE and Galaxy S25.
 - **Custom**: type your own **Width** and **Height**.
 
-**Portrait** and **Landscape**, at the foot of the list, turn the device; turning a phone to Landscape can move it into Tablet, and the list says so. Press **1**, **2** or **3** for Desktop 1440, iPad Pro 11" or iPhone 17. A dashed line across the page marks the device's height, the fold: what a visitor sees before scrolling. Your choice is remembered for each site; on a phone the editor starts on iPhone 17.
+**Portrait** and **Landscape**, at the foot of the list, turn the device; turning a phone to Landscape can move it into Tablet, and the list says so. Press **1**, **2** or **3** for Desktop 1440, iPad Pro 11" or iPhone 17. Your choice is remembered for each site; on a phone the editor starts on iPhone 17.
+
+## The Device Around the Page
+
+Each device in the list is drawn around your page, with its own edges, corners, buttons and camera: an iPhone 17 looks close to an iPhone 17, and a Pixel 10 to a Pixel 10. It is silver in the light editor and graphite in the dark one.
+
+- **Scroll** and the device stays where it is while the page moves through it, so its screen always shows what a visitor sees at once. The rest of the page is dimmed.
+- **Click the dimmed page** to select something there. It comes onto the screen.
+- **Screen 3 of 7**, at the bottom left, says how far down the page you are. **Previous Screen** and **Next Screen** move one screen at a time.
+- **Anything under the camera or a rounded corner** can still be clicked. The camera turns to a dashed outline when you point at it or select what is under it.
+
+**Custom** has no device: the page is a plain sheet, and a dashed line marks the height you typed, which is what a visitor sees before scrolling. In the editor on a phone, every device is a slim ring around the page.
+
+[Preview](/help/publishing/publish-your-site/) shows your site on the same device. **Full Window** in its bar takes the device away. The device is only there to help you design: it is never part of your published site.
 
 <Figure caption="The same page at Desktop, Tablet and Phone, its row of four cards becoming two across, then one column.">
   <BreakpointsScene />
@@ -30,7 +43,7 @@ The **device selector** at the far left of the toolbar at the top shows the devi
 
 ## Which Breakpoint You Are Editing
 
-The breakpoint the device falls in is the one you edit. Every change of device, a turn or a custom size zooms the page to fit its whole width between the sidebars, its top at the top, and never past 100%, so a phone is drawn at its own size. What you selected stays selected.
+The breakpoint the device falls in is the one you edit. Every change of device, a turn or a custom size zooms to fit the whole device on the canvas, with the top of the page showing, and never past 100%. What you selected stays selected.
 
 The **Design** panel's first line says which breakpoint you are editing: at Desktop, "The base for every size"; at Tablet or Phone, "Changes here override Desktop", or what the breakpoint has of its own with **Reset to Desktop** to clear it. To edit another breakpoint, choose a device in it.
 
