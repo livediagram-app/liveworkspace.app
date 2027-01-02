@@ -39,6 +39,7 @@ import { PublishReader } from './PublishReader';
 import { PublishSpeed } from './PublishSpeed';
 import { PanelHeading, Reveal } from './publish-ui';
 import { SitePictures } from './pictures/SitePictures';
+import { PublishOffers } from '../offers/lazy';
 import { TIMED_APART, TimedSections } from '../timed/TimedSections';
 import { useShowProblem } from './useShowProblem';
 
@@ -259,6 +260,7 @@ function PublishPanel({
         ) : null}
       </div>
       {status.state !== 'never' ? <ChangedSourcesToPublish /> : null}
+      {status.state === 'live' && !running ? <PublishOffers status={status} /> : null}
       {status.liveBuild && status.state !== 'never' ? (
         <PublishSpeed build={status.liveBuild} />
       ) : null}

@@ -86,11 +86,12 @@ export function nextPublishWords(
 const sameDay = (a: number, b: number): boolean =>
   new Date(a).toDateString() === new Date(b).toDateString();
 
-/** A moment as people say it: "today at 10:42", "yesterday at 10:42", "3 January at 10:42". */
+/** A moment as people say it: "today at 10:42", "yesterday at 10:42", "tomorrow at 17:00", "3 January at 10:42". */
 export function momentWords(at: number, now: number, locale?: string): string {
   const time = TIME.format(at, locale);
   if (sameDay(at, now)) return `today at ${time}`;
   if (sameDay(at, now - DAY_MS)) return `yesterday at ${time}`;
+  if (sameDay(at, now + DAY_MS)) return `tomorrow at ${time}`;
   return `${DAY_LONG_MONTH.format(at, locale)} at ${time}`;
 }
 

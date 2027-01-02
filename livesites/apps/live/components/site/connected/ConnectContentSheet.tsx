@@ -11,6 +11,7 @@ import { isConnectedKind, type Site, type SiteSection } from '@livesites/design/
 import { connectedShowOf, kindLabel } from '@livesites/templates/site';
 import type { ListedSource } from '@liveworkspace/connected-content';
 import { useAutomationsAccess } from '@liveworkspace/automations-ui/AutomationsContext';
+import { ConnectOffers } from '@/components/offers/lazy';
 import { RepublishChoice } from '@/components/shortcuts/lazy';
 import { useToast } from '@/hooks/ui/useToast';
 import { track } from '@/lib/telemetry';
@@ -230,6 +231,7 @@ function Sheet({
                     onChange={setRepublish}
                   />
                 ) : null}
+                {access && section.source?.itemId === pickedId ? <ConnectOffers /> : null}
               </>
             ) : null}
           </>
