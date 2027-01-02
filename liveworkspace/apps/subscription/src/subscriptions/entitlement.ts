@@ -12,6 +12,7 @@ import {
   type Usage,
 } from '@liveworkspace/subscription';
 import { freeLimits } from '../dev-limits';
+import { withRetired } from '../retired-limits';
 import { endedAt, isLive, liveUntil, stateAt, type SubscriptionRow } from './state';
 
 /** The tier a row gives its owner at `now`. Any subscription is Pro, whichever tier a row from before the two tiers
@@ -28,7 +29,8 @@ export function entitlementAt(
   const tier = tierAt(row, now);
   // Free pools nothing, so its seats are 1, as the client's own Free answer has them.
   const seats = tier === 'pro' && row ? seatsFor(row.seats) : 1;
-  return { owner, tier, seats, limits: tier === 'free' ? freeLimits() : limitsFor(tier, seats) };
+  const limits = withRetired(tier === 'free' ? freeLimits() : limitsFor(tier, seats));
+  return { owner, tier, seats, limits };
 }
 
 /** That Pro ended lately, for "You're Back on Free": when. Nothing for an owner that never

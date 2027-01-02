@@ -206,24 +206,13 @@ export function lapsedChanges(
           },
         ]
       : []),
-    // Reviews already started stay and can be finished; a scale of one's own stays in use (livemanage/docs/specs/).
+    // Reviews already started stay and can be finished (livemanage/docs/specs/013-workspace/limits.md).
     ...(summary.limits.personReviews !== null
       ? [
           {
             key: 'person-reviews',
             name: 'Performance Reviews',
-            what: `Every review stays, and can be finished. Starting one past ${summary.limits.personReviews} for a person waits until ${back}.`,
-            state: 'Paused' as const,
-            waiting: false,
-          },
-        ]
-      : []),
-    ...(summary.limits.ownRatingScale === false
-      ? [
-          {
-            key: 'rating-scale',
-            name: 'Custom Rating Scales',
-            what: `Scales in use stay. Changing one to anything but 1 to 5 waits until ${back}.`,
+            what: `Every review stays, and can be finished. Starting one past ${summary.limits.personReviews} for each person waits until ${back}.`,
             state: 'Paused' as const,
             waiting: false,
           },

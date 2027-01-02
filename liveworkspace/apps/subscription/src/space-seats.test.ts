@@ -26,6 +26,7 @@ import {
   type Signer,
 } from './test-kit';
 import { testDb, type TestDb } from './test-sqlite-d1';
+import { withRetired } from './retired-limits';
 
 const NOW = Date.UTC(2026, 10, 20, 12);
 const HOUR = 60 * 60 * 1000;
@@ -101,7 +102,7 @@ async function isFor(owner: OwnerScope, count: number): Promise<void> {
     owner,
     tier: 'pro',
     seats: count,
-    limits: limitsFor('pro', count),
+    limits: withRetired(limitsFor('pro', count)),
   });
   expect(await shown(owner)).toMatchObject({ seats: count, members: count, amount: 6 * count });
 }
@@ -187,7 +188,7 @@ describe('a complimentary space', () => {
           seats: count,
         });
         expect(await shown(owner)).toMatchObject({ tier: 'pro', amount: 0, seats: count });
-        expect((await entitlement(owner)).limits).toEqual(limitsFor('pro', count));
+        expect((await entitlement(owner)).limits).toEqual(withRetired(limitsFor('pro', count)));
       }
       expect(stripe.state.calls).toEqual([]);
     });
@@ -219,7 +220,10 @@ describe('a row of the tier a team’s Pro had before', () => {
     holds(TEAM, 3);
     const spend = async () =>
       (await asApp(db.env, '/spend', { owner: TEAM, meter: 'aiCredits', amount: 1 })).json();
-    expect(await entitlement(TEAM)).toMatchObject({ tier: 'pro', limits: limitsFor('pro', 3) });
+    expect(await entitlement(TEAM)).toMatchObject({
+      tier: 'pro',
+      limits: withRetired(limitsFor('pro', 3)),
+    });
     expect(await spend()).toEqual({ ok: true, used: 1, limit: 900, tier: 'pro' });
     expect(await shown(TEAM)).toMatchObject({ tier: 'pro', state: 'active', amount: 18 });
     expect((await page(`/owner?scope=${TEAM}`)) as OwnerView).toMatchObject({

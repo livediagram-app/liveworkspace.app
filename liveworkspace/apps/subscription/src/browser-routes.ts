@@ -28,6 +28,7 @@ import { badRequest, json, methodNotAllowed, notFound, readObject, refusal } fro
 import { me, teamView } from './me';
 import { safeReturnTo } from './origins';
 import { withinBudget } from './rate';
+import { isRetiredLimit } from './retired-limits';
 import { accountName, canCountMembers, spaceMembers, teamAdminNow, teamMemberNow } from './seats';
 import { ownerNamed, ownerOfNamed, ownScopeOf, payerNamed, spaceOfOwner } from './spaces';
 import { afterPayerChanged } from './organisations';
@@ -294,7 +295,7 @@ async function teamRequest(
 ): Promise<Response> {
   const body = await readObject(request);
   const asked = ownerNamed(body?.owner);
-  const limit = body?.limit ?? null;
+  const limit = isRetiredLimit(body?.limit) ? null : (body?.limit ?? null);
   const note = body?.note ?? null;
   if (!asked) return badRequest();
   if (limit !== null && !isLimitKey(limit)) return badRequest();

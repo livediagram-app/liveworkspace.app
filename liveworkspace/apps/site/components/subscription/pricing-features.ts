@@ -77,7 +77,6 @@ export const PRO_FEATURES: readonly PricingFeatureGroup[] = [
       named('calendarFeeds', 'Plan dates in your own calendar'),
       named('driveSync', 'Google Drive sync'),
       named('githubDiagrams', 'Diagrams kept in GitHub'),
-      named('ownRatingScale', 'Your own rating scale for reviews'),
     ],
   },
   {
@@ -86,7 +85,7 @@ export const PRO_FEATURES: readonly PricingFeatureGroup[] = [
       named('spaceMembers', 'Members in a space'),
       named('emailToBoardPerMonth', 'Emails to a board'),
       named('historyDays', 'Version history'),
-      named('personReviews', 'Reviews for each person'),
+      named('personReviews', 'Performance reviews for each person'),
     ],
   },
   {

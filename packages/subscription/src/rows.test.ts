@@ -101,10 +101,9 @@ describe('the comparison', () => {
     expect(cell('driveSync', 'pro')).toBe('Included');
     expect(cell('githubDiagrams', 'free')).toBe('Not included');
     expect(cell('githubDiagrams', 'pro')).toBe('Included');
-    // Work Tracker 1971: every tier has the last 7 days, Pro the longer history.
-    expect(cell('personReviews', 'free')).toBe('Up to 2');
+    expect(cell('personReviews', 'free')).toBe('2 for each person');
     expect(cell('personReviews', 'pro')).toBe('Unlimited');
-    expect(cell('ownRatingScale', 'free')).toBe('Not included');
+    // Work Tracker 1971: every tier has the last 7 days, Pro the longer history.
     expect(cell('readerInsights', 'free')).toBe('Last 7 days');
     expect(cell('readerInsights', 'pro')).toBe('180 days');
   });
@@ -123,6 +122,12 @@ describe('the comparison', () => {
       TIER_LIMITS.free.aiCreditsPerMonth = was.credits;
       TIER_LIMITS.free.ownAiKey = was.own;
     }
+  });
+
+  it('names livemanage’s reviews for what they are, and has no row for a rating scale', () => {
+    expect(limitRow('personReviews').label).toBe('Performance Reviews');
+    const livemanageOnly = LIMIT_ROWS.filter((row) => row.apps.join() === 'livemanage');
+    expect(livemanageOnly.map((row) => row.key)).toEqual(['personReviews']);
   });
 
   it('writes usage against a limit, or alone against none', () => {

@@ -26,6 +26,13 @@ beforeAll(async () => {
 }, 60_000);
 
 describe('LimitNotice', () => {
+  it('says what a limit on each person counts', () => {
+    render(<LimitNotice limitKey="personReviews" used={2} owner={ownerView(ME, 'upgrade')} />);
+    expect(screen.getByRole('status').textContent).toContain(
+      'Performance Reviews: the limit of 2 for each person is reached. Pro has no limit.',
+    );
+  });
+
   it('the owner: what happened, what Pro gives, and Upgrade to Pro', () => {
     render(
       <LimitNotice

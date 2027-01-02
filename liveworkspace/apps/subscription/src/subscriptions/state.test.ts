@@ -22,6 +22,7 @@ import {
   subscribed,
   type SubscriptionChange,
 } from './state';
+import { withRetired } from '../retired-limits';
 
 const NOW = Date.UTC(2026, 10, 20, 12);
 const pro = (state: SubscriptionState, patch = {}) => rowOf('p:user_ada', NOW, { state, ...patch });
@@ -359,7 +360,7 @@ describe('what a row is worth', () => {
       owner: 't:team_1',
       tier: 'pro',
       seats: 2,
-      limits: limitsFor('pro', 2),
+      limits: withRetired(limitsFor('pro', 2)),
     });
     expect(summaryAt('t:team_1', row, {}, NOW)).toMatchObject({ tier: 'pro', amount: 12 });
   });
