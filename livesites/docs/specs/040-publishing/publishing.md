@@ -104,7 +104,7 @@ subdomains, for now (Thomas, 2026-12-29: "can we not use subdomains for now and 
 ### History and Roll Back
 
 - Every publish is kept in the site's **history**: when, who, how many pages, the page weight and the speed estimate.
-- The last **10** builds are kept whole. **Roll Back** on any of them points the site at it again in one write: no
+- The last **10** builds are kept whole. **Roll Back** on any of them (none while the site is on hold or taken down, when it is refused) points the site at it again in one write: no
   build runs, so it is instant. Roll Back is itself a history entry naming the publish it went back to ("Rolled back to 14 December, 10:42
   by Thomas"), with no page count or weight of its own.
 - A [timed change](timed-changes.md) that is up is carried by every publish and by a Roll Back. Its own builds are kept
@@ -124,6 +124,12 @@ pictures, videos and captions made for them. The site itself stays as it was in 
 content and version history. Its publish history keeps its lines, without Roll Back, and publishing again builds
 everything afresh, at the old address if it has not been released yet, else at one chosen then (the old one again, if nobody has taken it).
 
+- Once deleted, only a publish puts files back. A rule's checks still read and check the site and report the same
+  problems, and a timed change can still be saved, but neither copies a picture, video or caption to the published side.
+  A picture removed from the gallery before the next publish is therefore not in it. Fonts are shared by every site and
+  are not deleted.
+- Past its 30 days an address is still the site's until it is released, which happens when names are next looked up;
+  the panel then stops saying it is kept for 30 days.
 - The api's daily run deletes them, oldest first, a fixed number of sites a day, so files go within days of their
   thirtieth, not to the hour.
 - Only a site that is **unpublished** loses files. One live, on hold or taken down keeps them, and a hold or takedown
@@ -392,14 +398,15 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
    is on the web. The picture is the top of the home page as the frame draws it now (the Pages panel's own
    `TopOfPage`, so it follows every edit with no request), 16 by 10, in a rounded frame. Beside it a state chip and one line:
 
-   | State              | Chip (colour)                     | Line                                                       |
-   | ------------------ | --------------------------------- | ---------------------------------------------------------- |
-   | Never published    | **Not Published** (slate)         | "Not on the web yet."                                      |
-   | Live, up to date   | **Live** (green)                  | "Published 2 hours ago by Thomas" (who, when it is known)  |
-   | Live, with changes | **Changes Not Published** (amber) | "3 changes since it was published 2 hours ago"             |
-   | Unpublished        | **Unpublished** (slate)           | "Off the web. Its address is kept for 30 days."            |
-   | On hold            | **On Hold** (amber)               | the held notice's sentence, shortened                      |
-   | Taken down         | **Taken Down** (red)              | "It broke the Acceptable Use rules and can't be published" |
+   | State              | Chip (colour)                     | Line                                                                                                                                                     |
+   | ------------------ | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Never published    | **Not Published** (slate)         | "Not on the web yet."                                                                                                                                    |
+   | Live, up to date   | **Live** (green)                  | "Published 2 hours ago by Thomas" (who, when it is known)                                                                                                |
+   | Live, with changes | **Changes Not Published** (amber) | "3 changes since it was published 2 hours ago"                                                                                                           |
+   | Unpublished        | **Unpublished** (slate)           | "Off the web. Its address is kept for 30 days."                                                                                                          |
+   | Past those 30 days | **Unpublished** (slate)           | "Off the web. Its address is still yours until it is released, and publishing again uses it." (once released: "Its address was released after 30 days.") |
+   | On hold            | **On Hold** (amber)               | the held notice's sentence, shortened                                                                                                                    |
+   | Taken down         | **Taken Down** (red)              | "It broke the Acceptable Use rules and can't be published"                                                                                               |
 
 2. **Progress** while a publish runs, in place of nothing (it grows in under the overview): a bar and the steps, each
    ticked as it finishes ("7 pages built, no editor code sent to visitors", "23 pictures resized, 1.8 MB down to
@@ -440,7 +447,7 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
 7. **Speed, last publish:** Largest Paint, Layout Shift and Response for the home page, each in its rating's colour,
    with **All Pages** listing every page's weight and estimates. Published sites only.
 8. **History:** the last three publishes, and the live one when a roll back made it an older one, each with when,
-   who and its weight, **Roll Back** on each kept build, and **Show All** for the rest.
+   who and its weight, **Roll Back** on each kept build (not on a held or taken-down site), and **Show All** for the rest.
 9. **Built with livesites:** the same setting as the footer's Design panel group, drawn the same way
    ([Section library](../030-site/section-library.md) "Built with livesites"). Shown before the first publish too.
 10. **The foot**, pinned under the scrolling body with a hairline over it: the primary button on the right,

@@ -99,7 +99,7 @@ All under `/api/sites/<id>/publish`, answered inside the site's Durable Object a
 - **participate**: `gateParticipate`. **edit**: `gateEdit`. **account**: `ctx.verifiedUserId` (a guest is
   `403 sign_in_required`). **manage**: edit, an account, and a grant with no share code (the owner, or a team member
   through the team).
-- `PublishStatus`: `{ state, address, liveBuild, changes, history, domain, customDomains, can, badge, suggestion, sitesDomain, freeAddressBase, skipped }`.
+- `PublishStatus`: `{ state, address, addressReleasesAt?, liveBuild, changes, history, domain, customDomains, can, badge, suggestion, sitesDomain, freeAddressBase, skipped }` (`addressReleasesAt`: an unpublished site still holding its address, `unpublishedAt` + 30 days).
   `address` is `{ name, host, freeUrl, url }`: `host` the internal key, `freeUrl` the free address's URL, `url` the
   primary address's. `freeAddressBase` is `freeAddressUrl` without the name (`https://www.livesites.app/live/`), what
   the address field shows before the name.
@@ -264,7 +264,9 @@ publish, Roll Back and timed change of it runs too:
    the site's turn (`clearInTurn`): `runPublish` and `inTurn` wait for it, at most `RUNNING_WAIT_MS`. A rule's checks
    and a timed change's own pictures copy pictures without publishing, so they wait for it too (`whileCopying`,
    `publish/files-turn.ts`): a picture remembered while its file was being deleted would be missing from every publish
-   after.
+   after. Inside that turn each reads the registry: a site with no build (`filesDeleted`) has had its files deleted,
+   so the checks run with no bucket (`buildChecked`'s `checkOnly`: nothing put, nothing remembered in
+   `publish_pictures`) and `keepRulePictures` copies nothing.
 2. `registry.claimFiles(siteId)`: in one step, only while the site is `unpublished`, and `unpublished_at` and `files_from`
    are both 30 days old, it sets `build_id` null and `clearing` 1. From here a restore from the Trash finds no build.
 3. The room forgets what it remembers of the files before any goes: `publish_builds.kept` 1 becomes 2 (going), and
