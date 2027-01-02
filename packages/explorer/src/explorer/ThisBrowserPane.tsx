@@ -161,7 +161,9 @@ export function ThisBrowserPane({
             </div>
           ) : null}
           {items.length > 0 ? (
-            <ul className={`${LIST_CARD} divide-y divide-slate-100 dark:divide-slate-700/60`}>
+            <ul
+              className={`${LIST_CARD} [&>li:first-child]:rounded-t-[11px] divide-y divide-slate-100 dark:divide-slate-700/60`}
+            >
               {items.map((item) => (
                 <LocalRow
                   key={item.id}

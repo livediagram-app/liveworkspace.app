@@ -65,7 +65,7 @@ export function DocumentThumbnail({
   // the share code instead of ownership / team membership.
   shareCode?: string | null;
   // Offline Mode (docs/specs/006-document/offline-mode.md): an offline document has no server snapshot, so
-  // show the browser it lives in (LocalPreview) instead of fetching a thumbnail.
+  // show its app's logo with the Offline mark (LocalPreview) instead of fetching a thumbnail.
   offline?: boolean;
   // The list says nothing is drawn (docs/specs/006-document/document-snapshots.md): there is no snapshot to
   // ask for, so show the undrawn sketch at once and send no request.
@@ -140,12 +140,12 @@ export function DocumentThumbnail({
     };
   }, [offline, empty, visible, ownerId, documentId, version, shareCode, appearance, fetchKey]);
 
-  // Offline Mode (docs/specs/006-document/offline-mode.md): the browser it lives in, on a wash of
+  // Offline Mode (docs/specs/006-document/offline-mode.md): this app's logo and the Offline mark, on a wash of
   // the app's accent (the Explorer's LocalPreview, as its Offline rows draw it), no fetch, no snapshot.
   if (offline) {
     return (
       <span ref={ref} aria-hidden className={`flex shrink-0 overflow-hidden ${className}`}>
-        <LocalPreview app="livehuddle" iconSize={16} className="h-full w-full" />
+        <LocalPreview app="livehuddle" iconSize={16} mark className="h-full w-full" />
       </span>
     );
   }

@@ -13,7 +13,7 @@ import { Button } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { localArchived, ChangedAgo, ThisBrowserPill, BROWSER_STORAGE_COPY } from './ThisBrowser';
 import type { ThisBrowserItem } from '../this-browser';
-import { LIST_CARD, MUTED } from '../ui/classes';
+import { LIST_CARD, LOCAL_ROW, MUTED } from '../ui/classes';
 import { FolderOutlineIcon, PencilIcon, RestoreIcon, TrashIcon } from '../ui/icons';
 import { RENAME_INPUT } from '../ui/classes';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
@@ -195,12 +195,13 @@ function ArchivedLocalRow({
     <li
       data-this-browser-row={item.id}
       data-archived=""
-      className="flex flex-wrap items-center justify-end pb-2 sm:flex-nowrap sm:pb-0"
+      className={`flex flex-wrap items-center justify-end pb-2 sm:flex-nowrap sm:pb-0 ${LOCAL_ROW}`}
     >
       <button
         type="button"
+        data-row-open=""
         onClick={onOpen}
-        className={`${ROW_BODY} cursor-pointer transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-500 dark:hover:bg-slate-800/60`}
+        className={`${ROW_BODY} cursor-pointer focus-visible:outline-none`}
       >
         {body}
       </button>

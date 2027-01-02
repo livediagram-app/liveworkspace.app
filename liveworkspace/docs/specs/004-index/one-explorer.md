@@ -880,7 +880,7 @@ and Recent's candidates by the same rule (opened or made most recently first), e
 Offline's own menu. They cannot be pinned (a pin is kept by the index, which does not know them).
 
 Each shows its **real preview** where its app keeps one in this browser ([Offline previews](#offline-previews)), else
-Offline's picture (`LocalPreview`).
+its app's logo (`LocalPreview`).
 
 #### Offline previews
 
@@ -892,13 +892,27 @@ Every Offline picture in the Explorer (Home's cards and rows, Offline's rows, th
 Archived groups) goes through one component, `LocalItemPreview`:
 
 - It reads the store only once its box is near the screen, from a page-wide cache after the first read, and never
-  holds the list up: Offline's picture shows until the read answers.
+  holds the list up: the app's logo shows until the read answers.
 - A kept drawing shows as the item's picture in the reader's appearance, with a small Offline mark (the crossed
   cloud on the app's accent) on its corner, so it still reads as an Offline item at a glance.
 - A host that can draw (`ThisBrowserHost.drawPreview`, the editor's panel) is asked for a missing or stale one (kept
   at an older `updatedAt`) on an idle moment, one at a time; the answer is kept for every Explorer on the origin. The
   Explorer page, liveworkspace's build, has no `drawPreview` and shows what the app kept.
-- An app that keeps none (every other app today) shows `LocalPreview`, as before.
+- An item with no drawing kept (every app but liveplanner today, or nothing on it yet) shows **its app's logo**
+  (`LocalPreview`; owner, 2027-01-01, in place of the browser window with a crossed-out cloud of 2026-11-17): the
+  shared prism in the app's accent, centred on a soft wash of that accent, as calm as a server file's "No preview yet"
+  sheet. It is at most 40 px on a large card, 30 px on a phone or a small card, and fitted inside a row's small
+  square, so the card or row stays the size of any other. It is drawn by code already in the bundle, never fetched,
+  so it shows with no connection. The editors' thumbnails draw the same one.
+- "Only on this device" stays clear. Where the place says Offline in words or with its pill (Offline's rows, its Trash
+  and Archive, its folders' cards, Recent, Continue's main card, the panel's This <Kind>), the logo stands alone.
+  Where nothing else says it (Continue's Before That rows, the editors' thumbnails) the small Offline mark is on the
+  logo's corner, as it is on a drawing.
+
+**An Offline row's edges.** A row in Offline, its Trash or its Archive has no border of its own: only the list's quiet
+one and the hairline between rows, at rest and on hover. The hover tint covers the whole row, its buttons too. Keyboard
+focus on the row's link draws one outline around the whole row, inside the list's edge and following its corners; a
+button in the row has its own.
 
 #### Home's first run
 
@@ -2311,8 +2325,8 @@ suites run on any port (an agent's own block, a CI runner's) and never read as a
 - **Offline on Home.** An opened Offline item is one card among Recent's others, the same size and
   shape as the rest of its group (a thumbnail area, the title, and a line with the **Offline** badge and when it
   was opened). It has no server snapshot (none leaves the browser), so its thumbnail is the drawing its app keeps in this
-  browser ([Offline previews](#offline-previews)), else a picture of the browser it lives in, tinted in the accent of
-  the app that owns it (`LocalPreview`): the same picture on its Offline rows, on the page and in the panel. The **Offline** badge, in teal (no app's accent and no status colour, with its icon and words), says where it lives; the tint says whose it is. It has the same ⋯ menu and right-click as any card, with Offline's own verbs: **Open**, **Sync**
+  browser ([Offline previews](#offline-previews)), else the logo of the app that owns it, in its accent
+  (`LocalPreview`): the same picture on its Offline rows, on the page and in the panel. The **Offline** badge, in teal (no app's accent and no status colour, with its icon and words), says where it lives; the logo says whose it is. It has the same ⋯ menu and right-click as any card, with Offline's own verbs: **Open**, **Sync**
   (signed in, as Offline's rows offer it: in place in the panel, handed over to the editor on the page) and,
   where the host has `remove`, **Delete**, asked first and in place (the card leaves Recent where it was). It drags as
   the others do, and each target means what it can for an item the account doesn't hold. On **Offline's Trash** it
@@ -2575,7 +2589,8 @@ editor, resolves it).
   - anything else they reach (shared with them, or a team item reached through a link): **Shared With Me**.
 - **Then the item itself.** The place opens with the item marked: its row or card is scrolled to the middle of the
   list and wears the selected ring (the host's brand, `data-arrived`, with `aria-current`), until the person leaves
-  the view. Lists draw only the rows on screen, so each list view (List, Card, Details, Shared With Me) first brings
+  the view. An Offline row wears a soft wash of the brand instead, with no ring (owner, 2027-01-01: in liveworkspace.app's
+  slate the ring read as a stray black border). Lists draw only the rows on screen, so each list view (List, Card, Details, Shared With Me) first brings
   the item into its window: it loads further pages until the item is in the list (at most ten more), reveals the card
   batch that holds it, and scrolls to where its row will be (`useRevealArrived` in
   `packages/explorer/src/explorer/arrived-item.ts`). No single look is trusted: a card grid draws every card before it
@@ -2623,7 +2638,7 @@ to the item and marks it, the way an editor's door marks the open item ("Opening
   own address (Back returns to where the person was); the panel opens the place in its own pane, never the site.
 - **Then the item.** The place opens with the item marked as the editor's door marks it: its row or card is brought
   into the list's window (further pages loaded if need be, at most ten), scrolled to the middle, and wears the
-  selected ring with `aria-current`. The ring is brief: it goes after six seconds (`CONTAINING_RING_MS`), or as soon
+  selected ring (an Offline row its wash) with `aria-current`. The ring is brief: it goes after six seconds (`CONTAINING_RING_MS`), or as soon
   as the person leaves the place.
 - **Where it is hidden.** Where it would do nothing or show what the person can't reach:
   - inside the place already (the open folder lists the item; a lens typed there still counts as the folder);

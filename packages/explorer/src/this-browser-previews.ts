@@ -7,7 +7,7 @@
 // One database, two stores: `meta` (app, id, the item's `updatedAt` the drawing was made at, when it was kept) read
 // whole to trim and to find stale drawings without loading any picture, and `art` (the drawing in light and dark) read
 // one at a time. At most PREVIEW_STORE_MAX per app, the least recently kept out; a drawing over PREVIEW_SVG_MAX is never
-// kept (its item shows Offline's picture). Every failure (no IndexedDB, private mode, a quota) reads as "none kept":
+// kept (its item shows its app's logo). Every failure (no IndexedDB, private mode, a quota) reads as "none kept":
 // a preview is a nicety and never stops a list.
 //
 // Plain TypeScript, no React: the apps' offline stores import it to write their drawings.
@@ -21,7 +21,7 @@ export type ThisBrowserPreview = { version: number; light: string; dark: string 
 export type ThisBrowserDrawing = { light: string; dark: string } | null;
 
 export const PREVIEW_STORE_MAX = 200;
-// A drawing's most characters, each appearance: past it the item keeps Offline's picture.
+// A drawing's most characters, each appearance: past it the item keeps its app's logo.
 export const PREVIEW_SVG_MAX = 512 * 1024;
 
 const DB_NAME = 'liveworkspace-this-browser-previews';
