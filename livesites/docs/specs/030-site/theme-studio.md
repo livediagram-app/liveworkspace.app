@@ -212,7 +212,8 @@ today"). The theme's `transition` and `transitionSpeed` ([The site model](site-m
   from the right; in Preview and in the editor a page earlier in the site's order comes from the left.
 - **Published**, it is plain CSS, with no script: cross-document View Transitions (`@view-transition { navigation:
 auto }` and keyframes on `::view-transition-old(root)` and `::view-transition-new(root)`), in the site sheet, only
-  when the transition is not None (`pageTransitionCss`). The header is its own transition group, `ls-header`, shown at
+  when the transition is not None (`pageTransitionCss`). The header is over the page at all times, so its open menu is
+  never under the words below it. The header is its own transition group, `ls-header`, shown at
   once on the new page, so the navigation stays put while the page under it changes. Behind the two pages is the
   palette's background (the dark palette's under Dark Mode for Visitors), never a white flash. A browser without
   View Transitions navigates as before. **Only on a custom domain:** a free address answers under the CSP's `sandbox`

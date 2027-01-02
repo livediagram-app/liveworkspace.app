@@ -15,6 +15,7 @@ import { hiddenSections, hiddenSectionsCss, syncHiddenTags } from './hidden-sect
 import { useSectionTags } from '@/components/shortcuts/section-tags';
 import { deferPictures, fillPictures, leaveOutBroken } from './pictures/site-pictures';
 import { selectForTyping } from './text-caret';
+import { keepsLines, readWords, tidyWords } from './typed-words';
 import { onHeaderMenu } from './add-line';
 import { noticeElement, noticeRuleAt, timedCss, type TimedMarks } from '../timed/timed-marks';
 import {
@@ -95,6 +96,9 @@ const STILL_CSS = [
   `:where(.${STILL_CLASS} .ls-mq>.ls-mq-run){flex:1 1 auto;flex-wrap:wrap;justify-content:center;min-width:0;animation:none}`,
   `:where(.${STILL_CLASS} .ls-mq>.ls-mq-run+.ls-mq-run){display:none}`,
 ].join('\n');
+
+/** Words being typed can be selected (Mod+A, a drag, Shift and an arrow): the canvas round the frame lets nothing be. */
+const TYPING_CSS = '[contenteditable]{-webkit-user-select:text;user-select:text}';
 
 /** Marks the frame's root still under the editor's own Reduce Motion (STILL_CSS, site-designs.ts). */
 function markStill(mount: Element, reduced: boolean): void {
@@ -300,7 +304,7 @@ function SiteFrameImpl(props: Props) {
     // What a rule has up over the page (timed-marks.ts).
     const timed = style();
     // "Built with livesites": the published build's own markup and styles (site-build's built-with.ts).
-    style().textContent = `${BUILT_WITH_CSS}\n${builtWithMarkDataCss()}`;
+    style().textContent = `${TYPING_CSS}\n${BUILT_WITH_CSS}\n${builtWithMarkDataCss()}`;
     const holder = document.createElement('div');
     setHtml(holder, builtMarkup(builtWithHtml()));
     const builtWith = holder.firstElementChild ?? holder;
@@ -342,6 +346,10 @@ function SiteFrameImpl(props: Props) {
   // pictures are fetched with the person's token (site-pictures.ts), never asked for bare.
   const { render } = props;
   const ownerId = useOptionalEditorContext()?.selfParticipant?.id ?? null;
+  const owner = useRef(ownerId);
+  useLayoutEffect(() => {
+    owner.current = ownerId;
+  }, [ownerId]);
   useLayoutEffect(() => {
     const p = parts.current;
     if (!p) return;
@@ -460,7 +468,16 @@ function SiteFrameImpl(props: Props) {
     const el = p.shadow.querySelector<HTMLElement>(`[data-node="${CSS.escape(id)}"]`);
     if (!el) return;
     const section = el.closest('[data-section]')?.getAttribute('data-section');
-    const before = el.innerText;
+    // The site's own words as they are drawn, before the browser changes anything: what typing is compared with, and
+    // the nodes Escape puts back (a link's logo and a Rise heading's moving words with them).
+    const lines = keepsLines(el);
+    const before = readWords(el, lines);
+    const drawn = el.cloneNode(true);
+    const putBack = () => {
+      if (readWords(el, lines) === before) return;
+      el.replaceChildren(...drawn.childNodes);
+      fillPictures(el, owner.current);
+    };
     el.contentEditable = 'plaintext-only';
     el.focus();
     // A double press just now starts on the word under it; Enter (no press) on all the words.
@@ -473,24 +490,34 @@ function SiteFrameImpl(props: Props) {
       done = true;
       el.contentEditable = 'false';
       el.removeAttribute('contenteditable');
-      const text = el.innerText.replace(/\n{3,}/g, '\n\n').trim();
-      if (section && text !== before) latest.current.onTextEdited?.(section, id, text);
-      else latest.current.onTextEdited?.(section ?? '', '', '');
+      const text = tidyWords(readWords(el, lines));
+      if (section && text !== tidyWords(before)) latest.current.onTextEdited?.(section, id, text);
+      else {
+        // Spaces or line breaks typed at the end are not kept, so they don't stay on the page either.
+        putBack();
+        latest.current.onTextEdited?.(section ?? '', '', '');
+      }
     };
     const onKey = (e: KeyboardEvent) => {
       e.stopPropagation();
       if (isComposingKey(e)) return;
       if (e.key === 'Escape') {
-        el.innerText = before;
+        putBack();
         finish();
       } else if (e.key === 'Enter' && !e.shiftKey && el.tagName !== 'P') {
         e.preventDefault();
         finish();
       }
     };
+    // The canvas cancels a selection that starts anywhere but in text being typed (useNoCanvasTextSelection), and from
+    // outside the shadow root it can't see that this one does. Heard on the root's host: Mod+A's starts there.
+    const host = p.shadow.host;
+    const onSelectStart = (e: Event) => e.stopPropagation();
+    host.addEventListener('selectstart', onSelectStart);
     el.addEventListener('blur', finish);
     el.addEventListener('keydown', onKey);
     return () => {
+      host.removeEventListener('selectstart', onSelectStart);
       el.removeEventListener('blur', finish);
       el.removeEventListener('keydown', onKey);
       finish();

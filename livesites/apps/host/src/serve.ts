@@ -35,7 +35,7 @@ function etagMatches(request: Request, etag: string): boolean {
 /** The answer for an object read from R2 (or the edge cache), with the security headers already made. */
 export function answer(
   request: Request,
-  body: ReadableStream | string | null,
+  body: ReadableStream | Uint8Array<ArrayBuffer> | string | null,
   meta: { path: string; etag: string; size: number | null; contentType?: string },
   security: Headers,
   status = 200,

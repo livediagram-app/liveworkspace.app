@@ -6,11 +6,18 @@
 //   previews/<app>/<itemId>/<view>-<tab>.png   the share card drawn from the SVG beside it
 //
 // Metadata: `v`, the item version the object is fresh for; `av`, the app's own content version it was drawn at;
-// `e: '1'`, nothing to draw (a zero-byte object, so an empty item is asked of its app once per change).
+// `e: '1'`, nothing to draw (a zero-byte object, so an empty item is asked of its app once per change); `r`, the
+// drawing rules its app said it was drawn by (EXPORT_DRAWING_RULES): one from earlier rules is drawn again before it
+// is served.
 
+import { EXPORT_DRAWING_RULES } from '@liveworkspace/index-app';
 import type { App } from '@liveworkspace/index-client';
 import type { PreviewAppearance } from '@liveworkspace/media';
 import { callDoor } from './door';
+
+/** Whether a kept drawing, or the card made from one, stands under the rules now. */
+export const byTheRulesNow = (object: R2Object): boolean =>
+  object.customMetadata?.r === EXPORT_DRAWING_RULES;
 
 const PREVIEWS_PREFIX = 'previews/';
 const SVG_TYPE = 'image/svg+xml; charset=utf-8';
@@ -32,7 +39,8 @@ export type Subject = {
 
 export type Drawing =
   // `object` on a hit (the body unread), `svg` when just drawn.
-  | { kind: 'svg'; av: string; object?: R2ObjectBody; svg?: string }
+  // `rules`: the drawing rules it was drawn by.
+  | { kind: 'svg'; av: string; rules: string; object?: R2ObjectBody; svg?: string }
   | { kind: 'empty' }
   | { kind: 'missing' }
   | { kind: 'unavailable' };
@@ -68,7 +76,7 @@ function store(
 const fromStore = (object: R2ObjectBody): Drawing =>
   object.customMetadata?.e === '1'
     ? { kind: 'empty' }
-    : { kind: 'svg', av: object.customMetadata?.av ?? '', object };
+    : { kind: 'svg', av: object.customMetadata?.av ?? '', rules: EXPORT_DRAWING_RULES, object };
 
 /** The subject's drawing: from the bucket while fresh, else from its app's export door (and stored for next time,
  *  after the response, in `defer`). */
@@ -80,7 +88,9 @@ export async function drawing(
   const bucket = env.MEDIA;
   if (!bucket) return { kind: 'unavailable' };
   const key = svgKey(subject);
-  const object = await bucket.get(key);
+  const kept = await bucket.get(key);
+  const object = kept && byTheRulesNow(kept) ? kept : null;
+  if (kept && !object) await kept.body.cancel();
   const storedFor = Number(object?.customMetadata?.v ?? Number.NaN);
   // Fresh: drawn at or after the item's last change. A public link is always asked of its app.
   if (object && !subject.code && storedFor >= subject.version) return fromStore(object);
@@ -102,14 +112,14 @@ export async function drawing(
       await object?.body.cancel();
       const av = String(answer.version);
       const v = String(Math.max(subject.version, answer.version));
-      store(bucket, key, answer.svg, { v, av }, defer);
-      return { kind: 'svg', av, svg: answer.svg };
+      store(bucket, key, answer.svg, { v, av, r: answer.rules }, defer);
+      return { kind: 'svg', av, rules: answer.rules, svg: answer.svg };
     }
     case 'empty': {
       await object?.body.cancel();
       const av = String(answer.version);
       const v = String(Math.max(subject.version, answer.version));
-      store(bucket, key, '', { v, av, e: '1' }, defer);
+      store(bucket, key, '', { v, av, e: '1', r: answer.rules }, defer);
       return { kind: 'empty' };
     }
     case 'not_found':

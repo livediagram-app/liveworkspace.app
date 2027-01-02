@@ -225,7 +225,9 @@ export function pageTransitionCss(
       : '',
     keyframesCss('ls-vt-out', plan.out),
     keyframesCss('ls-vt-in', plan.in),
-    `${root} header.ls-sec{view-transition-name:${HEADER_TRANSITION_NAME}}`,
+    // A name makes the header a layer of its own, which its open menu can't leave: over the page, as a sticky one is
+    // (sticky-header.ts), or the page's words are drawn over the menu and take its taps.
+    `${root} header.ls-sec{view-transition-name:${HEADER_TRANSITION_NAME};z-index:20}`,
     `::view-transition-group(${HEADER_TRANSITION_NAME}),::view-transition-new(${HEADER_TRANSITION_NAME}){animation:none}`,
     `::view-transition-old(${HEADER_TRANSITION_NAME}){display:none}`,
   ]

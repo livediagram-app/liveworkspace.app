@@ -1,10 +1,11 @@
+import { COARSE_PICTURE } from '@liveworkspace/model-core/testing/pictures';
 import { describe, expect, it } from 'vitest';
 import { dashboardEmbedAtTab, dashboardEmbedOf, readDashboardEmbed } from './dashboard-embed';
 import { readDashboard } from './dashboard';
 
 // docs/specs/013-workspace/embeds.md "Embed File on a Dashboard": the slot keeps the file's link, name and snapshot,
 // read safely; a field that fails its guard is dropped, never the slot.
-const POSTER = 'data:image/webp;base64,UklGRg==';
+const POSTER = COARSE_PICTURE;
 const ITEM = { app: 'livediagram', itemId: 'd1' } as const;
 
 describe('an Embed File on a Dashboard', () => {

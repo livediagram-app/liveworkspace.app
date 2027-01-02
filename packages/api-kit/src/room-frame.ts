@@ -6,6 +6,8 @@
 // catch-up log to each socket that reconnects or joins), so one such op from one socket used to throw on every later
 // catch-up. No real op nests past a few dozen.
 
+import { withCoarsePictures } from '@liveworkspace/model-core/coarse-picture';
+
 /** The largest frame the room reads, in UTF-16 code units: far above any real cursor, select or op frame. */
 export const ROOM_FRAME_MAX_CHARS = 256 * 1024;
 
@@ -51,7 +53,8 @@ export function parseRoomFrame(
   if (!frameDepthWithin(message, ROOM_FRAME_MAX_DEPTH)) return null;
   let parsed: unknown;
   try {
-    parsed = JSON.parse(message);
+    // What the room takes in holds an embedded file's picture coarse at most (live-embeds.md "The snapshot picture").
+    parsed = JSON.parse(withCoarsePictures(message));
   } catch {
     return null;
   }

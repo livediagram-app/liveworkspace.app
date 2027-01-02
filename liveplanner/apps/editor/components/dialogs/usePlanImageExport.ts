@@ -12,6 +12,7 @@ import {
   type ResolvePlanArt,
   type SheetRenderModel,
   type Tab,
+  dashboardEmbedIds,
 } from '@liveplanner/project';
 import { usePlan } from '@/components/plan/PlanContext';
 import { useSheetsBridgeContext } from '@/hooks/sheets/useSheetsBridge';
@@ -25,6 +26,7 @@ import {
   type SheetMetricArt,
 } from '@liveplanner/plan-art';
 import { getTheme } from '@/lib/themes';
+import { useLivePictures } from '@liveworkspace/workbench/components/live-embed/useLivePicture';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
 type PlanImageExport = {
@@ -71,6 +73,11 @@ export function usePlanImageExport(
   const metrics = reads?.metrics;
   const models = reads?.models;
   const contents = reads?.contents;
+  // Each embedded file's picture, as whoever exports may see it (live-embeds.md "Snapshots").
+  const embeds = useLivePictures(
+    useMemo(() => (whole ? dashboardEmbedIds(tab.dashboard) : []), [whole, tab.dashboard]),
+  );
+  const livePictures = embeds.pictures;
   const image: PlanImage | null = useMemo(
     () =>
       whole
@@ -79,12 +86,13 @@ export function usePlanImageExport(
             now,
             // The editor's themes, the person's own among them.
             themeOf: getTheme,
+            livePictures,
             ...(metrics ? { metrics } : {}),
             ...(models ? { sheetHeads: (id: string) => !models.get(id)?.hideHeaders } : {}),
             ...(contents ? { sheetContent: (id: string) => contents.get(id) ?? null } : {}),
           })
         : null,
-    [whole, tab, projectTabs, now, metrics, models, contents],
+    [whole, tab, projectTabs, now, metrics, models, contents, livePictures],
   );
   const imageTab = image?.tab ?? tab;
   // The Sheets the image frames, each at its size: what the read below depends on. The figures it reads never change
@@ -181,6 +189,6 @@ export function usePlanImageExport(
     opts,
     // Without a sheets bridge (outside the editor) a Sheet draws its frame alone, so nothing is awaited.
     // Ready once the Sheets are read for the frames now drawn: a Sheet grown by its content waits for its cells.
-    ready: !needsSheets || !bridge || reads?.key === sheetKey,
+    ready: embeds.ready && (!needsSheets || !bridge || reads?.key === sheetKey),
   };
 }

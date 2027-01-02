@@ -149,7 +149,8 @@ async function handlePatch(ctx: DesignRouteContext, w: Writer): Promise<Response
     const next = applyComponentPatch(stored.main, read, stampAfter(stored.main));
     if (!isValidDesignComponent(next)) return badRequest('invalid component');
     if (!componentWithinBytes(next)) return payloadTooLarge();
-    if (await swapComponent(ctx.env, next, stored.data)) return answerStored(ctx, w, next);
+    if (await swapComponent(ctx.env, next, stored.main.updatedAt))
+      return answerStored(ctx, w, next);
   }
   console.warn('[components] patch-contended', {
     designId: w.designId,

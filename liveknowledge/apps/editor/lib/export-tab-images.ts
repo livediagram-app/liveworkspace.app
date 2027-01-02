@@ -7,6 +7,10 @@
 // HTMLImageElement for the canvas path. Browser-only (uses Image / FileReader);
 // never reached in the no-DOM test runs.
 import { elementsImageIds, pageImageIds, type Tab } from '@liveknowledge/document';
+import {
+  addLivePictures,
+  embeddedFileIds,
+} from '@liveworkspace/workbench/components/live-embed/live-poster';
 import { apiFetchImageDataUrl } from './api/images';
 
 type ExportImageEntry = {
@@ -39,7 +43,7 @@ function tabImageIds(tab: Pick<Tab, 'elements' | 'pages'>): string[] {
 /** Those ids sorted and joined: the key a tab's bitmaps are fetched on, so an edit that moves a
  *  shape, or one on another tab, does not fetch every photo again. */
 export function tabImageKey(tab: Pick<Tab, 'elements' | 'pages'>): string {
-  return tabImageIds(tab).sort().join(',');
+  return [...tabImageIds(tab), ...embeddedFileIds(tab.elements)].sort().join(',');
 }
 
 // Identify + de-duplicate the image ids on a tab (tabImageIds), fetch + decode each once,
@@ -51,6 +55,8 @@ export async function loadTabImages(
 ): Promise<ExportImageMap> {
   const ids = tabImageIds(tab);
   const map: ExportImageMap = new Map();
+  // Each embedded file's picture, as this reader may see it (live-embeds.md "Snapshots").
+  const embeds = addLivePictures(map, tab.elements, decodeImage);
   await Promise.all(
     ids.map(async (id) => {
       try {
@@ -71,6 +77,7 @@ export async function loadTabImages(
       }
     }),
   );
+  await embeds;
   return map;
 }
 

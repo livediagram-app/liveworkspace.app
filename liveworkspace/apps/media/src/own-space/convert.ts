@@ -156,3 +156,23 @@ export async function pointOwnSpace(
     .bind(person, ownSpaceId)
     .run();
 }
+
+/** What only `person` saw of their own space's gallery and Library is everyone's in it from now on, whom accounts has seen
+ *  to first (liveworkspace/docs/specs/003-accounts/own-space.md "The gallery"). Nothing while the two disagree on which space
+ *  is theirs, or while it isn't converted. Putting the account back leaves what was opened under the space. */
+export async function openGallery(env: Env, person: string, space: string): Promise<void> {
+  const db = env.MEDIA_DB;
+  const made = teamGalleryOwner(space);
+  const theirs = `private_to = ?1 AND EXISTS (SELECT 1 FROM own_spaces
+    WHERE person_id = ?1 AND space_id = ?2 AND converted_at IS NOT NULL)`;
+  await db.batch([
+    db
+      .prepare(`UPDATE images SET private_to = NULL WHERE owner IN (?3, ?4) AND ${theirs}`)
+      .bind(person, space, made, LEFT_PREFIX + made),
+    db
+      .prepare(
+        `UPDATE library_items SET private_to = NULL WHERE scope = 'team' AND scope_id = ?2 AND ${theirs}`,
+      )
+      .bind(person, space),
+  ]);
+}

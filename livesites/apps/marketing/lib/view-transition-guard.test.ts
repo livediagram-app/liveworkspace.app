@@ -3,7 +3,7 @@ import { describeViewTransitionGuard } from '@liveworkspace/marketing-site/lib/v
 
 // The shared guard, bound to this product's other apps as its layout binds it.
 describeViewTransitionGuard({
-  segments: NON_MARKETING_SEGMENTS,
+  segments: [...NON_MARKETING_SEGMENTS, 'live'],
   product: 'livesites',
   featurePath: '/features/diagrams',
   itemPath: '/site/abc',

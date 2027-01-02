@@ -95,8 +95,10 @@ of it as theirs.
 - `team:my_x` is the gallery of **the space made for them**, for anyone in it. While it is not converted it is still x's
   alone: someone added to it adds to it and never sees it (`404`), and counts against its Image Storage.
 
-**What was private stays private.** A picture that came from a personal gallery is marked with the one account that
-sees it (`private_to`). Only that person finds it in a list, a count of what is used or unused, the picker, the Library or
+**What was one person's opens to the space.** A picture that came from a personal gallery is marked with the one account
+that sees it (`private_to`) until accounts has it opened: at once when nobody else is in the space, and a week after its
+person was emailed when somebody is ([own-space.md](../003-accounts/own-space.md#converting-the-ones-from-before)). Until
+then, only that person finds it in a list, a count of what is used or unused, the picker, the Library or
 by a hash, and only they delete it; an admin of the space doesn't. It counts against the space's storage like any other,
 and whoever can open a file that places it sees it there. One added since is everyone's in the space.
 
@@ -110,8 +112,8 @@ and whoever can open a file that places it sees it there. One added since is eve
 - **Moved to another space** with its file, a picture is that space's, for everyone in it.
 - **Taken out of the space**, a person still sees what was theirs alone there, beside their new space's gallery, and
   nothing else of it.
-- **Guests** keep a gallery in each app, `guest:<hash>`. Signing up moves those to the account's own space, still theirs
-  alone to see.
+- **Guests** keep a gallery in each app, `guest:<hash>`. Signing up moves those to the account's own space, where
+  they open with the rest.
 
 ## Team galleries
 

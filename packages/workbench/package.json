@@ -261,6 +261,7 @@
     "./components/live-embed/live-embed-ticket": "./src/components/live-embed/live-embed-ticket.ts",
     "./components/live-embed/live-embed-words": "./src/components/live-embed/live-embed-words.ts",
     "./components/live-embed/live-poster": "./src/components/live-embed/live-poster.ts",
+    "./components/live-embed/useLivePicture": "./src/components/live-embed/useLivePicture.ts",
     "./components/live-embed/useLiveEmbedFrame": "./src/components/live-embed/useLiveEmbedFrame.ts",
     "./components/live-embed/useLiveEmbedSlot": "./src/components/live-embed/useLiveEmbedSlot.ts",
     "./components/live-embed/useEmbedFileOnPlace": "./src/components/live-embed/useEmbedFileOnPlace.ts",

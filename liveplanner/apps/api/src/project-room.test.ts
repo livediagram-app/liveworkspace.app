@@ -1,3 +1,4 @@
+import { describeLiveEmbedPictures } from '@liveworkspace/api-core/testing/embed-pictures-suite';
 import { describeRoomAgents } from '@liveworkspace/api-core/testing/room-agents-suite';
 import { describeRoomFanout } from '@liveworkspace/api-core/testing/room-fanout-suite';
 import { describeRoomOrder } from '@liveworkspace/api-core/testing/room-order-suite';
@@ -70,6 +71,8 @@ const kit = roomKit({
   storage: { sql: { exec: () => ({ toArray: () => [] }) } },
 });
 const { newRoom, scopedSession, seedSession } = kit;
+
+describeLiveEmbedPictures(kit);
 const EDITOR_ONLY = ['drag-preview', 'focus-here'];
 const PRESENCE_BODIES: Record<string, object> = { viewport: { pan: { x: 0, y: 0 }, zoom: 1 } };
 

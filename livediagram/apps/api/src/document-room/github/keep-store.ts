@@ -1,6 +1,7 @@
 // The room's hold on its Keep (docs/specs/027-repositories/blueprints/github-diagrams.md "Storage"): the one row whose
 // presence locks the diagram, and the file's versions beside it. Read once per wake and kept in memory, so the guard
 // asks nothing of storage on a write, and a diagram that is not kept costs one read after a wake.
+import { withCoarsePictures } from '@liveworkspace/model-core/coarse-picture';
 import { chunkText } from '@liveworkspace/snapshots/server';
 import { hasDocumentSchema } from '../document-schema';
 import type { DocumentRoom } from '../document-room';
@@ -78,7 +79,7 @@ export class KeepStore {
     const rows = this.sql
       .exec<{ data: string }>('SELECT data FROM github_text WHERE kind = ? ORDER BY seq', kind)
       .toArray();
-    return rows.length > 0 ? rows.map((r) => r.data).join('') : null;
+    return rows.length > 0 ? withCoarsePictures(rows.map((r) => r.data).join('')) : null;
   }
 
   setText(kind: KeptTextKind, text: string | null): void {
@@ -86,7 +87,7 @@ export class KeepStore {
     this.room.state.storage.transactionSync(() => {
       this.sql.exec('DELETE FROM github_text WHERE kind = ?', kind);
       if (text === null) return;
-      for (const [seq, data] of chunkText(text).entries())
+      for (const [seq, data] of chunkText(withCoarsePictures(text)).entries())
         this.sql.exec(
           'INSERT INTO github_text (kind, seq, data) VALUES (?, ?, ?)',
           kind,

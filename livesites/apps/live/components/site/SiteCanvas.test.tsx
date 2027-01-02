@@ -79,11 +79,13 @@ beforeEach(() => {
   resetSiteEditorForTests();
   setSiteEditor({ placed: true });
   vi.clearAllMocks();
-  // jsdom lays nothing out and has no innerText: the words are the text.
+  // jsdom has no innerText: as a browser's does, it gives the words as the style shows them, so a line styled in
+  // capitals reads in capitals.
   Object.defineProperty(HTMLElement.prototype, 'innerText', {
     configurable: true,
     get(this: HTMLElement) {
-      return this.textContent ?? '';
+      const words = this.textContent ?? '';
+      return this.classList.contains('ls-t-eyebrow') ? words.toUpperCase() : words;
     },
     set(this: HTMLElement, v: string) {
       this.textContent = v;
@@ -96,6 +98,84 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   delete (HTMLElement.prototype as { innerText?: string }).innerText;
+});
+
+describe('words styled in capitals', () => {
+  /** A page whose small line above the heading holds `text`, opened for typing. */
+  function openEyebrow(text: string, props: SiteNode['props'] = { textStyle: 'eyebrow' }) {
+    const { site, hero, words } = twoSections();
+    const made = setNodeProps(site, hero.id, words.id, 'desktop', { ...props, text });
+    setTab(made);
+    render(<Harness />);
+    fireEvent.doubleClick(nodeEl(words.id), { clientX: 5, clientY: 5 });
+    const savedText = () => nodes(inPage()[0]!.root).find((n) => n.id === words.id)!.props.text;
+    return { made, el: nodeEl(words.id), id: words.id, savedText };
+  }
+  const leave = (el: HTMLElement) => act(() => void el.dispatchEvent(new FocusEvent('blur')));
+
+  it('saves what was typed as it was typed, still drawn in the style’s capitals', () => {
+    const { el, id, savedText } = openEyebrow('Our story');
+    el.textContent = 'r1 away';
+    leave(el);
+    expect(savedText()).toBe('r1 away');
+    expect(nodeEl(id).classList.contains('ls-t-eyebrow')).toBe(true);
+    expect(nodeEl(id).textContent).toBe('r1 away');
+  });
+
+  it('keeps the line breaks and blank lines typed', () => {
+    const { el, savedText } = openEyebrow('Our story');
+    el.innerHTML = 'one\ntwo<div><br></div><div>three</div>';
+    leave(el);
+    expect(savedText()).toBe('one\ntwo\n\nthree');
+  });
+
+  it('changes nothing when left without typing, even words with spaces the page does not draw', () => {
+    const { el, made } = openEyebrow(' Our  story ');
+    leave(el);
+    expect(siteEditorState().editing).toBeNull();
+    expect(tab.site).toBe(made);
+  });
+
+  it('puts back the words in their own capitals on Escape', () => {
+    const { el, id, made } = openEyebrow('Our story');
+    el.textContent = 'Nope';
+    fireEvent.keyDown(el, { key: 'Escape' });
+    expect(nodeEl(id).textContent).toBe('Our story');
+    expect(tab.site).toBe(made);
+  });
+
+  it('lets the words being typed be selected, which the canvas round them does not', () => {
+    const { el } = openEyebrow('Our story');
+    expect(chrome()).toContain('[contenteditable]{-webkit-user-select:text;user-select:text}');
+    // The canvas cancels a selection's start it hears of: it hears of none from these words until they are left.
+    const heard = vi.fn();
+    document.addEventListener('selectstart', heard);
+    // A drag's starts in the words; Chromium's Mod+A starts at the shadow root's host.
+    const host = (el.getRootNode() as ShadowRoot).host;
+    const start = () => {
+      for (const at of [el, host])
+        at.dispatchEvent(new Event('selectstart', { bubbles: true, composed: true }));
+    };
+    start();
+    expect(heard).not.toHaveBeenCalled();
+    leave(el);
+    start();
+    expect(heard).toHaveBeenCalledTimes(2);
+    document.removeEventListener('selectstart', heard);
+  });
+
+  it('puts back what is drawn among the words on Escape: a Rise heading’s words', () => {
+    const { el, id, made } = openEyebrow('Fresh bread', {
+      textStyle: 'h1',
+      anim: { effect: 'rise' },
+    });
+    const drawn = el.innerHTML;
+    expect(drawn).toContain('ls-w');
+    el.textContent = 'Nope';
+    fireEvent.keyDown(el, { key: 'Escape' });
+    expect(nodeEl(id).innerHTML).toBe(drawn);
+    expect(tab.site).toBe(made);
+  });
 });
 
 describe('pressing the page', () => {

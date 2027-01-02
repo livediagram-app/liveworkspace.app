@@ -23,13 +23,15 @@
 //   keeps its last values and loses the link, so a stranger is told of no other item;
 // - a shape following a plan's row or card (`dataLink`, livediagram/docs/specs/009-elements/data-links.md) keeps its
 //   colours and loses the link, for the same reason;
-// - a live embed (`liveItem`, liveworkspace/docs/specs/004-index/live-embeds.md) keeps its snapshot and loses the link,
-//   for the same reason;
+// - a live embed (`liveItem`, liveworkspace/docs/specs/004-index/live-embeds.md) keeps its coarse picture and loses the
+//   link and the file's name, for the same reason;
 // - a tab drawn from files (`sources`, livediagram/docs/specs/027-repositories/diagram-sources.md) keeps its drawing
 //   and loses the record of the files, which holds their text.
 //
 // The placeholders are per card, so a count, an average or a "3 people voted" reads the same, and
 // nothing ties one card's "p1" to another's.
+
+import { isCoarsePicture } from '@liveworkspace/model-core/coarse-picture';
 
 // An assigned action, as much of it as the rule touches.
 type PeopleAction = {
@@ -72,6 +74,8 @@ type PeopleFields = {
   chartSheetSource?: unknown;
   dataLink?: unknown;
   liveItem?: unknown;
+  liveName?: unknown;
+  livePoster?: unknown;
   // A Screen's tab (livehuddle, Work Tracker 1427): goes with its link.
   liveTab?: unknown;
 };
@@ -114,6 +118,8 @@ function hasPeople(e: PeopleFields): boolean {
     e.chartSheetSource !== undefined ||
     e.dataLink !== undefined ||
     e.liveItem !== undefined ||
+    e.liveName !== undefined ||
+    e.livePoster !== undefined ||
     e.liveTab !== undefined,
   );
 }
@@ -128,11 +134,17 @@ export function redactElementsForCommunity<E extends object>(elements: E[]): E[]
       chartSheetSource: _source,
       dataLink: _data,
       liveItem: _live,
+      liveName,
+      livePoster,
       liveTab: _tab,
       addedBy: _adder,
       ...rest
     } = e;
     const out = { ...rest } as E & PeopleFields;
+    // An Embed element names no other file; a Screen's title card keeps what its people wrote on the wall.
+    if (liveName !== undefined && (el as { type?: unknown }).type !== 'video')
+      out.liveName = liveName;
+    if (isCoarsePicture(livePoster)) out.livePoster = livePoster;
     if (e.action) out.action = anonymiseAction(e.action);
     if (Array.isArray(e.actions)) out.actions = e.actions.map(anonymiseAction);
     if (Array.isArray(e.responses)) {
@@ -181,7 +193,13 @@ export function redactElementsForCommunity<E extends object>(elements: E[]): E[]
 }
 
 // A Dashboard's slots (liveplanner): an Embed File's content keeps its link like an element does.
-type DashboardSlots = { rows?: { slots?: { content?: { liveItem?: unknown } }[] }[] };
+type EmbedContent = {
+  type?: unknown;
+  liveItem?: unknown;
+  liveName?: unknown;
+  livePoster?: unknown;
+};
+type DashboardSlots = { rows?: { slots?: { content?: EmbedContent }[] }[] };
 
 type TabPeople = {
   elements?: object[];
@@ -191,7 +209,7 @@ type TabPeople = {
   sources?: unknown;
 };
 
-// A Dashboard with every slot's Embed File link dropped, its snapshot kept (live-embeds.md "Snapshots", Work Tracker
+// A Dashboard with every slot's Embed File link, tab and name dropped, its coarse picture kept (live-embeds.md "Snapshots", Work Tracker
 // 1375): a stranger is told of no other item.
 function redactDashboard(dashboard: DashboardSlots): DashboardSlots {
   if (!Array.isArray(dashboard.rows)) return dashboard;
@@ -202,8 +220,10 @@ function redactDashboard(dashboard: DashboardSlots): DashboardSlots {
         ? {
             ...row,
             slots: row.slots.map((slot) => {
-              if (!slot.content || slot.content.liveItem === undefined) return slot;
-              const { liveItem: _live, ...content } = slot.content;
+              if (slot.content?.type !== 'embed') return slot;
+              const { livePoster } = slot.content;
+              const content: EmbedContent = { type: 'embed' };
+              if (isCoarsePicture(livePoster)) content.livePoster = livePoster;
               return { ...slot, content };
             }),
           }

@@ -7,6 +7,7 @@ import {
   SNAPSHOT_REVERTED_CLOSE,
 } from '@liveplanner/api-schema';
 import type { ServerMessage } from '../types';
+import { withCoarsePictures } from '@liveworkspace/model-core/coarse-picture';
 import {
   frameFor,
   replayFor,
@@ -158,7 +159,7 @@ export function broadcastSystemOp(room: PlanRoom, op: unknown): void {
 /** Deliver one frame to one socket. */
 export function sendTo(room: PlanRoom, ws: WebSocket, payload: ServerMessage): void {
   try {
-    ws.send(JSON.stringify(payload));
+    ws.send(withCoarsePictures(JSON.stringify(payload)));
   } catch {
     room.opRates.delete(ws);
   }

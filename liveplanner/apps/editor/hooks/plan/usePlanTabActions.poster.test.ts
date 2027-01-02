@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // An Embed File's redrawn snapshot (liveworkspace/docs/specs/004-index/live-embeds.md "Kept fresh"): ticked outside undo
 // history, only onto a slot that holds an embed, only when the picture differs, and never on a locked tab.
+import { COARSE_PICTURE, OTHER_COARSE_PICTURE } from '@liveworkspace/model-core/testing/pictures';
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { newDashboard, readDashboard, type Tab } from '@liveplanner/project';
@@ -8,8 +9,8 @@ import { usePlanTabActions, withSlotContent } from './usePlanTabActions';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
-const OLD = 'data:image/webp;base64,AA==';
-const NEW = 'data:image/webp;base64,BB==';
+const OLD = COARSE_PICTURE;
+const NEW = OTHER_COARSE_PICTURE;
 const ITEM = { app: 'livediagram', itemId: 'd1' } as const;
 
 function setup(locked = false) {
