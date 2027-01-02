@@ -5,10 +5,12 @@ import {
   BUTTON_OUT,
   DEVICE_BODIES,
   FLUSH_OUT,
+  STRIP_GAP,
   bodyGeometry,
   bodyReach,
   cameraInScreen,
   deviceBody,
+  stripOf,
   turnedBody,
   type DeviceBody,
   type DeviceBodyId,
@@ -92,6 +94,24 @@ describe('a body’s geometry', () => {
       bottom: 28,
       left: 110,
     });
+  });
+});
+
+describe('the strip under the camera', () => {
+  it.each(each)('$id keeps its camera’s room, upright alone (turned: $landscape)', ({ g, row }) => {
+    const kind = row.camera?.kind;
+    if (g.landscape || !kind || kind === 'dot') {
+      expect(stripOf(g)).toBe(0);
+      return;
+    }
+    const camera = cameraInScreen(g)!;
+    const under = stripOf(g) - camera.y - camera.height;
+    expect(under).toBe(STRIP_GAP);
+    expect(stripOf(g)).toBeLessThan(g.screen.height / 10);
+  });
+
+  it('is as tall as an iPhone 17’s own status bar', () => {
+    expect(stripOf(bodyGeometry(DEVICE_BODIES['iphone-17']))).toBe(62);
   });
 });
 

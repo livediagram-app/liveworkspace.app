@@ -507,3 +507,13 @@ export function cameraInScreen(g: DeviceBodyGeometry): Rect | null {
   const { rect } = g.camera;
   return { ...rect, x: rect.x - g.screen.x, y: rect.y - g.screen.y };
 }
+
+/** The room a phone keeps under its camera before a page starts, in CSS px. */
+export const STRIP_GAP = 11;
+
+/** How much of the screen's top a phone held upright keeps for its camera and its own status bar, which a browser's
+ *  page starts below: 0 turned, and where no camera is cut into the screen. */
+export function stripOf(g: DeviceBodyGeometry): number {
+  const camera = g.landscape ? null : cameraInScreen(g);
+  return camera ? camera.y + camera.height + STRIP_GAP : 0;
+}
