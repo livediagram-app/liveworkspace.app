@@ -5,7 +5,7 @@
 // changed (a Verify that moved only the revision: the draft keeps what it changed over the save baseline,
 // fingerprinted, to tell). The product binds the storage (`TabDraftStore`); every call into it is guarded, so an
 // editor without browser storage keeps no drafts and works as before.
-import { elementsDigestSync } from '@liveworkspace/api-schema/tab-delta';
+import { elementsDigestSync, tabSaveDigest } from '@liveworkspace/api-schema/tab-delta';
 import { debugLog } from '../debug-log';
 
 /** The longest tab JSON a draft holds, about six times a 2,000-element tab. Safe range: 1,000,000 to 8,000,000. */
@@ -23,12 +23,15 @@ export type TabDraftRecord = {
   // The elements the flush's delta added or updated, and removed, over the base copy; null when it planned none.
   changed: string[] | null;
   removed: string[] | null;
-  // The digests of the elements this editor's own unanswered saves sent over the same base copy: one of them may be
-  // what the api holds at the next revision. Absent when there were none.
+  // What this editor's own unanswered saves sent over the same base copy, as digests (`tabSaveDigest`; of the elements
+  // alone in a draft from before it): one of them may be what the api holds at the next revision. Absent for none.
   own?: string[];
   // What the draft changed over the save baseline (`draftChangesOver`). Absent in a draft written before it was kept,
   // or with no baseline to compare: judged by its elements alone.
   over?: TabDraftChanges;
+  // Beside `over`, what it changed since each of those saves, with that save's fingerprints: a part stored as one of
+  // them sent it is this editor's own, though the api stored something else of somebody's with it.
+  sent?: TabDraftChanges[];
 };
 
 /** Each tab field and each element (by id) a draft changed or removed over the save baseline, with the fingerprint
@@ -170,6 +173,7 @@ function parseDraft(
     removed,
     ...(isIdList(r.own) ? { own: r.own } : {}),
     ...(over ? { over } : {}),
+    ...(Array.isArray(r.sent) ? { sent: r.sent.map(parseChanges).filter((s) => !!s) } : {}),
   };
 }
 
@@ -194,32 +198,42 @@ function landedIn(
 // Whether what is stored is a save this editor itself had out as the draft was made, and nothing since.
 function isOwnSave(
   draft: Pick<TabDraftRecord, 'baseRev' | 'own'>,
-  stored: { rev: number; elements: readonly unknown[] },
+  stored: { rev: number; elements: readonly unknown[]; tab?: Record<string, unknown> },
 ): boolean {
   if (stored.rev !== draft.baseRev + 1 || !draft.own?.length) return false;
-  return draft.own.includes(elementsDigestSync(stored.elements));
+  return (
+    draft.own.includes(tabSaveDigest(stored.tab ?? { elements: stored.elements })) ||
+    draft.own.includes(elementsDigestSync(stored.elements))
+  );
 }
 
 // The draft's changes put onto the tab as stored (`stored`), a newer copy than the one it was made over: 'landed'
 // when the stored copy already holds every part of them, 'clash' when somebody changed a part of them since (stored
-// with neither the draft's value nor the baseline's), else the stored tab with them on. An element the draft added
+// with neither the draft's value, the baseline's nor one this editor's own save sent), else the stored tab with them on. An element the draft added
 // goes after the one before it in the draft (first when none is stored).
 function ontoStored(
   draft: DraftTab,
   over: TabDraftChanges,
+  sent: readonly TabDraftChanges[],
   stored: { elements: readonly unknown[]; tab?: Record<string, unknown> },
 ): 'landed' | 'clash' | Record<string, unknown> {
   const theirs = stored.tab ?? { elements: stored.elements };
   const mine = draft as unknown as Record<string, unknown>;
   let landed = true;
-  // Whether a part is stored as the draft has it (true), as the baseline had it (false), or changed since (null).
-  const judge = (now: unknown, wanted: unknown, base: string | null): boolean | null => {
+  // Whether a part is stored as the draft has it (true), as the baseline or an own save had it (false), or changed
+  // since (null). One only an own save changed, put back here since, is theirs to change.
+  const judge = (of: keyof TabDraftChanges, key: string, now: unknown, wanted: unknown) => {
     if (canonicalJson(now) === canonicalJson(wanted)) return true;
-    return valueFingerprint(now) === base ? false : null;
+    const print = valueFingerprint(now);
+    const was = [over, ...sent].filter((changes) => Object.hasOwn(changes[of], key));
+    if (was.some((changes) => changes[of][key] === print)) return false;
+    return Object.hasOwn(over[of], key) ? null : true;
   };
+  const keysOf = (of: keyof TabDraftChanges) =>
+    new Set([over, ...sent].flatMap((changes) => Object.keys(changes[of])));
   const fields: Record<string, unknown> = {};
-  for (const [key, base] of Object.entries(over.fields)) {
-    const held = judge(theirs[key], mine[key], base);
+  for (const key of keysOf('fields')) {
+    const held = judge('fields', key, theirs[key], mine[key]);
     if (held === null) return 'clash';
     if (!held) {
       landed = false;
@@ -229,8 +243,8 @@ function ontoStored(
   const storedById = byElementId(stored.elements);
   const draftById = byElementId(draft.elements);
   const put = new Set<string>();
-  for (const [id, base] of Object.entries(over.elements)) {
-    const held = judge(storedById.get(id), draftById.get(id), base);
+  for (const id of keysOf('elements')) {
+    const held = judge('elements', id, storedById.get(id), draftById.get(id));
     if (held === null) return 'clash';
     if (!held) {
       landed = false;
@@ -272,7 +286,7 @@ export function judgeTabDraft<T>(
     name: typeof draft.tab.name === 'string' ? draft.tab.name : null,
   } as const;
   if (draft.over) {
-    const onto = ontoStored(draft.tab, draft.over, stored);
+    const onto = ontoStored(draft.tab, draft.over, draft.sent ?? [], stored);
     if (onto === 'landed') return { kind: 'saved' };
     if (onto === 'clash') return stale;
     return { kind: 'replay', tab: onto as T };

@@ -2,7 +2,7 @@
 // CORS headers, so the envelope, the status codes and the CORS set have one canonical home. Only the answers that
 // are this product's own are written here.
 
-import { TAB_BASE_REV_HEADER } from '@liveworkspace/api-schema/tab-delta';
+import { TAB_BASE_DIGEST_HEADER, TAB_BASE_REV_HEADER } from '@liveworkspace/api-schema/tab-delta';
 import {
   BUILD_ID_HEADER,
   CHANGESET_SEEN_HEADER,
@@ -27,6 +27,7 @@ export const CORS_HEADERS = corsHeaders({
     DOCUMENT_OPEN_HEADER,
     CHANGESET_SEEN_HEADER,
     TAB_BASE_REV_HEADER,
+    TAB_BASE_DIGEST_HEADER,
     CLIENT_HEADER,
     COMMUNITY_KEY_HEADER,
   ],

@@ -100,7 +100,8 @@ made over, and one made over an older copy than the stored one is never written:
 - **Never for good.** After four refusals in a row (`STALE_SAVES_MAX`), people saving the tab without a pause, the save
   goes over what is stored, as every save once did; the people in the room write again what it lost.
 - **The unload flush** names its copy too. Refused where the page lives on, it reads the stored tab, puts what changed
-  here since its base copy onto it, and saves that. Where the page is gone, the draft tells of it on the next load.
+  here since its base copy onto it, and saves that: each element and each field of the tab (its name, its theme) left
+  alone here stays as stored. Where the page is gone, the draft tells of it on the next load.
 
 ## A save nobody answered
 
@@ -117,10 +118,23 @@ it was saved, one deleted or undone since came back, and nobody in the room hear
   ([A save asking for a refetch](#a-save-asking-for-a-refetch)) has each peer read the tab again.
 - **The page closing behind a save still out.** The unload flush would be refused for the save it follows. It goes over
   the copy that save is about to store, one revision on: whole where that fits the keepalive budget, which is stored
-  whichever of the two arrives first, and otherwise as a delta over the elements that save sent. Someone else's save
-  landing between the two in that same moment is written over by the whole one, as every save once was.
-- **The draft** names those saves too, by the digest of the elements each sent. Where the api holds exactly one of them,
-  one revision on, nobody else has saved the tab and the draft is put back.
+  whichever of the two arrives first, and otherwise as a delta over the elements that save sent.
+- **Someone else's save can make that revision instead**, and the save still out is refused. So the whole one also says
+  what the save it follows sent: `X-Tab-Base-Digest`, a SHA-256 of that tab (`tabSaveDigest`). Where the stored tab is
+  at the revision named, the api compares the two and answers `409 stale_base` when they differ, writing nothing. An
+  older stored tab means the closing save came first, and it is stored. Only then is the digest worked out: no other
+  save sends one.
+  - It covers the elements and the tab's own fields, keys in order, and leaves out what the api sets itself: the row's
+    fields, the folder, the connection, a page's knowledge record, who wrote a comment. The name is read as the api
+    shortens it. So a page's own save matches though the api stored it a little differently.
+  - Where something of somebody's was stored with the page's own save (a changeset or the room's ledger merged in), it
+    doesn't match and the closing save is refused. The edits are not lost: a page that lives on puts them onto what is
+    stored, and otherwise the draft brings them back.
+  - A missing or unreadable digest never refuses. A page opened before this was so sends none and is stored as before,
+    until it reloads; an api from before it ignores the header.
+- **The draft** names those saves too, by the same digest. Where the api holds exactly one of them, one revision on,
+  nobody else has saved the tab and the draft is put back. It also keeps what it changed since each of them, with that
+  save's fingerprints, so a part stored as one of them sent it counts as this editor's own, not as somebody's change.
 
 ## A save asking for a refetch
 
@@ -161,8 +175,8 @@ that lands removes it. On the next load of that tab for the same person:
 
 To tell these apart, the draft also keeps what it changed over the save baseline: each field and each element it
 changed or removed, with a fingerprint (SHA-256 of its canonical JSON) of the baseline's value, or none where the
-baseline had no such field or element. A part the stored tab holds with the baseline's fingerprint is one nobody
-else changed. A draft written before it kept these (or with no baseline to compare) is judged by its elements
+baseline had no such field or element. A part the stored tab holds with the baseline's fingerprint, or as this
+editor's own save sent it, is one nobody else changed. A draft written before it kept these (or with no baseline to compare) is judged by its elements
 alone, as before.
 
 A draft is kept even when the flush can send nothing (a signed-in session whose token lapsed): the edit

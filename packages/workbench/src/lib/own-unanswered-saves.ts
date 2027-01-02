@@ -57,6 +57,26 @@ function valuesWithOwnSave(
   return out;
 }
 
+/** A tab's fields as saved over `stored`, a copy someone else saved: each one changed here since `baseline`, or since
+ *  one of this editor's own saves (`sent`) that the copy holds, and the rest as stored. All of `mine` with no baseline
+ *  to tell. For the closing page, whose elements are merged on their own. */
+export function fieldsOntoStored(
+  baseline: Record<string, unknown> | undefined,
+  sent: readonly Record<string, unknown>[],
+  mine: Record<string, unknown>,
+  stored: Record<string, unknown>,
+): Record<string, unknown> {
+  if (!baseline) return mine;
+  const was = sent.reduce((base, save) => valuesWithOwnSave(base, save, stored, true), baseline);
+  const out = { ...stored };
+  for (const key of new Set([...Object.keys(was), ...Object.keys(mine)])) {
+    if (key === 'elements' || same(was[key], mine[key])) continue;
+    if (mine[key] === undefined) delete out[key];
+    else out[key] = mine[key];
+  }
+  return out;
+}
+
 /** The save baseline of a tab with what this editor's unanswered saves of it (`sent`, oldest first) changed, wherever
  *  `stored`, the tab as read back, holds it: what a rebase of the edits here is judged against. `baseline` itself when
  *  none of them landed. */

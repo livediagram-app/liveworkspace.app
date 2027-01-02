@@ -2,6 +2,7 @@
 // nobody answered"): one still out, or one whose request failed, which the api may have stored all the same. Kept per
 // tab until the copy held here is newer than the one the save was made over: by then the save is either in it or was
 // refused for it.
+import { tabSaveDigest } from '@liveworkspace/api-schema/tab-delta';
 import { ApiError } from './api-error';
 import { TabStaleError } from './tab-stale';
 
@@ -11,6 +12,15 @@ export const UNANSWERED_SAVES_MAX = 4;
 
 /** A save as sent: the revision it was made over (null when none was known), the tab, and the elements on the wire. */
 export type SentSave<T, E> = { over: number | null; tab: T; elements: E[] };
+
+const digests = new WeakMap<object, string>();
+
+/** `tabSaveDigest` of what `save` put on the wire, taken once: the page's draft and its closing save both name it. */
+export function sentDigest(save: object, wire: object): string {
+  const digest = digests.get(save) ?? tabSaveDigest(wire);
+  digests.set(save, digest);
+  return digest;
+}
 
 // Whether the api answered that it stored nothing. A 5xx is no such answer: a gateway can give up on a save that lands.
 function wasRefused(err: unknown): boolean {

@@ -1,4 +1,8 @@
-import { TAB_BASE_REV_HEADER } from '@liveworkspace/api-schema/tab-delta';
+import {
+  TAB_BASE_DIGEST_HEADER,
+  TAB_BASE_REV_HEADER,
+  tabSaveDigest,
+} from '@liveworkspace/api-schema/tab-delta';
 import { SOMEONE } from '@liveworkspace/automations/room';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ItemRouteContext } from './access';
@@ -235,6 +239,24 @@ describe('what a save is refused for', () => {
     expect((await save(tab(), { [TAB_BASE_REV_HEADER]: '2' })).status).toBe(409);
     expect(write).not.toHaveBeenCalled();
     expect((await save(tab(), { [TAB_BASE_REV_HEADER]: '3' })).status).toBe(200);
+  });
+
+  it('answers a closing save behind someone else’s as stale, each time it reads the tab', async () => {
+    quiet('info');
+    quiet('warn');
+    const closing = (own: object) => ({
+      [TAB_BASE_REV_HEADER]: '3',
+      [TAB_BASE_DIGEST_HEADER]: tabSaveDigest(own),
+    });
+    expect((await setup().save(tab(), closing(stored()))).status).toBe(200);
+    const refused = setup();
+    const res = await refused.save(tab(), closing(tab({ name: 'Mine' })));
+    expect([res.status, await res.json()]).toEqual([409, 'stale_base']);
+    expect(refused.write).not.toHaveBeenCalled();
+    // Their save wins the race for the revision this one named.
+    const raced = setup({ tabs: [stored({ rev: 2 }), stored()], writes: [STALE] });
+    expect((await raced.save(tab(), closing(tab({ name: 'Mine' })))).status).toBe(409);
+    expect(raced.write).toHaveBeenCalledTimes(1);
   });
 
   it('never blanks a tab that holds something unless the editor says it means to', async () => {

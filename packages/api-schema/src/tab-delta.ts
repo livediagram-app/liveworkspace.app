@@ -4,6 +4,7 @@
 // refused `409 delta_refused`, and the editor saves the tab whole. The envelope is every product's; the ops are each
 // product's own `diffToElementOps` and `applyElementOps`, which share these four shapes.
 
+import { truncateName } from '@liveworkspace/model-core/names';
 import { sha256Hex, sha256HexSync } from './sha256';
 
 /** The path segment after the tab id: `POST /api/<items>/<id>/tabs/<tabId>/delta`. */
@@ -24,6 +25,12 @@ export const TAB_DELTA_REFUSED = 'delta_refused';
  *  someone else saved. Absent (an unload flush, an editor from before it), the save is stored as sent. */
 export const TAB_BASE_REV_HEADER = 'X-Tab-Base-Rev';
 
+/** What the save a closing page follows sent, as `tabSaveDigest` (delta-saves.md "A save nobody answered"). A page that
+ *  closes with a save still out names the revision that save will make, in `TAB_BASE_REV_HEADER`; someone else's save
+ *  can have made it instead, so the api compares the tab stored there with this. Absent (every other save, an editor
+ *  from before it), the revision alone is checked. */
+export const TAB_BASE_DIGEST_HEADER = 'X-Tab-Base-Digest';
+
 /** The error a save made over an older copy answers. */
 export const TAB_STALE_BASE = 'stale_base';
 
@@ -31,6 +38,61 @@ export const TAB_STALE_BASE = 'stale_base';
 export function saveIsStale(header: string | null, storedRev: number | undefined): boolean {
   if (header === null || storedRev === undefined || !/^\d{1,15}$/.test(header)) return false;
   return storedRev > Number(header);
+}
+
+/** Whether the revision a closing save names was made by another save than the one it follows. Only a stored tab at
+ *  exactly that revision is digested: an older one is the closing save arriving first, a newer one `saveIsStale`. An
+ *  absent or unreadable header never refuses. */
+export async function baseIsAnotherSave(
+  headers: Pick<Headers, 'get'>,
+  stored: { rev: number } | null,
+): Promise<boolean> {
+  const digest = headers.get(TAB_BASE_DIGEST_HEADER);
+  if (digest === null || !DIGEST.test(digest)) return false;
+  if (!stored || headers.get(TAB_BASE_REV_HEADER) !== String(stored.rev)) return false;
+  return (await digestOfJson(savedTabJson(stored))) !== digest;
+}
+
+// What the api says of a tab whatever a save sends: its row's fields, its folder and connection (the link's), and a
+// page's knowledge record. Nobody's whole-tab save writes them, so none is lost by leaving them out.
+const ROW_FIELDS: ReadonlySet<string> = new Set([
+  ...['id', 'documentId', 'projectId', 'designId', 'siteId', 'rev', 'orderIndex', 'updatedAt'],
+  ...['folder', 'folderColor', 'connection', 'targetName', 'knowledge'],
+]);
+// The same of a comment or an assignment, anywhere in the tab: who wrote it, when it was edited, whether it waits for
+// Save and whether anyone was told.
+const COMMENT_FIELDS: ReadonlySet<string> = new Set([
+  ...['authorId', 'authorName', 'authorColor', 'tokenId', 'roomCredited'],
+  ...['editedAt', 'waits', 'told'],
+]);
+
+// JSON with every object's keys in order and `without` left out: the api may store an object with its keys moved.
+function sortedJson(value: unknown, without: ReadonlySet<string>): string {
+  if (typeof value !== 'object' || value === null) return JSON.stringify(value) ?? 'null';
+  if (Array.isArray(value)) return `[${value.map((v) => sortedJson(v, without)).join()}]`;
+  const held = value as Record<string, unknown>;
+  const parts: string[] = [];
+  for (const key of Object.keys(held).sort()) {
+    if (held[key] === undefined || without.has(key)) continue;
+    parts.push(`${JSON.stringify(key)}:${sortedJson(held[key], without)}`);
+  }
+  return `{${parts.join()}}`;
+}
+
+// A tab's elements and its own fields, the name as the api shortens it.
+function savedTabJson(tab: object): string {
+  const own = Object.entries(tab).filter(([key]) => !ROW_FIELDS.has(key));
+  const { name, ...rest } = Object.fromEntries(own) as Record<string, unknown>;
+  return sortedJson(
+    { ...rest, name: typeof name === 'string' ? truncateName(name) : name },
+    COMMENT_FIELDS,
+  );
+}
+
+/** SHA-256, lowercase hex, of a tab as a save sends it, equal for the tab the api stores from that save: what the api
+ *  itself sets is left out. At once, for the page that is going. */
+export function tabSaveDigest(tab: object): string {
+  return sha256HexSync(new TextEncoder().encode(savedTabJson(tab)));
 }
 
 export type TabDeltaRefusal = 'too_many_ops' | 'no_base' | 'stale_base' | 'digest_mismatch';

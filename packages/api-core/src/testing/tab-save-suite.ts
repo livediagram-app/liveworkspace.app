@@ -1,6 +1,8 @@
+import { tabSaveDigest } from '@liveworkspace/api-schema/tab-delta';
 import { TAB_SAVE_CHANGES_HEADER } from '@liveworkspace/api-schema/tab-save-changes';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Bound, SqliteD1, TestElement, TestTab } from './bindings';
+import { describeClosingSave } from './closing-save-suite';
 import { OWNER, type TabSaveKit } from './tab-save-kit';
 
 type Page = { id: string };
@@ -486,6 +488,31 @@ export function describeTabSave<Db extends SqliteD1, El extends { id: string }>(
         expect(pagesOf(db)).toEqual(['p1', 'pA', 'pB']);
       });
 
+      // delta-saves.md "A save nobody answered": what is stored is still the page's own save, merged as it was.
+      it('takes a closing save behind its own save, whose pages it merged', async () => {
+        const db = await itemWith([box('a')]);
+        const flow = { kind: 'article', flow: 'f1' };
+        const words = (text: string) =>
+          articles
+            ? { articles: { f1: { blocks: [{ id: 'b1', type: 'paragraph', runs: [{ text }] }] } } }
+            : {};
+        const made = tabWith([{ ...page('p1'), ...(articles ? flow : {}) }], words('one'));
+        await save(db, made.elements, {}, made);
+        // As a page reads it: some products store a page in a newer shape than an older editor sent.
+        const base: TestTab = { ...made, ...storedTab<{ pages: Page[] }>(db) };
+        const pagesNow = [...(base.pages as Page[]), page('p2')];
+        const own = { ...base, pages: pagesNow, ...words('two') };
+        const last = { ...base, pages: pagesNow, ...words('three'), theme: 'last' };
+        expect((await saveOver(db, base, own)).status).toBe(200);
+        const closing = {
+          'X-Tab-Base-Rev': String(revOf(db)),
+          'X-Tab-Base-Digest': tabSaveDigest(own),
+          ...(changes(base, last) ? { [TAB_SAVE_CHANGES_HEADER]: changes(base, last)! } : {}),
+        };
+        expect((await save(db, last.elements, closing, last)).status).toBe(200);
+        expect(pagesOf(db)).toEqual(['p1', 'p2']);
+      });
+
       it('stores an unreadable header as sent, and says so', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         const db = await itemWith([box('a')]);
@@ -535,6 +562,8 @@ export function describeTabSave<Db extends SqliteD1, El extends { id: string }>(
       }
     });
   }
+
+  describeClosingSave(product);
 
   // docs/specs/006-document/delta-saves.md "A save over a newer copy".
   describe('a save that names the copy it was made over', () => {

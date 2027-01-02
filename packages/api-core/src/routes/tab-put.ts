@@ -18,6 +18,7 @@ import type { TabConnection } from '@liveworkspace/index-client';
 import {
   TAB_BASE_REV_HEADER,
   TAB_STALE_BASE,
+  baseIsAnotherSave,
   saveIsStale,
 } from '@liveworkspace/api-schema/tab-delta';
 import { SOMEONE, asTabWriter } from '@liveworkspace/automations/room';
@@ -345,6 +346,12 @@ function tabPut<
       // a newer copy"): the editor reads the tab again and puts its edits on top, rather than write over theirs.
       if (saveIsStale(request.headers.get(TAB_BASE_REV_HEADER), stored?.rev)) {
         console.info('[tab-save] stale-base', { tabId, attempt });
+        return conflict(TAB_STALE_BASE);
+      }
+      // A closing page's save named the revision its own save still out would make, and someone else's made it
+      // (delta-saves.md "A save nobody answered"). Any other save sends no digest and costs nothing here.
+      if (await baseIsAnotherSave(request.headers, stored)) {
+        console.info('[tab-save] stale-base', { tabId, attempt, follows: true });
         return conflict(TAB_STALE_BASE);
       }
       // A tab-scoped link writes its own tab and never makes one (docs/specs/013-workspace/tab-scoped-share-links.md):

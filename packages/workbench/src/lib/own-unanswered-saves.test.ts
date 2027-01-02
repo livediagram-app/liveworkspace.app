@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { baseWithOwnSaves, elementsWithOwnSaves } from './own-unanswered-saves';
+import { baseWithOwnSaves, elementsWithOwnSaves, fieldsOntoStored } from './own-unanswered-saves';
 
 // "A save nobody answered" (each product's docs/specs/006-*/delta-saves.md).
 type El = { id: string; label: string };
@@ -61,5 +61,33 @@ describe('baseWithOwnSaves', () => {
     expect(baseWithOwnSaves(base, [sent], stored)).toEqual(
       tab([], { name: 'Mine', articles: { f: 'mine', g: 'g' } }),
     );
+  });
+});
+
+describe('fieldsOntoStored', () => {
+  const was = { name: 'A', theme: 'dusk', cover: 'x', elements: [1] };
+
+  it('puts on what changed here and leaves the rest as stored', () => {
+    const mine = { name: 'Mine', theme: 'dusk', note: 'new', elements: [2] };
+    const stored = { name: 'A', theme: 'theirs', cover: 'x', extra: 1, elements: [3] };
+    expect(fieldsOntoStored(was, [], mine, stored)).toEqual({
+      ...{ name: 'Mine', theme: 'theirs', note: 'new', extra: 1 },
+      elements: [3],
+    });
+  });
+
+  it('takes back what an own save stored, once it is changed back here', () => {
+    const mine = { ...was };
+    const own = { ...was, name: 'Own' };
+    expect(fieldsOntoStored(was, [own], mine, { ...own, theme: 'theirs' })).toEqual({
+      ...{ ...was, theme: 'theirs' },
+    });
+    // That save was refused: the name is theirs to have.
+    expect(fieldsOntoStored(was, [own], mine, { ...was, name: 'Theirs' }).name).toBe('Theirs');
+  });
+
+  it('sends the page’s own fields when nothing says what changed', () => {
+    const mine = { name: 'Mine' };
+    expect(fieldsOntoStored(undefined, [], mine, { name: 'Theirs' })).toBe(mine);
   });
 });
