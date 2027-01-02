@@ -12,8 +12,8 @@ The engineering detail is in [blueprints/feedback.md](blueprints/feedback.md).
 ## Where it is
 
 - **Every editor and the Explorer**: a smiley icon in the footer's control cluster, just left of the notification
-  bell, with no label. Its hover card, the shared `HoverCard` that Settings and the bell beside it wear, is titled
-  **Send Feedback** over "Tell us what you like or what's in the way.", and its `aria-label` reads **Send Feedback**. It
+  bell, with no label. Its hover card, the shared `HoverCard` that Settings and the bell beside it wear, says
+  "Tell us what you like or what's in the way.", and its `aria-label` reads **Send Feedback**. It
   has the footer's button size and hover (`CHROME_BTN`). On a phone the bar leaves it out, as it does the bell and the
   light and dark pair, so the tabs have that room: there it is the **Feedback** tile in the Apps drawer
   ([phone-apps-drawer.md](../011-workbench/phone-apps-drawer.md) "The Apps drawer"), which opens the same window

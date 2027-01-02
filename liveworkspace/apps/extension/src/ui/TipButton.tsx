@@ -2,6 +2,7 @@
 // product apps' Tooltip can't come into a content script, and a native title is no hint, so the label shows on
 // hover and keyboard focus, drawn beside the button (inside a content script's shadow root too), and nudged back
 // inside the window when it would run past an edge (the popup is only as wide as itself).
+import { HINT_CARD_SURFACE } from '@liveworkspace/ui/hint-constants';
 import { useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 
 /** The least a tooltip keeps from the window's edge. */
@@ -70,7 +71,7 @@ export function Tip({
         ref={tip}
         aria-hidden="true"
         style={nudge ? { transform: `translateX(${nudge}px)` } : undefined}
-        className={`pointer-events-none absolute z-20 rounded-md bg-slate-900 px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-white opacity-0 shadow-md transition-opacity delay-0 group-hover/tip:opacity-100 group-hover/tip:delay-300 group-has-[:focus-visible]/tip:opacity-100 dark:bg-slate-100 dark:text-slate-900 ${SIDES[side]}`}
+        className={`pointer-events-none absolute z-20 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-slate-700 opacity-0 transition-opacity delay-0 group-hover/tip:opacity-100 group-hover/tip:delay-300 group-has-[:focus-visible]/tip:opacity-100 dark:text-slate-200 ${HINT_CARD_SURFACE} ${SIDES[side]}`}
       >
         {label}
       </span>

@@ -27,7 +27,11 @@ export function FacingToolbarButton({
   const way = facingWay(facing, quarter);
   return (
     <>
-      <HoverCard title={`Faces ${way}`} description="Pick which way it faces.">
+      <HoverCard
+        title={`Faces ${way}`}
+        line={`Faces ${way}. Pick which way it faces.`}
+        description="Pick which way it faces."
+      >
         <button
           ref={setButton}
           type="button"

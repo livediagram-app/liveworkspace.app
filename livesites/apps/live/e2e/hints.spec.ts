@@ -3,14 +3,14 @@ import { auditContrast } from '@liveworkspace/e2e-kit/contrast';
 import { expect, expectNoPageErrors, startSite, test } from './fixtures';
 
 // Hover cards (docs/specs/004-interface-design/tooltips-hover-cards-popovers.md) on the site editor's chrome, in a
-// real browser: instant on hover and on keyboard focus, Escape, hoverability, and the dark palette. The site
-// editor's controls carry hover cards (a title and what the control does); it has no captioned palette tiles, so
-// no plain tooltip pill.
+// real browser: the one 800 ms wait, instant on keyboard focus, Escape, hoverability, and the dark palette. The site
+// editor's controls carry hover cards (one line on what the control does); it has no captioned palette tiles, so
+// no plain tooltip here.
 test.use({ colorScheme: 'dark' });
 
 const HOVER_CARD = '[role="tooltip"][data-hint="hover-card"]';
-// Well under the tooltip's 1 s delay, and well over a frame: "instant" means this.
-const INSTANT_MS = 300;
+// The one 800 ms wait, with room for a busy runner.
+const OPEN_MS = 1_500;
 
 const styleButton = (page: Page) => page.getByRole('button', { name: 'Style', exact: true });
 
@@ -33,13 +33,12 @@ async function keyboardFocus(page: Page, target: Locator) {
 }
 
 test.describe('Hover card', () => {
-  test('opens at once on hover, with its title and description', async ({ page, pageErrors }) => {
+  test('says one line, after the same wait as a tooltip', async ({ page, pageErrors }) => {
     await openEditor(page);
     await parkPointer(page);
     await styleButton(page).hover();
     const card = page.locator(HOVER_CARD);
-    await expect(card).toBeVisible({ timeout: INSTANT_MS });
-    await expect(card).toContainText('Style');
+    await expect(card).toBeVisible({ timeout: OPEN_MS });
     await expect(card).toContainText(
       "One-click presets and fine tuning for the whole site's look.",
     );
@@ -54,7 +53,7 @@ test.describe('Hover card', () => {
     await parkPointer(page);
     await page.getByRole('button', { name: /^Device: / }).hover();
     const card = page.locator(HOVER_CARD);
-    await expect(card).toBeVisible({ timeout: INSTANT_MS });
+    await expect(card).toBeVisible({ timeout: OPEN_MS });
     await expect(card).toContainText('Desktop');
     await expect(card).not.toContainText('1440');
     await expect(card).toContainText('Shortcuts: 1, 2 and 3.');
@@ -66,8 +65,8 @@ test.describe('Hover card', () => {
     await parkPointer(page);
     await keyboardFocus(page, page.getByRole('button', { name: 'Add Page', exact: true }).first());
     const card = page.locator(HOVER_CARD);
-    await expect(card).toBeVisible({ timeout: INSTANT_MS });
-    await expect(card).toContainText('Add Page');
+    await expect(card).toBeVisible({ timeout: OPEN_MS });
+    await expect(card).toContainText('new page at the top level');
     await page.keyboard.press('Escape');
     await expect(card).toHaveCount(0);
     expectNoPageErrors(pageErrors);
@@ -78,7 +77,7 @@ test.describe('Hover card', () => {
     await parkPointer(page);
     await styleButton(page).hover();
     const card = page.locator(HOVER_CARD);
-    await expect(card).toBeVisible({ timeout: INSTANT_MS });
+    await expect(card).toBeVisible({ timeout: OPEN_MS });
     await expect(card).toHaveCSS('pointer-events', 'none');
     await parkPointer(page);
     await expect(card).toHaveCount(0);
@@ -104,7 +103,6 @@ async function hintColours(page: Page, selector: string) {
       surface: rgb(style.backgroundColor),
       border: rgb(style.borderTopColor),
       borderWidth: style.borderTopWidth,
-      slate900: token('--color-slate-900'),
       slate800: token('--color-slate-800'),
       slate700: token('--color-slate-700'),
     };
@@ -121,13 +119,13 @@ test.describe('Hints in dark mode', () => {
     await openEditor(page);
     await parkPointer(page);
     await styleButton(page).hover();
-    await expect(page.locator(HOVER_CARD)).toBeVisible({ timeout: INSTANT_MS });
+    await expect(page.locator(HOVER_CARD)).toBeVisible({ timeout: OPEN_MS });
 
     const dark = await hintColours(page, HOVER_CARD);
     expect(dark.surface).toBe(dark.slate800);
     expect(dark.border).toBe(dark.slate700);
     const report = await auditContrast(page, HOVER_CARD);
-    expect(report.measured).toBe(2); // title and description
+    expect(report.measured).toBe(1); // one line
     expect(report.lowest).toBeGreaterThanOrEqual(4.5);
     expectNoPageErrors(pageErrors);
   });

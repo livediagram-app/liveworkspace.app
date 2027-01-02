@@ -52,7 +52,11 @@ export function ZoomControls({
       >
         +
       </button>
-      <HoverCard title="Show the whole photo" description="Shortcut: 0">
+      <HoverCard
+        title="Show the whole photo"
+        line="Show the whole photo (0)"
+        description="Shortcut: 0"
+      >
         <button
           type="button"
           aria-label="Show the whole photo"

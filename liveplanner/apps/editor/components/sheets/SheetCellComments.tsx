@@ -5,7 +5,12 @@
 // the anchor the editor's thread popover sits beside. Ctrl + Alt + M (⌘ ⌥ M) opens the active cell's thread. Nothing
 // draws over the frozen rows or columns a cell has scrolled under, nor outside the editor.
 import { useEffect, useRef } from 'react';
-import { OVERLAY_MAX_WIDTH, onScreenTranslate, useKeepOnScreen } from '@liveplanner/ui';
+import {
+  HINT_CARD_SURFACE,
+  OVERLAY_MAX_WIDTH,
+  onScreenTranslate,
+  useKeepOnScreen,
+} from '@liveplanner/ui';
 import { formatA1, layoutIndex, single, type SheetLayout } from '@liveplanner/sheets';
 import {
   CELL_COMMENT_ANCHOR_ATTR,
@@ -187,8 +192,13 @@ function CellPreview({
     <div
       ref={ref}
       role="tooltip"
-      className="pointer-events-none absolute z-[10] w-56 rounded-md border border-slate-200 bg-white px-2.5 py-2 text-[12px] text-slate-700 shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-      style={{ left: box.x + box.w + 4, top: box.y, maxWidth: OVERLAY_MAX_WIDTH, transform: slide }}
+      className={`pointer-events-none absolute z-[10] w-max px-2.5 py-1.5 text-xs leading-snug text-slate-700 dark:text-slate-200 ${HINT_CARD_SURFACE}`}
+      style={{
+        left: box.x + box.w + 4,
+        top: box.y,
+        maxWidth: `min(16rem, ${OVERLAY_MAX_WIDTH})`,
+        transform: slide,
+      }}
     >
       <p className="font-semibold text-slate-900 dark:text-slate-100">{author}</p>
       <p className="mt-0.5 whitespace-pre-wrap break-words">{text}</p>

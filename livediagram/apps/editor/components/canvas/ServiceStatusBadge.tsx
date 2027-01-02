@@ -45,6 +45,7 @@ export function ServiceStatusBadge({ url }: { url: string }) {
   const copy = serviceStatusCopy(status, url, now);
   return (
     <HoverCard
+      titled
       title={copy.title}
       description={copy.detail}
       className="pointer-events-auto absolute bottom-0 right-2.5 z-[1] translate-y-1/2"

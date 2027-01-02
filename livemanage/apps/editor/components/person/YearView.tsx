@@ -136,16 +136,11 @@ type Year = ReturnType<typeof useYear>;
 
 function YearHead({ year, summary, earlier, later }: Year) {
   const step = (label: string, go: (() => void) | undefined, icon: ReactNode) => (
-    <Press
-      look="plain"
-      className="!w-11 !px-0"
-      aria-label={label}
-      title={label}
-      disabled={!go}
-      onClick={go}
-    >
-      {icon}
-    </Press>
+    <Tooltip label={label}>
+      <Press look="plain" className="!w-11 !px-0" aria-label={label} disabled={!go} onClick={go}>
+        {icon}
+      </Press>
+    </Tooltip>
   );
   return (
     <div className="flex items-center gap-3">

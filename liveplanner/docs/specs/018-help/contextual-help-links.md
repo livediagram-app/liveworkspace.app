@@ -46,7 +46,7 @@ is the only way the editor links to a help article. It:
   `rel="noreferrer noopener"`), matching the existing header Help link;
 - wraps the `?` and Help triggers in the shared `HoverCard` (a **Learn More** text link has none: its own
   words say where it goes; never a native `title`; see
-  [Tooltips, hover cards and popovers](../004-interface-design/tooltips-hover-cards-popovers.md)). The hover card's copy comes
+  [Tooltips, hover cards and popovers](../004-interface-design/tooltips-hover-cards-popovers.md)). Its tooltip is one line, "Learn more about how it works", on every icon (Work Tracker 2205); what it is called and described as, for a screen reader, comes
   from `HELP_LINK_COPY` in `apps/editor/lib/help-articles.ts`, one entry per
   article key: a **"Learn about …"** title naming the thing the reader is
   looking at ("Learn about the Explorer") and one line saying what the

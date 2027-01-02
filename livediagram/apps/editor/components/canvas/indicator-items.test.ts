@@ -65,7 +65,7 @@ describe('buildIndicatorItems', () => {
       label: 'Open action',
       word: 'Action',
       assignee: { initials: 'SR' },
-      hoverCard: { description: 'Assigned to Sam Reed' },
+      hoverCard: { description: 'Open the action assigned to Sam Reed' },
       dataAttr: 'data-action-trigger',
     });
     expect(by('comment')).toMatchObject({ label: 'Open 12 comments', count: 12 });

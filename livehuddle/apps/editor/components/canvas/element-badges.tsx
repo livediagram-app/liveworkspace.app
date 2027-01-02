@@ -31,11 +31,11 @@ export function remoteSelectorCopy(s: Pick<RemoteSelector, 'name' | 'holds'>): {
   return s.holds
     ? {
         title: `Locked to ${s.name}`,
-        description: "Selected by them; you can't edit it right now.",
+        description: `${s.name} has this selected, so you can't edit it right now.`,
       }
     : {
         title: `Selected by ${s.name}`,
-        description: "They're only viewing, so you can still edit it.",
+        description: `${s.name} has this selected but only views it, so you can still edit it.`,
       };
 }
 
@@ -85,7 +85,7 @@ export function SentCardBadge({ elementId }: { elementId: string }) {
   const Glyph = SENT_CARD_GLYPHS[card.done ? 'card-done' : 'card'];
   return (
     <div className="absolute -right-2 -top-2" data-sent-card="">
-      <HoverCard title={card.title} description={`${card.where}. Opens in liveplanner.`}>
+      <HoverCard titled title={card.title} description={`${card.where}. Opens in liveplanner.`}>
         <button
           type="button"
           aria-label={`Open the card “${card.title}”${card.done ? ', done' : ''}, ${card.where}, in liveplanner`}

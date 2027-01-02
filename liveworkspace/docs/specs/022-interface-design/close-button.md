@@ -34,7 +34,9 @@ header (Thomas, from the Import dialog): a 44 px pill, the close's well widened 
   pill (round at the outer end, square at the hairline), never a circle of its own. While either half is hovered or
   pressed the hairline fades out, so the lit half reads whole, and comes back when the pointer leaves; reduced motion
   shows and hides it at once.
-- **Names.** Help's name and hover card are its article's ("Learn about Import"); it opens the article in a new tab.
+- **Names.** Help's name is its article's ("Learn about Import"); it opens the article in a new tab. Its tooltip is one
+  line, the same on every one: "Learn more about how it works" (owner, Work Tracker 2205).
+- **One look.** Help's tooltip and the close's are the same card, in light and in dark, with the same wait.
   The close keeps its name ("Close", or what it closes) and tooltip.
 - **Order.** The dialog's own controls (a primary button, Show Me, a switch) come first, then the pill, last.
 - **Help with no close** (a dialog that closes only from its own buttons) is the pill's left half alone, a full circle.

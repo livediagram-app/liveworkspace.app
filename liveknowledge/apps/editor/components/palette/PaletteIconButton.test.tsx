@@ -1,16 +1,25 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { vi, afterEach, describe, expect, it } from 'vitest';
 import { IconButton, tileHint } from './PaletteIconButton';
+
+/** Rests the pointer on a control for as long as a hint waits before it opens. */
+const rest = (el: Element) => {
+  vi.useFakeTimers();
+  fireEvent.pointerEnter(el, { pointerType: 'mouse' });
+  act(() => {
+    vi.advanceTimersByTime(800);
+  });
+  vi.useRealTimers();
+};
 
 afterEach(cleanup);
 
 const noop = () => {};
 
-// Hover a tile and report which hint answered: a Tooltip opens only after
-// its delay, a hover card at once, so an immediate hover card is telling.
+// Rest the pointer on a tile and report which hint answered.
 function hintOn(button: HTMLElement): string | null {
-  fireEvent.pointerEnter(button, { pointerType: 'mouse' });
+  rest(button);
   return screen.queryByRole('tooltip')?.dataset.hint ?? null;
 }
 
@@ -35,17 +44,19 @@ describe('IconButton hint', () => {
     );
     const button = screen.getByRole('button', { name: 'Add square' });
     expect(button.parentElement?.className).toBe('contents');
-    expect(hintOn(button)).toBeNull();
+    expect(hintOn(button)).toBe('tooltip');
   });
 
-  it('gives a caption-less tile a hover card with its description', () => {
+  it('gives a caption-less tile a hover card saying its name, described by what it places', () => {
     render(
       <IconButton label="Add square" description="Drop a square." onClick={noop} hideCaption>
         <svg />
       </IconButton>,
     );
     expect(hintOn(screen.getByRole('button'))).toBe('hover-card');
-    expect(screen.getByRole('tooltip').textContent).toContain('Drop a square.');
+    expect(screen.getByRole('tooltip').textContent).toBe('Add square');
+    const id = screen.getByRole('button').getAttribute('aria-describedby')!;
+    expect(document.getElementById(id)?.textContent).toBe('Drop a square.');
   });
 
   it('gives an icon-picker glyph a Tooltip', () => {

@@ -108,7 +108,12 @@ export function CatalogueGroupTile({
     <span ref={ref} data-toolbar-more-button="" className="flex">
       {/* No hover card while open: it would sit over the group's menu. Disabled, not unwrapped, so the button keeps
           its focus as the menu opens. */}
-      <HoverCard title={group.label} description="Open this group." disabled={open}>
+      <HoverCard
+        title={group.label}
+        line={group.label}
+        description="Open this group."
+        disabled={open}
+      >
         {button}
       </HoverCard>
     </span>

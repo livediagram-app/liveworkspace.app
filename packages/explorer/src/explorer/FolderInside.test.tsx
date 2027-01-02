@@ -207,7 +207,9 @@ describe('FolderAppBadges', () => {
   it('names what is inside in a hover card, counted through the folders inside', async () => {
     render(<FolderAppBadges size="card" inside={inside([['livediagram', 3]], 2)} />);
     fireEvent.pointerEnter(screen.getByRole('img').parentElement!, { pointerType: 'mouse' });
-    expect(await screen.findByText('3 canvases and 2 folders')).toBeTruthy();
+    expect((await screen.findByRole('tooltip')).textContent).toBe(
+      '3 canvases and 2 folders, counted through every folder inside',
+    );
     expect(screen.getAllByText('Counted through every folder inside.').length).toBeGreaterThan(0);
   });
 });

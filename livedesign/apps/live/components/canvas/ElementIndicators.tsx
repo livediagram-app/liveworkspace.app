@@ -195,11 +195,5 @@ function IndicatorButton({
       ) : null}
     </button>
   );
-  return item.hoverCard ? (
-    <HoverCard title={item.hoverCard.title} description={item.hoverCard.description}>
-      {button}
-    </HoverCard>
-  ) : (
-    button
-  );
+  return item.hoverCard ? <HoverCard {...item.hoverCard}>{button}</HoverCard> : button;
 }
