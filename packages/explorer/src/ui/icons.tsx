@@ -514,17 +514,6 @@ export function HamburgerIcon() {
   );
 }
 
-export function ListViewIcon() {
-  return (
-    <Glyph size={14} units={16} strokeLinejoin="miter">
-      <path d="M5 4h8M5 8h8M5 12h8" />
-      <circle cx="2.5" cy="4" r="0.6" fill="currentColor" stroke="none" />
-      <circle cx="2.5" cy="8" r="0.6" fill="currentColor" stroke="none" />
-      <circle cx="2.5" cy="12" r="0.6" fill="currentColor" stroke="none" />
-    </Glyph>
-  );
-}
-
 export function GridViewIcon() {
   return (
     <Glyph size={14} units={16}>

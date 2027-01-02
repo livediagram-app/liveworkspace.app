@@ -9,7 +9,6 @@ import { createFakeIndex, makeItem, type FakeIndex } from '../test/fakeClient';
 import { ToastProvider } from '../ui/Toasts';
 import { CardView } from './CardView';
 import { ExplorerProvider } from './context';
-import { ListView } from './ListView';
 import { SharedList } from './SharedList';
 import { TrashPane } from './TrashPane';
 
@@ -52,12 +51,10 @@ function draw(
     folders = [],
     index = createFakeIndex({ items, folders }),
     renderThumbnail = (item: Item) => <i data-thumb={item.id} />,
-    list = false,
   }: {
     folders?: Folder[];
     index?: FakeIndex;
     renderThumbnail?: (item: Item) => React.ReactNode;
-    list?: boolean;
   } = {},
 ) {
   const props = {
@@ -81,7 +78,7 @@ function draw(
         renderThumbnail={renderThumbnail}
       >
         <div data-explorer="">
-          {list ? <ListView {...props} /> : <CardView {...props} resetKey="k" />}
+          <CardView {...props} resetKey="k" />
         </div>
       </ExplorerProvider>
     </ToastProvider>,
@@ -107,7 +104,7 @@ describe('the file card', () => {
     expect(screen.getByRole('link', { name: 'Open Item 1' }).getAttribute('href')).toBe(
       '/open/item-1',
     );
-    // The name is a link of its own, named by its words, as a List row's is.
+    // The name is a link of its own, named by its words, as a Details row's is.
     expect(screen.getByRole('link', { name: 'Item 1' }).getAttribute('href')).toBe('/open/item-1');
   });
 
@@ -244,30 +241,6 @@ describe('the file card', () => {
   });
 });
 
-describe('a List row', () => {
-  it('draws the same marks, bare, and the same line', () => {
-    draw(
-      [
-        makeItem(1, {
-          teamId: 't',
-          source: 'ai',
-          app: 'livediagram',
-          updatedAt: NOW - 2 * HOUR,
-        }),
-      ],
-      { list: true },
-    );
-    const row = document.querySelector('[data-item-row="item-1"]')!;
-    expect(markNames(row, '[data-file-marks] [data-file-mark]')).toEqual([
-      'Team: everyone in its space can open it',
-      'Made by AI',
-    ]);
-    expect(row.querySelector('[data-file-line]')!.textContent).toBe('Canvas · 2 hours ago');
-    expect(row.querySelector('[data-row-thumb]')!.className).toContain('lw-dogear-thumb');
-    expect(screen.queryByText('Visibility')).toBeNull();
-  });
-});
-
 // Work Tracker 1853: a Files tab of folders alone kept the row a file's badges sat on.
 describe('a view of folders alone', () => {
   it('keeps no empty badge row: a folder with no app’s items fits its pocket to its words', () => {
@@ -300,15 +273,6 @@ describe('a view of folders alone', () => {
   });
 });
 
-describe('a folder row in List view', () => {
-  it('says when it changed in the file rows’ sentence case, not uppercase', () => {
-    draw([makeItem(1)], { folders: [folder('f1')], list: true });
-    const time = document.querySelector('[data-folder-row="f1"] [data-relative-time]')!;
-    expect(time.className).not.toContain('uppercase');
-    expect(time.className).toContain('text-[13px]');
-  });
-});
-
 describe('Shared With Me', () => {
   it('draws the dog-ear thumbnail, the bare marks and the sentence-case line', () => {
     const items = [
@@ -338,7 +302,7 @@ describe('the Trash', () => {
       purgeAt: NOW + 12 * 86_400_000 + HOUR,
     }),
   ];
-  const pane = (mode: 'card' | 'list', trashed = deleted()) => (
+  const pane = (mode: 'card' | 'details', trashed = deleted()) => (
     <TrashPane
       team={null}
       mode={mode}
@@ -359,12 +323,21 @@ describe('the Trash', () => {
     await waitFor(() => expect(index.count('restoreItem')).toBe(1));
   });
 
-  it('in List view gives each row the dog-ear thumbnail and the same words', async () => {
-    within_(pane('list'), createFakeIndex({ items: deleted() }));
-    const row = await waitFor(() => document.querySelector('li[data-trash-row="item-1"]')!);
-    expect(row.querySelector('[data-row-thumb]')!.className).toContain('grayscale');
+  it('in Details View gives each row the same words on a meter, when it was deleted, Restore and Delete Forever', async () => {
+    const index = within_(pane('details'), createFakeIndex({ items: deleted() }));
+    const row = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[data-item-row="item-1"]');
+      expect(el).toBeTruthy();
+      return el!;
+    });
     expect(row.querySelector('[data-days-left]')!.textContent).toBe('Deletes in 12 days');
+    expect(row.querySelector('time')!.getAttribute('datetime')).toBe(
+      new Date(NOW - 18 * 86_400_000).toISOString(),
+    );
     expect(document.querySelector('[data-item-card]')).toBeNull();
+    expect(within(row).getByRole('button', { name: 'Delete Forever: Item 1' })).toBeTruthy();
+    fireEvent.click(within(row).getByRole('button', { name: 'Restore Item 1' }));
+    await waitFor(() => expect(index.count('restoreItem')).toBe(1));
   });
 });
 

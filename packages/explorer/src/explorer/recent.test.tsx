@@ -32,7 +32,7 @@ async function choose(menuName: string, action: string) {
 }
 
 describe('Recent', () => {
-  beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'list'));
+  beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'details'));
 
   it('lists the 12 latest opened; hiding one lets the next in, and the index hears it', async () => {
     const items = Array.from({ length: 14 }, (_, i) =>

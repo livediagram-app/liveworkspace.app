@@ -13,7 +13,7 @@ const DAY = 24 * 60 * 60 * 1000;
 
 beforeEach(() => {
   localStorage.clear();
-  localStorage.setItem('liveworkspace:explorer-view-mode', 'list');
+  localStorage.setItem('liveworkspace:explorer-view-mode', 'card');
   vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['Date'] });
   vi.setSystemTime(NOW);
 });
@@ -39,6 +39,12 @@ const binned = (n: number, ago: number, days: number, over = {}) =>
   makeItem(n, { trashedAt: NOW - ago * DAY, purgeAt: NOW + (days - ago) * DAY, ...over });
 const rowIds = () =>
   [...document.querySelectorAll('[data-trash-row]')].map((r) => r.getAttribute('data-trash-row'));
+// A card's Delete Forever is in its menu, and asks first.
+const deleteForever = async (card: ParentNode) => {
+  fireEvent.click(card.querySelector('button[aria-label^="Menu for"]')!);
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete Forever' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Delete permanently' }));
+};
 const trashStat = (says: string) =>
   screen.findByRole('link', { name: new RegExp(`^Trash: .*${says}`) });
 // 20 due among 101: 13 from Free, 7 trashed on Pro.
@@ -49,7 +55,7 @@ const thomas = (over = {}) => [
 ];
 
 describe('the Trash’s order', () => {
-  it('lists what goes soonest first, a 7 day item before an older 30 day one, in List and Card view', async () => {
+  it('lists what goes soonest first, a 7 day item before an older 30 day one, in Card View and Details View', async () => {
     // item-4 goes in exactly a day, which a clock that moves on turns into "Deletes today".
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     const index = createFakeIndex({
@@ -65,15 +71,20 @@ describe('the Trash’s order', () => {
     const order = ['item-4', 'item-3', 'item-2', 'item-1'];
     // The space's name is there before its rows are read.
     await waitFor(() => expect(rowIds()).toEqual(order));
-    expect([...document.querySelectorAll('[data-days-left]')].map((m) => m.textContent)).toEqual([
+    const words = (at: string) => [...document.querySelectorAll(at)].map((m) => m.textContent);
+    const left = [
       'Deletes in 1 day',
       'Deletes in 6 days',
       'Deletes in 6 days',
       'Deletes in 20 days',
-    ]);
-    fireEvent.click(screen.getByRole('button', { name: /^Card/ }));
-    await waitFor(() => expect(document.querySelector('[data-trash-cards]')).toBeTruthy());
-    expect(rowIds()).toEqual(order);
+    ];
+    expect(words('[data-file-line]')).toEqual(left);
+    fireEvent.click(screen.getByRole('button', { name: 'Details view' }));
+    const table = await screen.findByRole('table', { name: 'Items in the Trash' });
+    expect(
+      [...table.querySelectorAll('[data-item-row]')].map((r) => r.getAttribute('data-item-row')),
+    ).toEqual(order);
+    expect(words('[data-days-left]')).toEqual(left);
   });
 
   it('keeps the order past the first page, and every other row where it stands when one is restored or deleted', async () => {
@@ -96,8 +107,7 @@ describe('the Trash’s order', () => {
     const stay = document.querySelector('[data-trash-row="item-0"]');
     fireEvent.click(screen.getByRole('button', { name: 'Restore Item 100' }));
     await waitFor(() => expect(rowIds()).toEqual(order.filter((id) => id !== 'item-100')));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Forever: Item 50' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete permanently' }));
+    await deleteForever(document.querySelector('[data-trash-row="item-50"]')!);
     const left = order.filter((id) => id !== 'item-100' && id !== 'item-50');
     await waitFor(() => expect(rowIds()).toEqual(left));
     await waitFor(() => expect(index.count('deleteItem')).toBe(1));
@@ -150,8 +160,7 @@ describe('how many go at the next clean-up', () => {
     await waitFor(() => expect(rowIds()).toHaveLength(101));
     // One the Dashboard's card never showed.
     const last = [...document.querySelectorAll('[data-trash-row]')][19]!;
-    fireEvent.click(within(last as HTMLElement).getByRole('button', { name: /^Delete Forever/ }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete permanently' }));
+    await deleteForever(last);
     await waitFor(() => expect(rowIds()).toHaveLength(100));
     // The Dashboard opens on the answer it kept, its new read still out.
     const held = index.client.spaceDash;

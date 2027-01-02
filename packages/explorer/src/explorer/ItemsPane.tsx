@@ -2,8 +2,7 @@
 
 // Every view that lists items (My Work, a folder, a team, Recent, Shared With Me,
 // Search, the Trash): its header, its folder rows from the folder tree, and its items from one paged list,
-// in the chosen layout. As livediagram's: cards by default; Shared With Me is a fixed list and the Trash its
-// own grouped page, neither with the layout toggle; New Folder only where folders live. A folder is drawn inside its
+// in the chosen view: cards by default, or Details. Shared With Me is a fixed list, with no view toggle; New Folder only where folders live. A folder is drawn inside its
 // space's page on Files, under the space's head and tabs, with Back and its name under them (one-explorer.md "A folder keeps
 // its space's head", Work Tracker 1836).
 
@@ -45,7 +44,6 @@ import {
 } from './ArchivedThisBrowser';
 import { useHostExtras } from './host';
 import { useArchivedAsk } from './useArchivedAsk';
-import { ListView } from './ListView';
 import { SharedList } from './SharedList';
 import { TeamNotFound } from './TeamPane';
 import { SpacePage } from './space-tabs/SpacePage';
@@ -131,11 +129,6 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   const { title, crumbs } = heading(view, ctx);
   // A space's Archive, drawn as its Trash is; left out, the view is every space's at once.
   const shelfTeam = view.kind === 'archived' ? view.team : undefined;
-  const layouts = !FIXED_LAYOUT.has(view.kind) && shelfTeam === undefined;
-  // The Trash keeps its own page, its deleted items as cards or rows (one-explorer.md "The file card: a dog-ear
-  // sheet"): Card or List, Details reading as List there.
-  const trashMode =
-    view.kind === 'trash' || shelfTeam !== undefined ? (mode === 'card' ? 'card' : 'list') : null;
   // Lists that span places name where each item lives (livediagram's location chip) and, on Recent and Search,
   // whose it is.
   // A lensed scope lists its subfolders' items too, so each names its folder.
@@ -316,7 +309,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   ) : archivedView && state.items.length === 0 && !empty ? null : view.kind === 'trash' ? (
     <TrashPane
       team={view.team ?? null}
-      mode={trashMode ?? 'list'}
+      mode={mode}
       items={state.items}
       hasMore={state.hasMore}
       moreFailed={state.moreFailed}
@@ -326,7 +319,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   ) : shelfTeam !== undefined ? (
     <ArchivePane
       team={shelfTeam}
-      mode={trashMode ?? 'list'}
+      mode={mode}
       items={state.items}
       hasMore={state.hasMore}
       moreFailed={state.moreFailed}
@@ -359,20 +352,15 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     </EmptyPane>
   ) : view.kind === 'shared' ? (
     <SharedList {...sharedProps} />
-  ) : !layouts ? (
-    <ListView {...sharedProps} />
-  ) : mode === 'card' ? (
-    <CardView {...sharedProps} resetKey={list?.key ?? ''} />
   ) : mode === 'details' ? (
     <DetailsView {...sharedProps} />
   ) : (
-    <ListView {...sharedProps} />
+    <CardView {...sharedProps} resetKey={list?.key ?? ''} />
   );
 
   if (teamRoot && view.kind === 'team') {
     // The team's own header and tabs stand over the Library: its toolbar is the kind chips, Sort, the layout and New;
     // on a phone one row (the scope chip, Sort as an icon, New), the kind chips under it (Work Tracker 1516).
-    const teamMode = mode === 'list' ? 'card' : mode;
     // The kind chips' row only while it has chips (two kinds or more), or while the first read that counts them loads:
     // a root of folders alone, or of one kind, keeps no empty row over its list (Work Tracker 1898).
     const kinds = libraryCounts?.kinds ?? null;
@@ -389,18 +377,6 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     ) : kinds === null && state.loading && !teamGone ? (
       <KindChipsPlaceholder />
     ) : undefined;
-    const teamBody =
-      mode === 'list' &&
-      body &&
-      !teamGone &&
-      layouts &&
-      !empty &&
-      !state.error &&
-      !state.loading ? (
-        <CardView {...sharedProps} resetKey={list?.key ?? ''} />
-      ) : (
-        body
-      );
     return (
       <div ref={root} data-explorer-view={view.kind} {...fileDrop.handlers}>
         <SpacePage space={{ team: view.id }} tab="files" filesCount={libraryTabCount}>
@@ -411,12 +387,11 @@ export function ItemsPane({ view }: { view: ItemsView }) {
             folderLabel={folderLabel}
             uploadTo={uploadTo}
             createLabel="New"
-            viewMode={teamMode}
+            viewMode={mode}
             onSetViewMode={setMode}
-            viewModes={TEAM_VIEW_MODES}
             phoneRow
             actions={
-              teamMode === 'card' ? (
+              mode === 'card' ? (
                 <SortMenu
                   compact={phone}
                   sort={librarySort}
@@ -445,7 +420,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
             />
           ) : null}
           <div className="relative">
-            {teamBody}
+            {body}
             <PaneDropCover over={fileDrop.over} place={dropPlace} />
           </div>
           {state.moreFailed && !state.error ? (
@@ -481,9 +456,9 @@ export function ItemsPane({ view }: { view: ItemsView }) {
         onCreateFolder={createFolder}
         folderLabel={folderLabel}
         uploadTo={uploadTo}
-        viewMode={teamGone ? undefined : (trashMode ?? (layouts ? mode : undefined))}
-        onSetViewMode={!teamGone && (layouts || trashMode) ? setMode : undefined}
-        viewModes={trashMode ? TRASH_VIEW_MODES : undefined}
+        // Shared With Me is a fixed list; every other, a space's Trash and Archive too, is drawn in either view.
+        viewMode={!teamGone && view.kind !== 'shared' ? mode : undefined}
+        onSetViewMode={setMode}
         // No filters over nothing: a place with no files (and no filter set) shows none; while it loads they keep
         // their place, so the row never jumps.
         chips={
@@ -565,8 +540,6 @@ function folderSpaceOf(view: ExplorerView, folders: FolderStore): TrashSpace | n
   if (view.kind === 'folder') return { team: folders.byId.get(view.id)?.teamId ?? null };
   return null;
 }
-const TEAM_VIEW_MODES = ['card', 'details'] as const;
-const TRASH_VIEW_MODES = ['card', 'list'] as const;
 
 /**
  * The lens as the list takes it, stable while the filters it sends are the same: the index's filters (Edited's
@@ -607,8 +580,6 @@ function subtreeOf(folders: FolderStore, root: string): ReadonlySet<string> {
 }
 // Where New Folder applies: the places folders live.
 const FOLDER_VIEWS: ReadonlySet<ExplorerView['kind']> = new Set(['all', 'folder', 'team']);
-// Shared With Me and the Trash keep one layout (livediagram's fixed lists).
-const FIXED_LAYOUT: ReadonlySet<ExplorerView['kind']> = new Set(['shared', 'trash']);
 const NO_LOAD = async () => ({ items: [], nextCursor: null });
 
 /** Where New files an item from this view, or null where New does not apply. */

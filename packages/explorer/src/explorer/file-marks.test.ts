@@ -103,7 +103,7 @@ describe('deletesIn, by the hours left', () => {
     [71, 'Deletes in 2 days'],
   ])('%i hours left: %s', (hours, words) => {
     expect(deletesIn(left(hours), NOW)).toBe(words);
-    // A card, and a row in List view, say the same.
+    // A card, and a row in Details View, say the same.
     expect(fileLine(makeItem(1, left(hours)), NOW, 'user_me').text).toBe(words);
   });
 

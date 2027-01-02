@@ -2,7 +2,7 @@
 
 // Shared With Me (liveplanner's SharedList): what others shared with the person through a link, one fixed list.
 // Name, the Owner (their display name from accounts), the Role the link gives as a chip, when it changed, and a
-// Dismiss × that asks first and takes it off the list (the link still opens it). Windowed like the list.
+// Dismiss × that asks first and takes it off the list (the link still opens it). Only the rows on screen are in the DOM.
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { Folder, Level } from '@liveworkspace/index-client';
@@ -133,7 +133,7 @@ const SharedRow = memo(function SharedRow({
   const owner = useOwnerLabel(item, true);
   const menu = useRowMenu();
   const title = item.title || 'Untitled';
-  // The file card's marks and line, as the List's rows wear them (one-explorer.md "The file card: a dog-ear sheet"):
+  // The file card's marks and line, (one-explorer.md "The file card: a dog-ear sheet"):
   // View only is the Role chip's here, so it is not marked twice.
   const facts = useFileFacts(item);
   const marks = facts.marks.filter((mark) => mark.key !== 'view' && mark.key !== 'shared');

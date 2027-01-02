@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The Explorer's List and Cards layouts, and the dialogs it opens, held to axe's screen reader rules (the Details
+// The Explorer's Card View and Details View, and the dialogs it opens, held to axe's screen reader rules (the Details
 // table's are in details-shared.test.tsx). Colour contrast and whole-page rules are the apps' own guards' (axe.js).
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -43,7 +43,7 @@ const seeded = () =>
     folders: [folder('f1', 'Specs')],
   });
 
-describe.each(['list', 'card'] as const)('the Explorer in its %s layout', (mode) => {
+describe.each(['details', 'card'] as const)('the Explorer in its %s layout', (mode) => {
   beforeEach(() => {
     localStorage.clear();
     localStorage.setItem(VIEW_MODE_KEY, mode);
@@ -108,7 +108,7 @@ describe.each(['list', 'card'] as const)('the Explorer in its %s layout', (mode)
 describe("the Explorer's own dialogs", () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem(VIEW_MODE_KEY, 'list');
+    localStorage.setItem(VIEW_MODE_KEY, 'details');
   });
 
   it('has none on the Move to Folder dialog', async () => {

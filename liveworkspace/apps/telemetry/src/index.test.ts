@@ -25,7 +25,7 @@ describe('telemetry worker', () => {
             // liveworkspace.app sends only the Explorer's events.
             events: [
               app === 'liveworkspace.app'
-                ? { category: 'UI', action: 'Toggled', type: 'ExplorerViewList' }
+                ? { category: 'UI', action: 'Toggled', type: 'ExplorerViewCard' }
                 : {
                     category:
                       (

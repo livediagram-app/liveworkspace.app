@@ -22,7 +22,7 @@ import { useSharedCount } from '../data/useSharedCount';
 import { useOptionalExplorer } from './context';
 import { prefersReducedMotion } from '@liveworkspace/ui';
 
-export type ViewModeTelemetry = 'ExplorerViewList' | 'ExplorerViewCard' | 'ExplorerViewDetails';
+export type ViewModeTelemetry = 'ExplorerViewCard' | 'ExplorerViewDetails';
 
 type ExplorerExtras = {
   accounts: ExplorerAccounts | null;

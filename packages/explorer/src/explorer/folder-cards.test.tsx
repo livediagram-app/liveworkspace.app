@@ -4,7 +4,6 @@ import type { Folder } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { folderCountLabel } from '../words';
 import { Explorer } from './Explorer';
-import { hintOf } from '../test/hint';
 
 const folder = (id: string, parentId: string | null = null): Folder => ({
   id,
@@ -66,10 +65,10 @@ describe('folder cards on the Explorer page', () => {
   });
 });
 
-describe('rows and cards', () => {
-  beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'list'));
+describe('folder rows', () => {
+  beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'details'));
 
-  it("count a folder row's items as well as its subfolders, from one request for the rows shown", async () => {
+  it("count a folder row's items, from one request for the rows shown", async () => {
     const folders = [folder('f1'), folder('f2'), folder('sub', 'f1')];
     const items = [1, 2, 3, 4, 5].map((i) => makeItem(i, { folderId: 'f1' }));
     const index = createFakeIndex({ items, folders });
@@ -84,15 +83,11 @@ describe('rows and cards', () => {
       />,
     );
     await waitFor(() =>
-      expect(
-        document.querySelector('[data-folder-row="f1"] [data-folder-count]')?.textContent,
-      ).toBe('61 folder · 5 files'),
+      expect(document.querySelector('[data-folder-row="f1"] [data-folder-held]')?.textContent).toBe(
+        '5 files',
+      ),
     );
-    expect(
-      await hintOf(document.querySelector('[data-folder-row="f1"] [data-folder-count]')!),
-    ).toBe('1 folder · 5 files');
-    // An empty folder shows no pill and its muted glyph; holding nothing of any app's, it is never asked again.
-    expect(document.querySelector('[data-folder-row="f2"] [data-folder-count]')).toBeNull();
+    // An empty folder wears its muted glyph; holding nothing of any app's, it is never asked again.
     expect(
       document.querySelector('[data-folder-row="f2"] [data-folder-glyph="empty"]'),
     ).toBeTruthy();
@@ -100,27 +95,6 @@ describe('rows and cards', () => {
       document.querySelector('[data-folder-row="f1"] [data-folder-glyph="stack"]'),
     ).toBeTruthy();
     expect(index.count('folderPreviews')).toBe(1);
-  });
-
-  it("box the host's snapshot on a row, and fall back to the kind's icon when it draws none", async () => {
-    const items = [makeItem(1), makeItem(2, { app: 'livediagram', kind: 'canvas' })];
-    const index = createFakeIndex({ items });
-    render(
-      <Explorer
-        app="liveplanner"
-        client={index.client}
-        view={{ kind: 'all' }}
-        onNavigate={vi.fn()}
-        itemHref={(i) => `/p/${i.id}`}
-        onCreate={vi.fn()}
-        renderThumbnail={(item, size) =>
-          item.app === 'liveplanner' ? <i data-thumb={`${item.id}:${size}`} /> : null
-        }
-      />,
-    );
-    await waitFor(() => expect(document.querySelector('[data-thumb="item-1:row"]')).toBeTruthy());
-    expect(document.querySelector('[data-item-row="item-2"] [data-thumb]')).toBeNull();
-    expect(document.querySelector('[data-item-row="item-2"] svg')).toBeTruthy();
   });
 });
 

@@ -78,7 +78,7 @@ const lastUpdate = (index: ReturnType<typeof createFakeIndex>) =>
 
 describe('drag and drop on the Explorer page', () => {
   beforeEach(() => {
-    localStorage.setItem('liveworkspace:explorer-view-mode', 'list');
+    localStorage.setItem('liveworkspace:explorer-view-mode', 'details');
     localStorage.setItem(EXPANDED_KEY, JSON.stringify(['my-work']));
   });
   afterEach(() => {
@@ -356,6 +356,7 @@ describe('drag and drop on the Explorer page', () => {
   });
 
   it('wakes a team’s Trash tab for the team’s item alone, and trashes it into the team’s', async () => {
+    localStorage.setItem('liveworkspace:explorer-view-mode', 'card');
     const index = createFakeIndex({
       items: [makeItem(2, { teamId: 't1', ownerId: 'user_other' })],
       folders: [folder('f1')],
@@ -373,7 +374,6 @@ describe('drag and drop on the Explorer page', () => {
         heroHidden
       />,
     );
-    // A team's Files are cards.
     await waitFor(() => expect(document.querySelector('[data-item-card="item-2"]')).toBeTruthy());
     const teamRow = document.querySelector('[data-item-card="item-2"]')!;
     const trash = trashTab();
@@ -491,7 +491,7 @@ describe('drag and drop on the Explorer page', () => {
 });
 
 describe('cost of a drag', () => {
-  beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'list'));
+  beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'details'));
 
   it("re-renders only the targets on a drag's start and end, not the rows, with 2,000 items and 10 folders", async () => {
     const items = Array.from({ length: 2000 }, (_, i) => makeItem(i));

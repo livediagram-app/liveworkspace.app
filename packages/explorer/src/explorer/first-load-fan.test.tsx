@@ -108,8 +108,8 @@ describe('the first load fans in', () => {
       vi.advanceTimersByTime(FAN_IN_MS);
     });
     expect(marked()).toBe(0);
-    fireEvent.click(await screen.findByRole('button', { name: 'List view' }));
-    expect(await screen.findByRole('button', { name: 'List view', pressed: true })).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Details view' }));
+    expect(await screen.findByRole('button', { name: 'Details view', pressed: true })).toBeTruthy();
     await screen.findByText('Item 0');
     expect(marked()).toBe(0);
     expect(marks.length).toBe(1);
@@ -120,8 +120,8 @@ describe('the first load fans in', () => {
     await screen.findByText('Item 0');
     const view = document.querySelector('[data-explorer-view="all"]')!;
     expect(markedEver(view)).toBe(true);
-    fireEvent.click(await screen.findByRole('button', { name: 'List view' }));
-    expect(await screen.findByRole('button', { name: 'List view', pressed: true })).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Details view' }));
+    expect(await screen.findByRole('button', { name: 'Details view', pressed: true })).toBeTruthy();
     expect(view.hasAttribute(FAN_IN_ATTR)).toBe(false);
     expect(marks.length).toBe(1);
   });

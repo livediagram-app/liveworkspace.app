@@ -30,16 +30,16 @@ export const TILE_GRID =
 export const PICTURE_GRID =
   'grid grid-cols-2 gap-4 @[30rem]:grid-cols-3 @[52rem]:grid-cols-4 @[76rem]:grid-cols-5 @[100rem]:grid-cols-6';
 
-/** A list of rows (Details, List, Shared With Me) runs the pane's width up to a 1920 px window; past that (a pane
+/** A list of rows (Details, Shared With Me) runs the pane's width up to a 1920 px window; past that (a pane
  *  100rem wide, a 2560 px monitor) it stops at 88rem, so a row's columns and actions stay near its name. */
 export const WIDE_LIST = '@[100rem]:max-w-[88rem]';
 
-/** Rows that stand in columns on a wide screen, one rule for the Trash's List view (Work Tracker 1913) and a team's
- *  People (Work Tracker 1997), so neither keeps a thin column: one column below an 80rem list, two from 80rem and
+/** Rows that stand in columns on a wide screen, a team's People (Work Tracker 1997), so they keep no
+ *  thin column: one column below an 80rem list, two from 80rem and
  *  three from 130rem, so a wide screen shows two or three times as many while each row's actions stay beside what
  *  they act on. The rule follows the list's own width: `ROW_COLUMNS_FRAME` wraps the rows (and their column heads) as
- *  the size container, so the Trash, which runs the pane's width, and People, which gives its side cards their room,
- *  each turn columns when their own list is wide enough. Each row draws its own top and left hairline
+ *  the size container, so People, which gives its side cards their room, turns columns when its own list is wide
+ *  enough. Each row draws its own top and left hairline
  *  (`ROW_COLUMN_RULES`); the rows sit a pixel up and left, so the first row's and first column's tuck under the
  *  header's rule and the card's edge. */
 export const ROW_COLUMNS_FRAME = '@container/rows';

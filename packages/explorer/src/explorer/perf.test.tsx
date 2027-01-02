@@ -11,7 +11,6 @@ import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { ToastProvider } from '../ui/Toasts';
 import { CardView, CARD_BATCH } from './CardView';
 import { ExplorerProvider, useExplorer } from './context';
-import { ListView } from './ListView';
 import { DetailsView } from './DetailsView';
 import type { Item } from '@liveworkspace/index-client';
 
@@ -25,7 +24,7 @@ const items: Item[] = Array.from({ length: N }, (_, i) =>
   makeItem(i, { hiddenFromRecent: i % 7 === 0 }),
 );
 
-function Harness({ layout, raw }: { layout: 'list' | 'card' | 'details'; raw: Item[] }) {
+function Harness({ layout, raw }: { layout: 'card' | 'details'; raw: Item[] }) {
   const { overlay } = useExplorer();
   const state = useItemList({
     key: 'perf',
@@ -41,8 +40,7 @@ function Harness({ layout, raw }: { layout: 'list' | 'card' | 'details'; raw: It
     onLoadMore: () => {},
   };
   if (layout === 'card') return <CardView {...props} resetKey="perf" />;
-  if (layout === 'details') return <DetailsView {...props} />;
-  return <ListView {...props} />;
+  return <DetailsView {...props} />;
 }
 
 let overlayRef: ReturnType<typeof createItemOverlay> | null = null;
@@ -54,7 +52,7 @@ function Grab() {
   return null;
 }
 
-async function mount(layout: 'list' | 'card' | 'details') {
+async function mount(layout: 'card' | 'details') {
   const index = createFakeIndex();
   let utils!: ReturnType<typeof render>;
   const ms = await cpuMsOfAsync(async () => {
@@ -80,25 +78,6 @@ async function mount(layout: 'list' | 'card' | 'details') {
 }
 
 describe('2,000 items', () => {
-  it('render in the list view within budget, mounting only a screenful', async () => {
-    const { ms, container } = await mount('list');
-    const mounted = container.querySelectorAll('[data-item-row]').length;
-    console.info(`list: ${N} items rendered in ${ms.toFixed(1)} ms, ${mounted} rows mounted`);
-    expect(mounted).toBeGreaterThan(0);
-    expect(mounted).toBeLessThan(60);
-    expect(ms).toBeLessThan(BUDGET_MS);
-
-    // One change re-renders within budget too.
-    const patchMs = cpuMsOf(() => {
-      act(() => {
-        overlayRef!.patch('item-1', { title: 'Renamed' });
-      });
-    });
-    console.info(`list: one rename over ${N} items re-rendered in ${patchMs.toFixed(1)} ms`);
-    expect(container.textContent).toContain('Renamed');
-    expect(patchMs).toBeLessThan(BUDGET_MS / 4);
-  });
-
   it('render in the card view within budget, a batch of cards at a time', async () => {
     const { ms, container } = await mount('card');
     const mounted = container.querySelectorAll('[data-item-card]').length;
@@ -170,7 +149,18 @@ describe('2,000 items', () => {
     const { ms, container } = await mount('details');
     const mounted = container.querySelectorAll('[data-item-row]').length;
     console.info(`details: ${N} items rendered in ${ms.toFixed(1)} ms, ${mounted} rows mounted`);
+    expect(mounted).toBeGreaterThan(0);
     expect(mounted).toBeLessThan(60);
     expect(ms).toBeLessThan(BUDGET_MS);
+
+    // One change re-renders within budget too.
+    const patchMs = cpuMsOf(() => {
+      act(() => {
+        overlayRef!.patch('item-1', { title: 'Renamed' });
+      });
+    });
+    console.info(`details: one rename over ${N} items re-rendered in ${patchMs.toFixed(1)} ms`);
+    expect(container.textContent).toContain('Renamed');
+    expect(patchMs).toBeLessThan(BUDGET_MS / 4);
   });
 });

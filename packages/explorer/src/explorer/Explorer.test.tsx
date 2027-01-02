@@ -67,7 +67,7 @@ const pinned = () => void vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(202
 describe('<Explorer>', () => {
   afterEach(() => void vi.useRealTimers());
   // Most cases read rows; the card default has its own case.
-  beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'list'));
+  beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'details'));
 
   it('asks the index once per list, never once per row or folder', async () => {
     const items = Array.from({ length: 2000 }, (_, i) => makeItem(i));
@@ -97,16 +97,19 @@ describe('<Explorer>', () => {
   });
 
   it('badges an item Public when its app says anyone can find it', async () => {
+    localStorage.setItem('liveworkspace:explorer-view-mode', 'card');
     const index = createFakeIndex({
       items: [makeItem(1, { summary: { public: true } }), makeItem(2)],
     });
     renderExplorer(index, { kind: 'all' });
-    await waitFor(() => expect(rows().length).toBe(2));
+    await waitFor(() => expect(document.querySelectorAll('[data-item-card]').length).toBe(2));
     // A globe, named Public; a private item wears no mark (one-explorer.md "The file card: a dog-ear sheet").
     const marks = (n: number) =>
-      [...document.querySelectorAll(`[data-item-row="${makeItem(n).id}"] [data-file-mark]`)].map(
-        (m) => m.getAttribute('aria-label'),
-      );
+      [
+        ...document.querySelectorAll(
+          `[data-item-card="${makeItem(n).id}"] [data-file-coins] [data-file-mark]`,
+        ),
+      ].map((m) => m.getAttribute('aria-label'));
     expect(marks(1)).toEqual(['Public: anyone can find it']);
     expect(marks(2)).toEqual([]);
   });
@@ -590,9 +593,10 @@ describe('<Explorer>', () => {
     renderExplorer(index, { kind: 'trash' }, { teams: [{ id: 'team_1', name: 'Design' }] });
     expect(await screen.findByRole('heading', { name: 'My Work' })).toBeTruthy();
     // The space's name is there before its rows are read.
-    expect(await screen.findByText(/^Deleted (\d|[A-Z][a-z]{2} \d)/)).toBeTruthy();
+    expect(await screen.findByRole('columnheader', { name: 'Deleted' })).toBeTruthy();
+    expect(document.querySelector('[data-item-row="item-1"] time')).toBeTruthy();
     // One space's Trash: the team's item is in the team's, read with My Work's own scope.
-    expect(document.querySelector('[data-trash-row="item-2"]')).toBeNull();
+    expect(document.querySelector('[data-item-row="item-2"]')).toBeNull();
     expect(index.calls.find((c) => c.method === 'listTrash')?.args[0]).toMatchObject({
       team: 'personal',
     });
@@ -604,10 +608,7 @@ describe('<Explorer>', () => {
     expect(screen.queryByText(/leaving soon/)).toBeNull();
     // The space is named once, by its page's header.
     expect(document.querySelector('[data-trash-group]')!.textContent).not.toContain('My Work');
-    // The menu's words, and the name after them (the accessible name starts with what the button shows).
-    expect(screen.getByRole('button', { name: 'Delete Forever: Item 1' }).textContent).toBe(
-      'Delete Forever',
-    );
+    expect(screen.getByRole('button', { name: 'Delete Forever: Item 1' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Restore Item 1' }));
     await waitFor(() => expect(index.count('restoreItem')).toBe(1));
   });
@@ -627,25 +628,22 @@ describe('<Explorer>', () => {
     await screen.findByRole('heading', { name: 'My Work' });
     await waitFor(() => expect(document.querySelectorAll('[data-days-left]')).toHaveLength(3));
     const meters = [...document.querySelectorAll<HTMLElement>('[data-days-left]')];
-    const of = (n: string) => meters.find((m) => m.closest(`[data-trash-row="item-${n}"]`))!;
+    const of = (n: string) => meters.find((m) => m.closest(`[data-item-row="item-${n}"]`))!;
     expect(of('1').textContent).toBe('Deletes in 5 days');
     expect(of('1').hasAttribute('data-days-soon')).toBe(true);
     expect(of('2').textContent).toBe('Removed at the next clean-up');
-    expect(screen.getByText(/because it was empty/)).toBeTruthy();
+    expect(screen.getByText(/, was empty$/)).toBeTruthy();
     expect(of('3').hasAttribute('data-days-soon')).toBe(false);
     const counts = document.querySelector('[data-trash-counts]')!;
     expect(counts.textContent).toContain('3 items');
     expect(counts.textContent).toContain('2 leaving soon');
-    // The Trash runs the pane's whole width: no cap, and its rows stand in two columns from an 80rem list and three
-    // from 130rem, so a wide screen shows more of them (Work Tracker 1913).
+    // The Trash runs the pane's whole width: no cap, and its table's columns widen with it (Work
+    // Tracker 1913).
     const group = document.querySelector('[data-trash-group="mine"]')!;
     expect(group.parentElement!.className).not.toMatch(/max-w/);
-    // The rule is the one a team's People uses (ROW_COLUMNS, Work Tracker 1997), sized by the list's own frame.
-    const rowList = group.querySelector('[data-trash-rows]')!;
-    expect(rowList.className.split(' ')).toEqual(
-      expect.arrayContaining(['@[80rem]/rows:grid-cols-2', '@[130rem]/rows:grid-cols-3']),
-    );
-    expect(rowList.parentElement!.className.split(' ')).toContain('@container/rows');
+    const table = group.querySelector('[data-details-shelf="trash"]')!;
+    expect(table.className.split(' ')).toContain('@container');
+    expect(table.className).not.toMatch(/max-w/);
     // Delete Forever asks first, then deletes for good.
     fireEvent.click(screen.getByRole('button', { name: 'Delete Forever: Item 3' }));
     const confirm = await screen.findByRole('dialog');
@@ -654,6 +652,7 @@ describe('<Explorer>', () => {
   });
 
   it('keeps the Trash counts partial when the next page fails, with Try Again in place of Show more', async () => {
+    localStorage.setItem('liveworkspace:explorer-view-mode', 'card');
     const index = createFakeIndex({
       items: Array.from({ length: 210 }, (_, i) =>
         makeItem(i + 1, { trashedAt: Date.now(), trashReason: 'deleted' }),
@@ -731,7 +730,7 @@ describe('<Explorer>', () => {
       { kind: 'trash', team: 'team_1' },
       { teams },
     );
-    await waitFor(() => expect(document.querySelector('[data-trash-row="item-2"]')).toBeTruthy());
+    await waitFor(() => expect(document.querySelector('[data-item-row="item-2"]')).toBeTruthy());
     expect(index.calls.find((c) => c.method === 'listTrash')?.args[0]).toMatchObject({
       team: 'team_1',
     });

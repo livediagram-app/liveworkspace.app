@@ -154,15 +154,15 @@ describe('the Details table', () => {
     expect(names()).toEqual(['f1', 'item-2', 'item-1']);
   });
 
-  it('counts rows on the Details table, where the role allows it, and keeps it off the List', async () => {
+  it('counts rows on the Details table, where the role allows it, and keeps it off Shared With Me', async () => {
     const index = createFakeIndex({ items: [makeItem(1, { title: 'Zebra' })] });
     const view = page(index, { kind: 'all' });
     const zebra = await screen.findByText('Zebra');
     expect(zebra.closest('ul')).toBeNull();
     expect(zebra.closest('[role="table"]')!.getAttribute('aria-rowcount')).toBe('2');
     view.unmount();
-    localStorage.setItem('liveworkspace:explorer-view-mode', 'list');
-    page(index, { kind: 'all' });
+    const shared = createFakeIndex({ items: [makeItem(1, { title: 'Zebra', sharedVia: 'c' })] });
+    page(shared, { kind: 'shared' });
     expect((await screen.findByText('Zebra')).closest('ul')!.hasAttribute('aria-rowcount')).toBe(
       false,
     );
@@ -293,22 +293,24 @@ describe('the Details table', () => {
 describe('the layout toggle', () => {
   beforeEach(() => localStorage.clear());
 
-  it('reports only a real switch, describes each layout, and carries an older choice', async () => {
-    localStorage.setItem('livediagram:explorer-view', 'list');
+  it('reports only a real switch, describes each view, and carries an older choice', async () => {
+    localStorage.setItem('livediagram:explorer-view', 'details');
     const onViewToggled = vi.fn();
     const index = createFakeIndex({ items: [makeItem(1)] });
     page(index, { kind: 'all' }, { onViewToggled });
-    const list = await screen.findByRole('button', { name: 'List view' });
-    expect(list.getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(list);
+    const details = await screen.findByRole('button', { name: 'Details view' });
+    expect(details.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(details);
     expect(onViewToggled).not.toHaveBeenCalled();
-    const details = screen.getByRole('button', { name: 'Details view' });
     expect(details.getAttribute('aria-describedby')).toBeTruthy();
     expect(
       screen.getByText('A sortable table: type, comments, access, size and dates.'),
     ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }));
+    expect(onViewToggled).toHaveBeenCalledWith('ExplorerViewCard');
+    expect(localStorage.getItem('liveworkspace:explorer-view-mode')).toBe('card');
     fireEvent.click(details);
-    expect(onViewToggled).toHaveBeenCalledWith('ExplorerViewDetails');
+    expect(onViewToggled).toHaveBeenLastCalledWith('ExplorerViewDetails');
     expect(localStorage.getItem('liveworkspace:explorer-view-mode')).toBe('details');
   });
 });

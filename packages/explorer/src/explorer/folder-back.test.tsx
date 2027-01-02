@@ -51,7 +51,7 @@ function withHistory() {
 }
 
 describe('a folder’s Back', () => {
-  beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'list'));
+  beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'details'));
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();

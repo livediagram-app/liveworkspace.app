@@ -1,4 +1,4 @@
-// What a file card and a List row say of an item (one-explorer.md "The file card: a dog-ear sheet"): its quiet marks,
+// What a file card and a Shared With Me row say of an item (one-explorer.md "The file card: a dog-ear sheet"): its quiet marks,
 // each a glyph with its name, and the one line under its name. Pure: the card reads the pins store, the viewer and the
 // clock, and hands them in.
 

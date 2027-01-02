@@ -2,23 +2,23 @@
 
 // One space's Trash (one-explorer.md "The Trash", Work Tracker 1492, 1551 and 2193): the box saying how long things
 // wait here, with Pro's offer in it on Free (TrashBox), then the loaded items as one card under how many there are, how
-// many leave soon and Empty Trash, each row the item's picture, its name and when it was deleted, a meter of the days it
-// has left (amber near its end), Restore, and Delete Forever. In Card view each is the file card, greyed, saying when it
-// goes, with Restore, its menu holding Delete Forever (one-explorer.md "The file card: a dog-ear sheet"). The space is
+// many leave soon and Empty Trash. In Card View each is the file card, greyed, saying when it goes, with Restore, its
+// menu holding Delete Forever (one-explorer.md "The file card: a dog-ear sheet"); in Details View the table, with when
+// each was deleted, a meter of the days it has left (amber near its end), Restore and Delete Forever. The space is
 // named by its page's own header, never again here. Empty, the box stays over an open bin. How long is the space's tier's
 // (Work Tracker 1582): 7 days on Free, 30 on Pro. The list is the Trash view's own paged
 // list, in the index's order (what goes soonest first, Work Tracker 2089), so nothing more is fetched. Offline's Trash lists what this browser keeps in the app's Trash.
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { focusLost, rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
 import { firstControl, useFocusHandOver } from '../ui/useFocusHandOver';
+import type { Folder } from '@liveworkspace/index-client';
 import type { ShownItem } from '../data/overlay';
 import { compareTrashDue } from '@liveworkspace/api-schema/trash';
-import { Button, Tooltip } from '@liveworkspace/ui';
-import { ConfirmDialog } from './lazy-dialogs';
+import { Button } from '@liveworkspace/ui';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
-import { CARD_GRID, MUTED, ROW_COLUMN_RULES, ROW_COLUMNS, ROW_COLUMNS_FRAME } from '../ui/classes';
-import { RestoreIcon, TrashIcon } from '../ui/icons';
+import { CARD_GRID, MUTED } from '../ui/classes';
+import { TrashIcon } from '../ui/icons';
 import { PAPER } from '../ui/picture-ground';
 import { useExplorer } from './context';
 import { EMPTY_QUIET_LINK, SkeletonRows } from './EmptyPane';
@@ -26,25 +26,19 @@ import { LocalRow, localTrashed } from './ThisBrowser';
 import { useExtras } from './extras';
 import { useHostExtras } from './host';
 import { PaneHeader } from './PaneHeader';
-import { quoted } from '../quoted';
-import { deletesIn } from './file-marks';
 import { FileCard } from './FileCard';
-import { RowThumb } from './rows';
+import { DetailsView } from './lazy-panes';
+import type { ViewMode } from './PaneHeader';
 import { TrashBox, TrashEmpty } from './TrashBox';
 import {
-  daysLeft,
   daysLeftLabel,
-  leavingSoon,
-  staySpan,
   TRASH_DAYS,
   trashCountLabel,
-  trashedOnLabel,
   trashKeepDays,
   trashSoonCount,
   trashSpace,
 } from './trash-days';
 import { useTrashTier } from './trash-tier';
-import { ItemMark } from '../files/FileSign';
 
 /** The list's own header: how many it holds, how many leave soon, and what there is to do with them all. */
 function TrashListHeader({
@@ -129,103 +123,10 @@ export function TrashGroupHeader({
   );
 }
 
-/** The days an item has left, as a short bar and its words: slate while it has time, amber in the last part of its stay (soonWindow: the last 2 of Free's 7 days, the last 7 of Pro's 30). */
-function DaysLeftMeter({
-  trashedAt,
-  purgeAt,
-  now,
-}: {
-  trashedAt: number;
-  purgeAt?: number | null;
-  now: number;
-}) {
-  const days = daysLeft(trashedAt, now, purgeAt);
-  const soon = leavingSoon({ trashedAt, purgeAt }, now);
-  // Filled against the stay this item was given (7 days on Free, 30 on Pro), so a full week reads as full.
-  const fill = Math.max(4, Math.round((days / staySpan({ trashedAt, purgeAt }, now)) * 100));
-  return (
-    <span
-      data-days-left={days}
-      data-days-soon={soon ? '' : undefined}
-      className={`inline-flex items-center gap-2 text-xs font-medium tabular-nums ${
-        soon ? 'text-amber-800 dark:text-amber-200' : 'text-slate-600 dark:text-slate-300'
-      }`}
-    >
-      <span
-        aria-hidden
-        className="relative h-1.5 w-12 shrink-0 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
-      >
-        <span
-          className={`absolute inset-y-0 left-0 rounded-full ${soon ? 'bg-amber-500' : 'bg-slate-400 dark:bg-slate-500'}`}
-          style={{ width: `${fill}%` }}
-        />
-      </span>
-      {deletesIn({ trashedAt, purgeAt }, now)}
-    </span>
-  );
-}
-
 const QUIET_ACTION =
   'inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium text-slate-500 transition hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-500 dark:text-slate-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-300';
 
-const TrashRow = memo(function TrashRow({
-  item,
-  now,
-  onRestore,
-  onPurge,
-}: {
-  item: ShownItem;
-  now: number;
-  onRestore: (item: ShownItem) => void;
-  onPurge: (item: ShownItem) => void;
-}) {
-  const name = item.title || 'Untitled';
-  return (
-    <li
-      data-trash-row={item.id}
-      className={`group flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 transition hover:bg-slate-50/80 dark:hover:bg-slate-700/30 ${ROW_COLUMN_RULES}`}
-    >
-      {/* A deleted item's picture, its sheet greyed: it is out of the way until restored. */}
-      <RowThumb item={item} />
-      <div className="min-w-[10rem] flex-1">
-        <p className="flex min-w-0 items-center gap-1.5">
-          <ItemMark item={item} size={14} />
-          <span className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
-            {name}
-          </span>
-        </p>
-        <p className={`mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ${MUTED}`}>
-          <DaysLeftMeter trashedAt={item.trashedAt ?? now} purgeAt={item.purgeAt} now={now} />
-          <span>{trashedOnLabel(item)}</span>
-        </p>
-      </div>
-      <div className="flex shrink-0 items-center gap-1 max-sm:ml-12">
-        <Button
-          variant="secondary"
-          size="xs"
-          aria-label={`Restore ${name}`}
-          onClick={() => onRestore(item)}
-        >
-          <RestoreIcon />
-          Restore
-        </Button>
-        <Tooltip label={`Delete Forever: ${name}`}>
-          <button
-            type="button"
-            // The menu's and the editors' panel's words; the name after them, so a voice command
-            // saying what the button shows still finds it.
-            aria-label={`Delete Forever: ${name}`}
-            onClick={() => onPurge(item)}
-            className={QUIET_ACTION}
-          >
-            <TrashIcon />
-            <span className="max-sm:sr-only">Delete Forever</span>
-          </button>
-        </Tooltip>
-      </div>
-    </li>
-  );
-});
+const NO_FOLDERS: Folder[] = [];
 
 // A card in the Trash names no place or owner: it is in its space's Trash.
 const TRASH_CARD_OPTIONS = { showFolder: false, showOwner: false };
@@ -233,7 +134,7 @@ const TRASH_CARD_OPTIONS = { showFolder: false, showOwner: false };
 /** One space's Trash (one-explorer.md "A space's tabs"): My Work's (`team` null) or a team's. */
 export function TrashPane({
   team,
-  mode = 'list',
+  mode,
   items,
   hasMore,
   moreFailed = false,
@@ -241,7 +142,7 @@ export function TrashPane({
   onLoadMore,
 }: {
   team: string | null;
-  mode?: 'card' | 'list';
+  mode: ViewMode;
   items: ShownItem[];
   // More pages wait: the counts say "+" and the header none, even while a failed page offers Try Again below.
   hasMore: boolean;
@@ -250,15 +151,13 @@ export function TrashPane({
   loadingMore: boolean;
   onLoadMore: () => void;
 }) {
-  const { actions, teamName, openDialog, apps, setApps } = useExplorer();
+  const { teamName, openDialog, apps, setApps } = useExplorer();
   const { signedIn } = useExtras();
   const [now] = useState(() => Date.now());
-  const [purging, setPurging] = useState<ShownItem | null>(null);
   const space = trashSpace(team, teamName);
   const trash = useTrashTier(team, signedIn);
   const days = trashKeepDays(trash.tier, items, now);
   const soon = useMemo(() => trashSoonCount(items, now), [items, now]);
-  const restore = useCallback((item: ShownItem) => void actions.restore(item), [actions]);
 
   const list = useRef<HTMLDivElement>(null);
   useFocusAfterRemoval(
@@ -290,7 +189,7 @@ export function TrashPane({
   if (empty && trash.loading) return <SkeletonRows count={3} />;
   const narrowed = apps !== null;
   return (
-    // The pane's whole width at every size (Work Tracker 1913): the cards add columns, the rows stand in columns.
+    // The pane's whole width at every size (Work Tracker 1913): the cards add columns, the table widens its own.
     <div ref={list} className="flex flex-col gap-5">
       <TrashBox
         days={days}
@@ -348,24 +247,19 @@ export function TrashPane({
               ))}
             </ul>
           ) : (
-            // The rows' columns follow the list's own width (ROW_COLUMNS, shared with a team's People).
-            <div className={ROW_COLUMNS_FRAME}>
-              <ul data-trash-rows="" className={ROW_COLUMNS}>
-                {items.map((item) => (
-                  <TrashRow
-                    key={item.id}
-                    item={item}
-                    now={now}
-                    onRestore={restore}
-                    onPurge={setPurging}
-                  />
-                ))}
-              </ul>
-            </div>
+            // Its pages load as its end comes near, so Show more is the cards' alone.
+            <DetailsView
+              shelf="trash"
+              folders={NO_FOLDERS}
+              items={items}
+              hasMore={hasMore && !moreFailed}
+              loadingMore={loadingMore}
+              onLoadMore={onLoadMore}
+            />
           )}
         </section>
       )}
-      {hasMore && !moreFailed ? (
+      {mode === 'card' && hasMore && !moreFailed ? (
         <div className="flex justify-center">
           <Button
             variant="secondary"
@@ -380,20 +274,6 @@ export function TrashPane({
             {loadingMore ? 'Loading…' : 'Show more'}
           </Button>
         </div>
-      ) : null}
-      {purging ? (
-        <ConfirmDialog
-          open
-          title={`Delete ${quoted(purging.title || 'Untitled')} for good?`}
-          message="This cannot be undone."
-          confirmLabel="Delete permanently"
-          onCancel={() => setPurging(null)}
-          onConfirm={() => {
-            const item = purging;
-            setPurging(null);
-            void actions.purge(item);
-          }}
-        />
       ) : null}
     </div>
   );

@@ -1,8 +1,9 @@
 'use client';
 
-// List, card or details layout for the browse views: device-local, cards for someone who has never chosen. A
-// choice made in an app's own Explorer (its older key) carries over. List and Details are for larger screens: a
-// phone always shows cards (the toggle is hidden there), and the saved choice is kept for when the window widens.
+// Card View or Details View for the browse views: device-local, cards for someone who has never chosen. A choice made
+// in an app's own Explorer (its older key) carries over, and any other saved value (an older layout's) reads as cards,
+// left as it is until the person chooses. Details View is for larger screens: a phone always shows cards (the toggle
+// is hidden there), and the saved choice is kept for when the window widens.
 
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import { readStored, writeStored } from '../ui/storage';
@@ -15,7 +16,7 @@ const LEGACY_VIEW_MODE_KEYS = ['liveplanner:explorer-view', 'livediagram:explore
 const PHONE_QUERY = '(max-width: 639px)';
 
 function parseMode(saved: string | null): ViewMode {
-  return saved === 'list' || saved === 'details' ? saved : 'card';
+  return saved === 'details' ? 'details' : 'card';
 }
 
 function subscribePhone(onChange: () => void): () => void {

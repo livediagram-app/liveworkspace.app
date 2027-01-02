@@ -3,12 +3,25 @@
 // ties go by name, then id.
 
 import type { Folder, Level } from '@liveworkspace/index-client';
+import { trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
 import { fileOf } from '@liveworkspace/files';
 import { compareNames } from '../../data/name-order';
 import type { ShownItem } from '../../data/overlay';
 
 export type DetailsColumnId =
-  'name' | 'type' | 'comments' | 'access' | 'size' | 'created' | 'updated';
+  | 'name'
+  | 'type'
+  | 'comments'
+  | 'access'
+  | 'size'
+  | 'created'
+  | 'updated'
+  // A space's Trash and Archive alone (SHELF_COLUMNS).
+  | 'deleted'
+  | 'left'
+  | 'archived';
+/** The two places whose Details View has columns of its own: a space's Trash and its Archive. */
+export type DetailsShelf = 'trash' | 'archive';
 export type SortDirection = 'asc' | 'desc';
 export type DetailsSort = { column: DetailsColumnId; direction: SortDirection };
 
@@ -35,13 +48,45 @@ export const DETAILS_COLUMNS: readonly DetailsColumn[] = [
   { id: 'updated', label: 'Updated', natural: 'desc', align: 'start', shownFrom: 'always' },
 ];
 
+/** What a space's Trash and its Archive show in place of comments, access and the dates: when each item went there and,
+ *  in the Trash, the time it has left. Their last column holds the way back (Restore, Bring Back), so the rest appear
+ *  from wider lists than a folder's. */
+export const SHELF_COLUMNS: Record<DetailsShelf, readonly DetailsColumn[]> = {
+  trash: [
+    { id: 'name', label: 'Name', natural: 'asc', align: 'start', shownFrom: 'always' },
+    { id: 'type', label: 'Type', natural: 'asc', align: 'start', shownFrom: 'lg' },
+    { id: 'size', label: 'Size', natural: 'desc', align: 'start', shownFrom: 'lg' },
+    { id: 'deleted', label: 'Deleted', natural: 'desc', align: 'start', shownFrom: 'md' },
+    { id: 'left', label: 'Time Left', natural: 'asc', align: 'start', shownFrom: 'always' },
+  ],
+  archive: [
+    { id: 'name', label: 'Name', natural: 'asc', align: 'start', shownFrom: 'always' },
+    { id: 'type', label: 'Type', natural: 'asc', align: 'start', shownFrom: 'sm' },
+    { id: 'size', label: 'Size', natural: 'desc', align: 'start', shownFrom: 'md' },
+    { id: 'archived', label: 'Archived', natural: 'desc', align: 'start', shownFrom: 'always' },
+  ],
+};
+
+/** The order each opens in, the index's own: what goes soonest first, and the newest archived first. */
+export const SHELF_SORT: Record<DetailsShelf, DetailsSort> = {
+  trash: { column: 'left', direction: 'asc' },
+  archive: { column: 'archived', direction: 'desc' },
+};
+
+// The columns a saved sort may name: a shelf's sort is never saved.
 const COLUMN = new Map(DETAILS_COLUMNS.map((c) => [c.id, c]));
+const NATURAL = new Map(
+  [...DETAILS_COLUMNS, ...SHELF_COLUMNS.trash, ...SHELF_COLUMNS.archive].map((c) => [
+    c.id,
+    c.natural,
+  ]),
+);
 
 export const DEFAULT_DETAILS_SORT: DetailsSort = { column: 'updated', direction: 'desc' };
 
 /** A press on `column`: its natural direction when another column was sorted, else the reverse. */
 export function nextDetailsSort(current: DetailsSort, column: DetailsColumnId): DetailsSort {
-  if (current.column !== column) return { column, direction: COLUMN.get(column)!.natural };
+  if (current.column !== column) return { column, direction: NATURAL.get(column)! };
   return { column, direction: current.direction === 'asc' ? 'desc' : 'asc' };
 }
 
@@ -101,6 +146,12 @@ function itemKey(
       return item.createdAt;
     case 'updated':
       return item.updatedAt;
+    case 'deleted':
+      return item.trashedAt ?? undefined;
+    case 'left':
+      return item.trashedAt === null ? undefined : trashPurgeDueAt(item.trashedAt, item.purgeAt);
+    case 'archived':
+      return item.archivedAt ?? undefined;
   }
 }
 

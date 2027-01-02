@@ -4,7 +4,10 @@
 // the index knows (type, comments, access, size, created, updated). A header press sorts by a column (folders
 // stay first, dashes last) and the choice is kept on the device. Folder rows carry the folder menu, inline rename,
 // what they hold and their dates; item rows preview their snapshot after a 600 ms rest and ask the host to load it
-// ahead as they come near. Sorting is over what is loaded; the rows are windowed like the list's.
+// ahead as they come near. Sorting is over what is loaded; only the rows on screen are in the DOM.
+//
+// A space's Trash and its Archive draw this same table with columns of their own (`shelf`): when each item went there,
+// the time it has left in the Trash, and the way back in the last column (one-explorer.md "Card View and Details View").
 //
 // To assistive technology it is a table (the WAI-ARIA sortable table pattern): a header row of column headers, each
 // holding its sort button and the sorted one carrying aria-sort, then a row group of rows whose first cell (the
@@ -31,7 +34,7 @@ import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
 import { ItemIcon } from '../ui/icons';
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
 import { kindWords, siteOf } from '../words';
-import { ArchivedBadge, MadeByAiBadge } from './badges';
+import { ArchivedBadge, MadeByAiBadge, OnlyYou } from './badges';
 import { useExplorer } from './context';
 import {
   ALIGN_CLASS,
@@ -47,12 +50,16 @@ import {
 } from './details/details-cells';
 import {
   DETAILS_COLUMNS,
+  SHELF_COLUMNS,
   serialiseDetailsSort,
   sortDetailsEntries,
   summaryCount,
   typeLabel,
+  type DetailsColumn,
   type DetailsColumnId,
+  type DetailsShelf,
 } from './details/details-columns';
+import { ShelfActions, ShelfDateCell, TimeLeftCell } from './details/shelf-cells';
 import { formatHeld } from './details/details-format';
 import { HoverPreviewCard, useHoverPreview } from './details/HoverPreview';
 import { useDetailsSort } from './details/useDetailsSort';
@@ -73,11 +80,22 @@ import { ItemMark } from '../files/FileSign';
 const GRID =
   'grid items-center gap-3 grid-cols-[minmax(0,1fr)_6rem_2rem] @xl:grid-cols-[minmax(0,1fr)_6.5rem_5.5rem_6rem_2rem] @3xl:grid-cols-[minmax(0,1fr)_6.5rem_6rem_6.5rem_5.5rem_6rem_2rem] @5xl:grid-cols-[minmax(0,1fr)_6.5rem_6rem_6.5rem_5.5rem_6.5rem_6rem_2rem] @6xl:grid-cols-[minmax(0,1fr)_8.5rem_7rem_8rem_7rem_8.5rem_8rem_2rem]';
 
-const CELL = 'min-w-0 items-center';
-const cellClass = (id: DetailsColumnId) => {
-  const c = DETAILS_COLUMNS.find((x) => x.id === id)!;
-  return `${CELL} ${SHOWN_FROM_CLASS[c.shownFrom]} ${ALIGN_CLASS[c.align]}`;
+// A shelf's: Name, Type, Size, Deleted, Time Left and its two buttons in the Trash; Name, Type, Size, Archived, Bring
+// Back and the menu in the Archive. A list narrower than 36rem (a small tablet's, beside the sidebar) keeps the name its
+// room: the buttons are their icons alone and the meter is its words.
+const SHELF_GRID: Record<DetailsShelf, string> = {
+  trash:
+    'grid items-center gap-3 grid-cols-[minmax(0,1fr)_6rem_4rem] @xl:grid-cols-[minmax(0,1fr)_12rem_7.5rem] @3xl:grid-cols-[minmax(0,1fr)_8rem_12rem_7.5rem] @5xl:grid-cols-[minmax(0,1fr)_8.5rem_6rem_8rem_12rem_7.5rem]',
+  archive:
+    'grid items-center gap-3 grid-cols-[minmax(0,1fr)_5.25rem_4rem] @xl:grid-cols-[minmax(0,1fr)_6.5rem_6rem_10rem] @3xl:grid-cols-[minmax(0,1fr)_8.5rem_6rem_6.5rem_10rem]',
 };
+
+const CELL = 'min-w-0 items-center';
+type CellClasses = Partial<Record<DetailsColumnId, string>>;
+const cellClasses = (columns: readonly DetailsColumn[]): CellClasses =>
+  Object.fromEntries(
+    columns.map((c) => [c.id, `${CELL} ${SHOWN_FROM_CLASS[c.shownFrom]} ${ALIGN_CLASS[c.align]}`]),
+  );
 
 /** A header's sort arrow: up or down on the sorted column, a faint pair on the others while pointed at. */
 function SortArrow({ direction }: { direction: 'asc' | 'desc' | null }) {
@@ -98,10 +116,15 @@ function SortArrow({ direction }: { direction: 'asc' | 'desc' | null }) {
     </svg>
   );
 }
-const CELLS = Object.fromEntries(DETAILS_COLUMNS.map((c) => [c.id, cellClass(c.id)])) as Record<
-  DetailsColumnId,
-  string
->;
+const CELLS = cellClasses(DETAILS_COLUMNS);
+const SHELF_CELLS: Record<DetailsShelf, CellClasses> = {
+  trash: cellClasses(SHELF_COLUMNS.trash),
+  archive: cellClasses(SHELF_COLUMNS.archive),
+};
+const SHELF_LABEL: Record<DetailsShelf, string> = {
+  trash: 'Items in the Trash',
+  archive: 'Archived items',
+};
 
 const LOAD_AHEAD = 40;
 // The header row is the table's first (aria-rowindex 1); body row i is i + 2.
@@ -113,6 +136,7 @@ export function DetailsView({
   hasMore,
   loadingMore,
   onLoadMore,
+  shelf,
 }: {
   folders: Folder[];
   items: ShownItem[];
@@ -121,9 +145,13 @@ export function DetailsView({
   hasMore: boolean;
   loadingMore: boolean;
   onLoadMore: () => void;
+  /** Drawn inside a space's Trash or Archive, whose own card is round it. */
+  shelf?: DetailsShelf;
 }) {
   const { renamingId, client, epoch, placedEpoch, words, only } = useExplorer();
-  const [sort, sortBy] = useDetailsSort();
+  const [sort, sortBy] = useDetailsSort(shelf);
+  const columns = shelf ? SHELF_COLUMNS[shelf] : DETAILS_COLUMNS;
+  const cells = shelf ? SHELF_CELLS[shelf] : CELLS;
   // A sort within the first load's cascade reorders the rows: they show at once rather than fanning in again.
   useEndFanInOnChange(serialiseDetailsSort(sort));
   // What each folder holds, for its Size cell and a sort by size (one batched request for this level's folders).
@@ -202,6 +230,7 @@ export function DetailsView({
           rowIndex={i + FIRST_BODY_ROW}
           item={item}
           renaming={renamingId === item.id}
+          shelf={shelf}
         />,
       );
     }
@@ -210,23 +239,24 @@ export function DetailsView({
   return (
     <div
       role="table"
-      aria-label={`Folders and ${words.lowerMany}`}
+      aria-label={shelf ? SHELF_LABEL[shelf] : `Folders and ${words.lowerMany}`}
       aria-rowcount={hasMore ? -1 : count + 1}
-      className={`@container ${LIST_CARD} ${WIDE_LIST}`}
+      data-details-shelf={shelf}
+      className={shelf ? '@container' : `@container ${LIST_CARD} ${WIDE_LIST}`}
     >
       <div
         role="row"
         aria-rowindex={1}
-        className={`${GRID} border-b border-slate-200 bg-slate-50/95 px-4 py-2.5 text-xs font-medium text-slate-500 backdrop-blur dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-400`}
+        className={`${shelf ? SHELF_GRID[shelf] : GRID} border-b border-slate-200 bg-slate-50/95 px-4 py-2.5 text-xs font-medium text-slate-500 backdrop-blur dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-400`}
       >
-        {DETAILS_COLUMNS.map((c) => {
+        {columns.map((c) => {
           const on = sort.column === c.id;
           return (
             <span
               key={c.id}
               role="columnheader"
               aria-sort={on ? (sort.direction === 'asc' ? 'ascending' : 'descending') : undefined}
-              className={CELLS[c.id]}
+              className={cells[c.id]}
             >
               <button
                 type="button"
@@ -362,10 +392,12 @@ const DetailsRow = memo(function DetailsRow({
   rowIndex,
   item,
   renaming,
+  shelf,
 }: {
   rowIndex: number;
   item: ShownItem;
   renaming: boolean;
+  shelf?: DetailsShelf;
 }) {
   const { Link, renderThumbnail, renderItemMark } = useExplorer();
   const { leaving, prefetchThumbnail } = useExtras();
@@ -398,7 +430,7 @@ const DetailsRow = memo(function DetailsRow({
       role="row"
       aria-rowindex={rowIndex}
       data-item-row={item.id}
-      className={`${GRID} group px-4 transition hover:bg-slate-50 dark:hover:bg-slate-700 ${
+      className={`${shelf ? SHELF_GRID[shelf] : GRID} group px-4 transition hover:bg-slate-50 dark:hover:bg-slate-700 ${
         leaving.has(item.id) ? 'lw-row-out' : ''
       }`}
       style={{ height: ROW_HEIGHT }}
@@ -435,32 +467,69 @@ const DetailsRow = memo(function DetailsRow({
           </Link>
         )}
         <MadeByAiBadge item={item} />
-        <ArchivedBadge item={item} />
-      </span>
-      <span role="cell" className={CELLS.type}>
-        <TypeCell item={item} label={kind} />
-      </span>
-      <span role="cell" className={CELLS.comments}>
-        <CommentsCell count={summaryCount(item, 'comments')} />
-      </span>
-      <span role="cell" className={CELLS.access}>
-        <AccessCell level={item.access} />
-      </span>
-      <span role="cell" className={CELLS.size}>
-        <SizeCell item={item} />
-      </span>
-      <span role="cell" className={CELLS.created}>
-        <DateCell at={item.createdAt} />
-      </span>
-      <span role="cell" className={`${CELLS.updated} justify-between gap-1.5`}>
-        <DateCell at={item.updatedAt} ago />
-        {renderItemMark?.(item, 'time')}
-      </span>
-      <span role="cell" className="flex">
-        {renaming ? null : (
-          <EllipsisTriggerButton {...menu.triggerProps} label={`Menu for ${title}`} />
+        {/* Everything in the Archive is archived: what it says there is who can see it. */}
+        {shelf === 'archive' ? (
+          item.archivedAlone ? (
+            <OnlyYou className="hidden shrink-0 text-xs @xl:inline" />
+          ) : null
+        ) : (
+          <ArchivedBadge item={item} />
         )}
       </span>
+      {shelf ? (
+        <>
+          <span role="cell" className={SHELF_CELLS[shelf].type}>
+            <TypeCell item={item} label={kind} />
+          </span>
+          <span role="cell" className={SHELF_CELLS[shelf].size}>
+            <SizeCell item={item} />
+          </span>
+          <span
+            role="cell"
+            className={shelf === 'trash' ? SHELF_CELLS.trash.deleted : SHELF_CELLS.archive.archived}
+          >
+            <ShelfDateCell item={item} shelf={shelf} />
+          </span>
+          {shelf === 'trash' ? (
+            <span role="cell" className={SHELF_CELLS.trash.left}>
+              <TimeLeftCell item={item} />
+            </span>
+          ) : null}
+          <span role="cell" className="flex items-center justify-end gap-1">
+            {renaming ? null : <ShelfActions item={item} shelf={shelf} />}
+            {renaming || shelf === 'trash' ? null : (
+              <EllipsisTriggerButton {...menu.triggerProps} label={`Menu for ${title}`} />
+            )}
+          </span>
+        </>
+      ) : (
+        <>
+          <span role="cell" className={CELLS.type}>
+            <TypeCell item={item} label={kind} />
+          </span>
+          <span role="cell" className={CELLS.comments}>
+            <CommentsCell count={summaryCount(item, 'comments')} />
+          </span>
+          <span role="cell" className={CELLS.access}>
+            <AccessCell level={item.access} />
+          </span>
+          <span role="cell" className={CELLS.size}>
+            <SizeCell item={item} />
+          </span>
+          <span role="cell" className={CELLS.created}>
+            <DateCell at={item.createdAt} />
+          </span>
+          <span role="cell" className={`${CELLS.updated} justify-between gap-1.5`}>
+            <DateCell at={item.updatedAt} ago />
+            {renderItemMark?.(item, 'time')}
+          </span>
+          <span role="cell" className="flex">
+            {renaming ? null : (
+              <EllipsisTriggerButton {...menu.triggerProps} label={`Menu for ${title}`} />
+            )}
+          </span>
+        </>
+      )}
       {menu.open ? (
         <ItemMenu item={item} anchor={menu.triggerRef.current} onClose={menu.close} />
       ) : null}
