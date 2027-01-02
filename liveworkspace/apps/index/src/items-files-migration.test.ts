@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { assertD1Compound } from '@liveworkspace/api-kit/d1-compound-guard';
+import { APP_KINDS, APPS, FILE_APP, FILE_KIND } from '@liveworkspace/index-client';
 import { describe, expect, it } from 'vitest';
 import {
   compare,
@@ -13,7 +14,7 @@ import {
   snapshot,
 } from '../scripts/items-rebuild-check';
 
-// 0054_items_files.sql (liveworkspace/docs/specs/006-media/files.md, liveworkspace/docs/specs/004-index/blueprints/
+// 0055_items_files.sql (liveworkspace/docs/specs/006-media/files.md, liveworkspace/docs/specs/004-index/blueprints/
 // items.md "Rebuilding items"): items takes an uploaded file, and the rebuild keeps every row of items and of every table
 // that cascades from it, with their indexes, foreign keys and cascades.
 
@@ -40,7 +41,7 @@ function rebuild(sql: DatabaseSync): void {
 const count = (sql: DatabaseSync, query: string) =>
   Number((sql.prepare(`SELECT count(*) AS n FROM ${query}`).get() as { n: number }).n);
 
-// Two scopes' folders and items, and rows in every table that references items (directly or through another that
+// Two scopes' folders, an item of every app (a livemanage person among them), and rows in every table that references items (directly or through another that
 // does), plus some in tables the rebuild leaves alone.
 function seed(sql: DatabaseSync): void {
   sql.exec(`
@@ -56,15 +57,25 @@ function seed(sql: DatabaseSync): void {
       ('i3', 'livedocuments', 'document', 'u2', 't1', 't:t1', 'f3', 'Doc', NULL, NULL, '{"hasContent":0}', 14, 15,
        16, 'empty', 15, NULL, NULL),
       ('i4', 'livehuddle', 'space', 'u2', 't1', 't:t1', NULL, 'Space ''quoted''', 'template', NULL, '{}', 17,
-       9007199254740993, 18, 'deleted', NULL, NULL, NULL);
+       9007199254740993, 18, 'deleted', NULL, NULL, NULL),
+      ('i5', 'livedesign', 'design', 'u1', NULL, 'p:u1', NULL, 'Poster', NULL, NULL, '{}', 19, 19, NULL, NULL, NULL,
+       NULL, NULL),
+      ('i6', 'liveknowledge', 'knowledgebase', 'u2', 't1', 't:t1', 'f3', 'Handbook', NULL, NULL, '{}', 20, 20, NULL,
+       NULL, NULL, NULL, NULL),
+      ('i7', 'livesites', 'site', 'u2', 't1', 't:t1', NULL, 'Studio', NULL, NULL, '{}', 21, 21, NULL, NULL, NULL,
+       NULL, NULL),
+      ('i8', 'livemanage', 'person', 'u1', NULL, 'p:u1', NULL, 'Sam Rivers', NULL, NULL, '{"people":1}', 22, 23, NULL,
+       NULL, NULL, NULL, 23);
+    UPDATE items SET made_by = 'u3', purge_at = 19 WHERE id = 'i4';
     INSERT INTO opens (person_id, item_id, last_opened_at, hidden) VALUES
-      ('u1', 'i1', 30, 0), ('u1', 'i2', 0, 1), ('u2', 'i3', 31, 0);
+      ('u1', 'i1', 30, 0), ('u1', 'i2', 0, 1), ('u2', 'i3', 31, 0), ('u1', 'i8', 32, 0);
     INSERT INTO use_days (person_id, item_id, day, opens) VALUES
       ('u1', 'i1', 20000, 3), ('u1', 'i1', 20001, 1), ('u2', 'i3', 20001, 7);
     INSERT INTO events (id, app, item_id, actor_id, actor_name, type, title, detail, occurred_at) VALUES
       ('e1', 'livediagram', 'i1', 'u1', NULL, 'created', 'Flow', NULL, 40),
       ('e2', 'liveplanner', 'i2', 'u1', 'Ann', 'renamed', 'Plan', '{"from":"Old"}', 41),
-      ('e3', 'liveworkspace', NULL, 'u2', NULL, 'team_joined', 'Team', NULL, 42);
+      ('e3', 'liveworkspace', NULL, 'u2', NULL, 'team_joined', 'Team', NULL, 42),
+      ('e4', 'livemanage', 'i8', 'u1', NULL, 'created', 'Sam Rivers', NULL, 43);
     INSERT INTO share_links (code, item_id, level, tab_id, expiry, expires_at, created_at, public) VALUES
       ('c1', 'i1', 'view', NULL, 'never', NULL, 70, 0), ('c2', 'i1', 'edit', 'tab-1', 'week', 999, 71, 0),
       ('c3', 'i3', 'participate', NULL, 'month', 1000, 72, 1);
@@ -141,6 +152,34 @@ function seed(sql: DatabaseSync): void {
 }
 
 describe(LATEST_REBUILD_MIGRATION, () => {
+  it('comes after every migration that changes items or references it', () => {
+    // A database that already has those would otherwise be rebuilt from an older shape, and lose what they added.
+    const touching = FILES.filter((f) =>
+      /REFERENCES items\b|ALTER TABLE items\b/.test(readFileSync(MIGRATIONS + f, 'utf8')),
+    );
+    expect(touching.at(-1)).toBe(LATEST_REBUILD_MIGRATION);
+  });
+
+  it('drops children before their parents, and makes parents before their children', () => {
+    const before = migrated((f) => f < LATEST_REBUILD_MIGRATION);
+    const named = (pattern: RegExp) => [...REBUILD.matchAll(pattern)].map((m) => m[1]!);
+    const dropped = named(/^DROP TABLE (?!aside_)(\w+);/gm);
+    const made = named(/^CREATE TABLE (?!aside_)(\w+) \(/gm).map((t) =>
+      t === 'items_next' ? 'items' : t,
+    );
+    expect(dropped).toEqual([...made].reverse());
+    for (const table of itemsDescendants(before)) {
+      const parents = before.prepare(`PRAGMA foreign_key_list(${table})`).all() as {
+        table: string;
+      }[];
+      for (const { table: parent } of parents)
+        if (parent !== table)
+          expect(made.indexOf(parent), `${parent} before ${table}`).toBeLessThan(
+            made.indexOf(table),
+          );
+    }
+  });
+
   it('rebuilds every table that references items, and no other', () => {
     const before = migrated((f) => f < LATEST_REBUILD_MIGRATION);
     const carried = [...REBUILD.matchAll(/^CREATE TABLE (\w+) \(/gm)].map((m) => m[1]!).sort();
@@ -155,6 +194,9 @@ describe(LATEST_REBUILD_MIGRATION, () => {
     // Every table the rebuild touches has rows in it.
     for (const table of ['items', ...itemsDescendants(sql)])
       expect(before.tables[table]!.rows, table).toBeGreaterThan(0);
+    // And items has one of every app and kind there is before files.
+    const kinds = sql.prepare(`SELECT app, kind FROM items ORDER BY id`).all();
+    for (const app of APPS) expect(kinds).toContainEqual({ app, kind: APP_KINDS[app] });
 
     rebuild(sql);
     const after = snapshot(sql);
@@ -165,8 +207,8 @@ describe(LATEST_REBUILD_MIGRATION, () => {
     expect(after.tables.items!.checks).toEqual(
       before.tables.items!.checks.map((c) =>
         c
-          .replace("'livesites')", "'livesites', 'liveworkspace')")
-          .replace("'site')", "'site', 'file')"),
+          .replace("'livemanage')", "'livemanage', 'liveworkspace')")
+          .replace("'person')", "'person', 'file')"),
       ),
     );
     // Nothing is left aside.
@@ -183,7 +225,7 @@ describe(LATEST_REBUILD_MIGRATION, () => {
     for (const table of itemsDescendants(sql)) {
       const column = sql
         .prepare(
-          `SELECT name FROM pragma_table_info('${table}') WHERE name IN ('item_id', 'host_item_id')`,
+          `SELECT name FROM pragma_table_info('${table}') WHERE name IN ('item_id', 'host_item_id', 'site_id')`,
         )
         .get() as { name: string } | undefined;
       if (column) expect(count(sql, `${table} WHERE ${column.name} = 'i1'`), table).toBe(0);
@@ -200,18 +242,18 @@ describe(LATEST_REBUILD_MIGRATION, () => {
     // An event with no item stays.
     expect(count(sql, `events WHERE id = 'e3'`)).toBe(1);
     sql.exec(`DELETE FROM folders WHERE id = 'f1'`);
-    expect(count(sql, 'items')).toBe(2);
+    expect(count(sql, 'items')).toBe(6);
   });
 
-  it('takes a file, and still refuses an unknown app or kind', () => {
+  it('takes a file and every app it took before, and still refuses an unknown app or kind', () => {
     const sql = migrated(() => true);
     const insert = (app: string, kind: string) =>
       sql.exec(`INSERT INTO items (id, app, kind, owner_id, scope, title, created_at, updated_at)
                 VALUES ('${app}-${kind}', '${app}', '${kind}', 'u1', 'p:u1', 'T', 0, 0)`);
-    insert('liveworkspace', 'file');
-    insert('livesites', 'site');
+    insert(FILE_APP, FILE_KIND);
+    for (const app of APPS) insert(app, APP_KINDS[app]);
     expect(() => insert('livenope', 'site')).toThrow(/CHECK constraint failed/);
-    expect(() => insert('livesites', 'nope')).toThrow(/CHECK constraint failed/);
+    expect(() => insert('liveworkspace', 'nope')).toThrow(/CHECK constraint failed/);
   });
 
   it('runs on D1: no compound SELECT, no bound parameters', () => {
