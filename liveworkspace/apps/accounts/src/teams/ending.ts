@@ -208,7 +208,7 @@ export async function ownSpaceReady(
 ): Promise<boolean> {
   const own = await readOwnSpace(db, personId);
   if (!own || own.told_at !== null) return true;
-  // The job is part way with it, or it was put back: older tokens may still be about that don't name it.
+  // Not every service has taken it: older tokens may still be about that don't name it.
   if (own.ready_at === null || own.ready_at > Date.now()) return false;
   return settle(personId);
 }

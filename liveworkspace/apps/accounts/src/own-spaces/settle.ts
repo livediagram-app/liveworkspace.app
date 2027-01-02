@@ -1,4 +1,4 @@
-// Converting someone's own space at once, for a moment that can't wait for the job (own-space.md "Closing an account"):
+// Converting someone's own space at once, for a moment that can't wait for the cron (own-space.md "Closing an account"):
 // while a service still keeps what they had as theirs alone, it would go with their account, or follow them out of the
 // space, though the space and whoever else is in it stay.
 import { myWorkId } from '@liveworkspace/api-schema/my-work';
@@ -45,7 +45,7 @@ export const OTHERS_IN_MY_WORK = (person: string) =>
 
 /** Before an account closes: converted, or nobody else is in its My Work, and all of it goes with the account. One not
  *  asked for yet that other people are in is made an ordinary space here, so that it carries on (ending-a-space.md
- *  "Closing an account"): only for someone who is going, whatever the switches say, as it is what they would lose. */
+ *  "Closing an account"): only for someone who is going, as it is what they would lose. */
 export async function readyToClose(
   db: D1Database,
   call: OwnSpaceCall,

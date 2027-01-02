@@ -501,7 +501,7 @@ describe('closing an account', () => {
     holds();
   });
 
-  it('converts a My Work others are in before it goes on without its owner, whatever the switches say', async () => {
+  it('converts a My Work others are in before it goes on without its owner', async () => {
     await people(['ada']);
     sql
       .prepare(

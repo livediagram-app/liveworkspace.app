@@ -34,11 +34,7 @@ const cronsRun = async () => {
     s.later(15 * 60_000);
   }
 };
-const bothConverted = async () => {
-  s.jobOn();
-  s.queue('convert', BEA);
-  await s.converts();
-};
+const bothConverted = () => s.converts(ADA, BEA);
 
 /** Whose each file is and who opens it, for every file there is: one missing, or one too many, is a difference. */
 const ends = async (files: Record<string, { owner: string; opens: Who[] }>) => {

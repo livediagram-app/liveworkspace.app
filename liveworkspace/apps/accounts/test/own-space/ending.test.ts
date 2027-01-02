@@ -257,16 +257,9 @@ describe('someone deleting their own space', () => {
     ])
       expect(await refusal(asked)).toEqual([409, 'own_space_not_ready']);
     s.later(21 * 60_000);
-    await s.run();
-    expect(s.jobRow()).toMatchObject({ state: 'done' });
-    // Put back, the old form is what everything reads again.
-    s.queue('put_back');
-    await s.run();
-    expect(await refusal(deletes('ada', SPACE, { files: 'delete', count: 1 }))).toEqual([
-      409,
-      'own_space_not_ready',
-    ]);
     expect(await s.reads('ada', file)).toBe(200);
+    expect(await s.tells()).toEqual({ told: 1, waiting: 0 });
+    expect((await deletes('ada', SPACE, { files: 'delete', count: 1 })).status).toBe(200);
   });
 
   it('is refused for a My Work never asked for, shared or not', async () => {

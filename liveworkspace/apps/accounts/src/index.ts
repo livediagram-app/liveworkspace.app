@@ -60,7 +60,6 @@ const GET_SESSION_PATH = '/get-session';
 import { SIGN_IN_OPTIONS_PATH, signInOptions } from './sign-in-options.ts';
 import { sendEmail, sendTeamInviteEmail } from './email.ts';
 import { openGalleries } from './own-spaces/galleries.ts';
-import { runOwnSpaceJob } from './own-spaces/job.ts';
 import { callOwnSpace } from './own-spaces/services.ts';
 import { tellWaitingOwnSpaces } from './own-spaces/tell.ts';
 import { makeMissedSpaces } from './teams/own-space.ts';
@@ -449,14 +448,12 @@ const worker = {
         console.info('[accounts] team events', JSON.stringify(events));
     });
     // Every run: people's own spaces (own-space.md). One a sign-up couldn't make is made; whoever's the other services
-    // haven't all taken is told again; then the conversion of the accounts from before, while it is on.
+    // haven't all taken is told again; then what was one person's gallery opens to their space.
     await step('own spaces', async () => {
       const missed = await makeMissedSpaces(env.AUTH_DB, now);
       if (missed > 0) console.warn('[own-space] made after a sign-up that didn’t', missed);
       const told = await tellWaitingOwnSpaces(env.AUTH_DB, callOwnSpace(env));
       if (told.told + told.waiting > 0) console.info('[own-space] told', JSON.stringify(told));
-      const job = await runOwnSpaceJob(env.AUTH_DB, callOwnSpace(env));
-      if (job.ran) console.info('[own-space] job', JSON.stringify(job));
       const galleries = await openGalleries(env, callOwnSpace(env), now);
       if (galleries.opened + galleries.told > 0)
         console.info('[own-space] galleries', JSON.stringify(galleries));
