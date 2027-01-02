@@ -485,6 +485,12 @@ it('a form that was moved over says so once', async () => {
   expect(api.seen).toHaveBeenCalledWith(expect.anything(), section.id);
 });
 
+it('a form that now sends nowhere doesn’t say its answers go where they did', async () => {
+  await show([], { moved: true, rule: null });
+  expect(await screen.findByText('Answers aren’t sent to anyone')).toBeTruthy();
+  expect(screen.queryByText('Your answers go where they did before')).toBeNull();
+});
+
 it('says so when the settings can’t be read, and that answers are kept', async () => {
   const world = rulesWorld([rule([ownerEmail()])]);
   bindPublishSite(world.access.scope.itemId, { ownerId: 'user_1', shareCode: null });

@@ -234,7 +234,7 @@ function FormSettings({
 
   return (
     <div className="flex flex-col gap-3">
-      {form.moved ? <Moved who={who} form={section.id} /> : null}
+      {form.moved && found.kind !== 'none' ? <Moved who={who} form={section.id} /> : null}
       {rule && ruleState !== 'on' ? (
         <StateCard
           state={ruleState}
