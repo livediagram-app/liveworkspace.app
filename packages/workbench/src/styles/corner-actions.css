@@ -107,6 +107,23 @@
   }
 }
 
+/* A phone's own top row that keeps Share and the account (EditorCornerActions `phoneRow`, livemanage): the card's
+ * glyph-only buttons, 44 px to tap, their glyphs a little larger with no name beside them. A guest's has Sign In alone:
+ * what the chevron's menu holds is in the Apps drawer and on the sign-in page. */
+[data-corner-actions][data-phone-row] > button,
+[data-corner-actions][data-phone-row] [data-account-control] {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+[data-corner-actions][data-phone-row] > button > svg:not([aria-hidden][width='0']),
+[data-corner-actions][data-phone-row] a[data-account-control] svg {
+  width: 18px;
+  height: 18px;
+}
+[data-corner-actions][data-phone-row] > [data-guest-account] > [data-guest-menu] {
+  display: none;
+}
+
 /* A phone has no corner card: an app's own actions from it (the approval's badge, Prototype, Share Form, a call's card)
  * show in the Apps drawer's row (phone-apps/AppsDrawer.tsx), with the names the card hides on a phone, at a 44 px
  * height to tap. */
