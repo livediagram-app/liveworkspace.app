@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { slashModel } from '@/lib/article/slash-menu-model';
 import { SLASH_ITEMS } from '@/lib/article/article-slash-items';
@@ -34,6 +34,7 @@ function menu(query = '', opts: { recent?: string[]; index?: number; sheet?: boo
   matchMediaFor(!!opts.sheet);
   const onPick = vi.fn();
   const onHover = vi.fn();
+  const onClose = vi.fn();
   const view = render(
     <SlashMenu
       at={AT}
@@ -42,10 +43,11 @@ function menu(query = '', opts: { recent?: string[]; index?: number; sheet?: boo
       query={query}
       onPick={onPick}
       onHover={onHover}
+      onClose={onClose}
       look={{ '--article-heading-font': 'Georgia' }}
     />,
   );
-  return { onPick, onHover, ...view };
+  return { onPick, onHover, onClose, ...view };
 }
 
 describe('SlashMenu', () => {
@@ -136,11 +138,45 @@ describe('SlashMenu', () => {
     const ms = cpuMsOf(() => {
       for (let i = 0; i < 20; i++) {
         const { unmount } = render(
-          <SlashMenu at={AT} model={model} index={i} onPick={() => {}} onHover={() => {}} />,
+          <SlashMenu
+            at={AT}
+            model={model}
+            index={i}
+            onPick={() => {}}
+            onHover={() => {}}
+            onClose={() => {}}
+          />,
         );
         unmount();
       }
     });
     expect(ms).toBeLessThan(cpuBudgetMs(1500));
+  });
+});
+
+// Work Tracker 2244: the phone sheet's bar was a picture; now it is every sheet's handle.
+describe('SlashMenu on a phone, dragged', () => {
+  const dragBar = (dy: number) => {
+    const bar = document.querySelector('[data-sheet-handle]')!;
+    fireEvent.pointerDown(bar, { clientY: 300, pointerId: 1 });
+    fireEvent.pointerMove(bar, { clientY: 300 + dy, pointerId: 1 });
+    fireEvent.pointerUp(bar, { clientY: 300 + dy, pointerId: 1 });
+  };
+
+  it('closes dragged down by its bar, and not by a short drag or a drag up', async () => {
+    const { onClose } = menu('', { sheet: true });
+    const box = document.querySelector('[data-slash-menu]') as HTMLElement;
+    dragBar(10);
+    dragBar(-200);
+    expect(box.style.height).toBe('');
+    dragBar(200);
+    expect(box.style.transform).toBe('translateY(calc(100% + 24px))');
+    expect(onClose).not.toHaveBeenCalled();
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+  });
+
+  it('has no bar as a popover', () => {
+    menu();
+    expect(document.querySelector('[data-sheet-handle]')).toBeNull();
   });
 });

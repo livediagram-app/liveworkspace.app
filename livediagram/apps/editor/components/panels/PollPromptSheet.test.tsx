@@ -4,7 +4,7 @@
 // shares the key with the work behind it. An Escape another handler claimed
 // (a label edit, the format painter, a deselect) must not also skip the poll.
 
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LivePoll } from '@livediagram/api-schema';
 import { PollPromptSheet } from './PollPromptSheet';
@@ -76,5 +76,33 @@ describe('PollPromptSheet long words', () => {
     const button = getByRole('button', { name: answer });
     expect(button.className).toContain('[overflow-wrap:anywhere]');
     expect(button.className).toContain('min-w-0');
+  });
+});
+
+// Work Tracker 2244: its bar was a picture; now it drags the sheet, and dragged away is Skip.
+describe('PollPromptSheet drag', () => {
+  const dragBar = (dy: number) => {
+    const bar = document.querySelector('[data-sheet-handle]')!;
+    fireEvent.pointerDown(bar, { clientY: 300, pointerId: 1 });
+    fireEvent.pointerMove(bar, { clientY: 300 + dy, pointerId: 1 });
+    fireEvent.pointerUp(bar, { clientY: 300 + dy, pointerId: 1 });
+  };
+
+  it('skips once when dragged down, after it has slid away', async () => {
+    const onAnswer = vi.fn();
+    render(<PollPromptSheet poll={POLL} onAnswer={onAnswer} />);
+    dragBar(200);
+    expect(onAnswer).not.toHaveBeenCalled();
+    await waitFor(() => expect(onAnswer).toHaveBeenCalledExactlyOnceWith(null));
+  });
+
+  it('stays, unanswered, after a short drag or a drag up', async () => {
+    const onAnswer = vi.fn();
+    const { getByRole } = render(<PollPromptSheet poll={POLL} onAnswer={onAnswer} />);
+    dragBar(10);
+    dragBar(-200);
+    await new Promise((r) => setTimeout(r, 400));
+    expect(onAnswer).not.toHaveBeenCalled();
+    expect(getByRole('dialog').style.height).toBe('');
   });
 });
