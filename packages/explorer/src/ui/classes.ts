@@ -68,6 +68,13 @@ export const FOCUS_RING_INSET =
 export const FOCUS_ROW =
   'focus-visible:outline-none focus-visible:bg-slate-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500/60 dark:focus-visible:bg-slate-700/50 dark:focus-visible:ring-brand-400/60';
 
+/** An Offline row (Offline, its Trash and its Archive): the row, not its link, wears the hover tint and the keyboard's
+ *  outline, so both reach past the link to the buttons beside it (one-explorer.md "An Offline row's edges"). Its link is
+ *  marked `data-row-open`. The outline is inside the list's clipped edge and turns its bottom corners
+ *  (a list with no header over its rows turns its first row's top ones). */
+export const LOCAL_ROW =
+  'transition-colors last:rounded-b-[11px] hover:bg-slate-50 has-[[data-row-open]:focus-visible]:outline-2 has-[[data-row-open]:focus-visible]:-outline-offset-2 has-[[data-row-open]:focus-visible]:outline-brand-500 dark:hover:bg-slate-700/50';
+
 export const MUTED = 'text-slate-500 dark:text-slate-400';
 
 /** A phone toolbar's quiet control (a team's Library: the scope chip, Sort): 36px tall (44px to a thumb), bordered,

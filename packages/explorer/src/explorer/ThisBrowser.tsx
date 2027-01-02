@@ -18,7 +18,7 @@ import {
   type ThisBrowserItem,
 } from '../this-browser';
 import type { ThisBrowserDrawing } from '../this-browser-previews';
-import { MUTED } from '../ui/classes';
+import { LOCAL_ROW, MUTED } from '../ui/classes';
 import { ArchiveIcon, FolderOutlineIcon, TrashIcon } from '../ui/icons';
 import { useExplorer } from './context';
 import { useHostExtras } from './host';
@@ -167,7 +167,7 @@ export function LocalRow({
     // On a phone the actions take a line of their own under the title: beside it they left the title no room.
     <li
       data-this-browser-row={item.id}
-      className="flex flex-wrap items-center justify-end pb-2 sm:flex-nowrap sm:pb-0"
+      className={`flex flex-wrap items-center justify-end pb-2 sm:flex-nowrap sm:pb-0 ${away ? '' : LOCAL_ROW}`}
       {...(verbs ? drag : {})}
     >
       {away ? (
@@ -179,8 +179,9 @@ export function LocalRow({
         </span>
       ) : (
         <a
+          data-row-open=""
           href={thisBrowser?.itemHref(item)}
-          className="flex min-w-0 flex-1 basis-full items-center sm:basis-auto gap-3 px-4 py-3 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-500 dark:hover:bg-slate-800/60"
+          className="flex min-w-0 flex-1 basis-full items-center gap-3 px-4 py-3 focus-visible:outline-none sm:basis-auto"
         >
           {body}
         </a>
