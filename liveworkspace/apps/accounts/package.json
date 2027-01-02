@@ -37,7 +37,7 @@
     "jose": "^6.3.1"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261217.1",
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@liveworkspace/api-kit": "workspace:^",
     "@liveworkspace/vitest-config": "workspace:^",
     "@types/node": "^26.6.11",
@@ -45,6 +45,6 @@
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.177.0"
   }
 }
