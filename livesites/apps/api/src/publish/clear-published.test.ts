@@ -155,6 +155,15 @@ describe('a site unpublished for 30 days', () => {
     expect(w.mine()).toEqual(before);
   });
 
+  it('says when its address may be released, while it still holds one', async () => {
+    const w = await unpublished(31);
+    const { address, addressReleasesAt } = await w.status();
+    expect(address?.name).toBe('harbour');
+    expect(addressReleasesAt).toBe(w.registry.core.site('site-1')!.unpublishedAt! + 30 * DAY);
+    await w.press();
+    expect((await w.status()).addressReleasesAt).toBeUndefined();
+  });
+
   it('shows its history with no Roll Back, and refuses one', async () => {
     const w = await unpublished();
     expect((await w.status()).history.map((b) => b.kept)).toEqual([true, true]);

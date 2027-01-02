@@ -303,6 +303,14 @@ export function tidyHostname(typed: string): string {
     .replace(/\.$/, '');
 }
 
+// What has become of an unpublished site's free address. After its 30 days it stays the site's until it is released.
+function unpublishedLine(status: PublishStatus, now: number): string {
+  if (!status.address) return 'Off the web. Its address was released after 30 days.';
+  if (status.addressReleasesAt !== undefined && now >= status.addressReleasesAt)
+    return 'Off the web. Its address is still yours until it is released, and publishing again uses it.';
+  return 'Off the web. Its address is kept for 30 days.';
+}
+
 /** The overview's chip and line (publishing.md "The Publish panel" 1): where the site is now, at a glance. */
 export type OverviewWords = {
   chip: string;
@@ -332,13 +340,7 @@ export function overviewWords(
           : 'Not on the web yet.',
       };
     case 'unpublished':
-      return {
-        chip: 'Unpublished',
-        tone,
-        line: status.address
-          ? 'Off the web. Its address is kept for 30 days.'
-          : 'Off the web. Its address was released after 30 days.',
-      };
+      return { chip: 'Unpublished', tone, line: unpublishedLine(status, now) };
     case 'suspended':
       return {
         chip: 'On Hold',

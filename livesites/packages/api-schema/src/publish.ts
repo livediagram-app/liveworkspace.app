@@ -171,6 +171,8 @@ export type PublishState = 'never' | SiteState;
 export type PublishStatus = {
   state: PublishState;
   address: PublishAddress | null;
+  /** An unpublished site still holding its free address: from when it may be released. Absent otherwise. */
+  addressReleasesAt?: number;
   liveBuild: BuildSummary | null;
   /** How many changes the live site is behind the saved site; null before a first publish. */
   changes: number | null;
