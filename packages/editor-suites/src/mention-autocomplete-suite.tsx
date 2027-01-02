@@ -61,7 +61,10 @@ export function describeMentionBox(bindings: {
         /** The words in the box, the caret at the end of them, or where `|` is. */
         type: (words: string) => {
           const caret = words.indexOf('|');
-          change(words.replace('|', ''), caret < 0 ? words.length : caret);
+          change(
+            caret < 0 ? words : words.slice(0, caret) + words.slice(caret + 1),
+            caret < 0 ? words.length : caret,
+          );
         },
         /** A key pressed now, with no frame between: the browser puts it at the caret. */
         press: (key: string) => {
