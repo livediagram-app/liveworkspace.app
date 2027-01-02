@@ -9,7 +9,7 @@ import { isGoing } from './leaving';
 import { withLock } from './page-locks';
 
 // How long the note of where an item went is kept: only a tab open since before the move reads it. Safe range: 1 h to 7 days.
-const MOVED_NOTE_MS = 24 * 60 * 60_000;
+export const MOVED_NOTE_MS = 24 * 60 * 60_000;
 
 // The page's one offline store, as createOfflineIds tells of it.
 type Store = {
@@ -51,7 +51,8 @@ export async function whileItStays<T>(id: string, save: () => Promise<T>): Promi
 
 export type Home = 'here' | 'server';
 const MOVING_NOTE = 'moving';
-const noteKey = (id = '') => `${store?.name}:moved:${id}`;
+/** What a note is kept under; with no id, what every one of them starts with. */
+export const noteKey = (id = '') => `${store?.name}:moved:${id}`;
 
 /** The move, noted while it runs: what a closing page sends meanwhile may land in a copy about to go. */
 export const noteMoving = (id: string): void => note(id, MOVING_NOTE);
@@ -72,8 +73,11 @@ function note(id: string, what: Home | typeof MOVING_NOTE, now = Date.now()): vo
   }
 }
 
-const noteOf = (id: string): string | null =>
-  (store && readLocalStorageSafe(noteKey(id))?.split(':')[0]) ?? null;
+// Null once it is old: a move a crashed tab never finished is not still going.
+function noteOf(id: string): string | null {
+  const [what, at] = (store && readLocalStorageSafe(noteKey(id))?.split(':')) ?? [];
+  return what && Date.now() - Number(at) < MOVED_NOTE_MS ? what : null;
+}
 
 /** Where the last move took the item; null when none did lately. */
 export function movedTo(id: string): Home | null {
@@ -83,20 +87,3 @@ export function movedTo(id: string): Home | null {
 
 /** Whether a move of the item runs, here or in another tab, and has not put it anywhere yet. */
 export const isMoving = (id: string): boolean => noteOf(id) === MOVING_NOTE;
-
-/** Drops the notes nobody can still need. */
-export function forgetOldMoves(now = Date.now()): void {
-  if (!store) return;
-  try {
-    const keys = Array.from({ length: window.localStorage.length }, (_, i) =>
-      window.localStorage.key(i),
-    );
-    for (const key of keys)
-      if (key?.startsWith(noteKey())) {
-        const at = Number(readLocalStorageSafe(key)?.split(':')[1]);
-        if (!(now - at < MOVED_NOTE_MS)) removeLocalStorageSafe(key);
-      }
-  } catch {
-    // No storage: no notes.
-  }
-}

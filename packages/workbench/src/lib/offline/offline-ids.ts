@@ -9,7 +9,7 @@
 // bound in each lib/offline/offline-ids.ts.
 
 import { debugLog } from '../debug-log';
-import { forgetOldMoves, tellLeftServer, tellStore } from './item-moves';
+import { tellLeftServer, tellStore } from './item-moves';
 
 // One change to the set of offline ids, as broadcast to the other tabs.
 export type OfflineIdChange = { kind: 'add' | 'remove'; id: string };
@@ -67,7 +67,6 @@ export function createOfflineIds<Rec extends { id: string }>(deps: OfflineIdsDep
           for (const id of removedIds) ids.delete(id);
           removedIds.clear();
           idCache = ids;
-          forgetOldMoves();
           return ids;
         })
         .catch((err: unknown) => {

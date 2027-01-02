@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  forgetOldMoves,
   isMoving,
   movedTo,
   noteMoved,
@@ -10,7 +9,7 @@ import {
   tellStore,
   whileItStays,
 } from './item-moves';
-import { MOVING, whileItMoves } from './while-it-moves';
+import { MOVING, forgetOldMoves, whileItMoves } from './while-it-moves';
 import { tellOfLeaving } from './leaving';
 
 // Each product's docs/specs/006-*/offline-mode.md "Edits made while it moves".
@@ -134,8 +133,15 @@ describe('where an item went', () => {
     noteMoved('a', 'server');
     expect(movedTo('a')).toBe('server');
     expect(movedTo('b')).toBeNull();
-    localStorage.setItem('app-offline:moved:b', 'elsewhere:1');
+    localStorage.setItem('app-offline:moved:b', `elsewhere:${Date.now()}`);
     expect(movedTo('b')).toBeNull();
+  });
+
+  it('is nothing once it is a day old: a tab that crashed in a move is not still moving it', () => {
+    const old = Date.now() - 25 * 60 * 60_000;
+    localStorage.setItem('app-offline:moved:a', `moving:${old}`);
+    noteMoved('b', 'here', old);
+    expect([isMoving('a'), movedTo('b')]).toEqual([false, null]);
   });
 
   it('is being moved while a move runs, and where it was when one fails', async () => {
@@ -167,6 +173,12 @@ describe('where an item went', () => {
     localStorage.setItem('another', 'setting');
     forgetOldMoves(90_000_001);
     expect(Object.keys(localStorage).sort()).toEqual(['another', 'app-offline:moved:new']);
+  });
+
+  it('goes with the next move of anything', async () => {
+    noteMoved('old', 'here', 1_000);
+    await whileItMoves('a', quiet, async () => {});
+    expect(localStorage).toHaveLength(0);
   });
 
   it('is nothing with no store, or no storage', () => {

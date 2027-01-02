@@ -7,17 +7,9 @@ export type LockAsk = {
   mode: 'shared' | 'exclusive';
   // Answers null at once when somebody holds it, rather than wait.
   ifFree?: boolean;
-  // Gives up the wait (never the work once begun) after this long, with LockWaitError.
-  waitMs?: number;
+  // Gives up the wait, never the work once begun, with the signal's reason.
+  signal?: AbortSignal;
 };
-
-/** The lock was not free in time. */
-export class LockWaitError extends Error {
-  constructor() {
-    super('lock wait over');
-    this.name = 'LockWaitError';
-  }
-}
 
 type Waiting = { mode: LockAsk['mode']; go: () => void };
 type Held = { shared: number; exclusive: boolean; queue: Waiting[] };
@@ -50,19 +42,17 @@ export async function withPageLock<T>(
       const waiting: Waiting = {
         mode: ask.mode,
         go: () => {
-          clearTimeout(timer);
           take();
           resolve();
         },
       };
-      const timer =
-        ask.waitMs === undefined
-          ? undefined
-          : setTimeout(() => {
-              lock.queue = lock.queue.filter((w) => w !== waiting);
-              letNext(name, lock);
-              reject(new LockWaitError());
-            }, ask.waitMs);
+      const { signal } = ask;
+      signal?.addEventListener('abort', () => {
+        if (!lock.queue.includes(waiting)) return;
+        lock.queue = lock.queue.filter((w) => w !== waiting);
+        letNext(name, lock);
+        reject(signal.reason as Error);
+      });
       lock.queue.push(waiting);
     });
   try {
@@ -82,26 +72,19 @@ export async function withLock<T>(
 ): Promise<T | null> {
   const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
   if (!locks) return withPageLock(name, ask, run);
-  const waiting = new AbortController();
-  const timer =
-    ask.waitMs === undefined ? undefined : setTimeout(() => waiting.abort(), ask.waitMs);
   let began = false;
   try {
     return await locks.request(
       name,
-      { mode: ask.mode, ...(ask.ifFree ? { ifAvailable: true } : { signal: waiting.signal }) },
+      { mode: ask.mode, ...(ask.ifFree ? { ifAvailable: true } : { signal: ask.signal }) },
       async (lock) => {
         began = true;
-        clearTimeout(timer);
         return lock ? run() : null;
       },
     );
   } catch (err) {
-    if (began) throw err;
-    if (waiting.signal.aborted) throw new LockWaitError();
+    if (began || ask.signal?.aborted) throw err;
     // A browser that has locks and refuses them here (a page with no storage): the page's own.
     return withPageLock(name, ask, run);
-  } finally {
-    clearTimeout(timer);
   }
 }

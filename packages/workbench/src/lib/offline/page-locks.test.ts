@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LockWaitError, withLock } from './page-locks';
+import { withLock } from './page-locks';
 
 // Each product's docs/specs/006-*/offline-mode.md "Edits made while it moves": every save of an item at once, or one move
 // of it alone, in the order they asked.
@@ -55,12 +55,27 @@ describe('locks within this page', () => {
   it('gives up waiting, and those behind it go on', async () => {
     const h = held();
     const save = withLock('x', shared, () => h.until);
-    const move = withLock('x', { ...alone, waitMs: 5 }, async () => 'moved');
+    const waited = new AbortController();
+    const move = withLock('x', { ...alone, signal: waited.signal }, async () => 'moved');
     const behind = withLock('x', shared, async () => 'saved');
-    await expect(move).rejects.toBeInstanceOf(LockWaitError);
+    waited.abort(new Error('waited enough'));
+    await expect(move).rejects.toThrow('waited enough');
     expect(await behind).toBe('saved');
     h.free();
     await save;
+  });
+
+  it('does not give up what has begun', async () => {
+    const h = held();
+    const first = withLock('x', alone, async () => {});
+    const waited = new AbortController();
+    const second = withLock('x', { ...alone, signal: waited.signal }, () => h.until);
+    await first;
+    await turn();
+    waited.abort();
+    expect(await withLock('x', { ...alone, ifFree: true }, async () => 'ran')).toBeNull();
+    h.free();
+    await second;
   });
 
   it('holds where there is no browser at all', async () => {
@@ -97,16 +112,17 @@ describe("the browser's own locks", () => {
     ]);
   });
 
-  it('gives up waiting in time', async () => {
+  it('gives up waiting when told to', async () => {
     browser(
       (_name, o) =>
         new Promise((_resolve, reject) =>
           o.signal!.addEventListener('abort', () => reject(new Error('aborted'))),
         ),
     );
-    await expect(withLock('x', { ...alone, waitMs: 5 }, async () => 'ran')).rejects.toBeInstanceOf(
-      LockWaitError,
-    );
+    const waited = new AbortController();
+    const move = withLock('x', { ...alone, signal: waited.signal }, async () => 'ran');
+    waited.abort();
+    await expect(move).rejects.toThrow('aborted');
   });
 
   it("uses the page's own where the browser refuses it, never for work that failed", async () => {
