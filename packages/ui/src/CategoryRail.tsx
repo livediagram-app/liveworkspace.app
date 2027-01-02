@@ -8,9 +8,10 @@
 // stands beside (`onRight`). Disabled (a search is typed and the rail has nothing to choose) it dims and takes no
 // press, and marks none chosen. A name too long for the rail wraps to a second line rather than being cut.
 
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 
-export type RailCategory = { id: string; label: string; count?: number };
+// `icon`: drawn before the name (the Automations templates' groups).
+export type RailCategory = { id: string; label: string; count?: number; icon?: ReactNode };
 
 const ON = 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200';
 const OFF =
@@ -73,7 +74,14 @@ export function CategoryRail({
             onClick={() => onChoose(c.id)}
             className={`flex shrink-0 cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] font-medium transition focus-visible:outline-2 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 disabled:cursor-default disabled:opacity-50 ${on ? ON : OFF}`}
           >
-            <span className="min-w-0 line-clamp-2 break-words">{c.label}</span>
+            {c.icon ? (
+              <span aria-hidden className="shrink-0">
+                {c.icon}
+              </span>
+            ) : null}
+            <span className={`min-w-0 line-clamp-2 break-words ${c.icon ? 'flex-1' : ''}`}>
+              {c.label}
+            </span>
             {c.count === undefined ? null : (
               <span
                 className={`shrink-0 text-[11px] font-normal tabular-nums ${on ? 'text-brand-700 dark:text-brand-200' : 'text-slate-500 dark:text-slate-400'}`}

@@ -40,12 +40,14 @@ export function TimedHost() {
     <>
       {open?.kind === 'form' && site && shortcut?.status === 'ready' ? (
         <TimedWindow
-          key={open.rule ?? open.form}
+          key={open.rule ?? open.name ?? open.form}
           kind={open.form}
           site={site}
           shortcut={shortcut}
           ruleId={open.rule}
           start={open.start}
+          name={open.name}
+          newHours={open.hours}
           onClose={closeTimed}
         />
       ) : null}

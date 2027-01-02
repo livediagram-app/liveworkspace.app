@@ -212,3 +212,89 @@ describe('Change Part of a Page', () => {
     expect(world.rules()[0]!.trigger['yearly']).toBeUndefined();
   });
 });
+
+describe('opened from a ready-made rule', () => {
+  const SUMMER = {
+    from: { on: '2098-06-01', at: '00:00' },
+    until: { on: '2098-09-01', at: '00:00' },
+    yearly: true,
+    notice: null,
+    parts: [],
+  } as const satisfies Partial<TimedForm>;
+
+  function Ready({ on, over }: { on: Site; over: Partial<Parameters<typeof TimedWindow>[0]> }) {
+    const shortcut = useShortcutRules();
+    return shortcut?.status === 'ready' ? (
+      <TimedWindow kind="part" site={on} shortcut={shortcut} onClose={() => {}} {...over} />
+    ) : null;
+  }
+  async function ready(over: Partial<Parameters<typeof TimedWindow>[0]>, on = site()) {
+    const world = rulesWorld();
+    render(<>{world.wrap(<Ready on={on} over={over} />)}</>);
+    await screen.findByRole('dialog');
+    return world;
+  }
+
+  it('Summer Opening Hours starts on the page’s own hours, under its name', async () => {
+    const world = await ready({
+      name: 'Summer Opening Hours',
+      start: SUMMER,
+      newHours: 'Every day until 8',
+    });
+    expect(screen.getByRole('dialog', { name: 'Summer Opening Hours' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Turn On' }));
+    await waitFor(() => expect(world.rules()).toHaveLength(1));
+    expect(world.rules()[0]).toMatchObject({
+      name: 'Summer Opening Hours',
+      trigger: { on: '2098-06-01', yearly: true },
+      steps: [{ kind: 'change_part', section: 's1', node: 't1', text: 'Every day until 8' }],
+    });
+  });
+
+  it('goes on to the builder as the rule it is so far', async () => {
+    const world = await ready({
+      name: 'Summer Opening Hours',
+      start: SUMMER,
+      newHours: 'Every day until 8',
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Builder' }));
+    expect(world.open).toHaveBeenCalledWith(
+      expect.objectContaining({
+        view: 'rule',
+        ruleId: null,
+        kept: expect.objectContaining({
+          body: expect.objectContaining({ name: 'Summer Opening Hours' }),
+        }),
+      }),
+    );
+    expect(world.client.create).not.toHaveBeenCalled();
+  });
+
+  it('a sale keeps its own words when the dates move, and can show a hidden section', async () => {
+    const on = site();
+    on.sections[0]!.root.props = { hidden: true };
+    const world = await ready(
+      {
+        kind: 'holidays',
+        name: 'Sale or Offer',
+        start: { ...SUMMER, yearly: false, notice: { words: 'Ten percent off' } },
+      },
+      on,
+    );
+    fireEvent.change(screen.getByLabelText('Comes Down'), { target: { value: '2098-09-05' } });
+    expect(words().value).toBe('Ten percent off');
+    fireEvent.change(screen.getByLabelText('Show a Hidden Section'), { target: { value: 's1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Turn On' }));
+    await waitFor(() => expect(world.rules()).toHaveLength(1));
+    expect(world.rules()[0]!.steps).toMatchObject([
+      { kind: 'show_notice', words: 'Ten percent off' },
+      { kind: 'show_section', section: 's1', show: true, live: true },
+    ]);
+  });
+
+  it('offers no hidden section where there is none, and no builder to one not from a template', async () => {
+    await ready({ kind: 'holidays' });
+    expect(screen.queryByLabelText('Show a Hidden Section')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Open in Builder' })).toBeNull();
+  });
+});

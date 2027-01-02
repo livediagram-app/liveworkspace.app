@@ -36,7 +36,7 @@ vi.mock('@/lib/api/connected', () => {
   return { connectedApi: connected, ConnectedError };
 });
 vi.mock('@/app/site/[id]/EditorContext', () => ({
-  useOptionalEditorContext: () => ({ selfParticipant: { id: 'user_1' } }),
+  useOptionalEditorContext: () => ({ selfParticipant: { id: 'user_1' }, can: { level: 'edit' } }),
 }));
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 const hooks = vi.hoisted(() => ({ list: vi.fn() }));
@@ -392,6 +392,30 @@ describe('Add Another Place', () => {
   });
 });
 
+describe('More It Can Do', () => {
+  beforeEach(async () => {
+    await import('../offers/PlaceOffers');
+  });
+
+  it('offers what comes next once answers are going somewhere', async () => {
+    const world = await show([rule([ownerEmail()])]);
+    const offers = await screen.findByRole('region', { name: 'More It Can Do' });
+    fireEvent.click(
+      within(offers).getByRole('button', { name: /^Follow Up if Nobody Has Replied/ }),
+    );
+    expect(world.open).toHaveBeenCalledWith({
+      view: 'templates',
+      start: 'enquiry-follow',
+      alone: true,
+    });
+  });
+
+  it('says nothing while the rule is off: that is what needs them', async () => {
+    await show([rule([ownerEmail()], { enabled: false })]);
+    expect(screen.queryByRole('region', { name: 'More It Can Do' })).toBeNull();
+  });
+});
+
 describe('a rule that isn’t sending', () => {
   it('off: says answers are kept and how many wait', async () => {
     const world = await show([rule([ownerEmail()], { enabled: false })], { unsent: 2 });
@@ -466,7 +490,8 @@ it('a rule of the person’s own is listed by where each answer goes, and never 
     ]),
   ]);
   expect(screen.getByText('Your own rule sends these')).toBeTruthy();
-  expect(screen.getAllByRole('listitem').map((l) => l.textContent)).toEqual([
+  const places = screen.getAllByRole('listitem').filter((l) => !l.closest('[data-rule-offers]'));
+  expect(places.map((l) => l.textContent)).toEqual([
     'cakes@bakery.exampleWhen it says “cake” · Email',
     'The Owner’s EmailEverything else · Email',
   ]);

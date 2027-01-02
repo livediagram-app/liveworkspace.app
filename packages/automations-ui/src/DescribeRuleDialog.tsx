@@ -41,18 +41,24 @@ export function DescribeRuleDialog({
   onDrafted,
   onByHand,
   onClose,
+  initial = '',
+  onExample,
 }: {
   draft: (prompt: string) => Promise<Drafted>;
   onDrafted: (drafted: Drafted) => void;
   // With the month's AI credits used: a blank rule to build step by step instead.
   onByHand?: (() => void) | undefined;
   onClose: () => void;
+  // The words it opens with: what the Templates search found nothing for.
+  initial?: string | undefined;
+  // An example that is one of the app's templates, sent as it stands: its own rule, with no AI asked.
+  onExample?: ((template: string) => void) | undefined;
 }) {
   const kit = useAutomationsKit();
   const tier = useAutomationsTier()?.item ?? ITEM_TIER_OFF;
   const credits = useAiCredits(tier);
   const { examples, placeholder } = kit.describe;
-  const [text, setText] = useState('');
+  const [text, setText] = useState(() => initial.slice(0, AI_DRAFT_PROMPT_MAX));
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
   // A key that failed on the last ask, for the source line to say so and offer to fix it.
@@ -75,6 +81,8 @@ export function DescribeRuleDialog({
 
   const submit = async () => {
     if (!prompt || busy) return;
+    const same = examples.find((e) => e.template !== undefined && e.text === prompt);
+    if (same && onExample) return onExample(same.template!);
     const mine = ++asking.current;
     setBusy(true);
     setSaid(null);

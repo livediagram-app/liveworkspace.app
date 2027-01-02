@@ -22,6 +22,11 @@ export const ADD_TAB_UNAVAILABLE: UnavailableStep = {
   reason: 'A site has one page tree in one tab, so a rule can’t add a tab. Remove this step.',
 };
 
+// What can't happen on a site, or isn't a site's to do (docs/specs/013-workspace/automations.md "What a site can't use"):
+// a site is one tab, and Publish a Site is another app's way in to this one. Offered nowhere; a rule saved with one goes
+// on as it did.
+export const NOT_A_SITES = ['tab_added', 'tab_removed', 'site_publish'] as const;
+
 export const KINDS: ItemKinds = defineItemKinds({
   itemWord: 'site',
   collab: true,
@@ -34,6 +39,7 @@ export const KINDS: ItemKinds = defineItemKinds({
   values: [...WEBSITE_VALUES, ...ENQUIRY_VALUES],
   ownRefs: [...WEBSITE_REFS, ...ENQUIRY_REFS],
   unavailableSteps: [ADD_TAB_UNAVAILABLE],
+  hidden: NOT_A_SITES,
 });
 
 // The telemetry category a site's runs are counted under (docs/specs/017-telemetry/telemetry.md): the shared

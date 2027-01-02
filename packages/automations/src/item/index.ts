@@ -20,4 +20,5 @@ export * from './summary';
 export * from './collab';
 export * from './ai';
 export * from './templates';
+export * from './questions';
 export * from './file';

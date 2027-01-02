@@ -10,6 +10,7 @@ import { columns } from '../listing';
 import {
   RULE_RUNS_DEFAULT,
   RULE_RUNS_MAX,
+  listedStarters,
   ruleBodyOf,
   type RuleChange,
   type RuleListing,
@@ -55,6 +56,21 @@ const runOut = z.object({
   tookMs: z.number(),
   steps: z.array(z.string()),
 });
+const starterOut = z.object({
+  id: z.string(),
+  name: z.string(),
+  group: z.string(),
+  does: z.string(),
+  asks: z.array(
+    z.object({
+      id: z.string(),
+      question: z.string(),
+      takes: z.string(),
+      optional: z.literal(true).optional(),
+    }),
+  ),
+  needs: z.array(z.string()).optional(),
+});
 const appliedOut = z.object({ applied: z.array(z.string()), runs: z.array(runOut) });
 type Applied = z.infer<typeof appliedOut>;
 
@@ -94,6 +110,7 @@ const isBodyFile = (ref: string) => ref === '-' || ref.toLowerCase().endsWith('.
 export function createRuleVerbs({ rules, run, arg, resolveFile }: RuleVerbsBinding) {
   const { cli } = rules.product;
   const word = rules.product.word ?? rules.product.noun;
+  const starters = rules.starters ?? [];
   const fileArg = z.string().describe(`A name, id prefix or ${cli} URL`);
   const ruleArg = z.string().describe('The rule, by its id or exact name');
   const jsonArg = z.string().describe('A JSON file, or - for stdin');
@@ -101,6 +118,8 @@ export function createRuleVerbs({ rules, run, arg, resolveFile }: RuleVerbsBindi
 
   const LS_HINT = `list the rules with: ${cli} rule ls <${arg}>`;
   const FORMAT_HINT = `a rule is a JSON object, as ${cli} rule get <${arg}> <rule> prints one: {"name":"Comments by email","trigger":{"kind":"comment_added"},"steps":[{"kind":"email","to":{"owner":true},"subject":"New comment","body":"{{comment}}"}]}`;
+
+  const ANSWERS_HINT = `see each template and what it asks with: ${cli} rule templates`;
 
   const itemOf = (ctx: VerbContext, input: Record<string, unknown>) =>
     resolveFile(ctx.api, input[arg] as string, ctx.host, ctx.log);
@@ -135,23 +154,31 @@ export function createRuleVerbs({ rules, run, arg, resolveFile }: RuleVerbsBindi
             : 400,
         code,
         message: result.refusal.message,
-        hint:
-          code.startsWith('automation_') && code !== 'automation_not_found' ? FORMAT_HINT : LS_HINT,
+        hint: code.startsWith('template_')
+          ? ANSWERS_HINT
+          : code.startsWith('automation_') && code !== 'automation_not_found'
+            ? FORMAT_HINT
+            : LS_HINT,
       });
     }
     return { applied: result.applied, runs: result.runs };
   }
 
   // A JSON object from a file or stdin, or a usage refusal saying what it should be.
-  async function objectFrom(ctx: VerbContext, path: string): Promise<Record<string, unknown>> {
+  async function objectFrom(
+    ctx: VerbContext,
+    path: string,
+    hint = FORMAT_HINT,
+    what = 'a rule',
+  ): Promise<Record<string, unknown>> {
     // A file that cannot be read is refused as one that is no rule.
     const body = ruleBodyOf(await ctx.readInput(path).catch(() => ''));
     if (body) return body;
     throw new VerbRefusal({
       status: 400,
       code: 'usage',
-      message: 'the file is not a JSON object of a rule',
-      hint: FORMAT_HINT,
+      message: `the file is not a JSON object of ${what}`,
+      hint,
     });
   }
 
@@ -424,6 +451,75 @@ export function createRuleVerbs({ rules, run, arg, resolveFile }: RuleVerbsBindi
     },
   });
 
+  // The ready-made rules, in a product that has some an agent may start.
+  const ruleTemplates = defineVerb({
+    id: 'rule.templates',
+    summary: 'The ready-made Automations rules',
+    description:
+      `Lists the ready-made rules a ${word} can start from, by group: id, name, what each does, then what it asks and ` +
+      'how the answer is written, for rule start.',
+    behaviour: 'read',
+    input: z.object({}),
+    output: z.object({ templates: z.array(starterOut) }),
+    listKey: 'templates',
+    run: async () => ({ templates: listedStarters(starters) }),
+    text: ({ templates }) =>
+      templates.flatMap((t) => [
+        ...columns([[t.id, t.group, `${JSON.stringify(t.name)}: ${t.does}`]]),
+        ...(t.needs ? [`  needs ${t.needs.join(', ')}`] : []),
+        ...t.asks.map(
+          (a) => `  ${a.id}: ${a.takes}  ${a.question}${a.optional ? ' (may be left out)' : ''}`,
+        ),
+      ]),
+    quiet: ({ templates }) => templates.map((t) => t.id),
+    cli: {
+      positionals: [],
+      examples: [`${cli} rule templates`, `${cli} rule templates --json`],
+      prints:
+        'a line a template (id, group, name and sentence), then a line for each thing it asks',
+    },
+  });
+
+  const ruleStart = defineVerb({
+    id: 'rule.start',
+    summary: 'Add a ready-made Automations rule',
+    description:
+      'Adds the rule of a template (rule templates lists them), on, as an ordinary rule to change like any other. ' +
+      '--answers is a JSON file (or - for stdin) of what it asks, by each ask’s id; one left out keeps the ' +
+      'template’s own, and one it can’t guess is asked for.',
+    behaviour: 'write',
+    input: z.object({
+      [arg]: fileArg,
+      template: z.string().describe('The template, by its id or exact name'),
+      answers: z.string().optional().describe('A JSON file of its answers, or - for stdin'),
+      name: z.string().optional().describe('The rule’s name; the template’s by default'),
+      timezone: z.string().optional().describe('The time zone its times are in; UTC by default'),
+    }),
+    output: appliedOut,
+    run: async (ctx, input) => {
+      const { template, answers, name, timezone } = input as Record<string, string | undefined>;
+      return changeOne(ctx, input, {
+        op: 'start',
+        template: template!,
+        ...(answers !== undefined
+          ? { answers: await objectFrom(ctx, answers, ANSWERS_HINT, 'its answers') }
+          : {}),
+        ...(name !== undefined ? { name } : {}),
+        ...(timezone !== undefined ? { timeZone: timezone } : {}),
+      });
+    },
+    text: appliedText,
+    quiet: appliedQuiet,
+    cli: {
+      positionals: [arg, 'template'],
+      examples: [
+        `${cli} rule start "Launch" ${starters[0]?.id}`,
+        `${cli} rule start 3f9c ${starters[0]?.id} --answers answers.json`,
+      ],
+      prints: '+ rule <id> "<name>" (on|off)',
+    },
+  });
+
   return [
     ruleLs,
     ruleGet,
@@ -436,11 +532,15 @@ export function createRuleVerbs({ rules, run, arg, resolveFile }: RuleVerbsBindi
     ruleTest,
     ruleRun,
     ruleLog,
+    ...(starters.length > 0 ? [ruleTemplates, ruleStart] : []),
   ];
 }
 
 /** The `guide rules` topic in a product's words: the verbs, the format, and what only a person does. */
-export function ruleGuide(product: RuleProduct['product']): { summary: string; text: string } {
+export function ruleGuide(
+  product: RuleProduct['product'],
+  starters = false,
+): { summary: string; text: string } {
   const { cli } = product;
   const word = product.word ?? product.noun;
   return {
@@ -459,7 +559,16 @@ Add or change one from JSON, and test it before it runs for real:
   ${cli} rule add "Launch" rule.json               {"name":"…","trigger":{"kind":"comment_added"},"steps":[…]}
   ${cli} rule test "Launch" "Comments by email"    what each step would do, nothing changed
   ${cli} rule off "Launch" "Comments by email"
+${
+  starters
+    ? `
+Or start from a ready-made one, with its answers:
 
+  ${cli} rule templates                            each one, and what it asks
+  ${cli} rule start "Launch" <template> --answers answers.json
+`
+    : ''
+}
 Tabs and people may be named by id or name. Rules are an Editor's of the whole ${word}. A token
 never saves Revert to Snapshot and never makes an Incoming Webhook's secret: a person does both
 in the editor.`,

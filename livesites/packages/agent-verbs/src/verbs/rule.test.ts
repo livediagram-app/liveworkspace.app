@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { listedRule, ruleNamesOf, type ItemListedRule } from '@liveworkspace/agent-verbs/rules';
-import { KINDS } from '@livesites/design/automations';
+import { KINDS, SITE_TEMPLATES } from '@livesites/design/automations';
 import { verbById, verbsOf } from '../catalogue';
 import { mcpChangeRules, mcpListRules } from '../mcp/rule-tools';
 import { ruleRun } from '../rules';
@@ -98,6 +98,8 @@ describe('the rule tools and verbs', () => {
       'rule.test',
       'rule.run',
       'rule.log',
+      'rule.templates',
+      'rule.start',
     ]);
     expect(Object.keys(mcpListRules.mcpShapes.input)[0]).toBe('siteId');
     expect(Object.keys(mcpChangeRules.mcpShapes.input)).toEqual(['siteId', 'changes']);
@@ -115,10 +117,13 @@ describe('the rule tools and verbs', () => {
     for (const kind of [
       ...['on_date', 'approval_given', 'site_published', 'publish_failed'],
       ...['connected_changed', 'changes_waiting', 'publish_site', 'show_section'],
-      ...['site_unpublished', 'site_problems', 'site_publish'],
+      ...['site_unpublished', 'site_problems'],
       ...['show_notice', 'change_part', 'put_back'],
     ])
       expect(format, kind).toContain(`"kind\\":\\"${kind}\\"`);
+    // What a one-tab site can't use, and another app's way in, are no agent's to write either.
+    for (const kind of ['tab_added', 'tab_removed', 'site_publish'])
+      expect(format, kind).not.toContain(`"kind\\":\\"${kind}\\"`);
     expect(format).toContain('\\"yearly\\"');
     for (const value of ['site.address', 'site.changes', 'site.problems', 'card.title'])
       expect(format, value).toContain(value);
@@ -161,6 +166,40 @@ describe('the rule tools and verbs', () => {
       timeZone: 'UTC',
     });
     expect(sent[1]!.body).toMatchObject({ rule: { name: 'Tell the owner' }, tab: 't1' });
+  });
+
+  it('start any of the gallery’s templates with its answers, and list them all', async () => {
+    const { client, sent } = api();
+    const read = await ruleRun.readRuleListing(client, DOC_A, { templates: true });
+    const { templates } = (read as { listing: { templates: { id: string; asks: unknown[] }[] } })
+      .listing;
+    expect(templates.map((t) => t.id)).toEqual(SITE_TEMPLATES.map((t) => t.id));
+    const result = await ruleRun.applyRuleChanges(client, DOC_A, [
+      {
+        op: 'start',
+        template: 'enquiry-follow',
+        answers: { wait: 24, who: { person: 'Ana Costa' } },
+      },
+      {
+        op: 'start',
+        template: 'holidays',
+        answers: {
+          dates: { on: '2027-12-24', at: '17:00', until: { on: '2028-01-03', at: '09:00' } },
+        },
+      },
+    ]);
+    expect(result.refusal).toBeUndefined();
+    expect(sent[0]!.body).toMatchObject({
+      name: 'Follow Up if Nobody Has Replied',
+      steps: [{ hours: 24 }, { to: { person: 'u1' } }],
+    });
+    expect(sent[1]!.body).toMatchObject({
+      steps: [{ words: 'We’re closed from 24 December and open again on 3 January.' }],
+    });
+    const open = await ruleRun.applyRuleChanges(client, DOC_A, [
+      { op: 'start', template: 'update-from-plan' },
+    ]);
+    expect(open.refusal).toMatchObject({ code: 'template_answers' });
   });
 
   it('refuse in this product’s words', async () => {

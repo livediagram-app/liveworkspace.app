@@ -103,8 +103,9 @@ export function placeOf(step: ItemPart): string {
   return `${step.kind}:${typeof target?.item === 'string' ? target.item : ''}`;
 }
 
-/** One place a rule sends answers to. `key`: known by where it is, numbered when a rule has it twice. `at`: the step,
- *  as `2` or `1.then.0`. `when`: in an If / Else, which answers go there. */
+/** One place a rule sends answers to. `key`: known by where it is, numbered when a rule has it twice, and apart once a
+ *  Wait is past: a reminder reaches someone who had the answer as it came. `at`: the step, as `2` or `1.then.0`.
+ *  `when`: in an If / Else, which answers go there. */
 export type Place = { key: string; at: string; step: ItemPart; when?: string };
 
 const VIA = { slack: 'Slack', teams: 'Microsoft Teams', webhook: 'Your Own Tool' } as const;
@@ -140,9 +141,11 @@ const whenWords = (branch: ItemIf, held: boolean): string => {
 export function placesOf(rule: Pick<Rule, 'steps'>): Place[] {
   const seen = new Map<string, number>();
   const out: Place[] = [];
+  let waited = false;
   const add = (step: ItemPart, at: string, when?: string) => {
+    if (step.kind === 'wait') waited = true;
     if (!isPlace(step)) return;
-    const base = placeOf(step);
+    const base = `${waited ? 'later:' : ''}${placeOf(step)}`;
     const n = (seen.get(base) ?? 0) + 1;
     seen.set(base, n);
     out.push({ key: n === 1 ? base : `${base}#${n}`, at, step, ...(when ? { when } : {}) });
@@ -162,6 +165,9 @@ export function placesOf(rule: Pick<Rule, 'steps'>): Place[] {
 const plain = (rule: Rule): boolean =>
   rule.conditions.length === 0 && rule.steps.every((s) => s.kind !== 'if' && isPlace(s));
 
+// Sends nothing as the answer comes, only after a Wait: Follow Up if Nobody Has Replied.
+const reminder = (rule: Rule): boolean => rule.steps[0]?.kind === 'wait';
+
 /** What the form's settings show. `own`: the one rule they may write. `custom`: the person's own, listed only. */
 export type FormRules<R> =
   | { kind: 'none' }
@@ -176,7 +182,10 @@ export function formRulesOf<R extends Rule & { enabled?: boolean }>(
   const heard = rules.filter((r) => hearsForm(r, section) && r.steps.length > 0);
   // One that is off beside one that is on is put away: what is on is what sends.
   const on = heard.filter((r) => r.enabled !== false);
-  const live = on.length > 0 ? on : heard;
+  const held = on.length > 0 ? on : heard;
+  // A reminder beside a rule that sends each answer on changes nothing of where answers go.
+  const sends = held.filter((r) => !reminder(r));
+  const live = sends.length > 0 ? sends : held;
   const [first] = live;
   if (!first) return { kind: 'none' };
   if (live.length === 1 && first.trigger['form'] === section && plain(first))

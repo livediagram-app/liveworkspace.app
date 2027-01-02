@@ -78,6 +78,10 @@ export type FormsView = {
 };
 const NONE: readonly FormState[] = [];
 
+/** Each form's state as something else on the page has read it; asks for nothing. */
+export const useKnownForms = (siteId: string | undefined): readonly FormState[] =>
+  useEnquiriesState((s) => (siteId && s.siteId === siteId ? s.forms?.forms : null) ?? NONE);
+
 /** Each form's state, read as the first thing that shows it mounts. `form`: one the site may not have saved yet. */
 export function useForms(who: EnquiriesWho | null, form?: string): FormsView {
   const held = useEnquiriesState((s) => (who && s.siteId === who.siteId ? s.forms : null));

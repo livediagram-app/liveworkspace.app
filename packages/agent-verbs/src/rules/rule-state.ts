@@ -10,6 +10,7 @@ import type {
 } from '@liveworkspace/api-schema/automations';
 import type { ItemKinds, ItemRef, ItemRule, ItemRun } from '@liveworkspace/automations/item';
 import type { AgentProduct } from '../product';
+import type { RuleStarter } from './rule-starters';
 
 // What a product's rule tools are bound to.
 export interface RuleProduct {
@@ -18,6 +19,8 @@ export interface RuleProduct {
   kinds: ItemKinds;
   // Its tab templates (list_templates' kinds), so Add a Tab from a Template reads by the template's title.
   templates?: readonly { kind: string; title: string }[];
+  // Its ready-made rules, where each says what it asks: listed by list_rules, started by change_rules and `rule start`.
+  starters?: readonly RuleStarter[];
   // A sentence on how its own kinds name what is its alone (a version, a component), for the tool's description.
   naming?: string;
 }

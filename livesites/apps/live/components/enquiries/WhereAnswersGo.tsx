@@ -49,6 +49,7 @@ import {
   type CardAction,
 } from '../shortcuts/ShortcutCard';
 import { NOT_SAVED, useShortcutRules, type ShortcutRules } from '../shortcuts/use-shortcut-rules';
+import { FormOffers } from '../offers/lazy';
 import { PanelSection } from '../site/site-ui';
 import { AddPlace } from './AddPlace';
 import { AnswerPlanPicker, NO_PLAN, planPicked, type AnswerPlan } from './AnswerPlanPicker';
@@ -353,6 +354,7 @@ function FormSettings({
           </span>
         </div>
       ) : null}
+      {places.length > 0 && ruleState === 'on' && !error ? <FormOffers /> : null}
     </div>
   );
 }

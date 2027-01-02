@@ -156,6 +156,7 @@ export function defineItemAutomationsKit(input: ItemAutomationsKitInput): AnyAut
           timeZone,
         }) ?? null,
       scene: pictureOf,
+      ...(input.templates.guided ? { guided: input.templates.guided } : {}),
     },
     Test: itemTestRule(registry),
     runRule: { offered: runOffered, Run: ItemRunRule },

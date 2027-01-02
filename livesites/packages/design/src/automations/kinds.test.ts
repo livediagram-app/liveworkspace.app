@@ -14,7 +14,13 @@ import {
   type ItemRule,
   type ItemRuleBody,
 } from '@liveworkspace/automations/item';
-import { ADD_TAB_UNAVAILABLE, AUTOMATIONS_TELEMETRY_CATEGORY, SITE_TRIGGERS, KINDS } from './index';
+import {
+  ADD_TAB_UNAVAILABLE,
+  AUTOMATIONS_TELEMETRY_CATEGORY,
+  KINDS,
+  NOT_A_SITES,
+  SITE_TRIGGERS,
+} from './index';
 
 // livesites's Automations kinds (docs/specs/013-workspace/automations.md): the shared ones, the comment and action
 // triggers and Agent Made Changes; Add a Tab from a Template is not available (a site has one tab). No Component Changed: a site's components change with
@@ -80,6 +86,19 @@ describe('KINDS', () => {
     expect(format.trigger).toContain(`"kind":"${AGENT_CHANGED_EVENT}"`);
     expect(format.trigger).not.toContain('component_changed');
     expect(format.steps).not.toContain('"kind":"add_tab"');
+  });
+
+  it('offers nothing a site can’t use, and a rule saved with one still reads', () => {
+    const format = itemRuleFormat(KINDS);
+    for (const kind of NOT_A_SITES)
+      expect(format.trigger + format.steps, kind).not.toContain(`"kind":"${kind}"`);
+    for (const kind of ['tab_added', 'tab_removed']) {
+      const old = read(rule({ kind }));
+      expect(sentence(old)).toContain(KINDS.trigger(kind)!.name);
+    }
+    const target = { app: 'livesites', item: 's2', title: 'Shop' };
+    const publishes = rule({ kind: 'manual' }, { steps: [{ kind: 'site_publish', target }] });
+    expect(read(publishes).steps).toEqual(publishes.steps);
   });
 
   it('holds the shared kinds, the comment and action triggers, and its own', () => {

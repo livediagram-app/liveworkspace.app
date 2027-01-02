@@ -39,6 +39,7 @@ import {
 } from './dashboard-store';
 import { useWatchParts } from './current-part';
 import { useBelowReady } from './useBelowReady';
+import { DashboardOffers } from '@/components/offers/lazy';
 import { TimedSections } from '@/components/timed/TimedSections';
 import { CardTitle, CopyLink, DashCard, TOUCH, type DashPart } from './dash-ui';
 import { LiveCard } from './LiveCard';
@@ -162,6 +163,7 @@ export function SiteDashboard() {
           onAct={act}
         />
       ) : null}
+      {status?.state === 'live' && ready ? <DashboardOffers /> : null}
       {status && ready ? (
         <Numbers status={status} error={visitsError !== null && visits === null}>
           {visits && visits.since !== null ? (

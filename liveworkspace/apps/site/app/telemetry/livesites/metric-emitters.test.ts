@@ -93,6 +93,8 @@ const DYNAMIC_EMITTERS: Record<string, string> = {
     'binds the shared identity bootstrap, whose load warnings and errors go through its track dependency',
   'apps/live/components/dialogs/settings/settings-model.tsx':
     'emits each Settings catalogue row; the rows themselves are scanned',
+  'apps/live/components/offers/use-offers.ts':
+    'tells the Automations plumbing a template was opened, whose own table (site-plumbing.ts) is scanned',
 };
 
 // A computed emitter's values (computed-emitters.ts), by its site key.

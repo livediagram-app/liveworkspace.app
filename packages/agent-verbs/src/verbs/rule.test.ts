@@ -6,7 +6,7 @@ import { createFind, type FileSummary } from '../find';
 import type { FolderNode } from '../folders';
 import { createRuleRun } from '../rules';
 import { contextOf, DOC_A, fakeApi, TEST_PRODUCT } from '../testing/product';
-import { RULES, listOf, listed, runOf } from '../testing/rules';
+import { RULES, STARTERS, listOf, listed, runOf } from '../testing/rules';
 import { createRuleVerbs, ruleGuide } from './rule';
 
 // The CLI's `rule` verbs (liveworkspace/docs/specs/018-automations/automations.md "Agents"), over the test product:
@@ -255,6 +255,80 @@ describe('rule add, set, on, off, rm, duplicate, test and run', () => {
   });
 });
 
+describe('rule templates and rule start', () => {
+  const READY = { ...RULES, starters: STARTERS };
+  const own = createRuleVerbs({
+    rules: READY,
+    run: createRuleRun(READY, createApiRefusal(TEST_PRODUCT)),
+    arg: 'doc',
+    resolveFile,
+  });
+  const ready = (id: string) => own.find((v) => v.id === id)! as unknown as Verb;
+
+  it('are only a product’s with ready-made rules an agent may start', () => {
+    expect(verbs.map((v) => v.id)).not.toContain('rule.start');
+    expect(own.map((v) => v.id).slice(-2)).toEqual(['rule.templates', 'rule.start']);
+  });
+
+  it('lists each with what it asks and how the answer is written', async () => {
+    const { client } = api();
+    const ls = ready('rule.templates');
+    const out = await ls.run!(contextOf(client), {});
+    expect(ls.text!(out)).toEqual([
+      'nudge  team  "Nudge Someone": Someone hears about a comment later.',
+      '  needs connection',
+      '  wait: hours  After how long?',
+      '  who: to  Who?',
+      '  tab: tabs  On one tab? (may be left out)',
+      'keep  safe  "Keep a Copy": A copy is kept by hand.',
+    ]);
+    expect(ls.quiet!(out)).toEqual(['nudge', 'keep']);
+  });
+
+  it('starts one with its answers from a file, its name and its time zone', async () => {
+    const { client, sent } = api();
+    const ctx = ctxOf(client, {
+      'answers.json': '{"wait":48,"who":{"to":{"person":"Ana Costa"}}}',
+    });
+    await ready('rule.start').run!(ctx, {
+      doc: DOC_A,
+      template: 'Nudge Someone',
+      answers: 'answers.json',
+      name: 'Chase',
+      timezone: 'Europe/London',
+    });
+    expect(sent[0]!.body).toMatchObject({
+      name: 'Chase',
+      timeZone: 'Europe/London',
+      conditions: [],
+      steps: [{ hours: 48 }, { to: { person: 'u1' } }],
+    });
+    await ready('rule.start').run!(contextOf(client), { doc: DOC_A, template: 'keep' });
+    expect(sent[1]!.body).toMatchObject({ name: 'Keep a Copy', timeZone: 'UTC' });
+  });
+
+  it('refuses one it doesn’t know, one left unanswered and a file that is no answers, with where to look', async () => {
+    const { client, sent } = api();
+    const start = (input: object) =>
+      (
+        ready('rule.start').run!(contextOf(client), {
+          doc: DOC_A,
+          ...input,
+        }) as Promise<never>
+      ).catch((e: VerbRefusal) => e);
+    for (const [input, status, code] of [
+      [{ template: 'nope' }, 404, 'template_unknown'],
+      [{ template: 'nudge' }, 400, 'template_answers'],
+      [{ template: 'nudge', answers: 'gone.json' }, 400, 'usage'],
+    ] as const) {
+      const refusal = await start(input);
+      expect(refusal).toMatchObject({ status, code });
+      expect((refusal as unknown as { hint: string }).hint).toContain('rule templates');
+    }
+    expect(sent).toEqual([]);
+  });
+});
+
 describe('the rules guide', () => {
   it('speaks the product’s CLI and word', () => {
     const { summary, text } = ruleGuide(TEST_PRODUCT);
@@ -264,5 +338,10 @@ describe('the rules guide', () => {
     expect(ruleGuide({ ...TEST_PRODUCT, word: 'drawing' }).text).toContain(
       'on a drawing by themselves',
     );
+  });
+
+  it('says how to start a ready-made one only where there are some', () => {
+    expect(ruleGuide(TEST_PRODUCT).text).not.toContain('rule start');
+    expect(ruleGuide(TEST_PRODUCT, true).text).toContain('rule start "Launch" <template>');
   });
 });

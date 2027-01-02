@@ -124,6 +124,12 @@ Editor alone.
 
 ## The editor
 
+- `PickWindow.tsx` is the page alone to press (the builder's and a template's question's), and `AlsoChange.tsx` what else
+  changes while a notice is up; `TimedWindow.tsx` draws with both.
+- **From a template.** `openTimed` takes a template's `name` (the window's title and the new rule's name), its `start`
+  and, for Summer Opening Hours, the `hours` its page's own become. The window then has Open in Builder, which takes on
+  what is set so far. Its words follow the dates only while they are the ones the dates make (`closedWords`), so a
+  sale's own stay. `TimedForm.section` is Show a Hidden Section, offered where the site has one.
 - The Publish panel, the canvas and the dashboard all draw from the one status (`timed-store.ts`), so they agree.
 - The windows, the picker and the question are lazy chunks; the canvas's marks (`timed-marks.ts`) are plain data.
 - **Picking** is `pickPart` on the window's own page: the same answer under a pointer, Tab and the list.

@@ -19,16 +19,19 @@ import {
   type ChangePart,
   type ShowNotice,
 } from './timed';
+import { SHOW_SECTION, type ShowSection } from './website';
 
 type Rule = Pick<ItemRuleBody, 'trigger' | 'conditions' | 'steps'>;
 type Named = { id: string; name: string };
 
-/** What the windows hold: when, whether it comes every year, the notice (none for a part alone) and the parts. */
+/** What the windows hold: when, whether it comes every year, the notice (none for a part alone), a section shown for the
+ *  same dates, and the parts. */
 export type TimedForm = {
   from: DateTime;
   until: DateTime;
   yearly: boolean;
   notice: Pick<ShowNotice, 'words' | 'link'> | null;
+  section?: ShowSection;
   parts: ChangePart[];
 };
 
@@ -49,6 +52,7 @@ export const timedRule = (
   conditions: [],
   steps: [
     ...(form.notice ? [{ kind: SHOW_NOTICE, ...form.notice } satisfies ShowNotice] : []),
+    ...(form.section ? [form.section] : []),
     ...form.parts,
   ] as ItemPart[],
   chain: false,
@@ -61,7 +65,9 @@ export function timedFormOf(rule: Rule): TimedForm | null {
   if (t.kind !== 'on_date' || !t.until || rule.conditions.length || !rule.steps.length) return null;
   const [first, ...rest] = rule.steps;
   const notice = first!.kind === SHOW_NOTICE ? (first as unknown as ShowNotice) : null;
-  const parts = notice ? rest : rule.steps;
+  const after = notice ? rest : rule.steps;
+  const shown = after[0]?.kind === SHOW_SECTION && after[0]['live'] === true ? after[0] : null;
+  const parts = shown ? after.slice(1) : after;
   if (!parts.every((s) => s.kind === CHANGE_PART)) return null;
   return {
     from: { on: t.on, at: t.at },
@@ -71,6 +77,7 @@ export function timedFormOf(rule: Rule): TimedForm | null {
       words: notice.words,
       ...(notice.link ? { link: notice.link } : {}),
     },
+    ...(shown ? { section: shown as unknown as ShowSection } : {}),
     parts: parts as unknown as ChangePart[],
   };
 }
@@ -120,7 +127,7 @@ export function formProblem(form: TimedForm, timeZone: string, now: number): For
   if (notice && !notice.words.trim()) return { at: 'words', words: 'Write what it says.' };
   if (notice && notice.words.length > NOTICE_WORDS_MAX)
     return { at: 'words', words: `Keep it to ${NOTICE_WORDS_MAX} letters.` };
-  if (!notice && !form.parts.length)
+  if (!notice && !form.section && !form.parts.length)
     return { at: 'parts', words: 'Press the part it should change.' };
   return null;
 }

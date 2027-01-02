@@ -59,6 +59,7 @@ import { openTimed } from '@/components/timed/timed-store';
 import { useSiteItem } from './site-item';
 import { SITE_AUTOMATIONS_PLUMBING } from './site-plumbing';
 import { AnswerCardPanel, AnswerPanel, ContactAnsweredPanel } from './enquiry-panels';
+import { SITE_GUIDED } from './site-guided';
 import { formFields, useSiteRefs, type SiteFormRef } from './site-refs';
 import { SITE_ACTION_SCENES, SITE_TRIGGER_SCENES } from './site-scenes';
 import { ChangePartPanel, PutBackPanel, ShowNoticePanel } from './timed-panels';
@@ -84,14 +85,19 @@ const condition = (is: string, isNot: string): ItemOwnCondition => ({
 export const PUBLISH_NOTE =
   'Everything waiting goes live together, finished or not, with the checks and limits of the Publish button. It publishes as whoever made this rule, does nothing when nothing is new, and never makes a first publish.';
 
-// Describe a Rule's chips and its box's placeholder: what people ask of a site.
-export const DESCRIBE_EXAMPLES: readonly { label: string; text: string }[] = [
-  { label: 'Friday Publish', text: 'Publish every Friday at 5 if anything changed' },
-  { label: 'Fresh Articles', text: 'Republish when an article changes' },
-  { label: 'Christmas', text: 'Say we’re closed over Christmas' },
-  { label: 'Live Link to Email', text: 'Email me the link when the site goes live' },
+// Describe a Rule's chips and its box's placeholder: four of the templates in a person's own words, each opening that
+// template's rule when it is sent as it stands.
+export const DESCRIBE_EXAMPLES: readonly { label: string; text: string; template: string }[] = [
+  { label: 'Christmas', text: 'Say we’re closed over Christmas', template: 'holidays' },
+  { label: 'Every Enquiry', text: 'Email me each enquiry', template: 'enquiry-email' },
+  { label: 'Friday Publish', text: 'Publish every Friday at five', template: 'publish-friday' },
+  {
+    label: 'No Reply',
+    text: 'Remind me if nobody replies in 2 days',
+    template: 'enquiry-follow',
+  },
 ];
-export const DESCRIBE_PLACEHOLDER = 'Publish every Friday at 5 if anything changed';
+export const DESCRIBE_PLACEHOLDER = 'Publish every Friday at five';
 
 /** Opens a drafted closure in its window; false for any other rule, which opens in the builder. */
 export function openDrafted(rule: ItemRuleBody): boolean {
@@ -188,7 +194,7 @@ export const SITE_AUTOMATIONS_KIT = defineItemAutomationsKit({
     },
     tones: { [WEBSITE_GROUP]: 'blue' },
   },
-  templates: { list: SITE_TEMPLATES, categories: TEMPLATE_CATEGORIES },
+  templates: { list: SITE_TEMPLATES, categories: TEMPLATE_CATEGORIES, guided: SITE_GUIDED },
   describe: {
     examples: DESCRIBE_EXAMPLES,
     placeholder: DESCRIBE_PLACEHOLDER,

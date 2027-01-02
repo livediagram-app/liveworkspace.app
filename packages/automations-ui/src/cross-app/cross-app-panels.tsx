@@ -26,6 +26,8 @@ import { CrossAppPreview } from './CrossAppPreview';
 import { TargetField } from './TargetField';
 
 type Props<Step> = ActionPanelProps<Step, unknown>;
+// A step's target alone, as a panel and a template's question both ask it.
+type TargetProps<Step> = Pick<Props<Step>, 'action' | 'onChange' | 'invalidPath'>;
 
 const GONE = 'No longer there';
 
@@ -67,69 +69,77 @@ function Switch({
   );
 }
 
+/** The plan a card goes to, its board and its column. */
+export function PlanTarget({ action, onChange, invalidPath }: TargetProps<PlanCardStep>) {
+  const set = (patch: Partial<PlanCardStep>) => onChange({ ...action, ...patch });
+  return (
+    <TargetField
+      target={action.target}
+      apps={['liveplanner']}
+      noun="plan"
+      invalid={targetAtFault(invalidPath)}
+      onChange={(target) => set({ target, board: '', column: '' })}
+    >
+      {(target) => {
+        const boards = target.boards ?? [];
+        const board = boards.find((b) => b.id === action.board);
+        if (boards.length === 0)
+          return <PanelNote>This plan has no board to put a card on.</PanelNote>;
+        return (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <PanelField label="Board">
+              {(id) => (
+                <PanelSelect
+                  id={id}
+                  aria-invalid={invalidPath === 'board' || undefined}
+                  value={action.board}
+                  onChange={(e) => {
+                    const next = boards.find((b) => b.id === e.target.value);
+                    set({ board: e.target.value, column: next?.columns[0] ?? '' });
+                  }}
+                >
+                  {action.board ? null : <option value="">Pick a board</option>}
+                  {action.board && !board ? <option value={action.board}>{GONE}</option> : null}
+                  {boards.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </PanelSelect>
+              )}
+            </PanelField>
+            <PanelField label="Column">
+              {(id) => (
+                <PanelSelect
+                  id={id}
+                  aria-invalid={invalidPath === 'column' || undefined}
+                  value={action.column}
+                  disabled={!board}
+                  onChange={(e) => set({ column: e.target.value })}
+                >
+                  {action.column && board && !board.columns.includes(action.column) ? (
+                    <option value={action.column}>{GONE}</option>
+                  ) : null}
+                  {(board?.columns ?? []).map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </PanelSelect>
+              )}
+            </PanelField>
+          </div>
+        );
+      }}
+    </TargetField>
+  );
+}
+
 export function PlanCardPanel({ action, onChange, outline, invalidPath }: Props<PlanCardStep>) {
   const set = (patch: Partial<PlanCardStep>) => onChange({ ...action, ...patch });
   return (
     <div className="flex flex-col gap-4">
-      <TargetField
-        target={action.target}
-        apps={['liveplanner']}
-        noun="plan"
-        invalid={targetAtFault(invalidPath)}
-        onChange={(target) => set({ target, board: '', column: '' })}
-      >
-        {(target) => {
-          const boards = target.boards ?? [];
-          const board = boards.find((b) => b.id === action.board);
-          if (boards.length === 0)
-            return <PanelNote>This plan has no board to put a card on.</PanelNote>;
-          return (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <PanelField label="Board">
-                {(id) => (
-                  <PanelSelect
-                    id={id}
-                    aria-invalid={invalidPath === 'board' || undefined}
-                    value={action.board}
-                    onChange={(e) => {
-                      const next = boards.find((b) => b.id === e.target.value);
-                      set({ board: e.target.value, column: next?.columns[0] ?? '' });
-                    }}
-                  >
-                    {action.board ? null : <option value="">Pick a board</option>}
-                    {action.board && !board ? <option value={action.board}>{GONE}</option> : null}
-                    {boards.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </PanelSelect>
-                )}
-              </PanelField>
-              <PanelField label="Column">
-                {(id) => (
-                  <PanelSelect
-                    id={id}
-                    aria-invalid={invalidPath === 'column' || undefined}
-                    value={action.column}
-                    disabled={!board}
-                    onChange={(e) => set({ column: e.target.value })}
-                  >
-                    {action.column && board && !board.columns.includes(action.column) ? (
-                      <option value={action.column}>{GONE}</option>
-                    ) : null}
-                    {(board?.columns ?? []).map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </PanelSelect>
-                )}
-              </PanelField>
-            </div>
-          );
-        }}
-      </TargetField>
+      <PlanTarget action={action} onChange={onChange} invalidPath={invalidPath} />
       <ValueTextField
         label="Title"
         multiline={false}
@@ -206,50 +216,57 @@ export function PlanCardPanel({ action, onChange, outline, invalidPath }: Props<
   );
 }
 
+/** The knowledgebase a page goes in, and the page it goes under. */
+export function KbTarget({ action, onChange, invalidPath }: TargetProps<KbPageStep>) {
+  return (
+    <TargetField
+      target={action.target}
+      apps={['liveknowledge']}
+      noun="knowledgebase"
+      invalid={targetAtFault(invalidPath)}
+      onChange={(target) => {
+        const { parent: _drop, ...rest } = action;
+        onChange({ ...rest, target });
+      }}
+    >
+      {(target) => {
+        const pages = target.pages ?? [];
+        return (
+          <PanelField label="Under" hint="The page it goes under. Top Level puts it at the top.">
+            {(id, hintId) => (
+              <PanelSelect
+                id={id}
+                aria-describedby={hintId}
+                aria-invalid={invalidPath === 'parent' || undefined}
+                value={action.parent ?? ''}
+                onChange={(e) => {
+                  const { parent: _drop, ...rest } = action;
+                  onChange(e.target.value ? { ...rest, parent: e.target.value } : rest);
+                }}
+              >
+                <option value="">Top Level</option>
+                {action.parent && !pages.some((p) => p.id === action.parent) ? (
+                  <option value={action.parent}>{GONE}</option>
+                ) : null}
+                {pages.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </PanelSelect>
+            )}
+          </PanelField>
+        );
+      }}
+    </TargetField>
+  );
+}
+
 export function KbPagePanel({ action, onChange, outline, invalidPath }: Props<KbPageStep>) {
   const set = (patch: Partial<KbPageStep>) => onChange({ ...action, ...patch });
   return (
     <div className="flex flex-col gap-4">
-      <TargetField
-        target={action.target}
-        apps={['liveknowledge']}
-        noun="knowledgebase"
-        invalid={targetAtFault(invalidPath)}
-        onChange={(target) => {
-          const { parent: _drop, ...rest } = action;
-          onChange({ ...rest, target });
-        }}
-      >
-        {(target) => {
-          const pages = target.pages ?? [];
-          return (
-            <PanelField label="Under" hint="The page it goes under. Top Level puts it at the top.">
-              {(id, hintId) => (
-                <PanelSelect
-                  id={id}
-                  aria-describedby={hintId}
-                  aria-invalid={invalidPath === 'parent' || undefined}
-                  value={action.parent ?? ''}
-                  onChange={(e) => {
-                    const { parent: _drop, ...rest } = action;
-                    onChange(e.target.value ? { ...rest, parent: e.target.value } : rest);
-                  }}
-                >
-                  <option value="">Top Level</option>
-                  {action.parent && !pages.some((p) => p.id === action.parent) ? (
-                    <option value={action.parent}>{GONE}</option>
-                  ) : null}
-                  {pages.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </PanelSelect>
-              )}
-            </PanelField>
-          );
-        }}
-      </TargetField>
+      <KbTarget action={action} onChange={onChange} invalidPath={invalidPath} />
       <ValueTextField
         label="Title"
         multiline={false}
@@ -279,42 +296,49 @@ export function KbPagePanel({ action, onChange, outline, invalidPath }: Props<Kb
   );
 }
 
+/** The Space a note goes to, and its tab. */
+export function SpaceTarget({ action, onChange, invalidPath }: TargetProps<SpacePostStep>) {
+  return (
+    <TargetField
+      target={action.target}
+      apps={['livehuddle']}
+      noun="Space"
+      invalid={targetAtFault(invalidPath)}
+      onChange={(target) => onChange({ ...action, target, spaceTab: '' })}
+    >
+      {(target) => {
+        const tabs = target.tabs ?? [];
+        return (
+          <PanelField label="Tab">
+            {(id) => (
+              <PanelSelect
+                id={id}
+                aria-invalid={invalidPath === 'spaceTab' || undefined}
+                value={action.spaceTab}
+                onChange={(e) => onChange({ ...action, spaceTab: e.target.value })}
+              >
+                {action.spaceTab ? null : <option value="">Pick a tab</option>}
+                {action.spaceTab && !tabs.some((t) => t.id === action.spaceTab) ? (
+                  <option value={action.spaceTab}>{GONE}</option>
+                ) : null}
+                {tabs.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </PanelSelect>
+            )}
+          </PanelField>
+        );
+      }}
+    </TargetField>
+  );
+}
+
 export function SpacePostPanel({ action, onChange, outline, invalidPath }: Props<SpacePostStep>) {
   return (
     <div className="flex flex-col gap-4">
-      <TargetField
-        target={action.target}
-        apps={['livehuddle']}
-        noun="Space"
-        invalid={targetAtFault(invalidPath)}
-        onChange={(target) => onChange({ ...action, target, spaceTab: '' })}
-      >
-        {(target) => {
-          const tabs = target.tabs ?? [];
-          return (
-            <PanelField label="Tab">
-              {(id) => (
-                <PanelSelect
-                  id={id}
-                  aria-invalid={invalidPath === 'spaceTab' || undefined}
-                  value={action.spaceTab}
-                  onChange={(e) => onChange({ ...action, spaceTab: e.target.value })}
-                >
-                  {action.spaceTab ? null : <option value="">Pick a tab</option>}
-                  {action.spaceTab && !tabs.some((t) => t.id === action.spaceTab) ? (
-                    <option value={action.spaceTab}>{GONE}</option>
-                  ) : null}
-                  {tabs.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </PanelSelect>
-              )}
-            </PanelField>
-          );
-        }}
-      </TargetField>
+      <SpaceTarget action={action} onChange={onChange} invalidPath={invalidPath} />
       <ValueTextField
         label="Note"
         maxLength={AUTOMATION_TEXT_MAX}
@@ -351,46 +375,53 @@ export function SitePublishPanel({ action, onChange, invalidPath }: Props<SitePu
   );
 }
 
+/** The document a tab is added to, and the template it is made from. */
+export function DocTarget({ action, onChange, invalidPath }: TargetProps<DocTabStep>) {
+  return (
+    <TargetField
+      target={action.target}
+      apps={['livedocuments', 'livediagram']}
+      noun="document"
+      invalid={targetAtFault(invalidPath)}
+      onChange={(target) => onChange({ ...action, target, docTemplate: '' })}
+    >
+      {(target) => {
+        const templates = target.templates ?? [];
+        return (
+          <PanelField
+            label="Template"
+            hint={`A tab as New Tab makes it in ${appWord(action.target.app)}.`}
+          >
+            {(id, hintId) => (
+              <PanelSelect
+                id={id}
+                aria-describedby={hintId}
+                aria-invalid={invalidPath === 'docTemplate' || undefined}
+                value={action.docTemplate}
+                onChange={(e) => onChange({ ...action, docTemplate: e.target.value })}
+              >
+                {action.docTemplate ? null : <option value="">Pick a template</option>}
+                {action.docTemplate && !templates.some((t) => t.id === action.docTemplate) ? (
+                  <option value={action.docTemplate}>{GONE}</option>
+                ) : null}
+                {templates.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </PanelSelect>
+            )}
+          </PanelField>
+        );
+      }}
+    </TargetField>
+  );
+}
+
 export function DocTabPanel({ action, onChange, outline, invalidPath }: Props<DocTabStep>) {
   return (
     <div className="flex flex-col gap-4">
-      <TargetField
-        target={action.target}
-        apps={['livedocuments', 'livediagram']}
-        noun="document"
-        invalid={targetAtFault(invalidPath)}
-        onChange={(target) => onChange({ ...action, target, docTemplate: '' })}
-      >
-        {(target) => {
-          const templates = target.templates ?? [];
-          return (
-            <PanelField
-              label="Template"
-              hint={`A tab as New Tab makes it in ${appWord(action.target.app)}.`}
-            >
-              {(id, hintId) => (
-                <PanelSelect
-                  id={id}
-                  aria-describedby={hintId}
-                  aria-invalid={invalidPath === 'docTemplate' || undefined}
-                  value={action.docTemplate}
-                  onChange={(e) => onChange({ ...action, docTemplate: e.target.value })}
-                >
-                  {action.docTemplate ? null : <option value="">Pick a template</option>}
-                  {action.docTemplate && !templates.some((t) => t.id === action.docTemplate) ? (
-                    <option value={action.docTemplate}>{GONE}</option>
-                  ) : null}
-                  {templates.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </PanelSelect>
-              )}
-            </PanelField>
-          );
-        }}
-      </TargetField>
+      <DocTarget action={action} onChange={onChange} invalidPath={invalidPath} />
       <ValueTextField
         label="Name"
         multiline={false}

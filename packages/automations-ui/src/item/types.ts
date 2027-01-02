@@ -18,6 +18,7 @@ import type {
   GlyphType,
   TriggerPanelProps,
 } from '../kit';
+import type { GuidedTemplates } from '../guided/types';
 import type { SceneTone, ToneClasses } from '@liveworkspace/ui/tile-picker/tile-scene';
 
 /** The open item as the editor holds it. `useItem()` must answer the SAME object while nothing in it changed
@@ -139,10 +140,13 @@ export interface ItemAutomationsKitInput {
     categories: readonly { id: string; name: string }[];
     tones?: Readonly<Record<string, SceneTone>>;
     scenes?: Readonly<Record<string, ItemVignette>>;
+    /** What makes the gallery suggest (automations.md "A gallery that suggests"); `picture` is rulePicture over the
+     *  app's kinds. */
+    guided?: GuidedTemplates;
   };
   /** Describe a Rule's example chips and the box's placeholder. */
   describe: {
-    examples: readonly { label: string; text: string }[];
+    examples: readonly { label: string; text: string; template?: string }[];
     placeholder: string;
     /** The app's own window for a drafted rule (kit.ts). */
     open?: (rule: ItemRuleBody) => boolean;

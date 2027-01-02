@@ -9,7 +9,17 @@
 // and Back to Rule opens the builder on it again. An app's own views (kit.views) open from a button beside New Rule,
 // in the tab's place, or as a tab of their own. Everything an app's own is read from its kit (kit.ts).
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { AUTOMATION_RULES_MAX } from '@liveworkspace/automations';
 import {
   Button,
@@ -25,8 +35,6 @@ import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { ConfirmDialog } from '@liveworkspace/workbench/components/dialogs/ConfirmDialog';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useToast } from '@liveworkspace/workbench/hooks/ui/useToast';
-import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
-import { AutomationRefusal } from './automations-client';
 import type { AutomationsTarget } from './AutomationsContext';
 import { automationsHeroArt } from './AutomationsHeroArt';
 import { ConnectionsTab } from './ConnectionsTab';
@@ -56,18 +64,17 @@ import { TemplatesGallery } from './TemplatesGallery';
 import { useItemTier, useTierReread } from '@liveworkspace/subscription-ui/item-tier';
 import { AutomationsTierContext, automationsTierOf, monthOfRuns } from './tier/automations-tier';
 import { RunsNotice, TierRunsMeter } from './tier/AutomationsLimits';
-import {
-  addRuleOffWords,
-  duplicateOffWords,
-  ruleOnOffWords,
-  rulesFullWords,
-} from './tier/tier-words';
+import { addRuleOffWords, rulesFullWords } from './tier/tier-words';
 import type { ListedRule, RuleBody, RuleStart } from './types';
 import { forgetTargets } from './cross-app/use-cross-target';
 import { readAutomations, useAutomations } from './use-automations';
 import { useCarriedRule } from './use-carried-rule';
 import { useBusyIds } from './useBusyIds';
 import { AutomationsHelp } from './AutomationsHelp';
+import { ruleActs } from './rule-acts';
+
+// The gallery that suggests, for an app whose kit has one (kit.templates.guided): a chunk of its own.
+const GuidedScreen = lazy(() => import('./guided/GuidedScreen'));
 
 // Inside Tools or not, read where it counts: the Dialog sets it for what it draws.
 function WhenInline({ children, not = false }: { children: ReactNode; not?: boolean }) {
@@ -150,7 +157,12 @@ export function AutomationsDialog({
   const builderDraft = useRef<KeptRule | null>(null);
   const [held, setHeld] = useState<KeptRule | null>(null);
   // Describe a Rule: its dialog, and the rule it drafted (numbered, so each draft mounts the builder afresh).
-  const [describing, setDescribing] = useState(false);
+  // `describing`: the words it opens with, or null while it is shut.
+  const [describing, setDescribing] = useState<string | null>(null);
+  // The template whose answers are kept while a channel is added on the Connections tab, and how it was opened.
+  const [settingUp, setSettingUp] = useState<{ id: string; name: string; alone: boolean } | null>(
+    null,
+  );
   const [drafted, setDrafted] = useState<(RuleStart & { n: number }) | null>(null);
 
   const view = target.view === 'view' ? (views.find((v) => v.id === target.id) ?? null) : null;
@@ -218,68 +230,6 @@ export function AutomationsDialog({
     [scope, signedIn, onTarget],
   );
 
-  // `verb` and the rule's name say what failed ("Couldn’t delete “Tidy Up”."), so the toast
-  // reads right later.
-  const failed = (what: string, verb: string, name: string) => (error: unknown) => {
-    debugLog(`[automations] ${what}.failed`, { error: String(error) });
-    toast.error(
-      error instanceof AutomationRefusal
-        ? // A rule made elsewhere since the list was read filled the item.
-          error.code === 'automation_rules_full'
-          ? what === 'toggle'
-            ? ruleOnOffWords(rules.length, rulesMax, words.item)
-            : rulesFullWords(rulesMax, rulesMax, words.item)
-          : error.message
-        : `Couldn’t ${verb} “${name}”. Check your connection and try again.`,
-    );
-  };
-
-  const actionsFor = (rule: ListedRule) => ({
-    onOpen: () => onTarget({ view: 'rule', ruleId: rule.id }),
-    ...(runRule?.offered(rule) ? { onRun: () => setRunning(rule) } : {}),
-    onToggle: (enabled: boolean) =>
-      void withBusy(rule.id, async () => {
-        await api.toggle(rule.id, enabled);
-        track(enabled ? 'rule_on' : 'rule_off');
-      }).catch(failed('toggle', enabled ? 'turn on' : 'turn off', rule.name)),
-    onDuplicate: () =>
-      void api
-        .duplicate(rule.id)
-        .then(
-          (copy) => toast.success(`Made the rule “${copy.name}”`),
-          failed('duplicate', 'duplicate', rule.name),
-        ),
-    // With Pro on, a full item's Duplicate is off and says why, and so is a rule's switch while the item holds more
-    // rules than its own bound (owner, 2026-11-22): never a press the api refuses.
-    duplicateOff: saysWhy && full ? duplicateOffWords(rulesMax, words.item) : undefined,
-    switchOnOff:
-      saysWhy && rules.length > rulesMax
-        ? ruleOnOffWords(rules.length, rulesMax, words.item)
-        : undefined,
-    onRunLog: () => onTarget({ view: 'runs', ruleId: rule.id }),
-    onFixConnection: () => onTarget({ view: 'connections' }),
-    onTakeOver: () =>
-      void withBusy(rule.id, async () => {
-        const { name, trigger, conditions, steps, chain, timeZone } = rule;
-        await api.save(
-          rule.id,
-          { name, trigger, conditions, steps, chain, timeZone },
-          rule.edited.at,
-        );
-        await api.toggle(rule.id, true);
-        track('rule_taken_over');
-        toast.success(`The rule “${rule.name}” now runs as you`);
-      }).catch(failed('take over', 'take over', rule.name)),
-    onDelete: () =>
-      void api.remove(rule.id).then(
-        () => {
-          track('rule_deleted');
-          toast.info(`Deleted the rule “${rule.name}”`);
-        },
-        failed('delete', 'delete', rule.name),
-      ),
-  });
-
   const openRunSubject = openSubject
     ? (id: string) => {
         onClose();
@@ -289,6 +239,10 @@ export function AutomationsDialog({
 
   const newRule = fromList(() => onTarget({ view: 'rule', ruleId: null }));
   const openTemplates = fromList(() => onTarget({ view: 'templates' }));
+  // An app whose templates suggest has a screen of its own for them: the gallery, and a window for the one opened.
+  const guided = !!kit.templates.guided;
+  const start = target.view === 'templates' ? (target.start ?? null) : null;
+  const alone = target.view === 'templates' && target.alone === true;
   const pickTemplate = (id: string) => {
     track('template_opened', id);
     fromList(() => onTarget({ view: 'rule', ruleId: null, template: id }))();
@@ -300,6 +254,18 @@ export function AutomationsDialog({
   // off (Duplicate says it in its own words).
   const saysWhy = itemTier.on || api.data?.guest === true;
   const addRuleOff = saysWhy && full ? addRuleOffWords(rulesMax, words.item) : undefined;
+  const { actionsFor, turnOn } = ruleActs({
+    kit,
+    api,
+    toast,
+    withBusy,
+    rules,
+    rulesMax,
+    full,
+    saysWhy,
+    onTarget,
+    onRun: setRunning,
+  });
   // The owner's month of runs, for the owner and the owning team; anyone else sees the item's Runs today.
   const month = monthOfRuns(tier);
   const zone = localZone();
@@ -307,16 +273,63 @@ export function AutomationsDialog({
   const aiEnabled = useAiEnabled();
   const openDescribe = fromList(() => {
     track('describe_opened');
-    setDescribing(true);
+    setDescribing('');
   });
   const describe = aiEnabled ? openDescribe : undefined;
+  const describeWords = aiEnabled
+    ? (words: string) => {
+        track('describe_opened');
+        setDescribing(words);
+      }
+    : undefined;
   const openDraft = (d: { rule: RuleBody; picks: RuleStart['picks'] }) => {
     track('draft_created');
-    setDescribing(false);
+    setDescribing(null);
     if (kit.describe.open?.(d.rule)) return onClose();
     setDrafted((was) => ({ body: d.rule, picks: d.picks, n: (was?.n ?? 0) + 1 }));
     onTarget({ view: 'rule', ruleId: null, draft: true });
   };
+  const fullWords = full
+    ? `This ${words.item} has all ${rulesMax} rules it can hold. Delete one to add another.`
+    : null;
+  const guidedScreen = (short: boolean) => (
+    <Suspense
+      fallback={short || alone ? null : <div role="status" aria-label="Loading templates" />}
+    >
+      <GuidedScreen
+        scope={scope}
+        signedIn={signedIn}
+        outline={outline}
+        rules={rules}
+        timeZone={zone}
+        start={start}
+        alone={alone}
+        short={short}
+        full={fullWords}
+        onStart={(id) => onTarget({ view: 'templates', start: id })}
+        onSave={async (body) => {
+          await turnOn(body);
+          if (alone) onClose();
+          else onTarget({ view: 'rules' });
+        }}
+        onBuild={(from) =>
+          onTarget({
+            view: 'rule',
+            ruleId: null,
+            kept: { ruleId: null, body: from.body, picks: from.picks, part: null },
+          })
+        }
+        onConnect={(t) => {
+          setSettingUp({ id: t.id, name: t.name, alone });
+          onTarget({ view: 'connections' });
+        }}
+        onCloseStart={() => (alone ? onClose() : onTarget({ view: 'templates' }))}
+        onElsewhere={onClose}
+        onDescribe={describeWords}
+        onAll={openTemplates}
+      />
+    </Suspense>
+  );
   const editing = target.view === 'rule' ? target : null;
   // The rule as it was left: kept for Back to Rule, or carried across the phone breakpoint.
   const resumeKept = useCarriedRule(phone, target, builderDraft);
@@ -435,6 +448,7 @@ export function AutomationsDialog({
           onTakeOver={(r) => actionsFor(r).onTakeOver()}
         />
       );
+    if (target.view === 'templates' && guided) return guidedScreen(false);
     if (target.view === 'templates')
       return (
         <div className={`min-h-0 flex-1 overflow-y-auto ${phone ? 'px-4 py-4' : 'px-6 py-5'}`}>
@@ -468,6 +482,21 @@ export function AutomationsDialog({
             setHeld(null);
             onTarget({ view: 'rule', ruleId: kept.ruleId, kept });
           }}
+          template={
+            settingUp
+              ? {
+                  name: settingUp.name,
+                  onBack: () => {
+                    setSettingUp(null);
+                    onTarget({
+                      view: 'templates',
+                      start: settingUp.id,
+                      ...(settingUp.alone ? { alone: true as const } : {}),
+                    });
+                  },
+                }
+              : undefined
+          }
         />
       );
     if (view?.tab)
@@ -482,7 +511,14 @@ export function AutomationsDialog({
         />
       );
     if (rules.length === 0)
-      return <RulesEmpty onNew={newRule} onTemplate={pickTemplate} onDescribe={describe} />;
+      return (
+        <RulesEmpty
+          onNew={newRule}
+          onTemplate={pickTemplate}
+          onDescribe={describe}
+          gallery={guided ? guidedScreen(true) : undefined}
+        />
+      );
     return (
       <RulesList
         rules={rules}
@@ -606,7 +642,7 @@ export function AutomationsDialog({
           />
         ) : null}
         {/* No rule may be added: New Rule, the templates and Duplicate are off. The item's own bound offers nothing. */}
-        {saysWhy && api.data && full && screenTab !== 'runs' ? (
+        {saysWhy && api.data && full && screenTab !== 'runs' && !(guided && start) ? (
           <Callout
             tone="warning"
             size="md"
@@ -655,92 +691,104 @@ export function AutomationsDialog({
   );
 
   const Provider = kit.Provider;
-  const dialog = (
-    <Dialog
-      open
-      onClose={close}
-      titleId={titleId}
-      size="3xl"
-      // A screen of its own on a phone, not a drawer (a top-level dialog).
-      phoneSheet={false}
-      className="flex flex-col overflow-hidden sm:h-[min(52rem,calc(100dvh-2rem))] sm:w-[min(67.5rem,calc(100vw-2rem))] sm:max-w-none max-h-[calc(100dvh-2rem)] max-sm:h-dvh max-sm:max-h-dvh"
-    >
-      {view && !view.tab ? (
-        <>
-          <h2 id={titleId} className="sr-only">
-            Automations
-          </h2>
-          <view.View
-            scope={scope}
-            arrival={target.view === 'view' ? target.arrival : undefined}
-            now={now}
-            phone={phone}
-            onBack={() => onTarget({ view: 'rules' })}
-            trailing={<HeaderCloseWell help={<AutomationsHelp />} onClose={close} />}
+  // One template alone waits for the rules unseen: the whole screen is no stand-in for it.
+  const waiting = api.status === 'idle' || api.status === 'loading';
+  const dialog =
+    alone && guided && (api.data || waiting) ? (
+      api.data ? (
+        guidedScreen(false)
+      ) : null
+    ) : (
+      <Dialog
+        open
+        onClose={close}
+        titleId={titleId}
+        size="3xl"
+        // A screen of its own on a phone, not a drawer (a top-level dialog).
+        phoneSheet={false}
+        className="flex flex-col overflow-hidden sm:h-[min(52rem,calc(100dvh-2rem))] sm:w-[min(67.5rem,calc(100vw-2rem))] sm:max-w-none max-h-[calc(100dvh-2rem)] max-sm:h-dvh max-sm:max-h-dvh"
+      >
+        {view && !view.tab ? (
+          <>
+            <h2 id={titleId} className="sr-only">
+              Automations
+            </h2>
+            <view.View
+              scope={scope}
+              arrival={target.view === 'view' ? target.arrival : undefined}
+              now={now}
+              phone={phone}
+              onBack={() => onTarget({ view: 'rules' })}
+              trailing={<HeaderCloseWell help={<AutomationsHelp />} onClose={close} />}
+            />
+          </>
+        ) : editing && api.data && !ruleAbsent && !phone ? (
+          <>
+            {/* The builder's breadcrumb stands where the header was; the dialog keeps its name for screen readers. */}
+            <h2 id={titleId} className="sr-only">
+              Automations
+            </h2>
+            {builder}
+          </>
+        ) : (
+          listScreen
+        )}
+        {/* On a phone the builder is a drawer over the rules, which stay behind it ("The rule builder on a phone"). */}
+        {editing && api.data && !ruleAbsent && phone ? (
+          <RuleDrawer
+            title={editing.ruleId ? 'Edit Rule' : 'New Rule'}
+            onClose={backToRules}
+            beforeClose={drawerMayClose}
+          >
+            {builder}
+          </RuleDrawer>
+        ) : null}
+        {describing !== null && aiEnabled ? (
+          <DescribeRuleDialog
+            draft={(prompt) => client.draft(scope, prompt, zone)}
+            onDrafted={openDraft}
+            onByHand={() => {
+              setDescribing(null);
+              newRule();
+            }}
+            onClose={() => setDescribing(null)}
+            initial={describing}
+            onExample={(id) => {
+              const start = templateStart(kit, id, outline, rules, zone);
+              if (start) openDraft({ rule: start.body, picks: start.picks });
+            }}
           />
-        </>
-      ) : editing && api.data && !ruleAbsent && !phone ? (
-        <>
-          {/* The builder's breadcrumb stands where the header was; the dialog keeps its name for screen readers. */}
-          <h2 id={titleId} className="sr-only">
-            Automations
-          </h2>
-          {builder}
-        </>
-      ) : (
-        listScreen
-      )}
-      {/* On a phone the builder is a drawer over the rules, which stay behind it ("The rule builder on a phone"). */}
-      {editing && api.data && !ruleAbsent && phone ? (
-        <RuleDrawer
-          title={editing.ruleId ? 'Edit Rule' : 'New Rule'}
-          onClose={backToRules}
-          beforeClose={drawerMayClose}
-        >
-          {builder}
-        </RuleDrawer>
-      ) : null}
-      {describing && aiEnabled ? (
-        <DescribeRuleDialog
-          draft={(prompt) => client.draft(scope, prompt, zone)}
-          onDrafted={openDraft}
-          onByHand={() => {
-            setDescribing(false);
-            newRule();
-          }}
-          onClose={() => setDescribing(false)}
-        />
-      ) : null}
-      {running && runRule ? (
-        <runRule.Run
-          rule={running}
-          outline={outline}
-          run={(subject) => {
-            track('rule_run');
-            return api.run(running.id, subject);
-          }}
-          onClose={() => setRunning(null)}
-        />
-      ) : null}
-      {leaving ? (
-        <ConfirmDialog
-          open
-          title="Discard Changes?"
-          message="This rule has changes that aren’t saved. Leaving drops them."
-          confirmLabel="Discard Changes"
-          cancelLabel="Keep Editing"
-          onCancel={() => setLeaving(null)}
-          onConfirm={() => {
-            const go = leaving;
-            setLeaving(null);
-            setDirty(false);
-            setHeld(null);
-            go();
-          }}
-        />
-      ) : null}
-    </Dialog>
-  );
+        ) : null}
+        {running && runRule ? (
+          <runRule.Run
+            rule={running}
+            outline={outline}
+            run={(subject) => {
+              track('rule_run');
+              return api.run(running.id, subject);
+            }}
+            onClose={() => setRunning(null)}
+          />
+        ) : null}
+        {leaving ? (
+          <ConfirmDialog
+            open
+            title="Discard Changes?"
+            message="This rule has changes that aren’t saved. Leaving drops them."
+            confirmLabel="Discard Changes"
+            cancelLabel="Keep Editing"
+            onCancel={() => setLeaving(null)}
+            onConfirm={() => {
+              const go = leaving;
+              setLeaving(null);
+              setDirty(false);
+              setHeld(null);
+              go();
+            }}
+          />
+        ) : null}
+      </Dialog>
+    );
   return (
     <AutomationsScreenContext.Provider value={screen}>
       <AutomationsTierContext value={tier}>

@@ -70,7 +70,7 @@ has its rule in the transaction that keeps its first answer.
 - `over(run, why)`: the rule's own end; `why` is `day`, `month` or absent.
 
 A place's key is what it is, never where it stands: `email:owner`, `email:<person>`, `email:addresses`, `card:<plan>`,
-`<step kind>:<target>`, `notify:<connection>`, numbered when a rule has two. So a step moved in the builder keeps its
+`<step kind>:<target>`, `notify:<connection>`, numbered when a rule has two, and behind `later:` once a Wait is past. So a step moved in the builder keeps its
 record. The message and card keys handed to other services are `<enquiry id>:<place key>`, hashed for liveplanner.
 
 `before`: `later` when this rule has nothing left to do for the enquiry, `paid` when an earlier try spent its run,

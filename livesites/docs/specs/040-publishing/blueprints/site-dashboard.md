@@ -20,6 +20,7 @@ Derived from [Site dashboard](../site-dashboard.md).
 | `packages/workbench/src/components/canvas/SidebarViewSwitch.tsx` | The shared switch, from liveknowledge                                                                                                                     |
 | `packages/ui/src/charts/trend-line.ts`                           | A line chart's points and path, from liveworkspace's telemetry page, which reads it here too                                                              |
 | `apps/live/components/site/dashboard/`                           | The dashboard: `SiteDashboard` and its cards, `DashboardNav` (the jump links), `dashboard-store`, and the pure `dashboard-model` and `dashboard-problems` |
+| `apps/live/components/offers/DashboardOffers.tsx`                | Let It Run Itself, a chunk of its own, shown once the site is live ([automations.md](../../013-workspace/blueprints/automations.md#offers))               |
 
 ## Counting, step by step
 

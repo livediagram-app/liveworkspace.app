@@ -97,6 +97,10 @@ the words (written from the dates until they are typed in), what else changes wh
 hours are offered only when the page has a part that reads like hours. It writes an ordinary rule: On a Date with an
 end, Show a Notice, and a Change Part of a Page for each other part.
 
+- **The same window for three templates.** Sale or Offer and Summer Opening Hours open it too, each under its own name
+  and with its own words, dates or hours filled in ([Templates](../013-workspace/automations.md#the-screen)). **Show a
+  Hidden Section** is offered with what else changes, where the site has one. **Open in Builder** takes what is set
+  there on as an ordinary rule.
 - The end must be after the start ("Pick a date after it goes up."), the words not empty and at most 200 letters.
 - With Every Year on and a year or a weekday in the words: `This says "Friday". That will be wrong next year.`
 

@@ -37,6 +37,8 @@ interface KindBase<Part extends ItemPart> {
   format: string;
   defaults(): Part;
   words(part: Part, names: ItemNames): RuleSentencePart[];
+  // The app has no use for it (ItemKindsInput.hidden): a saved rule's still reads and runs, and nothing offers it.
+  hidden?: true;
 }
 
 // A time kind's moment, and when the item was last edited.
@@ -178,6 +180,9 @@ export interface ItemKindsInput {
   ownRefs?: readonly ItemOwnRef[];
   // The steps it no longer offers: loaded and shown, never run, refused when saved.
   unavailableSteps?: readonly UnavailableStep[];
+  // The shared triggers and steps it has no use for, by kind (a site has one tab, so no Tab Added): in no picker and
+  // no rule format. A rule saved with one goes on as it did.
+  hidden?: readonly string[];
 }
 
 export interface ItemKinds {
@@ -207,6 +212,10 @@ export const defineTrigger = <Trigger extends ItemPart>(def: TriggerKind<Trigger
 export const defineCondition = <Condition extends ItemPart>(
   def: ConditionKind<Condition>,
 ): ConditionKind => def;
+/** The kinds an app offers: all but the ones it has no use for. */
+export const offered = <Kind extends { hidden?: true }>(kinds: readonly Kind[]): Kind[] =>
+  kinds.filter((k) => !k.hidden);
+
 export const defineAction = <Action extends ItemPart>(def: ActionKind<Action>): ActionKind => def;
 
 // What may follow a family's prefix: one id.
@@ -226,10 +235,16 @@ function byKey<Kind>(list: readonly Kind[], key: (k: Kind) => string): Map<strin
 export function kindsOf(
   input: Pick<
     ItemKindsInput,
-    'itemWord' | 'collab' | 'tabTemplates' | 'dateEnds' | 'ownRefs' | 'unavailableSteps'
+    'itemWord' | 'collab' | 'tabTemplates' | 'dateEnds' | 'ownRefs' | 'unavailableSteps' | 'hidden'
   >,
-  lists: Pick<ItemKinds, 'triggers' | 'conditions' | 'actions' | 'values'>,
+  given: Pick<ItemKinds, 'triggers' | 'conditions' | 'actions' | 'values'>,
 ): ItemKinds {
+  const out = new Set(input.hidden);
+  const marked = <Kind extends { kind: string }>(list: readonly Kind[]): readonly Kind[] =>
+    out.size === 0
+      ? list
+      : list.map((k) => (out.has(k.kind) ? { ...k, hidden: true as const } : k));
+  const lists = { ...given, triggers: marked(given.triggers), actions: marked(given.actions) };
   const triggers = byKey(lists.triggers, (k) => k.kind);
   const conditions = byKey(lists.conditions, (k) => k.kind);
   const actions = byKey(lists.actions, (k) => k.kind);

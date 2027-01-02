@@ -9,6 +9,7 @@ import {
   type TemplateStepLists,
 } from '../templates';
 import type { ItemRefKind } from './names';
+import type { ItemQuestion, ItemTemplateNeed } from './questions';
 import { refsOf } from './refs';
 import type { ItemIf, ItemOutline, ItemPart, ItemRuleBody } from './types';
 
@@ -33,10 +34,18 @@ export interface ItemTemplateItem {
   timeZone: string;
 }
 
+// `words`: others it is searched by. `questions` and `needs`: what a gallery that sets it up asks and checks
+// (questions.ts). `follow`: what the rule says that comes from an answer (a notice's words, from its dates), worked out
+// again once `answered` holds the ids of the questions a person or an agent answered. An app that gives none of them has templates that open in the builder.
 export type ItemTemplate<
   Id extends string = string,
   Category extends string = string,
-> = AutomationTemplate<Id, Category, ItemTemplateItem, ItemRuleBody, ItemPick>;
+> = AutomationTemplate<Id, Category, ItemTemplateItem, ItemRuleBody, ItemPick> & {
+  words?: readonly string[];
+  questions?: readonly ItemQuestion[];
+  needs?: readonly ItemTemplateNeed[];
+  follow?: (body: ItemRuleBody, answered: ReadonlySet<string>) => ItemRuleBody;
+};
 
 /** An If / Else's lists, for a pick's path into one (`steps.0.then.1`). */
 export const itemStepLists: TemplateStepLists<ItemPart> = (step, list) =>

@@ -9,6 +9,7 @@ import {
   itemValueOptions,
   inTabWords,
   itemWordTitle,
+  offered,
   type ItemKinds,
   type ItemValuePlace,
 } from '@liveworkspace/automations/item';
@@ -136,7 +137,7 @@ function ordered(
 /** Pick a Trigger's sections: Changes, Comments, People, the app's own groups, then Time and Other. */
 export const triggerGroupsOf = (kinds: ItemKinds): KindGroup[] =>
   ordered(
-    grouped(kinds.triggers.map((t) => ({ group: t.group, key: t.kind }))),
+    grouped(offered(kinds.triggers).map((t) => ({ group: t.group, key: t.kind }))),
     ['Changes', 'Comments', 'People'],
     ['Time', 'Other'],
   );
@@ -158,7 +159,7 @@ function tilesOf(kind: string, group: string): { group: string; key: string }[] 
  *  Apps (New, with who its steps act as) and AI (with its daily allowance). */
 export const actionGroupsOf = (kinds: ItemKinds): KindGroup[] =>
   ordered(
-    grouped(kinds.actions.flatMap((a) => tilesOf(a.kind, a.group))),
+    grouped(offered(kinds.actions).flatMap((a) => tilesOf(a.kind, a.group))),
     ['Snapshots', inTabWords('Tabs', kinds.itemWord)],
     ['Messages', 'Timing', 'Other Tools', CROSS_APP_GROUP, 'AI'],
     { AI: `${AUTOMATION_AI_PER_DAY} a day per ${kinds.itemWord}` },

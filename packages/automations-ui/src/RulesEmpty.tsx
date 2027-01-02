@@ -4,6 +4,7 @@
 // Rules Yet, what a rule does, New Rule, Describe a Rule and How Rules Work, then Start From a Template with the
 // gallery below. The shared EmptyState, so it reads as every other empty surface in the editor.
 
+import type { ReactNode } from 'react';
 import { Button, EmptyState, PlusIcon, SparkleIcon } from '@liveworkspace/ui';
 import { BoltIcon } from './glyphs';
 import { useAutomationsKit } from './kit-context';
@@ -13,11 +14,14 @@ export function RulesEmpty({
   onNew,
   onTemplate,
   onDescribe,
+  gallery,
 }: {
   onNew: () => void;
   onTemplate: (id: string) => void;
   // Absent while the person has No AI on.
   onDescribe?: (() => void) | undefined;
+  // In place of the plain gallery, for an app whose templates suggest.
+  gallery?: ReactNode;
 }) {
   const kit = useAutomationsKit();
   return (
@@ -41,9 +45,7 @@ export function RulesEmpty({
           {kit.helpButton}
         </div>
       </EmptyState>
-      <div className="mt-6">
-        <TemplatesGallery onPick={onTemplate} />
-      </div>
+      <div className="mt-6">{gallery ?? <TemplatesGallery onPick={onTemplate} />}</div>
     </div>
   );
 }

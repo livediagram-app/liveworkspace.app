@@ -53,9 +53,13 @@ const ALLOWED: Readonly<Record<string, string>> = {
     'its header is settings-ui’s SettingsView, which wears the hero',
   'packages/workbench/src/components/dialogs/EditorSettingsDialog.tsx':
     'its header is settings-ui’s SettingsView, which wears the hero',
+  'packages/automations-ui/src/guided/TemplateWindow.tsx':
+    'its head is the template’s own picture, its steps drawn large, with the name under it',
   // Not one of the apps' screens: a quick question, a popover, a drawer, a menu, a page or a view of its own.
   'packages/workbench/src/components/dialogs/DeleteAccountDialog.tsx':
     'a confirm: a quick question with no close, as ConfirmDialog is',
+  'livesites/apps/live/components/timed/PickWindow.tsx':
+    'the page alone, to press a part of: its bar says what to press, and a hero would take the page’s room',
   'packages/subscription-ui/src/provider/SubscribedNotice.tsx':
     'the “You’re on Pro” card, kept as it was designed: its badge and title are its head (subscription.md “Back from the checkout”)',
   'liveknowledge/apps/editor/components/ask/AskGate.tsx':

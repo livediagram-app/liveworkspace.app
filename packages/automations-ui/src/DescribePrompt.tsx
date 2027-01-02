@@ -12,7 +12,7 @@ import { Button, TextArea, isComposingKey } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { VoiceInputButton, VoiceInputNote, useVoiceInput } from '@liveworkspace/ui/voice-input';
 
-export type DescribeExample = { label: string; text: string };
+export type DescribeExample = { label: string; text: string; template?: string };
 
 export const DescribePrompt = forwardRef<
   HTMLTextAreaElement,

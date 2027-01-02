@@ -15,6 +15,8 @@
 @source inline("dark:bg-emerald-500/20");
 @source inline("dark:bg-emerald-950/25");
 @source inline("dark:bg-indigo-400");
+@source inline("dark:bg-indigo-400/15");
+@source inline("dark:bg-indigo-500/20");
 @source inline("dark:bg-lime-800");
 @source inline("dark:bg-lime-950");
 @source inline("dark:bg-lime-950/25");
@@ -146,6 +148,7 @@
 @source inline("dark:text-blue-950");
 @source inline("dark:text-brand-950");
 @source inline("dark:text-emerald-950");
+@source inline("dark:text-indigo-200");
 @source inline("dark:text-orange-200");
 @source inline("dark:text-pink-300");
 @source inline("dark:text-pink-950");

@@ -405,6 +405,43 @@ Each app's spec holds its own tables; in short:
 Each app also ships its own **Templates** (ready-made rules, opened in the builder to finish and save) and the
 pictures on its trigger and step tiles.
 
+### A gallery that suggests
+
+An app may give its templates more than a name and a sentence, and its gallery then suggests, searches and sets one up
+with no builder (livesites is the first: [its templates](../../../../livesites/docs/specs/013-workspace/automations.md#templates)).
+Every part is optional. An app that gives none has the gallery it always had: category chips over tiles that open the
+builder.
+
+- **What an app gives**: the groups' icons and colours, a few templates to suggest here and the heading over them, other
+  words each is searched by, the **questions** it asks, and what it **needs** set up first.
+- **The gallery.** A list on the left: **For This Site** (the app's own word for the item) with how many, each group with
+  its icon and count, and **All**. On a phone the list is a row of chips that slides. It opens on the suggestions, three
+  to a row, then every group under its own heading. Picking a group shows it alone.
+- **Search** reads names, sentences, group names, the steps and the other words, by the starts of words, every word
+  typed having to be found. Its results stand in place of the groups, under "3 for “friday”". With none it says
+  **No Template for “instagram”**, offers **Describe a Rule** with those words in it, **Clear Search**, and four
+  searches other people make. Where the app knows the word for something it can't do yet, it says that first. With No AI
+  on, Clear Search is the one button.
+- **The picture is the rule.** Each card draws its rule's trigger, what it asks and its steps as icons in a row, each with
+  a word or two under it, joined by a dotted line; the trigger's icon is filled. It is read from the rule the template
+  builds, so it can't go stale.
+- **One opened** is a window: the picture large, the name, group and sentence, its questions, what it uses, **Open in
+  Builder** and **Turn On**. Every question that can be guessed comes answered (yourself, the one channel there is), so
+  Turn On works at once where nothing has to be picked. A question may be optional: left empty, its step is left out.
+  After, a toast says it is on, with **Open Rule** and **Undo**, which deletes it again.
+- **Not set up.** A card whose connection, plan, knowledgebase, Space, document or own need isn't there says so at its
+  foot ("Needs Slack"). Opened, it says what is missing, that it takes a minute, and offers it. A channel can be Slack
+  or Teams, or an email to the owner in its place. The answers given are kept across the trip, for as long as the page is
+  open. Someone the index doesn't let add a connection is told to ask the owner.
+- **At the item's limit** of rules the cards still open; Turn On is off and says why.
+- **Who.** Who may make rules may turn one on, and the api decides, as for any rule.
+
+### A kind an app has no use for
+
+An app may leave a shared trigger or step out of what it offers (`hidden` in its kinds): livesites has one tab, so Tab
+Added never happens there. It is in no picker, in nobody's rule format and never drafted. It is still one of the app's
+kinds, so a rule saved before with one loads, reads, runs and saves as it did.
+
 ### A step an app no longer offers
 
 An app may stop offering a step its rules could once hold (livesites, a site of one tab, offers no Add a Tab from a
@@ -593,6 +630,11 @@ livedocuments and livedesign share one set, built once over the item engine's ro
   taken for neither). An added rule names no time zone:
   UTC. A body read back from `list_rules` writes back (its id, on and stamps are ignored). Every rule a token saves
   is stamped as an agent's.
+- **Templates**, in an app whose templates say what they ask ([A gallery that suggests](#a-gallery-that-suggests)):
+  `list_rules` with `templates: true` also answers each one's id, name, group, sentence and questions, and
+  `change_rules`' `start {template, answers?, name?}` adds its rule, with each answer set into the part it is about. A
+  template it doesn't know (`template_unknown`), an answer no question takes and a question left open
+  (`template_answers`) are refused before any call. In the CLI, `rule templates` and `rule start --answers`.
 - **`rule`** in the CLI: `ls`, `get`, `add` and `set` (a JSON file, or stdin), `on`, `off`, `rm`, `duplicate`,
   `test` and `run` (`--tab`), and `log` (`--rule`, `--limit`), over the same run. `guide rules` says how.
 - **An api failure** once a change has landed answers the same way, naming what was applied, so the list is never sent

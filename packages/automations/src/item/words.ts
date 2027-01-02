@@ -6,7 +6,7 @@ import { AUTOMATION_ACTIONS_MAX, AUTOMATION_CONDITIONS_MAX } from '../limits';
 import type { AutomationPerson } from '../types';
 import { AUTOMATION_SHARED_VALUE_NAMES } from '../values';
 import { waitWords, type RuleSentencePart } from '../words';
-import type { ItemKinds } from './kinds';
+import { offered, type ItemKinds } from './kinds';
 import { UNPICKED_NAMES, type ItemNames, type ItemRefKind } from './names';
 import { refsOf, type ItemOwnRef, type ItemRef } from './refs';
 import { ITEM_RESUME_EVENT, type ItemEvent, type ItemPart, type ItemRuleBody } from './types';
@@ -75,7 +75,8 @@ export function itemRuleFormat(kinds: ItemKinds): {
   conditions: string;
   steps: string;
 } {
-  const personless = kinds.triggers.filter((t) => t.personless).map((t) => t.kind);
+  const triggers = offered(kinds.triggers);
+  const personless = triggers.filter((t) => t.personless).map((t) => t.kind);
   const values = [
     ...kinds.values.map(
       (v) =>
@@ -86,14 +87,15 @@ export function itemRuleFormat(kinds: ItemKinds): {
   ];
   return {
     trigger:
-      `What starts the rule, exactly one: ${kinds.triggers.map((t) => t.format).join('; ')}. ` +
+      `What starts the rule, exactly one: ${triggers.map((t) => t.format).join('; ')}. ` +
       `Nobody is behind ${personless.join(', ')}: such a rule holds no who condition and no email to "trigger".`,
     conditions:
       `Up to ${AUTOMATION_CONDITIONS_MAX}, every one must hold: ` +
       `${kinds.conditions.map((c) => c.format).join('; ')}. Defaults to none.`,
     steps:
-      `Up to ${AUTOMATION_ACTIONS_MAX} actions, run in order: ${kinds.actions.map((a) => a.format).join('; ')}. ` +
-      `A step's text may hold values: ${values.join(', ')}.`,
+      `Up to ${AUTOMATION_ACTIONS_MAX} actions, run in order: ${offered(kinds.actions)
+        .map((a) => a.format)
+        .join('; ')}. ` + `A step's text may hold values: ${values.join(', ')}.`,
   };
 }
 

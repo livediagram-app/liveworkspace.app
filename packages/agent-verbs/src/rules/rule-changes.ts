@@ -19,6 +19,7 @@ import {
 } from './rule-listing';
 import { namedRuleBody } from './rule-names';
 import type { RuleRefusal } from './rule-refusals';
+import { starterBody, type RuleStart, type RuleStarter } from './rule-starters';
 import type { ItemListedRule, ItemRulesList } from './rule-state';
 
 // A rule's body as an agent writes it: the engine's rule body, its tabs and people by id or name, the conditions,
@@ -40,7 +41,8 @@ export type RuleChange =
   | ({ op: 'set'; rule: string } & RuleParts)
   | { op: 'on' | 'off' | 'delete' | 'duplicate'; rule: string }
   | { op: 'test'; rule: string | RuleBodyInput; tab?: string }
-  | { op: 'run'; rule: string; tab?: string };
+  | { op: 'run'; rule: string; tab?: string }
+  | ({ op: 'start' } & RuleStart);
 
 // The time zone an agent's rule takes when it names none.
 export const AGENT_RULE_TIME_ZONE = 'UTC';
@@ -101,6 +103,8 @@ export type RuleChangesInput = {
   // What the product calls the item, for a refusal's words.
   word: string;
   ruleRefusalOf: (err: unknown) => RuleRefusal | null;
+  // The product's ready-made rules, where it has some an agent may start.
+  starters?: readonly RuleStarter[] | undefined;
 };
 
 /** Applies `changes` in order; a refusal stops the rest. Each write's answer replaces the rule it held. */
@@ -129,6 +133,10 @@ export async function applyRuleChanges(
   };
   const write = async (path: string, method: string, body?: unknown) =>
     keep((await send<AutomationRuleResponse<ItemRule, ItemRef>>(path, method, body)).rule);
+  const add = async (body: RuleBodyInput) => {
+    const rule = await write('', 'POST', namedRuleBody(fullBody(body), list));
+    applied.push(`+ rule ${rule.id} "${rule.name}" (${onOff(rule)})${attention(rule)}`);
+  };
   const tried = (verb: string, name: string, tab: { name: string } | undefined, run: ItemRun) => {
     runs.push(listedRun(run));
     applied.push(`${verb} "${name}"${tab ? ` on tab "${tab.name}"` : ''}: ${runResultWords(run)}`);
@@ -136,11 +144,16 @@ export async function applyRuleChanges(
   for (const change of changes) {
     try {
       switch (change.op) {
-        case 'add': {
-          const rule = await write('', 'POST', namedRuleBody(fullBody(change.rule), list));
-          applied.push(`+ rule ${rule.id} "${rule.name}" (${onOff(rule)})${attention(rule)}`);
+        case 'add':
+          await add(change.rule);
           break;
-        }
+        case 'start':
+          await add(
+            held(
+              starterBody(change, input.starters ?? [], { ...list, rules }, AGENT_RULE_TIME_ZONE),
+            ),
+          );
+          break;
         case 'set': {
           const { op: _op, rule: ref, ...parts } = change;
           const r = ruleOf(ref);

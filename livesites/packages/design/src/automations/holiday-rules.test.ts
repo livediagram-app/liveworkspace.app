@@ -12,7 +12,6 @@ import {
 } from './holiday-rules';
 import { KINDS } from './kinds';
 import { isTimedRule, partsOfStep, stepAsks } from './timed';
-import { SITE_TEMPLATES } from './templates';
 
 const NOW = Date.parse('2026-12-01T10:00:00Z');
 const form = (over: Partial<TimedForm> = {}): TimedForm => ({
@@ -138,13 +137,13 @@ describe('what a step may hold', () => {
   });
 });
 
-it('every ready-made timed rule is one the api takes', () => {
-  for (const id of ['holidays', 'sale', 'event-finished', 'update-from-plan', 'offer-dates']) {
-    const template = SITE_TEMPLATES.find((t) => t.id === id)!;
-    const { body } = template.build({ timeZone: 'UTC' } as never);
-    expect(isTimedRule(body), id).toBe(true);
-    const read = readItemRule(body, KINDS);
-    // A section still to pick is the one thing left to the person.
-    if (id !== 'offer-dates') expect(read, id).toHaveProperty('body');
-  }
+it('a section shown for the same dates is part of the form', () => {
+  const section = { kind: 'show_section', section: 's2', show: true, live: true } as const;
+  const rule = timedRule('Sale or Offer', form({ section, parts: [] }), made);
+  expect(rule.steps.map((s) => s.kind)).toEqual(['show_notice', 'show_section']);
+  expect(readItemRule(rule, KINDS)).toHaveProperty('body');
+  expect(timedFormOf(rule)).toEqual(form({ section, parts: [] }));
+  expect(problem({ notice: null, section, parts: [] })).toBeNull();
+  // One that changes the draft is no timed change.
+  expect(timedFormOf({ ...rule, steps: [{ ...section, live: false }] })).toBeNull();
 });

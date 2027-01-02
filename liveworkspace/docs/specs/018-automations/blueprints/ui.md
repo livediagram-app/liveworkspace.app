@@ -50,11 +50,16 @@ packages/automations-ui/
     automations-tools-item.tsx  the footer's Tools row
     glyphs.tsx              the bolt, the step tile, the icons of the steps every app has, Automation's disc
     AutomationsDialog.tsx   the screen: header, tabs, the tab's body or the builder, Discard Changes?, kept rules
+    rule-acts.ts            what a rule's row and menu do, and a template turned on, each with its toast
     ScreenTabs.tsx          Rules · n, Audit Trail, Templates, Connections, then an app's own
     ConnectionsTab.tsx      the Connections tab over @liveworkspace/settings-ui/connections
     RulesList.tsx RuleRow.tsx RuleMenu.tsx RuleFilters.tsx RulesEmpty.tsx NewRuleMenu.tsx SentenceChips.tsx
     RunLog.tsx RunRow.tsx RunSteps.tsx RunsMeter.tsx RefreshButton.tsx run-words.ts screen-clock.ts
     TemplatesGallery.tsx TemplateScene.tsx scene-parts.tsx
+    guided/                 the gallery that suggests, for a kit with `templates.guided` ("The suggesting gallery"):
+                            types.ts, GuidedScreen.tsx (lazy), GuidedGallery.tsx, TemplatePicture.tsx, TemplateWindow.tsx,
+                            question-fields.tsx, ChannelField.tsx, NeedCard.tsx, use-setup.ts, template-search.ts,
+                            kept-answers.ts
     DescribeRuleDialog.tsx DraftedNote.tsx AiNote.tsx
     RuleBuilder.tsx RuleSteps.tsx StepCard.tsx StepMenu.tsx StepAddButtons.tsx StepPanel.tsx StepDrawer.tsx
     RuleDetails.tsx RuleDrawer.tsx PhoneRuleChrome.tsx rule-draft.ts rule-context.tsx refusal-words.ts
@@ -346,6 +351,8 @@ export interface AutomationsTemplates<Outline, Body extends RuleBody> {
   build: (id: string, outline: Outline, timeZone: string) => RuleStart<Body> | null;
   /** The picture at the top of its tile. */
   scene: (id: string) => ReactNode;
+  /** What makes it suggest (guided/types.ts). Without it, the chips and tiles. */
+  guided?: GuidedTemplates;
 }
 
 export interface TestDialogProps<Body extends RuleBody, Outline> {
@@ -460,7 +467,11 @@ export interface AutomationsKit<
   /** The item's connections: the index's client, the item's app, and where a guest signs in (a hook). */
   connections: { client: IndexClient; app: App; useSignInHref: () => string };
   /** Describe a Rule's example chips and the box's placeholder. */
-  describe: { examples: readonly { label: string; text: string }[]; placeholder: string };
+  describe: {
+    /** `template`: the one whose rule it is, opened at once when the words are sent as they stand. */
+    examples: readonly { label: string; text: string; template?: string }[];
+    placeholder: string;
+  };
   /** A step's text, filled in, under its panel (liveplanner: Preview on a card). */
   Preview?: ComponentType<{
     text: string;
@@ -570,6 +581,27 @@ Its host is `PlanAutomationsHost.tsx` (with `GithubReturn`), its lazy screen `Pl
 gate `PlanAutomationsGate.tsx`, its reader's sheet `PlanRuleSummarySheet.tsx`. A card's ⋯ **Run Rule**
 (`use-run-rule.ts`, `RunRuleMenu.tsx`) stays liveplanner's own.
 
+## The suggesting gallery
+
+`templates.guided` (`guided/types.ts`) turns on [A gallery that suggests](../automations.md#a-gallery-that-suggests).
+Everything in it is the app's: `here`, each group's icon and tone, `useSuggested` (a hook: heading, line, ids), the
+search's words, `picture(body)`, and optionally `useNeeds`, `useGuess`, `fields`, `open` and `emailInstead`. A kit without
+it loads none of `guided/` and draws and asks for exactly what it did (`guided.test.tsx`, `kit.test.tsx`, and
+liveplanner's own suite).
+
+- **The window holds the rule.** `TemplateWindow` keeps the body the template builds; a question's control is handed the
+  part at `at` and answers the part changed. So Open in Builder and Turn On take the same thing, and a question left open
+  is one whose `sets` are still empty (`leftToAnswer`). Controls by `kind`: `QUESTION_FIELDS`, then the app's `fields`.
+- **What is there.** `useTemplateSetup` makes two reads as the gallery opens, the item's connections and the person's
+  recent files, and the app's `useNeeds` adds its own. `ready: null` is not known, and is never called missing.
+- **Away and back.** Connecting a channel is the Connections tab with the template kept (`kept-answers.ts`, in memory, the
+  last ten); `onAdded` brings the person back once a Slack or Teams channel is there.
+- **Turned on** goes through the ordinary create and toggle, then a toast with Open Rule and Undo.
+- **Alone.** `{ view: 'templates', start, alone: true }` opens one template's window and nothing behind it, for a place
+  in the app that offers one.
+- **Finding** is `template-search.ts`: words by their starts over the name, sentence, group, steps and `words`, never a
+  pattern.
+
 ## Mounting the screen in an editor
 
 1. Add `@liveworkspace/automations-ui` to the editor (`corepack pnpm --filter <editor> add
@@ -626,6 +658,7 @@ sync, badges })` (the scope's `itemId` is the item's id; `badges` memoised).
 | File                                                               | Covers                                                                                                                                                                                                                                                                                                 |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `src/kit.test.tsx`                                                 | the seam, over `test/fake-kit.tsx`: the list, the empty state and a template, building and saving, Test Rule, a run on the Audit Trail, the Connections tab, Add a Connection… keeping the rule, Fix Connection, an app's view as a button and as a tab, a `last` step, a steady kit, the phone drawer |
+| `src/guided/*.test.ts(x)`                                          | the suggesting gallery over the fake kit: the first view, groups, search, answers, what isn't set up, the limit, No AI, and a kit that gives none of it                                                                                                                                                |
 | `src/door.test.tsx`                                                | the host, the row's count and amber, the gate, `?automations=1`, the sync gate's copy                                                                                                                                                                                                                  |
 | `src/door-lazy-load.test.ts`                                       | what the door reaches                                                                                                                                                                                                                                                                                  |
 | `src/rule-draft.test.ts`                                           | every edit op over open kinds, 100%                                                                                                                                                                                                                                                                    |

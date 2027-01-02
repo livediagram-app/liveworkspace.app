@@ -22,6 +22,7 @@ import type {
   RuleSentencePart,
 } from '@liveworkspace/automations';
 import type { AutomationRefusal, AutomationsClient } from './automations-client';
+import type { GuidedTemplates } from './guided/types';
 import type { ListedRule, ListedRun, RuleBody, RuleStart, RunLine } from './types';
 import type { ValueGroup } from './value-groups';
 
@@ -308,6 +309,9 @@ export interface AutomationsTemplates<Outline, Body extends RuleBody> {
   build: (id: string, outline: Outline, timeZone: string) => RuleStart<Body> | null;
   /** The picture at the top of its tile. */
   scene: (id: string) => ReactNode;
+  /** With it, the gallery suggests, searches and sets a template up in a window of its own (automations.md "A gallery
+   *  that suggests"). Without it, chips over tiles that open the builder. */
+  guided?: GuidedTemplates;
 }
 
 export interface TestDialogProps<Body extends RuleBody, Outline> {
@@ -423,7 +427,8 @@ export interface AutomationsKit<
   connections: { client: IndexClient; app: App; useSignInHref: () => string };
   /** Describe a Rule's example chips and the box's placeholder. */
   describe: {
-    examples: readonly { label: string; text: string }[];
+    /** `template`: the one the example is: sent as it stands, it opens that template's own rule, with no AI asked. */
+    examples: readonly { label: string; text: string; template?: string }[];
     placeholder: string;
     /** The app's own window for a drafted rule (livesites: Closed for the Holidays): true once it has opened it, and
      *  the screen closes; else the draft opens in the builder. */

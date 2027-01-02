@@ -7,7 +7,16 @@ import { track } from '@/lib/telemetry';
 
 export type TimedOpen =
   /** Closed for the Holidays, and a part changed between two dates: one window. `rule`: the one it changes. */
-  | { kind: 'form'; form: 'holidays' | 'part'; rule?: string; start?: Partial<TimedForm> }
+  | {
+      kind: 'form';
+      form: 'holidays' | 'part';
+      rule?: string;
+      start?: Partial<TimedForm>;
+      /** The ready-made rule it opens as, which names the window and the rule. */
+      name?: string;
+      /** The words its opening hours become, where the site has some to start on. */
+      hours?: string;
+    }
   /** A showing change's card, from its notice on the page. */
   | { kind: 'card'; rule: string };
 export type Picked = {
