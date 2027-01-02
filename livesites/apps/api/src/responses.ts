@@ -24,11 +24,6 @@ import type { PutAwayAnswers } from '@liveworkspace/index-app';
 export const CORS_HEADERS = withPatch(
   corsHeaders({
     allowHeaders: [
-      // Image upload's own headers (docs/specs/009-elements/images.md).
-      'X-Image-Sha256',
-      'X-Image-Width',
-      'X-Image-Height',
-      'X-Image-Original-Name',
       // Take Offline and Sync Site declare themselves with the conversion header.
       SITE_CONVERSION_HEADER,
       CHANGESET_SEEN_HEADER,

@@ -21,11 +21,6 @@ import type { PutAwayAnswers } from '@liveworkspace/index-app';
 // stale-builds.md) and the tab revision as an ETag (docs/specs/024-agents/agent-changesets.md).
 export const CORS_HEADERS = corsHeaders({
   allowHeaders: [
-    // Image upload's own headers (docs/specs/009-elements/images.md).
-    'X-Image-Sha256',
-    'X-Image-Width',
-    'X-Image-Height',
-    'X-Image-Original-Name',
     // Take Offline and Sync Diagram declare themselves with the conversion header; the first tab read carries
     // the open marker.
     DOCUMENT_CONVERSION_HEADER,

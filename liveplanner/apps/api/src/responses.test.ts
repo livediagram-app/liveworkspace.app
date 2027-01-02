@@ -27,7 +27,10 @@ describe('CORS_HEADERS', () => {
     expect(allowHeaders).toContain('X-Index-Grant');
     expect(allowHeaders).not.toContain('X-Owner-Id');
     expect(allowHeaders).toContain('X-Share-Code');
-    expect(allowHeaders).not.toContain('X-Image');
+    expect(allowHeaders).toContain('X-Image-Sha256');
+    expect(allowHeaders).toContain('X-Image-Width');
+    expect(allowHeaders).toContain('X-Image-Height');
+    expect(allowHeaders).toContain('X-Image-Original-Name');
     expect(allowHeaders).toContain('Content-Type');
   });
 
