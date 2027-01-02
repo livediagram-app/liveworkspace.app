@@ -30,6 +30,8 @@ export type RoomSocket = {
 export type CliIo = {
   env: Readonly<Record<string, string | undefined>>;
   stdout: (text: string) => void;
+  // A file's bytes to stdout, untouched; resolves once stdout has taken them, so a slow pipe never cuts the end off.
+  stdoutBytes: (data: Uint8Array) => Promise<void>;
   stderr: (text: string) => void;
   readStdin: () => Promise<string>;
   stdinIsTTY: boolean;

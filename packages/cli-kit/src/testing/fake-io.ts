@@ -59,6 +59,8 @@ export type Route = (
 
 export type FakeIo = CliIo & {
   out: () => string;
+  // What was written to stdout as bytes (a file from `api`).
+  outBytes: () => Uint8Array;
   err: () => string;
   fileMap: Map<string, { data: string; mode: number }>;
   // Files written as bytes.
@@ -110,6 +112,7 @@ export function fakeIo(
 ): FakeIo {
   let out = '';
   let err = '';
+  const written: Uint8Array[] = [];
   const fileMap = new Map(
     Object.entries(options.files ?? {}).map(([k, v]) => [k, { data: v, mode: 0o600 }]),
   );
@@ -132,6 +135,7 @@ export function fakeIo(
     // Quiet by default: a suite about the usage count turns it on with <PREFIX>_TELEMETRY: '1'.
     env: { [`${product.envPrefix}_TELEMETRY`]: '0', ...options.env },
     stdout: (text) => void (out += text),
+    stdoutBytes: async (data) => void written.push(data),
     stderr: (text) => void (err += text),
     readStdin: async () => options.stdin ?? '',
     stdinIsTTY: options.stdinIsTTY ?? false,
@@ -239,6 +243,7 @@ export function fakeIo(
     interrupt: () => [...interrupts].forEach((h) => h()),
     prompts,
     background,
+    outBytes: () => new Uint8Array(Buffer.concat(written)),
     out: () => out,
     err: () => err,
     fileMap,

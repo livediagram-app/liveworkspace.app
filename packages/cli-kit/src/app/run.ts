@@ -21,6 +21,7 @@ import type { CliProduct } from '../product';
 import { readConfig, resolveProfile, type Profile } from '../profiles';
 import { transport } from '../transport';
 import { isBelow, upgradeHint } from '../version';
+import { isFileAnswer, writeFileAnswer } from './answer';
 import { failureOf } from './failure-of';
 import {
   callApi,
@@ -301,7 +302,8 @@ export function createRun<Io extends CliIo, Tab, Prepared = null>(
         );
       }
       const value = await pending;
-      io.stdout(render(verb, value, globals.mode));
+      if (isFileAnswer(value)) await writeFileAnswer(value, { io, name: product.name, argv, json });
+      else io.stdout(render(verb, value, globals.mode));
       const code = exitOf(verb, value);
       log(`exit ${code}`);
       const reporting = reported.current;
