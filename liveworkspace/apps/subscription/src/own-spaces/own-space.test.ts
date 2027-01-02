@@ -18,6 +18,7 @@ import { SUBSCRIPTION_COLUMNS } from '../subscriptions/store';
 import { sweepSubscriptions } from '../sweep';
 import { accountsStub, asApp, call, DAY, fromPage, rowOf, signer, type Signer } from '../test-kit';
 import { testDb, type TestDb } from '../test-sqlite-d1';
+import { withRetired } from '../retired-limits';
 
 const START = Date.UTC(2027, 0, 10, 12);
 const MONTH = Date.UTC(2027, 1, 10, 12);
@@ -210,7 +211,7 @@ describe('converting a My Work that is on Pro', () => {
         owner,
         tier: 'pro',
         seats: 3,
-        limits: limitsFor('pro', 3),
+        limits: withRetired(limitsFor('pro', 3)),
       });
     expect(await spend(OLD)).toMatchObject({ ok: true, used: 41, tier: 'pro' });
     expect(await spend(NEW)).toMatchObject({ ok: true, used: 42, tier: 'pro' });

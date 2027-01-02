@@ -226,8 +226,7 @@ async function createPerson(ctx: RouteContext, personId: string): Promise<Respon
   if (!name) return badRequest('name');
   const details = readDetails(body.details ?? {});
   if (!details.ok) return badRequest(details.why);
-  // The scale is a plan's to allow, so it is set on the person once they exist.
-  const { scale: _scale, ...given } = details.details;
+  const given = details.details;
   if (ctx.token && isBoard(given.actionsTo)) return forbidden('needs_a_person');
   const intoTeam = typeof body.teamId === 'string' && !isOwn(body.teamId) ? body.teamId : null;
   const space = { level: 'edit' as const, team: intoTeam };

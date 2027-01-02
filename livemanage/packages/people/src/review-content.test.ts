@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SCALE } from './reviews';
-import { readReview, scaleAllowed } from './review-content';
+import { readReview } from './review-content';
 
 const full = {
   title: 'Year review',
@@ -50,15 +49,5 @@ describe('what a review holds', () => {
     expect(why({ pinned: 'a' })).toBe('pinned');
     expect(why({ pinned: [4] })).toBe('pinned');
     expect(why({ pinned: Array.from({ length: 51 }, (_, i) => String(i)) })).toBe('pinned');
-  });
-});
-
-describe('Free and Pro', () => {
-  it('allows a custom scale on Pro, and always the default or the one already in use', () => {
-    const own = ['No', 'Yes'];
-    expect(scaleAllowed(own, DEFAULT_SCALE, true)).toBe(true);
-    expect(scaleAllowed(own, DEFAULT_SCALE, false)).toBe(false);
-    expect(scaleAllowed([...DEFAULT_SCALE], own, false)).toBe(true);
-    expect(scaleAllowed([...own], own, false)).toBe(true);
   });
 });

@@ -294,7 +294,7 @@ export const articles: Article[] = [
     slug: 'people-limits',
     title: 'Free and Pro Limits',
     description:
-      'People, records and actions have no limit on Free. Pro removes the limit of two reviews a person and adds your own rating scale.',
+      'People, records and actions have no limit on Free. Pro removes the limit of 2 performance reviews for each person.',
     keywords: 'limits free pro plan price pricing quota maximum how many upgrade downgrade',
     category: 'People',
     categorySlug: 'people',
@@ -458,9 +458,9 @@ export const articles: Article[] = [
     slug: 'rating-scales',
     title: 'Ratings and Your Own Scale',
     description:
-      'Rate from 1 to 5, or on Pro set your own scale for a person: 2 to 10 steps, each with your own label.',
+      'Rate from 1 to 5, or set your own scale for a person: 2 to 10 steps, each with your own label.',
     keywords:
-      'rating score scale custom customise labels grade 1 to 5 well below outstanding strong pro',
+      'rating score scale custom customise labels grade 1 to 5 well below outstanding strong',
     category: 'Reviews',
     categorySlug: 'reviews',
     apps: ['livemanage'],

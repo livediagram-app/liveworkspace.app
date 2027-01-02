@@ -19,7 +19,6 @@ import {
   REVIEWS_MAX,
   REVIEW_STATUSES,
   reviewStatus,
-  scaleAllowed,
   summaryEmail,
   summaryFacts,
   type ConnectedFile,
@@ -51,7 +50,7 @@ import {
 export type Ask = { method: string; path: readonly string[]; body?: unknown };
 export type AskContext = {
   now: number;
-  /** What the owner's plan allows. */ limits: { reviews: number | null; ownScale: boolean };
+  /** What the owner's plan allows. */ limits: { reviews: number | null };
   newId: () => string;
   /** Who keeps the file, for the email's own preview. */
   keeper: string | null;
@@ -118,15 +117,13 @@ const changePerson: Route = ({ store, caller, body, context }) => {
   if (!name) return invalid('name');
   const read = readDetails(body.details ?? {});
   if (!read.ok) return invalid(read.why);
-  const { scale, email, actionsTo } = read.details;
+  const { email, actionsTo } = read.details;
   // Changing it would send the next summary somewhere its writer never saw.
   const readdressed = email !== undefined && head.details.email && email !== head.details.email;
   // Everyone who can open that plan would read each action.
   const toABoard =
     isBoard(actionsTo) && JSON.stringify(actionsTo) !== JSON.stringify(head.details.actionsTo);
   if (caller.agent !== null && (readdressed || toABoard)) return NEEDS_A_PERSON;
-  if (scale && !scaleAllowed(scale, head.details.scale, context.limits.ownScale))
-    return refuse(402, 'scale_limit');
   store.saveHead(name, { ...head.details, ...read.details }, context.now);
   const { version, details } = store.head()!;
   return answer(200, { version, name, details });

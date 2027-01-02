@@ -5,9 +5,8 @@ import { proOn } from '@liveworkspace/subscription-ui/flag';
 export const PRO = proOn();
 
 export const REVIEWS_PLAN = PRO
-  ? ' The free plan holds two reviews for each person, and Pro lifts that.'
+  ? ' The free plan holds 2 performance reviews for each person, and Pro lifts that.'
   : '';
-export const SCALE_PLAN = PRO ? ' Changing the scale is part of Pro.' : '';
 export const PRICE = PRO
-  ? 'Free for any number of people and records. Pro adds rating scales of your own and more than two reviews a person'
+  ? 'Free for any number of people and records. Pro lifts the limit of 2 performance reviews for each person'
   : 'Free to use, with a free account';

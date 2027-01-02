@@ -29,7 +29,7 @@ export const row = (label: string, us: string, them: string): ComparisonRow => (
 export const FREE_FAQ: Faq = {
   q: 'Is livemanage free?',
   a: PRO
-    ? 'It is MIT-licensed open source, and the hosted version is free for any number of people, records and actions. The free plan holds two performance reviews for each person. Pro, the liveworkspace subscription, lifts that and lets you change the rating scale. Keeping people in your account is free too. Someone kept only in your browser needs no account.'
+    ? 'It is MIT-licensed open source, and the hosted version is free for any number of people, records and actions. The free plan holds 2 performance reviews for each person. Pro, the liveworkspace subscription, lifts that. Keeping people in your account is free too. Someone kept only in your browser needs no account.'
     : 'It is MIT-licensed open source, and the hosted version is free to use. An account is free too, and someone kept only in your browser needs none.',
 };
 

@@ -39,7 +39,7 @@ export const addReview = defineOp({
   verb: 'review.add',
   title: 'Start a review',
   description:
-    'Start a performance review over a period, as a draft. The answer says how many records fall in it: read them with read_person, from and to. The Free plan keeps two reviews a person.',
+    'Start a performance review over a period, as a draft. The answer says how many records fall in it: read them with read_person, from and to. Free holds 2 for each person.',
   behaviour: 'write',
   input: { personId, start: day('The period’s first day'), end: day('Its last day'), ...content },
   output: {

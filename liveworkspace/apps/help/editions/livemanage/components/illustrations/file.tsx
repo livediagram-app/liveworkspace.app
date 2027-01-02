@@ -61,8 +61,8 @@ function OnePage() {
 export function LimitsScene() {
   const rows = [
     ['People, Records and Actions', 'No limit', 'No limit'],
-    ['Reviews for Each Person', '2', 'No limit'],
-    ['Your Own Rating Scale', 'No', 'Yes'],
+    ['Performance Reviews', '2 for each person', 'No limit'],
+    ['Your Own Rating Scale', 'Yes', 'Yes'],
   ];
   return (
     <Scene w={420} h={136}>

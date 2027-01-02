@@ -51,8 +51,8 @@ export type LimitRow = {
   /** What it counts, for someone who does not know the feature: a few short points, one line each. */
   info: readonly string[];
   unit: RowUnit;
-  /** "a day" or "a month", after the number. */
-  per?: 'a day' | 'a month';
+  /** "a day", "a month" or "for each person" (someone with a file in livemanage), after the number. */
+  per?: 'a day' | 'a month' | 'for each person';
   /** A yes or no that Free has part of: how a tier without it and a tier with it read (Reader Insights: "Last 7 days",
    *  "180 days"). Such a row is never "Not included", so no screen locks it behind Pro. */
   tierWords?: { readonly without: string; readonly with: string };
@@ -184,28 +184,16 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
   },
   {
     key: 'personReviews',
-    label: 'Reviews for a Person',
+    label: 'Performance Reviews',
     group: 'People',
     apps: ['livemanage'],
     info: [
-      'Performance reviews in one person’s file.',
-      'Everything else in the file is on every plan.',
+      'A review sums up how someone you manage did over a period, with a rating.',
+      'Counted for each person you keep a file on, not for each member.',
       'On Free, reviews past the limit stay. Nothing is deleted.',
     ],
     unit: 'count',
-    atMost: true,
-  },
-  {
-    key: 'ownRatingScale',
-    label: 'Your Own Rating Scale',
-    group: 'People',
-    apps: ['livemanage'],
-    info: [
-      'Rename, add or remove the ratings a review uses.',
-      'Every plan has the 1 to 5 scale.',
-      'On Free, a scale you already use stays.',
-    ],
-    unit: 'included',
+    per: 'for each person',
   },
   {
     key: 'aiCreditsPerMonth',

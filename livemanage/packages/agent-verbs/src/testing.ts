@@ -120,7 +120,7 @@ export function fakePeople({
       store,
       { method: request.method, path: rest, body },
       { id: ME, name: 'Olive', agent: 'Claude', level },
-      { now: TODAY, limits: { reviews, ownScale: false }, newId, keeper: 'Olive' },
+      { now: TODAY, limits: { reviews }, newId, keeper: 'Olive' },
     );
     return Response.json(done.body, { status: done.status });
   }

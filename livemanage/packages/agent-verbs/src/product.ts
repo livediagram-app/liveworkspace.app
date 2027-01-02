@@ -61,8 +61,7 @@ const SAID: Readonly<Record<string, string>> = {
   automation_needs_a_person: HUMAN,
   forbidden: 'your access to this person doesn’t allow that.',
   reviews_limit:
-    'this person has as many reviews as the Free plan keeps. Nothing was changed; Pro has no limit.',
-  scale_limit: 'your own rating scale is part of Pro. The usual 1 to 5 can always be used.',
+    'Free holds 2 performance reviews for each person, and this person has them. Nothing was changed; Pro has no limit.',
   unrated: 'a review needs a rating before it is completed.',
   'off-scale': 'that rating isn’t on this person’s scale.',
   review_completed: 'a completed review is only changed by reopening it: set its status first.',

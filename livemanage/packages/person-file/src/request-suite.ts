@@ -1,7 +1,7 @@
 // Every role against every request, run on each kind of store: the object's SQLite and the browser's own copy.
 import { describe, expect, it } from 'vitest';
 import type { PersonDTO, RecordDTO, ReviewDTO } from '@livemanage/api-schema';
-import { readFile, writeFile, type Level } from '@livemanage/people';
+import { DEFAULT_SCALE, readFile, writeFile, type Level } from '@livemanage/people';
 import { personRequest, type Ask } from './request';
 import type { PersonRows } from './rows';
 import { CATCHUP, OWNER, PAT, caller } from './testing';
@@ -21,7 +21,7 @@ function ask(
   const request: Ask = { method, path: path.split('/').filter(Boolean), body };
   return personRequest(store, request, caller(level, id, agent ?? null), {
     now: NOW,
-    limits: { reviews: pro ? null : 2, ownScale: pro },
+    limits: { reviews: pro ? null : 2 },
     keeper: 'Olive Owner',
     newId: () =>
       `new${store.count('records') + store.count('reviews') + store.count('reminders') + store.count('files')}`,
@@ -487,10 +487,9 @@ export function requestSuite(testPerson: () => PersonRows) {
         body: { status: 'completed' },
       });
       const scale = store.review(review)!.scale;
-      expect(
-        ask(store, 'edit', 'PATCH', '', { details: { scale: ['No', 'Yes'] } }, { pro: true })
-          .status,
-      ).toBe(200);
+      expect(ask(store, 'edit', 'PATCH', '', { details: { scale: ['No', 'Yes'] } }).status).toBe(
+        200,
+      );
       expect(store.review(review)).toMatchObject({ scale, content: { rating: 4 } });
       expect(scale).toHaveLength(5);
     });
@@ -511,7 +510,7 @@ export function requestSuite(testPerson: () => PersonRows) {
         body: { status: 'in-progress', scale: expect.any(Array) as unknown },
       });
     });
-    it('on Free holds two a person and only the default scale; Pro has no limit', () => {
+    it('on Free holds two a person; Pro has no limit', () => {
       const { store } = filled();
       const start = (pro: boolean) =>
         ask(store, 'edit', 'POST', 'reviews', { content: REVIEW }, { pro });
@@ -521,12 +520,21 @@ export function requestSuite(testPerson: () => PersonRows) {
         body: { error: 'reviews_limit', used: 2, max: 2 },
       });
       expect(start(true).status).toBe(201);
-      const scale = (pro: boolean) =>
-        ask(store, 'edit', 'PATCH', '', { details: { scale: ['No', 'Yes'] } }, { pro });
-      expect(scale(false)).toMatchObject({ status: 402, body: { error: 'scale_limit' } });
-      expect(scale(true).status).toBe(200);
-      // Pro has ended: the scale in use stays, and saving it again is no change.
-      expect(scale(false).status).toBe(200);
+    });
+    it('a scale of one’s own is set, changed and reset on Free, by a person or an assistant', () => {
+      const { store } = filled();
+      const scale = (next: readonly string[], options: Options = {}) =>
+        ask(store, 'edit', 'PATCH', '', { details: { scale: next } }, options);
+      // Set while the space had Pro, then used and changed once it is back on Free.
+      expect(scale(['Low', 'High'], { pro: true }).status).toBe(200);
+      for (const options of [{}, { agent: 'Claude' }])
+        for (const next of [['Low', 'High'], ['No', 'Nearly', 'Yes'], DEFAULT_SCALE]) {
+          expect(scale(next, options)).toMatchObject({
+            status: 200,
+            body: { details: { scale: next } },
+          });
+          expect(store.head()!.details.scale).toEqual(next);
+        }
     });
   });
 

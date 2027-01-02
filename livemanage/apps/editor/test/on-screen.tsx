@@ -60,7 +60,7 @@ export function onScreen(children: ReactNode, shown: Shown = {}) {
         { ...ME, agent: null, level },
         {
           now: Date.parse(`${TODAY}T10:00:00Z`),
-          limits: { reviews: null, ownScale: true },
+          limits: { reviews: null },
           newId: () => `new${++ids}`,
           keeper: null,
         },

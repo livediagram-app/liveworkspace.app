@@ -682,7 +682,7 @@ const customDomainsArt = (
   </Art>
 );
 
-/** Reviews for a Person: finished reviews in a stack, each with its rating. */
+/** Performance Reviews: finished reviews in a stack, each with its rating. */
 const personReviewsArt = (
   <Art label="Finished reviews, each with its rating">
     {[
@@ -699,25 +699,6 @@ const personReviewsArt = (
   </Art>
 );
 
-/** Your Own Rating Scale: the steps of a scale, one of them chosen. */
-const ownRatingScaleArt = (
-  <Art label="A rating scale with one step chosen">
-    {[0, 1, 2, 3, 4].map((i) => (
-      <g key={i}>
-        <rect
-          x={26 + i * 44}
-          y="40"
-          width="36"
-          height="28"
-          rx="7"
-          className={i === 3 ? BRAND : SOFT}
-        />
-        <rect x={31 + i * 44} y="78" width="26" height="4" rx="2" className={LINE} />
-      </g>
-    ))}
-  </Art>
-);
-
 const LIMIT_ART: Record<LimitKey, ReactNode> = {
   automationRunsPerMonth: runsArt,
   spaceMembers: spaceMembersArt,
@@ -731,7 +712,6 @@ const LIMIT_ART: Record<LimitKey, ReactNode> = {
   githubDiagrams: githubDiagramsArt,
   readerInsights: readerInsightsArt,
   personReviews: personReviewsArt,
-  ownRatingScale: ownRatingScaleArt,
   aiCreditsPerMonth: aiCreditsArt,
   ownAiKey: ownAiKeyArt,
   imageStorageBytes: imageStorageArt,

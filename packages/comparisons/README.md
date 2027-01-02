@@ -259,8 +259,8 @@ livedocuments' page.
   cycles, engagement surveys, goals or HR records; no formulas (Sheets) and no free-form page (Docs).
 - **Never claimed**: that the person is told or can answer, shared meetings, AI that reads a file without being asked, embeds, a public link, a
   Community post, or an importer from any of them.
-- **Our price, straight**: people, records and actions have no limit; the free plan holds two reviews a person, and Pro
-  lifts that and adds custom rating scales.
+- **Our price, straight**: people, records and actions have no limit; the free plan holds 2 performance
+  reviews for each person, and Pro lifts that. A rating scale of your own is free.
 - **Competitor facts are category and well-known capabilities only**: no prices, limits, plan names or numbers, and no
   superlatives.
 - **Words**: the item is a **Person**, and the reader is "you", never "the manager".

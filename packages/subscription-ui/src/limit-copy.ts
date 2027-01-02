@@ -22,7 +22,8 @@ export function limitReachedSentence(row: LimitRow, limit: number): string {
     return `${row.label}: today’s limit of ${amount} is reached. The count starts again tomorrow.`;
   if (row.per === 'a month')
     return `${row.label}: this month’s limit of ${amount} is reached. The count starts again next month.`;
-  return `${row.label}: the limit of ${amount} is reached.`;
+  const each = row.per ? ` ${row.per}` : '';
+  return `${row.label}: the limit of ${amount}${each} is reached.`;
 }
 
 /** "Automation Runs: 45 left today." */

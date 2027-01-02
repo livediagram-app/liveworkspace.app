@@ -50,7 +50,7 @@ Write it, and pin the records that show it:
   livemanage review set "Priya Nair" 1e7d --version-read 1 --strengths "Calm under pressure" --pin 9c2e
 
 Completing it needs a rating, and keeps the scale as it is that day. To change a completed review,
-set --status in-progress first. Free keeps two reviews a person.`,
+set --status in-progress first. Free holds 2 performance reviews for each person.`,
   },
   rules: {
     summary: 'list, add, test and run Automations rules',

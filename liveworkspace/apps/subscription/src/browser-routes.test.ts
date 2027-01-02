@@ -818,6 +818,14 @@ describe('Ask an Admin', () => {
     expect((await ask('t:team_2')).body).toEqual({ sent: true, askedAt: NOW + DAY });
   });
 
+  it('takes a request naming a limit that is no more, as naming none', async () => {
+    expect((await ask('t:team_2', ada, 'ownRatingScale')).body).toEqual({
+      sent: true,
+      askedAt: NOW,
+    });
+    expect(rows()).toMatchObject([{ limit_key: null }]);
+  });
+
   it('keeps a long name cut to its cap, never inside an emoji', async () => {
     accounts.state.teams.team_2![1]!.name = `${'a'.repeat(119)}😀 more`;
     await ask('t:team_2');

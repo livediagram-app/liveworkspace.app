@@ -10,13 +10,11 @@ import { usePersonPage } from './context';
 import { FormDialog } from './Form';
 import { scaleHeroArt } from './hero-art';
 import * as Icon from './icons';
-import { PlanLimit } from './PlanLimit';
 
 export function ScaleDialog({ onClose }: { onClose: () => void }) {
   const { person, act } = usePersonPage();
   const toast = useToast();
   const [labels, setLabels] = useState<string[]>([...person.details.scale]);
-  const [limited, setLimited] = useState(false);
   const typed = labels.map((l) => l.trim());
   const twice = new Set(typed.map((l) => l.toLowerCase())).size < typed.length;
   const wrong = typed.some((l) => !l)
@@ -30,8 +28,7 @@ export function ScaleDialog({ onClose }: { onClose: () => void }) {
       track('Review', 'Changed', 'Scale');
       return onClose();
     }
-    if (answer.status === 402) setLimited(true);
-    else toast.error(refusalWords(answer));
+    toast.error(refusalWords(answer));
   };
   return (
     <FormDialog
@@ -44,7 +41,6 @@ export function ScaleDialog({ onClose }: { onClose: () => void }) {
       onSave={() => void save()}
       onClose={onClose}
     >
-      {limited ? <PlanLimit limitKey="ownRatingScale" used={0} /> : null}
       {labels.map((label, i) => (
         // A step is known by its place, which is its rating.
         <div key={i} className="flex items-center gap-2">

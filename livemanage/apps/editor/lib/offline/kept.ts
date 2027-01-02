@@ -120,7 +120,7 @@ export async function askKept(
       {
         now,
         // Paid limits are an account's; nothing kept here is counted against one.
-        limits: { reviews: null, ownScale: true },
+        limits: { reviews: null },
         newId: () => crypto.randomUUID(),
         keeper: null,
       },
