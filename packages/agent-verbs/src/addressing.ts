@@ -238,7 +238,8 @@ export function createAddressing<N extends string>({
     doc: string,
     log: AddressLog = silent,
   ): TabSummary {
-    const ordered = [...tabs].sort((a, b) => a.orderIndex - b.orderIndex);
+    // A tab a one-tab share link keeps back is not there: neither matched nor offered.
+    const ordered = tabs.filter((t) => !t.outOfScope).sort((a, b) => a.orderIndex - b.orderIndex);
     const refs = shortestUniquePrefixes(ordered.map((t) => t.id));
     const candidates = ordered.map((t) => ({
       ref: refs.get(t.id)!,

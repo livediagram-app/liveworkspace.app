@@ -3,8 +3,6 @@
 // refused with every tab's name beside its id, a call spent to learn what the name said. Shared by the MCP tools
 // (@liveworkspace/mcp-kit/tab-named) and the verbs both doors run (change_pages, add_sheet, add_board).
 
-import { VerbRefusal } from './define';
-
 type ReachableTab = { readonly outOfScope?: boolean; readonly connection?: unknown };
 
 /** The tab a call acts on when it names none: the file's first tab the caller reaches, past a connected tab, which
@@ -15,20 +13,11 @@ export const defaultTabOf = <T extends ReachableTab>(tabs: readonly T[]): T | un
 type NamedTab = { readonly id: string; readonly name: string; readonly outOfScope?: boolean };
 
 /** The id of the tab `given` names, by id first, else by a name one tab alone has (any case); undefined for none. A tab
- *  outside the one a tab's own share link opens is refused in words: the file lists it with no name. */
+ *  outside the one a tab's own share link opens is none, like one that does not exist. */
 export function tabIdNamed(tabs: readonly NamedTab[], given: string): string | undefined {
-  const byId = tabs.find((t) => t.id === given);
-  if (byId?.outOfScope) {
-    const open = tabs.find((t) => !t.outOfScope);
-    throw new VerbRefusal({
-      status: 403,
-      code: 'tab_not_shared',
-      message: `That tab is not shared: the share link opens ${open ? `"${open.name}" (${open.id})` : 'one tab'} alone.`,
-      hint: 'leave the tab out to read the one that is shared',
-    });
-  }
-  if (byId) return given;
+  const reachable = tabs.filter((t) => !t.outOfScope);
+  if (reachable.some((t) => t.id === given)) return given;
   const key = given.trim().toLowerCase();
-  const named = tabs.filter((t) => t.name.trim().toLowerCase() === key);
+  const named = reachable.filter((t) => t.name.trim().toLowerCase() === key);
   return named.length === 1 ? named[0]!.id : undefined;
 }

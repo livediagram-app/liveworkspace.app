@@ -11,4 +11,5 @@ export const { clientFor, apiFetch, apiJson, apiText, postTelemetry, reportApiFa
     product: 'liveknowledge',
     agentHeaders: MCP_AGENT_HEADERS,
     errorTypeToken,
+    oneTab: { noun: 'document', collection: 'documents' },
   });

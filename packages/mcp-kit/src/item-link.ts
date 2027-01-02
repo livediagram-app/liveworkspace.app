@@ -6,6 +6,7 @@ import { AddressError, type FileUrl } from '@liveworkspace/agent-verbs/addressin
 import { wordOf, type AgentProduct } from '@liveworkspace/agent-verbs/product';
 import { ApiError } from '@liveworkspace/api-client';
 import type { Env } from './env';
+import { openedTab, runWithOneTab } from './one-tab';
 import { runThroughShare } from './share-scope';
 import { requireToken, ToolInputError, type Extra } from './tool-result';
 
@@ -47,7 +48,13 @@ export function createItemLinks({ product, idKey, hostOf, parseUrl, apiJson }: I
     );
   }
 
-  return async function withItemLink(
+  return (
+    env: Env,
+    args: readonly unknown[],
+    run: (...args: unknown[]) => unknown,
+  ): Promise<unknown> => runWithOneTab(() => withItemLink(env, args, run));
+
+  async function withItemLink(
     env: Env,
     // A tool's own arguments: its input, then the SDK's `extra`. A tool without an input is handed `extra` alone.
     args: readonly unknown[],
@@ -62,13 +69,15 @@ export function createItemLinks({ product, idKey, hostOf, parseUrl, apiJson }: I
     if ('id' in link) return withId(link.id);
     const token = requireToken(rest[0] as Extra);
     // The item under its noun, as most apps answer it; livemanage's api answers it bare.
-    let opened: { id: string } & Partial<Record<string, { id: string }>>;
+    let opened: { id: string; tabId?: string | null } & Partial<Record<string, { id: string }>>;
     try {
       opened = await apiJson(env, token, `/share/${encodeURIComponent(link.shareCode)}`);
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) throw new ToolInputError(DEAD_LINK_WORDS);
       throw err;
     }
-    return runThroughShare(link.shareCode, () => withId((opened[product.noun] ?? opened).id));
-  };
+    const { id } = opened[product.noun] ?? opened;
+    openedTab(id, opened.tabId ?? null);
+    return runThroughShare(link.shareCode, () => withId(id));
+  }
 }

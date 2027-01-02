@@ -195,6 +195,16 @@ describe('resolveTab', () => {
     expect(resolveTab(tabs, undefined, 'Auth')).toMatchObject({ name: 'Overview' });
   });
 
+  it('neither finds nor offers a tab a one-tab share link keeps back', async () => {
+    const hidden = { id: 'tab-hid-0000', name: '', orderIndex: -1, outOfScope: true };
+    const all = [hidden, ...tabs];
+    expect(resolveTab(all, undefined, 'Auth')).toMatchObject({ name: 'Overview' });
+    for (const given of [hidden.id, 'tab-hid'])
+      expect(await failureOf(() => resolveTab(all, given, 'Auth'))).toEqual(
+        await failureOf(() => resolveTab(tabs, given, 'Auth')),
+      );
+  });
+
   it('is past a connected tab when none is named', () => {
     const joined = {
       id: 'tab-con-0000',
