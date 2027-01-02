@@ -100,10 +100,10 @@ function put(field: HTMLInputElement, list: HTMLElement, band: VisualViewportBan
 }
 
 /** Keeps `list` beside `field` while it shows. It is drawn in the browser's top layer, so no form that scrolls cuts it off and it
- *  stays inside its dialog for a screen reader. `count` is how many rows it has. */
+ *  stays inside its dialog for a screen reader. `holds` changes with what makes it taller or shorter. */
 export function useListPlace(
   shown: boolean,
-  count: number,
+  holds: string,
   field: RefObject<HTMLInputElement | null>,
   list: RefObject<HTMLDivElement | null>,
 ): void {
@@ -153,5 +153,5 @@ export function useListPlace(
       window.removeEventListener('scroll', scrolled, { capture: true });
       window.removeEventListener('resize', again);
     };
-  }, [shown, count, band, field, list]);
+  }, [shown, holds, band, field, list]);
 }

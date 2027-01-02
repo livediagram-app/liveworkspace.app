@@ -91,7 +91,7 @@ export function PickField<T extends { key: string }>({
   const shown = open && offered.length > 0;
   const rows = offered.length + (typed ? 1 : 0);
   const on = at < rows ? at : -1;
-  useListPlace(shown, rows, field, list);
+  useListPlace(shown, `${offered.length}${typed ? ' and as typed' : ''}`, field, list);
   const show = () => {
     if (open) return;
     setAt(-1);
