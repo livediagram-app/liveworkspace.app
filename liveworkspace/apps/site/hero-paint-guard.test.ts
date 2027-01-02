@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 // scroll), and the front door's colours broke there.
 const HEROES = [
   'components/landing/HubArt.tsx',
+  'components/landing/HubStage.tsx',
   'components/landing/HeroActions.tsx',
   'components/landing/HeroPromises.tsx',
   'components/LegalPage.tsx',
@@ -35,10 +36,28 @@ describe('hero paint', () => {
   it('draws the front door and legal glows as gradients, marked as the glow layer', () => {
     const hub = read('components/landing/HubArt.tsx');
     expect(hub).toMatch(/data-hero-glow/);
-    expect(hub).toMatch(/const GLOW = '[^']*bg-radial-\[closest-side\][^']*to-transparent/);
+    expect(hub).toMatch(/const GLOW =\s*'[^']*bg-radial-\[closest-side\][^']*to-transparent/);
     const legal = read('components/LegalPage.tsx');
     expect(legal).toMatch(/data-hero-glow/);
     expect(legal).toMatch(/radial-gradient\(closest-side, \$\{app\.accent\}, transparent\)/);
+  });
+
+  it('moves the orbit by opacity and transform alone', () => {
+    // An animated stroke, size or place repaints or lays out the art on every frame (site.md, Paint).
+    const css = read('app/landing-motion.css');
+    for (const name of ['lw-stream', 'lw-settle', 'lw-drift-a', 'lw-ping']) {
+      const body = new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`).exec(css)?.[1] ?? '';
+      const moved = [...body.matchAll(/^\s+([a-z-]+):/gm)].map((m) => m[1]);
+      expect(moved.length, name).toBeGreaterThan(0);
+      expect(
+        moved.filter((property) => !['opacity', 'transform'].includes(property!)),
+        name,
+      ).toEqual([]);
+    }
+    const set = [...css.matchAll(/\.lw-set(?:\[data-on\])? \{([^}]*)\}/g)].map((m) => m[1]).join();
+    expect(set).toMatch(/transition:\s*opacity/);
+    expect(set).not.toMatch(/transition:[^;]*\b(?:all|left|top|width|height|filter)\b/);
+    expect(read('components/landing/HubArt.tsx')).not.toMatch(/lw-flow|strokeDash/);
   });
 
   it('fades the closing banner’s glows out inside the card, on a surface of its own on the dark page', () => {
