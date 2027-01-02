@@ -7,11 +7,21 @@
 // The api answers each list under the product's collection (`{ documents }`, `{ designs }`), so the types are keyed
 // by it; each product binds them to its summary and folder types (its find-<collection>.ts).
 import { ApiError, type ApiClient } from '@liveworkspace/api-client';
+import type { AccessLevel } from '@liveworkspace/api-schema/access-levels';
+import { VerbRefusal } from './define';
 import type { AgentProduct } from './product';
 import { isPersonal, PERSONAL, readSpaces, spaceNamed, type NamedSpace } from './spaces';
 
 // A file as the api lists it: the fields the sweep reads. Each product's summary type is this, and more.
-export type FileSummary = { id: string; name: string; savedAt: number; teamId?: string | null };
+// `role` and `ownerName` are on what is shared with the caller alone (`shared=1`).
+export type FileSummary = {
+  id: string;
+  name: string;
+  savedAt: number;
+  teamId?: string | null;
+  role?: AccessLevel;
+  ownerName?: string | null;
+};
 
 type Listed<C extends string, S> = { [K in C]: S[] };
 
@@ -26,18 +36,30 @@ export type Libraries<C extends string, S, F> = {
 
 // One search hit. `library` is 'personal' or the team's name, so the calling model can tell the user where a file
 // lives (and disambiguate same-named files across libraries). `archived` marks a file in that space's Archive
-// (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived"), found only when asked for.
+// (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived"), found only when asked for. `shared` marks
+// one someone else shared with the caller (liveworkspace/docs/specs/021-mcp/mcp.md "Items shared with the person"), found
+// only when asked for too: its library is SHARED_LIBRARY, `role` what the caller may do with it, `owner` whose it is.
 export type FoundFile = {
   id: string;
   name: string;
   updatedAt: number;
   library: string;
   archived?: true;
+  shared?: true;
+  role?: AccessLevel;
+  owner?: string;
 };
 
+// The library of what is shared with the caller: it is in none of theirs, and whose space it is in is not said.
+export const SHARED_LIBRARY = 'shared';
+
+// The most a list of what is shared is read for: one page at the index (LIST_LIMIT_MAX).
+export const SHARED_READ_MAX = 200;
+
 // What a search asks for besides its words: `archived`, what is archived in every space instead of the live libraries;
-// `archivedIn`, in one space alone (a team's id or name, or `personal`).
-export type SearchOptions = { archived?: boolean; archivedIn?: string };
+// `archivedIn`, in one space alone (a team's id or name, or `personal`); `shared`, what others shared with the caller
+// instead (exactly the Explorer's Shared With Me), which goes with neither.
+export type SearchOptions = { archived?: boolean; archivedIn?: string; shared?: boolean };
 
 export function createFind<S extends FileSummary, F, C extends string>(
   product: Pick<AgentProduct<string, C>, 'collection'>,
@@ -136,6 +158,17 @@ export function createFind<S extends FileSummary, F, C extends string>(
     limit: number,
     options: SearchOptions = {},
   ): Promise<FoundFile[]> {
+    if (options.shared) {
+      if (options.archived || options.archivedIn !== undefined)
+        throw new VerbRefusal({
+          status: 400,
+          code: 'usage',
+          message:
+            'shared lists what others shared with you, which has no Archive: leave archived out',
+          hint: `find_${collection} with shared alone`,
+        });
+      return sharedFiles(api, query, limit);
+    }
     const q = (query ?? '').trim();
     const archived = options.archived === true || options.archivedIn !== undefined;
     const space =
@@ -171,11 +204,47 @@ export function createFind<S extends FileSummary, F, C extends string>(
     }));
   }
 
+  // What others shared with the caller whose name holds each word of `query`, last opened first, at most `limit`: the
+  // index's Shared With Me, asked through the product's api (`GET /<collection>?shared=1`). Every row says the caller's
+  // role; one that doesn't is an api's from before `shared`, answering with the library, and is not listed as shared.
+  async function sharedFiles(
+    api: ApiClient,
+    query?: string,
+    limit = SHARED_READ_MAX,
+  ): Promise<FoundFile[]> {
+    const params = new URLSearchParams({ shared: '1', limit: String(limit) });
+    const q = (query ?? '').trim();
+    if (q) params.set('q', q);
+    const found = listOf(await api.json<Listed<C, S>>(`/${collection}?${params}`));
+    return found.flatMap((d) =>
+      d.role
+        ? [
+            {
+              id: d.id,
+              name: d.name,
+              updatedAt: d.savedAt,
+              library: SHARED_LIBRARY,
+              shared: true as const,
+              role: d.role,
+              ...(d.ownerName ? { owner: d.ownerName } : {}),
+            },
+          ]
+        : [],
+    );
+  }
+
   // Every file the caller can reach: the personal library and each joined team's, newest first.
   async function listAllFiles(api: ApiClient): Promise<FoundFile[]> {
     const [personal, teams] = await Promise.all([readPersonal(api), fetchTeamLibraries(api)]);
     return matchFiles(listOf(personal), teams, undefined, Number.POSITIVE_INFINITY);
   }
 
-  return { fetchTeamLibraries, readLibraries, matchFiles, searchFiles, listAllFiles };
+  return {
+    fetchTeamLibraries,
+    readLibraries,
+    matchFiles,
+    searchFiles,
+    sharedFiles,
+    listAllFiles,
+  };
 }

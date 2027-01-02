@@ -15,6 +15,7 @@ import {
   YOUTUBE_FRAME_ORIGIN,
   type EmbedApp,
 } from './media-links';
+import { SHARE_FRAME } from './share-pictures';
 import type { NodeProps, SiteNode } from './types';
 
 /** What the build and the editor know of a page's videos and embeds beyond the site's own data. */
@@ -55,6 +56,11 @@ export const EMBED_GONE = {
  *  names and pictures"): through the site link, each time, so what isn't shared any more is nowhere to be found. */
 export const FILE_PATH = '/_file/';
 type FileEmbed = Extract<SiteEmbed, { kind: 'file' }>;
+/** The file's picture as its own site link shows it, for the editor: everyone who edits the site holds that link. With
+ *  the link gone (Stop Sharing) there is none. */
+export const fileStill = (e: FileEmbed): string | undefined =>
+  e.code ? `/api/previews/share/${encodeURIComponent(e.code)}/image.svg` : undefined;
+
 const filePath = (e: FileEmbed, part = '') =>
   `${FILE_PATH}${encodeURIComponent(e.code)}${part}${e.tab ? `?tab=${encodeURIComponent(e.tab.id)}` : ''}`;
 
@@ -98,8 +104,14 @@ function stillOf(p: NodeProps, poster: string | undefined, ctx: MediaCtx): strin
 
 /** The still: an `<img>` the build serves from the site's own address, and may leave out (`data-still`), since a
  *  picture from somewhere else that has gone is no reason to stop a publish. With none, the built-in art. */
-function stillHtml(node: SiteNode, src: string | null, alt: string, ctx: MediaCtx): string {
-  return `<span class="ls-md-still">${src ? `<img src="${ctx.esc(src)}" alt="${ctx.esc(alt)}" data-still data-of="${ctx.esc(node.id)}" loading="lazy" decoding="async">` : artSvg(node.props.art ?? 'blob', node.id)}</span>`;
+function stillHtml(
+  node: SiteNode,
+  src: string | null,
+  alt: string,
+  ctx: MediaCtx,
+  share = false,
+): string {
+  return `<span class="ls-md-still">${src ? `<img src="${ctx.esc(src)}" alt="${ctx.esc(alt)}" data-still data-of="${ctx.esc(node.id)}" loading="lazy" decoding="async"${share ? ' data-share' : ''}>` : artSvg(node.props.art ?? 'blob', node.id)}</span>`;
 }
 
 const goneHtml = (words: { title: string; line: string }) =>
@@ -171,8 +183,10 @@ const cardHtml = (
   e: { url: string; title?: string; line?: string },
   still: string | null,
   ctx: MediaCtx,
+  // The website's own picture (not one the person chose): whole, in a share picture's frame.
+  share = !!still && !node.props.embed?.own,
 ) =>
-  `<a ${ctx.attrs('ls-lc')} href="${ctx.esc(e.url)}" target="_blank" rel="noopener noreferrer"><span class="ls-lc-pic">${stillHtml(node, still, '', ctx)}</span><span class="ls-lc-words"><b>${ctx.esc(e.title ?? domainOf(e.url))}</b>${e.line ? `<span>${ctx.esc(e.line)}</span>` : ''}<small>${ctx.esc(domainOf(e.url))}${OUT}<span class="ls-md-sr"> (opens in a new tab)</span></small></span></a>`;
+  `<a ${ctx.attrs('ls-lc')} href="${ctx.esc(e.url)}" target="_blank" rel="noopener noreferrer"><span class="ls-lc-pic"${share ? ` style="aspect-ratio:${SHARE_FRAME};min-width:0;min-height:0;--ls-fit:scale-down"` : ''}>${stillHtml(node, still, '', ctx, share)}</span><span class="ls-lc-words"><b>${ctx.esc(e.title ?? domainOf(e.url))}</b>${e.line ? `<span>${ctx.esc(e.line)}</span>` : ''}<small>${ctx.esc(domainOf(e.url))}${OUT}<span class="ls-md-sr"> (opens in a new tab)</span></small></span></a>`;
 
 /** An embed's name to the site's own people: a file's own, unless one was typed. */
 export const embedName = (e: SiteEmbed): string =>
@@ -221,7 +235,7 @@ function embedHtml(node: SiteNode, e: SiteEmbed | undefined, ctx: MediaCtx): str
   const published = e.kind === 'file' && !!ctx.state.fileHref;
   const still = stillOf(
     p,
-    (published ? filePath(e, '/still') : e.poster) ??
+    (e.kind === 'file' ? (published ? filePath(e, '/still') : fileStill(e)) : e.poster) ??
       (e.kind === 'file' ? undefined : ctx.state.posters?.[e.url]),
     ctx,
   );

@@ -12,7 +12,7 @@ export const metadata = helpMetadata({
 
 Phone notifications tell you the moment someone needs you, without waiting for an email. Turn them on once on a device and every liveworkspace app can reach it. Tap a notification to open what it is about. <AppName /> runs in your browser, and it can also be installed like an app, on a phone or a computer, so you hear about a mention or an assigned action without keeping a tab open.
 
-They are for signed-in users, like [email notifications](/help/account-and-data/email-notifications/): a guest sees no Phone section.
+They are for signed-in users, like [email notifications](/help/account-and-data/email-notifications/)<NotFor app="livemanage">: a guest sees no Phone section</NotFor>.
 
 <AppNote app="livediagram">
   Use your browser's own install option, such as the install button in the address bar on a
@@ -43,6 +43,12 @@ Four switches under **Phone** choose what reaches your devices. Each is on until
 - **Someone Mentions Me in a Comment**: a teammate @mentions you.
 - **Someone Assigns Me an Action**: <Per livesites="on another app's work; a site's sections carry no actions." all="on an element, or a card on a board." />
 - **Replies to Threads I Commented In**: someone replies in a thread you started or replied to.
+
+<ForApps app="livemanage">
+
+In livemanage, only an assigned action applies: a person's file has no comment threads or mentions. The other three are for your work in the other apps.
+
+</ForApps>
 
 <AppNote app="livediagram">
   A notification says who did it and on which canvas, never what they wrote. Tap it to open the

@@ -21,8 +21,12 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
     byApp: {
+      livemanage: {
+        description: 'A notification on your device when something in liveworkspace needs you.',
+      },
       livediagram: { group: 'Your Account', title: 'Phone Notifications and Installing the App' },
     },
   },
@@ -43,6 +47,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
     byApp: { livediagram: { group: 'Your Data' } },
   },
@@ -62,6 +67,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
     byApp: { livediagram: { group: 'AI and Developers' } },
   },
@@ -82,6 +88,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
     byApp: { livediagram: { group: 'AI and Developers' } },
   },
@@ -101,6 +108,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
     byApp: { livediagram: { group: 'Your Account' } },
   },
@@ -113,7 +121,7 @@ export const articles: Article[] = [
       'claude chatgpt cursor model context protocol ai integration assistant llm connector trash restore read-only document plan items project pages slides article logo wireframe photo',
     category: 'Account and Data',
     categorySlug: 'account-and-data',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesites'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesites', 'livemanage'],
     byApp: { livediagram: { group: 'AI and Developers' } },
   },
   {
@@ -126,7 +134,7 @@ export const articles: Article[] = [
     category: 'Account and Data',
     categorySlug: 'account-and-data/connect-ai-mcp',
     parentSlug: 'connect-ai-mcp',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesites'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesites', 'livemanage'],
   },
   {
     slug: 'download-all-my-data',
@@ -137,7 +145,7 @@ export const articles: Article[] = [
       'download all my data zip export backup everything portability gdpr settings your data comments pictures png livehuddle liveknowledge space knowledgebase file email link',
     category: 'Account and Data',
     categorySlug: 'account-and-data',
-    apps: ['livehuddle', 'liveknowledge'],
+    apps: ['livehuddle', 'liveknowledge', 'livemanage'],
   },
   {
     slug: 'deleting-your-data',
@@ -156,8 +164,14 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
-    byApp: { livediagram: { group: 'Your Data' } },
+    byApp: {
+      livemanage: {
+        description: 'Remove one person’s file or your whole account, and what goes with each.',
+      },
+      livediagram: { group: 'Your Data' },
+    },
   },
   {
     slug: 'email-notifications',
@@ -176,6 +190,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
     byApp: { livediagram: { group: 'Your Account' } },
   },
@@ -216,8 +231,15 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
-    byApp: { livediagram: { group: 'Your Account' } },
+    byApp: {
+      livemanage: {
+        description:
+          'One free account for every liveworkspace app. You need it to keep a person’s file, and it brings your people to every device.',
+      },
+      livediagram: { group: 'Your Account' },
+    },
   },
   {
     slug: 'trash',
@@ -236,6 +258,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
     byApp: { livediagram: { group: 'Your Data' } },
   },
@@ -256,7 +279,14 @@ export const articles: Article[] = [
       'livedesign',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
+    byApp: {
+      livemanage: {
+        description:
+          'What is outstanding for you across every app: actions assigned to you, access requests and comments.',
+      },
+    },
   },
   {
     slug: 'explorer-page',
@@ -276,8 +306,13 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
     byApp: {
+      livemanage: {
+        description:
+          'The full-page library every liveworkspace app shares: your people, the sidebar’s Overview, Spaces and More, views and search.',
+      },
       liveknowledge: {
         description:
           "The full-page library every liveworkspace app shares: Knowledgebases or All Apps, the sidebar's Overview, Spaces and More, views and search.",
@@ -302,6 +337,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -322,6 +358,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
     byApp: {
       liveknowledge: { title: 'Search and Filter Knowledgebases' },
@@ -350,6 +387,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -369,6 +407,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -389,6 +428,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -449,6 +489,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -469,8 +510,13 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
     byApp: {
+      livemanage: {
+        description:
+          'The space that comes with your account: your folders, your people, and who you share it with.',
+      },
       liveknowledge: {
         description:
           'The space that comes with your account: your folders, your unfiled knowledgebases, and the people you add.',
@@ -495,6 +541,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {
@@ -515,6 +562,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
     byApp: {
       livediagram: { title: 'Recent Canvases' },
@@ -538,6 +586,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
     byApp: {
       liveknowledge: {
@@ -563,6 +612,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
     ],
   },
   {

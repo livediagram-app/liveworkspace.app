@@ -11,8 +11,8 @@ import { createCalls } from './calls';
 import { createDestinations } from './destinations';
 import { serveExternal } from './external';
 import { createInbox } from './inbox';
-import { createItems, previewStore } from './items';
-import { keepFor } from './kept';
+import { createItems } from './items';
+import { forgetPerson, keepFor } from './kept';
 import { createLinks, syncLinks } from './links';
 import { notificationAction, notifyCall, notifyInbox, paintBadge as paint } from './notify';
 import { actingTab, showOverlay } from './overlay';
@@ -39,8 +39,10 @@ const me = async () => {
   const s = await auth.session(false);
   return s.signedIn ? s.sub : null;
 };
-const items = createItems(api, me);
-const inbox = createInbox(api, auth);
+// Counts the sign-outs: a list asked for before one is never kept.
+let signOuts = 0;
+const items = createItems(api, me, () => signOuts);
+const inbox = createInbox(api, auth, () => signOuts);
 const calls = createCalls();
 const destinations = createDestinations(api);
 const links = createLinks(api, me);
@@ -52,9 +54,8 @@ export const handlers = {
   session: (arg: { fresh?: boolean } = {}) => auth.session(Boolean(arg?.fresh)),
   signIn: async () => openTab(signInUrl()),
   signOut: async () => {
-    await signOut();
+    if (await signOut()) return signedOut();
     await auth.forget();
-    await previewStore.clear();
     await refreshBadge();
   },
   settings: async () => readSettings(),
@@ -149,7 +150,9 @@ export type Handlers = typeof handlers;
 
 chrome.runtime.onMessage.addListener(serve(handlers, { onUnknown: createReloadForUnknown() }));
 // liveworkspace's own pages asking whether it is installed (external.ts).
-chrome.runtime.onMessageExternal.addListener(serveExternal(chrome.runtime.getManifest().version));
+chrome.runtime.onMessageExternal.addListener(
+  serveExternal(chrome.runtime.getManifest().version, undefined, undefined, signedOut),
+);
 chrome.runtime.onConnect.addListener((port) => {
   if (port.name === ASK_PORT) serveAsk(api, port);
 });
@@ -172,9 +175,30 @@ async function refreshBadge() {
   await paintBadge(view?.count ?? null);
 }
 
-calls.onChange(() => void paintBadge(inbox.last()?.count ?? null));
-auth.onChange(() => {
+/** What is held in memory of the person's. */
+function forgetHeld() {
   lastLive = [];
+  items.forget();
+  inbox.forget();
+}
+
+/** The person signed out in this browser (extension.md "Sign-in"): everything kept for them goes now, whatever the
+ *  network says; then liveworkspace.app is asked who is signed in. */
+async function signedOut() {
+  signOuts += 1;
+  await auth.forget();
+  forgetHeld();
+  await chrome.action.setBadgeText({ text: '' });
+  try {
+    await forgetPerson();
+  } finally {
+    void refreshBadge();
+  }
+}
+
+calls.onChange(() => void paintBadge(inbox.last()?.count ?? null));
+auth.onChange((_signedIn, before) => {
+  if (before !== null) forgetHeld();
   void refreshBadge();
 });
 

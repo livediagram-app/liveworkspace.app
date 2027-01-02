@@ -10,4 +10,9 @@ export const { clientFor, apiFetch, apiJson, apiText, postTelemetry, reportApiFa
     product: 'liveplanner',
     agentHeaders: { client: CLIENT_HEADER, agent: AGENT_NAME_HEADER },
     errorTypeToken,
+    oneTab: {
+      noun: 'project',
+      collection: 'projects',
+      tabRoutes: ['items', 'sheets', 'threads', 'plan'],
+    },
   });

@@ -372,9 +372,9 @@ export function createIndexClient({
         signal: options.signal,
       }),
 
-    // A team's or an organisation's Courses tab (one-explorer-contracts.md "Courses in a space").
+    // A team's or an organisation's Courses tab, or the reader's own courses (one-explorer-contracts.md "Courses in a space").
     spaceCourses: (
-      space: { team: string } | { organisation: string },
+      space: { team: string } | { organisation: string } | { own: 1 },
       options: RequestOptions = {},
     ) => call<SpaceCourses>('/space-courses', { query: space, signal: options.signal }),
 

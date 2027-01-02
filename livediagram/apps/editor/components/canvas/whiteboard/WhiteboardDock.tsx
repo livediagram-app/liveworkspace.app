@@ -52,6 +52,7 @@ import { useMenuCardClearance } from './useMenuCardClearance';
 import { useCornerCardClearance } from './useCornerCardClearance';
 import { useDockRoom } from './useDockRoom';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { HINT_CARD_SURFACE } from '@liveworkspace/ui';
 import { announceToastFloorChange } from '@liveworkspace/ui/toast';
 import { useMediaQuery } from '@livediagram/ui';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
@@ -138,6 +139,9 @@ export function WhiteboardDock({ model: ownModel, ink, onDrawn }: WhiteboardDock
       })
     : { centred: true, fit: fitDock({ ...fitArgs, room }) };
   const { fit } = placed;
+  // Settings and then Shapes join the folded tools in More Tools, the last step of the fit.
+  const openers = fit.openers ?? [];
+  const shapesFolded = openers.includes('shapes');
   // The whole bar's width on screen, nothing folded (data-strip-natural-width, as the palette strip's): the corner card
   // at the top right drops its names first once that no longer fits beside it (cornerCardCompact), as it does for the
   // strip, so the bar keeps its tools as long as it can (draw-mode.md "Where the dock sits").
@@ -153,7 +157,7 @@ export function WhiteboardDock({ model: ownModel, ink, onDrawn }: WhiteboardDock
     inMenu: [...split.onBar.slice(fit.pins), ...split.inMenu],
   };
   // Drops land by the bar's slots, so shapes drag only while every pin is on it.
-  const canDrag = !narrow && pins.inMenu.length === 0;
+  const canDrag = !narrow && !shapesFolded && pins.inMenu.length === 0;
   // The canvas the stock colours are drawn for (docs/specs/007-editor/editor-modes.md "One look").
   const appearance = useCanvasSurface();
   const fly = useDockFlyout();
@@ -175,9 +179,10 @@ export function WhiteboardDock({ model: ownModel, ink, onDrawn }: WhiteboardDock
   useEffect(() => {
     if (shapesRequest === seenRequest.current) return;
     seenRequest.current = shapesRequest;
-    const opener = document.querySelector<HTMLElement>(
-      '[data-whiteboard-dock] [data-dock-item="shapes"]',
-    );
+    const item = (key: string) =>
+      document.querySelector<HTMLElement>(`[data-whiteboard-dock] [data-dock-item="${key}"]`);
+    // In a bar that folded Shapes too, More Tools opens it.
+    const opener = item('shapes') ?? item('more');
     if (!opener) return;
     if (fly.flyout?.kind === 'shapes') {
       document.querySelector<HTMLElement>('#whiteboard-flyout-shapes input')?.focus();
@@ -270,6 +275,7 @@ export function WhiteboardDock({ model: ownModel, ink, onDrawn }: WhiteboardDock
               model={model}
               ink={ink}
               folded={fit.folded}
+              openers={openers}
               fly={fly}
               pickAndClose={pickAndClose}
             />
@@ -324,6 +330,7 @@ export function WhiteboardDock({ model: ownModel, ink, onDrawn }: WhiteboardDock
   // Flyouts and the hint open on the board side: below a dock at the top.
   const below = model.position === 'top';
 
+  const groupDivider = fit.bare ? null : <DockDivider data-dock-group-divider="" />;
   const groups = (
     <>
       <DrawingToolsGroup
@@ -331,20 +338,27 @@ export function WhiteboardDock({ model: ownModel, ink, onDrawn }: WhiteboardDock
         ink={ink}
         fly={fly}
         folded={fit.folded}
+        shapesFolded={shapesFolded}
         pickAndClose={pickAndClose}
       />
-      {fit.bare ? null : <DockDivider data-dock-group-divider="" />}
-      <ShapesGroup
-        model={model}
-        pinned={pins.onBar}
-        canDrag={canDrag}
-        fly={fly}
-        slotDrag={slotDrag}
-        refusing={refusing}
-        pickAndClose={pickAndClose}
-      />
-      {fit.bare ? null : <DockDivider data-dock-group-divider="" />}
-      <SettingsGroup fly={fly} />
+      {shapesFolded ? null : groupDivider}
+      {shapesFolded ? null : (
+        <ShapesGroup
+          model={model}
+          pinned={pins.onBar}
+          canDrag={canDrag}
+          fly={fly}
+          slotDrag={slotDrag}
+          refusing={refusing}
+          pickAndClose={pickAndClose}
+        />
+      )}
+      {openers.includes('settings') ? null : (
+        <>
+          {groupDivider}
+          <SettingsGroup fly={fly} />
+        </>
+      )}
       {drag ? (
         <SlotGhost dragKey={drag.source.key} x={drag.x} y={drag.y} refusing={refusing} />
       ) : null}
@@ -484,7 +498,7 @@ function DockBody({
           data-dock-hint=""
           data-side={below ? 'below' : 'above'}
           style={{ left: hint.left, translate: '-50% 0' }}
-          className={`pointer-events-none absolute ${below ? 'top-full mt-2' : 'bottom-full mb-2'} w-max max-w-[min(20rem,calc(100vw-1.5rem))] animate-pop-in rounded-lg bg-slate-900 px-3 py-2 text-xs text-white shadow-lg dark:bg-slate-100 dark:text-slate-900`}
+          className={`pointer-events-none absolute ${below ? 'top-full mt-2' : 'bottom-full mb-2'} w-max max-w-[min(20rem,calc(100vw-1.5rem))] animate-pop-in px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-200 ${HINT_CARD_SURFACE}`}
         >
           {PINS_FULL_HINT}
         </p>

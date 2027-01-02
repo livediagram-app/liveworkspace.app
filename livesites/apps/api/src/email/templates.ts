@@ -6,7 +6,6 @@
 
 import { xmlEscape } from '@liveworkspace/icons';
 import { createItemEmails } from '@liveworkspace/email/item-emails';
-import { subjectText } from '@liveworkspace/email/layout';
 import type { Env } from '../types';
 import { elementThreadUrl } from '../accounts/push';
 import { appBaseUrl } from './client';
@@ -33,7 +32,11 @@ export type EmailKind =
   // A rule's Send Email (docs/specs/013-workspace/automations.md; @liveworkspace/automations/room email.ts).
   | 'AutomationEmail'
   // A published site's Contact form (docs/specs/040-publishing/hosting.md "Contact answers").
-  | 'ContactMessage';
+  | 'EnquiriesWaiting'
+  // A site put on hold, taken down or restored (docs/specs/040-publishing/abuse.md "What its owner is emailed").
+  | 'SiteHeld'
+  | 'SiteTakenDown'
+  | 'SiteRestored';
 
 export type RenderedEmail = {
   kind: EmailKind;
@@ -88,37 +91,43 @@ export function mentionedEmail(
   return emails.mentionedEmailAt(env, opens, authorName, siteName, commentText);
 }
 
-export function contactEmail(
+/** Enquiries that were kept and not sent (docs/specs/040-publishing/enquiries.md "Telling the owner"). Nothing a visitor
+ *  wrote is in it. */
+export function enquiriesWaitingEmail(
   env: Env,
   input: {
+    count: number;
     siteName: string;
-    host: string | null;
-    rows: readonly { label: string; value: string }[];
-    /** Why a form that sends to a plan came by email: `unreached`, its chooser can no longer edit the plan;
-     *  `not_added`, the card couldn't be added just now. */
-    planMissed?: 'unreached' | 'not_added' | null;
+    url: string;
+    why: readonly string[];
+    days: number;
+    /** How many the site keeps, when that many are kept and one was turned away. */
+    full: number | null;
   },
 ): RenderedEmail {
-  const name = input.siteName.trim() || 'your site';
-  const points = input.rows.map(
-    (r) => `<strong>${xmlEscape(r.label)}:</strong> ${xmlEscape(r.value).replace(/\n/g, '<br>')}`,
-  );
+  const { count } = input;
+  const name = xmlEscape(input.siteName.trim() || 'your site');
+  const many = count === 1 ? '1 enquiry is' : `${count.toLocaleString('en-GB')} enquiries are`;
   return {
-    kind: 'ContactMessage',
-    subject: `New message from ${subjectText(name)}`,
+    kind: 'EnquiriesWaiting',
+    subject: count > 0 ? `${many} waiting for you` : 'Enquiries is full',
     html: shell(env, {
-      heading: 'A new message',
-      intro: `Someone wrote to you through the contact form on ${xmlEscape(name)}${
-        input.host ? ` (${xmlEscape(input.host)})` : ''
-      }. Reply to this email to answer them.${
-        input.planMissed === 'unreached'
-          ? " The plan this form sends to can't be reached, so it came by email. Choose the plan again in the form's Send Answers To."
-          : input.planMissed === 'not_added'
-            ? " The card couldn't be added to the form's plan just now, so the answers are here."
-            : ''
+      heading: count > 0 ? `${many} waiting for you` : 'Enquiries is full',
+      intro: `${
+        count > 0
+          ? `People wrote to you through ${name}, and ${count === 1 ? 'their answer was' : 'their answers were'} kept but not sent on.`
+          : `Somebody tried to write to you through ${name}.`
+      }${
+        input.full === null
+          ? ''
+          : ` Enquiries is full: it holds ${input.full.toLocaleString('en-GB')}, and a visitor was told their message couldn’t be sent. Send some on, or delete some.`
       }`,
-      points,
-      outro: 'livesites keeps no copy of it: this email is the only one.',
+      ...(input.why.length ? { points: input.why.map((w) => xmlEscape(w)) } : {}),
+      outro: `Each one is kept for ${input.days} days. Sending them on by hand uses no automation run.`,
+      ctaText: 'See Enquiries',
+      ctaHref: input.url,
+      footer:
+        'You’re receiving this because you own this site. It comes once a day, only while an enquiry waits.',
     }),
   };
 }

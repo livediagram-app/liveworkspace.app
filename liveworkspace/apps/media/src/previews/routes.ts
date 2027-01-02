@@ -30,7 +30,15 @@ import type { Env } from '../env';
 import { thumbnailOf } from '../files/routes';
 import { isRefused, reachItem, reachLink, type PreviewItem, type Reach } from './access';
 import { shareCardPng } from './share-card-png';
-import { cardKey, drawing, svgText, type Defer, type Drawing, type Subject } from './store';
+import {
+  byTheRulesNow,
+  cardKey,
+  drawing,
+  svgText,
+  type Defer,
+  type Drawing,
+  type Subject,
+} from './store';
 
 // Served on liveworkspace's and every app's origin, so an SVG opened on its own is a document that could run script.
 // The renderers escape everything they write; this keeps a slip there from becoming stored XSS. Fonts and inline
@@ -245,7 +253,7 @@ async function shareCard(env: Env, item: AppPreviewItem, defer: Defer): Promise<
   // The card is drawn from the drawing beside it: fresh while it names that drawing's version.
   const key = cardKey(subject);
   const stored = await bucket.get(key);
-  if (stored && stored.customMetadata?.av === d.av) {
+  if (stored && stored.customMetadata?.av === d.av && byTheRulesNow(stored)) {
     await d.object?.body.cancel();
     return png(stored.body);
   }
@@ -262,7 +270,7 @@ async function shareCard(env: Env, item: AppPreviewItem, defer: Defer): Promise<
     bucket
       .put(key, card, {
         httpMetadata: { contentType: 'image/png' },
-        customMetadata: { av: d.av },
+        customMetadata: { av: d.av, r: d.rules },
       })
       .catch((err: unknown) => {
         console.warn('[previews] card write failed', { key, error: String(err) });

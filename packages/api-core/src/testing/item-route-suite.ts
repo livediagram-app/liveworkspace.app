@@ -153,6 +153,30 @@ export function describeItemRoute(
         expect(await told('GET', visitor)).toBeNull();
       });
 
+      it('names its space to somebody added since their token was minted, and to no visitor by a link', async () => {
+        const db = await seeded(f.sqliteD1(), 'my_owner');
+        const told = async (method: string, opts: TestRouteOptions) =>
+          (await read(await call(db, method, `/api/${item}s/P`, opts))).teamId;
+        const grant = {
+          item: 'P',
+          level: 'edit' as const,
+          tab: null,
+          sub: 'user_bob',
+          team: 'my_owner',
+          owner: 'owner',
+          exp: 9e9,
+          shareCode: null,
+          token: 't',
+        };
+        const bob = { owner: 'user_bob', teams: [] };
+        expect(await told('GET', { ...bob, grant })).toBe('my_owner');
+        expect(await told('PUT', { ...bob, grant, body: { name: 'Again' } })).toBe('my_owner');
+        for (const level of ['view', 'participate', 'edit'] as const) {
+          const link = { ...bob, grant: { ...grant, level, shareCode: 'CODE2345' } };
+          expect(await told('GET', link)).toBeNull();
+        }
+      });
+
       it("answers a link visitor, who is not told the owner's id", async () => {
         const db = await seeded();
         f.shareLink(db, 'P', 'CODE2345', 'view');

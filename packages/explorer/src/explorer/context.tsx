@@ -91,7 +91,8 @@ const FilePicture = lazyPanel('file-picture', () =>
 );
 
 export type DialogTarget =
-  | { kind: 'move-item'; item: Item }
+  // `to`: dropped on a team that would see a private file, so it opens on what that shows.
+  | { kind: 'move-item'; item: Item; to?: { folderId: string | null; teamId: string | null } }
   // `to`: dropped on a place in another space, so it opens on what moving it there does.
   | {
       kind: 'move-folder';
@@ -223,8 +224,8 @@ type ExplorerContextValue = {
   onFolderShown?: (shown: FolderShown) => void;
   // The host's take on an item just archived (HostArchived): Offline's archive asks it too.
   hostArchived?: HostArchived;
-  // Bumped by the host to read its lists again quietly, the rows on screen kept (the editors' panel: a return to the
-  // page while it shows, Work Tracker 1461). 0 where the host never asks.
+  // Bumped to read the lists again quietly, the rows on screen kept: a return to the page (the Explorer's own, and the
+  // editors' panel's while it shows, Work Tracker 1461). 0 where nothing counts them.
   returns: number;
 };
 

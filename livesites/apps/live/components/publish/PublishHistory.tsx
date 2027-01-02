@@ -5,12 +5,14 @@
 // the old build's files, nothing is built again.
 import { useState } from 'react';
 import { Button } from '@livesites/ui';
-import type { BuildSummary } from '@livesites/api-schema/publish';
+import type { BuildSummary, TimedChange } from '@livesites/api-schema/publish';
 import { rollBackTo } from './publish-client';
 import { ActionError, PanelHeading, useNow } from './publish-ui';
-import { historyWords, whenWords } from './publish-words';
+import { historyWords, timedHistoryWords, whenWords } from './publish-words';
+import { takeDownNow } from '../timed/timed-client';
 import { usePublishAction } from './usePublishAction';
 
+const NONE: readonly TimedChange[] = [];
 /** Rows shown before Show All (publishing.md "The Publish panel" 8: the last three, and the live one). */
 const FIRST_ROWS = 3;
 
@@ -19,12 +21,15 @@ export function PublishHistory({
   liveBuildId,
   canPublish,
   locked,
+  timed = NONE,
 }: {
   history: BuildSummary[];
   liveBuildId: string | null;
   canPublish: boolean;
   /** A publish is running: nothing rolls back under it. */
   locked: boolean;
+  /** The site's timed changes: one that is showing can be taken down from its own line. */
+  timed?: readonly TimedChange[];
 }) {
   const [all, setAll] = useState(false);
   const action = usePublishAction();
@@ -34,12 +39,23 @@ export function PublishHistory({
   const liveAt = history.findIndex((b) => b.id === liveBuildId);
   const first = history.filter((_, i) => i < FIRST_ROWS || i === liveAt);
   const rows = all ? history : first;
+  // With a timed change live, the last publish under it is what the site is already on.
+  const under = history.find((b) => b.id === liveBuildId)?.timed
+    ? history.find((b) => !b.timed)?.id
+    : undefined;
   return (
     <section aria-labelledby="publish-history" className="flex flex-col gap-2">
       <PanelHeading id="publish-history">History</PanelHeading>
       <ol className="flex flex-col">
         {rows.map((b) => {
           const live = b.id === liveBuildId;
+          // Undone from the line that put it up, while it still shows: the newest of its rule's.
+          const up =
+            b.timed &&
+            b.timed.did !== 'down' &&
+            rows.find((o) => o.timed?.rule === b.timed!.rule) === b
+              ? timed.find((c) => c.rule === b.timed!.rule && c.state === 'showing')
+              : undefined;
           return (
             <li
               key={`${b.id}-${b.at}`}
@@ -47,7 +63,7 @@ export function PublishHistory({
             >
               <div className="min-w-0 flex-1 leading-snug">
                 <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
-                  {whenWords(b.at, now)}
+                  {b.timed ? timedHistoryWords(b.timed) : whenWords(b.at, now)}
                   {live ? (
                     <span className="ml-2 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">
                       Live
@@ -55,10 +71,31 @@ export function PublishHistory({
                   ) : null}
                 </p>
                 <p className="break-words text-xs text-slate-500 dark:text-slate-400">
+                  {b.timed ? `${whenWords(b.at, now)}. ` : ''}
                   {historyWords(b, history)}
                 </p>
               </div>
-              {canPublish && !live && b.kept && b.kind === 'publish' ? (
+              {canPublish && up ? (
+                <Button
+                  size="xs"
+                  variant="secondary"
+                  disabled={locked || action.busy !== null}
+                  aria-label={`Take down ${up.name}`}
+                  onClick={() => void action.run(b.id, takeDownNow(up.rule))}
+                >
+                  {action.busy === b.id
+                    ? 'Taking Down'
+                    : up.parts.some((p) => p.kind === 'notice')
+                      ? 'Take Down'
+                      : 'Undo'}
+                </Button>
+              ) : null}
+              {canPublish &&
+              !live &&
+              b.kept &&
+              b.kind === 'publish' &&
+              !b.timed &&
+              b.id !== under ? (
                 <Button
                   size="xs"
                   variant="secondary"

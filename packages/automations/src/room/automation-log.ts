@@ -43,7 +43,9 @@ export const monthLineId = (ruleId: string, now: number): string =>
 // The one line saying the item's wakes gave up after failing again and again (automation-wake.ts).
 export const stoppedLineId = (now: number): string => `stopped:${now}`;
 const NO_LINE =
-  "id NOT LIKE 'burst:%' AND id NOT LIKE 'time:%' AND id NOT LIKE 'derived:%' AND id NOT LIKE 'budget:%' AND id NOT LIKE 'month:%' AND id NOT LIKE 'stopped:%'";
+  "id NOT LIKE 'burst:%' AND id NOT LIKE 'time:%' AND id NOT LIKE 'derived:%' AND id NOT LIKE 'budget:%' AND id NOT LIKE 'month:%' AND id NOT LIKE 'stopped:%' AND id NOT LIKE 'hand:%'";
+// A run a person asked an app for (run.ts ItemRunOptions.hand): on the Audit Trail as any run, and never counted.
+export const handRunId = (id: string): string => `hand:${id}`;
 
 // Runs today (UTC) that did something, failed or were skipped, pending ones too: what the daily budget counts. A No
 // Match is logged and never counted, nor is one of the Audit Trail's own lines.

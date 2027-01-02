@@ -4,8 +4,11 @@
 // rule's author, so what its condition compared is what its publish sends.
 
 import {
+  CARD_COLUMN,
+  CARD_TITLE,
   CHANGES_WAITING,
   CONNECTED_CHANGED,
+  isTimedRule,
   PROBLEMS_FOUND,
   PROBLEM_COUNT,
   PUBLISH_SITE,
@@ -15,6 +18,8 @@ import {
   SITE_PROBLEMS,
   SITE_UNPUBLISHED,
   WAITING_COUNT,
+  stepsOf,
+  type ConnectedChanged,
   type ShowSection,
 } from '@livesites/design/automations';
 import { setSectionShown } from '@livesites/design/site';
@@ -28,6 +33,7 @@ import {
 } from '@liveworkspace/automations/item';
 import {
   deferSettle,
+  RUNS_USED,
   type ItemActionContext,
   type ItemMailer,
   type ItemRoomKit,
@@ -54,18 +60,15 @@ import { relayRoomOps } from '../../room-client';
 import type { SiteEnv } from '../../types';
 import { readSiteItemOutline } from '../site-content';
 import type { SiteRoom } from '../site-room';
-import { siteItemOutline } from './kit-outline';
+import { ownerOfSite } from './site-owner';
+import { movedCard, type MovedCard } from './card-moves';
+import { timedRunners } from './timed-steps';
+import { ANSWER_CARD, CONTACT_ANSWERED } from '@livesites/design/automations';
 
 // When the last publish connected content made went live, and what it was about (the From group's "Last: …").
 export const REPUBLISHED = 'republished';
 
-const actionsOf = (rule: Pick<ItemRule, 'steps'>): ItemPart[] =>
-  rule.steps.flatMap((s) =>
-    s.kind === 'if'
-      ? [...((s['then'] ?? []) as ItemPart[]), ...((s['else'] ?? []) as ItemPart[])]
-      : [s],
-  );
-const publishes = (rule: ItemRule): boolean => actionsOf(rule).some((a) => a.kind === PUBLISH_SITE);
+const publishes = (rule: ItemRule): boolean => stepsOf(rule).some((a) => a.kind === PUBLISH_SITE);
 const conditionsOf = (rule: ItemRule): ItemPart[] => [
   ...rule.conditions,
   ...rule.steps.flatMap((s) => (s.kind === 'if' ? ((s['conditions'] ?? []) as ItemPart[]) : [])),
@@ -81,13 +84,7 @@ export const chainWith = (cross: CrossAppChain, key: string): CrossAppChain => (
   rules: [...cross.rules, key].slice(-CROSS_APP_CHAIN_RULES_MAX),
 });
 
-/** The site's owner, while they are one of its people: a team's site outlives its maker's place in it. */
-export async function ownerOfSite(env: SiteEnv, siteId: string): Promise<string | null> {
-  const { ownerId, people } = await siteItemOutline(env, siteId);
-  return ownerId && people.some((p) => p.id === ownerId) ? ownerId : null;
-}
-
-type Kit = Required<Pick<ItemRoomKit, 'run' | 'values' | 'before' | 'since' | 'owns'>>;
+type Kit = Required<Pick<ItemRoomKit, 'run' | 'values' | 'before' | 'watch' | 'since' | 'owns'>>;
 
 export function sitePublishKit(
   room: SiteRoom,
@@ -138,8 +135,23 @@ export function sitePublishKit(
     return out;
   };
 
+  const timed = timedRunners(room);
+  // The card that moved, read once a run: what its values say, and whether there was one.
+  const moved = new WeakMap<ItemEvent, Map<string, Promise<MovedCard | null>>>();
+  const moveOf = (event: ItemEvent, rule: ItemRule): Promise<MovedCard | null> | null => {
+    const { moves } = rule.trigger as unknown as ConnectedChanged;
+    if (rule.trigger.kind !== CONNECTED_CHANGED || !moves || !event.ruleId) return null;
+    const byRule = moved.get(event) ?? new Map<string, Promise<MovedCard | null>>();
+    moved.set(event, byRule);
+    let one = byRule.get(rule.id);
+    if (!one)
+      byRule.set(rule.id, (one = movedCard(siteFor(event, rule), rule, event.data?.['source.id'])));
+    return one;
+  };
+
   const show = async (part: ItemPart, ctx: ItemActionContext): Promise<StepOutcome> => {
     const step = part as unknown as ShowSection;
+    if (step.live) return timed.put(part, ctx);
     // At an On a Date's end, what went up comes down.
     const shown = isDateEnd(ctx.event) ? !step.show : step.show;
     const words = `“${step.name ?? 'the section'}”`;
@@ -149,7 +161,7 @@ export function sitePublishKit(
       const stored = await firstSiteTab(env, siteId, tabs);
       const site = stored?.tab.site;
       if (!stored || !site?.sections.some((s) => s.id === step.section))
-        return { ok: false, text: 'The section it shows or hides is gone' };
+        return { ok: false, text: 'The section it changes is gone' };
       const next = {
         ...stored.tab,
         site: setSectionShown(site, step.section, shown, step.except ?? []),
@@ -176,14 +188,25 @@ export function sitePublishKit(
   };
 
   return {
-    run: { [PUBLISH_SITE]: publish, [SHOW_SECTION]: show },
+    run: {
+      [PUBLISH_SITE]: publish,
+      [SHOW_SECTION]: show,
+      [ANSWER_CARD]: (step, ctx) => room.enquiries.card(step, ctx),
+      ...timed.run,
+    },
+
+    // What each step of a rule that answers a contact form came to (enquiries/enquiry-keeper.ts).
+    watch: (rule, event) =>
+      rule.trigger.kind === CONTACT_ANSWERED ? room.enquiries.watch(rule, event) : null,
 
     async values(event, rule) {
       const named = new Set(itemValueNames([rule.conditions, rule.steps]));
       const asks = new Set(conditionsOf(rule).map((c) => c.kind));
       const sends = publishes(rule);
-      const own: Record<string, string> = {};
+      const own = await room.enquiries.values(event, rule, named, conditionsOf(rule));
       const site = siteFor(event, rule);
+      const card = await moveOf(event, rule);
+      if (card) Object.assign(own, { [CARD_TITLE]: card.title, [CARD_COLUMN]: card.column });
       if (named.has(SITE_ADDRESS) || sends) own[SITE_ADDRESS] = await site.address();
       const wantsChanges =
         event.data?.[SITE_CHANGES] === undefined && (named.has(SITE_CHANGES) || sends);
@@ -202,6 +225,24 @@ export function sitePublishKit(
     },
 
     async before(rule, event): Promise<RunBefore | null> {
+      if (rule.trigger.kind === CONTACT_ANSWERED) {
+        const answer = await room.enquiries.before(rule, event);
+        if (answer) return answer;
+      }
+      // Only when a card moved to where the trigger says; seen is kept whether or not one did.
+      const move = moveOf(event, rule);
+      if (move) {
+        const card = await move;
+        const { moves } = rule.trigger as unknown as ConnectedChanged;
+        if (!card) return { skip: `No card moved to “${moves!.to}”` };
+      }
+      if (isTimedRule(rule) && room.timed) {
+        // Paid for as it went up, so nothing holds it back from coming down.
+        if (isDateEnd(event)) return { paid: true };
+        const held = await room.timed.holdsBack(rule, event.at);
+        if (held) return { skip: held };
+        return (await room.timed.pays(rule, event.at)) ? { paid: true } : { skip: RUNS_USED };
+      }
       if (!publishes(rule)) return null;
       if (rule.trigger.kind === CONNECTED_CHANGED && event.ruleId) {
         await ensurePublishSchema(db);
@@ -240,7 +281,19 @@ export function sitePublishKit(
 
     owns: async (field, ids) => {
       const refs = await savedSiteRefs(db, siteId);
-      const have = field === 'section' ? refs.sections : refs.sources;
+      const have =
+        field === 'section'
+          ? refs.sections
+          : field === 'node'
+            ? refs.nodes
+            : field === 'change'
+              ? new Set(room.automations.store.list().map((r) => r.id))
+              : field === 'form'
+                ? refs.forms
+                : // Whether a plan can still be reached is liveplanner's to say, which the form's settings ask.
+                  field === 'planId'
+                  ? new Set(ids)
+                  : refs.sources;
       return new Set(ids.filter((id) => have.has(id)));
     },
   };

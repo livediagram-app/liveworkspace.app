@@ -3,6 +3,11 @@
 // headless renderer takes, which hands an Offline Mode picture (its bytes as a data: URI) back as it is.
 import { linkedFileHrefKey, linkedFilesIn } from '@liveworkspace/element-model/linked-file';
 import type { Element, PageBackground } from '@livedesign/design';
+import { fileOfPictureKey } from '@liveworkspace/element-model/live-item';
+import {
+  appearanceNow,
+  heldLivePicture,
+} from '@liveworkspace/workbench/components/live-embed/live-poster';
 
 /** The image ids a thumbnail of these elements on this page shows (inline ones included). */
 export function thumbImageIds(
@@ -22,5 +27,10 @@ export function thumbImageIds(
 export function thumbImageHref(
   source: (imageId: string) => string | undefined,
 ): (imageId: string) => string | undefined {
-  return (id) => (id.startsWith('data:') ? id : source(id));
+  return (id) => {
+    if (id.startsWith('data:')) return id;
+    // An embedded file's picture, once the canvas has it: a thumbnail never asks for one itself.
+    const embedded = fileOfPictureKey(id);
+    return embedded ? heldLivePicture(embedded, appearanceNow()) : source(id);
+  };
 }

@@ -1,57 +1,16 @@
-// This browser's own opens of the sites stored only here (docs/specs/013-workspace/explorer-home.md
-// "Opens"; blueprint docs/specs/013-workspace/blueprints/explorer-home-view.md "Local opens").
-//
-// The server never sees an Offline Mode design, so it cannot count its opens. Offline does,
-// by the server's own rule: the UTC days with an open, inside the 90-day use window, and the last
-// open, so Home's Recent places a local site among the rest. The record sits on the
-// site's own record, so it goes wherever the record goes (the local Trash, a purge, Sync
-// Design) and never leaves the browser.
+import { createRecordOpen } from '@liveworkspace/workbench/lib/offline/local-opens';
+import {
+  offlineUpdateRecord,
+  serializeOfflineWrite,
+  type OfflineSiteRecord,
+} from './offline-store';
 
-import { windowStartOf, utcDay } from '@livesites/api-schema';
-import { offlineUpdateRecord, serializeOfflineWrite, type LocalOpens } from './offline-store';
-import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
-
-/** A record's stored opens as the current shape. The shape written before Within reach still
- *  vouches for its last open day and last open; anything unreadable is never opened. */
-export function localOpensOf(raw: unknown): LocalOpens | undefined {
-  if (typeof raw !== 'object' || raw === null) return undefined;
-  const r = raw as Record<string, unknown>;
-  if (typeof r.lastOpenedAt !== 'number') return undefined;
-  if (Array.isArray(r.days) && r.days.every((d) => typeof d === 'string')) {
-    return { days: r.days, lastOpenedAt: r.lastOpenedAt };
-  }
-  if (typeof r.lastOpenDay === 'string') {
-    return { days: [r.lastOpenDay], lastOpenedAt: r.lastOpenedAt };
-  }
-  return undefined;
-}
-
-/** The opens after one at `now`: its day first (once), days before the window dropped, and the
- *  last open moved forwards. */
-export function nextLocalOpens(prev: LocalOpens | undefined, now: number): LocalOpens {
-  const day = utcDay(now);
-  const from = utcDay(windowStartOf(now));
-  return {
-    days: [day, ...(prev?.days ?? []).filter((d) => d !== day && d >= from)],
-    lastOpenedAt: Math.max(prev?.lastOpenedAt ?? 0, now),
-  };
-}
+// This browser's own opens of the sites stored only here (docs/specs/013-workspace/explorer-home.md "Opens"), over this
+// editor's own store.
+export { localOpensOf, nextLocalOpens } from '@liveworkspace/workbench/lib/offline/local-opens';
 
 /** Count an open of a local site. Never throws: a failure is logged and the load goes on. */
-export async function offlineRecordOpen(id: string, now: number): Promise<void> {
-  try {
-    await serializeOfflineWrite(async () => {
-      let days = 0;
-      await offlineUpdateRecord(id, (rec) => {
-        if (!rec || rec.trashedAt !== undefined) return undefined;
-        const opens = nextLocalOpens(localOpensOf(rec.opens), now);
-        days = opens.days.length;
-        // savedAt stays: an open is not an edit, and bumping it would reorder every list.
-        return { ...rec, opens };
-      });
-      if (days > 0) debugLog(`[home] local-open-recorded days=${days}`);
-    });
-  } catch (err) {
-    console.warn('[home] local-open-failed', err);
-  }
-}
+export const offlineRecordOpen = createRecordOpen<OfflineSiteRecord>({
+  serializeOfflineWrite: (write) => serializeOfflineWrite(write),
+  offlineUpdateRecord: (id, change) => offlineUpdateRecord(id, change),
+});

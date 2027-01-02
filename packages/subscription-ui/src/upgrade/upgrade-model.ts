@@ -44,7 +44,8 @@ export function upgradeAction(
     return { kind: 'portal', owner, label: 'Manage Billing' };
   const { payer } = space.summary;
   // Somebody else's card pays (subscription.md "Whose card pays"): an admin may add their own once theirs is to stop.
-  if (admin && payer?.addCard) return { kind: 'checkout', owner, label: 'Add a Card' };
+  if (admin && payer?.addCard && space.summary.state === 'cancelling')
+    return { kind: 'checkout', owner, label: 'Add a Card' };
   return {
     kind: 'none',
     label: UPGRADE_LABEL,

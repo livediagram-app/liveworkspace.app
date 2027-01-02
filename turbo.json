@@ -43,6 +43,7 @@
         "$TURBO_ROOT$/livedesign/packages/**",
         "$TURBO_ROOT$/liveknowledge/packages/**",
         "$TURBO_ROOT$/livesites/packages/**",
+        "$TURBO_ROOT$/livemanage/packages/**",
         "$TURBO_ROOT$/livehuddle/packages/**",
         "!$TURBO_ROOT$/**/node_modules/**",
         "!$TURBO_ROOT$/**/.next*/**",
@@ -130,7 +131,9 @@
         "$TURBO_ROOT$/liveknowledge/apps/**",
         "$TURBO_ROOT$/liveknowledge/packages/**",
         "$TURBO_ROOT$/livesites/apps/**",
+        "$TURBO_ROOT$/livemanage/apps/**",
         "$TURBO_ROOT$/livesites/packages/**",
+        "$TURBO_ROOT$/livemanage/packages/**",
         "$TURBO_ROOT$/livehuddle/apps/**",
         "$TURBO_ROOT$/livehuddle/packages/**",
         "$TURBO_ROOT$/liveworkspace/packages/*/package.json",
@@ -152,6 +155,20 @@
         "!$TURBO_ROOT$/**/.wrangler/**"
       ]
     },
+    // A share link to one tab (src/one-tab-links.test.ts) is tried over each app's real api routes, which this package
+    // does not depend on, so those sources are inputs.
+    "@liveworkspace/mcp-service#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livediagram/apps/api/src/**",
+        "$TURBO_ROOT$/liveplanner/apps/api/src/**",
+        "$TURBO_ROOT$/livedocuments/apps/api/src/**",
+        "$TURBO_ROOT$/livedesign/apps/api/src/**",
+        "$TURBO_ROOT$/liveknowledge/apps/api/src/**",
+        "$TURBO_ROOT$/livesites/apps/api/src/**"
+      ]
+    },
     // The Callout guard (src/callout/callout-guard.test.ts) reads every package's and app's .tsx for a hand-tinted
     // note box, so those sources are inputs: the pull request that adds one runs the guard itself, instead of
     // merging green and failing every later pull request (three on 2026-11-23, docs/ci.md "Before a push").
@@ -167,6 +184,7 @@
         "$TURBO_ROOT$/livedocuments/apps/**/*.tsx",
         "$TURBO_ROOT$/livedesign/apps/**/*.tsx",
         "$TURBO_ROOT$/livesites/apps/**/*.tsx",
+        "$TURBO_ROOT$/livemanage/apps/**/*.tsx",
         "$TURBO_ROOT$/livehuddle/apps/**/*.tsx",
         "$TURBO_ROOT$/liveknowledge/apps/**/*.tsx",
         "$TURBO_ROOT$/live*/packages/**/*.tsx",
@@ -213,6 +231,7 @@
         "$TURBO_ROOT$/livedesign/apps/marketing/**",
         "$TURBO_ROOT$/liveknowledge/apps/marketing/**",
         "$TURBO_ROOT$/livesites/apps/marketing/**",
+        "$TURBO_ROOT$/livemanage/apps/marketing/**",
         "$TURBO_ROOT$/livehuddle/apps/marketing/**",
         "$TURBO_ROOT$/liveworkspace/apps/help/app/**",
         "$TURBO_ROOT$/liveworkspace/apps/media/scripts/**",
@@ -731,7 +750,7 @@
         "!$TURBO_ROOT$/**/.next*/**"
       ]
     },
-    // Every editor's Explorer panel is this package's.
+    // Every editor's Explorer panel is this package's, and every api answers its upload's preflight.
     "@liveworkspace/explorer#test": {
       "dependsOn": ["^build"],
       "inputs": [
@@ -741,7 +760,25 @@
         "$TURBO_ROOT$/livedesign/apps/live/components/panels/Explorer.tsx",
         "$TURBO_ROOT$/livedocuments/apps/editor/components/panels/Explorer.tsx",
         "$TURBO_ROOT$/livehuddle/apps/editor/components/panels/Explorer.tsx",
-        "$TURBO_ROOT$/liveknowledge/apps/editor/components/panels/Explorer.tsx"
+        "$TURBO_ROOT$/liveknowledge/apps/editor/components/panels/Explorer.tsx",
+        "$TURBO_ROOT$/livediagram/apps/api/src/index.ts",
+        "$TURBO_ROOT$/livediagram/apps/api/src/responses.ts",
+        "$TURBO_ROOT$/liveplanner/apps/api/src/index.ts",
+        "$TURBO_ROOT$/liveplanner/apps/api/src/responses.ts",
+        "$TURBO_ROOT$/livedesign/apps/api/src/index.ts",
+        "$TURBO_ROOT$/livedesign/apps/api/src/responses.ts",
+        "$TURBO_ROOT$/livedocuments/apps/api/src/index.ts",
+        "$TURBO_ROOT$/livedocuments/apps/api/src/responses.ts",
+        "$TURBO_ROOT$/livehuddle/apps/api/src/index.ts",
+        "$TURBO_ROOT$/livehuddle/apps/api/src/responses.ts",
+        "$TURBO_ROOT$/liveknowledge/apps/api/src/index.ts",
+        "$TURBO_ROOT$/liveknowledge/apps/api/src/responses.ts",
+        "$TURBO_ROOT$/livesites/apps/api/src/index.ts",
+        "$TURBO_ROOT$/livesites/apps/api/src/responses.ts",
+        "$TURBO_ROOT$/livemanage/apps/api/src/index.ts",
+        "$TURBO_ROOT$/livemanage/apps/api/src/responses.ts",
+        "$TURBO_ROOT$/packages/api-kit/src/responses.ts",
+        "$TURBO_ROOT$/packages/media/src/wire.ts"
       ]
     },
     // Every product api answers the index's calls.
@@ -1002,6 +1039,39 @@
         "!$TURBO_ROOT$/**/next-env.d.ts",
         "!$TURBO_ROOT$/livesites/apps/marketing/generated/**",
         "!$TURBO_ROOT$/livesites/apps/marketing/public/licences/**"
+      ],
+      "outputs": [".next/**", "!.next/cache/**", "out/**", "generated/**", "public/licences/**"]
+    },
+    // livemanage: the same rule for its site, on its own paths.
+    "@livemanage/marketing#build": {
+      "dependsOn": [
+        "^build",
+        "@livemanage/editor#build",
+        "@livemanage/api#build",
+        "@livemanage/mcp#build",
+        "@livemanage/router#build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env*",
+        "$TURBO_ROOT$/pnpm-lock.yaml",
+        "$TURBO_ROOT$/livemanage/apps/**",
+        "$TURBO_ROOT$/livemanage/packages/**",
+        // The shared @liveworkspace/* packages ship in these bundles too.
+        "$TURBO_ROOT$/packages/**",
+        // Explicit root globs ignore .gitignore: keep build output out.
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/**/.next*/**",
+        "!$TURBO_ROOT$/**/out/**",
+        "!$TURBO_ROOT$/**/dist/**",
+        "!$TURBO_ROOT$/**/coverage/**",
+        "!$TURBO_ROOT$/**/.turbo/**",
+        "!$TURBO_ROOT$/**/.wrangler/**",
+        "!$TURBO_ROOT$/**/test-results/**",
+        "!$TURBO_ROOT$/**/playwright-report/**",
+        "!$TURBO_ROOT$/**/next-env.d.ts",
+        "!$TURBO_ROOT$/livemanage/apps/marketing/generated/**",
+        "!$TURBO_ROOT$/livemanage/apps/marketing/public/licences/**"
       ],
       "outputs": [".next/**", "!.next/cache/**", "out/**", "generated/**", "public/licences/**"]
     },

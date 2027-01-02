@@ -54,7 +54,11 @@ export function ItemEmailPanel({
   outline,
   invalidPath,
   personless,
-}: Props<ItemEmail>) {
+  visitor = false,
+}: Props<ItemEmail> & {
+  /** The trigger says who wrote, so a reply may go to them (a trigger kind's `visitor`). */
+  visitor?: boolean;
+}) {
   const { item } = useAutomationsKit().plumbing.words;
   const { to } = action;
   const key = toKey(to);
@@ -91,6 +95,35 @@ export function ItemEmailPanel({
           )}
         </PanelField>
       }
+      replies={
+        // Kept under a trigger with no visitor only while the step still says so, to be changed.
+        visitor || action.replyTo ? (
+          <PanelField
+            label="Replies Go To"
+            hint={
+              action.replyTo
+                ? 'Press Reply in the email and the visitor gets your answer.'
+                : undefined
+            }
+          >
+            {(id, hintId) => (
+              <PanelSelect
+                id={id}
+                aria-describedby={hintId}
+                aria-invalid={invalidPath === 'replyTo' || undefined}
+                value={action.replyTo ?? ''}
+                onChange={(e) => {
+                  const { replyTo: _was, ...rest } = action;
+                  onChange(e.target.value ? { ...rest, replyTo: 'visitor' } : rest);
+                }}
+              >
+                <option value="">Nobody</option>
+                <option value="visitor">The Visitor</option>
+              </PanelSelect>
+            )}
+          </PanelField>
+        ) : null
+      }
       addresses={'addresses' in to ? to.addresses : null}
       onAddresses={(addresses) => onChange({ ...action, to: { addresses } })}
       subject={action.subject}
@@ -101,6 +134,14 @@ export function ItemEmailPanel({
       hint={`Sent with a link to this ${item}. A person gets it at their own address; a typed-in address can stop this ${item}’s emails from the message.`}
     />
   );
+}
+
+/** Send Email's panel over the app's kinds: a reply may go to the visitor where the trigger has one. */
+export function itemEmailPanel(kinds: ItemKinds): ComponentType<Props<ItemEmail>> {
+  return function EmailStepPanel(props: Props<ItemEmail>) {
+    const trigger = useRuleContext().body?.trigger.kind ?? '';
+    return <ItemEmailPanel {...props} visitor={!!kinds.trigger(trigger)?.visitor} />;
+  };
 }
 
 export function AddTabPanel({ action, onChange, outline, invalidPath }: Props<ItemAddTab>) {

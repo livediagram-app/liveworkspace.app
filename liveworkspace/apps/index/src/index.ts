@@ -16,6 +16,7 @@ import { handleDiagramSends, readDiagramSends } from './diagram-sends';
 import { handleKnowledgeSends, readKnowledgeSends } from './knowledge-sends';
 import { handleItemCalls, handleSpaceCall } from './item-calls';
 import { handleWriteUp } from './write-up';
+import { sweepAutomationNotices } from './automation-step-notices';
 import { callerOf, isGrantRoute } from './auth';
 import { handleTeamsDeleted, sweepDeletedTeams } from './deleted-teams';
 import { sendDriveSignals, type DriveTouched } from './drive';
@@ -35,7 +36,7 @@ import { handleInbox } from './inbox';
 import { handleCalendarFeed } from './calendar-feeds';
 import { createItem, handleItem, handleItemList, handleTrash } from './items';
 import { handleItemLookup } from './lookup';
-import { handleOwnSpace } from './own-spaces';
+import { handleOwnSpace, openPrivateArchives } from './own-spaces';
 import { handleMerge } from './merge';
 import { drainPersonMerges } from './person-merges';
 import { handlePlacementDefaults, handleRecentHidden } from './personal';
@@ -447,6 +448,14 @@ const worker = {
         const { spaces, left } = await backfillMakers(env, budgetOf({ ms: 10_000, calls: 100 }));
         if (spaces > 0 || left) console.info('[index] makers settled', { spaces, left });
       });
+      // What owners alone saw in their Archive joins their space's (own-spaces.ts).
+      await step('private archives', async () => {
+        const { files, left } = await openPrivateArchives(
+          env,
+          budgetOf({ ms: 10_000, calls: 100 }),
+        );
+        if (files > 0 || left) console.info('[index] private archives opened', { files, left });
+      });
       // Deleted teams' work, to whoever made it (deleted-teams.ts): after the purges, which take a closed account's own.
       await step('deleted teams', async () => {
         console.info('[index] deleted teams', JSON.stringify(await sweepDeletedTeams(env)));
@@ -504,6 +513,13 @@ const worker = {
     await step('team audit', async () => {
       const { deleted, more } = await sweepTeamAudit(env);
       console.info(`[index] team audit swept: ${deleted}${more ? ', more left for tomorrow' : ''}`);
+    });
+    // Automation messages the Inbox no longer lists (automation-step-notices.ts).
+    await step('automation notices', async () => {
+      const { deleted, more } = await sweepAutomationNotices(env);
+      console.info(
+        `[index] automation notices swept: ${deleted}${more ? ', more left for tomorrow' : ''}`,
+      );
     });
   },
 };

@@ -157,6 +157,12 @@ export const notSent = (answered: unknown): boolean =>
     answered !== null &&
     (answered as { sent?: unknown }).sent === false);
 
+/** Whether it says the email may have gone, with no answer to say so. */
+export const maybeSent = (answered: unknown): boolean =>
+  typeof answered === 'object' &&
+  answered !== null &&
+  (answered as { unsure?: unknown }).unsure === true;
+
 /** The claimed addresses emailed, one at a time, each with its own unsubscribe links. Never throws: an address whose
  *  send throws (or answers it was not sent) is listed as failed and the rest still go. */
 export async function sendToAddresses<Mail>(

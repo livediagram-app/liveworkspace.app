@@ -127,7 +127,7 @@ Room frames (`packages/api-schema/src/room-messages.ts`, presence: never ordered
   one still stands on the page. `withDraftDiscarded` takes them off (`page-draft-elements.ts`), and moves the elements of each zone
   the draft and the saved writing both hold back to the saved place; Save only drops the names. Two people adding at the
   same moment can lose one name: that element then stays on Cancel. The daily upkeep
-  drops a stale draft in SQL and leaves its elements.
+  takes a stale draft's elements off as Cancel does, so nothing held in it comes to be announced.
 - `TabDraft.taken` keeps the page's own elements the edit took off (deleted, or cut), whole, where the saved writing had
   them (`elementsAsPlaced`), with the element each stood on, the latest first. Taking one off with no word changed makes the
   draft, and it counts as a change while it is gone. `withDraftDiscarded` puts them back last (`withTakenBack`). A cut drawing
@@ -147,6 +147,32 @@ Room frames (`packages/api-schema/src/room-messages.ts`, presence: never ordered
   and writes each through `withDraftDiscarded`, at its revision.
 - **Offline:** an Offline knowledgebase stores its tabs in this browser; the draft is the same two fields in that
   copy, so Edit, Save and Cancel work with no room, and nobody else edits it.
+
+## What a held comment or action sends
+
+- **Held** (`heldElementIds(tab)`, `packages/document/src/page-draft-held.ts`): with a draft open, the elements its record
+  names as `made`, and each `article-note` the draft's writing marks and the saved writing does not. Empty, with no walk, for a tab
+  with no draft.
+- **Waits** (`withWaiting(next, stored, writer)`): the server's mark, set as a page is written by the tab PUT (`lock`), a changeset
+  (`withServerRules`) and the comment routes (`writeOver`), whatever the save sent. A comment new to the page on a held
+  element is stored with `waits: true`; a later write keeps it while the element is held and drops it once readers have
+  it. A comment told of once never waits again, so saved words an agent takes off under a draft announce nothing when Save
+  brings them back. One the room credited with no author id waits for the save that claims it.
+- **An action** assigned on a held element (or on a note the saved writing does not mark yet, `waitsForSave`) carries
+  `tell: { email }` (`ElementAction.tell`) and its assigner, and the editor asks for no email. The api keeps `tell` only when
+  the writer is its `assignerId`, or the stored action has it for the same assignee and assigner, and adds `told: true` once
+  readers have it. An agent's is dropped.
+- **A save** (`tellOfSave`, `apps/api/src/tell-of-save.ts`, called by the tab PUT's `written` and by a changeset's
+  after-work): `commentsToTell` is the writer's new comments that do not wait and everyone's that waited until this write,
+  by author, each group through the emails and notifications a comment always sent, at most five comments a push call.
+  `actionsToTell` is the open actions this write marked `told`, sent by api-core's `createActionNotices`, the checks and
+  sends of `POST .../notify-action`, run for the assigner. An element the draft's record keeps as `taken` counts as stored, so a Cancel
+  that puts it back announces nothing.
+- **A create** (`asSeeded`) brings in no `waits`, and no `tell` but its maker's, so no later Save sends in a name nobody proved.
+- **The Inbox and the automations** read `elementsWithoutWaiting` (`document-outbox.ts`, `document-automations.ts`); Save
+  changes the tab's row, so the outbox pushes the rest with it.
+- **A comment through the comment routes** on a held element is stored and waits for Save like any other.
+- **Cost**: a tab with no draft pays one property check. With one, a walk of two flows' note ids, kept per block list.
 
 ## Errors and edge cases
 
@@ -281,6 +307,7 @@ Room frames (`packages/api-schema/src/room-messages.ts`, presence: never ordered
 | the room withholds the draft from a Viewer                                                                           | `apps/api/src/room-draft-filter.test.ts`                                                                                                                                                                                                                |
 | the draft never reaches the index, agent reads or the tab GET of a Viewer or token                                   | `apps/api/src/knowledge/page-draft-reads.test.ts`                                                                                                                                                                                                       |
 | Created and Updated move on Save only                                                                                | `apps/api/src/knowledge/page-draft-reads.test.ts`                                                                                                                                                                                                       |
+| a held mention or assignment: Save sends once, Discard and removal send nothing, two people, the Inbox               | `packages/document/src/page-draft-held.test.ts`, `apps/api/src/tell-of-save.test.ts`, `apps/editor/hooks/collab/useEditorActions.test.tsx`                                                                                                              |
 | upkeep drops a 30 day old draft                                                                                      | `apps/api/src/document-room/draft-upkeep.test.ts`                                                                                                                                                                                                       |
 | two contexts co-edit one draft, a third reads the saved page, Save publishes, Cancel/Discard, reload keeps the draft | `apps/editor/e2e/signed-in/page-editing.spec.ts`                                                                                                                                                                                                        |
 

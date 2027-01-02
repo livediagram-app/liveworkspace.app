@@ -149,8 +149,10 @@ Clicking it opens the **Assign Action dialog** (its own component under
   they'll get access when they join". **Myself is preselected** when
   creating, so the common self-assignment is zero-click and handing off
   is one.
-  Myself-only states, each with its own nudge: a **personal project**
-  (no team library) offers the fix INLINE: "Move this project into a
+  A person's own space (the one that was My Work) is a team here like any other: once it is an ordinary space with
+  somebody else in it, its projects offer everyone in it, its person included
+  ([Who is offered, and who is told](../../../../liveworkspace/docs/specs/003-accounts/own-space.md#who-is-offered-and-who-is-told)).
+  Myself-only states, each with its own nudge: a project in a **space nobody else is in** offers the fix INLINE: "Move this project into a
   team library to assign teammates", with a button per joined team that
   performs the [Team shared projects](../013-workspace/team-shared-projects.md) placement move (`PUT /api/projects/<id>/folder`
   with the team id, landing at the team root) right from the dialog and

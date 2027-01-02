@@ -104,13 +104,14 @@ function open(
   view: ExplorerView = { kind: 'people' },
   teams: { id: string; name: string }[] = [],
   drive: ExplorerDriveHost | null = null,
+  more: ReturnType<typeof makeItem>[] = [],
 ) {
   const onNavigate = vi.fn();
   render(
     withPro(
       <Explorer
         app="liveplanner"
-        client={createFakeIndex({ items: [makeItem(1), makeItem(2)] }).client}
+        client={createFakeIndex({ items: [makeItem(1), makeItem(2), ...more] }).client}
         view={view}
         onNavigate={onNavigate}
         itemHref={(item) => `/plan/${item.id}`}
@@ -193,6 +194,27 @@ describe('My Work’s People tab', () => {
       ),
     ).toBeTruthy();
     expect(teamConnection).toHaveBeenCalledWith(OWN);
+  });
+
+  it('says in Share My Work? that what is kept about people goes too, only when there is some', async () => {
+    open(accounts().host, { kind: 'people' }, [], null, [makeItem(3, { app: 'livemanage' })]);
+    await invite();
+    const dialog = await screen.findByRole('dialog', { name: 'Share My Work?' });
+    expect(await within(dialog).findByText(/It holds people\./)).toBeTruthy();
+    cleanup();
+    open(accounts().host);
+    await invite();
+    const plain = await screen.findByRole('dialog', { name: 'Share My Work?' });
+    await waitFor(() => expect(plain.textContent).toContain('everything in My Work'));
+    expect(within(plain).queryByText(/It holds people\./)).toBeNull();
+  });
+
+  it('says so in Share My Work? when the only people are archived', async () => {
+    const put = makeItem(3, { app: 'livemanage', archivedAt: 5 });
+    open(accounts().host, { kind: 'people' }, [], null, [put]);
+    await invite();
+    const dialog = await screen.findByRole('dialog', { name: 'Share My Work?' });
+    expect(await within(dialog).findByText(/It holds people\./)).toBeTruthy();
   });
 
   it('says nothing of Google Drive in Share My Work? with no sync', async () => {

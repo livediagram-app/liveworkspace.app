@@ -560,6 +560,11 @@ const V54 = (exec: Exec) => {
 // docs/specs/030-knowledgebase/courses.md "Sign-off", Work Tracker 1880). Asks before its ALTER; runs again harmlessly.
 const V55 = courseAnswerNoteStep;
 
+// Step 56: every published page drawn again once more, so an embedded file's picture kept with it is the one drawn now,
+// with what that file itself embeds coarse (liveworkspace/docs/specs/004-index/live-embeds.md "The snapshot picture").
+// Marks rows only; runs again harmlessly.
+const V56 = publishedEmbedsRedrawStep;
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -608,6 +613,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V53,
   V54,
   V55,
+  V56,
 ];
 
 export const DOCUMENT_SCHEMA_VERSION = STEPS.length;

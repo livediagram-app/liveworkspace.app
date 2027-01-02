@@ -1,10 +1,10 @@
 // A live embed as a reader outside the editor sees it (liveworkspace/docs/specs/004-index/live-embeds.md "Snapshots";
 // docs/specs/030-knowledgebase/publishing.md "Embedded files on the public site"): the Embed element with a valid
-// link, its name and its picture when the picture is a raster data URL under the cap. Anything else is not one.
+// link, its name and the coarse picture kept beside them, when there is one. Anything else is not one.
 import {
+  coarsePosterOf,
   isLiveItem,
   isLiveName,
-  isLivePoster,
   type LiveEmbedApp,
 } from '@liveworkspace/element-model/live-item';
 import type { Element } from './index';
@@ -25,7 +25,7 @@ export function liveEmbedOf(el: Element): LiveEmbedOf | null {
     app: el.liveItem.app,
     itemId: el.liveItem.itemId,
     name: isLiveName(el.liveName) ? el.liveName : undefined,
-    poster: isLivePoster(el.livePoster) ? el.livePoster : null,
+    poster: coarsePosterOf(el.livePoster) ?? null,
     width: el.width,
     height: el.height,
   };

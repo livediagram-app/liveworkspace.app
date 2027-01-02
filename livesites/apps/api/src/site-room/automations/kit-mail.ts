@@ -10,6 +10,7 @@ import { accountCredentials } from '../../auth/accounts';
 import { appBaseUrl, emailEnabled, sendEmail } from '../../email/client';
 import { automationEmailLook } from '../../email/email-shell';
 import { notifyRecipients } from '../../accounts/notify';
+import { emailOf } from '../../accounts/people';
 import type { SiteEnv } from '../../types';
 import { readSiteMeta } from '../site-content';
 import { siteItemUrl } from './kit-outline';
@@ -23,8 +24,12 @@ export function kitMail(env: SiteEnv, siteId: string): ItemMailer | null {
     itemName: async () => (await readSiteMeta(env, siteId))?.name ?? '',
     itemUrl: siteItemUrl(env, siteId),
     allowance: accountsAllowance(accountCredentials(env)),
-    addressOf: async (personId) =>
-      (await notifyRecipients(env, [personId], 'notifyActionAssigned')).get(personId),
+    // A visitor's words for them (`direct`) go whatever they chose for notification emails: the form's own switch is
+    // what stops those.
+    addressOf: async (personId, direct) =>
+      direct
+        ? ((await emailOf(env, personId)) ?? undefined)
+        : (await notifyRecipients(env, [personId], 'notifyActionAssigned')).get(personId),
     send: (email) => sendEmail(env, email),
   });
 }

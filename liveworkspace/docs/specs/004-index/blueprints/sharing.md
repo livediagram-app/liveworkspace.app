@@ -123,7 +123,8 @@ Archiving an item deletes its links, its share password and every `shared_with` 
 
 `GET /shared?app=&limit=&cursor=&<filters>`: the person's `shared_with` rows whose link is live and item untrashed and
 not in their own scopes, by `last_seen DESC, item_id DESC`; `{ shared: [{ item, code, level, tabId, lastSeenAt }],
-nextCursor }`. `DELETE /shared/:itemId` removes the row.
+nextCursor }`. `DELETE /shared/:itemId` removes the row. An app's api lists the same rows for an API client, its own app's
+alone: `GET /api/<collection>?shared=1&q=&limit=` ([mcp.md](../../021-mcp/blueprints/mcp.md#items-shared-with-the-person)).
 
 ### Notices to the app
 

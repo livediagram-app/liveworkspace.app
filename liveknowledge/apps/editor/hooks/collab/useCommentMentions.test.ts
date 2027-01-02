@@ -9,6 +9,9 @@ vi.mock('@/lib/api-client', () => api);
 const track = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/telemetry', () => ({ track }));
 
+vi.mock('@liveworkspace/settings-ui/ai-enabled', () => ({ watchAiEnabled: vi.fn() }));
+
+import { describeOwnSpaceMentions } from '@liveworkspace/editor-suites/own-space-mentions-suite';
 import { useCommentMentions } from './useCommentMentions';
 
 const member = (id: string, userId: string | null, name: string | null, status = 'joined') => ({
@@ -70,4 +73,15 @@ describe('useCommentMentions', () => {
     result.current.notifyMentioned('Hi', []);
     expect(track).not.toHaveBeenCalled();
   });
+});
+
+describeOwnSpaceMentions({
+  apiTeamMembers: api.apiTeamMembers,
+  useMentions: ({ teamId, itemId, ownerId, teams }) =>
+    useCommentMentions({
+      ownerId,
+      teams,
+      documentTeamId: teamId,
+      documentId: itemId,
+    }),
 });

@@ -17,7 +17,8 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
 - **Merging**: the site's `pages` and `sections` are id'd lists. A change sends, beside the site, the steps that
   made it (`siteSteps`: puts and removes by id, the same steps a tab's pages use), so two people editing different
   sections or pages at once both keep theirs, in the editor and in the stored tab. Within one section the last
-  writer wins, as for one element. `settings`, `theme` and `components` are whole values, last writer wins.
+  writer wins, as for one element; words being typed stay the typist's until they finish
+  ([Site editor](../004-interface-design/site-editor.md) "Typing goes on while others change the page"). `settings`, `theme` and `components` are whole values, last writer wins.
 
 ## Pages and routes
 
@@ -90,7 +91,8 @@ note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 4
   the image picker), a web address (`https://`), or, on an Offline site, the picture itself (`data:`). Removing the
   picture shows the built-in one again. A picture cut out by **Remove Background** keeps the one it was cut out of
   in `originalSrc` (a picture address as `src`), for Restore Background; it is the editor's, never published
-  ([Images](../009-elements/images.md) "A site's pictures").
+  ([Images](../009-elements/images.md) "A site's pictures"). One known to be a link's share picture keeps its address in
+  `shareSrc` ([Section library](section-library.md#a-links-share-picture)).
 - A section's or a group's **background** (`background`) is one colour or a **fill** (Thomas, 2026-12-29: "ATM we
   can set background color, I want background to be a whole seciton where I can choose colour, picture, video or
   even the things in livedocuments like designs, and then pull over the designs we have there which make sense for

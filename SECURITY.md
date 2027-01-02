@@ -21,6 +21,8 @@ Each app's help centre holds its full policy, covering scope, rules for testing,
 | livedocuments.app | [livedocuments.app/help/policies/report-a-vulnerability](https://www.livedocuments.app/help/policies/report-a-vulnerability/)     |
 | livedesign.app    | [livedesign.app/help/policies/report-a-vulnerability](https://www.livedesign.app/help/policies/report-a-vulnerability/)           |
 | livehuddle.app    | [livehuddle.app/help/policies/report-a-vulnerability](https://www.livehuddle.app/help/policies/report-a-vulnerability/)           |
+| liveknowledge.app | [liveknowledge.app/help/policies/report-a-vulnerability](https://www.liveknowledge.app/help/policies/report-a-vulnerability/)     |
+| livesites.app     | [livesites.app/help/policies/report-a-vulnerability](https://www.livesites.app/help/policies/report-a-vulnerability/)             |
 
 Every site also publishes these details at `/.well-known/security.txt`.
 
@@ -36,7 +38,7 @@ In short, for every site:
   reasonable time to fix the issue before disclosing it, agreeing the disclosure with us.
 - **Safe harbour:** good-faith research that follows these rules is authorised, and we will not take legal action
   over it. If you are unsure whether something is allowed, ask in the advisory first.
-- Every app is free with no paid tier, so there is **no bug bounty** and **no guaranteed response time**. Every
+- liveworkspace is a small open-source project, so there is **no bug bounty** and **no guaranteed response time**. Every
   report is read, handled in good faith, kept confidential while open, fixed before details are published, and
   credited in the published advisory unless you would rather it wasn't.
 

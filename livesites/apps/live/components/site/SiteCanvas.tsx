@@ -9,17 +9,21 @@ import {
   googleFontsHref,
   isChromeSlot,
   pageSections,
+  sectionRoot,
   sectionsOf,
   setNodeProps,
   themeFonts,
   type Breakpoint,
   type Site,
+  type SiteNode,
 } from '@livesites/design/site';
 import { renderEditorPage, type ConnectedReads } from './site-render-cache';
 import { useConnectedReads } from './connected/useConnectedReads';
 import type { UpdatedSection } from './connected/live-badge';
 import { useChangedSourcesToPublish } from '../publish/usePublishStatus';
 import { usePublishState } from '../publish/publish-store';
+import { useTimedMarks } from '../timed/timed-marks';
+import { openTimed } from '../timed/timed-store';
 import { SiteFrame, loadSiteFonts, type FramePick } from './SiteFrame';
 import { setSiteEditor, siteEditorState, useSiteEditor } from './site-editor-store';
 import { useSite } from './useSite';
@@ -42,12 +46,20 @@ import { EmptyPageCard, emptySlotHeight, pageIsEmpty, withEmptySlot } from './Em
 import { useConceptDrawer } from '@/lib/concept-drawer';
 import { readAt } from '@liveworkspace/workbench/lib/read-at';
 import { pressNode, pressTarget } from './press-depth';
+import { sayEditLeft } from '@liveworkspace/workbench/lib/away-edits';
+import { useToast } from '@/hooks/ui/useToast';
+import type { TypingEnd } from './typing/typing-session';
+import { holdKeys } from './typing/hold-keys';
 
 /** World layout: a label band above the frame, room under it to scroll past the page's end. */
 export const LABEL_BAND = 40;
 export const PAGE_FOOT = 160;
 /** The longest the frame waits unseen for the opening Fit, ms. */
 export const PLACE_WAIT_MS = 1000;
+
+/** Said when words typed here went over someone else's change to the same words. */
+export const OVER_THEIRS_NOTICE =
+  'Someone else changed these words too. Yours are kept, and Undo brings theirs back.';
 
 const TEXT_NODES = new Set(['text', 'button', 'link']);
 
@@ -95,6 +107,7 @@ function SitePageCanvas({
     if (hover) setHover(null);
   }
   const actions = useSectionActions();
+  const toast = useToast();
   const connected = useConnectedReads(site);
   const threads = useSectionThreads();
   const commenting = useSiteEditor((s) => s.commenting);
@@ -176,13 +189,31 @@ function SitePageCanvas({
   );
 
   const onTextEdited = useCallback(
-    (sectionId: string, nodeId: string, text: string) => {
+    (sectionId: string, nodeId: string, { text, overTheirs }: TypingEnd) => {
       setSiteEditor({ editing: null });
-      if (!nodeId) return;
+      if (text === null) return;
       // Words are the page's at every size: they go to the base, never to an override.
       commit((s) => setNodeProps(s, sectionId, nodeId, 'desktop', { text }));
+      if (overTheirs) toast.info(OVER_THEIRS_NOTICE);
     },
-    [commit],
+    [commit, toast],
+  );
+
+  const onTypingMoved = useCallback((sectionId: string, nodeId: string) => {
+    setSiteEditor({ selection: { sectionId, nodeId }, editing: { sectionId, nodeId } });
+  }, []);
+
+  // Someone else took the words off the page (site-editor.md "Typing goes on while others change the page").
+  const onTextGone = useCallback(
+    (sectionId: string, nodeId: string, end: TypingEnd) => {
+      const section = site.sections.find((s) => s.id === sectionId);
+      const there = !!section && holdsNode(sectionRoot(site, section), nodeId);
+      if (there) onTextEdited(sectionId, nodeId, end);
+      else if (end.text !== null) sayEditLeft();
+      setSiteEditor({ editing: null, selection: null });
+      holdKeys();
+    },
+    [site, onTextEdited],
   );
 
   if (!page) return null;
@@ -218,6 +249,8 @@ function SitePageCanvas({
         onHover={setHover}
         onPick={onPick}
         onTextEdited={onTextEdited}
+        onTextGone={onTextGone}
+        onTypingMoved={onTypingMoved}
         onDropVariant={(pageId, variantId, index) => actions.insert(variantId, pageId, index)}
       />
     </div>
@@ -235,6 +268,9 @@ function findNodeType(site: Site, sectionId: string, nodeId: string): string | n
   }
   return null;
 }
+
+const holdsNode = (n: SiteNode, id: string): boolean =>
+  n.id === id || (n.children ?? []).some((c) => holdsNode(c, id));
 
 function PageFrame(props: {
   site: Site;
@@ -259,7 +295,9 @@ function PageFrame(props: {
   hover: Hover;
   onHover: (h: Hover) => void;
   onPick: (pageId: string, pick: FramePick) => void;
-  onTextEdited: (sectionId: string, nodeId: string, text: string) => void;
+  onTextEdited: (sectionId: string, nodeId: string, end: TypingEnd) => void;
+  onTextGone: (sectionId: string, nodeId: string, end: TypingEnd) => void;
+  onTypingMoved: (sectionId: string, nodeId: string) => void;
   onDropVariant: (pageId: string, variantId: string, index: number) => void;
 }) {
   const { site, pageId, frame: bp, zoom, connected } = props;
@@ -276,6 +314,8 @@ function PageFrame(props: {
   // "Built with livesites" ends the page as it will when published: the site's setting once the status is read
   // (a Free owner's is always on), on until then.
   const builtWith = usePublishState((s) => s.status?.badge.shown ?? true);
+  // What the site's rules have up: the notice over the page, and a tag on each part they cover (timed-changes.md).
+  const timed = useTimedMarks(site);
   const updated = useMemo<UpdatedSection[]>(
     () =>
       changed.flatMap((c) => c.sectionIds.map((sectionId) => ({ sectionId, kind: c.source.kind }))),
@@ -379,6 +419,8 @@ function PageFrame(props: {
             editingNode={props.editing}
             interactive
             builtWith={builtWith}
+            timed={timed}
+            onNotice={(rule) => openTimed({ kind: 'card', rule })}
             showHidden
             label={`${title} at ${FRAME_LABEL[bp]} Width${props.device === FRAME_LABEL[bp] ? '' : `, on ${props.device}`}`}
             commenting={props.commenting && props.canComment}
@@ -389,6 +431,8 @@ function PageFrame(props: {
               props.onHover(sectionId && box ? { frame: bp, pageId, sectionId, box } : null)
             }
             onTextEdited={props.onTextEdited}
+            onTextGone={props.onTextGone}
+            onTypingMoved={props.onTypingMoved}
           />
         </div>
         <FoldLine height={props.fold} zoom={zoom} />

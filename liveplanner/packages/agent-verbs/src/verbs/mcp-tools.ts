@@ -99,9 +99,8 @@ export const mcpFindProjects = mcpTool('find_projects', {
   title: 'Find plans',
   description:
     'Search the user’s plans by name: their own space AND the shared ' +
-    'libraries of every team they belong to. Returns a compact list (id, name, ' +
-    'updated time, which library it lives in, and a link to open it). Lightweight ' +
-    'and image-free so you can scan many results, then read_project the one you want.',
+    'libraries of every team they belong to. Returns id, name, ' +
+    'updated time, library and link; read_project reads one.',
   inputSchema: findProjectsShape,
   outputSchema: findProjectsOutput,
 });

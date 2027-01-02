@@ -10,6 +10,7 @@ import {
   type Folder,
   type IndexClient,
   type Item,
+  type SharedWithItem,
 } from '@liveworkspace/index-client';
 
 export const LIST_PAGES = 5;
@@ -50,29 +51,44 @@ export const listAllItems = (client: IndexClient, app: App, team: string): Promi
 // every page up to LIST_PAGES; without `q` or `team=all`, the personal library as it always answered. `archived=1` (or
 // `true`) lists what is archived instead (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived"), the
 // index's `view=archived`, searched and capped as any list is: in every space the caller is in, or with `team` in that
-// one alone (a team's id, or `personal`). Without `archived`, `team` takes only `all`.
-export type ListAsked = { team: string | undefined; q?: string; limit?: number; archived?: true };
+// one alone (a team's id, or `personal`). Without `archived`, `team` takes only `all`. `shared=1` lists what others shared
+// with the caller instead (`listSharedAsked`): it is in no space of theirs, so it goes with neither `team` nor `archived`.
+export type ListAsked = {
+  team: string | undefined;
+  q?: string;
+  limit?: number;
+  archived?: true;
+  shared?: true;
+};
 
 const LIMIT = /^[1-9]\d*$/;
-// `archived=0` (or `false`) is the live list, as no `archived` is.
-const ARCHIVED_FLAGS = new Set(['1', 'true', '0', 'false']);
+// `archived=0` (or `false`) is the live list, as no `archived` is; `shared` reads the same.
+const FLAGS = new Set(['1', 'true', '0', 'false']);
 
 export function listAskedOf(params: URLSearchParams): ListAsked | { error: 'invalid_query' } {
   const team = params.get('team');
   const q = params.get('q')?.trim();
   const limit = params.get('limit');
   const archived = params.get('archived');
-  if (archived !== null && !ARCHIVED_FLAGS.has(archived)) return { error: 'invalid_query' };
+  const shared = params.get('shared');
+  if (archived !== null && !FLAGS.has(archived)) return { error: 'invalid_query' };
+  if (shared !== null && !FLAGS.has(shared)) return { error: 'invalid_query' };
   const putAway = archived === '1' || archived === 'true';
+  const sharedWithMe = shared === '1' || shared === 'true';
+  if (sharedWithMe && (putAway || team !== null)) return { error: 'invalid_query' };
   if (team !== null && team !== 'all' && !(putAway && team !== ''))
     return { error: 'invalid_query' };
   if (limit !== null && (!LIMIT.test(limit) || Number(limit) > LIST_LIMIT_MAX))
     return { error: 'invalid_query' };
   return {
-    team: team === 'all' || (putAway && team === null) ? undefined : (team ?? 'personal'),
+    team:
+      team === 'all' || sharedWithMe || (putAway && team === null)
+        ? undefined
+        : (team ?? 'personal'),
     ...(q ? { q } : {}),
     ...(limit !== null ? { limit: Number(limit) } : {}),
     ...(putAway ? { archived: true as const } : {}),
+    ...(sharedWithMe ? { shared: true as const } : {}),
   };
 }
 
@@ -91,6 +107,51 @@ export function listItemsAsked(client: IndexClient, app: App, asked: ListAsked):
       .listItems({ ...query, limit: LIST_LIMIT_MAX, ...(cursor ? { cursor } : {}) })
       .then((p) => ({ list: p.items, nextCursor: p.nextCursor })),
   );
+}
+
+// What others shared with the caller in this app (`shared=1`), last opened first: the index's GET /shared, the one read
+// behind the Explorer's Shared With Me, so the two can't list different items. Paged as listItemsAsked is.
+export function listSharedAsked(
+  client: IndexClient,
+  app: App,
+  asked: Pick<ListAsked, 'q' | 'limit'>,
+): Promise<SharedWithItem[]> {
+  const query = { app, ...(asked.q !== undefined ? { q: asked.q } : {}) };
+  if (asked.limit !== undefined)
+    return client.listShared({ ...query, limit: asked.limit }).then((p) => p.shared);
+  return allPages((cursor) =>
+    client
+      .listShared({ ...query, limit: LIST_LIMIT_MAX, ...(cursor ? { cursor } : {}) })
+      .then((p) => ({ list: p.shared, nextCursor: p.nextCursor })),
+  );
+}
+
+// What is shared with the caller as an app answers it: its own summary of each, with their link's level and its owner's
+// name where the Explorer's Shared With Me shows one (not for a team's item). Where its owner keeps it is not theirs to
+// know: no folder and no space.
+export async function sharedRowsOf(
+  shared: readonly SharedWithItem[],
+  summaryOf: (item: Item) => object,
+  ownerNames: (ids: readonly string[]) => Promise<ReadonlyMap<string, { name: string }>>,
+): Promise<object[]> {
+  const owners = [
+    ...new Set(shared.filter((s) => s.item.teamId === null).map((s) => s.item.ownerId)),
+  ];
+  const names = owners.length ? await ownerNames(owners) : null;
+  return shared.map(({ item, level }) => {
+    const ownerName = item.teamId === null ? names?.get(item.ownerId)?.name : undefined;
+    const summary: Record<string, unknown> = { ...summaryOf(item) };
+    // The reader is not the owner, so is handed neither the owner's id nor a link code (api-kit redact-item.ts).
+    if ('ownerId' in summary) summary.ownerId = '';
+    if ('shareCode' in summary) summary.shareCode = null;
+    return {
+      ...summary,
+      folderId: null,
+      teamId: null,
+      role: level,
+      ...(ownerName ? { ownerName } : {}),
+    };
+  });
 }
 
 // `team` undefined: every space the caller is in.

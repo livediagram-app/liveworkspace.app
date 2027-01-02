@@ -7,7 +7,8 @@ which is gone.
 
 Each app supplies only its curriculum: its lessons, what each one teaches, its level, how long it is, and whether the
 person has done it. The modal, its layout, its states, its keyboard and its motion are the workbench's, the same in
-livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites.
+livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites. livemanage has no Learn yet: its
+help centre and its starters carry what a new person needs.
 
 ## Domain language
 

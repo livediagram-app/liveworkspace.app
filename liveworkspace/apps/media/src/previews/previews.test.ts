@@ -1,5 +1,6 @@
 // Previews over HTTP (liveworkspace/docs/specs/006-media/previews.md): the index's access rule, freshness by its `updatedAt`, the
 // app's export door on a miss, public links asked every time, the share doors and the card, and the purge.
+import { EXPORT_DRAWING_RULES, EXPORT_RULES_HEADER } from '@liveworkspace/index-app';
 import { withPreviewReader } from '@liveworkspace/media/preview-reader';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../index';
@@ -42,6 +43,7 @@ let indexCalls: Request[];
 // What each app's export door answers, and the calls it got.
 let door: (url: URL, request: Request) => Response;
 let doorCalls: Request[];
+let olderApp: boolean;
 const pending: Promise<unknown>[] = [];
 
 const svg = (label: string) =>
@@ -52,9 +54,13 @@ beforeEach(() => {
   links = new Map();
   indexCalls = [];
   doorCalls = [];
+  olderApp = false;
   door = () =>
     new Response(svg('drawn'), {
-      headers: { ETag: '"150"', 'Content-Type': 'image/svg+xml' },
+      headers: {
+        ETag: '"150"',
+        'Content-Type': 'image/svg+xml',
+      },
     });
   const index = {
     fetch: async (input: string, init?: RequestInit) => {
@@ -83,7 +89,10 @@ beforeEach(() => {
     vi.fn(async (input: string, init?: RequestInit) => {
       const request = new Request(input, init);
       doorCalls.push(request);
-      return door(new URL(request.url), request);
+      const res = door(new URL(request.url), request);
+      // Every app says the rules it drew by; one not yet released says none.
+      if (!olderApp) res.headers.set(EXPORT_RULES_HEADER, EXPORT_DRAWING_RULES);
+      return res;
     }),
   );
 });
@@ -166,7 +175,7 @@ describe('an item preview', () => {
     expect(call.headers.get('Authorization')).toBe('Bearer lp-key');
     // Stored for max(updatedAt, the app's version), so the next read never asks the app.
     const stored = db.objects.get('previews/liveplanner/I1/full-first.svg')!;
-    expect(stored.customMetadata).toEqual({ v: '150', av: '150' });
+    expect(stored.customMetadata).toEqual({ v: '150', av: '150', r: EXPORT_DRAWING_RULES });
 
     const again = await get('/items/I1?v=100', asPerson);
     expect(await again.text()).toBe(svg('drawn'));
@@ -385,6 +394,48 @@ describe('the share doors', () => {
     const brand = await get('/share/EMPTY/image.png');
     expect(brand.status).toBe(302);
     expect(brand.headers.get('Location')).toBe('/opengraph-image');
+  });
+
+  it('draws again, before serving it, a picture or a card kept from earlier drawing rules', async () => {
+    const now = { httpMetadata: { contentType: 'image/svg+xml' } };
+    const kept = { v: '999', av: '150' };
+    const bucket = db.env.MEDIA!;
+    await bucket.put('previews/liveplanner/I1/full-first.svg', svg('before'), {
+      ...now,
+      customMetadata: kept,
+    });
+    await bucket.put('previews/liveplanner/I1/full-first.png', 'PNG(before)', {
+      customMetadata: { av: '150' },
+    });
+    const image = await get('/share/CODE/image.svg');
+    expect(await image.text()).toBe(svg('drawn'));
+    const card = await get('/share/CODE/image.png');
+    expect(await card.text()).toBe(`PNG(${svg('drawn')})`);
+    // Once: what is drawn now is served as it is kept.
+    expect(doorCalls).toHaveLength(1);
+    await get('/share/CODE/image.svg');
+    expect(doorCalls).toHaveLength(1);
+  });
+
+  it('keeps nothing as current from an app that does not say the rules it drew by', async () => {
+    olderApp = true;
+    await get('/share/CODE/image.svg');
+    await get('/share/CODE/image.svg');
+    expect(doorCalls).toHaveLength(2);
+    olderApp = false;
+    await get('/share/CODE/image.svg');
+    await get('/share/CODE/image.svg');
+    expect(doorCalls).toHaveLength(3);
+  });
+
+  it('serves nothing kept from earlier rules when its app cannot be asked', async () => {
+    await db.env.MEDIA!.put('previews/liveplanner/I1/full-first.svg', svg('before'), {
+      customMetadata: { v: '999', av: '150' },
+    });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    door = () => new Response(null, { status: 500 });
+    const res = await get('/share/CODE/image.svg');
+    expect(res.status).toBe(503);
   });
 
   it('names the item for the share page', async () => {

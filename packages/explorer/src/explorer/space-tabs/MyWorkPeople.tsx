@@ -3,7 +3,8 @@
 // My Work's People tab (liveworkspace/docs/specs/004-index/one-explorer.md "My Work's People", accounts.md "Sharing My
 // Work", Work Tracker 2069): a team's People for the person's own space. Until they first add someone it is theirs
 // alone, with nothing to read; the first invitation, or turning the join link on, asks Share My Work? first, and only
-// their yes makes the record anybody can be added to. A guest's asks them to make an account first. Once the space is an
+// their yes makes the record anybody can be added to. A guest's has nothing to add anyone with: it asks for an account
+// in its place (../../teams/page/GuestInvite.tsx). Once the space is an
 // ordinary one (own-space.md) its page is any space's (../TeamPane.tsx) and none of this is drawn. Its own chunk (lazy-panes.ts MyWorkPeople).
 
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -14,7 +15,6 @@ import { teamErrorMessage, type TeamDetails, type TeamMember } from '../../data/
 import { useTeams } from '../../teams/context';
 import { PeopleTab } from '../../teams/page/PeopleTab';
 import { ShareSpaceWarning } from '../../teams/page/ShareSpaceWarning';
-import { SignInToAddPeople } from '../../teams/page/SignInToAddPeople';
 import { useTeamDetails } from '../../teams/team-details';
 import { useTeamActions } from '../../teams/useTeamActions';
 import { useToast } from '../../ui/Toasts';
@@ -26,7 +26,7 @@ export function MyWorkPeople() {
   const { viewerId, helpHref, view } = useExplorer();
   const { host, myTeams, myTeamsFailed, retryMyTeams, teamsChanged } = useTeams();
   const toast = useToast();
-  // A guest sees who is in it (they are), and is asked to make an account before anyone can be added.
+  // A guest sees who is in it (they are), and the ask for an account where anyone else would add people.
   const { signedIn } = useExtras();
   const guest = !signedIn;
   // Shared on this page, before accounts' list has said so.
@@ -118,10 +118,10 @@ export function MyWorkPeople() {
         planOf={null}
         at={view.kind === 'people' ? (view.at ?? null) : null}
         beforeAdding={beforeAdding}
+        guest={guest}
       />
       {actions.dialogs}
-      {asking && guest ? <SignInToAddPeople onClose={() => settle(false)} /> : null}
-      {asking && !guest ? (
+      {asking ? (
         <ShareSpaceWarning
           space={id}
           name={MY_WORK_NAME}

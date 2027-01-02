@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { UNSCALED } from '../../lib/ui-scale';
+import { UiScaleProvider } from '../providers/ui-scale';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NAME_TRAY_MIN_WIDTH_PX, NameTray } from './NameTray';
 import { PALETTE_TRAY_MIN_WIDTH_PX } from './PaletteTray';
@@ -61,6 +63,16 @@ describe('the name tray', () => {
     expect(pill).not.toBeNull();
     expect(pill.style.top).toBe('80px');
     expect(screen.getByRole('button', { name: 'Change Name' })).toBeTruthy();
+  });
+
+  it('starts under the top row of chrome at the largest toolbar size', () => {
+    const { container } = render(
+      <UiScaleProvider value={{ ...UNSCALED, toolbar: 1.61 }}>
+        <NameTray name="Clever Marlin" onChange={() => {}} onKeep={() => {}} />
+      </UiScaleProvider>,
+    );
+    const pill = container.querySelector<HTMLElement>('[data-name-tray]')!;
+    expect(parseFloat(pill.style.top)).toBeGreaterThan(12 + 46 * 1.61);
   });
 
   it('stands clear of a dock it is told of rather than over its tools', () => {

@@ -179,7 +179,7 @@ export function describeTrustedTypesSinks(options: TrustedTypesSinkOptions): voi
     it('sends the Trusted Types header on every page', () => {
       if (app === editorApp) {
         const worker = read(`apps/${editorApp}/src/worker.ts`);
-        expect(worker).toMatch(/'Content-Security-Policy':\s*TRUSTED_TYPES_CSP/);
+        expect(worker).toMatch(/'Content-Security-Policy':\s*(?:`\$\{)?TRUSTED_TYPES_CSP/);
       } else {
         const headers = read(`apps/${app}/public/_headers`);
         expect(headers).toContain(`/*\n`);

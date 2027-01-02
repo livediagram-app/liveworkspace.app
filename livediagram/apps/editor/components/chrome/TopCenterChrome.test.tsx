@@ -6,7 +6,10 @@
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import { PaletteTray } from '@liveworkspace/workbench/components/chrome/PaletteTray';
+import {
+  PaletteTray,
+  useUnderDockPill,
+} from '@liveworkspace/workbench/components/chrome/PaletteTray';
 import { TopCenterChrome } from './TopCenterChrome';
 
 afterEach(cleanup);
@@ -47,5 +50,38 @@ describe('TopCenterChrome', () => {
     const { container } = render(<TopCenterChrome {...idle} readOnly />);
     expect(stack(container)).not.toContain('top-[6.75rem]');
     expect(stack(container)).not.toContain('top-[4.25rem]');
+  });
+
+  describe('with the Draw dock at the top', () => {
+    function Pill() {
+      useUnderDockPill({ top: 12 }, 900);
+      return null;
+    }
+
+    it('starts under the dock, and under a standing pill while one sits below it', () => {
+      const { container, rerender } = render(
+        <TopCenterChrome {...idle} readOnly={false} dockOnTop />,
+      );
+      expect(stack(container)).toContain('top-[4.25rem]');
+      rerender(
+        <>
+          <TopCenterChrome {...idle} readOnly={false} dockOnTop />
+          <Pill />
+        </>,
+      );
+      expect(stack(container)).toContain('top-[7.25rem]');
+      rerender(<TopCenterChrome {...idle} readOnly={false} dockOnTop />);
+      expect(stack(container)).toContain('top-[4.25rem]');
+    });
+
+    it('keeps a mode banner just under the dock, since the pill steps aside for it', () => {
+      const { container } = render(
+        <>
+          <TopCenterChrome {...idle} canvasTool="format" readOnly={false} dockOnTop />
+          <Pill />
+        </>,
+      );
+      expect(stack(container)).toContain('top-[4.25rem]');
+    });
   });
 });

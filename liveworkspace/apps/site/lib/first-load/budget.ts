@@ -24,6 +24,23 @@ export const FIRST_LOAD_BUDGETS: Readonly<Record<string, number>> = {
   'blog/sprint-retrospective.html': 219,
 };
 
+/** Code that once came into the pages a visitor lands on and has no use there (site.md "livemanage's rows leave every
+ *  page", Work Tracker 2221): a string only that code holds, which no script of these pages' first load may contain. A
+ *  budget alone lets it back in while there is room. */
+const LANDING_PAGES = ['index.html', 'blog.html', 'blog/sprint-retrospective.html'] as const;
+export const KEPT_OUT: readonly { text: string; what: string; pages: readonly string[] }[] = [
+  {
+    text: 'collaboration/sharing/share-link-expiry',
+    what: 'APP_ITEMS, every app’s items and addresses (packages/sites/src/app-items.ts)',
+    pages: LANDING_PAGES,
+  },
+  {
+    text: 'user-preferences:unsynced',
+    what: 'the apps’ settings keys (packages/settings/src/device.ts)',
+    pages: LANDING_PAGES,
+  },
+];
+
 type FirstLoad = { page: string; scripts: number; gzipBytes: number };
 
 /** Every script's src in a page's HTML, once each, in order. */
@@ -52,10 +69,11 @@ export function firstLoad(out: string, page: string): FirstLoad {
 
 const kib = (bytes: number) => (bytes / 1024).toFixed(1);
 
-/** One line per watched page, and whether every one is within its budget. */
+/** One line per watched page, and whether every one is within its budget and free of what is kept out of it. */
 export function checkFirstLoad(
   out: string,
   budgets: Readonly<Record<string, number>> = FIRST_LOAD_BUDGETS,
+  keptOut: typeof KEPT_OUT = KEPT_OUT,
 ): { ok: boolean; lines: string[] } {
   const lines: string[] = [];
   let ok = true;
@@ -66,6 +84,15 @@ export function checkFirstLoad(
     lines.push(
       `[first-load] ${over ? 'over' : 'ok'}: ${page} ${kib(load.gzipBytes)} KiB gzip in ${load.scripts} scripts (budget ${budget} KiB)`,
     );
+    for (const { text, what, pages } of keptOut) {
+      if (!pages.includes(page)) continue;
+      const src = scriptSources(readFileSync(join(out, page), 'utf8')).find((file) =>
+        readFileSync(join(out, file.replace(/^\//, '')), 'utf8').includes(text),
+      );
+      if (!src) continue;
+      ok = false;
+      lines.push(`[first-load] over: ${page} carries ${what}, in ${src}`);
+    }
   }
   return { ok, lines };
 }

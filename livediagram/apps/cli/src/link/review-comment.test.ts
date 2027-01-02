@@ -99,7 +99,7 @@ describe('reviewCommentText', () => {
     expect(c.text).toContain(
       '**New \\[one\\]** · 0 added, 1 changed, 0 removed · new tab\n\n| Before',
     );
-    expect(c.text).toContain('| (none) | ![New  one  after](n.png) |');
+    expect(c.text).toContain('| (none) | ![New one after](n.png) |');
     expect(c.text).toContain('\n\n`docs/shop.livediagram.json` · file removed');
     expect(c.text).toContain('· tab removed');
     expect(c.text).toContain('| ![Old before](o.png) | (none) |');
@@ -140,6 +140,93 @@ describe('reviewCommentText', () => {
       skipped: [],
     });
     expect(none.text).not.toContain('placeholders');
+  });
+
+  it('shows one picture when both are the same, and says what changed under it', () => {
+    const flow = tabReview('Flow');
+    const c = reviewCommentText({
+      documents: [doc([flow])],
+      pictures: drawn([flow], {
+        before: 'a.png',
+        after: 'a.png',
+        same: true,
+        details: ['**Cart**, note: image limit, now file limit'],
+      }),
+      skipped: [],
+      imageUrl: 'https://x/{file}',
+    });
+    expect(c.text.slice(c.text.indexOf('**Flow**'))).toBe(
+      [
+        '**Flow** · 0 added, 1 changed, 0 removed',
+        '',
+        '| Before and after |',
+        '| --- |',
+        '| ![Flow before and after](https://x/a.png) |',
+        '',
+        "The picture is the same before and after. What changed doesn't show in it:",
+        '',
+        '- **Cart**, note: image limit, now file limit',
+        '',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it('keeps both pictures of a mixed change, and cuts a long list to how many more', () => {
+    const flow = tabReview('Flow');
+    const textOf = (n: number) =>
+      reviewCommentText({
+        documents: [doc([flow])],
+        pictures: drawn([flow], {
+          before: 'b.png',
+          after: 'a.png',
+          same: false,
+          details: Array.from({ length: n }, (_, i) => `line ${i + 1}`),
+        }),
+        skipped: [],
+      }).text;
+    expect(textOf(1)).toContain(
+      "| ![Flow before](b.png) | ![Flow after](a.png) |\n\nChanges these pictures don't show:\n\n- line 1\n\n",
+    );
+    expect(textOf(10)).toMatch(/- line 10\n\n$/);
+    expect(textOf(11)).toMatch(/- line 10\n- and 1 more change\n\n$/);
+    expect(textOf(42)).toMatch(/- line 10\n- and 32 more changes\n\n$/);
+  });
+
+  it('stays under the cap with details counted, listing the tabs that no longer fit', () => {
+    const tabs = Array.from({ length: 10 }, (_, i) => tabReview(`Tab ${i}`));
+    const c = reviewCommentText({
+      documents: [doc(tabs)],
+      pictures: drawn(tabs, {
+        before: 'a.png',
+        after: 'a.png',
+        same: true,
+        details: Array.from({ length: 10 }, () => 'w'.repeat(200)),
+      }),
+      skipped: [],
+      max: 6000,
+    });
+    expect(c.text.length).toBeLessThanOrEqual(6000);
+    expect(c).toMatchObject({ drawn: 2, listed: 8 });
+  });
+
+  it('keeps names, paths and reasons from breaking its layout, mentioning or linking', () => {
+    const bad = 'a`|b\n\n# @octocat #1 https://evil.example';
+    const safe = 'a\\`\\|b \\# @&#8203;octocat \\#&#8203;1 https:&#8203;//evil.example';
+    const [flow, other] = [tabReview(bad), tabReview(bad)];
+    const c = reviewCommentText({
+      documents: [doc([flow, other], { name: bad, path: 'a\n\n`b`.json' })],
+      pictures: drawn([flow]),
+      skipped: [{ path: 'x\ny', reason: bad }],
+    });
+    expect(c.text).toContain(`#### ${safe}\n`);
+    expect(c.text).toContain(`**${safe}** · 0 added`);
+    expect(c.text).toContain('``a `b`.json``');
+    expect(c.text).toContain(
+      '| ![a\\`\\|b \\# @octocat \\#1 https://evil.example before](b.png) | ![',
+    );
+    expect(c.text).toContain(`- ${safe} · ${safe} · 0 added`);
+    expect(c.text).toContain(`- \`x y\` (${safe})`);
   });
 
   it('lists tabs without pictures and files not drawn, and stays under the cap', () => {

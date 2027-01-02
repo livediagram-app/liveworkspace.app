@@ -65,6 +65,8 @@ export type SendsOutcome = {
   // Why a message was held back with nothing wrong with the rule (the owner's month of runs): the run is Skipped
   // with it once the rest is done, and the rule's failures are untouched.
   skipped?: string;
+  // The connection holds all it may for now (`webhook_full`): nothing is wrong with it.
+  full?: true;
 };
 
 // The owner's Automation Runs for `n` messages (the room's ItemTier spend); null where nothing is metered.
@@ -168,6 +170,7 @@ export async function sendMessages<Subject>(
     if (r?.queued) return false;
     if (!r) settle(s, false, SENDS_UNREACHABLE);
     else settle(s, false, r.reason, r.code === 'webhook_full' ? undefined : s.webhook);
+    if (r?.code === 'webhook_full') out.full = true;
     return true;
   };
   let sendable = filled;

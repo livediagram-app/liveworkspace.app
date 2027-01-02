@@ -53,14 +53,14 @@ questions (Work Tracker 1645), so plans can be told apart at a glance.
 - **Offline plans** have no server copy, so the browser draws theirs from the stored plan, with the same renderer the
   server and the exports use (`apps/editor/lib/offline/offline-preview.ts`): the first tab's canvas with its cards,
   Sheets with their cells, a Form tab as its form, once in light and once in dark. A Dashboard, or a tab with nothing
-  drawn, keeps Offline's picture (`LocalPreview`). The picture keeps a small Offline mark on its corner (the crossed
+  drawn, shows liveplanner's logo (`LocalPreview`). A drawing keeps a small Offline mark on its corner (the crossed
   cloud), so an Offline plan still reads as one at a glance.
 - **Drawn lazily and kept.** A drawing is made after a write to an offline plan has settled (two seconds of quiet), on
   an idle moment, and once per page load for any offline plan whose kept picture is older than the plan, one at a time
   off the page's critical path. Each is kept in this browser's preview store
   (`@liveworkspace/explorer/this-browser-previews`, IndexedDB, at most 200 per app, each at most 512 KB), where the
   Explorer on liveplanner's own address (liveworkspace's build, which can't run liveplanner's renderer) reads it too.
-  A card asks for its picture only once it scrolls near the screen and never waits on it: it shows Offline's picture
+  A card asks for its picture only once it scrolls near the screen and never waits on it: it shows the liveplanner logo
   until the kept one is read, then the read picture from a page-wide cache. The editor's Explorer panel, which runs
   liveplanner's code, also draws a missing or stale one when its card first shows (`ThisBrowserHost.drawPreview`).
 - A plan deleted, synced to the account or cleared from this browser drops its kept picture with it.

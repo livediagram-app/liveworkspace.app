@@ -62,9 +62,8 @@ export const mcpFindDocuments = mcpTool('find_documents', {
   title: 'Find documents',
   description:
     'Search the user’s documents by name: their own space AND the shared ' +
-    'libraries of every team they belong to. Returns a compact list (id, name, ' +
-    'updated time, which library it lives in, and a link to open it). Lightweight ' +
-    'and image-free so you can scan many results, then read_document the one you want.',
+    'libraries of every team they belong to. Returns id, name, ' +
+    'updated time, library and link; read_document reads one.',
   inputSchema: findDocumentsShape,
   outputSchema: findDocumentsOutput,
 });

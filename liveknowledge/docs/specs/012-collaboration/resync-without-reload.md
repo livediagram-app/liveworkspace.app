@@ -115,6 +115,11 @@ replay, a resync, or the tab read again for a refused save that came first. Wher
 meanwhile, the edit here is the older one: theirs stays, and one toast says so
 ([Two people, one element](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md)).
 
+Saves can go through while only the room is gone. A tab saved or read again here in that time is newer than peers'
+changes the catch-up then replays, so those are left out. An older editor's changes do not say which save they came
+from: then the document is asked which tabs were stored since, as at a join, and only those are read
+([When only the live connection is down](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md#when-only-the-live-connection-is-down)).
+
 ## Joining
 
 A page reads its item and then joins the room. What someone changed in between was relayed to the room before this

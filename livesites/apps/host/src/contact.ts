@@ -1,10 +1,10 @@
 // Contact answers (docs/specs/040-publishing/hosting.md "Contact answers"): a published Contact section's form posts
-// to its site's address, `/_contact/<section id>`, and the host passes the answers on to the api, which emails them
-// to the site owner or makes one card in a plan, as the live build's `_host/contact.json` names. The host takes
-// what a Form section's post takes: a capped body, the honeypot, the stamp (a post made under 3 seconds after its
-// page loaded is refused), and the person check on the app's host (check.ts), whose token the api checks. The site
-// keeps nothing. JSON to a script, else a redirect back to the page at the form's sent message, or the page that gives
-// what was written back (failed-page.ts).
+// to its site's address, `/_contact/<section id>`, and the host passes the answers on to the api, which keeps them in the
+// site's own storage before it says they were sent (docs/specs/040-publishing/enquiries.md). The host takes what a Form
+// section's post takes: a capped body, the honeypot, the stamp (a post made under 3 seconds after its page loaded is
+// refused), and the person check on the app's host (check.ts), whose token the api checks. The host keeps nothing.
+// JSON to a script, else a redirect back to the page at the form's sent message, or the page that gives what was
+// written back (failed-page.ts).
 import { postToApi } from './api';
 import type { Env } from './env';
 import { CHALLENGE_WORDS, TOKEN_FIELD } from './challenge';
@@ -28,8 +28,8 @@ const SECTION = /^[A-Za-z0-9_-]{1,100}$/;
 const FIELD = /^[A-Za-z0-9_-]{1,100}$/;
 const ANSWER_MAX = 10_000;
 const FIELDS_MAX = 50;
-/** The longest the api may take: the person check, liveplanner's card and an email, one after another. Past it the
- *  message may still arrive, and the next try, by its `sendId`, finds out. Safe range 35..60 s. */
+/** The longest the api may take: the person check, then one write. Past it the message may still be kept, and the next
+ *  try, by its `sendId`, finds out. Safe range 15..60 s. */
 const CONTACT_TIMEOUT_MS = 40_000;
 
 export const CONTACT_WORDS = {
@@ -38,9 +38,6 @@ export const CONTACT_WORDS = {
   quick: 'That was quick. Wait a moment and send it again.',
   limited: 'Too many messages from your network. Try again later.',
   large: 'That message is too long to send.',
-  closed: "This form can't take messages right now.",
-  sending: 'Your message is still being sent. Wait a minute, then try again.',
-  unsure: 'Your message may have arrived. Get in touch another way if you hear nothing.',
   gone: "This form isn't on the site any more.",
 } as const;
 
@@ -117,7 +114,6 @@ async function passOn(
     return fail('failed', 503, CONTACT_WORDS.failed);
   }
   if (res.ok) return { ok: true };
-  const { error } = (await res.json().catch(() => ({}))) as { error?: unknown };
   switch (res.status) {
     case 400:
       return fail('empty', 400, CONTACT_WORDS.empty);
@@ -125,14 +121,7 @@ async function passOn(
       return fail('refused', 403, CHALLENGE_WORDS.refused);
     case 404:
       return fail('gone', 404, CONTACT_WORDS.gone);
-    case 409:
-      if (error === 'sending') return fail('sending', 409, CONTACT_WORDS.sending);
-      if (error === 'unsure') return fail('unsure', 409, CONTACT_WORDS.unsure);
-      // The plan, its card type or its column is gone.
-      return fail('closed', 409, CONTACT_WORDS.closed);
     case 413:
-      // `not_sent`: the plan is full, whatever the message's length.
-      if (error === 'not_sent') return fail('closed', 413, CONTACT_WORDS.closed);
       return {
         ...fail('large', 413, CONTACT_WORDS.large),
         errors: Object.fromEntries(longestOf(form, isAnswer).map((n) => [n, 'Make this shorter.'])),

@@ -26,6 +26,7 @@ export const COMMANDS = [
   'livedesign',
   'liveknowledge',
   'livesites',
+  'livemanage',
 ];
 
 const source = JSON.parse(await readFile(join(app, 'package.json'), 'utf8'));
@@ -149,7 +150,7 @@ await writeFile(
       name: SUITE.npmPackage,
       version,
       description:
-        'Read, build, edit and discuss your liveworkspace diagrams, plans, docs, designs, knowledgebases and sites from the terminal.',
+        'Read, build, edit and discuss your liveworkspace diagrams, plans, docs, designs, knowledgebases, sites and people from the terminal.',
       license: 'MIT',
       type: 'module',
       bin: Object.fromEntries(COMMANDS.map((c) => [c, `${c}.mjs`])),

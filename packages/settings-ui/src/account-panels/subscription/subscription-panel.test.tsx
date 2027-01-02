@@ -622,6 +622,23 @@ describe('Settings › Subscription, every other space', () => {
     expect(within(row).queryByRole('button')).toBeNull();
   });
 
+  it('another admin may cancel it, or pay instead, from our own page', async () => {
+    const { row, calls } = await paidBy(
+      { ...ada, cancel: true, addCard: true, chargedFrom: ENDS },
+      'admin',
+      { state: 'active' },
+    );
+    fireEvent.click(within(row).getByRole('button', { name: 'Manage Billing: Garden' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Billing for Garden' });
+    expect(calls.some((call) => call.path === '/portal')).toBe(false);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel Pro' }));
+    const sure = await screen.findByRole('dialog', { name: 'Cancel Pro in Garden?' });
+    fireEvent.click(within(sure).getByRole('button', { name: 'Cancel Pro' }));
+    await waitFor(() =>
+      expect(calls.find((call) => call.path === '/cancel')?.body).toEqual({ owner: GARDEN }),
+    );
+  });
+
   it('a member: Ask an Admin, and never the team’s billing', async () => {
     const { tier, teams } = await panel({ me });
     await ready(tier);

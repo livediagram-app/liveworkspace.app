@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { apiFetchDesignThumbnailUrl } from '@/lib/api-client';
 import { LocalPreview } from '@liveworkspace/explorer/local-preview';
 import { PreviewFade } from '@liveworkspace/explorer/preview-fade';
 import {
@@ -10,7 +9,7 @@ import {
   peekThumbnail,
   thumbnailKey,
   type ThumbnailEntry,
-} from '@liveworkspace/workbench/lib/thumbnail-cache';
+} from '@/lib/thumbnail-cache';
 import { ThumbnailLoader } from '@liveworkspace/workbench/components/panels/ThumbnailLoader';
 
 // A cached SVG snapshot of a design (docs/specs/006-design/design-snapshots.md) so you can recognise it
@@ -65,7 +64,7 @@ export function DesignThumbnail({
   // the share code instead of ownership / team membership.
   shareCode?: string | null;
   // Offline Mode (docs/specs/006-design/offline-mode.md): an offline design has no server snapshot, so
-  // show the browser it lives in (LocalPreview) instead of fetching a thumbnail.
+  // show its app's logo with the Offline mark (LocalPreview) instead of fetching a thumbnail.
   offline?: boolean;
   // The list says nothing is drawn (docs/specs/006-design/design-snapshots.md): there is no snapshot to
   // ask for, so show the undrawn sketch at once and send no request.
@@ -125,10 +124,7 @@ export function DesignThumbnail({
     let cancelled = false;
     // The cache owns the blob URL (and revokes it on eviction), so there is
     // nothing to release when this thumbnail unmounts.
-    loadThumbnail(
-      { ownerId, itemId: designId, version, shareCode: shareCode ?? null },
-      apiFetchDesignThumbnailUrl,
-    )
+    loadThumbnail({ ownerId, itemId: designId, version, shareCode: shareCode ?? null })
       .then((entry) => {
         if (!cancelled) setLoaded({ ...entry, key: fetchKey });
       })
@@ -140,12 +136,12 @@ export function DesignThumbnail({
     };
   }, [offline, empty, visible, ownerId, designId, version, shareCode, fetchKey]);
 
-  // Offline Mode (docs/specs/006-design/offline-mode.md): the browser it lives in, on a wash of
+  // Offline Mode (docs/specs/006-design/offline-mode.md): this app's logo and the Offline mark, on a wash of
   // the app's accent (the Explorer's LocalPreview, as its Offline rows draw it), no fetch, no snapshot.
   if (offline) {
     return (
       <span ref={ref} aria-hidden className={`flex shrink-0 overflow-hidden ${className}`}>
-        <LocalPreview app="livedesign" iconSize={16} className="h-full w-full" />
+        <LocalPreview app="livedesign" iconSize={16} mark className="h-full w-full" />
       </span>
     );
   }

@@ -18,3 +18,4 @@ export * from './work-art-documents';
 export * from './work-art-design';
 export * from './work-art-spaces';
 export * from './work-art-site';
+export * from './work-art-people';

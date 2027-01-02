@@ -39,6 +39,7 @@ export function AppearanceToggle({
   return (
     <HoverCard
       title={`Appearance: ${APPEARANCE_LABEL[setting]}`}
+      line={`Appearance: ${APPEARANCE_LABEL[setting]}`}
       description={DESCRIPTION[setting]}
     >
       <button

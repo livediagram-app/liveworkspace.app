@@ -3,11 +3,12 @@
 // Upgrade to Pro on a Free space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A space's Dashboard",
 // Work Tracker 1757, design A "slim plan card"): a card the widgets' width under the stats, with the outline Pro badge,
 // "Free Plan", one line on what Pro adds, three limits as Free's figure beside the paid tier's, and the one action the
-// reader may take, with Not Now beside it. It reads the subscription the page already holds (pro-offer.ts); the only
+// reader may take. An X at its top right takes it off the reader's own Dashboard (owner, 2027-01-01). It reads the subscription the page already holds (pro-offer.ts); the only
 // request of its own is an organisation's billing, for a Free team's admin who also runs its organisation.
 
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { TIER_NAMES, type OrganisationBilling } from '@liveworkspace/subscription';
+import { DialogCloseButton } from '@liveworkspace/ui';
 import {
   proOn,
   UPGRADE_LABEL,
@@ -27,6 +28,7 @@ import {
   type DashProOffer,
 } from './pro-offer';
 import { GlobeIcon, SparkleIcon } from '../../ui/icons';
+import { OFFER_GROUND, OfferLights } from '../../ui/picture-ground';
 import { HistoryIcon, ImageIcon } from '../../ui/library-icons';
 
 export function ProCard({
@@ -35,7 +37,10 @@ export function ProCard({
   now,
   className = '',
   myRole = null,
+  onRemove,
 }: {
+  /** Takes the card off the reader's own Dashboard; left out while Edit Layout is open, whose bar has Remove. */
+  onRemove?: (() => void) | undefined;
   /** The reader's role in the team, from its page's own read (null for My Work or before it). */
   myRole?: 'admin' | 'member' | null;
   /** Where it sits in the widgets' grid. */
@@ -54,7 +59,7 @@ export function ProCard({
   const offer =
     read?.kind === 'member' && myRole === 'admin' ? { ...read, kind: 'admin' as const } : read;
   const orgBilling = useOrganisationOffer(offer, organisationId);
-  // Always there while the space is on Free (owner, 2026-12-12: no Not Now).
+  // There while the space is on Free, until the reader takes it off with its X (owner, 2027-01-01).
   if (!offer || !now) return null;
   // A team's member who isn't its admin sees no advert (owner, 2026-12-12): only an admin can act on it.
   if (offer.kind === 'member') return null;
@@ -65,6 +70,7 @@ export function ProCard({
       offer={offer}
       organisation={orgBilling === 'none' ? null : orgBilling}
       className={className}
+      onRemove={onRemove}
     />
   );
 }
@@ -117,10 +123,12 @@ function ProCardBody({
   offer,
   organisation,
   className,
+  onRemove,
 }: {
   offer: DashProOffer;
   organisation: OrganisationBilling | null;
   className: string;
+  onRemove: (() => void) | undefined;
 }) {
   const upgrade = useUpgrade();
   const { viewHref, navigate, onWorkspace } = useExplorer();
@@ -164,22 +172,11 @@ function ProCardBody({
     <section
       aria-label={UPGRADE_LABEL}
       data-space-dash-pro={organisation ? 'organisation' : offer.kind}
-      className={`relative isolate flex flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-800 p-5 text-white shadow-[0_18px_40px_-18px_color-mix(in_srgb,var(--color-brand-700)_70%,transparent)] ring-1 ring-white/10 ${className}`}
+      className={`relative isolate flex flex-col overflow-hidden rounded-2xl p-5 ${OFFER_GROUND} shadow-[0_18px_40px_-18px_color-mix(in_srgb,var(--color-brand-700)_70%,transparent)] ring-1 ring-white/10 ${className}`}
     >
       {/* Light behind it: two soft glows and a faint grid, so it reads as the one card that offers something. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-20 -top-24 -z-10 size-64 rounded-full bg-fuchsia-400/30 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-28 -left-16 -z-10 size-64 rounded-full bg-sky-400/20 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 opacity-[0.08] [background-image:linear-gradient(white_1px,transparent_1px),linear-gradient(90deg,white_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]"
-      />
-      <div className="flex items-center gap-2">
+      <OfferLights glow="bg-fuchsia-400/30" />
+      <div data-space-dash-pro-head="" className="flex items-center gap-2">
         <span className="inline-flex h-6 items-center gap-1 rounded-full bg-white/15 px-2.5 text-[11px] font-semibold uppercase tracking-wider ring-1 ring-white/25 backdrop-blur">
           <SparkleIcon />
           <span className="text-optical-centre">{TIER_NAMES.pro}</span>
@@ -187,6 +184,12 @@ function ProCardBody({
         <span className="ml-auto text-[11.5px] font-medium text-white/70">
           You’re on the {DASH_PRO_PLAN}
         </span>
+        {/* Its 44px circle reaches into the card's padding, so the row stays the chip's 24px. */}
+        {onRemove ? (
+          <span className="-my-2.5 -mr-2.5 flex shrink-0">
+            <DialogCloseButton tone="dark" label="Remove from Dashboard" onClick={onRemove} />
+          </span>
+        ) : null}
       </div>
       <h2 className="m-0 mt-4 text-[19px] font-semibold leading-6 tracking-tight">
         {offer.kind === 'me' ? 'Do more with Pro' : 'Take this space further'}

@@ -56,6 +56,16 @@ describe('CopyLinkField', () => {
     expect(screen.queryByRole('button', { name: 'Copied' })).toBeNull();
   });
 
+  it('stacked, copies from a filled button under the field and turns green', async () => {
+    render(<CopyLinkField value={URL_} linkLabel="Join link" stacked />);
+    fireEvent.click(screen.getByRole('button', { name: 'Copy Link' }));
+    const copied = await screen.findByRole('button', { name: 'Copied' });
+    expect(copied.className).toContain('bg-emerald-700');
+    expect(copied.className).toContain('w-full');
+    expect(writeText).toHaveBeenCalledWith(URL_);
+    expect(screen.getByRole('status').textContent).toBe('Link copied');
+  });
+
   it('keeps the glyph alone when compact, named by its label', () => {
     render(
       <CopyLinkField

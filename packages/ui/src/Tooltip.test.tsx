@@ -2,7 +2,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Tooltip } from './Tooltip';
-import { HINT_CLOSE_GRACE_MS, TOOLTIP_OPEN_DELAY_MS } from './hint/hint-constants';
+import { HINT_CLOSE_GRACE_MS, HINT_OPEN_DELAY_MS } from './hint/hint-constants';
 import { resetHintRegistry } from './hint/hint-registry';
 import { HINT_FOLLOW_IDLE_FRAMES } from './hint/HintSurface';
 
@@ -24,36 +24,25 @@ afterEach(() => {
 });
 
 describe('Tooltip', () => {
-  it('names the control after an 800 ms hover, as an inverse pill', () => {
+  it('names the control after an 800 ms hover', () => {
     render(
       <Tooltip label="Zoom in">
         <button type="button" aria-label="Zoom in" />
       </Tooltip>,
     );
     fireEvent.pointerEnter(screen.getByRole('button'), mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS - 1);
+    advance(HINT_OPEN_DELAY_MS - 1);
     expect(hint()).toBeNull();
     advance(1);
     expect(hint()).toHaveProperty('textContent', 'Zoom in');
     expect(hint()?.dataset.hint).toBe('tooltip');
-    // Light: an inverse pill. Dark: the dark chrome surface, light text, a dark border.
     const classes = hint()?.className.split(' ') ?? [];
-    expect(classes).toEqual(expect.arrayContaining(['bg-slate-900', 'text-white']));
-    expect(classes).toEqual(
-      expect.arrayContaining([
-        'dark:bg-slate-900',
-        'dark:text-slate-100',
-        'dark:border',
-        'dark:border-slate-700',
-      ]),
-    );
-    expect(classes.filter((c) => /^dark:bg-slate-[1-7]00$/.test(c))).toEqual([]);
     // It never takes a press: a click where it sits reaches the control beneath.
     expect(classes).toContain('pointer-events-none');
   });
 
   it('waits 800 ms, so a pause before a click opens nothing', () => {
-    expect(TOOLTIP_OPEN_DELAY_MS).toBe(800);
+    expect(HINT_OPEN_DELAY_MS).toBe(800);
   });
 
   it('opens nothing while a button is held (a drag across a toolbar)', () => {
@@ -63,7 +52,7 @@ describe('Tooltip', () => {
       </Tooltip>,
     );
     fireEvent.pointerEnter(screen.getByRole('button'), { ...mouse, buttons: 1 });
-    advance(TOOLTIP_OPEN_DELAY_MS * 2);
+    advance(HINT_OPEN_DELAY_MS * 2);
     expect(hint()).toBeNull();
   });
 
@@ -82,7 +71,7 @@ describe('Tooltip', () => {
     );
     const button = screen.getByRole('button');
     fireEvent.pointerEnter(button, mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS);
+    advance(HINT_OPEN_DELAY_MS);
     expect(hint()).toBeNull();
     fireEvent.focus(button);
     expect(hint()).toBeNull();
@@ -100,7 +89,7 @@ describe('Tooltip', () => {
     Object.defineProperty(cut, 'clientWidth', { configurable: true, value: 80 });
     Object.defineProperty(cut, 'scrollWidth', { configurable: true, value: 160 });
     fireEvent.pointerEnter(screen.getByRole('button'), mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS);
+    advance(HINT_OPEN_DELAY_MS);
     expect(hint()).toHaveProperty('textContent', 'Quarterly planning notes');
   });
 
@@ -113,7 +102,7 @@ describe('Tooltip', () => {
       </Tooltip>,
     );
     fireEvent.pointerEnter(screen.getByRole('button'), mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS);
+    advance(HINT_OPEN_DELAY_MS);
     expect(hint()).toHaveProperty('textContent', 'Rectangle with rounded corners');
   });
 
@@ -128,7 +117,7 @@ describe('Tooltip', () => {
       vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(left, 300, 40, 20));
     at(400);
     fireEvent.pointerEnter(button, mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS);
+    advance(HINT_OPEN_DELAY_MS);
     advance(32);
     const before = hint()?.style.left;
     // A pan comes with input (here a pointer move), which keeps the follow loop awake however long the hint
@@ -163,7 +152,7 @@ describe('Tooltip', () => {
       vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(200, top, 80, 40));
     at(300);
     fireEvent.pointerEnter(button, mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS);
+    advance(HINT_OPEN_DELAY_MS);
     // Under the tile's foot (340), never over the heading above it.
     expect(Number.parseFloat(hint()?.style.top ?? '0')).toBeGreaterThan(340);
     fireEvent.pointerLeave(button, mouse);
@@ -178,7 +167,7 @@ describe('Tooltip', () => {
       </Tooltip>,
     );
     fireEvent.pointerEnter(button, mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS);
+    advance(HINT_OPEN_DELAY_MS);
     expect(Number.parseFloat(hint()?.style.top ?? '0')).toBeLessThan(window.innerHeight - 30);
   });
 
@@ -191,7 +180,7 @@ describe('Tooltip', () => {
     const button = screen.getByRole('button');
     vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(900, 300, 32, 32));
     fireEvent.pointerEnter(button, mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS);
+    advance(HINT_OPEN_DELAY_MS);
     // Wholly left of the button (its left edge 900), level with it rather than over the switch above.
     const tip = hint()!;
     expect(Number.parseFloat(tip.style.left)).toBeLessThan(900);
@@ -207,7 +196,7 @@ describe('Tooltip', () => {
     const button = screen.getByRole('button');
     vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(200, 300, 80, 40));
     fireEvent.pointerEnter(button, mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS);
+    advance(HINT_OPEN_DELAY_MS);
     expect(Number.parseFloat(hint()?.style.top ?? '0')).toBeLessThan(300);
   });
 
@@ -309,7 +298,7 @@ describe('Tooltip', () => {
     );
     const [zoomIn, zoomOut] = screen.getAllByRole('button') as [HTMLElement, HTMLElement];
     fireEvent.pointerEnter(zoomIn, mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS);
+    advance(HINT_OPEN_DELAY_MS);
     fireEvent.pointerLeave(zoomIn, mouse);
     fireEvent.pointerEnter(zoomOut, mouse);
     expect(screen.getAllByRole('tooltip')).toHaveLength(1);
@@ -329,12 +318,12 @@ describe('Tooltip', () => {
     );
     const [zoomIn, zoomOut] = screen.getAllByRole('button') as [HTMLElement, HTMLElement];
     fireEvent.pointerEnter(zoomIn, mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS);
+    advance(HINT_OPEN_DELAY_MS);
     fireEvent.pointerLeave(zoomIn, mouse);
     advance(HINT_CLOSE_GRACE_MS + 1000);
     fireEvent.pointerEnter(zoomOut, mouse);
     expect(hint()).toBeNull();
-    advance(TOOLTIP_OPEN_DELAY_MS);
+    advance(HINT_OPEN_DELAY_MS);
     expect(hint()?.textContent).toBe('Zoom out');
   });
 
@@ -346,7 +335,7 @@ describe('Tooltip', () => {
       </Tooltip>,
     );
     fireEvent.pointerEnter(screen.getByRole('button'), mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS);
+    advance(HINT_OPEN_DELAY_MS);
     expect(warn).toHaveBeenCalledWith('[tooltip] label is not the accessible name', {
       label: 'Hotspot',
       name: 'Make this a pivotal event',
@@ -361,7 +350,7 @@ describe('Tooltip', () => {
       </Tooltip>,
     );
     fireEvent.pointerEnter(screen.getByText('Untitled token'), mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS);
+    advance(HINT_OPEN_DELAY_MS);
     expect(warn).not.toHaveBeenCalled();
   });
 

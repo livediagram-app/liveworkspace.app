@@ -15,6 +15,7 @@ import {
   type DeletionCodeSent,
 } from '@liveworkspace/workbench/lib/account-deletion';
 import { accountApi } from '@/lib/account-api';
+import { tellExtension } from '@liveworkspace/auth-client/extension-sign-out';
 import { signOut } from '@/lib/session';
 import { HostedDeleteAccountDialog } from './HostedDeleteAccountDialog';
 
@@ -42,7 +43,8 @@ export async function deleteSiteAccount(code: string): Promise<AccountDeletion> 
 /** Ends the site's session once the account is closed. The close already ended it on the server, so a sign-out that
  *  fails only leaves a cookie that reads as signed out: never a reason to stop on the dialog. */
 export async function endSiteSession(): Promise<void> {
-  await signOut().catch(() => false);
+  // A sign-out that went through told the browser extension; the account is closed either way, so it always hears.
+  if (!(await signOut().catch(() => false))) await tellExtension();
 }
 
 export default function SiteDeleteAccountDialog({

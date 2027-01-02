@@ -9,12 +9,13 @@
 // every page's header asks it (lib/session.ts).
 
 import {
-  APP_ITEMS,
   LOCAL_PORTS,
+  REGISTERED_APP_SITES,
   workspaceOriginFor,
   siteOfApp,
   siteUrlHere,
   type AppName,
+  type Site,
 } from '@liveworkspace/sites';
 
 // ---------- Which address the page is on ------------------------------------------------------------------------
@@ -23,16 +24,18 @@ const bareHost = (host: string) => host.toLowerCase().replace(/^(?:www|staging)\
 
 // Every app the platform registered, a held one too (liveworkspace/docs/specs/002-architecture/integrating-an-app.md
 // "Registered before launch"): its own address is no list, and the Explorer its router serves there is its page, read
-// with its session, before launch as after.
-const PAGE_APPS = Object.keys(APP_ITEMS) as AppName[];
+// with its session, before launch as after. Read from the sites, never APP_ITEMS: this module is in every page's first
+// load, and that table is the Explorer's (app/first-load-lazy.test.ts).
+const PAGE_APPS = REGISTERED_APP_SITES;
+const appNamed = (is: (site: Site) => boolean) =>
+  (PAGE_APPS.find(is)?.name as AppName | undefined) ?? null;
 
 /** Every address an app serves the Explorer on: its live host and its local router's port. */
 export function appHosts(): Record<string, AppName> {
   const hosts: Record<string, AppName> = {};
-  for (const app of PAGE_APPS) {
-    const site = APP_ITEMS[app].site;
-    hosts[site] = app;
-    hosts[`localhost:${LOCAL_PORTS[site]}`] = app;
+  for (const { id, name } of PAGE_APPS) {
+    hosts[id] = name as AppName;
+    hosts[`localhost:${LOCAL_PORTS[id]}`] = name as AppName;
   }
   return hosts;
 }
@@ -49,7 +52,7 @@ function appOfLocalPort(host: string): AppName | null {
   const named = namedLocalApp();
   if (named) return named;
   const block = Math.floor(Number(match[1]) / PORT_BLOCK) * PORT_BLOCK;
-  return PAGE_APPS.find((app) => LOCAL_PORTS[APP_ITEMS[app].site] === block) ?? null;
+  return appNamed(({ id }) => LOCAL_PORTS[id] === block);
 }
 
 // An app's E2E stack names the app it stands in for (`<meta name="liveworkspace-app" content="livehuddle">`), so its
@@ -60,7 +63,7 @@ const LOCAL_APP_META = 'meta[name="liveworkspace-app"]';
 function namedLocalApp(): AppName | null {
   if (typeof document === 'undefined') return null;
   const named = document.querySelector(LOCAL_APP_META)?.getAttribute('content') ?? '';
-  return PAGE_APPS.find((app) => app === named) ?? null;
+  return appNamed(({ name }) => name === named);
 }
 
 /** The app whose address `host` is (with or without `www.` or `staging.`), or null for liveworkspace's own. */

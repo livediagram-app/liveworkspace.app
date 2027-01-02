@@ -5,7 +5,7 @@ import { TAB_BAR_CLASS } from '@liveworkspace/workbench/components/chrome/tab-sh
 import { safeInlinePadding, safeInset } from '@liveknowledge/ui';
 import { MenuErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import { ChromeControls } from '@/components/chrome/ChromeControls';
-import { FooterMore } from '@/components/chrome/FooterMore';
+import { FooterMore } from '@liveworkspace/workbench/components/chrome/FooterMore';
 import { KnowledgeViewTabs } from '@/components/chrome/KnowledgeViewTabs';
 // Lazy: the canvas menu (and the icon module it drags in) only loads on the first right-click.
 const TabMenu = dynamic(() => import('./TabMenu').then((m) => m.TabMenu), {

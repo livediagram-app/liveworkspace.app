@@ -159,6 +159,11 @@ function ReadOnlyCount({
             ? `Your ${voteTotal} ${voteTotal === 1 ? 'dot' : 'dots'}`
             : `${voteTotal} ${voteTotal === 1 ? 'vote' : 'votes'}`
         }
+        line={
+          tallyHidden
+            ? `Your ${voteTotal} ${voteTotal === 1 ? 'dot' : 'dots'}. Totals stay hidden until the results are shown.`
+            : undefined
+        }
         description={tallyHidden ? 'Totals stay hidden until the results are shown.' : undefined}
       >
         <span

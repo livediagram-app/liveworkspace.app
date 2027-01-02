@@ -70,7 +70,11 @@ async function serve(request: Request, env: Env, ctx?: ExecutionContext): Promis
   if (under(path, '/mock')) {
     return withCors(request, env, await handleMock(request, env, path.slice('/mock'.length)));
   }
-  return withCors(request, env, await handleBrowser(request, env, url, path));
+  return withCors(
+    request,
+    env,
+    await handleBrowser(request, env, url, path, ctx && ((work) => ctx.waitUntil(work))),
+  );
 }
 
 const worker = {

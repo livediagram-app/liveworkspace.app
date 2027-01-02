@@ -89,6 +89,10 @@ export const HELP_ARTICLES = {
   // The Publish panel's Site Pictures: the favicon's and the social picture's windows.
   // The Dashboard's foot: what a visit is and how it is counted.
   siteDashboard: 'publishing/site-dashboard',
+  // Enquiries' window, Send On and the Contact form's settings (docs/specs/040-publishing/enquiries.md).
+  enquiries: 'publishing/enquiries',
+  // The timed changes' window (docs/specs/040-publishing/timed-changes.md).
+  timedChanges: 'publishing/timed-changes',
   favicon: 'publishing/publish-your-site',
   socialPicture: 'publishing/seo',
   // The name prompt a guest sees before joining in.
@@ -114,6 +118,14 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   images: {
     title: 'Learn about images',
     description: 'Upload an image, pick one from your gallery, or search for one.',
+  },
+  timedChanges: {
+    title: 'Learn about Timed Changes',
+    description: 'Notices and changes that go up and come down by themselves.',
+  },
+  enquiries: {
+    title: 'Learn about Enquiries',
+    description: 'Where a form’s answers go, how long they are kept, and what each one costs.',
   },
   siteDashboard: {
     title: 'Learn about the Dashboard',

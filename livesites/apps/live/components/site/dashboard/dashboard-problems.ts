@@ -11,7 +11,11 @@ import {
   type SiteNode,
 } from '@livesites/design/site';
 import { isPlaceholderLink } from '@livesites/templates/site';
-import { publishContents } from '@/components/publish/publish-checks';
+import {
+  ENQUIRIES_WAITING,
+  publishContents,
+  type FormSends,
+} from '@/components/publish/publish-checks';
 import { countWords } from './dashboard-model';
 
 export type NeedsTarget = { pageId: string; sectionId: string; nodeId?: string };
@@ -21,12 +25,9 @@ export type NeedsAction =
   | { kind: 'page'; pageId: string }
   | { kind: 'picture' }
   | { kind: 'publish' }
-  | {
-      kind: 'plan';
-      planId: string;
-      tabId?: string;
-      /** A Contact form's, marked seen as it opens. */ sectionId?: string;
-    }
+  | { kind: 'plan'; planId: string; tabId?: string }
+  /** Enquiries, at one form's (marked seen as it opens) or at all that wait. */
+  | { kind: 'enquiries'; sectionId?: string }
   | { kind: 'seen'; sectionId: string };
 
 export type NeedsIcon = 'link' | 'title' | 'picture' | 'alt' | 'section' | 'publish' | 'answers';
@@ -47,6 +48,7 @@ export const ACTION_WORDS: Record<NeedsAction['kind'], string> = {
   picture: 'Choose Picture',
   publish: 'See Why',
   plan: 'Open Plan',
+  enquiries: 'See Enquiries',
   seen: 'Mark as Seen',
 };
 
@@ -71,11 +73,11 @@ export function siteProblems(
   {
     status = null,
     gone = [],
-    unreached,
+    forms = [],
   }: {
     status?: PublishStatus | null;
     gone?: readonly DeadLink[];
-    unreached?: ReadonlySet<string>;
+    forms?: readonly FormSends[];
   } = {},
 ): NeedsItem[] {
   const pages = new Map(site.pages.map((p) => [p.id, p]));
@@ -174,8 +176,16 @@ export function siteProblems(
       action: { kind: 'picture' },
     });
 
-  // Connected sections with nothing in them and forms whose plan is lost, in What Gets Published's own words.
-  for (const note of publishContents(site, unreached).notes) {
+  // Connected sections with nothing in them and forms sent to nobody, in What Gets Published's own words.
+  for (const note of publishContents(site, forms).notes) {
+    if (note.code === ENQUIRIES_WAITING)
+      out.push({
+        key: 'enquiries',
+        icon: 'answers',
+        title: note.message.split('. ')[0]!,
+        line: 'They are kept, not sent. Send them on by hand, or see why',
+        action: { kind: 'enquiries' },
+      });
     if (!SECTION_NOTES[note.code] || !note.nodeId) continue;
     const section = site.sections.find((s) => sectionRoot(site, s).id === note.nodeId);
     if (!section) continue;
@@ -229,20 +239,18 @@ export function siteProblems(
 
 const SECTION_NOTES: Record<string, ((page: string) => string) | undefined> = {
   connected_unlinked: (page) => `A section on ${page} has nothing connected`,
-  contact_plan_unchosen: (page) => `The form on ${page} has no plan chosen`,
-  contact_plan_unreached: (page) => `The form on ${page} can’t reach its plan`,
+  contact_unsent: (page) => `The form on ${page} isn’t sent to anyone`,
 };
 
 const KEPT_IN: Record<FormAnswers['kind'], (f: FormAnswers) => string> = {
   form: (f) => `${countWords(f.total, 'answer')} in ${f.name || 'its plan'}`,
-  plan: (f) => `${countWords(f.total, 'answer')} sent to ${f.name || 'its plan'}`,
-  email: (f) => `${countWords(f.total, 'answer')} sent to the owner’s email`,
+  contact: (f) => `${countWords(f.total, 'answer')} so far`,
 };
 
 const formName = (f: FormAnswers) => (f.kind === 'form' && f.name ? f.name : 'Contact Form');
 
-/** Each form with answers this person has not seen. */
-export function newAnswers(forms: readonly FormAnswers[]): NeedsItem[] {
+/** Each form with answers this person has not seen. `mayRead`: they may open Enquiries. */
+export function newAnswers(forms: readonly FormAnswers[], mayRead = true): NeedsItem[] {
   return forms
     .filter((f) => f.unseen > 0)
     .map((f) => ({
@@ -251,14 +259,11 @@ export function newAnswers(forms: readonly FormAnswers[]): NeedsItem[] {
       title: `${formName(f)}, ${countWords(f.unseen, 'new answer')}`,
       line: KEPT_IN[f.kind](f),
       action:
-        f.kind !== 'email' && f.planId
-          ? {
-              kind: 'plan' as const,
-              planId: f.planId,
-              ...(f.tabId ? { tabId: f.tabId } : {}),
-              ...(f.kind === 'plan' ? { sectionId: f.sectionId } : {}),
-            }
-          : { kind: 'seen' as const, sectionId: f.sectionId },
+        f.kind === 'form' && f.planId
+          ? { kind: 'plan' as const, planId: f.planId, ...(f.tabId ? { tabId: f.tabId } : {}) }
+          : f.kind === 'contact' && mayRead
+            ? { kind: 'enquiries' as const, sectionId: f.sectionId }
+            : { kind: 'seen' as const, sectionId: f.sectionId },
     }));
 }
 

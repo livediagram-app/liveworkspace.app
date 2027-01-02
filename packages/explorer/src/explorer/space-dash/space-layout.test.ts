@@ -3,6 +3,7 @@ import {
   addIn,
   crossIn,
   defaultSpaceColumns,
+  isDefaultButPro,
   moveIn,
   normaliseSpaceColumns,
   removeIn,
@@ -32,6 +33,17 @@ describe('a space’s Dashboard layout', () => {
     expect(gone[2]).toEqual(['trash', 'activity']);
     expect(normaliseSpaceColumns(gone)).toEqual(gone);
     expect(addIn(gone, 'pro')[2][0]).toBe('pro');
+  });
+
+  it('tells the default with only Upgrade to Pro gone from any other change', () => {
+    for (const start of [defaultSpaceColumns(false, true), defaultSpaceColumns(true, false)]) {
+      const gone = removeIn(start, 'pro');
+      expect(isDefaultButPro(start, start)).toBe(true);
+      expect(isDefaultButPro(gone, start)).toBe(true);
+      expect(isDefaultButPro(removeIn(gone, 'trash'), start)).toBe(false);
+      expect(isDefaultButPro(crossIn(start, 'pro', 1), start)).toBe(false);
+      expect(isDefaultButPro(stepIn(gone, 'links', -1), start)).toBe(false);
+    }
   });
 
   it('moves by a drag to any place, counting the column without the widget', () => {

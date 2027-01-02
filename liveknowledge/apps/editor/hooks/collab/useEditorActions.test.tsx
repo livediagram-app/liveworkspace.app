@@ -18,7 +18,11 @@ const input = (name: string): SaveActionInput => ({
   notifyEmail: false,
 });
 
-function setup(elements: Tab['elements'], onCreated?: (elementId: string) => void) {
+function setup(
+  elements: Tab['elements'],
+  onCreated?: (elementId: string) => void,
+  waits: { now: boolean } = { now: false },
+) {
   const notify = vi.fn();
   let tabs: Tab[] = [{ id: 't', name: 'T', elements }];
   const find = (id: string) => tabs[0]!.elements.find((e) => e.id === id)!;
@@ -34,6 +38,7 @@ function setup(elements: Tab['elements'], onCreated?: (elementId: string) => voi
         return actionId ? list.find((a) => a.id === actionId) : list[0];
       },
       self: { userId: 'u-me', name: 'Me' },
+      waitsForSave: () => waits.now,
       notify,
     }),
   );
@@ -141,5 +146,48 @@ describe('useEditorActions telling a teammate', () => {
     const second = setup([other]);
     act(() => second.result.current.saveAction(other.id, team('u-bea')));
     expect('due' in sent(second.notify)).toBe(false);
+  });
+});
+
+// docs/specs/030-knowledgebase/editing.md "Who hears of a comment or an action, and when".
+describe('an action assigned in a page’s unsaved draft', () => {
+  const given = (userId: string, more: Partial<SaveActionInput> = {}): SaveActionInput => ({
+    ...input('Check'),
+    assignee: { userId, name: userId },
+    teamId: 'team1',
+    notifyEmail: true,
+    ...more,
+  });
+
+  it('asks for nothing and carries who is to be told at Save, the last one only', () => {
+    const box = createShape('square', 0, 0);
+    const waits = { now: true };
+    const { result, list, notify } = setup([box], undefined, waits);
+    act(() => result.current.saveAction(box.id, given('u-bo')));
+    expect(list(box.id)[0]).toMatchObject({ assignee: { userId: 'u-bo' }, tell: { email: true } });
+    act(() => result.current.saveAction(box.id, { ...given('u-bo'), name: 'Renamed' }));
+    expect(list(box.id)[0]).toMatchObject({ name: 'Renamed', tell: { email: true } });
+    act(() => result.current.saveAction(box.id, given('u-cy', { notifyEmail: false })));
+    expect(list(box.id)[0]).toMatchObject({
+      assignee: { userId: 'u-cy' },
+      assignerId: 'u-me',
+      tell: { email: false },
+    });
+    act(() => result.current.saveAction(box.id, given('u-me', { teamId: null })));
+    expect(list(box.id)[0]).not.toHaveProperty('tell');
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it('is told of at once when it is handed on after Save, and carries nothing more', () => {
+    const box = createShape('square', 0, 0);
+    const waits = { now: true };
+    const { result, list, notify } = setup([box], undefined, waits);
+    act(() => result.current.saveAction(box.id, given('u-bo')));
+    waits.now = false;
+    act(() => result.current.saveAction(box.id, given('u-cy')));
+    expect(notify).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ assigneeUserId: 'u-cy', email: true }),
+    );
+    expect(list(box.id)[0]).not.toHaveProperty('tell');
   });
 });

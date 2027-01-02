@@ -373,7 +373,11 @@ export function SitePagesRail({
                   className="absolute -left-1 top-1/2 h-px w-1.5 bg-slate-300 dark:bg-slate-600"
                 />
               ) : null}
-              <HoverCard title={page.title || 'Untitled Page'} description={page.route}>
+              <HoverCard
+                title={page.title || 'Untitled Page'}
+                line={`${page.title || 'Untitled Page'} (${page.route})`}
+                description={page.route}
+              >
                 <button
                   type="button"
                   aria-label={`${page.title || 'Untitled Page'}, ${page.route}`}

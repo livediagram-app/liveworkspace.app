@@ -5,7 +5,7 @@
 // what is inside one is a page. The page tools' shapes are knowledge-schema.ts.
 import { placeShape } from '@liveworkspace/agent-verbs/mcp/place-schema';
 import { z } from 'zod';
-import { findArchived, findArchivedIn } from './archive-tools';
+import { findArchived, findArchivedIn, findShared } from './archive-tools';
 import { createAiEditingShape } from './ai-editing-tool';
 import { labelNamesInput } from './label-schema';
 import { ARTICLE_MARKDOWN_MAX, NAME_MAX_LENGTH, truncateName } from '@liveknowledge/document';
@@ -21,9 +21,11 @@ export const findDocumentsShape = {
     .describe(
       "Only knowledgebases whose name, or whose folder's name, contains each word of this text (any case).",
     ),
-  limit: z.number().int().min(1).max(50).optional().describe('Max results (default 20).'),
+  // 51: find_items shows at most 50 and asks for one more, to say when there is more (liveworkspace's mcp.md).
+  limit: z.number().int().min(1).max(51).optional().describe('Max results (default 20).'),
   archived: findArchived,
   archivedIn: findArchivedIn,
+  shared: findShared,
 };
 
 // A knowledgebase or page name (docs/specs/006-document/name-length.md). Shortened with the same truncateName the

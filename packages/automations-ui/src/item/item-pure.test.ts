@@ -166,6 +166,18 @@ describe('Insert a Value', () => {
     expect(labels('scheduled', true).at(-1)).toBe('AI: AI Summary');
   });
 
+  it('adds what the item gives the trigger to the trigger’s own', () => {
+    const own = [{ name: 'answer.f1', label: 'Your Name' }];
+    const of = (trigger: string) =>
+      itemValueGroups(KINDS, { trigger: { kind: trigger }, afterAi: false }, own).find(
+        (g) => g.label === 'This Trigger',
+      )!.options;
+    expect(of('comment_added').map((o) => o.label)).toEqual(['Comment', 'Your Name']);
+    expect(of('edited')).toEqual([
+      { kind: 'value', id: 'value:answer.f1', name: 'answer.f1', label: 'Your Name' },
+    ]);
+  });
+
   it('ends an Incoming Webhook rule’s with Webhook Field', () => {
     const groups = itemValueGroups(KINDS, {
       trigger: { kind: 'incoming_webhook' },

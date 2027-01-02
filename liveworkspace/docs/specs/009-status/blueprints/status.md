@@ -41,7 +41,7 @@ Scope, by file:
 
 ### The services (production)
 
-37 services, 27 probed per run (`services.test.ts` pins 27):
+50 services, 34 probed per run (`services.test.ts` pins both):
 
 | Group         | Service           | Check                                                                         |
 | ------------- | ----------------- | ----------------------------------------------------------------------------- |
@@ -211,7 +211,7 @@ minute per network, both environments) applies only to cache misses. `global_fet
 
 ## Performance and limits
 
-Measured in [status.md "Performance"](../status.md#performance): 27 subrequests a run (under the 50 a Worker may make),
+Measured in [status.md "Performance"](../status.md#performance): 34 subrequests a run (under the 50 a Worker may make),
 six at a time; two D1 batches; about 3,861 rows read and 72 to 110 written a run with 90 days stored; one row per read,
 then the edge for 120 s. The worst case (every service down two days in three) keeps `/history` under 24 KB, 4 KB
 gzipped (`api.test.ts`); `rollup.test.ts` rolls a worst-case day (24 checks for 35 services) a thousand times quickly.
@@ -238,7 +238,7 @@ them apart.
 | `apps/status/src/api.test.ts`          | empty before a run; the last run, cacheable; slicing and `bad_days`; repeats from the edge without D1; HEAD from the edge without a body; no cache in development; GET/HEAD and two paths only; bad stored JSON; the per-network limit on misses; the worst-case size                                                                                                                                                                            |
 | `apps/status/src/rollup.test.ts`       | counts, percentiles, worst; empty days; nearest rank; the worst-case speed; incidents open, extend (first error kept), close on slow or up, untouched when unchecked, closed once unlisted                                                                                                                                                                                                                                                       |
 | `packages/status/src/judge.test.ts`    | expected codes and JSON; reach on the server; down, slow, up; state order; derived rooms and router; router down only when nothing answered                                                                                                                                                                                                                                                                                                      |
-| `packages/status/src/services.test.ts` | group order; each app's seven services; unique ids, derived on real checks; read only own origin or CORS routes; addresses per environment; path resolution; 27 requests a round                                                                                                                                                                                                                                                                 |
+| `packages/status/src/services.test.ts` | group order; each app's five services; unique ids, derived on real checks; read only own origin or CORS routes; addresses per environment; path resolution; 34 requests a round                                                                                                                                                                                                                                                                  |
 | `packages/status/src/speed.test.ts`    | the weighted recent figure and its minimum; the usual median and its minimum; each level and its thresholds, null without a figure; the roll-up (most severe, medians, furthest, severity before ratio, neutral with nothing judged, only listed ids)                                                                                                                                                                                            |
 | `packages/status/src/wire.test.ts`     | day uptime; UTC days; the uptime rounding (never a rounded-up 100, null without checks); pooled group and page uptime; slicing (never widening, at least a day, null uptime without checks, group uptime recomputed); the parser's accept, reject and a bad `uptime` or `speed` dropped; `speed` kept when sliced; the empty window                                                                                                              |
 

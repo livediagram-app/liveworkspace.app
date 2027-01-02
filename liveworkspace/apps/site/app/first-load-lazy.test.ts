@@ -12,6 +12,14 @@ const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const staticImports = (src: string) =>
   [...src.matchAll(/^import\s+(?!type\b)[^;]*?from\s+'([^']+)'/gms)].map((m) => m[1]!);
 
+describe('each app’s drawing behind Home’s hero', () => {
+  it('loads from its own chunk: /explorer opens in no app, on the dots', () => {
+    const hero = read('../../../packages/explorer/src/hero/HeroBackdrop.tsx');
+    expect(staticImports(hero)).not.toContain('./AppBackdrop');
+    expect(hero).toContain("import('./AppBackdrop')");
+  });
+});
+
 describe('every page’s first load', () => {
   it.each(['app/error.tsx', 'app/global-error.tsx'])(
     '%s loads the error card only when it shows',
@@ -88,6 +96,13 @@ describe('the header on every page’s first load', () => {
 });
 
 describe('what a visitor never needs', () => {
+  it('signing out loads its steps only when someone signs out', () => {
+    // Telling the browser extension there put blog/sprint-retrospective.html past its budget (Work Tracker 2215).
+    const imports = staticImports(read('lib/session.ts'));
+    expect(imports.filter((p) => /sign-out/.test(p))).toEqual([]);
+    expect(read('lib/session.ts')).toContain("import('./sign-out-steps')");
+  });
+
   it('the cookie choice fetches the settings store only for someone signed in', () => {
     // The store brought the account API, the catalogues' loaders and every error's words, about 2.9 KiB on `/`.
     const src = read('components/SiteConsentNotice.tsx');
@@ -101,6 +116,54 @@ describe('what a visitor never needs', () => {
     expect(read(`${icons}/src/ink.ts`)).not.toContain('svg-path-bbox');
     const { dependencies } = JSON.parse(read(`${icons}/package.json`)) as { dependencies?: object };
     expect(dependencies ?? {}).not.toHaveProperty('svg-path-bbox');
+  });
+});
+
+describe('each app’s rows on every page’s first load', () => {
+  // livemanage, the eighth app, added a row to every table of the apps. Two of them were on every page with a header
+  // and read by none: a blog article went from 217.8 KiB in 14 scripts to 219.0 in 15 (Work Tracker 2221). The build
+  // also looks for them in what it made (lib/first-load/budget.ts KEPT_OUT).
+  const packages = (path: string) => read(join('../../../packages', path));
+  const exportsOf = (src: string) => [
+    ...src.matchAll(/^export\s+\{([^}]*)\}\s+from\s+'([^']+)'/gms),
+  ];
+
+  it('the sites list names and links the apps without the table of their items', () => {
+    const index = packages('sites/src/index.ts');
+    // Handed on, never read: a bundler leaves out a re-export nobody asks for.
+    expect(staticImports(index)).toEqual([]);
+    expect(exportsOf(index).find(([, , from]) => from === './app-items')?.[1]).toContain(
+      'APP_ITEMS',
+    );
+    expect(staticImports(packages('sites/src/app-origins.ts'))).toEqual(['./index']);
+    expect(packages('sites/src/app-origins.ts')).not.toContain('APP_ITEMS');
+    expect(JSON.parse(packages('sites/package.json'))).toMatchObject({ sideEffects: false });
+  });
+
+  it.each([
+    'lib/explorer/page-app.ts',
+    'lib/explorer/arrival.ts',
+    'lib/explorer/keep-from.ts',
+    'lib/explorer/ask-app-guest.ts',
+  ])(
+    '%s, on pages outside the Explorer, reads neither that table nor the Explorer’s host',
+    (file) => {
+      const src = read(file);
+      expect(src).not.toMatch(/^\s+APP_ITEMS,|import \{[^}]*\bAPP_ITEMS\b/m);
+      expect(staticImports(src)).not.toContain('./host');
+    },
+  );
+
+  it.each(['components/explorer/explorer-link.tsx', 'components/kits/KitRunCard.tsx'])(
+    '%s takes the one thing it needs, not the Explorer’s host',
+    (file) => expect(staticImports(read(file))).not.toContain('@/lib/explorer/host'),
+  );
+
+  it('the cookie choice comes without every app’s settings keys, which the layout’s script alone reads', () => {
+    expect(staticImports(read('lib/consent.ts'))).toEqual(['@liveworkspace/attribution/consent']);
+    expect(staticImports(read('components/SiteConsentNotice.tsx'))).not.toContain(
+      '@/lib/consent-keys',
+    );
   });
 });
 

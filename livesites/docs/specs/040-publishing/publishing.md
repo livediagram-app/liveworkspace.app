@@ -104,9 +104,11 @@ subdomains, for now (Thomas, 2026-12-29: "can we not use subdomains for now and 
 ### History and Roll Back
 
 - Every publish is kept in the site's **history**: when, who, how many pages, the page weight and the speed estimate.
-- The last **10** builds are kept whole. **Roll Back** on any of them points the site at it again in one write: no
+- The last **10** builds are kept whole. **Roll Back** on any of them (none while the site is on hold or taken down, when it is refused) points the site at it again in one write: no
   build runs, so it is instant. Roll Back is itself a history entry naming the publish it went back to ("Rolled back to 14 December, 10:42
   by Thomas"), with no page count or weight of its own.
+- A [timed change](timed-changes.md) that is up is carried by every publish and by a Roll Back. Its own builds are kept
+  apart (the last 3), so a year of notices never pushes out a person's.
 - A build older than the last 10 has its files deleted; its history line stays, without Roll Back.
 - A build's "Built with livesites" line is in its files, so an owner on Free can't Roll Back to one built without it
   on Pro: the server refuses ("That version hides "Built with livesites", which comes with Pro. Publish again to put
@@ -117,7 +119,26 @@ subdomains, for now (Thomas, 2026-12-29: "can we not use subdomains for now and 
 **Unpublish** takes the site off every address at once: the address answers "This site isn't published" and search
 engines are told it is gone (`410`). The confirmation says so in those words, and that the address is kept for the
 site for 30 days so publishing again brings it back. The builds are kept, so publishing again can Roll Back.
-After 30 days unpublished, the address is released and the builds are deleted.
+After 30 days unpublished, the address is released and the published files are deleted: every build, and the copies of
+pictures, videos and captions made for them. The site itself stays as it was in the editor, with its own pictures,
+content and version history. Its publish history keeps its lines, without Roll Back, and publishing again builds
+everything afresh, at the old address if it has not been released yet, else at one chosen then (the old one again, if nobody has taken it).
+
+- Once deleted, only a publish puts files back. A rule's checks still read and check the site and report the same
+  problems, and a timed change can still be saved, but neither copies a picture, video or caption to the published side.
+  A picture removed from the gallery before the next publish is therefore not in it. Fonts are shared by every site and
+  are not deleted.
+- A publish after a deletion that fails or stops part way, a person's or a rule's, leaves nothing for good: what it had
+  copied or uploaded goes with the next daily run. One that goes live keeps everything.
+- Past its 30 days an address is still the site's until it is released, which happens when names are next looked up;
+  the panel then stops saying it is kept for 30 days.
+- The api's daily run deletes them, oldest first, a fixed number of sites a day, so files go within days of their
+  thirtieth, not to the hour.
+- Only a site that is **unpublished** loses files. One live, on hold or taken down keeps them, and a hold or takedown
+  undone on an unpublished site starts a new 30 days.
+- A site published, rolled back or restored before its files are claimed for deletion keeps them all. A publish that
+  starts while they are being deleted waits for that to end, then goes live whole.
+- A site unpublished before this rule was kept has 30 days from when the rule began.
 
 A site **deleted for good** (emptied from Trash, or its owner's account closed) is unpublished the same way at once,
 by the api's purge (`publish/forget-site.ts`): its custom domain is removed at Cloudflare and freed, and every file
@@ -136,7 +157,7 @@ trashed**.
 **Restore** from the Trash puts back what the Trash took: a site that was live when trashed is live again on its last
 build at once, with no new publish, at the same address (its custom domain too). One that was unpublished, never
 published, held or taken down stays as it was. If its free address was released meanwhile (30 days unpublished), the
-site stays unpublished and its owner publishes it again with a name. Emptying the Trash deletes it for good (above).
+site stays unpublished and its owner publishes it again with a name. The same holds once its files are deleted. Emptying the Trash deletes it for good (above).
 
 ### Changes to publish
 
@@ -379,14 +400,15 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
    is on the web. The picture is the top of the home page as the frame draws it now (the Pages panel's own
    `TopOfPage`, so it follows every edit with no request), 16 by 10, in a rounded frame. Beside it a state chip and one line:
 
-   | State              | Chip (colour)                     | Line                                                       |
-   | ------------------ | --------------------------------- | ---------------------------------------------------------- |
-   | Never published    | **Not Published** (slate)         | "Not on the web yet."                                      |
-   | Live, up to date   | **Live** (green)                  | "Published 2 hours ago by Thomas" (who, when it is known)  |
-   | Live, with changes | **Changes Not Published** (amber) | "3 changes since it was published 2 hours ago"             |
-   | Unpublished        | **Unpublished** (slate)           | "Off the web. Its address is kept for 30 days."            |
-   | On hold            | **On Hold** (amber)               | the held notice's sentence, shortened                      |
-   | Taken down         | **Taken Down** (red)              | "It broke the Acceptable Use rules and can't be published" |
+   | State              | Chip (colour)                     | Line                                                                                                                                                     |
+   | ------------------ | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Never published    | **Not Published** (slate)         | "Not on the web yet."                                                                                                                                    |
+   | Live, up to date   | **Live** (green)                  | "Published 2 hours ago by Thomas" (who, when it is known)                                                                                                |
+   | Live, with changes | **Changes Not Published** (amber) | "3 changes since it was published 2 hours ago"                                                                                                           |
+   | Unpublished        | **Unpublished** (slate)           | "Off the web. Its address is kept for 30 days."                                                                                                          |
+   | Past those 30 days | **Unpublished** (slate)           | "Off the web. Its address is still yours until it is released, and publishing again uses it." (once released: "Its address was released after 30 days.") |
+   | On hold            | **On Hold** (amber)               | the held notice's sentence, shortened                                                                                                                    |
+   | Taken down         | **Taken Down** (red)              | "It broke the Acceptable Use rules and can't be published"                                                                                               |
 
 2. **Progress** while a publish runs, in place of nothing (it grows in under the overview): a bar and the steps, each
    ticked as it finishes ("7 pages built, no editor code sent to visitors", "23 pictures resized, 1.8 MB down to
@@ -395,7 +417,7 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
    "Your Site Is Live", the primary address as a link, **Copy Link** and **Open Site**, and anything worth a look
    after it (at most three, then "and 2 more"). While it shows, the Free Address section (3) folds away when the
    card's address is the free one, so the address is shown once; **Done**, or closing the panel, brings it back.
-3. **Free Address:** before the first publish, the address field with the suggestion and its verdict under it
+3. **Free Address:** before the first publish, and on an unpublished site whose old address was released, the address field with the suggestion and its verdict under it
    ("Available · Your site goes live at this address.", or why not). After it, the address card: its state dot, `livesites.app/live/<name>`, "Live · free
    address" (or "Sends visitors to www.example.com" while a custom domain is Live), **Copy Link** and **Open Site**
    as icon buttons, and **Change Address**, which opens the field in place.
@@ -406,17 +428,17 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
    ([Site Pictures](#site-pictures)).
 6. **What Gets Published:** the pages that go out ("7 pages: Home, Menu, About and 4 more") and what the editor can
    already see would stop the publish or make the site worse, worked out from the site as it is now (no request but
-   the Contact forms' reach check, [Section library](../030-site/section-library.md) "Who chose the plan"):
+   where each Contact form's answers go, [Enquiries](enquiries.md)):
 
-   | Found                                                             | Kind  | Says                                                                                                                      |
-   | ----------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------- |
-   | The site has no pages                                             | Stops | "The site has no pages yet. Add a page to publish it."                                                                    |
-   | A Contact form sending to a plan not fully chosen                 | Worse | "The form on /contact sends answers to your email until its plan, card type and column are chosen."                       |
-   | A Contact form whose plan its chooser can no longer edit          | Worse | "The plan the form on /contact sends to can't be reached. Its messages go to your email until it is chosen again."        |
-   | Pictures on links from other websites (not uploaded to livesites) | Worse | "3 pictures are linked from other websites. They are copied as you publish; one that can't be fetched stops the publish." |
-   | Pictures with no description (not a decorative logo)              | Worse | "2 pictures have no description for screen readers."                                                                      |
-   | A connected section with nothing connected yet                    | Worse | "The Diagrams section on /book isn't connected yet, so visitors see "Nothing to show yet". Connect it or remove it."      |
-   | Links still on a social site's placeholder home page              | Worse | "2 links still go to a placeholder, a social site's home page. Point them at your own pages."                             |
+   | Found                                                             | Kind  | Says                                                                                                                                                                                                                                                |
+   | ----------------------------------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | The site has no pages                                             | Stops | "The site has no pages yet. Add a page to publish it."                                                                                                                                                                                              |
+   | A Contact form with nowhere to go                                 | Worse | "The form on Order isn't sent to anyone. Its answers are only kept in Enquiries."                                                                                                                                                                   |
+   | Answers waiting in [Enquiries](enquiries.md)                      | Worse | "3 answers are waiting in Enquiries. They were kept, not sent.", with **See Them**                                                                                                                                                                  |
+   | Pictures on links from other websites (not uploaded to livesites) | Worse | "3 pictures are linked from other websites. They are copied as you publish; one that can't be fetched stops the publish." A link's [share picture](../030-site/section-library.md#a-links-share-picture) is left out instead, and the note says so. |
+   | Pictures with no description (not a decorative logo)              | Worse | "2 pictures have no description for screen readers."                                                                                                                                                                                                |
+   | A connected section with nothing connected yet                    | Worse | "The Diagrams section on /book isn't connected yet, so visitors see "Nothing to show yet". Connect it or remove it."                                                                                                                                |
+   | Links still on a social site's placeholder home page              | Worse | "2 links still go to a placeholder, a social site's home page. Point them at your own pages."                                                                                                                                                       |
 
    Each names its page and has **Show Me** where it is one element: the panel closes, the canvas opens the page,
    selects the element and glides its section into view, as adding a section does. At most three show, the rest behind
@@ -427,7 +449,7 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
 7. **Speed, last publish:** Largest Paint, Layout Shift and Response for the home page, each in its rating's colour,
    with **All Pages** listing every page's weight and estimates. Published sites only.
 8. **History:** the last three publishes, and the live one when a roll back made it an older one, each with when,
-   who and its weight, **Roll Back** on each kept build, and **Show All** for the rest.
+   who and its weight, **Roll Back** on each kept build (not on a held or taken-down site), and **Show All** for the rest.
 9. **Built with livesites:** the same setting as the footer's Design panel group, drawn the same way
    ([Section library](../030-site/section-library.md) "Built with livesites"). Shown before the first publish too.
 10. **The foot**, pinned under the scrolling body with a hairline over it: the primary button on the right,
@@ -449,7 +471,7 @@ The same button, in the same place, and the same panel, with nothing in either t
 
 - **The button** says where the site stands, in a word or two: **Live**, **Not Published**, **Unpublished**, **On Hold**
   or **Taken Down** (**Status** until that is read). It keeps Share's plain tone in every state, never the green or
-  amber fill, with a small dot on its globe in the state's colour. Its hover card is titled **Site Status** and says
+  amber fill, with a small dot on its globe in the state's colour. Its hover card says
   the state in a sentence; its name is "Site Status, Live". The command menu calls it **Site Status…**.
 - **The panel** is titled **Site Status** and has no foot. Each part shows its facts or is left out whole, never a
   disabled button or an empty heading:

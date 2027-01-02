@@ -30,6 +30,7 @@ import {
   type DragEvent,
 } from 'react';
 import type { Folder, Item } from '@liveworkspace/index-client';
+import { showsATeam } from '../dialogs/shows-a-team';
 import { useExplorer } from '../explorer/context';
 import { useHostExtras } from '../explorer/host';
 import { canManage } from '../explorer/menus';
@@ -271,12 +272,17 @@ const at = (item: { teamId: string | null; folderId: string | null }, place: Dro
 /** Moves a dropped item to a place, the way Change Folder does, but quietly: a screen reader hears where it went, and
  *  Cmd/Ctrl+Z moves it back while it is still there. A refusal shows its error and puts it back, as Change Folder's. */
 function useDropMove() {
-  const { actions, overlay } = useExplorer();
+  const { actions, overlay, openDialog } = useExplorer();
   const say = useSayDrop();
   return useCallback(
     async (dragged: Item, to: DropPlace): Promise<boolean> => {
       const item = overlay.apply(dragged);
       if (at(item, to)) return false;
+      // A private file about someone, onto a team: what that shows is read first, as Change Folder has it.
+      if (showsATeam(item, to)) {
+        openDialog({ kind: 'move-item', item, to });
+        return false;
+      }
       const from: DropPlace = { teamId: item.teamId, folderId: item.folderId };
       return actions.move(item, to, {
         quiet: ({ name, place, undoable }) =>
@@ -294,7 +300,7 @@ function useDropMove() {
           ),
       });
     },
-    [actions, overlay, say],
+    [actions, overlay, say, openDialog],
   );
 }
 

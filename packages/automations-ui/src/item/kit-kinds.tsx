@@ -35,7 +35,7 @@ import { TONES, TileStage, type SceneTone } from '@liveworkspace/ui/tile-picker/
 import { isCrossAppKind } from '@liveworkspace/automations/cross-app';
 import { crossAppKitActions } from '../cross-app/cross-app-kit';
 import { ITEM_ACTION_GLYPHS } from './glyphs';
-import { AddTabPanel, ItemEmailPanel, summarisePanel } from './panels/action-panels';
+import { AddTabPanel, itemEmailPanel, summarisePanel } from './panels/action-panels';
 import {
   TabConditionPanel,
   WeekdayConditionPanel,
@@ -234,7 +234,7 @@ export function buildItemKinds(
   const actionPanels: Readonly<Record<string, ActionPanel>> = {
     take_snapshot: panel<ActionPanel>(TakeSnapshotPanel),
     revert_snapshot: panel<ActionPanel>(RevertSnapshotPanel),
-    email: panel<ActionPanel>(ItemEmailPanel),
+    email: panel<ActionPanel>(itemEmailPanel(registry)),
     add_tab: panel<ActionPanel>(AddTabPanel),
     [SUMMARISE_KEY]: panel<ActionPanel>(SummarisePanel),
   };

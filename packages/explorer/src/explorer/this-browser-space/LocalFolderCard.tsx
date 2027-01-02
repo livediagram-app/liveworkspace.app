@@ -2,8 +2,8 @@
 
 // A folder card in Offline's view (one-explorer.md "Offline, a Space"): drawn as My Work's folder cards are (the
 // prism folder, FolderPrism.tsx: the same folder, papers, pocket, count and ⋯), opening the folder, renaming in place,
-// and taking an offline item dropped on it. Its papers are its three newest items, each the app's picture of a local
-// item (LocalPreview), and it is lit by the host app's colour while it holds any.
+// and taking an offline item dropped on it. Its papers are its three newest items, each the app's logo
+// (LocalPreview), and it is lit by the host app's colour while it holds any.
 
 import { memo, useMemo } from 'react';
 import type { ThisBrowserFolder, ThisBrowserItem } from '../../this-browser';

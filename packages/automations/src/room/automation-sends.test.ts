@@ -117,6 +117,7 @@ describe('a run’s messages', () => {
     const out = lines(2);
     expect(await sendMessages(input(client), [send(0), send(1)], out, 0)).toEqual({
       failed: 'Channel 0 is full',
+      full: true,
     });
     expect(out[1]).toEqual({ kind: 'action', ok: false, text: 'Channel 1 is paused' });
     expect(await sendMessages(input(client), [send(1)], lines(2), 0)).toEqual({

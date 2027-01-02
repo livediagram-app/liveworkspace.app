@@ -4,7 +4,7 @@ Status: shipped (Work Tracker 1434)
 
 ## What
 
-The eight apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites, and the Explorer on
+The nine apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites, livemanage, and the Explorer on
 liveworkspace.app) share most of what a person does to a whole item: share it, rename it, duplicate it, move it to the
 Trash, restore it, export it, search, open something recent and copy its link. Someone moving between two apps meets
 each of these in the same place, under the same name, on the same key, and is told it worked in the same way. The
@@ -54,7 +54,8 @@ Design, Space, Knowledgebase, Site).
 **A link shown to copy** (a share pass, a published roadmap, a form's link, a calendar feed, a public walkthrough) is
 one control in every app, `CopyLinkField` (`@liveworkspace/ui`): the link read-only in a monospaced field, selected
 whole when focused, with **Copy Link** inside the field's end (a copy glyph and the words; the glyph alone, with the
-tooltip Copy Link, where the field is narrow). A press copies it, and the button turns into **Copied** with a check for
+tooltip Copy Link, where the field is narrow; a filled button of the field's width under it, where copying is the one
+thing its card is for: a space's Invite Link). A press copies it, and the button turns into **Copied** with a check for
 a moment, announced to a screen reader. With no clipboard the link is selected to copy by hand (the Share dialog, which copies
 for its passes itself, says so in its toast instead). Work Tracker 1623 (owner, 2026-12-07).
 

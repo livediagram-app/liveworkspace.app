@@ -37,7 +37,7 @@ packages/marketing-site/src
 │  │                            TourDialog (VideoDialog, chapters, loading, error), TourPoster (poster, play, length)
 │  ├─ together/                 the "Better together" band: each handoff drawn (TogetherArt) with its
 │  │                            apps as named chips, the suite features in one band under them
-│  ├─ faq/                      the FAQ browser (search, category index) and the question card
+│  ├─ faq/                      the FAQ browser (search, category index), the landing page's FAQ band and the question card
 │  └─ licences/                 the /licences page body and its lazy licence texts
 ├─ lib/
 │  ├─ ai-clients.ts             the AI clients as data, bound to a product by aiClients()
@@ -94,3 +94,4 @@ content (its claims, its counts, its help links, its motion budget).
 | livehuddle    | [marketing-site.md](../../livehuddle/docs/specs/019-marketing/marketing-site.md)    |
 | liveknowledge | [marketing-site.md](../../liveknowledge/docs/specs/019-marketing/marketing-site.md) |
 | livesites     | [marketing-site.md](../../livesites/docs/specs/019-marketing/marketing-site.md)     |
+| livemanage    | [marketing-site.md](../../livemanage/docs/specs/019-marketing/marketing-site.md)    |

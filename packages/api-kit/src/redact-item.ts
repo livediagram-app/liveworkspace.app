@@ -14,7 +14,7 @@ import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { teamIdSeenBy, type OwnClaim } from '@liveworkspace/api-schema/own-space';
 
 /** A caller's teams claim, as far as naming a space needs it. */
-type CallerTeams = readonly OwnClaim[] | null | undefined;
+export type CallerTeams = readonly OwnClaim[] | null | undefined;
 
 /** An item's space as `caller` is told of it: null for their own (@liveworkspace/api-schema own-space.ts), its id where
  *  they are in it. The id of the space made for a person names that person, so somebody outside it (a link visitor) is
@@ -27,6 +27,21 @@ function spaceTold(
   const teamId = teamIdSeenBy(item, caller, teams);
   const inIt = teams?.some((team) => team.id === teamId) ?? false;
   return myWorkOwner(teamId) !== null && !inIt ? null : teamId;
+}
+
+/** What a request's grant says of its caller's reach, as far as naming a space needs it. */
+type ReachGrant = { team: string | null; shareCode: string | null; sub: string };
+
+/** The caller's claim with the space the request's grant let them in by, for somebody added to it since their token was
+ *  minted. A grant a share link gave adds nothing: its visitor isn't one of the space's people. */
+export function teamsWithGrant(
+  teams: CallerTeams,
+  grant: ReachGrant | null | undefined,
+): CallerTeams {
+  if (!grant || grant.team === null || grant.shareCode !== null || !grant.sub.startsWith('user_'))
+    return teams;
+  const id = grant.team;
+  return teams?.some((team) => team.id === id) ? teams : [...(teams ?? []), { id }];
 }
 
 /** The item with its space as `caller` is told of it: what every answer that isn't redacted further (a create's) goes

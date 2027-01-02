@@ -132,3 +132,4 @@ export { threadLinesNow } from './verbs/thread';
 export * from './forms';
 export * from './images';
 export * from './rules';
+export { AGENT_PRODUCT } from './agent-product';

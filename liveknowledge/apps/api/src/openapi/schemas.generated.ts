@@ -3556,7 +3556,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "livedesign.app",
       "livehuddle.app",
       "liveknowledge.app",
-      "livesites.app"
+      "livesites.app",
+      "livemanage.app"
     ],
     "type": "string"
   },
@@ -5407,6 +5408,22 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "string",
           "null"
         ]
+      },
+      "tell": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "type": "boolean"
+          },
+          "told": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
       },
       "updatedAt": {
         "type": "number"
@@ -15266,7 +15283,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "livedesign",
       "livehuddle",
       "liveknowledge",
-      "livesites"
+      "livesites",
+      "livemanage"
     ],
     "type": "string"
   },

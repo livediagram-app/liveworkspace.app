@@ -2,8 +2,25 @@
 // CORS header set on every response. A product binds them to its own CORS headers once, in its responses.ts, and
 // keeps there only the answers that are its own (a trashed item's token, an AI or images failure).
 
+import {
+  IMAGE_HEIGHT_HEADER,
+  IMAGE_NAME_HEADER,
+  IMAGE_SHA256_HEADER,
+  IMAGE_WIDTH_HEADER,
+} from '@liveworkspace/media';
+
 // The CORS header set (Access-Control-*), as every response carries it.
 export type CorsHeaders = Readonly<Record<string, string>>;
+
+// What a browser says about a picture it uploads. Every product's api takes pictures, and liveworkspace.app's Images
+// page sends them from another site, so they are allowed for all of them here, never app by app
+// (liveworkspace/docs/specs/006-media/media.md "Team galleries").
+export const IMAGE_UPLOAD_HEADERS: readonly string[] = [
+  IMAGE_SHA256_HEADER,
+  IMAGE_WIDTH_HEADER,
+  IMAGE_HEIGHT_HEADER,
+  IMAGE_NAME_HEADER,
+];
 
 // The request headers every product's editor sends: the account or guest token, JSON bodies, the index grant
 // and the share link (with its password), the empty-save opt-in and the room cursor. A product adds its own.
@@ -17,6 +34,7 @@ export const BASE_ALLOWED_HEADERS: readonly string[] = [
   'X-Room-Cursor',
   // The item's generation an editor last saw (liveworkspace/docs/specs/014-snapshots, the fence).
   'X-Snapshot-Generation',
+  ...IMAGE_UPLOAD_HEADERS,
 ];
 
 // The response headers every product's api lets a page on another origin read beside its own: the item's generation

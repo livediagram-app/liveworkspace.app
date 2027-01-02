@@ -4,8 +4,12 @@
 // viewport says so, with Stop (or Esc), which swings the camera back to where it was.
 import { useEffect } from 'react';
 import { Tooltip } from '@livedesign/ui';
+import { PILL_TOP_PX } from '@liveworkspace/workbench/components/chrome/PaletteTray';
+import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
+import { belowToolbarStyle } from '@liveworkspace/workbench/lib/below-toolbar';
 
 export function ModelReviewPill({ onStop }: { onStop: () => void }) {
+  const toolbarScale = useUiScale('toolbar');
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
@@ -18,7 +22,10 @@ export function ModelReviewPill({ onStop }: { onStop: () => void }) {
     return () => window.removeEventListener('keydown', key, true);
   }, [onStop]);
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-20 z-10 flex justify-center">
+    <div
+      style={belowToolbarStyle(PILL_TOP_PX, toolbarScale)}
+      className="pointer-events-none absolute inset-x-0 top-20 z-10 flex justify-center"
+    >
       <div
         role="status"
         className="pointer-events-auto flex items-center gap-2.5 rounded-full border border-slate-200 bg-white/95 py-1 pl-3 pr-1 text-sm shadow-lg shadow-slate-900/10 backdrop-blur dark:border-slate-700 dark:bg-slate-900/95"

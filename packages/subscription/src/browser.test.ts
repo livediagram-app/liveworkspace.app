@@ -120,6 +120,14 @@ describe('a page', () => {
     });
   });
 
+  it('cancels what somebody else’s card pays for, as another admin', async () => {
+    const { client, seen } = setup(() => Response.json({ ok: true }));
+    expect(await client.cancel('t:team_1')).toBeUndefined();
+    expect(seen.map((call) => [call.url, call.init.method, call.init.body])).toEqual([
+      ['/api/subscription/cancel', 'POST', '{"owner":"t:team_1"}'],
+    ]);
+  });
+
   it('asks a team for Pro and dismisses the word that a tier ended, as the signed-in person', async () => {
     const { client, seen } = setup(() => Response.json({ sent: true, askedAt: 5 }));
     expect(await client.askTeam('t:team_1', 'aiCreditsPerMonth', 'Please')).toEqual({

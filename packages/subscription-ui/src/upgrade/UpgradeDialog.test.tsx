@@ -214,7 +214,7 @@ describe('UpgradeDialog', () => {
     await waitFor(() => expect(upgrade.hasAttribute('disabled')).toBe(false));
     // What the button agrees to, by it, before the checkout (Work Tracker 1953).
     expect(dialog.querySelector('[data-terms-consent]')?.textContent).toBe(
-      'By continuing you agree to the Terms of Use and Privacy Policy.',
+      'By continuing you agree to the Terms of Use and Privacy Policy. Any admin of the space can see what it costs, cancel it or pay instead, but never sees your card.',
     );
     expect(within(dialog).getByRole('link', { name: 'Terms of Use' }).getAttribute('href')).toMatch(
       /\/terms$/,

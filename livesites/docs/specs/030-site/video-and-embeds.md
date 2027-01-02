@@ -62,7 +62,8 @@ Uploading a video file is left out: the media service takes pictures and PDFs on
 
 A website that says it may not be framed (`X-Frame-Options`, or a `frame-ancestors` that does not let every site in) is
 found when its link is pasted, and again at each publish: "This website doesn't let other sites show it. You can add a
-link card instead." It then publishes as a link card.
+link card instead." It then publishes as a link card. A link card shows the website's picture whole, in the frame of a
+[share picture](section-library.md#a-links-share-picture), and as words alone when it can't be fetched.
 
 **Which of our files**: files from livediagram, liveplanner, livedocuments, livedesign and liveknowledge, the apps that serve a read-only embed. A
 livehuddle Space is a place people meet, not a file to read, and serves none, so it gets a link card.

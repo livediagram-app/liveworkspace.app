@@ -81,6 +81,7 @@ function readersOf(kinds: ItemKinds, trigger: ItemPart) {
   const ctx: ItemReadContext = {
     trigger,
     personless,
+    visitor: kinds.trigger(trigger.kind)!.visitor !== undefined,
     known,
     text: { unknownValue: (text) => unknownValueIn(text, known) },
     conditions,
@@ -155,7 +156,12 @@ export const ruleHasStep = (rule: Steps): boolean => countActions(rule.steps) > 
 
 /** Whether only a person may save the rule: it holds a step an API token may not (Revert to Snapshot). */
 export const ruleNeedsPerson = (rule: Steps, kinds: ItemKinds): boolean =>
-  rule.steps.some((s) => stepActions(s).some((a) => kinds.action(a.kind)?.needsPerson === true));
+  rule.steps.some((s) =>
+    stepActions(s).some((a) => {
+      const needs = kinds.action(a.kind)?.needsPerson;
+      return typeof needs === 'function' ? needs(a) : needs === true;
+    }),
+  );
 
 /** The snapshots the rules name, on or off: the ones the item keeps for them. */
 export function ruleSnapshotIds(rules: readonly Steps[]): string[] {

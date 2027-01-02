@@ -214,6 +214,22 @@ describe("the Library's hosts over an app's API", () => {
     expect(uploadRefusal(new Error('x'))).toBe('Upload failed.');
   });
 
+  it('refuses a file that is no picture, whatever its name says, without sending it', async () => {
+    const send = vi.fn(async () => json({ image: {} }));
+    vi.stubGlobal('fetch', send);
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(async () => {
+        throw new DOMException('The source image could not be decoded.', 'InvalidStateError');
+      }),
+    );
+    const fake = new File(['hello'], 'fake picture.png', { type: 'image/png' });
+    await expect(libraryHosts('livediagram').gallery!.upload!(fake)).rejects.toThrow(
+      'That file type isn’t supported.',
+    );
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it('refuses a file over the cap before decoding or sending it', async () => {
     const send = vi.fn(async () => json({ image: {} }));
     vi.stubGlobal('fetch', send);

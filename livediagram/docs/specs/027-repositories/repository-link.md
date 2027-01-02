@@ -328,7 +328,7 @@ of the two, as a pull request's diff does.
   the merge base and `<head>`, read at both commits. A file is paired with its earlier copy by its document's id, so
   a file `sync --relocate` moved is one document, not a removal and an addition. A file that is not a mirror file
   (no `livediagramSync`, conflict markers, invalid) is named in the comment as not drawn, never an error.
-- **Tabs.** A tab whose elements and settings are unchanged is skipped. A changed tab gets a **before** and an
+- **Tabs.** A tab whose elements and settings are unchanged is skipped, even when its saved revision or time moved on. A changed tab gets a **before** and an
   **after** picture; a tab only at `<head>` gets only an after picture, a tab only at the merge base only a before
   picture. Tab order follows `<head>`'s document, then the removed tabs.
 - **Outlines.** Each changed element is outlined where it is drawn: on the after picture an added element in green,
@@ -354,6 +354,25 @@ of the two, as a pull request's diff does.
   Per document, its name, an **Open in livediagram** link to the document at the mirror file's host, the file's
   path, and per drawn tab its name, its counts (added, changed, removed) and the pictures side by side. With no
   changed tab the comment says so in one line.
+- **Changes the pictures don't show.** A note, a link, an assigned action, a lock or an animation is not drawn, so a
+  change to one leaves the two pictures the same. The comment then says in words what changed.
+  - **One picture.** When a tab's two pictures are the same to look at, the comment shows one, and under it a line for
+    everything that changed on the tab.
+  - **Both kinds.** A tab with a change that shows keeps its two pictures, and under them lists only what they can't
+    show. Whether a change shows is asked of the renderer that draws the pictures, never kept as a list of its own.
+  - **A line** names the shape by its words, or by its kind when it has none (an arrow also by the two shapes it joins),
+    then what changed by the name a person would use in the editor, then the old words and the new ones: **Subscription
+    Worker**, note: image storage limit, now file storage limit. Words that were not there before read "note added:" and
+    words taken away "note removed:". What has no words to quote (a comment thread, a position) is said to have changed.
+    A detail with no plain name is called "other details".
+  - **Long words** are shortened around the place they differ, so the difference is always in view.
+  - **The tab itself.** A change to the tab's own settings that isn't drawn (its name, its background pattern, its lock)
+    is listed first, as the tab's. Shapes that only changed places in the stacking order, where none of them overlap,
+    are one line. A shape added, removed or changed on a hidden layer is listed, since no picture shows it.
+  - **A long list** stops at `REVIEW_DETAILS_MAX` lines and says how many more there are.
+- **Words from a diagram are only words.** Every name, note and path in the comment is written so that it can't change
+  the comment's layout, mention a person or team, refer to an issue or commit, or become a link: they come from whoever
+  opened the pull request.
 - **Large pull requests.** At most `REVIEW_MAX_TABS` tabs are drawn; the rest are listed by document and tab name
   with their counts, under one line saying how many were not drawn. The comment stays under
   `REVIEW_COMMENT_MAX_CHARS`, GitHub's limit less a margin, by listing instead of drawing whatever would pass it.
@@ -399,6 +418,8 @@ account, and never through liveplanner's GitHub App, which is read-only by spec.
 | `REVIEW_COMMENT_MAX_CHARS` | 60000      | GitHub refuses a comment over 65536 characters                           |
 | `REVIEW_PUSH_ATTEMPTS`     | 3          | Two pull requests' runs racing settle within a couple of retries         |
 | `REVIEW_SWEEP_MAX`         | 20         | One GitHub call each; leftovers are few, and later runs reach the rest   |
+| `REVIEW_DETAILS_MAX`       | 10         | Lines a tab; a reviewer reads ten, and past that the file says it better |
+| `REVIEW_DETAIL_CHARS`      | 80         | The old or the new words on a line, so both fit on about two lines       |
 | `REVIEW_IMAGE_PIXELS`      | 64 million | A picture decodes its images at full size: about 256 MB at most          |
 
 ## Local sync state

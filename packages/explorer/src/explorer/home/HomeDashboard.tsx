@@ -49,9 +49,11 @@ import {
 } from './dashboard';
 import type { HomeDashHost } from './dash-host';
 import { editorWords, type LiveInfo } from './live-info';
+import { HomeLayoutBar } from './HomeLayoutBar';
 import { LayoutBar } from './LayoutBar';
 import { useFlip, usePointerDrag, type DragPoint } from './motion';
-import { dropPlace, widgetName, widgetShown, withHidden } from './widget-layout';
+import type { WidgetDrag } from './drag-session';
+import { widgetName, widgetShown, withHidden } from './widget-layout';
 import { usePaneWidth } from './pane-width';
 import { usePins } from './pins';
 import { HomeNothing, TopSkeleton, WidgetSkeleton } from './placeholders';
@@ -97,7 +99,7 @@ const VERY_WIDE_FROM = 1920;
 const HOME_READ_MORE = 16;
 
 // Kept here too, where the space Dashboard and the tests have always found them.
-export { dropPlace, WIDGET_NAMES, widgetName, widgetShown, withHidden } from './widget-layout';
+export { WIDGET_NAMES, widgetName, widgetShown, withHidden } from './widget-layout';
 export { usePaneWidth } from './pane-width';
 
 type HomeColumn = 'main' | 'side';
@@ -151,7 +153,7 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
     fresh: returns,
   });
   const made = useHomeNew();
-  const dash = useHomeDash(true, host === null);
+  const dash = useHomeDash();
   // Live Now's editors by name: the index keeps only their ids (one-explorer.md "Live Now").
   const liveRows = useNamedEditors(dash.live);
   const layoutState = useHomeLayout(dash.layout, dash.error);
@@ -343,7 +345,12 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
   });
   const canArrange = host ? host.arrange : !single;
   const arranging = editing && canArrange;
-  const over = useCallback((point: DragPoint) => dropPlace(grid.current, point), []);
+  // Where a widget lands comes with the grip pressed (drag-session.ts).
+  const landing = useRef<WidgetDrag['place'] | null>(null);
+  const over = useCallback(
+    (point: DragPoint) => landing.current?.(grid.current, point) ?? null,
+    [],
+  );
   const places = useRef(() => {});
   const begin = usePointerDrag<{ column: HomeColumn; index: number }>({
     arranging,
@@ -468,12 +475,13 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
         <WidgetEditBar
           name={nameOf(id)}
           place={place}
-          onGrab={(e) => {
+          onGrab={(e, drag) => {
             const el = widgetEl(id);
             if (!el) return;
             dragging.current = id;
             // Another column draws it anew: the drag goes on with that one.
-            begin(e, el, () => widgetEl(id));
+            landing.current = drag.place;
+            begin(drag.start, e, el, () => widgetEl(id));
           }}
           onStep={(by) => moveByKey(id, stepWidget(layout, id, by))}
           column={place.column === 'main' ? 'Main column' : 'Side column'}
@@ -483,7 +491,7 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
       </Suspense>
     ) : undefined;
     const grow = stretch ? 'flex-1' : '';
-    // Its place in the first load's fan: after the top row and the layout bar, row by row across the two columns
+    // Its place in the first load's fan: after the layout bar and the top row, row by row across the two columns
     // (main, then side), or down the one.
     const fanAt = two
       ? 2 + row * 2 + (column === 'main' ? 0 : 1)
@@ -654,10 +662,9 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
   };
   const topRow = top ? (
     <div
-      key="top"
       data-home-top=""
       className={`grid grid-cols-12 gap-5 ${FAN_PIECE}`}
-      style={fanIndex(0)}
+      style={fanIndex(canArrange ? 1 : 0)}
     >
       {(['main', 'side'] as const).map((name) =>
         name === 'main' && alone ? null : (
@@ -672,9 +679,9 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
       )}
     </div>
   ) : null;
+  const Bar = host ? LayoutBar : HomeLayoutBar;
   const bar = canArrange ? (
-    <LayoutBar
-      key="bar"
+    <Bar
       editing={editing}
       ready={layoutState.ready}
       isDefault={layoutState.isDefault}
@@ -688,7 +695,7 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
       onCancel={cancelEdit}
       onDone={doneEdit}
       className={`flex ${FAN_PIECE}`}
-      style={fanIndex(1)}
+      style={fanIndex(0)}
       marker="data-home-layout-bar"
     />
   ) : null;
@@ -706,8 +713,9 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
         <HomeFailed message="Couldn’t load Home." onRetry={retry} />
       ) : (
         <div ref={grid} className="flex flex-col gap-5">
-          {/* The bar stands under the top row, and over everything while arranging, so it holds still as they move. */}
-          {editing ? [bar, topRow] : [topRow, bar]}
+          {/* Edit Layout covers every widget, Continue and Pinned included, so it stands over them all. */}
+          {bar}
+          {topRow}
           {adding ? (
             <Suspense fallback={null}>
               <AddWidgetDialog

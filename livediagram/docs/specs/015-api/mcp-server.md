@@ -1249,6 +1249,11 @@ index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are de
 - **`find_documents` with `archived: true`** lists only the archived documents of every space the user is in, `library` naming each
   one's; **`archivedIn`** (a team's id or name; for the user's own space `personal`, My Work, its name or its id; a name two spaces have is refused, with both ids) those of one space (`&team=<id>` in place of `team=all`; `GET /api/documents?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived document is never listed.
+- **`find_documents` with `shared: true`** lists what other people shared with the user instead, exactly the Explorer's
+  Shared With Me (`GET /api/documents?shared=1`), each marked `shared: true` with the user's `role` on it and its `owner`'s name
+  where that page shows one; `library` is `"shared"`, and no folder or space is named. It goes with neither `archived`
+  nor `archivedIn`. Any tool's `documentId` also takes a share link's address, read as the one MCP says
+  ([Items shared with the person](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#items-shared-with-the-person)).
 - While archived, every tool that opens or changes the document (`read_document`, `update_document` and the rest) is
   refused 409 `archived`, in words that name `unarchive_document` (`@liveworkspace/agent-verbs/api-refusal`).
 

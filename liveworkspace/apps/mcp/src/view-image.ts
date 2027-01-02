@@ -15,9 +15,17 @@ import {
 } from '@liveworkspace/media';
 import { pictureSvg } from '@liveworkspace/render-png/picture';
 import { refusalWords } from './grants';
-import { APPS, KINDS, appOfKind, parseRef, refOf, type AppId, type AppSpec } from './apps';
+import { KINDS, appOfKind, parseRef, refOf, type AppId, type AppSpec } from './apps';
 import type { ToolResult } from './app-client';
 import type { ListedTool } from './catalogue';
+import type { FolderReader } from './folder-tools';
+import {
+  NOT_AN_ITEM_ADDRESS,
+  appOfAddress,
+  isAddress,
+  openAddress,
+  type AppOrigins,
+} from './item-links';
 
 /** The longest edge a picture is sent at by default: Claude reads pictures at about 1568 px. Safe range 1024 to 2048. */
 export const VIEW_IMAGE_LONG_EDGE_PX = 1600;
@@ -38,7 +46,8 @@ export const VIEW_IMAGE_SHRINK_MAX_BYTES = 8 * 1024 * 1024;
 /** What view_image needs from the request: the app's picture route, and the renderer that draws a picture down. */
 export type PictureReader = {
   // `GET /api<path>` on the app's api, as the person. A 401 throws, judged as any app's is (app-refusal.ts).
-  picture?: (spec: AppSpec, path: string) => Promise<Response>;
+  // `code`: the share link the item was named by.
+  picture?: (spec: AppSpec, path: string, code?: string) => Promise<Response>;
   shrink?: (
     svg: string,
     maxSide: number,
@@ -64,7 +73,8 @@ export const VIEW_IMAGE_TOOL: ListedTool = {
       },
       ref: {
         type: 'string',
-        description: 'The item that holds it, "<kind>:<id>" (such as "plan:Ab3dE").',
+        description:
+          'The item that holds it, "<kind>:<id>" (such as "plan:Ab3dE"), or its share link’s address.',
       },
       kind: {
         type: 'string',
@@ -89,12 +99,6 @@ const refused = (text: string): ToolResult => ({
 });
 
 const mediaAppOf = (spec: AppSpec) => `${spec.app}.app` as MediaApp;
-
-/** The app whose site a link is on (`www.liveplanner.app`, `staging.liveplanner.app`); null for any other host. */
-function appOfHost(origin: string): AppSpec | null {
-  const host = new URL(origin).hostname;
-  return APPS.find((a) => host === `${a.app}.app` || host.endsWith(`.${a.app}.app`)) ?? null;
-}
 
 const megabytes = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 
@@ -127,16 +131,20 @@ async function readCapped(response: Response, max: number): Promise<Uint8Array |
 type Target = { spec: AppSpec; itemId: string | null; imageId: string };
 
 // Which app and item the arguments name, or the refusal saying what is wrong.
-function targetOf(args: Record<string, unknown>): Target | ToolResult {
+function targetOf(args: Record<string, unknown>, origins?: AppOrigins): Target | ToolResult {
   const picture = typeof args.picture === 'string' ? parsePictureAddress(args.picture) : null;
   if (!picture)
     return refused(
       'picture must be a picture’s id, or the link a read tool lists ("https://www.liveplanner.app/api/images/<id>?p=<plan>").',
     );
-  const hostApp = picture.origin ? appOfHost(picture.origin) : null;
+  const hostApp = picture.origin ? appOfAddress(picture.origin, origins) : null;
   let spec: AppSpec | null;
   let itemId: string | null = null;
-  if (args.ref !== undefined) {
+  if (isAddress(args.ref)) {
+    // Opened below, once the app is known to be allowed: a picture's own link names its item by id.
+    spec = appOfAddress(args.ref, origins);
+    if (!spec) return refused(NOT_AN_ITEM_ADDRESS);
+  } else if (args.ref !== undefined) {
     const parsed = parseRef(args.ref);
     if (!parsed)
       return refused(
@@ -223,6 +231,11 @@ function routeRefusal(target: Target, response: Response): ToolResult | null {
       `No picture "${target.imageId}" this connection can read ${where}: it is not on that item, the item is not ` +
         'shared with the person, or the id is wrong. A picture on an item is read with that item’s ref.',
     );
+  // The token's own 401 never gets here (server.ts): this one is the share link's.
+  if (response.status === 401)
+    return refused(
+      `The picture is ${where}, which is behind a share password: the person opens it in the app. Never ask for the password.`,
+    );
   if (response.status === 503)
     return refused(`Pictures aren’t available on ${target.spec.app} right now. Try again later.`);
   return refused(
@@ -232,17 +245,33 @@ function routeRefusal(target: Target, response: Response): ToolResult | null {
 
 /** view_image: the picture, sized for a model, or a refusal in words. */
 export async function viewImage(
-  ctx: PictureReader & { allowed: readonly AppSpec[]; notOffered?: ReadonlySet<AppId> },
+  ctx: PictureReader &
+    FolderReader & {
+      allowed: readonly AppSpec[];
+      notOffered?: ReadonlySet<AppId>;
+      origins?: AppOrigins;
+    },
   args: Record<string, unknown>,
 ): Promise<ToolResult> {
-  const target = targetOf(args);
-  if ('content' in target) return target;
-  const { spec } = target;
+  const asked = targetOf(args, ctx.origins);
+  if ('content' in asked) return asked;
+  const { spec } = asked;
   if (!ctx.allowed.some((a) => a.app === spec.app))
     return refused(refusalWords(spec, ctx.notOffered));
   if (!ctx.picture) return refused('Pictures can’t be read through this connection.');
+  let target = asked;
+  let code: string | undefined;
+  if (isAddress(args.ref)) {
+    if (!ctx.api) return refused('Pictures can’t be read through this connection.');
+    const opened = await openAddress(ctx.api(spec), spec, args.ref);
+    if ('refused' in opened) return refused(opened.refused);
+    if (asked.itemId !== null && asked.itemId !== opened.id)
+      return refused('The picture’s link and ref name two different items: give one of them.');
+    target = { ...asked, itemId: opened.id };
+    code = opened.code;
+  }
   const path = picturePath(target.imageId, pictureItemParam(mediaAppOf(spec)), target.itemId);
-  const response = await ctx.picture(spec, path);
+  const response = await ctx.picture(spec, path, code);
   const refusal = routeRefusal(target, response);
   if (refusal) return refusal;
   const bytes = await readCapped(response, VIEW_IMAGE_READ_MAX_BYTES);

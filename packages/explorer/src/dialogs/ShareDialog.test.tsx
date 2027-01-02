@@ -82,6 +82,24 @@ const passwordSwitch = () =>
     return found;
   });
 
+describe('a person’s file', () => {
+  const priya = { id: 'p1', app: 'livemanage', kind: 'person', sharedVia: null } as const;
+
+  it('says what a pass opens before one is made, and never offers a guest a way in', async () => {
+    renderDialog({ item: { ...priya, title: 'Priya Nair', summary: { records: 46 } } });
+    expect(screen.getByText(/sees all 46 records about/)).toBeTruthy();
+    const signIn = await screen.findByRole('switch', { name: /^Require Sign In/ });
+    expect(signIn.getAttribute('aria-checked')).toBe('true');
+    expect(signIn).toHaveProperty('disabled', true);
+    expect(screen.queryByText(/embeds included/)).toBeNull();
+  });
+
+  it('says everything where the count isn’t known', () => {
+    renderDialog({ item: { ...priya, title: 'Priya Nair' } });
+    expect(screen.getByText(/sees everything about/)).toBeTruthy();
+  });
+});
+
 let writeText: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   writeText = vi.fn(async () => {});
@@ -584,7 +602,7 @@ describe('ShareDialog', () => {
     renderDialog({ helpHref: (a) => `https://help.test/${a}` });
     const help = screen.getByRole('link', { name: 'Learn about sharing' });
     act(() => help.focus());
-    expect(await screen.findByText('Learn about sharing', { selector: ':not(a *)' })).toBeTruthy();
+    expect(await screen.findByText('Learn more about how it works')).toBeTruthy();
   });
 
   it("is titled in the app's words: Share This Plan", async () => {

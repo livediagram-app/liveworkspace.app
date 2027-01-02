@@ -1,86 +1,88 @@
 'use client';
 
-// One space's Trash (one-explorer.md "The Trash", Work Tracker 1492 and 1551): the band saying how long things wait
-// here and what the Trash holds now (ShelfIntro), then the loaded items as one card under the space's header (its
-// disc, its name, how many, Empty Trash), each row the item's picture, its name and when it was deleted, a meter of
-// the days it has left (amber near its end), Restore, and Delete Forever. In Card view each is the file card, greyed,
-// saying when it goes, with Restore, its menu holding Delete Forever (one-explorer.md "The file card: a dog-ear sheet"). How long is its space's owner's tier's
-// (Work Tracker 1582): 7 days on Free, with the quiet Pro line under the band, 30 on Pro. The list is the Trash view's own paged
+// One space's Trash (one-explorer.md "The Trash", Work Tracker 1492, 1551 and 2193): the box saying how long things
+// wait here, with Pro's offer in it on Free (TrashBox), then the loaded items as one card under how many there are, how
+// many leave soon and Empty Trash, each row the item's picture, its name and when it was deleted, a meter of the days it
+// has left (amber near its end), Restore, and Delete Forever. In Card view each is the file card, greyed, saying when it
+// goes, with Restore, its menu holding Delete Forever (one-explorer.md "The file card: a dog-ear sheet"). The space is
+// named by its page's own header, never again here. Empty, the box stays over an open bin. How long is the space's tier's
+// (Work Tracker 1582): 7 days on Free, 30 on Pro. The list is the Trash view's own paged
 // list, in the index's order (what goes soonest first, Work Tracker 2089), so nothing more is fetched. Offline's Trash lists what this browser keeps in the app's Trash.
 
-import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
-import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { focusLost, rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
 import { firstControl, useFocusHandOver } from '../ui/useFocusHandOver';
 import type { ShownItem } from '../data/overlay';
 import { compareTrashDue } from '@liveworkspace/api-schema/trash';
 import { Button, Tooltip } from '@liveworkspace/ui';
 import { ConfirmDialog } from './lazy-dialogs';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
-import {
-  CARD_GRID,
-  LIST_CARD,
-  MUTED,
-  ROW_COLUMN_RULES,
-  ROW_COLUMNS,
-  ROW_COLUMNS_FRAME,
-} from '../ui/classes';
-import { MyWorkIcon, RestoreIcon, TeamIcon, TrashIcon } from '../ui/icons';
-import type { Words } from '../words';
+import { CARD_GRID, MUTED, ROW_COLUMN_RULES, ROW_COLUMNS, ROW_COLUMNS_FRAME } from '../ui/classes';
+import { RestoreIcon, TrashIcon } from '../ui/icons';
+import { PAPER } from '../ui/picture-ground';
 import { useExplorer } from './context';
-import { EmptyPane } from './EmptyPane';
+import { EMPTY_QUIET_LINK, SkeletonRows } from './EmptyPane';
 import { LocalRow, localTrashed } from './ThisBrowser';
-import { BrowserIcon, useHostExtras } from './host';
-import { BROWSER_STORAGE_COPY } from '../this-browser';
+import { useExtras } from './extras';
+import { useHostExtras } from './host';
 import { PaneHeader } from './PaneHeader';
 import { quoted } from '../quoted';
 import { deletesIn } from './file-marks';
 import { FileCard } from './FileCard';
 import { RowThumb } from './rows';
-import { ShelfIntro, type ShelfStat } from './ShelfIntro';
-import { ProNote } from '@liveworkspace/subscription-ui';
+import { TrashBox, TrashEmpty } from './TrashBox';
 import {
   daysLeft,
   daysLeftLabel,
-  keptForLabel,
   leavingSoon,
   staySpan,
   TRASH_DAYS,
+  trashCountLabel,
   trashedOnLabel,
   trashKeepDays,
-  trashLine,
-  trashProNoteWords,
+  trashSoonCount,
   trashSpace,
-  trashStats,
 } from './trash-days';
-import { useTrashTier, type TrashTier } from './trash-tier';
+import { useTrashTier } from './trash-tier';
 import { ItemMark } from '../files/FileSign';
 
-function TrashIntro({ words, stats, days }: { words: Words; stats?: ShelfStat[]; days: number }) {
+/** The list's own header: how many it holds, how many leave soon, and what there is to do with them all. */
+function TrashListHeader({
+  id,
+  count,
+  more = false,
+  soon,
+  action,
+}: {
+  id: string;
+  count: number;
+  more?: boolean;
+  soon: number;
+  action: ReactNode;
+}) {
   return (
-    <ShelfIntro
-      data-trash-intro=""
-      data-trash-days={days}
-      icon={<TrashIcon />}
-      tone="slate"
-      title={keptForLabel(days)}
-      description={trashLine(words.lowerMany, days)}
-      stats={stats}
-    />
+    <header
+      data-trash-counts=""
+      className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-slate-100 py-3 pl-4 pr-3.5 dark:border-slate-700/60"
+    >
+      <h2
+        id={id}
+        className="m-0 text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50"
+      >
+        {trashCountLabel(count, more)}
+      </h2>
+      {soon > 0 ? (
+        <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-amber-50 px-2 text-xs font-medium tabular-nums text-amber-800 ring-1 ring-amber-200 dark:bg-amber-400/10 dark:text-amber-200 dark:ring-amber-400/25">
+          <span aria-hidden className="size-1.5 rounded-full bg-amber-500" />
+          <span className="text-optical-line">{soon.toLocaleString()} leaving soon</span>
+        </span>
+      ) : null}
+      <span className="ml-auto flex shrink-0 items-center">{action}</span>
+    </header>
   );
 }
 
-/** On Free, the quiet line every Free limit has (the shared ProNote, Work Tracker 1582): what Free and Pro keep, with
- *  See Pro for the account's own space and Ask an Admin for a team's member. Nothing with Pro off or past Free. */
-function TrashProNote({ words, trash }: { words: Words; trash: TrashTier }) {
-  if (trash.tier !== 'free') return null;
-  return (
-    <ProNote owner={trash.owner} limitKey="trashDays" layout="box">
-      {trashProNoteWords(words.lowerMany)}
-    </ProNote>
-  );
-}
-
-/** A group's header, a Trash's or an Archive's (ArchivePane.tsx): the space's disc (yours, or the team's), its name, how
+/** A group's header in the Archive (ArchivePane.tsx): the space's disc (yours, or the team's), its name, how
  *  many, and an action at its right. */
 export function TrashGroupHeader({
   id,
@@ -225,11 +227,10 @@ const TrashRow = memo(function TrashRow({
   );
 });
 
-/** One space's Trash (one-explorer.md "A space's tabs"): My Work's (`team` null) or a team's, as one card under the
- *  space's header with its Empty Trash. */
 // A card in the Trash names no place or owner: it is in its space's Trash.
 const TRASH_CARD_OPTIONS = { showFolder: false, showOwner: false };
 
+/** One space's Trash (one-explorer.md "A space's tabs"): My Work's (`team` null) or a team's. */
 export function TrashPane({
   team,
   mode = 'list',
@@ -249,13 +250,14 @@ export function TrashPane({
   loadingMore: boolean;
   onLoadMore: () => void;
 }) {
-  const { actions, teamName, words, openDialog } = useExplorer();
+  const { actions, teamName, openDialog, apps, setApps } = useExplorer();
+  const { signedIn } = useExtras();
   const [now] = useState(() => Date.now());
   const [purging, setPurging] = useState<ShownItem | null>(null);
   const space = trashSpace(team, teamName);
-  const stats = useMemo(() => trashStats(items, now, hasMore, words), [items, now, hasMore, words]);
-  const trash = useTrashTier(items);
+  const trash = useTrashTier(team, signedIn);
   const days = trashKeepDays(trash.tier, items, now);
+  const soon = useMemo(() => trashSoonCount(items, now), [items, now]);
   const restore = useCallback((item: ShownItem) => void actions.restore(item), [actions]);
 
   const list = useRef<HTMLDivElement>(null);
@@ -274,59 +276,95 @@ export function TrashPane({
       : null;
   });
 
-  if (items.length === 0) return <EmptyPane view={{ kind: 'trash' }} words={words} />;
+  // The last row restored or deleted here takes the keyboard with it: it goes to what says the Trash is empty.
+  const empty = items.length === 0;
+  const held = useRef(!empty);
+  useEffect(() => {
+    const emptied = held.current && empty;
+    held.current = !empty;
+    if (emptied && focusLost())
+      list.current?.querySelector<HTMLElement>('[data-trash-empty]')?.focus();
+  }, [empty]);
+
+  // An empty Trash has only its plan to say how long it keeps: nothing is drawn that the answer would then move.
+  if (empty && trash.loading) return <SkeletonRows count={3} />;
+  const narrowed = apps !== null;
   return (
     // The pane's whole width at every size (Work Tracker 1913): the cards add columns, the rows stand in columns.
     <div ref={list} className="flex flex-col gap-5">
-      <TrashIntro words={words} stats={stats} days={days} />
-      <TrashProNote words={words} trash={trash} />
-      <section
-        aria-labelledby={`trash-${space.key}`}
-        data-trash-group={space.key}
-        className={LIST_CARD}
-      >
-        <TrashGroupHeader
-          id={`trash-${space.key}`}
-          title={space.title}
-          icon={team ? <TeamIcon /> : <MyWorkIcon />}
-          tone={team ? 'indigo' : 'sky'}
-          count={hasMore ? undefined : items.length}
-          action={
-            <button
-              type="button"
-              aria-label={`Empty Trash: ${space.title}`}
-              onClick={() => openDialog({ kind: 'empty-trash', teamId: team, title: space.title })}
-              className={QUIET_ACTION}
-            >
-              Empty Trash
-            </button>
-          }
-        />
-        {mode === 'card' ? (
-          <ul data-trash-cards="" className={`${CARD_GRID} p-3 sm:p-4`}>
-            {items.map((item) => (
-              <li key={item.id} data-trash-row={item.id} className="min-w-0">
-                <FileCard item={item} renaming={false} options={TRASH_CARD_OPTIONS} />
-              </li>
-            ))}
-          </ul>
+      <TrashBox
+        days={days}
+        empty={empty}
+        // While the plan loads, a Free stay (the newest item's) is the sign of the offer to come: its room is kept.
+        offer={trash.offer}
+        offerComing={trash.loading && days !== null && days < TRASH_DAYS}
+      />
+      {empty ? (
+        narrowed ? (
+          <TrashEmpty
+            days={days}
+            title="Nothing From These Apps"
+            line="The Trash may hold items from your other apps."
+          >
+            {apps ? (
+              <button type="button" onClick={() => setApps(null)} className={EMPTY_QUIET_LINK}>
+                Show All Apps
+              </button>
+            ) : null}
+          </TrashEmpty>
         ) : (
-          // The rows' columns follow the list's own width (ROW_COLUMNS, shared with a team's People).
-          <div className={ROW_COLUMNS_FRAME}>
-            <ul data-trash-rows="" className={ROW_COLUMNS}>
+          <TrashEmpty days={days} />
+        )
+      ) : (
+        <section
+          aria-labelledby={`trash-${space.key}`}
+          data-trash-group={space.key}
+          className={PAPER}
+        >
+          <TrashListHeader
+            id={`trash-${space.key}`}
+            count={items.length}
+            more={hasMore}
+            soon={soon}
+            action={
+              <button
+                type="button"
+                onClick={() =>
+                  openDialog({ kind: 'empty-trash', teamId: team, title: space.title })
+                }
+                className={`${QUIET_ACTION} relative touch-target-y`}
+              >
+                <TrashIcon />
+                Empty Trash
+              </button>
+            }
+          />
+          {mode === 'card' ? (
+            <ul data-trash-cards="" className={`${CARD_GRID} p-3 sm:p-4`}>
               {items.map((item) => (
-                <TrashRow
-                  key={item.id}
-                  item={item}
-                  now={now}
-                  onRestore={restore}
-                  onPurge={setPurging}
-                />
+                <li key={item.id} data-trash-row={item.id} className="min-w-0">
+                  <FileCard item={item} renaming={false} options={TRASH_CARD_OPTIONS} />
+                </li>
               ))}
             </ul>
-          </div>
-        )}
-      </section>
+          ) : (
+            // The rows' columns follow the list's own width (ROW_COLUMNS, shared with a team's People).
+            <div className={ROW_COLUMNS_FRAME}>
+              <ul data-trash-rows="" className={ROW_COLUMNS}>
+                {items.map((item) => (
+                  <TrashRow
+                    key={item.id}
+                    item={item}
+                    now={now}
+                    onRestore={restore}
+                    onPurge={setPurging}
+                  />
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
       {hasMore && !moreFailed ? (
         <div className="flex justify-center">
           <Button
@@ -364,7 +402,6 @@ export function TrashPane({
 /** Offline's Trash (`/explorer/trash?space=offline`): what the app's own Trash holds in this browser. Each opens in
  *  its app, whose own Trash restores or deletes it. */
 export function OfflineTrashPane() {
-  const { words } = useExplorer();
   const { thisBrowser } = useHostExtras();
   const [now] = useState(() => Date.now());
   // In the order they go, as the index lists an account's (one-explorer.md "The Trash").
@@ -376,27 +413,21 @@ export function OfflineTrashPane() {
     <div data-explorer-view="trash" data-space="offline">
       {/* Offline's Trash tab: the space's page around it names Offline (one-explorer.md "A space's tabs"). */}
       <PaneHeader />
-      {trashed.length === 0 ? (
-        <EmptyPane view={{ kind: 'trash' }} words={words} />
-      ) : (
-        <div className="flex flex-col gap-5">
-          <TrashIntro words={words} days={TRASH_DAYS} />
+      <div className="flex flex-col gap-5">
+        <TrashBox days={TRASH_DAYS} empty={trashed.length === 0} />
+        {trashed.length === 0 ? (
+          <TrashEmpty days={TRASH_DAYS} />
+        ) : (
           <section
             aria-labelledby="trash-this-browser"
             data-trash-group="this-browser"
-            className={LIST_CARD}
+            className={PAPER}
           >
-            <TrashGroupHeader
+            <TrashListHeader
               id="trash-this-browser"
-              title={BROWSER_STORAGE_COPY.label}
-              icon={<BrowserIcon />}
-              tone="teal"
               count={trashed.length}
-              action={
-                <span className={`text-xs ${MUTED} max-sm:hidden`}>
-                  Open one to restore or delete it.
-                </span>
-              }
+              soon={trashSoonCount(trashed, now)}
+              action={<span className={`text-xs ${MUTED}`}>Open one to restore or delete it.</span>}
             />
             <ul className="divide-y divide-slate-100 dark:divide-slate-700/60">
               {trashed.map((item) => (
@@ -408,8 +439,8 @@ export function OfflineTrashPane() {
               ))}
             </ul>
           </section>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

@@ -544,6 +544,11 @@ index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are de
 - **`find_sites` with `archived: true`** lists only the archived sites of every space the user is in, `library` naming each
   one's; **`archivedIn`** (a team's id or name; for the user's own space `personal`, My Work, its name or its id; a name two spaces have is refused, with both ids) those of one space (`&team=<id>` in place of `team=all`; `GET /api/sites?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived site is never listed.
+- **`find_sites` with `shared: true`** lists what other people shared with the user instead, exactly the Explorer's
+  Shared With Me (`GET /api/sites?shared=1`), each marked `shared: true` with the user's `role` on it and its `owner`'s name
+  where that page shows one; `library` is `"shared"`, and no folder or space is named. It goes with neither `archived`
+  nor `archivedIn`. Any tool's `siteId` also takes a share link's address, read as the one MCP says
+  ([Items shared with the person](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#items-shared-with-the-person)).
 - While archived, every tool that opens or changes the site (`read_site`, `change_site` and the rest) is
   refused 409 `archived`, in words that name `unarchive_site` (`@liveworkspace/agent-verbs/api-refusal`). So is `delete_site`, whether it deletes the site or one of its tab: a refusal the api names by code (`archived`, `trashed`, `not_owner`,
   `read_only_token`) is worded as every tool words it, never by status alone (an archived site's 409 is not the last tab's, nor a read-only

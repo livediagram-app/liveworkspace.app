@@ -682,6 +682,42 @@ const customDomainsArt = (
   </Art>
 );
 
+/** Reviews for a Person: finished reviews in a stack, each with its rating. */
+const personReviewsArt = (
+  <Art label="Finished reviews, each with its rating">
+    {[
+      [58, 14],
+      [44, 26],
+      [30, 38],
+    ].map(([x, y]) => (
+      <rect key={x} x={x} y={y} width="150" height="68" rx="8" className={CARD} strokeWidth={1.5} />
+    ))}
+    <rect x="44" y="52" width="60" height="6" rx="3" className={BRAND} />
+    <rect x="44" y="66" width="104" height="4" rx="2" className={LINE} />
+    <rect x="44" y="76" width="84" height="4" rx="2" className={LINE} />
+    <circle cx="156" cy="60" r="11" className={SOFT} />
+  </Art>
+);
+
+/** Your Own Rating Scale: the steps of a scale, one of them chosen. */
+const ownRatingScaleArt = (
+  <Art label="A rating scale with one step chosen">
+    {[0, 1, 2, 3, 4].map((i) => (
+      <g key={i}>
+        <rect
+          x={26 + i * 44}
+          y="40"
+          width="36"
+          height="28"
+          rx="7"
+          className={i === 3 ? BRAND : SOFT}
+        />
+        <rect x={31 + i * 44} y="78" width="26" height="4" rx="2" className={LINE} />
+      </g>
+    ))}
+  </Art>
+);
+
 const LIMIT_ART: Record<LimitKey, ReactNode> = {
   automationRunsPerMonth: runsArt,
   spaceMembers: spaceMembersArt,
@@ -694,6 +730,8 @@ const LIMIT_ART: Record<LimitKey, ReactNode> = {
   driveSync: driveSyncArt,
   githubDiagrams: githubDiagramsArt,
   readerInsights: readerInsightsArt,
+  personReviews: personReviewsArt,
+  ownRatingScale: ownRatingScaleArt,
   aiCreditsPerMonth: aiCreditsArt,
   ownAiKey: ownAiKeyArt,
   imageStorageBytes: imageStorageArt,

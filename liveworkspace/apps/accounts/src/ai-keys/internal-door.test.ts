@@ -24,6 +24,7 @@ import {
   addTeam,
   putKey,
   everythingThatLeft,
+  KEY_ENDING,
 } from './ai-keys-test-kit.ts';
 
 useAiKeys();
@@ -87,7 +88,7 @@ describe('the internal door', () => {
     k.sql
       .prepare(
         `INSERT INTO ai_key (owner_kind, owner_id, provider, model, sealed, key_version, hint, set_by, set_at)
-         VALUES ('account', 'user_ada', 'anthropic', 'claude-fable-5-2', ?, 1, '4f2a', 'user_ada', 1)`,
+         VALUES ('account', 'user_ada', 'anthropic', 'claude-fable-5-2', ?, 1, '${KEY_ENDING}', 'user_ada', 1)`,
       )
       .run(sealed);
     for (const teamId of [undefined, 'my_user_ada', 'team_2', 'user_ada', 'account:user_ada'])
@@ -236,6 +237,7 @@ describe('the internal door', () => {
       'livedocuments.app',
       'livehuddle.app',
       'liveknowledge.app',
+      'livemanage.app',
       'liveplanner.app',
       'livesites.app',
     ]);

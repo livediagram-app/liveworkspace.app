@@ -54,7 +54,7 @@ the Trash nor archived. Without, the person's own access, their spaces asked of 
 
 ## The index
 
-- `0054_items_files.sql` rebuilds `items` so `app` takes `liveworkspace` and `kind` takes `file`
+- `0055_items_files.sql` rebuilds `items` so `app` takes `liveworkspace` and `kind` takes `file`
   ([items.md](../../004-index/blueprints/items.md#rebuilding-items)).
 - `ItemApp` is `App` or `FILE_APP`; `Item.app`, `ItemRow.app` and every list's `app` filter are that. `loadAppItem` and
   `getAppItemRow` (`access.ts`) answer a file as missing, and are what every app-only route loads by.

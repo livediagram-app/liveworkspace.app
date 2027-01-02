@@ -15,6 +15,8 @@ export interface ItemReadContext {
   trigger: ItemPart;
   // Nobody is behind the trigger: no Who Did It, no email to whoever started it.
   personless: boolean;
+  // Someone outside started it, with an address replies may go to (TriggerKind.visitor).
+  visitor: boolean;
   // The check of a text's values under this trigger.
   text: TextCheck;
   // Whether `name` is a value a text may hold here (a Text condition names one).
@@ -81,6 +83,10 @@ export interface TriggerKind<Trigger extends ItemPart = ItemPart> extends KindBa
   // already in the chain.
   fromRules?: true;
   settle?: ItemSettle<Trigger>;
+  // Its steps are separate things to do: one that fails does not stop the ones after it.
+  keepsGoing?: true;
+  // Someone outside the item started it: the value holding the address they gave, where replies to an email may go.
+  visitor?: string;
 }
 
 export interface ItemHoldContext {
@@ -114,8 +120,8 @@ export interface ActionKind<Action extends ItemPart = ItemPart> extends KindBase
   summary?(action: Action, names: ItemNames): string;
   // Nothing may follow it.
   last?: true;
-  // Only a person saves it, never an API token.
-  needsPerson?: true;
+  // Only a person saves it, never an API token: always, or by what the step holds (an email to typed-in addresses).
+  needsPerson?: true | ((action: ItemPart) => boolean);
   // The rule's top level only.
   top?: true;
   // It writes nothing of the item's content, however long it takes, so what people write meanwhile stays theirs.
@@ -138,6 +144,8 @@ export interface ValueKind {
   label: string;
   // Only under these triggers; absent, under any.
   under?: readonly string[];
+  // `name` is a prefix (`answer.`): each id after it is a value of its own, read by the app's room.
+  family?: true;
   // Only after a Summarise step.
   afterAi?: true;
   fill(ctx: ItemValueContext): string;
@@ -201,6 +209,9 @@ export const defineCondition = <Condition extends ItemPart>(
 ): ConditionKind => def;
 export const defineAction = <Action extends ItemPart>(def: ActionKind<Action>): ActionKind => def;
 
+// What may follow a family's prefix: one id.
+const FAMILY_ID = /^[A-Za-z0-9_-]{1,100}$/;
+
 // Each kind once, by its key: a kind registered twice is a mistake in the app's own definitions.
 function byKey<Kind>(list: readonly Kind[], key: (k: Kind) => string): Map<string, Kind> {
   const out = new Map<string, Kind>();
@@ -223,6 +234,9 @@ export function kindsOf(
   const conditions = byKey(lists.conditions, (k) => k.kind);
   const actions = byKey(lists.actions, (k) => k.kind);
   const values = byKey(lists.values, (k) => k.name);
+  const families = lists.values.filter((v) => v.family);
+  const inFamily = (name: string) =>
+    families.find((v) => name.startsWith(v.name) && FAMILY_ID.test(name.slice(v.name.length)));
   const gone = byKey(input.unavailableSteps ?? [], (k) => k.kind);
   // A step is offered or it is not: one both registered and listed as unavailable is a mistake in the app's kinds.
   for (const kind of gone.keys())
@@ -238,7 +252,10 @@ export function kindsOf(
     trigger: (kind) => triggers.get(kind),
     condition: (kind) => conditions.get(kind),
     action: (kind) => actions.get(kind),
-    value: (name) => values.get(name),
+    value: (name) => {
+      const exact = values.get(name);
+      return exact && !exact.family ? exact : inFamily(name);
+    },
     unavailable: (kind) => gone.get(kind),
   };
 }

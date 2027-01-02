@@ -41,7 +41,7 @@ const adapters = createIndexAdapters({
   linkFields: { purpose: 'share' as const },
 });
 
-export const { clientFor, refusal, listItems, listAsked } = adapters;
+export const { clientFor, refusal, listItems, listAsked, sharedAsked } = adapters;
 export const summaryOf: (item: Item) => DocumentSummary = adapters.summaryOf;
 export const folderOf: (folder: IndexFolder) => Folder = indexFolderOf;
 export const shareLinkOf: (link: Parameters<typeof adapters.shareLinkOf>[0]) => ShareLink =

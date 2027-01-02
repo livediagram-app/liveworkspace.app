@@ -38,8 +38,12 @@ import type { ConnectedTabOutcome, DisconnectedTabOutcome } from '@liveworkspace
 import type { ConnectedTabWrite } from '@liveworkspace/index-client';
 import { exportSiteComments } from './site-comments';
 import { answerSiteRequest, isSiteCreate, type RouteIdentity } from './site-route';
+import type { NewAnswer, Taken } from '../enquiries/enquiry-keeper';
 import type { SiteRoom } from './site-room';
-import { ensureSchema, noteWrite } from './site-room-content';
+import { ensureSchema, noteWrite, planUpkeep } from './site-room-content';
+import { clearPublished, type Cleared } from '../publish/clear-published';
+import { siteRegistry } from '../publish/site-registry';
+import type { RegistryApi } from '../publish/publish-service';
 import type { AccessLevel } from '@livesites/api-schema';
 import { getParticipant } from '../accounts/profiles';
 import {
@@ -75,6 +79,8 @@ export async function route(
     const away = putAwayGate(await room.takeGrantStanding(identity.grant), PUT_AWAY_ANSWERS);
     if (away) return away;
   }
+  // Before anything of the site is served or saved: its Contact forms have their rules (enquiries/form-moves.ts).
+  if (room.storedSchema()) await meetForms(room);
   const community = await communityOf(room, siteId);
   const writesBefore = room.writes;
   const response = await answerSiteRequest(
@@ -108,6 +114,16 @@ export async function route(
     room.armAlarm();
   }
   return response;
+}
+
+// A form that can't be met now is met at the next request, or with its first answer: never the caller's failure.
+async function meetForms(room: SiteRoom): Promise<void> {
+  try {
+    ensureSchema(room);
+    await room.enquiries.meetSaved();
+  } catch (error) {
+    console.warn('[enquiries] forms not met', { siteId: room.siteId, error: String(error) });
+  }
 }
 
 // Never makes a schema: a request for an id nothing has written finds no post.
@@ -232,16 +248,47 @@ function countsOf(room: SiteRoom, siteId: string) {
   return room.visits;
 }
 
+/** Deletes the published files of a site long unpublished. A room with nothing stored has only the files to go. */
+export async function clearPublishedFiles(room: SiteRoom, siteId: string): Promise<Cleared> {
+  room.bindSite(siteId);
+  const stored = room.storedSchema();
+  if (stored) ensureSchema(room);
+  const env = room.requireEnv();
+  const registry = siteRegistry(env) as unknown as RegistryApi | null;
+  if (!registry || !env.SITES_BUCKET) return 'kept';
+  const done = await clearPublished(siteId, {
+    registry,
+    bucket: env.SITES_BUCKET,
+    db: stored ? env.SITE_DB : null,
+  });
+  // An open editor's Publish panel offers no Roll Back to what has gone.
+  if (done === 'cleared') env.PUBLISH_CHANGED?.();
+  return done;
+}
+
 export async function recordVisits(
   room: SiteRoom,
   siteId: string,
   pages: unknown[],
 ): Promise<void> {
-  countsOf(room, siteId)?.record(pages);
+  const counts = countsOf(room, siteId);
+  if (!counts) return;
+  counts.record(pages);
+  // What is kept is dropped in time by the daily upkeep, so a site with counts always has one coming.
+  planUpkeep(room);
 }
 
-export async function noteAnswer(room: SiteRoom, siteId: string, section: string): Promise<void> {
-  countsOf(room, siteId)?.noteAnswer(section);
+// A visitor's answer. A room with nothing stored is a site deleted for good: nothing is kept, so nobody is thanked.
+export async function takeEnquiry(
+  room: SiteRoom,
+  siteId: string,
+  answer: NewAnswer,
+): Promise<Taken | 'gone'> {
+  return countsOf(room, siteId) ? room.enquiries.take(answer) : 'gone';
+}
+
+export async function enquiryKept(room: SiteRoom, siteId: string, id: string): Promise<boolean> {
+  return countsOf(room, siteId) !== null && room.enquiries.store.has(id);
 }
 
 /** The counts as tables, for Download Your Data. */
@@ -328,6 +375,7 @@ export async function exportCopy(
   // post: the rules are an Editor's of the whole site, and may name addresses
   // (docs/specs/013-workspace/automations.md).
   const withRules = !community && !copier?.code;
+  if (room.storedSchema()) await meetForms(room);
   const copy = await exportSiteCopy(
     env,
     siteId,
@@ -435,6 +483,7 @@ export async function anonymise(
   if (!started) return 0;
   const changed = await anonymiseSite(room.requireEnv(), siteId, personId, guestIds);
   countsOf(room, siteId)?.forgetPeople([personId, ...guestIds]);
+  room.enquiries.store.forgetPeople([personId, ...guestIds]);
   // The owner may have been the one anonymised: the next grant reads the stored copy again.
   room.head.forget();
   if (changed > 0) console.info('[room] anonymised a closed account', { rows: changed });

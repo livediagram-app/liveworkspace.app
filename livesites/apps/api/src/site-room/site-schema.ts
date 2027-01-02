@@ -29,6 +29,7 @@ import {
 import { snapshotImagesSchema } from '@liveworkspace/api-kit/snapshot-image-refs';
 import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
 import { SOURCE_PEOPLE_SCHEMA } from '../connected/source-people';
+import { ENQUIRY_SCHEMA } from '../enquiries/enquiry-schema';
 
 // Elements live in one JSON row per tab (`tabs.data`), capped at MAX_TAB_BYTES (limits.ts), under the 2 MB a
 // Durable Object SQLite row or string may hold. Chunking a tab's body over rows (or a row per element) is the
@@ -365,6 +366,10 @@ const V24 = SOURCE_PEOPLE_SCHEMA;
 // The published site's visits, as daily totals (docs/specs/040-publishing/site-dashboard.md "What is kept").
 const V25 = VISIT_SCHEMA;
 
+// What visitors sent through the site's Contact forms (docs/specs/040-publishing/enquiries.md): kept for 30 or 90 days,
+// and in no copy, export or snapshot.
+const V26 = ENQUIRY_SCHEMA;
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -383,6 +388,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V23,
   V24,
   V25,
+  V26,
 ];
 
 export const SITE_SCHEMA_VERSION = STEPS.length;

@@ -17,7 +17,7 @@ import { body, call, makeItem, person, useHarness } from './test-support';
 // the rebuild keeps every row of items and of every table that cascades from it, with their indexes, foreign keys
 // and cascades.
 
-// Pinned to its own file: 0054_items_files.sql is the newest rebuild since (items-files-migration.test.ts).
+// Pinned to its own file: the newest rebuild since is checked in items-files-migration.test.ts.
 const REBUILD_FILE = '0045_items_livesites.sql';
 
 const MIGRATIONS = fileURLToPath(new URL('../migrations/', import.meta.url).href);

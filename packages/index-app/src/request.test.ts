@@ -230,6 +230,31 @@ describe('resolveItemGrant', () => {
     expect(calls).toHaveLength(2);
   });
 
+  it('never keeps an API client’s grant that came through a share link, so a link removed holds from its next request', async () => {
+    const granted = (link?: string) => () =>
+      Response.json({
+        grant: grantOf({}),
+        level: 'edit',
+        tabId: null,
+        expiresAt: (NOW_S + 600) * 1000,
+        ...(link ? { link } : {}),
+      });
+    const token = { kind: 'delegate', personId: 'user_b', teams: [] } as const;
+    answer = granted('CODE');
+    await service.requestGrant(ENV, token, 'I', null);
+    await service.requestGrant(ENV, token, 'I', null);
+    expect(calls).toHaveLength(2);
+    // The owner's or a member's own is kept, and so is a browser's.
+    answer = granted();
+    await service.requestGrant(ENV, token, 'I', null);
+    await service.requestGrant(ENV, token, 'I', null);
+    expect(calls).toHaveLength(3);
+    answer = granted('CODE');
+    await service.requestGrant(ENV, { kind: 'bearer', token: 't' }, 'I', null);
+    await service.requestGrant(ENV, { kind: 'bearer', token: 't' }, 'I', null);
+    expect(calls).toHaveLength(4);
+  });
+
   it('keeps the grant cache bounded', async () => {
     const caller = { kind: 'bearer', token: 't' } as const;
     for (let i = 0; i <= GRANT_CACHE_MAX; i++)

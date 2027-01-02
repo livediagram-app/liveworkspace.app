@@ -19,7 +19,7 @@ const BASE_KV = {
 };
 const FILES: Record<string, Stored> = {
   'sites/s1/b1/_host/contact.json': {
-    body: JSON.stringify({ contacts: { sec_1: { fields: [], sendTo: { kind: 'email' } } } }),
+    body: JSON.stringify({ contacts: { sec_1: { fields: [] } } }),
     contentType: 'application/json',
   },
   'sites/s1/b1/_host/forms.json': {

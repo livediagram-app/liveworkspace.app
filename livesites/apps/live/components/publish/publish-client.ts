@@ -77,11 +77,6 @@ export async function publishCall<T>(
 export const loadPublishStatus = (who: PublishWho, siteId: string) =>
   publishCall<PublishStatus>(who, publishBase(siteId));
 
-/** The Contact forms whose plan its chooser can no longer edit, by section id (section-library.md "Who chose the
- *  plan"). */
-export const loadContactReach = (who: PublishWho, siteId: string, signal?: AbortSignal) =>
-  publishCall<{ unreachable: string[] }>(who, `${publishBase(siteId)}/contact-reach`, { signal });
-
 export const rollBackTo = (who: PublishWho, siteId: string, buildId: string) =>
   publishCall<PublishStatus>(who, `${publishBase(siteId)}/rollback`, {
     method: 'POST',
@@ -169,6 +164,8 @@ export async function publishSite(
   siteId: string,
   name: string | undefined,
   onEvent: (event: PublishEvent) => void,
+  /** The covered parts whose own words show from now on (timed-changes.md "These Words Are Covered"). */
+  mine: readonly string[] = [],
 ): Promise<PublishEvent> {
   const headers = new Headers(await apiHeaders(who.ownerId, { share: who.shareCode, body: true }));
   headers.set('Accept', PUBLISH_EVENTS_TYPE);
@@ -177,7 +174,7 @@ export async function publishSite(
     res = await apiFetch(publishBase(siteId), {
       method: 'POST',
       headers,
-      body: JSON.stringify(name ? { name } : {}),
+      body: JSON.stringify({ ...(name ? { name } : {}), ...(mine.length ? { mine } : {}) }),
     });
   } catch {
     const failed: PublishEvent = { type: 'failed', error: 'publish_failed', message: '' };

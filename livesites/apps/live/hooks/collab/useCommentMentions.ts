@@ -13,13 +13,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { assignHandles, type CommentMention } from '@livesites/design';
 import { apiTeamMembers } from '@/lib/api-client';
 import { track } from '@/lib/telemetry';
+import type { MentionCandidate } from '@liveworkspace/workbench/hooks/ui/useMentionAutocomplete';
 import { teamMemberRows } from '@liveworkspace/workbench/hooks/collab/team-member-rows';
 import {
   useSharedSpace,
   useSpacesWithOwn,
 } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
-
-export type MentionCandidate = CommentMention & { memberId: string; pending: boolean };
 
 const NONE: MentionCandidate[] = [];
 

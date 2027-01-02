@@ -254,6 +254,9 @@ export function createIndexService<A extends App>(app: A) {
         const grant = await client.grant(itemId, share);
         // A grant on an item in the Trash is never kept, so a restore is seen on the next request.
         if (grant.trashed) return { ok: true, grant };
+        // Nor an API client's through a share link: a link removed or changed holds from its next request. (A browser
+        // fetches and renews its own grant, and the item closes its sessions when the link goes.)
+        if (caller.kind === 'delegate' && grant.link) return { ok: true, grant };
         grantCache.set(key, { grant, until: grant.expiresAt - GRANT_RENEW_BEFORE_S * 1000 });
         while (grantCache.size > GRANT_CACHE_MAX) {
           const oldest = grantCache.keys().next().value;

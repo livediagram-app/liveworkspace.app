@@ -274,7 +274,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Documents',
     summary:
-      "List the caller's documents (metadata only, no tab contents); archived=1 lists what is archived instead, in every space they are in, or with team=<id> or team=personal in that one alone.",
+      "List the caller's documents (metadata only, no tab contents); archived=1 lists what is archived instead, in every space they are in, or with team=<id> or team=personal in that one alone; shared=1 lists what others shared with them instead, each with the caller's role and its ownerName.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     responseSchema: {

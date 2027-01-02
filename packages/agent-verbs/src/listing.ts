@@ -1,5 +1,8 @@
 // What the read verbs share to print a list: its limits, its dates and its columns.
 
+import { z } from 'zod';
+import type { FoundFile } from './find';
+
 export const LIST_DEFAULT_LIMIT = 20;
 export const LIST_MAX_LIMIT = 200;
 
@@ -25,3 +28,21 @@ export function moreLine(shown: number, more: number, max: number, narrow: strin
     ? `… ${more} more; --limit ${all}, or ${narrow}`
     : `… ${more} more; ${narrow} (--limit goes up to ${max})`;
 }
+
+// `<noun> ls --shared` (liveworkspace/docs/specs/021-mcp/mcp.md "Items shared with the person"), the same flag in every
+// CLI: what a row of it carries besides a library's, and how its library column says it.
+export const sharedFlag = z
+  .boolean()
+  .optional()
+  .describe('List what others shared with you instead, as the Explorer’s Shared With Me does');
+export const sharedRowShape = {
+  // Someone else's, shared with you: whose, where the Explorer names them, and what you may do with it.
+  owner: z.string().optional(),
+  role: z.enum(['view', 'participate', 'edit']).optional(),
+};
+export const sharedRowOf = ({ owner, role }: Pick<FoundFile, 'owner' | 'role'>) => ({
+  ...(owner ? { owner } : {}),
+  ...(role ? { role } : {}),
+});
+export const libraryColumn = (row: { library: string; owner?: string; role?: string }) =>
+  [row.library, row.role, row.owner].filter(Boolean).join(' · ');

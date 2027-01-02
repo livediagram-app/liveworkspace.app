@@ -5,7 +5,7 @@
 
 import { thisBrowserPublisher } from '@liveworkspace/explorer/this-browser';
 import { inboxSnapshot } from './inbox-snapshot';
-import { localOpensOf } from './offline-opens';
+import { localOpensOf } from '@liveworkspace/workbench/lib/offline/local-opens';
 import type { OfflineSiteRecord } from './offline-store';
 
 const list = thisBrowserPublisher<OfflineSiteRecord>(

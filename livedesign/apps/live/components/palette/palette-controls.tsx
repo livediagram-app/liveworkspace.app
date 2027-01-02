@@ -66,6 +66,7 @@ export function AlignmentGrid({
           <HoverCard
             key={`${y}-${x}`}
             title={alignLabel(x, y)}
+            line={`Align text ${alignLabel(x, y).toLowerCase()}`}
             description="Align text to this corner of the element."
           >
             <button

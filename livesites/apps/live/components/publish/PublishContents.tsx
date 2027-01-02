@@ -3,7 +3,7 @@
 // What Gets Published (docs/specs/040-publishing/publishing.md "The Publish panel" 5): the pages that go out, and
 // what would stop the publish or make the site worse, each with Show Me where it is one element. At most three notes
 // show; the rest wait behind Show All.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { lucideGlyph } from '@livesites/ui';
 import {
   lucideCircleCheck,
@@ -13,8 +13,14 @@ import {
 } from '@liveworkspace/icons/lucide';
 import type { PublishProblem } from '@livesites/api-schema/publish';
 import { useSite } from '@/components/site/useSite';
-import { publishContents } from './publish-checks';
-import { useContactReach } from './useContactReach';
+import {
+  openEnquiries,
+  readForms,
+  useEnquiriesWho,
+  useForms,
+} from '@/components/enquiries/enquiries-store';
+import { ENQUIRIES_WAITING, publishContents } from './publish-checks';
+import { closePublish } from './publish-store';
 import { PanelHeading, Reveal } from './publish-ui';
 import { pagesWords } from './publish-words';
 
@@ -41,11 +47,13 @@ export function PublishContents({
   showMe: (problem: PublishProblem) => (() => void) | null;
 }) {
   const { site } = useSite();
-  const unreached = useContactReach(site);
-  const contents = useMemo(
-    () => (site ? publishContents(site, unreached) : null),
-    [site, unreached],
-  );
+  const who = useEnquiriesWho();
+  const { forms } = useForms(who);
+  // How many wait is read again each time the panel opens.
+  useEffect(() => {
+    if (who) void readForms(who);
+  }, [who]);
+  const contents = useMemo(() => (site ? publishContents(site, forms) : null), [site, forms]);
   const [all, setAll] = useState(false);
   if (!contents) return null;
   const { notes } = contents;
@@ -109,7 +117,13 @@ function Note({
   note: PublishProblem;
   showMe: (problem: PublishProblem) => (() => void) | null;
 }) {
-  const show = showMe(note);
+  const waits = note.code === ENQUIRIES_WAITING;
+  const show = waits
+    ? () => {
+        closePublish();
+        openEnquiries({ filter: 'unsent' });
+      }
+    : showMe(note);
   return (
     <li
       data-publish-note={note.code}
@@ -130,7 +144,7 @@ function Note({
           onClick={show}
           className="shrink-0 cursor-pointer text-sm font-medium text-brand-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:text-brand-300"
         >
-          Show Me
+          {waits ? 'See Them' : 'Show Me'}
         </button>
       ) : null}
     </li>

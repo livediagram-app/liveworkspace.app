@@ -6,7 +6,12 @@ import {
   type CommentEdit,
   type CommentReact,
 } from '@liveworkspace/api-core/routes/comment-routes';
-import { applyElementDelta, type Element } from '@liveknowledge/document';
+import {
+  applyElementDelta,
+  heldElementIds,
+  withWaiting,
+  type Element,
+} from '@liveknowledge/document';
 import { pushItemOf, pushNewComments } from '../person/push';
 import { getParticipant } from '../person/profiles';
 import { AGENT_HEADERS } from '../changesets/front-door';
@@ -38,7 +43,7 @@ export const { handleCommentRoutes } = createCommentRoutes<
   Element,
   TabDTO,
   object,
-  undefined,
+  { held: boolean },
   CommentEdit | CommentReact
 >({
   idKey: 'documentId',
@@ -61,7 +66,13 @@ export const { handleCommentRoutes } = createCommentRoutes<
   getTab: (...args) => getTab(...args),
   getParticipant,
   writeOver: (ctx, id, next, stored) =>
-    upsertTabAtRev(ctx.env, id, next, stored.orderIndex, stored.rev),
+    upsertTabAtRev(
+      ctx.env,
+      id,
+      withWaiting(next, stored, ctx.resolveOwner()),
+      stored.orderIndex,
+      stored.rev,
+    ),
   isTabRevStale: (...args) => isTabRevStale(...args),
   storeTab,
   applyElementDelta,
@@ -75,16 +86,19 @@ export const { handleCommentRoutes } = createCommentRoutes<
   threadAt: (el) => commentThreadOf(el),
   fullError: 'thread_full',
   hosts: null,
-  emailComment: (ctx, { comment, ...posted }) =>
-    emailComments(ctx.env, {
-      ...posted,
-      authorName: comment.authorName,
-      authorFallbackName: ctx.accountEmail,
-      comments: () => [comment],
-    }),
-  mentionedAt: () => undefined,
-  push: (env, document, posted) =>
-    pushNewComments(env, { document: pushItemOf(document), ...posted }),
+  // One on something only the page's draft has is told of at its Save (tell-of-save.ts).
+  mentionedAt: (_tabId, tab, elementId) => ({ held: heldElementIds(tab).has(elementId) }),
+  emailComment: async (ctx, { comment, at, ...posted }) =>
+    at.held
+      ? undefined
+      : emailComments(ctx.env, {
+          ...posted,
+          authorName: comment.authorName,
+          authorFallbackName: ctx.accountEmail,
+          comments: () => [comment],
+        }),
+  push: async (env, document, { at, ...posted }) =>
+    at.held ? undefined : pushNewComments(env, { document: pushItemOf(document), ...posted }),
   edits: true,
   isReact: ({ segments }) => segments[7] === 'react',
   notAiMessage: 'an agent edits and deletes only the comments it wrote (marked ai)',

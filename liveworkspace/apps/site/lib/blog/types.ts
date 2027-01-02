@@ -18,8 +18,19 @@ export type BlogTopic = {
   description: string;
 };
 
-/** One numbered step: a short heading, its time when the step is timed, and what to do. */
-export type BlogStep = { title: string; minutes?: number; body: string };
+/** Commands to run, or a file to write (`name` its path): shown as written, each run before the guide was published. */
+export type BlogCode = { name?: string; code: string };
+
+/** One of a before and after pair's pictures, under public/blog/. */
+export type BlogShot = { src: string; alt: string };
+
+/** One numbered step: a short heading, its time when the step is timed, what to do, and the code that does it. */
+export type BlogStep = {
+  title: string;
+  minutes?: number;
+  body: string;
+  code?: readonly BlogCode[];
+};
 
 /** A block of a section's body. */
 export type BlogBlock =
@@ -27,6 +38,16 @@ export type BlogBlock =
   | { kind: 'list'; items: readonly string[] }
   | { kind: 'steps'; steps: readonly BlogStep[] }
   | { kind: 'table'; head: readonly string[]; rows: readonly (readonly string[])[] }
+  | ({ kind: 'code' } & BlogCode)
+  /** Two real pictures of one thing, both `width` by `height`, and the line under them. */
+  | {
+      kind: 'compare';
+      before: BlogShot;
+      after: BlogShot;
+      width: number;
+      height: number;
+      caption: string;
+    }
   /** The guide's call to open its board, plan or page, drawn where it stands in the body. */
   | { kind: 'try' };
 

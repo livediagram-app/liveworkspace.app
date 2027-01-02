@@ -12,7 +12,9 @@ pointer finds it without aiming.
   band's hue, and in dark mode it is a faint white. Hover deepens the well a step, a press a step more; a keyboard's
   focus draws the brand ring around it.
 - **Over a dark bar** (a video's, livehuddle's Screen, the image viewer's), the same circle in white on a faint white
-  well, and with its Help the pill's dark tone (below).
+  well, and with its Help the pill's dark tone (below). Its focus ring is white too, as the brand's would be lost there.
+- **On a card in the brand's colour** that a person may take away (the Dashboard's Upgrade to Pro), the dark tone again,
+  named for what it does ("Remove from Dashboard").
 - **Its name.** "Close", or what it closes where the header says more ("Close Version History", "Close navigation").
   Its tooltip says the same name, after the usual hover delay, never on touch.
 - **Where it sits.** Last in the header's row, after the dialog's own controls (a primary button), in one pill with
@@ -34,7 +36,9 @@ header (Thomas, from the Import dialog): a 44 px pill, the close's well widened 
   pill (round at the outer end, square at the hairline), never a circle of its own. While either half is hovered or
   pressed the hairline fades out, so the lit half reads whole, and comes back when the pointer leaves; reduced motion
   shows and hides it at once.
-- **Names.** Help's name and hover card are its article's ("Learn about Import"); it opens the article in a new tab.
+- **Names.** Help's name is its article's ("Learn about Import"); it opens the article in a new tab. Its tooltip is one
+  line, the same on every one: "Learn more about how it works" (owner, Work Tracker 2205).
+- **One look.** Help's tooltip and the close's are the same card, in light and in dark, with the same wait.
   The close keeps its name ("Close", or what it closes) and tooltip.
 - **Order.** The dialog's own controls (a primary button, Show Me, a switch) come first, then the pill, last.
 - **Help with no close** (a dialog that closes only from its own buttons) is the pill's left half alone, a full circle.
@@ -123,6 +127,8 @@ Apps drawer, the Explorer's phone sections, the help centre's article navigation
 
 - the dialog hero header ([dialog-hero-header.md](../004-index/dialog-hero-header.md)) and the plain dialog header;
 - the Settings, Automations, Upgrade, Tools and Learn headers;
+- the "You're on Pro" card ([subscription.md](../019-subscription/subscription.md) "Back from the checkout"), in one pill
+  with its Help, in the dark tone on its ink;
 - the start panel where it can be closed, in one pill with its Help;
 - tool panels (a mode's panel, a docked or movable panel with a header and a close), in one pill with their Help
   (a compact panel header, with no close, has the compact `?` instead: above);

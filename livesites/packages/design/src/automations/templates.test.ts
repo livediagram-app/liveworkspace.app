@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { itemPicksLeft, readItemRule, type ItemRuleBody } from '@liveworkspace/automations/item';
 import { SITE_TEMPLATES, KINDS, TEMPLATE_CATEGORIES } from './index';
 
-// livesites's ready-made rules (docs/specs/013-workspace/automations.md "Templates"): the table's sixteen, each a rule
+// livesites's ready-made rules (docs/specs/013-workspace/automations.md "Templates"): the table's twenty, each a rule
 // the api would save once what it leaves to pick is picked, and leaving exactly that to pick.
 
 const ITEM = {
@@ -20,6 +20,15 @@ const LEFT: Record<string, string[]> = {
   'publish-failed': ['steps.0:connection'],
   'changes-waiting': [],
   'offer-dates': [],
+  holidays: [],
+  sale: [],
+  'event-finished': [],
+  'update-from-plan': [],
+  'enquiry-email': [],
+  'enquiry-card': [],
+  'enquiry-slack': ['steps.0:connection'],
+  'enquiry-person': ['steps.0.then.0:person'],
+  'enquiry-follow': [],
   'feedback-slack': ['steps.0:connection'],
   'feedback-done': [],
   'ready-for-build': ['steps.1:connection'],
@@ -31,7 +40,7 @@ const LEFT: Record<string, string[]> = {
   'access-slack': ['steps.0:connection'],
 };
 
-const PICKED = { connection: ['webhook', 'c1'] } as const;
+const PICKED = { connection: ['webhook', 'c1'], person: ['to', { person: 'user_1' }] } as const;
 
 function filled(
   body: ItemRuleBody,
@@ -39,17 +48,22 @@ function filled(
 ): ItemRuleBody {
   const copy = structuredClone(body);
   for (const { path, pick } of picks) {
-    const step = copy.steps[Number(path.split('.')[1])] as Record<string, unknown>;
+    const [, at, list, inner] = path.split('.');
+    const top = copy.steps[Number(at)] as Record<string, unknown>;
+    const step = list ? (top[list] as Record<string, unknown>[])[Number(inner)]! : top;
     const [field, id] = PICKED[pick as keyof typeof PICKED];
     step[field] = id;
   }
   // The offer's section is the site's own reference (WEBSITE_REFS), which its panel asks for.
-  for (const step of copy.steps) if (step['section'] === '') step['section'] = 's1';
+  for (const step of copy.steps) {
+    if (step['section'] === '') step['section'] = 's1';
+    if (step['node'] === '') step['node'] = 'n1';
+  }
   return copy;
 }
 
 describe('the Templates gallery', () => {
-  it('holds the spec’s sixteen, by name', () => {
+  it('holds the spec’s twenty-five, by name', () => {
     expect(SITE_TEMPLATES.map((t) => t.name)).toEqual([
       'Publish Every Friday',
       'Republish When an Article Changes',
@@ -58,6 +72,15 @@ describe('the Templates gallery', () => {
       'Tell Slack When a Publish Fails',
       'Remind Me About Unpublished Changes',
       'Put an Offer Up and Take It Down',
+      'Closed for the Holidays',
+      'Sale or Offer',
+      'Event Finished',
+      'Update From a Plan',
+      'Email Me Each Enquiry',
+      'Make Each Enquiry a Card',
+      'Enquiries to Slack',
+      'Right Person for Each Enquiry',
+      'Follow Up if Nobody Has Replied',
       'Feedback to Slack',
       'Feedback Addressed',
       'Ready for Build',

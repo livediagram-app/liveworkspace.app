@@ -30,8 +30,6 @@ the screen"):
 - **Suggestions** ([Suggestions](./suggestions.md)): Make These a Plan, Write It Up and the rest.
 - **The paste notice** (livediagram's board scenes): what a paste from Excalidraw or Microsoft Whiteboard changed.
 - **Google Drive sync is paused** ([Drive](../005-drive/drive.md)), with Reconnect, in the Explorer.
-- **You're on Pro** ([Subscription](../019-subscription/subscription.md) "Back from the checkout"), which keeps its own
-  ink card: the one celebration in the stack.
 
 Nothing pops up at the top of the screen, in a corner or over the canvas's middle. A notice keeps its own rules (when
 it shows, how long it stays, what closing it means); only where and how it looks are the toast's. It is not one of the
@@ -50,27 +48,43 @@ The editor's top-centre pills and palette trays are not notices and stay where t
 
 ## One line by default, stacked when there is more to say
 
-A toast reads as one line: **icon, message, actions, close**, left to right. A short message with its action
-("“Roadmap” moved to the Trash", Undo) is a single row, never a card with its button stacked underneath. From 640px
-(a tablet, either way up, and a desktop) the buttons always sit beside the message, on every toast in every app: the
-card is as wide as its words and buttons, up to its widest, and a message too long for that wraps inside its own
-column, its buttons staying beside it (the owner, 2026-12-16, of an Undo toast on an iPad whose button sat on a line
-of its own). On a phone the card spans the screen and keeps its buttons beside the message too, the message wrapping
-to two or three lines, while the buttons' words are short (12 characters or fewer between them: Undo, Show All, Open
-Diagram). Longer buttons (Keep and Delete from Storage, Leave Them and Move 3 Cards) would leave the message a column a
-word wide, so on a phone they stand on a foot row under the message, aligned to the toast's end, as a stacked card's
-do. The close button stays in the top row's corner, whatever wraps.
+A toast reads as one line: **icon, words, actions, close**, left to right. Short words with their action
+("“Roadmap” moved to the Trash", Undo; "You have 3 unread Inbox items", Open Inbox) are a single row, never a card with
+its button stacked underneath, and the card widens to fit them (the owner, 2027-01-01, of the unread Inbox notice:
+"it's annoying me how the open inbox button is on a different line it's got plenty of space to be wider", and of every
+other toast: "I think most of them probably don't need to be on a separate line"). The rule is the card's own, the same
+in every app, and it reads what the card holds:
 
-**Every toast keeps one width.** A message that has to sit on one line is written short enough for it, never given a
-wider card (the owner, 2026-11-20, of the guest sign-in toast).
+| The card holds                                                                                              | The buttons stand    |
+| ----------------------------------------------------------------------------------------------------------- | -------------------- |
+| One message, or a title alone, that takes at most two lines beside its buttons                              | beside the words     |
+| A title with a message under it, a list or other rows, a switch, or a quiet answer                          | below, on a foot row |
+| One message, or a title alone, too long for two lines beside its buttons (long words, several long buttons) | below, on a foot row |
 
-**Stacked, when there is more to say** (the owner, 2026-11-24, of Make These a Plan on a phone: "this toast could have
-the button Send to Plan at the bottom, which frees up a lot of wasted space on the right that the text could move
-into"). A card with a **title**, a second row of its own (a switch, a quiet answer such as Don't Suggest This Again, a
-list of rows) or more than one paragraph never squeezes its words beside its buttons. It reads top to bottom:
+**Beside the words.** From 640px (a tablet, either way up, and a desktop) the card is as wide as its words and buttons,
+up to **40rem** (640px), and narrower where the stack has less room (beside the bottom-right cluster, short of a page
+tree). Words too long for that wrap inside their own column, the buttons staying beside them (the owner, 2026-12-16, of
+an Undo toast on an iPad whose button sat on a line of its own). A long word or file name breaks inside that column; it
+never pushes a button out. The close button stays in the top row's corner, whatever wraps.
 
-1. **The icon, the title and the close** on the first line. The close stays in the top corner, and only the first
-   line runs short of it: every line under it takes the card's full width.
+**Where the stack is narrow** (under 32rem: a phone, a small window) the card spans the width it has. It keeps its
+buttons beside the words, the words wrapping to two or three lines, while the buttons' own words are short (12
+characters or fewer between them: Undo, Show All, Open Inbox). Longer buttons (Keep and Delete from Storage, Leave Them
+and Move 3 Cards) stay on the row when the whole of it fits; when it does not, they would leave the words a column a
+word wide, so they stand on a foot row under them, aligned to the end of the words' column. So do short
+buttons whose words would take more than three lines beside them ("Can’t reach your account…", Try Again).
+
+**One row is wide, a paragraph is not.** Only a one-row card may reach 40rem. Until 2027-01-01 every toast kept one
+width, 36rem, and was never given a wider card (the owner, 2026-11-20, of the guest sign-in toast); the owner's words
+above replace that. Words are still written short enough to sit on one line: the width is for the row, not for longer
+copy.
+
+**Below the words, when there is more to say** (the owner, 2026-11-24, of Make These a Plan on a phone: "this toast
+could have the button Send to Plan at the bottom, which frees up a lot of wasted space on the right that the text could
+move into"). A **stacked** card never squeezes its words beside its buttons. It reads top to bottom:
+
+1. **The icon, the title and the close** on the first line (the message, where there is no title). The close stays in
+   the top corner, and only the first line runs short of it: every line under it takes the card's full width.
 2. **The message** under the title, at the card's full width (less the icon's column), so a two-line message stays two
    lines, not four.
 3. **What else it holds** (a list of rows, a place in small text), each at full width.
@@ -80,10 +94,8 @@ list of rows) or more than one paragraph never squeezes its words beside its but
    answer (Don't Suggest This Again, in small slate text) at the row's start. Where the row runs out of room, the
    answers wrap under the switch.
 
-A stacked card is as tall as its words, never taller: a phone's Make These a Plan went from title, action and close
-over a three-line column with Don't Suggest This Again under it, to the title and close, two full lines and one foot
-row, and is shorter for it. From 640px it is as wide as its words, at least 20rem (so its foot row has room) and at most 36rem, the toast's own widest, so a message that fits on one line stays one line; on a phone it spans the screen, as every toast does. A plain toast, one
-short message with its buttons, never stacks: it keeps the one row above, however its words wrap.
+A stacked card is as tall as its words, never taller. From 640px it is as wide as its words, at least 20rem (so its foot
+row has room) and at most 36rem, a comfortable line to read; on a phone it spans the screen, as every toast does.
 
 The copy is written to fit. A message is one short sentence, or two very short ones: what happened, then what to do
 ("Couldn't duplicate that canvas. Try again."). Aim for about 50 characters, so it sits on one line on a laptop with
@@ -253,7 +265,9 @@ chrome/bar-gaps`) checks every editor's cluster, the Explorer's bottom bar and t
 - **Bottom centre, for everything.** The newest toast sits nearest the bottom edge, older ones above it, and any
   notice (an Inbox notice, a suggestion, the paste notice) above those, 8px apart. Nothing else that pops up has a
   place of its own.
-- **Desktop and tablet** (from 640px): each toast is as wide as its content, at most 36rem (576px).
+- **Desktop and tablet** (from 640px): each toast is as wide as its content, at most 40rem (640px) on one row and 36rem
+  (576px) stacked, and never wider than the room the stack has. The chrome it keeps clear of is measured against the
+  widest, so a one-row toast at its full 40rem covers none of it.
 - **Phone** (under 640px): each toast spans the screen, 16px in from each side, or clear of a landscape notch where
   that is wider.
 - **Clear of the bottom chrome, and of banners.** The stack sits 16px above the bottom edge (clear of the home
@@ -269,9 +283,10 @@ chrome/bar-gaps`) checks every editor's cluster, the Explorer's bottom bar and t
   bottom-right cluster (Undo, Redo, Tidy, Layers, Style, Zoom), so a toast and Undo read as one row (the owner,
   2026-11-20: a centred toast 8px lower looked out of line). Where the cluster would sit beneath the centred stack, the
   stack's right edge stands 8px left of Undo, the toasts aligned to that edge; where it leaves the centre clear, the
-  stack stays centred. Where the cluster leaves too little room on its left for a toast (under 320px, as livehuddle's
-  walking row does, spanning the screen with the Call dock in its middle), it is a floor instead: the stack stands
-  8px above it, centred, never squeezed against the left edge. On a phone the cluster is a floor like the
+  stack stays centred. Where the cluster leaves too little room on its left for a toast (under 432px: a small tablet
+  held upright, where a narrower toast wrapped the unread notice's words to three lines beside Open Inbox, or
+  livehuddle's walking row, spanning the screen with the Call dock in its middle), it is a floor instead: the stack
+  stands 8px above it, centred, never squeezed against the left edge. On a phone the cluster is a floor like the
   rest. A popover risen above a footer button (Tools, `data-toast-beside`, set by the shared anchored popover when it
   opens upward) is a side too, however tall: the stack stands 8px left of it, still on the cluster's line, so an Undo
   toast never covers a control in it (Tools' Present, the verifier, 2026-11-25); on a phone it is a floor. Any bottom-right control a product marks `data-toast-side` counts as that cluster: liveknowledge's floating
@@ -309,7 +324,8 @@ chrome/bar-gaps`) checks every editor's cluster, the Explorer's bottom bar and t
 
 - A white card (slate-900 in dark), a 1px border (slate-200, slate-700 in dark; tinted rose for an error, amber for a
   warning), 12px corners and a soft shadow, a touch deeper in dark so the card lifts off a dark canvas.
-- The message is 14px on a 20px line, at least 44px tall in all.
+- The message is 14px on a 20px line, at least 44px tall in all. A title is the same size in semibold, on one row or
+  stacked.
 - Action buttons are compact text buttons (32px tall, 44px to tap on a touch screen): the primary in the brand colour,
   a secondary in slate.
 - The close is a 32px icon button, 44px to tap on a touch screen.
@@ -341,7 +357,8 @@ Toasts follow each product's Motion spec (`docs/specs/004-interface-design/motio
   an action is up and the focus is outside it; from inside it, F6 goes on to the editor's next region as before. Focus
   goes back where F6 found it once the toast is answered, closed or sent away with Escape. Each such toast tells a
   screen reader so after its message ("Press F6 to reach Undo."), never shown. Settings › Keyboard lists it in **In
-  Every App**.
+  Every App**. With no such toast up, F6 reaches the notice showing above them (an Inbox notice, a suggestion) the same
+  way, and focus comes back once it is answered or dismissed.
 - The bell is a button with `aria-haspopup="dialog"` and `aria-expanded`; the popover is a labelled dialog, its list a
   plain list.
 

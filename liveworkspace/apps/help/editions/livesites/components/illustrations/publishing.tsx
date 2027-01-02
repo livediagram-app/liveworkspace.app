@@ -47,7 +47,7 @@ export function PublishPanelScene() {
           ADDRESSES
         </Label>
         <Label x={76} y={196} size={9} weight={600} tone="strong">
-          livesites.app/live/harbour-and-hearth
+          livesites.app/live/harbourandhearth
         </Label>
         <Chip x={276} y={188} label="Live" tone="emerald" h={16} size={8} />
       </Card>
@@ -175,8 +175,8 @@ export function SeoScene() {
   return (
     <Scene>
       <Card x={16} y={30} w={196} h={110} r={10}>
-        <Label x={28} y={50} size={8} tone="muted">
-          livesites.app › live › harbour › menu
+        <Label x={28} y={50} size={7.5} tone="muted">
+          livesites.app › live › harbourandhearth › menu
         </Label>
         <Label
           x={28}
@@ -196,8 +196,8 @@ export function SeoScene() {
       </Card>
       <Card x={228} y={18} w={158} h={150} r={10}>
         <SitePage x={234} y={24} w={146} h={86} at="desktop" />
-        <Label x={238} y={128} size={8} tone="muted">
-          livesites.app/live/harbour
+        <Label x={238} y={128} size={7.5} tone="muted">
+          livesites.app/live/harbourandhearth
         </Label>
         <Label x={238} y={146} size={9.5} weight={700} tone="strong">
           Menu · Harbour &amp; Hearth

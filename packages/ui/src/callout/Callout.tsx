@@ -35,7 +35,7 @@ const SIZE: Readonly<Record<CalloutSize, { box: string; icon: number }>> = {
 };
 
 const BUTTON =
-  'touch-target relative shrink-0 rounded font-semibold underline-offset-2 transition enabled:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:cursor-not-allowed disabled:opacity-60';
+  'touch-target relative shrink-0 rounded font-semibold underline-offset-2 transition enabled:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:focus-visible:outline-brand-400 disabled:cursor-not-allowed disabled:opacity-60';
 
 export type CalloutAction = {
   label: string;

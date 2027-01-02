@@ -16,12 +16,23 @@ Most <Noun plural /> are saved to <AppName />'s servers so you can reach them fr
 
 Offline Mode is chosen per <Noun />, so you can keep normal <Noun plural /> and ones kept Offline side by side.
 
+<NotFor app="livemanage">
+
 - **If you haven't signed in**, your new <Noun plural /> start Offline. Nothing you try out is sent to our servers until you choose to share it, sync it, or sign in and move it to your account. Everything you make from [New <Noun capital />](/new), and from the links that create a <Noun /> straight away (a template from the home page, say), starts Offline. Use **Sync <Noun capital />** from its Share dialog if you would rather it went to the server now.
+
+</NotFor>
+
 - **Once you've signed in**, new <Noun plural /> go to your account. To keep one only in this browser, choose **Take Offline** from its menu (see below).
 - **A <Noun /> made inside a folder or a team** goes to the server, whoever makes it, because that is where the folder or team lives.
 - The <Noun /> is written to your browser's own storage (IndexedDB) and opens like any other. In the Explorer each one carries an **Offline** pill, so you always know which <Noun plural /> live only in this browser. Hover or focus the pill to read that clearing this browser's site data deletes the <Noun />. The rest of the Explorer lists only <Noun plural /> on the server, so **Offline**, a space of its own in the Explorer sidebar's **Spaces** group, is where you find them all.
 
-<NotFor app="liveknowledge">
+<AppNote app="livemanage">
+
+New Person says where they will be kept before you create them: in your own space, or in this browser.
+
+</AppNote>
+
+<NotFor app="liveknowledge,livemanage">
 
 A new <Noun />'s <Per livehuddle={<>start screen, <strong>Start a Space</strong>,</>} liveplanner={<><strong>Start Planning</strong> screen</>} all="start screen" /> shows where it is kept with a **Sync <Noun capital /> to Server** switch<Per liveplanner=" at the bottom" all="" /><ForApps app="livediagram,livedocuments,livehuddle">: off for a guest<Per livediagram={' ("Saved in this browser only")'} livehuddle={' ("Saved in this browser only")'} all="" />, on once you're signed in</ForApps>. Flip it to move the <Noun /> to <Per liveplanner="liveplanner" all="the server" /> or back Offline<Per livedesign=", in place" livesites=", in place" liveplanner=", in place" all="" />. <Per livedesign="The switch is there while the design is still fresh (yours, one empty tab, not shared, not in a team and nobody else in it)." livesites="The switch is there while the site is still fresh (yours, one empty tab, not shared, not in a team and nobody else in it)." liveplanner="The switch is there while the plan is still fresh (yours, one empty tab, not shared, not in a team and nobody else in it)." livehuddle="Flip it while the Space is still empty." all="" />
 
@@ -35,7 +46,7 @@ An **Offline** badge next to its name in the editor marks it; hover or focus it 
 
 <AppNote app="livedesign,livesites">
 
-An **Offline** badge next to its name in the editor, and the matching **Offline** pill wherever it is listed (Explorer lists and cards, search results, the Explorer panel and the Trash), mark it. In the Explorer it shows a fixed Offline picture instead of a thumbnail, because there is no server copy to draw one from.
+An **Offline** badge next to its name in the editor, and the matching **Offline** pill wherever it is listed (Explorer lists and cards, search results, the Explorer panel and the Trash), mark it. In the Explorer it shows the <AppName /> logo instead of a thumbnail, because there is no server copy to draw one from.
 
 </AppNote>
 
@@ -43,7 +54,7 @@ An **Offline** badge next to its name in the editor, and the matching **Offline*
 
 The [Explorer](/help/explorer/explorer-page/) lists them under **Offline** with how many there are, and the [Offline](/offline) page opens that view.
 
-In the Explorer each plan kept Offline shows a small picture of its first tab, as a plan in your account does: a board's columns and cards, a Sheet's cells, a form's questions. Your browser draws it from the plan itself, so nothing is sent anywhere, and a small crossed-out cloud on its corner says it lives only here. A Dashboard, or a plan with nothing on it yet, shows the Offline picture instead.
+In the Explorer each plan kept Offline shows a small picture of its first tab, as a plan in your account does: a board's columns and cards, a Sheet's cells, a form's questions. Your browser draws it from the plan itself, so nothing is sent anywhere, and a small crossed-out cloud on its corner says it lives only here. A Dashboard, or a plan with nothing on it yet, shows the liveplanner logo instead.
 
 </AppNote>
 
@@ -55,12 +66,18 @@ In the Explorer each plan kept Offline shows a small picture of its first tab, a
 
 ## What's Different
 
-A <Noun /> kept Offline is a normal <Noun />: every editor feature works, including <Per livediagram="shapes, arrows, layers, tabs, themes" livedocuments="pages, shapes, arrows, tabs, themes" livedesign="pages, shapes, arrows, tabs, themes" livesites="pages, shapes, arrows, tabs, themes" livehuddle="elements, tabs" liveplanner="boards and cards, sheets, dashboards, forms, tabs, themes" liveknowledge="pages, themes" all="tabs, themes" />, undo/redo, and export. Only the features that need the server are unavailable, because there's no server copy to power them:
+A <Noun /> kept Offline is a normal <Noun />: every editor feature works, including <Per livediagram="shapes, arrows, layers, tabs, themes" livedocuments="pages, shapes, arrows, tabs, themes" livedesign="pages, shapes, arrows, tabs, themes" livesites="pages, shapes, arrows, tabs, themes" livehuddle="elements, tabs" liveplanner="boards and cards, sheets, dashboards, forms, tabs, themes" liveknowledge="pages, themes" livemanage="records, reviews, Style" all="tabs, themes" />, undo/redo, and export. Only the features that need the server are unavailable, because there's no server copy to power them:
 
-- **Sharing** needs a <Noun /> on the server. Opening **Share** on a <Noun /> kept Offline tells you so and offers **Sync <Noun capital />**: press it and the <Noun /> uploads, and the Share options appear in the same dialog, with no reload. Embeds are unavailable until it is synced, for the same reason.
+- **Sharing** needs a <Noun /> on the server. Opening **Share** on a <Noun /> kept Offline tells you so and offers **Sync <Noun capital />**: press it and the <Noun /> uploads, and the Share options appear in the same dialog, with no reload.<NotFor app="livemanage"> Embeds are unavailable until it is synced, for the same reason.</NotFor>
 - **Live collaboration** and **teams** don't apply; a <Noun /> kept Offline is yours alone. Comments still work, but only you see them.
 - Images you add are stored **inside the <Noun />**, so it stays fully local.
+
+<NotFor app="livemanage">
+
 - <NotFor app="liveknowledge">**Add a Tab to Another <Noun capital />** is unavailable for a <Noun /> kept Offline in either direction, and </NotFor>**Duplicate** makes another copy kept Offline rather than uploading one.
+
+</NotFor>
+
 - It is listed under **Offline** in the Explorer sidebar's Spaces, on Home, and on the **Offline** page ([/offline](/offline), also reached from the Explorer panel), not in your own space or search, because those list what is in your account.
 
 ## In the Explorer
@@ -92,7 +109,18 @@ You can change your mind at any time, from the <Noun />'s **⋯** menu.
 - **Sync <Noun capital />** (in a <Noun />'s Share dialog, signed in or not, and on each <Noun /> under **Offline**, in the Explorer and the Explorer panel, when you're signed in) uploads a <Noun /> kept Offline to the cloud. From the Explorer, <AppName /> opens for a moment to do it and brings you back. It becomes a normal <Noun />, shareable and (when you're signed in) reachable from your other devices, and the copy in this browser is removed.
 - **A <Noun /> in a folder keeps its place.** Sync <Noun capital /> offers the folder with the same name in your own space (or the top of your space when there is none) and says where it will go. This works the same from the Explorer and from the editor's Explorer panel. If your folders can't be loaded just then, it says so, and the <Noun /> goes to the top of your space; in the Explorer panel, **Choose Folder** lets you pick another place. The folder in this browser stays, empty, until you delete it.
 - **Take Offline** (on a <Noun />'s menu in the Explorer and the Explorer panel) does the reverse: it downloads a cloud <Noun /> into this browser and then **removes it from your account and every other device**. Because that deletes the server copy for good, we ask you to confirm first.
+
+<NotFor app="livemanage">
+
 - <NotFor app="liveknowledge">**A tab it shares with other <Noun plural />** (see <Per livedesign={<a href="/help/tabs/add-to-design/">Add a Tab to Another Design</a>} livesites={<a href="/help/tabs/add-to-design/">Add a Tab to Another Site</a>} liveplanner={<a href="/help/tabs/add-to-project/">Add a Tab to Another Plan</a>} all={<a href="/help/tabs/add-to-document/">Add a Tab to Another <Noun capital /></a>} />) stays in those <Noun plural />, and this browser keeps its own copy. From then on the two are separate: edits on one side no longer reach the other, and syncing the <Noun /> back brings your copy in as a new tab beside the original.</NotFor>
+
+</NotFor>
+
+<AppNote app="livemanage">
+
+**Take Offline** is also under **More Options** (⋯) on your own person’s page, and only whoever they belong to sees it. Their automations and snapshots go with the server copy.
+
+</AppNote>
 
 <AppNote app="liveplanner">
 

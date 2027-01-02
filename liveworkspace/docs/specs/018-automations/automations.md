@@ -93,7 +93,7 @@ steps, the saver's time zone, and whether its changes may start other rules. An 
 | Trigger                | Starts when                                                                              | Picks                                       |
 | ---------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------- |
 | **Scheduled**          | a time comes round: every day, every weekday, weekly on chosen days, or monthly on a day | the days and the time (on the quarter hour) |
-| **On a Date**          | one chosen day comes, once                                                               | the day and the time (on the quarter hour)  |
+| **On a Date**          | one chosen day comes, once or every year                                                 | the day and the time (on the quarter hour)  |
 | **Run by Hand**        | an Editor picks **Run Rule** on the rule                                                 | none                                        |
 | **Incoming Webhook**   | another tool sends the rule's own address a signed JSON call                             | none (the call's fields are values)         |
 | **Tab Added**          | a tab is added to the item                                                               | none                                        |
@@ -118,7 +118,10 @@ steps, the saver's time zone, and whether its changes may start other rules. An 
   skipped and the Audit Trail says so. In an app with a step that can be undone by its opposite (livesites' Show or
   Hide a Section) it may also have an **end**, a later day and time: the rule runs again then, and those steps do the
   opposite, so one rule puts an offer up and takes it down (a Wait stops at 30 days). An end that is not after its
-  start is refused on save. Elsewhere there is no end to pick, and one in a body is refused.
+  start is refused on save. Elsewhere there is no end to pick, and one in a body is refused. **Every Year**, in every
+  app, it comes again on the same day each year, from its first on: 29 February runs on the 28th in a year without one,
+  and the end's year is worked out from the start's, so 17 December to 2 January crosses the year. One time round must
+  end before the next begins.
 - **Approval Given** hears an [approval](../004-index/approvals.md) close as approved, never one approver of several, and
   never Changes Requested. livehuddle has no approvals (a Space is not sent for sign-off), so it has no such trigger. The person is the approver who closed it. The index tells the item's app off its own
   request, best effort, as its other notices.
@@ -205,7 +208,13 @@ dropped.
   automations.md "Snapshot steps"). **Summarise with AI** is not in liveplanner yet (its Summarise Card summarises one
   card), so its Add Action offers none and its templates name none.
 
-A failed step stops the run; the steps before it stay done. Ten failed runs in a row turn the rule off ("Paused"),
+**Replies Go To**, on Send Email, is Nobody (as ever) or **The Visitor**, offered only under a trigger that has a visitor
+(livesites' Contact Form Answered): the address they gave becomes the email's Reply-To. An outsider's address is never an
+email's To, whatever a rule or an API call says.
+
+A failed step stops the run; the steps before it stay done. A trigger may say the later steps go all the same
+(livesites' Contact Form Answered, whose steps are separate places for one answer): the run is Failed once the rest is
+done, and a step in another app whose author lost access there is then a failure like any other, never a pause at once. Ten failed runs in a row turn the rule off ("Paused"),
 with the reason on the rule and **Resume** beside it.
 
 ### Revert to Snapshot
@@ -296,8 +305,16 @@ With Pro on ([subscription.md](../019-subscription/subscription.md) "Tiers and l
 - **What an app's own step may answer.** Beside done and failed, a step may be **skipped** (nothing to do, or a limit
   of the app's own: the rest of the rule goes on and the run ends Skipped with the reason) or **pause the rule** (its
   author lost the right it acts with, as a step in another app does, with Take Over Rule).
+- **A run its item watches.** An app may watch each step of a run as it starts and ends, to keep its own record of what
+  was reached: a step already done is passed over when the trigger comes again, and the app is told when a run never
+  started for the day or the month. What such a run writes on the Audit Trail names its steps, never the words an
+  outsider gave it.
+- **By hand, free.** An app may run a rule's steps for a person who asks (livesites' Send On): no run is spent, no
+  failure counts toward a pause. It is on the Audit Trail as any run.
 - **A run with nothing to do is free.** An app may say, before a run spends anything, that the rule would do nothing
   now (livesites: nothing new to publish): the run is Skipped with the reason and spends none of the month's runs.
+- **A run paid for already.** An app may take a pair of runs together when the first starts (livesites: a change that
+  goes up and comes down), both or neither, so the second is never held back by a used-up month.
 - A rule never hears its own change. A rule's change starts other rules only when the rule says so (**Let this
   rule's changes start other rules**, off by default), five rules deep at most.
 - **A rule's own changes are never edits**, whatever its chain setting: **Edited, Then Quiet** and **Not Edited
@@ -375,14 +392,15 @@ what a rule's step tells it to.
 
 Each app's spec holds its own tables; in short:
 
-| App           | Triggers of its own                                 | Steps of its own                                                             |
-| ------------- | --------------------------------------------------- | ---------------------------------------------------------------------------- |
-| liveplanner   | its card, form, email, time and GitHub triggers     | its card actions, For Related Cards, its AI steps (no Summarise with AI yet) |
-| livediagram   | Poll Ended, Question Asked, Agent Made Changes      | Add a Tab from a Template                                                    |
-| livedocuments | Version Named, Version Restored, Agent Made Changes | Name This Version, Restore a Version, Add a Tab from a Template              |
-| livedesign    | Component Changed, Agent Made Changes               | Add a Tab from a Template                                                    |
-| livehuddle    | Someone Arrived, Everyone Left, Suggestion Dropped  | Clear the Suggestion Box, Add a Tab from a Template                          |
-| livesites     | its website triggers, Agent Made Changes            | Publish Site, Show or Hide a Section (no Add a Tab: a site has one tab)      |
+| App           | Triggers of its own                                                                                          | Steps of its own                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| liveplanner   | its card, form, email, time and GitHub triggers                                                              | its card actions, For Related Cards, its AI steps (no Summarise with AI yet) |
+| livediagram   | Poll Ended, Question Asked, Agent Made Changes                                                               | Add a Tab from a Template                                                    |
+| livedocuments | Version Named, Version Restored, Agent Made Changes                                                          | Name This Version, Restore a Version, Add a Tab from a Template              |
+| livedesign    | Component Changed, Agent Made Changes                                                                        | Add a Tab from a Template                                                    |
+| livehuddle    | Someone Arrived, Everyone Left, Suggestion Dropped                                                           | Clear the Suggestion Box, Add a Tab from a Template                          |
+| livesites     | its website triggers, Agent Made Changes                                                                     | Publish Site, Show or Hide a Section (no Add a Tab: a site has one tab)      |
+| livemanage    | Catchup Finished, Performance Added, Action Agreed, Action Overdue, Day Before a Catchup, Review Period Ends | Email Them a Summary; no AI, tab or comment steps                            |
 
 Each app also ships its own **Templates** (ready-made rules, opened in the builder to finish and save) and the
 pictures on its trigger and step tiles.

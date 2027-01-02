@@ -38,7 +38,12 @@ const EVERY_APP: readonly SiteId[] = [
   'livehuddle.app',
   'liveknowledge.app',
   'livesites.app',
+  'livemanage.app',
 ];
+
+// Every app but livemanage: Ask AI never reads a person's file, and its own AI drafts only on a press
+// (livemanage/docs/specs/014-ai/ai-help.md).
+const WITH_ASK_AI = EVERY_APP.filter((id) => id !== 'livemanage.app');
 
 export const TOGETHER: readonly TogetherCard[] = [
   {
@@ -151,8 +156,8 @@ export const TOGETHER: readonly TogetherCard[] = [
   {
     key: 'ask-ai',
     title: 'Ask AI',
-    body: 'Ask a question in any app’s Tools and get an answer from the work you have open, with its sources. A knowledgebase’s Ask reads the diagrams, plans, documents, designs and Spaces connected to it too.',
-    from: EVERY_APP,
+    body: 'Ask a question in an app’s Tools and get an answer from the work you have open, with its sources. A knowledgebase’s Ask reads the diagrams, plans, documents, designs and Spaces connected to it too.',
+    from: WITH_ASK_AI,
     suite: true,
     link: {
       kind: 'help',

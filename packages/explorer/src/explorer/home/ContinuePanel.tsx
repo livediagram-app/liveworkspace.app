@@ -325,7 +325,7 @@ function BeforeRow({ activity, now }: { activity: Activity<Candidate>; now: numb
         <HomeThumb item={item} className="h-9 w-12" />
       ) : (
         <DogEarThumb app={app} className="h-9 w-12" fold={11}>
-          <LocalItemPreview item={item} iconSize={14} className="h-full w-full" />
+          <LocalItemPreview item={item} iconSize={14} className="h-full w-full" mark />
         </DogEarThumb>
       )}
       <span className="flex min-w-0 flex-col">

@@ -43,6 +43,7 @@ export const safeReturnPath = (value: string | null): string =>
   sharedSafeReturnPath(value, DEFAULT_RETURN);
 
 const auth = createAppAuth<Env, AuthUser & AppAuthUser>({
+  app: 'livesites',
   hintCookie: SIGNED_IN_HINT_COOKIE,
   pkceCookie: 'lsite_pkce',
   refreshCookie: 'lsite_refresh',

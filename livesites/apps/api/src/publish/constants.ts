@@ -6,6 +6,20 @@ const DAY = 24 * HOUR;
 
 /** Builds whose files are kept for Roll Back. */
 export const KEEP_BUILDS = 10;
+/** And of the timed changes' own, which nobody rolls back to, for visitors still on one. */
+export const KEEP_TIMED_BUILDS = 3;
+/** A timed change whose publish failed is tried again this often, and going up for this long (timed-changes.md
+ *  "Dates"); coming down has no end. */
+export const TIMED_RETRY_MS = 20 * MINUTE;
+export const TIMED_UP_FOR_MS = DAY;
+/** The owner hears again of one that still should have come down. */
+export const TIMED_MAIL_EVERY_MS = DAY;
+/** An every-year change's words are checked this long before it goes up. */
+export const TIMED_CHECK_BEFORE_MS = 7 * DAY;
+/** One taken down still shows its card this long. */
+export const TIMED_DOWN_SHOWN_MS = 7 * DAY;
+/** Words from outside wait this long for a person. */
+export const ASK_FOR_MS = 7 * DAY;
 /** Publishes (and Roll Backs) one site may make in an hour. */
 export const PUBLISH_PER_HOUR = 60;
 /** Of those, how many the site's rules may make, so a person can always publish (automations.md "Publish Site"). */
@@ -23,7 +37,7 @@ export const STOPPED = 'stopped:';
 export const STOPPED_SHOWN_MAX = 20;
 /** How long a name given up by Change Address redirects, and stays the site's. */
 export const NAME_HOLD_MS = 30 * DAY;
-/** How long an unpublished site keeps its name. */
+/** How long an unpublished site keeps its name, and its published files. */
 export const UNPUBLISHED_RELEASE_MS = 30 * DAY;
 /** Check Again asks Cloudflare at most this often. */
 export const DOMAIN_CHECK_FLOOR_MS = 10_000;
@@ -50,3 +64,14 @@ export const VIDEOS_MAX = 12;
 export const FETCH_TIMEOUT_MS = 15_000;
 
 export const HOUR_MS = HOUR;
+
+/** Sites whose published files the daily run deletes, and how many at once. Safe range 50 to 500: each is a call to its
+ *  site's own object, inside one scheduled run's subrequests and its 15 minutes. */
+export const FILES_SWEEP_A_DAY = 200;
+export const FILES_SWEEP_AT_ONCE = 5;
+/** Custom hostnames left at Cloudflare that one daily run asks it to delete. */
+export const LEFT_HOSTNAMES_A_DAY = 100;
+/** Emails about a hold, a takedown or a restore that one daily run sends. */
+export const OWED_MAIL_A_DAY = 100;
+/** How long a send of one may take before another may try: past the email's own 10 s and the reads before it. */
+export const MAIL_HOLD_MS = 5 * MINUTE;

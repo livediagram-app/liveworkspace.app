@@ -31,7 +31,7 @@ export const REPORT_END = '<!-- liveworkspace:coverage-report:end -->';
 const BASE_RUNS_SCANNED = 50;
 
 const ARTIFACT =
-  /^coverage-(livediagram|liveplanner|livedesign|livedocuments|livehuddle|liveknowledge|livesites|platform)-(tests|editor-\d+)$/;
+  /^coverage-(livediagram|liveplanner|livedesign|livedocuments|livehuddle|liveknowledge|livesites|livemanage|platform)-(tests|editor-\d+)$/;
 
 /** @typedef {{ files: number, lines: number, hits: number, misses: number, partials: number }} Totals */
 /** @typedef {import('./lcov.mjs').Coverage} Coverage */
@@ -266,6 +266,7 @@ const PRODUCT_NAMES = {
   livehuddle: 'livehuddle',
   liveknowledge: 'liveknowledge',
   livesites: 'livesites',
+  livemanage: 'livemanage',
   platform: 'Platform (packages, liveworkspace)',
 };
 

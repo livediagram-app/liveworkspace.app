@@ -24,12 +24,13 @@ stalled package download has no timeout of its own.
 | livehuddle    | `livehuddle/`                 | `@livehuddle/editor`    |
 | liveknowledge | `liveknowledge/`              | `@liveknowledge/editor` |
 | livesites     | `livesites/`                  | `@livesites/live`       |
+| livemanage    | `livemanage/`                 | `@livemanage/editor`    |
 | platform      | `packages/`, `liveworkspace/` |                         |
 
 A group the change never reached runs no jobs. A product forked in-tree before its launch can be **held**
 (`held: true` on its group in `ci-plan.mjs`): its group then runs only when a change touches its folder itself or
 everything runs, never because a shared package it uses changed (its E2E the same way), and none of its Workers
-deploy. No product is held today. livehuddle was held until its launch (Work Tracker #189), liveknowledge until
+deploy. None is held today, and a product the one MCP binds can’t be: that Worker’s own deploy would fail. livehuddle was held until its launch (Work Tracker #189), liveknowledge until
 2026-11-22 and livesites until its launch change
 ([livesites's platform registration](../livesites/docs/specs/016-platform/platform-registration.md) "Launch"), and
 each now runs, tests, runs its E2E and deploys like any product. The base is the pull request's base, or for a push to
@@ -474,7 +475,7 @@ as `@liveworkspace/*` ([structure.md](structure.md), "Getting there, safest firs
 new copies across products** step (`.github/scripts/duplicate-guard.mjs`, also the pre-push hook's first
 step) lists the non-test source files (`.ts`, `.tsx`, `.js`, `.mjs` and the rest) that are byte-identical
 in two or more of `livediagram/`, `liveplanner/`, `livedocuments/`, `livedesign/`, `livehuddle/`,
-`liveknowledge/` and `livesites/`, and
+`liveknowledge/`, `livesites/` and `livemanage/`, and
 compares them with the committed baseline, `.github/scripts/duplicate-baseline.txt` (the copies that
 existed when it came in, one group per line). It leaves out generated files, each workspace's tool configs
 (`oxlint.config.ts`, `vitest.config.ts` and the like, a few lines over the shared config packages that every
@@ -531,6 +532,18 @@ marketing or help files is covered. Its tests run with `node --test .github/scri
 The limits are **File Storage** and **Largest File** (liveworkspace/docs/specs/019-subscription/subscription.md "Tiers and
 limits"). `.github/scripts/limit-names.test.mjs`, one of the platform's CI script tests, reads every tracked text file but
 migrations and fails on one that still says the names they had while only pictures counted.
+
+## Privacy and terms
+
+A new app, a new place data is stored or a new company it goes to can't ship until someone has read the
+[Privacy Policy and the Terms of Use](../liveworkspace/docs/specs/010-site/site.md#privacy-and-terms-privacy-terms) for it. The
+Checks job's **Privacy and terms are reviewed** step (`.github/scripts/legal-review-guard.mjs`) reads the real lists from the
+tracked files: the registered apps, every deployed Worker's stores and services (`wrangler.toml`), every database table (D1's
+migrations and the Durable Objects' schemas) and every outside host the code loads or calls. It fails on one that
+`.github/scripts/legal-review.json` doesn't list, naming the pages to review, and on an entry whose thing or whose section has gone.
+Each is listed under the Privacy Policy section that covers it, `not-personal` or `link-only`. It can't see a host a library
+contacts by itself (the photo reader's Hugging Face and jsDelivr). Every group runs it, in under a second. Its tests run with
+`node --test .github/scripts/*.test.mjs`.
 
 ## One path for markup
 
@@ -596,7 +609,7 @@ text around it; an unchanged report writes nothing.
 
 ## Editor coverage floors
 
-The seven editors (livediagram, liveplanner, livedocuments, livehuddle and liveknowledge's `apps/editor`, livedesign's
+The eight editors (livediagram, liveplanner, livedocuments, livehuddle, liveknowledge and livemanage's `apps/editor`, livedesign's
 and livesites's `apps/live`) hold most of each product's tests and have no per-file thresholds. Their coverage is held by a
 ratchet instead: it may never fall, and its floor rises as tests are added.
 

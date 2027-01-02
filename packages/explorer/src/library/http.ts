@@ -221,8 +221,11 @@ function galleryHost(
       // read or sent.
       if (file.size > imageUploadCeiling(MAX_IMAGE_BYTES))
         throw new Error(uploadRefusal(new LibraryError(413, 'file_too_large')));
+      // A file that is no picture, whatever its name says, doesn't decode: the words the service answers such bytes with.
+      const { width, height } = await imageSize(file).catch((e: unknown) => {
+        throw new Error(uploadRefusal(new LibraryError(415, 'unsupported_type')), { cause: e });
+      });
       try {
-        const { width, height } = await imageSize(file);
         const bytes = await file.arrayBuffer();
         const headers = new Headers({
           'Content-Type': file.type,

@@ -6,7 +6,7 @@ import {
   releaseHint,
   resetHintRegistry,
 } from './hint-registry';
-import { PREVIEW_WARMUP_MS, TOOLTIP_WARMUP_MS } from './hint-constants';
+import { PREVIEW_WARMUP_MS, HINT_WARMUP_MS } from './hint-constants';
 
 afterEach(() => resetHintRegistry());
 
@@ -52,17 +52,19 @@ describe('hint registry', () => {
     const closeToken = {};
     claimHint(closeToken, close, 'tooltip');
     releaseHint(closeToken, 'tooltip', 1_000);
-    expect(isHintWarm('tooltip', 1_000 + TOOLTIP_WARMUP_MS - 1)).toBe(true);
-    expect(isHintWarm('tooltip', 1_000 + TOOLTIP_WARMUP_MS)).toBe(false);
+    expect(isHintWarm('tooltip', 1_000 + HINT_WARMUP_MS - 1)).toBe(true);
+    expect(isHintWarm('tooltip', 1_000 + HINT_WARMUP_MS)).toBe(false);
   });
 
-  it('is not warmed by a hover card', () => {
+  it('is warmed by a hover card, which warms from a tooltip too', () => {
     const close = () => {};
     const closeToken = {};
     claimHint(closeToken, close, 'hover-card');
-    expect(isHintWarm('tooltip', 0)).toBe(false);
+    expect(isHintWarm('tooltip', 0)).toBe(true);
     releaseHint(closeToken, 'hover-card', 0);
-    expect(isHintWarm('tooltip', 1)).toBe(false);
+    expect(isHintWarm('tooltip', HINT_WARMUP_MS - 1)).toBe(true);
+    expect(isHintWarm('hover-card', HINT_WARMUP_MS - 1)).toBe(true);
+    expect(isHintWarm('tooltip', HINT_WARMUP_MS)).toBe(false);
   });
 
   it('warms previews by previews, apart from tooltips', () => {
@@ -74,11 +76,6 @@ describe('hint registry', () => {
     expect(isHintWarm('preview', 1_000 + PREVIEW_WARMUP_MS - 1)).toBe(true);
     expect(isHintWarm('preview', 1_000 + PREVIEW_WARMUP_MS)).toBe(false);
     expect(isHintWarm('tooltip', 1_001)).toBe(false);
-  });
-
-  it('never warms a hover card, which has no delay', () => {
-    claimHint({}, () => {}, 'hover-card');
-    expect(isHintWarm('hover-card', 0)).toBe(false);
   });
 
   it('ignores a release from a hint that no longer holds the slot', () => {

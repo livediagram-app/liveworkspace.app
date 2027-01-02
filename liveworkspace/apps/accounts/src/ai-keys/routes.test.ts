@@ -18,6 +18,7 @@ import {
   addTeam,
   putKey,
   everythingThatLeft,
+  KEY_ENDING,
 } from './ai-keys-test-kit.ts';
 
 useAiKeys();
@@ -42,7 +43,7 @@ describe('My Work’s key', () => {
     expect(saved.status).toBe(200);
     expect(await saved.clone().json()).toMatchObject({
       key: null,
-      myWork: { key: { provider: 'anthropic', model: 'claude-fable-5-2', hint: '4f2a' } },
+      myWork: { key: { provider: 'anthropic', model: 'claude-fable-5-2', hint: KEY_ENDING } },
     });
     expect(k.providerCalls).toEqual([
       expect.objectContaining({ url: 'https://api.anthropic.com/v1/models/claude-fable-5-2' }),
@@ -51,7 +52,7 @@ describe('My Work’s key', () => {
     expect(row).toMatchObject({
       provider: 'anthropic',
       keyVersion: 1,
-      hint: '4f2a',
+      hint: KEY_ENDING,
       setBy: 'user_ada',
     });
     expect(saved.headers.get('cache-control')).toBe('no-store');
@@ -388,7 +389,7 @@ describe('through an app, by bearer', () => {
     );
     expect(saved.status).toBe(200);
     expect(await (await call('/ai-key', bearer(ADA_TOKEN))).json()).toMatchObject({
-      myWork: { key: { hint: '4f2a' } },
+      myWork: { key: { hint: KEY_ENDING } },
     });
     for (const token of ['tok-guest', 'lwt_0123456789abcdef0123456789abcdef', 'forged']) {
       const read = await call('/ai-key', bearer(token));

@@ -35,7 +35,10 @@ view-only link of the site's own ([One Explorer: contracts](one-explorer-contrac
 - **Fixed** is a flag beside the tab, `liveTabFixed: true`, kept only with a `liveTab`: the frame hides its own tab
   switcher, so every reader stays on that tab. Absent, readers may move between tabs in the frame.
 - The **snapshot** is what the host keeps beside the link, so the element draws without the target: `liveName` (the
-  target's name when it was last seen) and `livePoster` (its picture then, a small raster image).
+  target's name when it was last seen) and `livePoster`, a **coarse picture** of it: at most 16 pixels on its longer
+  side, its colours and where things are, with no shape or letter to read at any size.
+- The target's **picture** is its own preview, asked of the media service as the reader each time it is drawn ("The
+  snapshot picture"). The host never holds it, so each reader sees what their access gives them.
 - An **embed ticket** is a [workbench ticket](../011-workbench/workbench.md#live-embed-tickets) minted for one reader,
   for one target, at the view level, bound to the host app's origin. The frame redeems it for an **embed session**.
 
@@ -43,7 +46,7 @@ view-only link of the site's own ([One Explorer: contracts](one-explorer-contrac
 
 Owner decision (Work Tracker 930, the same answer as [sheet sources](sheet-sources.md)): a live embed opens with **each
 reader's own access to the target**, never a pass. A person who can open the target (its owner, a joined member of its
-team, or someone who opened a live link to it) sees it live; anyone else sees the snapshot made unreadable, "Ask its owner to share it
+team, or someone who opened a live link to it) sees it live; anyone else sees the coarse picture, "Ask its owner to share it
 with you" and **Open in <App>**, and never the target's content.
 
 - The ticket is minted with the reader's own token, on the host app's address, and the workbench service asks the index
@@ -103,8 +106,8 @@ list's: the role first, then the files, in the same rows and ink:
   and drops the code at once. A link with a share password asks the person to open it once first; a revoked or unknown
   link says so.
 
-Picking a file writes the link and a fresh snapshot (the target's name and its preview,
-`GET /api/previews/items/:id`, drawn small, below). Choosing again replaces both. Before that:
+Picking a file writes the link and a fresh snapshot (the target's name and a coarse picture of its preview,
+`GET /api/previews/items/:id`, below). Choosing again replaces both. Before that:
 
 - **A file not yet connected that the person may share** (its owner, or a joined member of its team): Embed File
   connects it one way at the chosen role, exactly as Connect File does, through the same index door and its checks,
@@ -158,12 +161,12 @@ Changing the tab reloads the frame on the new tab with a fresh ticket (`tabId`),
 | The reader                                          | Shown                                                                                                              |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Can open the target, the element on screen          | The target live, read-only, in its app's frame                                                                     |
-| Can open it, the element off screen or over the cap | The snapshot, with the target's app logo and name                                                                  |
-| The page is itself framed                           | The snapshot, with the name and Open ([The frame](#the-frame))                                                     |
-| Cannot open it (no access, or signed out)           | The snapshot unreadable, "You don't have access to <name>.", **Open in <App>**; signed in, **Request Access** too  |
+| Can open it, the element off screen or over the cap | The target's picture, with its app logo and name                                                                   |
+| The page is itself framed                           | The picture, with the name and Open ([The frame](#the-frame))                                                      |
+| Cannot open it (no access, or signed out)           | The coarse picture, "You don't have access to <name>.", **Open in <App>**; signed in, **Request Access** too       |
 | The target is in the Trash or its Archive, or gone  | "This file is no longer there." (an Editor: "Double-click to choose another")                                      |
-| Offline, or the ticket could not be had             | The snapshot, "<name> could not be shown just now.", **Try Again**                                                 |
-| A Community copy, or a Community visitor            | The snapshot alone, with no app or item named and no way to open it                                                |
+| Offline, or the ticket could not be had             | The picture if this page has it, else the coarse one, "<name> could not be shown just now.", **Try Again**         |
+| A Community copy, or a Community visitor            | The coarse picture alone, with no app or item named and no way to open it                                          |
 | A published knowledgebase's visitor (signed out)    | A card: the app logo, the name and **Open in <App>**; the picture only for a file in the knowledgebase's own hands |
 
 **Archived or deleted while it is on screen**: the frame never opens the Explorer (Work Tracker 2121). It shows nothing more
@@ -181,9 +184,15 @@ it then says **Requested**, held for the page so every embed of that file agrees
 to do ("Ask its owner to share it with you"). The host's owner is sent nothing: the request is the reader's own, to
 the target's managers.
 
-For a reader without access the snapshot is unreadable, not just dimmed: drawn with a 24 px blur (wider than any letter
-of a poster at most 480 px wide), so no title or card on it can be read. Readers who can open the target, while the
-frame is loading or after a failure, see it clear or lightly dimmed.
+A reader without access has the coarse picture and nothing finer: it is all the host holds and all they are sent. It
+is drawn softened, so its few blocks read as a wash of the file's colours. Readers who can open the target see its real
+picture at once, clear while the frame is loading and lightly dimmed after a failure, over the coarse one in the same
+box, so nothing flashes or moves as it lands.
+
+**The name is meant to be read.** A host's readers are told which file they cannot open, by its name, because that is
+what they ask its owner for ("You don't have access to <name>") and what its Editors read in the element. It is part of
+what the Editor wrote into the host by embedding the file, as a link's words are. A Community copy names no file, so it
+carries no name either.
 
 **The name row.** The target's app logo, its name and **Live** (a dot, once the frame says hello) sit in a 24 px row
 across the element's top, the frame below it, so they never cover the target's own controls (a plan's tab switcher
@@ -271,11 +280,13 @@ workbench) shows its snapshot and Open only, so two files embedding each other n
 
 ## Snapshots: exports, copies and Community
 
-- **Exports draw the snapshot.** An image, PDF or SVG export, a thumbnail and every server render draw `livePoster`
-  (or the embed's plain card, as any embed exports, when there is none). JSON exports, copies and offline copies keep the
+- **Exports draw the picture.** An image, PDF or SVG export made in the editor draws the target's own picture, asked as
+  the person exporting. A server's render has more readers than one (a thumbnail, a share picture, an agent's preview),
+  so it draws `livePoster`, the coarse one (or the embed's plain card, as any embed exports, when there is none). JSON exports, copies and offline copies keep the
   link: it is not secret, and it opens nothing for a reader without their own access.
-- **Community copies and Community visitors** get the snapshot without the link: `liveItem` is dropped
-  (`redactElementsForCommunity`), so a stranger is told of no other item, and nothing can open it.
+- **Community copies and Community visitors** get the coarse picture without the link or the name: `liveItem` and
+  `liveName` are dropped (`redactElementsForCommunity`), so a stranger is told of no other item, and nothing can open
+  it.
 - **A published knowledgebase** (liveknowledge's [Publish to the
   Web](../../../../liveknowledge/docs/specs/030-knowledgebase/publishing.md#embedded-files-on-the-public-site)) draws
   each embed as a still card, as its pages run no script: the app logo, the name and **Open in <App>**, and a picture
@@ -283,7 +294,7 @@ workbench) shows its snapshot and Open only, so two files embedding each other n
   the index with `POST /app/items/:id/embed-scopes`; any other file shows "Only people with access can see this
   <kind>." in its place. The picture is the file's own vector preview, light and dark, drawn by the media service for
   the knowledgebase ([previews.md "An embedded file's picture"](../006-media/previews.md#an-embedded-files-picture))
-  and served under the site; the element's snapshot picture stands in only when there is none.
+  and served under the site; the element's coarse picture stands in only when there is none.
 - **Agents** read the element as it is stored (the link and the name; the link is no secret) and cannot make one:
   choosing a file is the editor's, where the person's own access is at hand.
 - **No pass code lands anywhere.** No share code is stored on the element, in a snapshot, in an export, in a copy, in a
@@ -291,19 +302,35 @@ workbench) shows its snapshot and Open only, so two files embedding each other n
 
 ## The snapshot picture
 
-`livePoster` is a `data:image/webp` (or `image/jpeg`) URL of the target's preview, drawn at most
-`LIVE_POSTER_MAX_EDGE` (480) pixels on its longer side and at most `LIVE_POSTER_MAX_CHARS` (60,000) characters, else
-left out. It is drawn in the person's appearance when they chose the file, and choosing the file again draws it
-afresh.
+**What is shown.** The target's picture is its preview (`GET /api/previews/items/:id`), asked with the reader's own
+token when the element comes within 200 px of the screen, in the reader's appearance, drawn at most
+`LIVE_POSTER_MAX_EDGE` (480) pixels on its longer side. It stays in the page's memory: one read per file and appearance
+per page load, shared by every embed of the file and by an export, and one that failed is asked again after a minute.
+It is never written into the host, a draft of it or the browser's storage. The preview answers each reader by their
+access at that moment, so someone whose access has ended gets no picture on their next load.
 
-**Kept fresh.** A snapshot drawn only when the file was chosen falls behind the file, and exports, embeds off screen or
-over the cap, and Community copies all show it. So when an Editor's frame says hello (the file live for someone who may
-choose it), the host draws the preview again, in that Editor's appearance, at most once per file per page load (two
-embeds of one file share the one read; one that failed may be asked again after a minute). A picture that differs from the stored one replaces it, outside undo history
-(as a custom colour is), and reaches collaborators as any change does; one that matches writes nothing. Nobody else's
-frame writes: a Participant's, a Viewer's, a link reader's, and a knowledgebase page's while it is read rather than
-edited. An undo past the redraw may bring the earlier picture back, and the next live open draws it again. Only `data:image/webp`, `data:image/jpeg` and `data:image/png`
-are kept; anything else (an SVG, any other URL) is refused by validation, so a poster can never carry a script.
+**What is kept.** `livePoster` is the coarse picture: a PNG data URL of at most `COARSE_PICTURE_MAX_EDGE` (16) pixels a
+side and `COARSE_PICTURE_MAX_CHARS` (2,000) characters, made by averaging the picture down. It is what shows before the
+picture lands, offline, and to anyone the picture is not for. With nothing finer in the host, a save by someone without
+access has nothing to lose: the picture of everyone who can open the file comes from the file.
+
+**Every way in and out keeps to it.** An api still takes an element with a larger `livePoster` from an older page, the
+API, an agent, an import or a copy, and keeps the element without it; the next Editor who sees the file live gives it a
+coarse one. What was stored before this rule reads by it as it is: a document, its history, versions, snapshots and
+undo, a template or a duplicate, a backup or export, a saved Library item, a share picture kept by the media service and
+a room's live messages all go out without a larger one, and no stored document is rewritten for it.
+
+**Kept fresh.** When an Editor's frame says hello (the file live for someone who may choose it), the coarse picture of
+the file as this page read it replaces the stored one when they differ, outside undo history (as a custom colour is),
+and reaches collaborators as any change does; one that matches writes nothing. Nobody else's frame writes: a
+Participant's, a Viewer's, a link reader's, and a knowledgebase page's while it is read rather than edited. An undo past
+the redraw may bring the earlier one back, and the next live open draws it again. Only `data:image/webp`,
+`data:image/jpeg` and `data:image/png` pass validation; anything else (an SVG, any other URL) is refused, so a poster
+can never carry a script.
+
+**A site's file embed** (livesites, "A file shown on a published livesites page" above) keeps no picture either: the
+editor draws it through the site's own link (`/api/previews/share/:code/image.svg`), which everyone who edits the site
+holds, and with the link gone there is none.
 
 ## Security
 
@@ -318,7 +345,7 @@ are kept; anything else (an SVG, any other URL) is refused by validation, so a p
   listed as a pairing, and ending the person's account ends it.
 - **Validation keeps the link and the snapshot narrow.** `liveItem` is exactly `{app, itemId}`, `app` one of
   `LIVE_EMBED_APPS`; `liveTab` exactly `{id, name}`, the id an id's shape and the name at most 200 characters, `liveTabFixed` only `true`;
-  `liveName` is at most 200 characters; `livePoster` is a raster data URL under the cap.
+  `liveName` is at most 200 characters; `livePoster` is a raster data URL under the cap, kept only when it is coarse.
 
 ## Telemetry
 

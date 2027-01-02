@@ -577,6 +577,7 @@ describe('core verbs', () => {
       'livediagram.find_documents',
       'livedocuments.find_documents',
       'liveknowledge.find_documents',
+      'livemanage.find_persons',
       'liveplanner.find_projects',
       'livesites.find_sites',
     ]);
@@ -620,6 +621,22 @@ describe('core verbs', () => {
     ]);
     const capped = await tool('find_items', { kind: 'plan', where: 'trash', limit: 1 });
     expect(capped.structuredContent!.items).toEqual([expect.objectContaining({ ref: 'plan:P1' })]);
+    expect(capped.structuredContent!.more).toContain('plan');
+  });
+
+  it('find_items names the kinds cut at the limit, and only those', async () => {
+    const rows = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `I${i}`, name: 'A' }));
+    answers['livediagram.find_documents'] = () => ({ count: 51, documents: rows(51) });
+    answers['liveplanner.find_projects'] = () => ({ count: 50, projects: rows(50) });
+    const full = (await tool('find_items', { limit: 50 })).structuredContent!;
+    expect(full.count).toBe(100);
+    expect(full.items).toHaveLength(100);
+    expect(full.more).toBe(
+      'Only the first 50 are shown of these kinds, which have more: diagram. ' +
+        'Call find_items again with a narrower query for the rest.',
+    );
+    const asked = calls.filter((c) => c.method === 'tools/call');
+    expect(asked.every((c) => c.args!.limit === 51)).toBe(true);
   });
 
   it('create_item makes a deck from livedocuments’ blank slide deck and answers its ref', async () => {
@@ -721,6 +738,31 @@ describe('core verbs', () => {
       { name: 'Signup', tabs: [{ elements: [] }] },
     ]);
   });
+
+  it('create_item starts a person with a starter, and never with a theme', async () => {
+    await tool('create_item', { kind: 'person', name: 'Ada', template: 'new-starter' });
+    expect(calls.find((c) => c.method === 'tools/call')).toMatchObject({
+      app: 'livemanage',
+      name: 'create_person',
+      args: { name: 'Ada', starter: 'new-starter' },
+    });
+    const themed = await tool('create_item', { kind: 'person', name: 'Ada', theme: 'forest' });
+    expect(themed.content[0]!.text).toContain('style_person');
+  });
+
+  it.each([
+    ['share_item', { ref: 'person:H1', role: 'view' }, /Only a human shares a person/],
+    ['style_item', { ref: 'person:H1', theme: 'forest' }, /style_person/],
+    ['read_item', { ref: 'person:H1', tabId: 'T1' }, /no tabs/],
+  ])(
+    '%s refuses a person what one has no place for, before livemanage is asked',
+    async (name, args, words) => {
+      const refused = await tool(name, args);
+      expect(refused.isError).toBe(true);
+      expect(refused.content[0]!.text).toMatch(words);
+      expect(calls.filter((c) => c.method === 'tools/call')).toEqual([]);
+    },
+  );
 
   it('create_item makes a knowledgebase from a template without tabs', async () => {
     await tool('create_item', {
@@ -937,6 +979,7 @@ describe('everything an app’s MCP offers', () => {
         'show_my_knowledgebase',
         'show_my_plan',
         'show_my_site',
+        'show_my_person',
       ].toSorted(),
     );
     expect(prompts.find((p) => p.name === 'show_my_diagram')!.description).toBe(

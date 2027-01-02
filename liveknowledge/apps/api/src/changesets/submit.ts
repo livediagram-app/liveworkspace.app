@@ -12,6 +12,7 @@ import {
   migrateIncomingTab,
   pageCount,
   withNameFromTitle,
+  withWaiting,
   type Element,
   type Finish,
   type Tab,
@@ -149,6 +150,14 @@ export function withServerRules(
   });
   // An existing page keeps its name unless its Title changed, which it follows (docs/specs/030-knowledgebase/
   // knowledgebases-and-pages.md "Name"): an agent's write_page that retitles a page renames it.
-  if (!stored) return { ...migrated, name: capStoredName(migrated.name, null, 'tab'), elements };
-  return withNameFromTitle(stored.tab, { ...migrated, name: stored.tab.name, elements });
+  const next = withWaiting(
+    {
+      ...migrated,
+      name: stored ? stored.tab.name : capStoredName(migrated.name, null, 'tab'),
+      elements,
+    },
+    stored?.tab ?? null,
+    agent ? null : author.id,
+  );
+  return stored ? withNameFromTitle(stored.tab, next) : next;
 }

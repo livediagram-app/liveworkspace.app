@@ -186,6 +186,15 @@ describe('an embed on a page', () => {
     expect(html).not.toContain('data-f=');
   });
 
+  // Without min-width:0 the frame's ratio sets the picture's width from the card's height, squeezing the words.
+  it('lets a card\u2019s share picture keep its third beside the words', () => {
+    const html = draw(
+      { media: 'embed', embed: { ...web, poster: '/share.png' } },
+      { refuses: new Set([web.url]) },
+    );
+    expect(html).toContain('aspect-ratio:1200/630;min-width:0;min-height:0;--ls-fit:scale-down');
+  });
+
   it('loads our own file as it nears, view only, with Live under it', () => {
     const html = draw({ media: 'embed', embed: file });
     expect(html).toContain('data-near');
@@ -203,7 +212,9 @@ describe('an embed on a page', () => {
     for (const editor of [true, false]) {
       const kept = draw({ media: 'embed', embed }, {}, editor);
       expect(kept).toContain('<b>Zebra Merger</b>');
-      expect(kept).toContain('src="data:image/png;base64,AAAA"');
+      // Asked through the site's own link each time, never from a picture the site holds.
+      expect(kept).toContain('src="/api/previews/share/SITECODE/image.svg"');
+      expect(kept).not.toContain('base64');
       expect(kept).not.toContain('data-ask');
     }
     const page = draw({ media: 'embed', embed });

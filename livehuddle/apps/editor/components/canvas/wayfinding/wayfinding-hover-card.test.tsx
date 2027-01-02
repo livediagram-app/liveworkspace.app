@@ -7,6 +7,16 @@ import type { WayTab } from '@/lib/wayfinding';
 import { createWayfindingStore, type Wayfinding } from './wayfinding-store';
 import { LazyWayfindingPopover } from './wayfinding-panel-parts';
 
+/** Rests the pointer on a control for as long as a hint waits before it opens. */
+const rest = (el: Element) => {
+  vi.useFakeTimers();
+  fireEvent.pointerEnter(el, { pointerType: 'mouse' });
+  act(() => {
+    vi.advanceTimersByTime(800);
+  });
+  vi.useRealTimers();
+};
+
 // docs/specs/009-elements/blueprints/wayfinding.md "Hover card": a wayfinding piece's hover card hides while its
 // panel is open, whether a press or a walk-in opened it, and comes back once the panel closes (Work Item 623).
 
@@ -57,21 +67,20 @@ const draw = (element: ShapeElement, wayfinding?: Wayfinding) =>
     />,
   );
 
-const hover = (name: string) =>
-  fireEvent.pointerEnter(screen.getByRole('button', { name }), { pointerType: 'mouse' });
+const hover = (name: string) => rest(screen.getByRole('button', { name }));
 const leave = (name: string) =>
   fireEvent.pointerLeave(screen.getByRole('button', { name }), { pointerType: 'mouse' });
 const card = () => screen.queryByRole('tooltip');
 
 describe.each([
-  ['Stairs', stairs],
-  ['Elevator 1', elevator],
-])('the %s hover card', (name, piece) => {
+  ['Stairs', stairs, /^Click it, or walk your character on/],
+  ['Elevator 1', elevator, /^Elevator 1: click it or walk in/],
+])('the %s hover card', (name, piece, says) => {
   const id = piece.id;
   it('shows on hover while its panel is closed', () => {
     draw(piece, makeWayfinding());
     hover(name);
-    expect(card()?.textContent).toContain(name);
+    expect(card()?.textContent).toMatch(says);
   });
 
   it('hides while a press has its panel open, and comes back once it closes', () => {
@@ -85,7 +94,7 @@ describe.each([
     expect(screen.queryByRole('dialog', { name })).toBeNull();
     leave(name);
     hover(name);
-    expect(card()?.textContent).toContain(name);
+    expect(card()?.textContent).toMatch(says);
   });
 
   it('hides while a walk-in has its panel open', () => {
@@ -99,7 +108,7 @@ describe.each([
     act(() => w.store.set({ openPanelId: 'other' }));
     leave(name);
     hover(name);
-    expect(card()?.textContent).toContain(name);
+    expect(card()?.textContent).toMatch(says);
   });
 });
 
@@ -114,6 +123,6 @@ describe('the Directory hover card', () => {
     draw(directory);
     fireEvent.click(screen.getByRole('button', { name: 'Directory' }));
     hover('Directory');
-    expect(card()?.textContent).toContain('Directory');
+    expect(card()?.textContent).toContain('every room in this space');
   });
 });

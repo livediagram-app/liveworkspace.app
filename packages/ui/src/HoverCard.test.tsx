@@ -1,26 +1,37 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HoverCard } from './HoverCard';
+import { HINT_OPEN_DELAY_MS } from './hint/hint-constants';
 import { resetHintRegistry } from './hint/hint-registry';
 
-afterEach(() => resetHintRegistry());
+/** Rests the pointer on the control for as long as a hint waits. */
+const hover = (control: Element) => {
+  fireEvent.pointerEnter(control, { pointerType: 'mouse' });
+  act(() => {
+    vi.advanceTimersByTime(HINT_OPEN_DELAY_MS);
+  });
+};
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+  resetHintRegistry();
+});
 
 describe('HoverCard', () => {
-  it('shows its title and description at once on hover, as a white card', () => {
+  it('shows its description on hover, in one line', () => {
     render(
       <HoverCard title="Zoom in" description="Zoom in by 10%.">
         <button type="button" aria-label="Zoom in" />
       </HoverCard>,
     );
-    fireEvent.pointerEnter(screen.getByRole('button'), { pointerType: 'mouse' });
+    hover(screen.getByRole('button'));
     const card = screen.getByRole('tooltip');
     expect(card.dataset.hint).toBe('hover-card');
-    expect(card.textContent).toBe('Zoom inZoom in by 10%.');
-    expect(card.className).toContain('bg-white');
-    expect(card.className.split(' ')).toEqual(
-      expect.arrayContaining(['dark:bg-slate-800', 'dark:border-slate-700']),
-    );
+    expect(card.textContent).toBe('Zoom in by 10%.');
     // Words alone: the pointer goes through to whatever the card covers (Work Tracker 1797).
     expect(card.className).toContain('pointer-events-none');
   });
@@ -40,7 +51,7 @@ describe('HoverCard', () => {
         <button type="button" aria-label="Ask" />
       </HoverCard>,
     );
-    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Ask' }), { pointerType: 'mouse' });
+    hover(screen.getByRole('button', { name: 'Ask' }));
     const card = screen.getByRole('tooltip');
     fireEvent.pointerLeave(screen.getByRole('button', { name: 'Ask' }), { pointerType: 'mouse' });
     expect(card.className).toContain('pointer-events-auto');
@@ -63,7 +74,7 @@ describe('HoverCard', () => {
         <button type="button" aria-label="Explorer" />
       </HoverCard>,
     );
-    fireEvent.pointerEnter(screen.getByRole('button'), { pointerType: 'mouse' });
+    hover(screen.getByRole('button'));
     expect(screen.queryByRole('tooltip')).toBeNull();
     expect(screen.getByRole('button')).toBe(button);
     expect(document.activeElement).toBe(button);
@@ -133,9 +144,9 @@ describe('HoverCard in a second document', () => {
         { container },
       );
       const button = pipDoc.querySelector('button')!;
-      fireEvent.pointerEnter(button, { pointerType: 'mouse' });
+      hover(button);
       const card = pipDoc.querySelector('[role="tooltip"]');
-      expect(card?.textContent).toBe('MuteNobody hears you.');
+      expect(card?.textContent).toBe('Nobody hears you.');
       expect(card?.parentElement).toBe(pipDoc.body);
       expect(document.querySelector('[role="tooltip"]')).toBeNull();
       // Re-placed on the window it shows in: its scroll and resize, not the opener's.
@@ -155,7 +166,7 @@ describe('HoverCard in a second document', () => {
         <button type="button" aria-label="Zoom in" />
       </HoverCard>,
     );
-    fireEvent.pointerEnter(screen.getByRole('button'), { pointerType: 'mouse' });
+    hover(screen.getByRole('button'));
     expect(screen.getByRole('tooltip').parentElement).toBe(document.body);
   });
 });

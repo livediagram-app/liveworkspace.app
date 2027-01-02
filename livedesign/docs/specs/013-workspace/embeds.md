@@ -74,19 +74,21 @@ face (`@liveworkspace/workbench` `LiveEmbedView`) in place of a provider's playe
 - **Choosing.** Placing it opens the **Embed File** dialog at once, and double-clicking it opens it again: the
   role (Editor, Participant, Viewer, as Connect File asks it), then this design's connected files, the person's Recent
   in the five apps and a field for a pasted share link. Picking writes `liveItem` (the file's app and id), `liveName`
-  and `livePoster` (its snapshot). Only an Editor chooses: a Participant and a Viewer see the embed as everyone does,
+  and `livePoster` (a coarse picture of it). Only an Editor chooses: a Participant and a Viewer see the embed as everyone does,
   and the dialog never opens for them.
 - **The role.** The embed is read-only whatever the role. A file the person may share and this design is not yet
   connected to is first connected one way at the role, as Connect File does: a connected tab at the end of the tab
   bar, the way in for readers who cannot open the file themselves. A file they may not share is embedded with no tab.
   Removing either leaves the other.
 - **Each reader's own access.** Every reader sees the file live only with their own access to it, opened read-only in
-  its app's frame; anyone else sees the snapshot made unreadable and **Open in <App>**, with "Ask its owner to share it with you". The embed itself mints no share link; only its tab's connection does, as any connection.
+  its app's frame; anyone else sees its coarse picture and **Open in <App>**, with "Ask its owner to share it with you". The embed itself mints no share link; only its tab's connection does, as any connection.
 - **On screen only.** A frame is asked for only while the element is on screen, at most three at once in the page,
   and given up two seconds after it leaves.
 - **Open** opens the file in its own app in a new browser tab; **Use the file** hands the pointer to the frame, and
   until then the element drags and selects as any other.
-- **Exports draw the snapshot**, and a Community copy keeps the snapshot without the link.
+- **The picture comes from the file**, as the reader may see it: an export made here draws it as the person exporting,
+  and a Community copy keeps the coarse one without the link or the name ([The snapshot
+  picture](../../../../liveworkspace/docs/specs/004-index/live-embeds.md#the-snapshot-picture)).
 
 ## Live embeds of a design
 
@@ -98,4 +100,4 @@ in this embed's look rather than the workbench's (`live=1`, Work Tracker 1386): 
 fitted to its content, with only the tab switcher for several tabs ("What renders" above), and no zoom controls, header, footer
 (Tools, Settings, Inbox), tab bar, palette, panels, Map, tour or Open in livedesign badge, as the host's own row holds
 **Open**. A developer tool's workbench (no `live=1`) keeps the workbench's chrome. A reader without their own access never
-reaches this frame: the host shows its snapshot instead.
+reaches this frame: the host shows its picture instead.

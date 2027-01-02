@@ -53,11 +53,12 @@ const NONE: readonly ItemListedRule[] = [];
 /** Said in place of turning on a rule that could never run: its time can pass between the draw and the press. */
 export const TIME_PASSED = 'Its time has passed, so it can’t run. Pick a new time.';
 
+/** A change that never landed. */
+export const NOT_SAVED = 'Couldn’t save this. Check your connection and try again.';
+
 /** Why a change was refused, in words; a request that never landed says to try again. */
 export const changeErrorWords = (error: unknown): string =>
-  error instanceof AutomationRefusal
-    ? refusalWords(error, 'site')
-    : 'Couldn’t save this. Check your connection and try again.';
+  error instanceof AutomationRefusal ? refusalWords(error, 'site') : NOT_SAVED;
 
 export function useShortcutRules(): ShortcutRules | null {
   const access = useAutomationsAccess();

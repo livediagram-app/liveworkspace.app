@@ -3,26 +3,17 @@
 // Trash are the index's (liveworkspace/docs/specs/004-index/one-explorer.md); the doors an API client still calls for those are
 // answered from it (project-index-routes.ts).
 
+import { teamsWithGrant } from '@liveworkspace/api-kit/redact-item';
+import {
+  createItemDoors,
+  createItemStart,
+  createItemTabs,
+} from '@liveworkspace/api-core/routes/item-doors';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import { tabKindOf } from '@liveplanner/project';
-import {
-  createItemGrant,
-  dropRefusedCreate,
-  itemSourceOf,
-  itemTabsOf,
-  itemTabsRequest,
-  itemTabsResponse,
-  type ItemCreateRequest,
-  forgetPutAwayGrant,
-  itemAgentOf,
-} from '@liveworkspace/index-app';
+import { itemTabsRequest } from '@liveworkspace/index-app';
 import { capStoredName } from '@liveworkspace/api-kit/stored-name';
-import {
-  INDEX_GRANT_HEADER,
-  indexIntentOf,
-  readCreationIntent,
-  readMarkUsed,
-} from '@liveplanner/api-schema';
+import { indexIntentOf, readCreationIntent } from '@liveplanner/api-schema';
 import { getProject, readReorderEntries, reorderTabs } from '../db';
 import { badRequest, CORS_HEADERS, forbidden, json, notFound, projectTrashed } from '../responses';
 import {
@@ -44,7 +35,7 @@ import { notifyMilestone } from '../email/notifications';
 import { initPlan, readPlanMeta, readPlanTabs, renamePlan } from '../plan-room/plan-content';
 import { identityOf } from '../plan-room/plan-route';
 import { planRoom } from '../plan-client';
-import { indexFor, indexService, linkCodeOf } from '../index-service';
+import { indexFor, indexService } from '../index-service';
 import { handleProjectIndexRoutes, handleProjectList } from './project-index-routes';
 import { resolvePlanGrant } from './plan-grant';
 import {
@@ -60,199 +51,64 @@ import {
 } from './context';
 import { intentRejected, createProject } from './project-create';
 
-function isPlanContext(ctx: RouteContext): ctx is PlanRouteContext {
-  return 'PLAN_DB' in ctx.env;
-}
+// /api/projects in the worker: @liveworkspace/api-core's (routes/item-doors.ts), which settles who asks and hands the
+// request to the plan's own Durable Object.
+export const handleProjects = createItemDoors({
+  collection: 'projects',
+  noun: 'project',
+  responses: { json, badRequest, notFound },
+  isInItem: (ctx: RouteContext): ctx is PlanRouteContext => 'PLAN_DB' in ctx.env,
+  answerInItem: (ctx: PlanRouteContext) => handlePlanRequest(ctx),
+  handleList: (ctx) => handleProjectList(ctx),
+  doors: [(ctx) => handleProjectIndexRoutes(ctx), (ctx) => handleProjectRoomRoutes(ctx)],
+  requireOwner,
+  readBody,
+  indexService,
+  indexFor,
+  grantCallerOf,
+  resolveGrant: resolvePlanGrant,
+  agentHeaders: AGENT_HEADERS,
+  route: (ctx, projectId) => planRoom(ctx.env, projectId).route(ctx.request, identityOf(ctx)),
+  renamesAtIndex: (ctx) => !!(ctx.token || ctx.workbench),
+  intentOf: (body, projectId) => {
+    const given = body.intent === undefined ? null : readCreationIntent(body.intent);
+    if (given && !given.ok) return intentRejected();
+    return indexIntentOf(given ? given.intent : seedIntentOf(body.tabs, projectId));
+  },
+});
 
-// The longest plan id the worker names a Durable Object by. Ids are UUIDs; this only stops a hostile create from
-// naming objects with megabyte ids.
-const MAX_PLAN_ID = 200;
+// A plan the index knows that nothing has started yet starts on its first read, as the owner the grant names.
+const startedProject = createItemStart<PlanRouteContext, ProjectDTO>({
+  collection: 'projects',
+  idKey: 'projectId',
+  getItem: (...args) => getProject(...args),
+  init: (env, projectId, started) =>
+    initPlan(env, projectId, {
+      ...started,
+      source: null,
+      opensIn: null,
+      tabKind: null,
+      templateFamily: null,
+    }),
+  // A visitor, signed in or not, is never recorded as the owner.
+  startsAsLinkPerson: false,
+  notifyMilestone: (...args) => notifyMilestone(...args),
+});
 
-// /api/projects in the worker. The list and the index's doors (delete, copy, share) are answered from the index;
-// the realtime room's ticket and upgrade here; everything else about one plan, a create included, runs inside that
-// plan's Durable Object (docs/specs/015-api/api.md "Storage"), with the caller's identity and the index's grant as
-// settled here.
-export async function handleProjects(ctx: RouteContext): Promise<Response> {
-  const { request, segments } = ctx;
-  if (segments[1] !== 'projects') return notFound();
-  if (isPlanContext(ctx)) return handlePlanRequest(ctx);
-  if (segments.length === 2 && request.method === 'GET') return handleProjectList(ctx);
-  const indexResp = await handleProjectIndexRoutes(ctx);
-  if (indexResp) return indexResp;
-  const roomResp = await handleProjectRoomRoutes(ctx);
-  if (roomResp) return roomResp;
-  return forwardToPlan(ctx);
-}
-
-// Hand a request about one plan to its Durable Object, with the index's grant on it. A create names its plan in
-// the body, read here from a copy so the request goes on whole.
-async function forwardToPlan(ctx: RouteContext): Promise<Response> {
-  const { request, segments } = ctx;
-  let planId = segments[2] ?? '';
-  let grant: Awaited<ReturnType<typeof resolvePlanGrant>>;
-  // Whether the index made the item for this create, to purge it when the room refuses the create.
-  let madeNow = false;
-  let renamedTo: string | null = null;
-  // Where the index filed an API client's create, for its answer.
-  let filed: { folderId: string | null; teamId: string | null } | null = null;
-  // An API client's create that is a use of the plan (docs/specs/015-api/api.md "Marking a project used").
-  let marksUse = false;
-  if (segments.length === 2) {
-    if (request.method !== 'POST') return notFound();
-    const read = await readBody({ ...ctx, request: request.clone() });
-    if (read instanceof Response) return read;
-    const owner = requireOwner(ctx);
-    if (owner instanceof Response) return owner;
-    const { id: named, name } = read;
-    if (typeof named !== 'string' || !named || typeof name !== 'string') {
-      return badRequest('missing id/name');
-    }
-    planId = named;
-    if (planId.length > MAX_PLAN_ID) return notFound();
-    if (request.headers.get(INDEX_GRANT_HEADER)) {
-      grant = await resolvePlanGrant(ctx, planId);
-    } else {
-      // An API client's create (no grant): the index makes the item under the id the client minted, and the plan
-      // opens with the grant that comes back. The id already taken is the same client re-committing its own plan:
-      // the grant it holds decides (@liveworkspace/index-app createItemGrant).
-      const create = createRequestOf(read, planId);
-      if (create instanceof Response) return create;
-      const made = await createItemGrant(
-        indexService,
-        ctx.env,
-        request,
-        grantCallerOf(ctx),
-        planId,
-        // The agent an API client's create was made by, for History (Work Tracker 1381).
-        { ...create, agent: itemAgentOf(request, ctx.token, AGENT_HEADERS) ?? undefined },
-        (body, status) => json(body, { status }),
-      );
-      if (made instanceof Response) return made;
-      grant = made?.grant ?? null;
-      // The index made the item now: a making (an id it already held is a re-commit, which is none).
-      madeNow = Boolean(made?.item);
-      if (made?.item) {
-        filed = { folderId: made.item.folderId, teamId: made.item.teamId };
-        const making = readMarkUsed(read.markUsed);
-        marksUse = making.ok && making.markUsed;
-      }
-    }
-  } else {
-    if (!planId || planId.length > MAX_PLAN_ID) return notFound();
-    grant = await resolvePlanGrant(ctx, planId);
-    // An API client's rename is the index's title too; the editor renames there itself.
-    if (segments.length === 3 && request.method === 'PUT' && (ctx.token || ctx.workbench)) {
-      const body = await readBody({ ...ctx, request: request.clone() });
-      if (!(body instanceof Response) && typeof body.name === 'string') renamedTo = body.name;
-    }
-  }
-  if (grant instanceof Response) return grant;
-  const res = await planRoom(ctx.env, planId).route(request, identityOf({ ...ctx, grant }));
-  if (madeNow)
-    await dropRefusedCreate(indexService, ctx.env, grantCallerOf(ctx), planId, res.status);
-  // A grant the room refused as put away is dropped, so the next call asks the index (Work Tracker 1323).
-  forgetPutAwayGrant(indexService, request, grantCallerOf(ctx), planId, res);
-  // Making it is a use for the caller, recorded at the index beside the create as the editor records its own; never
-  // waited on. The room's 400 for a markUsed that is not a boolean made nothing, so it records nothing.
-  if (marksUse && res.status === 201) {
-    const client = indexFor(ctx.env, grantCallerOf(ctx));
-    if (client)
-      ctx.waitUntil?.(
-        client.recordOpen(planId, null).catch((err: unknown) => {
-          console.warn('[projects] use not recorded', { planId, error: String(err) });
-        }),
-      );
-  }
-  if (renamedTo !== null && res.ok) {
-    const title = capStoredName(renamedTo, null, 'project');
-    const client = indexFor(ctx.env, grantCallerOf(ctx));
-    if (title && client)
-      ctx.waitUntil?.(
-        client.updateItem(planId, { title }).catch((err: unknown) => {
-          console.warn('[index] rename failed', { planId, error: String(err) });
-        }),
-      );
-  }
-  // An API client's create answers where the index filed it (the MCP names the folder it landed in).
-  if (filed && res.status === 201) {
-    const answer = await res.json<{ project?: ProjectDTO | null }>();
-    if (answer.project) answer.project = { ...answer.project, ...filed };
-    return json(answer, { status: 201 });
-  }
-  return res;
-}
-
-// What an API client's create (POST /api/projects without a grant) asks the index for: the plan's title, where it
-// is filed (a folder or team named, else the index's default folder for its intent), its intent and provenance.
-// The intent is the one the plan records: the body's, else its first seeded tab's. A malformed intent refuses the
-// create before the index makes anything.
-function createRequestOf(
-  body: Record<string, unknown>,
-  planId: string,
-): ItemCreateRequest | Response {
-  const given = body.intent === undefined ? null : readCreationIntent(body.intent);
-  if (given && !given.ok) return intentRejected();
-  const intent = given ? given.intent : seedIntentOf(body.tabs, planId);
-  const title =
-    capStoredName(typeof body.name === 'string' ? body.name : '', null, 'project') || undefined;
-  return {
-    ...(title ? { title } : {}),
-    // Left out, the index files it by its intent's default folder; a folder or team named is where it goes.
-    ...(typeof body.folderId === 'string' || body.folderId === null
-      ? { folderId: body.folderId }
-      : {}),
-    // Null is the caller's own space, on purpose; left out, it is their default space.
-    ...(typeof body.teamId === 'string' || body.teamId === null ? { teamId: body.teamId } : {}),
-    intent: indexIntentOf(intent),
-    source: itemSourceOf(body.source),
-  };
-}
-
-// A plan the index knows (the caller holds its grant) that nothing has started yet (a copy, or an item made in
-// the Explorer and opened before its content was written) starts on its first read, as the owner the grant names
-// (the index decides the owner, docs/specs/015-api/api.md "Storage"). A grant from before the index named it falls
-// back to its person, unless that person came in through a share link: a visitor, signed in or not, is never
-// recorded as the owner. Null when there is no grant to start it with, or no owner to start it as.
-async function startedProject(ctx: PlanRouteContext, id: string): Promise<ProjectDTO | null> {
-  const found = await getProject(ctx.env, id);
-  if (found) return found;
-  const grant = ctx.grant;
-  if (!grant || grant.item !== id) return null;
-  const ownerId = grant.owner ?? (linkCodeOf(grant.sub) || grant.shareCode ? null : grant.sub);
-  if (!ownerId) return null;
-  const now = Date.now();
-  await initPlan(ctx.env, id, {
-    name: 'Untitled',
-    ownerId,
-    teamId: grant.team,
-    source: null,
-    opensIn: null,
-    tabKind: null,
-    templateFamily: null,
-    savedAt: now,
-    createdAt: now,
-  });
-  console.info('[projects] started on open', { projectId: id });
-  if (ownerId === grant.sub) ctx.waitUntil?.(notifyMilestone(ctx.env, ownerId));
-  return getProject(ctx.env, id);
-}
-
-// /api/projects/<id>/tabs: the plan's tabs alone, `{ tabs: [{ id, name, kind }] }` (@liveworkspace/index-app
-// tabs.ts), for the Share dialog's tab picker on liveworkspace.app, which would otherwise read the whole plan. Gated
-// like a read: a miss is 404; a tab's share link sees its own tab alone. The kind is the plan's word for the tab
-// (board, sheet, dashboard, form, or diagram for an ordinary tab). A Community post's link lists every tab.
-async function projectTabs(ctx: PlanRouteContext, id: string): Promise<Response> {
-  const grant = await gateGrant(ctx, id, null, null, COMMUNITY_CONTENT);
-  if (!grant) return notFound();
-  const rows = await readPlanTabs(ctx.env, id);
-  if (rows.length === 0 && !(await readPlanMeta(ctx.env, id))) return notFound();
-  const tabs = rows.map((r) => ({
-    id: r.id,
-    name: r.name,
-    kind: tabKindOf({ kind: r.kind ?? undefined }),
-  }));
-  return itemTabsResponse(itemTabsOf(tabs, grant.tabScope), CORS_HEADERS);
-}
+// The plan's tabs alone, for the Share dialog's tab picker on liveworkspace.app.
+const projectTabs = createItemTabs<PlanRouteContext>({
+  gateGrant,
+  passes: COMMUNITY_CONTENT,
+  readTabs: async (env, projectId) =>
+    (await readPlanTabs(env, projectId)).map((r) => ({
+      id: r.id,
+      name: r.name,
+      kind: tabKindOf({ kind: r.kind ?? undefined }),
+    })),
+  isStarted: async (env, projectId) => (await readPlanMeta(env, projectId)) !== null,
+  notFound,
+  corsHeaders: CORS_HEADERS,
+});
 
 // Everything about one plan, inside its Durable Object (plan-room/plan-route.ts).
 export async function handlePlanRequest(ctx: PlanRouteContext): Promise<Response> {
@@ -285,7 +141,7 @@ export async function handlePlanRequest(ctx: PlanRouteContext): Promise<Response
       // (docs/specs/025-community/community.md "Viewing a post's plan"); a tab-scoped visitor
       // (docs/specs/013-workspace/tab-scoped-share-links.md) sees the other tabs locked.
       const caller = ctx.resolveOwner();
-      const reader = redactProjectForReader(d, caller, ctx.teams);
+      const reader = redactProjectForReader(d, caller, teamsWithGrant(ctx.teams, ctx.grant));
       // Its space's own read carries the post's state, for the header's Public badge after a reload.
       const seen =
         caller !== null && grant.shareCode === null
@@ -333,7 +189,9 @@ export async function handlePlanRequest(ctx: PlanRouteContext): Promise<Response
       if (ctx.token && liveDoc && (name !== existing.name || order))
         ctx.waitUntil?.(relayProjectRename(env, id, liveDoc.name, liveDoc.tabs));
       return json({
-        project: liveDoc ? redactProjectForReader(liveDoc, owner, ctx.teams) : liveDoc,
+        project: liveDoc
+          ? redactProjectForReader(liveDoc, owner, teamsWithGrant(ctx.teams, ctx.grant))
+          : liveDoc,
       });
     }
   }

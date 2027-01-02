@@ -3,6 +3,7 @@
 import { inTeamNow } from '../fresh-teams';
 import {
   FILE_KIND,
+  isPrivateFile,
   isApp,
   type App,
   ITEM_SOURCES,
@@ -50,9 +51,12 @@ export async function askedPlace(
   const teamId = (body.teamId as string | null | undefined) ?? null;
   let place: Place;
   let folderId = (body.folderId as string | null | undefined) ?? null;
-  // A file kept in this browser until now was theirs alone, and stays so where it names no place.
+  // A file kept in this browser until now was theirs alone, and a private one is never put where others read it because
+  // nothing said where. Each stays theirs where it names no place.
   const kept =
-    body.synced === true && teamId === null && folderId === null
+    (body.synced === true || (app !== null && isPrivateFile(app))) &&
+    teamId === null &&
+    folderId === null
       ? await ownPlace(env, person)
       : null;
   // No place named (no `folderId` key, no team) and an intent: the person's default folder for it, if any.

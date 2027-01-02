@@ -68,6 +68,12 @@ const APP_LEVEL_BLURBS: Partial<Record<ItemApp, Partial<Record<Level, string>>>>
   liveknowledge: {
     participate: 'Writes and verifies pages. Can’t change the style or review period.',
   },
+  // Every level reads the whole of a person's file, so each says so (livemanage's sharing.md).
+  livemanage: {
+    edit: 'Reads everything, and adds or changes records and reviews.',
+    participate: 'Reads everything. Adds comments and ticks their own actions.',
+    view: 'Reads everything. Can’t comment or change a thing.',
+  },
 };
 
 /** A level's blurb for an app: its own words, or the shared one. */

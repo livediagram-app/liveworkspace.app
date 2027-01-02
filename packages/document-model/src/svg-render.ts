@@ -209,8 +209,8 @@ export function boxedNeedsSvgRaster(
   // An accent edge (docs/specs/008-canvas/accent-edge.md) is a clipped bar only the SVG draws.
   if (resolvedAccentEdge(el)) return true;
   if (el.type === 'table' || el.type === 'freehand') return true;
-  // A live embed's snapshot is a data URL of its own, never one of the tab's pictures the drawers are handed.
-  if (el.type === 'video' && el.livePoster) return true;
+  // A live embed's picture (the file's own, or its coarse one) is drawn by the SVG alone.
+  if (el.type === 'video' && (el.liveItem || el.livePoster)) return true;
   // A picture's hero caption card (svgHeroCaption) is drawn by the SVG alone.
   if (el.type === 'image' && el.heroCaption) return true;
   // A linked file's frame, and the box that stands for one (svgLinkedFile), too.

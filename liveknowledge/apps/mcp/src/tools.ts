@@ -85,6 +85,7 @@ export function registerTools(server: McpServer, env: Env): void {
     const found = await searchDocuments(clientFor(env, token), args.query, args.limit ?? 20, {
       archived: args.archived,
       archivedIn: args.archivedIn,
+      shared: args.shared,
     });
     const matched = found.map((d) => ({ ...d, url: deepLink(env, d.id) }));
     return textResult({

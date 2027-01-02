@@ -34,16 +34,16 @@ const OTHER_APPS = [
   'livedocuments',
   'livedesign',
   'liveknowledge',
+  'livemanage',
 ] as const;
 
 describe('each app keeps its own key', () => {
   it.each(Object.keys(APP_APPEARANCE_KEYS) as AppName[])(
     "names %s's key as its UI package does",
     (app) => {
-      const source = readFileSync(
-        join(REPO, app, 'packages/ui/src/appearance/appearance-storage.ts'),
-        'utf8',
-      );
+      // livemanage keeps the key and its boot script in one module.
+      const file = app === 'livemanage' ? 'appearance.ts' : 'appearance/appearance-storage.ts';
+      const source = readFileSync(join(REPO, app, 'packages/ui/src', file), 'utf8');
       expect(source).toContain(`APPEARANCE_STORAGE_KEY = '${APP_APPEARANCE_KEYS[app]}'`);
     },
   );

@@ -12,6 +12,7 @@ import {
 import { localHostsOn, type Env } from './env';
 import { readAcrossSandbox, securityHeaders, withFrames } from './headers';
 import { addressOf, atSiteRoot, hostnameOf, type Address } from './hostname';
+import { isExampleSite, serveExample } from './examples';
 import { lookupHost, lookupSite } from './lookup';
 import { serveFont, serveMedia } from './media';
 import { noSitePage, reportPage, unavailablePage, unpublishedPage } from './pages';
@@ -80,7 +81,10 @@ export async function handle(request: Request, env: Env, ctx: Ctx): Promise<Resp
       status: 301,
       headers: { Location: `${address.prefix}/${url.search}`, 'Cache-Control': 'no-store' },
     });
-  const answer = await answerSite(atSiteRoot(request, address.prefix), env, ctx, address, request);
+  const atRoot = atSiteRoot(request, address.prefix);
+  const answer = isExampleSite(address.name)
+    ? await serveExample(atRoot, address.name, securityHeaders(true, url.protocol === 'https:'))
+    : await answerSite(atRoot, env, ctx, address, request);
   const out = await underPrefix(answer, address.prefix, request.method);
   // The page is sandboxed (headers.ts): its own scripts read JSON from an opaque origin.
   if (!readAcrossSandbox(out.headers.get('content-type'))) return out;

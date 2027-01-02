@@ -1,10 +1,16 @@
 // The design verbs that read (docs/specs/015-api/cli.md "Commands").
 
 import { z } from 'zod';
-import { defineVerb } from '../define';
+import { defineVerb, VerbRefusal } from '../define';
 import { ARCHIVED_READ_MAX } from '@liveworkspace/agent-verbs/verbs/archive';
-import { listAllDesigns, searchDesigns, type FoundDesign } from '../find-designs';
+import { listAllDesigns, searchDesigns, sharedDesigns, type FoundDesign } from '../find-designs';
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
+import {
+  libraryColumn,
+  sharedFlag,
+  sharedRowOf,
+  sharedRowShape,
+} from '@liveworkspace/agent-verbs/listing';
 import { readTrash, namesMatching } from '@liveworkspace/agent-verbs/trash';
 import { columns, day, designOf, LIST_DEFAULT_LIMIT, LIST_MAX_LIMIT, moreLine } from './shared';
 
@@ -16,6 +22,7 @@ const listedDesign = z.object({
   updated: z.string(),
   // In the Trash: how long until it is purged.
   purges: z.string().optional(),
+  ...sharedRowShape,
 });
 type ListedDesign = z.infer<typeof listedDesign>;
 
@@ -30,6 +37,7 @@ function designRows(
     name: d.name,
     library: d.library,
     updated: day(d.updatedAt),
+    ...sharedRowOf(d),
   }));
 }
 
@@ -49,7 +57,7 @@ function designListText({
       designs.map((d) => [
         d.ref,
         JSON.stringify(d.name),
-        d.library,
+        libraryColumn(d),
         d.purges ? `deleted ${d.updated} · purged in ${d.purges}` : d.updated,
       ]),
     ),
@@ -79,6 +87,7 @@ export const designLs = defineVerb({
       .boolean()
       .optional()
       .describe('List what is archived instead, in every space you are in'),
+    shared: sharedFlag,
     team: z
       .string()
       .optional()
@@ -96,7 +105,22 @@ export const designLs = defineVerb({
     query: z.string().optional(),
   }),
   listKey: 'designs',
-  run: async (ctx, { query, limit, archived: everywhere, team, trash }) => {
+  run: async (ctx, { query, limit, archived: everywhere, team, trash, shared }) => {
+    if (shared) {
+      if (everywhere || team !== undefined || trash)
+        throw new VerbRefusal({
+          status: 400,
+          code: 'usage',
+          message: '--shared goes with none of --archived, --team and --trash',
+          hint: 'livedesign design ls --shared',
+        });
+      const found = await sharedDesigns(ctx.api, query);
+      return {
+        designs: designRows(found.slice(0, limit), shortestUniquePrefixes(found.map((d) => d.id))),
+        more: Math.max(0, found.length - limit),
+        ...(query ? { query } : {}),
+      };
+    }
     const archived = everywhere || team !== undefined;
     if (trash) {
       const trashed = await readTrash(ctx.api, ctx.now());

@@ -23,6 +23,7 @@ const SCANNED = [
     'livehuddle',
     'liveknowledge',
     'livesites',
+    'livemanage',
   ].map((p) => `${p}/apps`),
 ];
 // The help centre's illustrations draw pictures of dialogs, not dialogs.
@@ -48,11 +49,15 @@ const ALLOWED: Readonly<Record<string, string>> = {
   // Their header is drawn by a part in another file that wears the hero.
   'packages/explorer/src/library/HistoryDialog.tsx':
     'its header is HistoryParts’ HistoryHeader, which wears the hero',
+  'livemanage/apps/editor/components/settings/SettingsDialog.tsx':
+    'its header is settings-ui’s SettingsView, which wears the hero',
   'packages/workbench/src/components/dialogs/EditorSettingsDialog.tsx':
     'its header is settings-ui’s SettingsView, which wears the hero',
   // Not one of the apps' screens: a quick question, a popover, a drawer, a menu, a page or a view of its own.
   'packages/workbench/src/components/dialogs/DeleteAccountDialog.tsx':
     'a confirm: a quick question with no close, as ConfirmDialog is',
+  'packages/subscription-ui/src/provider/SubscribedNotice.tsx':
+    'the “You’re on Pro” card, kept as it was designed: its badge and title are its head (subscription.md “Back from the checkout”)',
   'liveknowledge/apps/editor/components/ask/AskGate.tsx':
     'a gate: a short message saying why Ask is closed, with its one way on, as a confirm is',
   'liveknowledge/apps/editor/components/required-reading/ReadingSetupPanel.tsx':
@@ -75,6 +80,8 @@ const ALLOWED: Readonly<Record<string, string>> = {
     'Compare Versions: a screen over the editor with its own toolbar, not a modal',
   'liveplanner/apps/editor/components/roadmap/public/RoadmapDialogShell.tsx':
     'the public roadmap page’s dialogs, in that page’s own look for its visitors',
+  'livemanage/apps/editor/components/new/NewPerson.tsx':
+    'New Person: its head is the person’s own banner, the approved design (Work Tracker 2004)',
   'liveplanner/apps/editor/components/plan/ItemPanel.tsx':
     'the card itself: its title is the card’s title field',
   'liveplanner/apps/editor/components/card-photo/CardPhotoDialog.tsx':

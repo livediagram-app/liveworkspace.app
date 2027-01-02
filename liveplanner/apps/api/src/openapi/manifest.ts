@@ -273,7 +273,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'projects',
     tag: 'Plans',
     summary:
-      "List the caller's plans (metadata only, no tab contents); archived=1 lists what is archived instead, in every space they are in, or with team=<id> or team=personal in that one alone.",
+      "List the caller's plans (metadata only, no tab contents); archived=1 lists what is archived instead, in every space they are in, or with team=<id> or team=personal in that one alone; shared=1 lists what others shared with them instead, each with the caller's role and its ownerName.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     responseSchema: {
@@ -1047,7 +1047,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'projects',
     tag: 'Plans',
     summary:
-      "The card types the plan's boards show, each with the columns its cards can be seen in: { types: [{ id, label, columns: [{ status, name }] }] }. Where another app may make cards (a livesites Contact form's Send Answers To Plan). An Editor of the whole plan.",
+      "The card types the plan's boards show, each with the columns its cards can be seen in: { types: [{ id, label, columns: [{ status, name }] }] }. Where another app may make cards (a livesites Contact form's Where Answers Go, Plan). An Editor of the whole plan.",
     auth: 'guest-or-clerk',
     statuses: [200, 403, 404, 405],
   },

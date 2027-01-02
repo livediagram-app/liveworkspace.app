@@ -1,6 +1,6 @@
 // POST /api/internal/site-contact (docs/specs/015-api/api.md "Internal"): a published livesites Contact form's card,
-// from livesites's api with its key (LIVEPLANNER_KEY_LIVESITES), never a person's identity. `owner` is the person who
-// chose the plan for the form (livesites's `sendTo.chosenBy`, else the site's owner), who must still edit the plan
+// from livesites's api with its key (LIVEPLANNER_KEY_LIVESITES), never a person's identity. `owner` is the author
+// of the form's rule (livesites's Enquiries), who must still edit the plan
 // whole (person/grant-now.ts: the index's grant for them with the teams accounts has them in now, asked on every
 // message): a plan they lost, one of a team they left, or one in the Trash, takes nothing.
 // Then the plan's room makes one card in the type and status the site chose.

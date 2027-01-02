@@ -38,7 +38,7 @@ export function escapeStep(
  *  the canvas's keys leave it alone there. */
 export function panelOwnsKey(target: EventTarget | null): boolean {
   if (typeof Element === 'undefined' || !(target instanceof Element)) return false;
-  return target.closest('[data-floating-panel], [role="dialog"]') !== null;
+  return target.closest('[data-floating-panel], [role="dialog"], [role="menu"]') !== null;
 }
 
 /** Whether `target` is a field or words being typed into: no canvas key acts there. */

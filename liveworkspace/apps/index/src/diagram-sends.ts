@@ -10,6 +10,7 @@
 
 import { APP_ITEMS } from '@liveworkspace/sites';
 import {
+  isPrivateFile,
   DIAGRAM_FROM_GRAPH_PATH,
   DIAGRAM_SEND_DIAGRAMS_CHECKED_MAX,
   DIAGRAM_SEND_READ_MAX,
@@ -89,6 +90,7 @@ export async function handleDiagramSends(ctx: PersonContext): Promise<Response> 
   // The source: the person's own read, any level.
   const source = await loadAppItem(env, ask.source.itemId, { person, share: null }, 'view');
   if (source instanceof Response) return source.status === 403 ? notFound() : source;
+  if (isPrivateFile(source.row.app)) return badRequest('private_file');
   if (source.row.app !== ask.source.app) return badRequest();
 
   // An existing diagram: the person's own edit on the whole of it, in livediagram, not put away.

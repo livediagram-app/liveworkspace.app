@@ -13,7 +13,7 @@ import {
 import { z } from 'zod';
 import { themeIdSchema } from '@liveworkspace/agent-verbs/mcp/theme-id';
 import { addTabFolder } from './tab-folder-tools';
-import { findArchived, findArchivedIn } from './archive-tools';
+import { findArchived, findArchivedIn, findShared } from './archive-tools';
 import {
   FIND_QUERY_MAX_LENGTH,
   REF_INPUT_MAX_LENGTH,
@@ -719,9 +719,11 @@ export const findDocumentsShape = {
     .describe(
       "Only documents whose name, or whose folder's name, contains each word of this text (any case).",
     ),
-  limit: z.number().int().min(1).max(50).optional().describe('Max results (default 20).'),
+  // 51: find_items shows at most 50 and asks for one more, to say when there is more (liveworkspace's mcp.md).
+  limit: z.number().int().min(1).max(51).optional().describe('Max results (default 20).'),
   archived: findArchived,
   archivedIn: findArchivedIn,
+  shared: findShared,
 };
 
 // What read_document fits every view to unless told otherwise (docs/specs/024-agents/document-views.md
@@ -732,7 +734,7 @@ export const READ_DOCUMENT_DEFAULT_BUDGET = 8000;
 const EDITS_MAX_CHARS = 40_000;
 
 export const readDocumentShape = {
-  documentId: z.string().describe('The document id (from find_documents).'),
+  documentId: z.string().describe('The document id (from find_documents), or a share link.'),
   tabId: z.string().optional().describe('Which tab to read; defaults to the first.'),
   view: z
     .enum(TAB_VIEW_NAMES)

@@ -255,6 +255,7 @@ it('lets any admin open the billing page of one it couldn’t work out, as befor
     manage: true,
     addCard: false,
     chargedFrom: null,
+    cancel: false,
     takenOn: false,
   });
 });

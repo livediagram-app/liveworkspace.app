@@ -54,7 +54,7 @@ export default function FolderWidget({
   onRemove: () => void;
   className?: string;
 }) {
-  const { client, overlay, epoch, folders, spaceName, navigate, only } = useExplorer();
+  const { client, overlay, epoch, folders, spaceName, navigate, only, returns } = useExplorer();
   const folder = folders.byId.get(folderId) ?? null;
   const gone = !folder && !folders.loading && !folders.error;
   const wide = look === 'wide';
@@ -68,6 +68,7 @@ export default function FolderWidget({
     overlay,
     belongs: list?.belongs,
     epoch,
+    fresh: returns,
     enabled: !gone,
   });
   const elsewhere = useFolderElsewhere(

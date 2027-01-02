@@ -144,7 +144,9 @@ export function KnowledgeViewTabs() {
               <HoverCard
                 title={off ? `${label} Needs Syncing` : label}
                 description={off ? OFFLINE_VIEW_WHY : about}
-                {...(off ? { action: <SyncKnowledgebaseButton />, pressWithText: true } : {})}
+                {...(off
+                  ? { titled: true, action: <SyncKnowledgebaseButton />, pressWithText: true }
+                  : {})}
                 className="min-w-0"
               >
                 {/* Off, the link goes nowhere: a press opens the card that says why and holds Sync Knowledgebase. */}

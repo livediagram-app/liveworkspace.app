@@ -90,6 +90,7 @@ describe('parsing', () => {
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livemanage',
       'Files',
     ]);
     const match = compileLens(lens, 0, { text: false });

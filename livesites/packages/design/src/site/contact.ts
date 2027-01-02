@@ -1,11 +1,10 @@
 // A Contact section's form (docs/specs/030-site/section-library.md "Contact", "Where the answers go"; docs/specs/
 // 040-publishing/hosting.md "Contact answers"): on the published site its fields post to the site's own address,
-// `/_contact/<section id>`, and the host passes them to the api, which emails them to the site owner's verified
-// account email or makes one card in a liveplanner plan. Which of the two is the section's `sendTo`, read here; the
-// build's `_host/contact.json` (never served) names each form's fields and destination, so a post can choose
-// nothing itself.
+// `/_contact/<section id>`, and the host passes them to the api, which keeps them in the site
+// (docs/specs/040-publishing/enquiries.md). Where they go from there is the form's rule. The build's
+// `_host/contact.json` (never served) names each form's fields, so a post can choose nothing itself.
 import { sectionRoot } from './tree';
-import type { ContactSendTo, Site, SiteNode, SiteSection } from './types';
+import { isChromeSlot, type Site, type SiteNode, type SiteSection } from './types';
 
 const ID = /^[A-Za-z0-9_-]{1,100}$/;
 /** An account id, as the api stamps it. */
@@ -16,19 +15,34 @@ const STATUS_MAX = 100;
 const str = (v: unknown, max: number): string | null =>
   typeof v === 'string' && v.trim() && v.length <= max ? v.trim() : null;
 
-/** A stored destination, or undefined for anything else (absent is the owner's email). */
-export function parseSendTo(v: unknown): ContactSendTo | undefined {
-  if (!v || typeof v !== 'object') return undefined;
+/** Where a form sent its answers when its place was a setting on its section (docs/specs/040-publishing/enquiries.md
+ *  "Forms made before this"): the site owner's account email, or one card in a liveplanner plan. */
+export type OldSendTo =
+  | { kind: 'email' }
+  | {
+      kind: 'plan';
+      planId: string;
+      planName?: string;
+      cardTypeId: string;
+      status: string;
+      /** Who chose the plan, as the api stamped it on each save; absent is the site's owner. */
+      chosenBy?: string;
+    };
+
+/** The old setting, read only to make a form's rule the first time the form is met. A plan never fully chosen sent to
+ *  the owner's email, as one that is absent did. */
+export function readOldSendTo(v: unknown): OldSendTo {
+  const email: OldSendTo = { kind: 'email' };
+  if (!v || typeof v !== 'object') return email;
   const r = v as Record<string, unknown>;
-  if (r.kind === 'email') return { kind: 'email' };
-  if (r.kind !== 'plan') return undefined;
-  const planId = typeof r.planId === 'string' && ID.test(r.planId) ? r.planId : null;
-  const cardTypeId =
-    typeof r.cardTypeId === 'string' && ID.test(r.cardTypeId) ? r.cardTypeId : null;
+  if (r.kind !== 'plan') return email;
+  const id = (x: unknown) => (typeof x === 'string' && ID.test(x) ? x : null);
+  const planId = id(r.planId);
+  const cardTypeId = id(r.cardTypeId);
   const status = str(r.status, STATUS_MAX);
-  if (!planId || !cardTypeId || !status) return undefined;
+  if (!planId || !cardTypeId || !status) return email;
   const planName = str(r.planName, NAME_MAX);
-  const chosenBy = chooserOf(r);
+  const chosenBy = typeof r.chosenBy === 'string' && PERSON.test(r.chosenBy) ? r.chosenBy : null;
   return {
     kind: 'plan',
     planId,
@@ -39,83 +53,30 @@ export function parseSendTo(v: unknown): ContactSendTo | undefined {
   };
 }
 
-const chooserOf = (r: Record<string, unknown>): string | null =>
-  typeof r.chosenBy === 'string' && PERSON.test(r.chosenBy) ? r.chosenBy : null;
+type StoredSection = { id?: unknown; sendTo?: unknown };
 
-/** A section's stored destination: a complete one, or Plan chosen with its plan, type or column still to pick (kept
- *  so the choice sticks; the build reads it with parseSendTo, which sends an incomplete one to email). */
-export function parseStoredSendTo(v: unknown): ContactSendTo | undefined {
-  const whole = parseSendTo(v);
-  if (whole || !v || typeof v !== 'object') return whole;
-  const r = v as Record<string, unknown>;
-  if (r.kind !== 'plan') return undefined;
-  const id = (x: unknown) => (typeof x === 'string' && ID.test(x) ? x : '');
-  const planId = id(r.planId);
-  const planName = planId ? str(r.planName, NAME_MAX) : null;
-  const chosenBy = planId ? chooserOf(r) : null;
+/** The old setting of each section of a stored site that still holds one, by section id. */
+export function oldSendTos(site: unknown): Map<string, OldSendTo> {
+  const sections = (site as { sections?: unknown } | null | undefined)?.sections;
+  const out = new Map<string, OldSendTo>();
+  for (const s of Array.isArray(sections) ? (sections as (StoredSection | null)[]) : [])
+    if (typeof s?.id === 'string' && s.sendTo !== undefined) out.set(s.id, readOldSendTo(s.sendTo));
+  return out;
+}
+
+/** A site about to be stored, without the old setting: `site` itself when it holds none. */
+export function withoutOldSendTo<T>(site: T): T {
+  const sections = (site as { sections?: readonly StoredSection[] } | null | undefined)?.sections;
+  if (!Array.isArray(sections) || !sections.some((s) => s && 'sendTo' in s)) return site;
   return {
-    kind: 'plan',
-    planId,
-    cardTypeId: planId ? id(r.cardTypeId) : '',
-    status: planId ? (str(r.status, STATUS_MAX) ?? '') : '',
-    ...(planName ? { planName } : {}),
-    ...(chosenBy ? { chosenBy } : {}),
+    ...site,
+    sections: sections.map((s: StoredSection) => {
+      if (!s || !('sendTo' in s)) return s;
+      const { sendTo: _sendTo, ...rest } = s;
+      return rest;
+    }),
   };
 }
-
-type StoredSection = { id?: unknown; sendTo?: unknown };
-type SectionsOnly = { sections?: readonly StoredSection[] } | null | undefined;
-
-const planOf = (section: StoredSection | undefined): Record<string, unknown> | null => {
-  const send = section?.sendTo;
-  if (!send || typeof send !== 'object') return null;
-  const r = send as Record<string, unknown>;
-  return r.kind === 'plan' ? r : null;
-};
-
-/**
- * The api's stamp on a site it is about to store (section-library.md "Who chose the plan"): each Plan destination's
- * `chosenBy` is the stored site's for the same section and plan, else the writer's. Whatever `next` itself says there
- * is never kept. Answers `next` itself when nothing changes, so a caller comparing sites sees no change.
- */
-export function stampContactChoosers<T extends SectionsOnly>(
-  next: T,
-  stored: SectionsOnly,
-  writer: string,
-): T {
-  const list: readonly StoredSection[] | undefined = next?.sections;
-  if (!next || !list) return next;
-  const before = new Map<unknown, Record<string, unknown>>();
-  for (const s of stored?.sections ?? []) {
-    const plan = planOf(s);
-    if (plan) before.set(s.id, plan);
-  }
-  const mine = PERSON.test(writer) ? writer : null;
-  let changed = false;
-  const sections = list.map((s): StoredSection => {
-    const plan = planOf(s);
-    if (!plan) return s;
-    const was = before.get(s.id);
-    const kept =
-      was && was.planId === plan.planId && typeof was.chosenBy === 'string' ? was.chosenBy : null;
-    const chosenBy = kept ?? mine;
-    if (chosenBy === null ? !('chosenBy' in plan) : plan.chosenBy === chosenBy) return s;
-    changed = true;
-    const rest = { ...plan };
-    delete rest.chosenBy;
-    return { ...s, sendTo: chosenBy ? { ...rest, chosenBy } : rest };
-  });
-  return changed ? { ...next, sections } : next;
-}
-
-/** A site with no chooser on any form: what a copy carries, so its new owner is asked for, never the source's people. */
-export function withoutContactChoosers<T extends SectionsOnly>(site: T): T {
-  return stampContactChoosers(site, null, '');
-}
-
-/** Where the section's answers go: its own choice, else the owner's account email. */
-export const sendToOf = (section: Pick<SiteSection, 'sendTo'>): ContactSendTo =>
-  section.sendTo ?? { kind: 'email' };
 
 export type ContactField = {
   id: string;
@@ -144,19 +105,26 @@ export function isContactForm(site: Pick<Site, 'components'>, section: SiteSecti
   return section.kind === 'contact' && contactFields(sectionRoot(site, section)).length > 0;
 }
 
-/** What the host and api need of one form (`_host/contact.json`): its fields and its destination. */
-export type HostContact = { fields: ContactField[]; sendTo: ContactSendTo };
+/** What the host and api need of one form (`_host/contact.json`): its fields, and the page it is on. */
+export type HostContact = { fields: ContactField[]; page?: string };
 
 /** Every Contact form on the site's pages, by section id, for `_host/contact.json`; null when there are none. */
 export function hostContacts(site: Site): Record<string, HostContact> | null {
   const out: Record<string, HostContact> = {};
-  for (const s of site.sections) {
-    if (!isContactForm(site, s)) continue;
-    // A plan not fully chosen (no plan, type or column yet) sends to the owner's email until it is.
-    const sendTo = parseSendTo(s.sendTo) ?? { kind: 'email' as const };
-    out[s.id] = { fields: contactFields(sectionRoot(site, s)), sendTo };
-  }
+  for (const s of site.sections)
+    if (isContactForm(site, s))
+      out[s.id] = { fields: contactFields(sectionRoot(site, s)), page: contactPage(site, s) };
   return Object.keys(out).length ? out : null;
+}
+
+/** The page a form is on, as people name it: its title, or "Every Page" for one in the header or the footer. */
+export function contactPage(
+  site: Pick<Site, 'pages'>,
+  section: Pick<SiteSection, 'pageId'>,
+): string {
+  if (isChromeSlot(section.pageId)) return 'Every Page';
+  const page = site.pages.find((p) => p.id === section.pageId);
+  return page?.title.trim() || page?.route || 'a Page';
 }
 
 /** The address a Contact form posts to. */

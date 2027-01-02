@@ -13,6 +13,16 @@ import { MicMeter, PREVIEW_TEXT, micIndicator } from './MicAndCameraSegments';
 import { CallNames, Segment } from './CallSegment';
 import { ScreenShareStripGroup } from './ScreenShareStripGroup';
 
+/** Rests the pointer on a control for as long as a hint waits before it opens. */
+const rest = (el: Element) => {
+  vi.useFakeTimers();
+  fireEvent.pointerEnter(el, { pointerType: 'mouse' });
+  act(() => {
+    vi.advanceTimersByTime(800);
+  });
+  vi.useRealTimers();
+};
+
 // The call group and, while you share, the Screen Share group beside it, as the Call dock draws them.
 const WithShare = () => (
   <>
@@ -105,7 +115,7 @@ describe('CallStripGroup', () => {
     expect(retry.className).toContain('amber');
     fireEvent.click(retry);
     expect(actions.join).toHaveBeenCalledTimes(1);
-    fireEvent.pointerEnter(retry, { pointerType: 'mouse' });
+    rest(retry);
     expect(document.body.textContent).toContain('Audio Unavailable');
     // A Viewer retries too.
     show({ phase: 'error', canSpeak: false });
@@ -160,7 +170,7 @@ describe('CallStripGroup', () => {
     expect(blocked.className).toContain('amber');
     fireEvent.click(blocked);
     expect(actions.toggleMute).toHaveBeenCalledTimes(1);
-    fireEvent.pointerEnter(blocked, { pointerType: 'mouse' });
+    rest(blocked);
     expect(document.body.textContent).toContain('press to try again');
     show({ canSpeak: false, mic: 'closed' });
     const listening = screen.getByRole('button', { name: 'Listening' });
@@ -406,15 +416,11 @@ describe('the call group on the Call dock', () => {
   it('names the camera and Share Screen by their state in the hover card', () => {
     render(<CallStripGroup />);
     show({ phase: 'live', mic: 'open', someoneNear: true, canShare: true, camera: 'on' });
-    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Turn Off Camera' }), {
-      pointerType: 'mouse',
-    });
+    rest(screen.getByRole('button', { name: 'Turn Off Camera' }));
     expect(document.body.textContent).toContain('Camera: On');
-    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Share Screen' }), {
-      pointerType: 'mouse',
-    });
+    rest(screen.getByRole('button', { name: 'Share Screen' }));
     expect(document.body.textContent).toContain('Share Screen: Off');
-    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Mute' }), { pointerType: 'mouse' });
+    rest(screen.getByRole('button', { name: 'Mute' }));
     expect(document.body.textContent).toContain('Mic: Live');
   });
 
@@ -481,7 +487,7 @@ describe('MicMeter', () => {
 describe('no call here', () => {
   const button = (name: string) => screen.queryByRole<HTMLButtonElement>('button', { name });
   const hover = (name: string) => {
-    fireEvent.pointerEnter(button(name)!, { pointerType: 'mouse' });
+    rest(button(name)!);
     return document.body.textContent;
   };
 

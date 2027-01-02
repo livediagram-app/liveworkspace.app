@@ -6,7 +6,7 @@ bucket. Because a signed-in person is the same liveworkspace account in every ap
 follows them: a picture uploaded in livediagram can be placed in livedocuments or livedesign without
 uploading it again. liveknowledge is one of the apps it serves (`MEDIA_APPS`, its key `MEDIA_KEY_LIVEKNOWLEDGE`), so is
 livesites (`MEDIA_KEY_LIVESITES`, `APP_ORIGIN_LIVESITES`, since its registration and until the owner sets its key
-refused as any app without one), and so is livehuddle, as it was while registered before its launch
+refused as any app without one), so is livemanage (`MEDIA_KEY_LIVEMANAGE`, `APP_ORIGIN_LIVEMANAGE`, the same way), and so is livehuddle, as it was while registered before its launch
 ([Registered before launch](../002-architecture/integrating-an-app.md#registered-before-launch)).
 
 ```
@@ -95,8 +95,10 @@ of it as theirs.
 - `team:my_x` is the gallery of **the space made for them**, for anyone in it. While it is not converted it is still x's
   alone: someone added to it adds to it and never sees it (`404`), and counts against its File Storage.
 
-**What was private stays private.** A picture that came from a personal gallery is marked with the one account that
-sees it (`private_to`). Only that person finds it in a list, a count of what is used or unused, the picker, the Library or
+**What was one person's opens to the space.** A picture that came from a personal gallery is marked with the one account
+that sees it (`private_to`) until accounts has it opened: at once when nobody else is in the space, and a week after its
+person was emailed when somebody is ([own-space.md](../003-accounts/own-space.md#converting-the-ones-from-before)). Until
+then, only that person finds it in a list, a count of what is used or unused, the picker, the Library or
 by a hash, and only they delete it; an admin of the space doesn't. It counts against the space's storage like any other,
 and whoever can open a file that places it sees it there. One added since is everyone's in the space.
 
@@ -110,8 +112,8 @@ and whoever can open a file that places it sees it there. One added since is eve
 - **Moved to another space** with its file, a picture is that space's, for everyone in it.
 - **Taken out of the space**, a person still sees what was theirs alone there, beside their new space's gallery, and
   nothing else of it.
-- **Guests** keep a gallery in each app, `guest:<hash>`. Signing up moves those to the account's own space, still theirs
-  alone to see.
+- **Guests** keep a gallery in each app, `guest:<hash>`. Signing up moves those to the account's own space, where
+  they open with the rest.
 
 ## Team galleries
 
@@ -163,6 +165,12 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
   editor's picker ("In the editors", below). `@liveworkspace/media`'s `team-gallery.ts` holds the shared rules
   (`teamGalleryOwner`, `uploadGalleryOf`), and `@liveworkspace/api-kit`'s `image-gallery.ts` the list, the usage and
   the delete themselves, which every app's api answers through, so no app's drifts (Work Tracker 1612).
+- **The Images page on liveworkspace.app uploads to another site's api**, so the browser asks that api first whether it
+  takes the headers that describe the picture (`X-Image-Width`, `X-Image-Height`, `X-Image-Original-Name`,
+  `X-Image-Sha256`). Every app's api allows them from one list, `@liveworkspace/api-kit`'s `IMAGE_UPLOAD_HEADERS`, so no
+  app can miss one (Work Tracker 2229: liveplanner's and livemanage's did, and every such upload said "Upload failed.").
+  A file the page can't read as a picture, whatever its name says, is never sent: the page says its type isn't
+  supported, as the service answers such bytes.
 - **Every app's api keeps the whole gallery**, liveplanner's included, and its Explorer reads its own api, with the
   person's own token for that app: never another app's, whose api would refuse a token minted for this one (Work
   Tracker 1612: liveplanner's Gallery read livediagram's api and always said "Couldn't load your gallery").

@@ -42,6 +42,7 @@ export {
   type DateCommit,
   type DateInputProps,
 } from './DateInput';
+export { BetaBadge } from './BetaBadge';
 export { CountBadge } from './CountBadge';
 export { SignInBadge, SIGN_IN_BADGE_WORDS } from './SignInBadge';
 export { EmptyState, EmptyStateArt } from './EmptyState';
@@ -63,7 +64,8 @@ export { SegmentedToggle, type SegmentedOption } from './SegmentedToggle';
 export { PANEL_INK, RoleSwitch, type RoleOption } from './RoleSwitch';
 export { Spinner } from './Spinner';
 export { placeHint, type HintLayout, type HintPlacement } from './hint/place-hint';
-export { HINT_CARD_SURFACE } from './hint/hint-constants';
+export { HELP_HINT } from './help-hint';
+export { HINT_CARD_SURFACE, HINT_TEXT_SURFACE } from './hint/hint-constants';
 export { isHoverPointer } from './hint/input-modality';
 export { closeOpenHint } from './hint/hint-registry';
 export { isTouchTap } from './touch-tap';

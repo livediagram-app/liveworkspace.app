@@ -37,7 +37,8 @@ export type ExtensionSettingValue = boolean | string;
 export type ExtensionRequest =
   | { type: 'hello' }
   | { type: 'get-settings' }
-  | { type: 'set-settings'; key: string; value: unknown };
+  | { type: 'set-settings'; key: string; value: unknown }
+  | { type: 'signed-out' };
 
 /** Its answer to `hello`: it is installed in this browser, at this version, and can answer `features`. */
 export type ExtensionHello = { type: 'hello'; version: string; features?: readonly string[] };
@@ -55,7 +56,11 @@ export type ExtensionRefusal = {
   reason: 'unknown-setting' | 'bad-value' | 'failed';
 };
 
-export type ExtensionReply = ExtensionHello | ExtensionSettings | ExtensionRefusal;
+/** Its answer to `signed-out`: everything it kept for the person is gone. */
+export type ExtensionSignedOut = { type: 'signed-out' };
+
+export type ExtensionReply =
+  ExtensionHello | ExtensionSettings | ExtensionRefusal | ExtensionSignedOut;
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -63,7 +68,8 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 /** Whether a message from a page is one the extension knows. */
 export const isExtensionRequest = (message: unknown): message is ExtensionRequest => {
   if (!isObject(message)) return false;
-  if (message.type === 'hello' || message.type === 'get-settings') return true;
+  if (message.type === 'hello' || message.type === 'get-settings' || message.type === 'signed-out')
+    return true;
   return message.type === 'set-settings' && typeof message.key === 'string' && 'value' in message;
 };
 
@@ -136,3 +142,64 @@ export function readSettingsReply(reply: unknown): ExtensionSettings | null {
 /** Whether a `hello` answer says the copy can be asked `feature`. */
 export const helloHas = (reply: ExtensionHello, feature: ExtensionFeature): boolean =>
   Array.isArray(reply.features) && reply.features.includes(feature);
+
+// ---------- A page's side ------------------------------------------------------------------------------------
+
+/** The part of `chrome.runtime` a web page has when an installed extension lists its origin. */
+export type PageRuntime = {
+  sendMessage?: (id: string, message: unknown, callback: (reply: unknown) => void) => void;
+  lastError?: unknown;
+};
+
+/** The page's `chrome.runtime`, which the browser defines only when some installed extension may be messaged. */
+export const pageRuntime = (): PageRuntime | undefined =>
+  (globalThis as { chrome?: { runtime?: PageRuntime } }).chrome?.runtime;
+
+/** Whether the extension could be asked at all: false means it is certainly not installed (or not a Chromium
+ *  browser). */
+export const canAskExtension = (runtime: PageRuntime | undefined = pageRuntime()) =>
+  typeof runtime?.sendMessage === 'function';
+
+export type AskExtensionOptions = { runtime?: PageRuntime; id?: string; timeoutMs?: number };
+
+/** Sends the extension one request and resolves with the answer, or undefined for no extension, a browser error, a
+ *  throw or no answer in time. Never rejects. */
+export function askExtension(
+  request: ExtensionRequest,
+  timeoutMs: number,
+  { runtime = pageRuntime(), id = EXTENSION_ID }: Omit<AskExtensionOptions, 'timeoutMs'> = {},
+): Promise<unknown> {
+  return new Promise((resolve) => {
+    if (!canAskExtension(runtime)) return resolve(undefined);
+    let settled = false;
+    const finish = (reply: unknown) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(reply);
+    };
+    const timer = setTimeout(() => finish(undefined), timeoutMs);
+    try {
+      runtime!.sendMessage!(id, request, (reply) => {
+        // Read, so the browser logs no "Unchecked runtime.lastError" when the extension isn't there.
+        const failed = Boolean(runtime!.lastError);
+        finish(failed ? undefined : reply);
+      });
+    } catch {
+      finish(undefined);
+    }
+  });
+}
+
+/** How long a sign-out waits on the extension before the page goes on: it answers in a few milliseconds, or in some
+ *  hundreds when the browser has to start it. */
+export const SIGNED_OUT_TIMEOUT_MS = 1_000;
+
+/** Tells the extension the person signed out of liveworkspace in this browser, so it clears what it keeps for them at
+ *  once. Waits for its answer, as the page is usually about to leave; at once where there is none. Never rejects. */
+export async function tellExtensionSignedOut({
+  timeoutMs = SIGNED_OUT_TIMEOUT_MS,
+  ...options
+}: AskExtensionOptions = {}): Promise<void> {
+  await askExtension({ type: 'signed-out' }, timeoutMs, options);
+}

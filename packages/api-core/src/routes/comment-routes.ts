@@ -132,8 +132,8 @@ export type CommentRouteBindings<
     ctx: C,
     posted: { item: Item; authorId: string; comment: StoredComment; agent: boolean; at: At },
   ) => Promise<unknown>;
-  /** Where a tab's comment is, for the mention email's button. */
-  mentionedAt: (tabId: string, tab: T) => At;
+  /** Where a tab's comment is, as `emailComment` and `push` are told: for the mention email's button, say. */
+  mentionedAt: (tabId: string, tab: T, elementId: string) => At;
   push: (
     env: Env,
     item: Item,
@@ -143,6 +143,7 @@ export type CommentRouteBindings<
       authorName: string;
       next: E[];
       previous: E[];
+      at: At;
     },
   ) => Promise<unknown>;
 
@@ -307,7 +308,8 @@ export function createCommentRoutes<
     tabId: string,
     { tab, change }: Written<T, E, Delta>,
   ): void {
-    afterCommentPosted(ctx, caller, comment, bind.mentionedAt(tabId, tab));
+    const at = bind.mentionedAt(tabId, tab, change!.elementId);
+    afterCommentPosted(ctx, caller, comment, at);
     if (ctx.token) return;
     ctx.waitUntil?.(
       bind.push(ctx.env, caller.doc, {
@@ -316,6 +318,7 @@ export function createCommentRoutes<
         authorName: comment.authorName,
         next: change!.elements,
         previous: tab.elements,
+        at,
       }),
     );
   }

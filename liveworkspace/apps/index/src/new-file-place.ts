@@ -58,8 +58,8 @@ export async function newFilePlace(
   return placeOf(env, person, now.spaceId);
 }
 
-/** The place of a file that was theirs alone until now (kept in one browser, or the old app's): always a space of their
- *  own, made for them when they have none. Nobody is there to ask, so never their default, which others may see into. */
+/** The place of a file that was theirs alone until now (kept in one browser, or the old app's), or is about someone
+ *  (isPrivateFile): always a space of their own, made for them when they have none. Nobody is there to ask, so never their default, which others may see into. */
 export async function ownPlace(env: Env, person: Person): Promise<Place> {
   await haveOwnSpace(env, person);
   return placeOf(env, person, null);

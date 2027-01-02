@@ -8,6 +8,10 @@
 // never reached in the no-DOM test runs.
 import { linkedFileHrefKey, linkedFilesIn } from '@liveworkspace/element-model/linked-file';
 import type { Tab } from '@livediagram/document';
+import {
+  addLivePictures,
+  embeddedFileIds,
+} from '@liveworkspace/workbench/components/live-embed/live-poster';
 import { apiFetchImageDataUrl } from './api/images';
 
 type ExportImageEntry = {
@@ -39,7 +43,9 @@ const tabFileKeys = (tab: Pick<Tab, 'elements'>): string[] =>
 /** Those ids sorted and joined: the key a tab's bitmaps are fetched on, so an edit that moves a
  *  shape, or one on another tab, does not fetch every photo again. */
 export function tabImageKey(tab: Pick<Tab, 'elements'>): string {
-  return [...tabImageIds(tab), ...tabFileKeys(tab)].sort().join(',');
+  return [...tabImageIds(tab), ...embeddedFileIds(tab.elements), ...tabFileKeys(tab)]
+    .sort()
+    .join(',');
 }
 
 // Identify + de-duplicate the image ids on a tab (tabImageIds), fetch + decode each once,
@@ -51,6 +57,8 @@ export async function loadTabImages(
 ): Promise<ExportImageMap> {
   const ids = tabImageIds(tab);
   const map: ExportImageMap = new Map();
+  // Each embedded file's picture, as this reader may see it (live-embeds.md "Snapshots").
+  const embeds = addLivePictures(map, tab.elements, decodeImage);
   await Promise.all(
     ids.map(async (id) => {
       try {
@@ -71,6 +79,7 @@ export async function loadTabImages(
       }
     }),
   );
+  await embeds;
   // Files from the Explorer, each with this person's own access (liveworkspace/docs/specs/004-index/linked-files.md
   // "Exports and everywhere else"); one left out is drawn as its quiet box.
   if (tabFileKeys(tab).length > 0) {

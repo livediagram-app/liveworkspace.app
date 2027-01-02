@@ -67,17 +67,17 @@ export async function readComponentsById(
   return mainsOf(results);
 }
 
-/** One stored main with the exact JSON it is stored as (the compare-and-swap's expected value), or null. */
+/** One stored main, or null. */
 export async function readComponentRow(
   env: DesignEnv,
   id: string,
-): Promise<{ main: DesignComponent; data: string } | null> {
+): Promise<{ main: DesignComponent } | null> {
   const row = await env.DESIGN_DB.prepare('SELECT data FROM components WHERE id = ?')
     .bind(id)
     .first<ComponentRow>();
   if (!row) return null;
   const main = mainOf(row);
-  return main ? { main, data: row.data } : null;
+  return main ? { main } : null;
 }
 
 /** The tabs whose instances use a main, in id order: who a `component` op is for. */
@@ -147,16 +147,17 @@ export async function touchDesignSaved(
     .run();
 }
 
-/** Replace a main only while it is still stored as `expectedData` (a patch's read-modify-write); whether it was. */
+/** Replace a main only while it is still the one written at `expectedAt` (a patch's read-modify-write, each write's
+ *  stamp past the one before it); whether it was. */
 export async function swapComponent(
   env: DesignEnv,
   main: DesignComponent,
-  expectedData: string,
+  expectedAt: number,
 ): Promise<boolean> {
   const res = await env.DESIGN_DB.prepare(
-    'UPDATE components SET data = ?, updated_at = ? WHERE id = ? AND data = ?',
+    'UPDATE components SET data = ?, updated_at = ? WHERE id = ? AND updated_at = ?',
   )
-    .bind(JSON.stringify(main), main.updatedAt, main.id, expectedData)
+    .bind(JSON.stringify(main), main.updatedAt, main.id, expectedAt)
     .run();
   return res.meta.changes > 0;
 }

@@ -140,6 +140,28 @@ export const TEXT_SOURCES: readonly TextSource[] = [
     sources: ['https://raw.githubusercontent.com/RazrFalcon/tiny-skia/v0.10.0/LICENSE'],
     sha256: '6d41e05f1d54fe726997cb0334ec539f1dff50600b1d5d90462ec2b392770ced',
   },
+  // The example sites' fonts on livesites, as Google Fonts serves them.
+  {
+    file: 'fraunces-google-fonts-v40-LICENSE.txt',
+    sources: [
+      'https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/fraunces/OFL.txt',
+    ],
+    sha256: 'bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b',
+  },
+  {
+    file: 'inter-google-fonts-v21-LICENSE.txt',
+    sources: [
+      'https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/inter/OFL.txt',
+    ],
+    sha256: '5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57',
+  },
+  {
+    file: 'archivo-google-fonts-v25-LICENSE.txt',
+    sources: [
+      'https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/archivo/OFL.txt',
+    ],
+    sha256: '108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b',
+  },
   {
     file: 'inter-3.19-LICENSE.txt',
     sources: ['https://raw.githubusercontent.com/rsms/inter/v3.19/LICENSE.txt'],

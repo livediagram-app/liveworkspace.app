@@ -16,6 +16,7 @@ import type { HookAnswer, HookCall } from '@liveworkspace/automations/room';
 import type { AccessLevel, CommunityShareInfo } from '@livesites/api-schema';
 import type { SiteCopy, SiteItemOutline } from './site-room/site-content';
 import type { SiteFileImport } from './site-room/site-file';
+import type { NewAnswer, Taken } from './enquiries/enquiry-keeper';
 import type { RouteIdentity } from './site-room/site-route';
 import type {
   Copier,
@@ -32,6 +33,7 @@ import type {
   StandingGrant,
 } from '@liveworkspace/index-app';
 import type { ConnectedTabWrite } from '@liveworkspace/index-client';
+import type { Cleared } from './publish/clear-published';
 import type { Env } from './types';
 
 // The source side of a copy, and whether it went through the site's open Community post's link.
@@ -62,10 +64,15 @@ type SiteRoomClient = {
   // Every comment thread in the site, its authors unredacted (the export door's `comments` format, for the data
   // export: liveworkspace/docs/specs/003-accounts/data-export.md).
   exportComments(): Promise<ExportCommentsResult>;
-  // The published site's counts (docs/specs/040-publishing/site-dashboard.md): the host's totals, a Contact form's
-  // answer sent on, and both as tables for the data export.
+  // The published site's counts (docs/specs/040-publishing/site-dashboard.md): the host's totals, and all of them as
+  // tables for the data export.
   recordVisits(pages: unknown[]): Promise<void>;
-  noteAnswer(section: string): Promise<void>;
+  // A visitor's answer to a Contact form (docs/specs/040-publishing/enquiries.md): kept, or why not; and whether one is
+  // kept already, for a message sent twice.
+  takeEnquiry(answer: NewAnswer): Promise<Taken | 'gone'>;
+  enquiryKept(id: string): Promise<boolean>;
+  // Its published files deleted, 30 days after it was unpublished (publish/clear-published.ts).
+  clearPublished(): Promise<Cleared>;
   exportTables(): Promise<ExportTablesResult>;
   // Whether the site holds this tab (a workbench ticket's check).
   hasTab(tabId: string): Promise<boolean>;
@@ -110,6 +117,7 @@ type SiteRoomClient = {
   // Where the site stands at the index (@liveworkspace/automations/room standing.ts): put away, its rules run
   // nothing.
   takeStanding(standing: ItemStanding): Promise<void>;
+  timedOwed(): Promise<void>;
   // Whether the room refuses a grant as put away (Work Tracker 1323): the room-ticket door asks.
   standingRefusal(grant: StandingGrant): Promise<PutAwayRefusal | null>;
   // A Sheet a linked chart reads changed (the index's source-changed door): the room tells every open session.
@@ -141,7 +149,9 @@ export function siteRoom(env: Pick<Env, 'SITE_ROOM'>, siteId: string): SiteRoomC
     importFile: (file) => room.importFile(siteId, file),
     exportComments: () => room.exportComments(siteId),
     recordVisits: (pages) => room.recordVisits(siteId, pages),
-    noteAnswer: (section) => room.noteAnswer(siteId, section),
+    takeEnquiry: (answer) => room.takeEnquiry(siteId, answer),
+    enquiryKept: (id) => room.enquiryKept(siteId, id),
+    clearPublished: () => room.clearPublished(siteId),
     exportTables: () => room.exportTables(siteId),
     hasTab: (tabId) => room.hasTab(siteId, tabId),
     addConnectedTab: (write) => room.addConnectedTab(siteId, write),
@@ -163,6 +173,7 @@ export function siteRoom(env: Pick<Env, 'SITE_ROOM'>, siteId: string): SiteRoomC
     incomingHook: (ruleId, call) => room.incomingHook(siteId, ruleId, call),
     emailOptOut: (token) => room.emailOptOut(siteId, token),
     takeStanding: (standing) => room.takeStanding(siteId, standing),
+    timedOwed: () => room.timedOwed(siteId),
     standingRefusal: (grant) => room.takeGrantStanding(grant),
     sourceChanged: (change) => room.sourceChanged(siteId, change),
     shownChanged: (change) => room.shownChanged(siteId, change),
@@ -183,7 +194,9 @@ type SiteRoomRpc = {
   importFile(siteId: string, file: SiteFileImport): Promise<void>;
   exportComments(siteId: string): Promise<ExportCommentsResult>;
   recordVisits(siteId: string, pages: unknown[]): Promise<void>;
-  noteAnswer(siteId: string, section: string): Promise<void>;
+  takeEnquiry(siteId: string, answer: NewAnswer): Promise<Taken | 'gone'>;
+  enquiryKept(siteId: string, id: string): Promise<boolean>;
+  clearPublished(siteId: string): Promise<Cleared>;
   exportTables(siteId: string): Promise<ExportTablesResult>;
   hasTab(siteId: string, tabId: string): Promise<boolean>;
   addConnectedTab(siteId: string, write: ConnectedTabWrite): Promise<ConnectedTabOutcome>;
@@ -209,6 +222,7 @@ type SiteRoomRpc = {
   incomingHook(siteId: string, ruleId: string, call: HookCall): Promise<HookAnswer>;
   emailOptOut(siteId: string, token: string): Promise<boolean>;
   takeStanding(siteId: string, standing: ItemStanding): Promise<void>;
+  timedOwed(siteId: string): Promise<void>;
   takeGrantStanding(grant: StandingGrant): Promise<PutAwayRefusal | null>;
   sourceChanged(siteId: string, change: SourceChange): Promise<void>;
   shownChanged(siteId: string, change: ShownChange): Promise<void>;

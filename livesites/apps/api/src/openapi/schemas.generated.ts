@@ -2269,7 +2269,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "livedesign.app",
       "livehuddle.app",
       "liveknowledge.app",
-      "livesites.app"
+      "livesites.app",
+      "livemanage.app"
     ],
     "type": "string"
   },
@@ -2787,56 +2788,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "label"
     ],
     "type": "object"
-  },
-  "ContactSendTo": {
-    "anyOf": [
-      {
-        "additionalProperties": false,
-        "properties": {
-          "kind": {
-            "const": "email",
-            "type": "string"
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "type": "object"
-      },
-      {
-        "additionalProperties": false,
-        "properties": {
-          "cardTypeId": {
-            "type": "string"
-          },
-          "chosenBy": {
-            "description": "Who chose the plan (their account id): stamped by the api on every save, never read from a client (section-library.md \"Who chose the plan\"). Absent on a form saved before it, or on a copy: its owner.",
-            "type": "string"
-          },
-          "kind": {
-            "const": "plan",
-            "type": "string"
-          },
-          "planId": {
-            "type": "string"
-          },
-          "planName": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "kind",
-          "planId",
-          "cardTypeId",
-          "status"
-        ],
-        "type": "object"
-      }
-    ],
-    "description": "A Contact form's destination: the owner's verified account email, or one card in a liveplanner plan."
   },
   "ContentWidth": {
     "enum": [
@@ -4788,7 +4739,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "string"
       },
       "reverse": {
-        "description": "A row drawn right to left: its last child first (alternating feature rows). A row that becomes a column on a phone stacks in its own order, so the words still come before or after the picture the same way each time.",
+        "description": "A row drawn right to left: its last child first (alternating feature rows). A column on a phone keeps its order.",
         "type": "boolean"
       },
       "ruled": {
@@ -4797,6 +4748,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "shape": {
         "description": "The frame's shape chosen for this picture, whatever its layout's (`aspect`); absent is the layout's.",
+        "type": "string"
+      },
+      "shareSrc": {
+        "description": "`src`, when it is known to be a link's share picture (share-pictures.ts); stale once `src` is another.",
         "type": "string"
       },
       "show": {
@@ -8477,7 +8432,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "type": "boolean"
           },
           "poster": {
-            "description": "Its picture before it opens: https, or a small raster of our own file.",
+            "description": "Its picture before it opens (https). A file of ours keeps none: its site link draws it (render-media.ts fileStill).",
             "type": "string"
           },
           "title": {
@@ -8529,7 +8484,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "type": "string"
           },
           "name": {
-            "description": "The file's own name when it was chosen, for the editor alone, as its `poster` is: a published page asks for both through the site link instead (render-media.ts). `title` is only ever what a person typed.",
+            "description": "The file's own name when it was chosen, for the editor alone: a published page asks for it, as for the file's picture, through the site link instead (render-media.ts). `title` is only ever what a person typed.",
             "type": "string"
           },
           "own": {
@@ -8538,7 +8493,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "type": "boolean"
           },
           "poster": {
-            "description": "Its picture before it opens: https, or a small raster of our own file.",
+            "description": "Its picture before it opens (https). A file of ours keeps none: its site link draws it (render-media.ts fileStill).",
             "type": "string"
           },
           "tab": {
@@ -9202,6 +9157,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "shape": {
         "type": "string"
       },
+      "share": {
+        "description": "`src` is the share picture (Open Graph image) of the website its item links to.",
+        "type": "boolean"
+      },
       "show": {
         "$ref": "#/components/schemas/SitePictureShow",
         "description": "This picture's own choice, in a section with one for all of them."
@@ -9245,10 +9204,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "root": {
         "$ref": "#/components/schemas/SiteNode",
         "description": "Its tree, whose root is a `section` node. For a component's instance this is ignored: the component's is drawn."
-      },
-      "sendTo": {
-        "$ref": "#/components/schemas/ContactSendTo",
-        "description": "Where a Contact section's form sends its answers on the published site (docs/specs/030-site/section-library.md \"Contact\", \"Where the answers go\"); absent is the site owner's account email."
       },
       "source": {
         "$ref": "#/components/schemas/SectionSource",
@@ -9914,7 +9869,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "livedesign",
       "livehuddle",
       "liveknowledge",
-      "livesites"
+      "livesites",
+      "livemanage"
     ],
     "type": "string"
   },

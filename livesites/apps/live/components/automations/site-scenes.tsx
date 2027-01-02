@@ -12,11 +12,12 @@ import type { ItemOwnAction, ItemVignette } from '@liveworkspace/automations-ui/
 import { Fire, Page } from '@liveworkspace/automations-ui/item';
 import { CheckGlyph, Cursor, SparklesGlyph } from '@liveworkspace/automations-ui/scene-parts';
 import { lucideGlyph } from '@liveworkspace/ui';
-import { lucideEye, lucideGlobe, lucideX } from '@liveworkspace/icons/lucide';
+import { lucideEye, lucideGlobe, lucideUndo2, lucideX } from '@liveworkspace/icons/lucide';
 import { PANEL, at, type ToneClasses } from '@liveworkspace/ui/tile-picker/tile-scene';
 
 const Globe = lucideGlyph(lucideGlobe, 17);
 const Eye = lucideGlyph(lucideEye, 11);
+const Back = lucideGlyph(lucideUndo2, 10);
 const Cross = lucideGlyph(lucideX, 8);
 
 // A text line, as the shared scenes draw one (scene-bits.tsx INK and INK_SOFT).
@@ -176,6 +177,26 @@ export const SITE_TRIGGER_SCENES: Readonly<Record<string, ItemVignette>> = {
       <Fire tone={tone} d={560} />
     </div>
   ),
+  // A form's boxes fill in, then its button is pressed.
+  contact_answered: ({ tone }) => (
+    <div className="relative shrink-0">
+      <div className={`flex h-[50px] w-[70px] flex-col gap-[4px] p-[7px] ${PANEL}`}>
+        {[120, 300].map((d) => (
+          <span
+            key={d}
+            className="relative block h-[10px] rounded-[2px] bg-slate-100 dark:bg-slate-700"
+          >
+            <span
+              className={`ats-t ats-in absolute left-[4px] top-[3.5px] w-[30px] origin-left ${INK}`}
+              style={at('none', 'scaleX(0.1)', d)}
+            />
+          </span>
+        ))}
+        <span className={`ml-auto h-[8px] w-[22px] rounded-[2px] ${tone.solid}`} />
+      </div>
+      <Fire tone={tone} d={520} />
+    </div>
+  ),
 };
 
 /** The pictures of the website's own steps, by kind: what each does, landing as it plays. */
@@ -199,6 +220,44 @@ export const SITE_ACTION_SCENES: Readonly<Record<string, ItemVignette>> = {
       </Web>
     </div>
   ),
+  // A bar of words drops in across the top of a page.
+  show_notice: ({ tone }) => (
+    <div className={`relative h-[50px] w-[70px] shrink-0 overflow-hidden p-1.5 pt-[15px] ${PANEL}`}>
+      <span
+        className={`ats-t ats-in absolute inset-x-0 top-0 grid h-[11px] place-items-center ${tone.solid}`}
+        style={at('none', 'translateY(-11px)', 140)}
+      >
+        <span className="h-[3px] w-8 rounded-full bg-white/80" />
+      </span>
+      <span className={`block w-full ${INK}`} />
+      <span className={`mt-[6px] block w-4/5 ${INK_SOFT}`} />
+      <span className={`mt-[6px] block w-3/5 ${INK_SOFT}`} />
+    </div>
+  ),
+  // One line of a page is written over by another.
+  change_part: ({ tone }) => (
+    <div className="relative shrink-0">
+      <Page className={PAGE} lines={2}>
+        <span
+          className={`ats-t ats-in ${BAR} w-4/5 origin-left ${tone.solid}`}
+          style={at('none', 'scaleX(0.1)', 160)}
+        />
+      </Page>
+      <Mark solid={tone.solid} d={420} className="-right-1.5 -top-1.5" Glyph={CheckGlyph} />
+    </div>
+  ),
+  // The line that was there comes back.
+  put_back: ({ tone }) => (
+    <div className="relative shrink-0">
+      <Page className={PAGE} lines={2}>
+        <span
+          className={`ats-t ats-in ${BAR} w-4/5 origin-right bg-slate-400 dark:bg-slate-500`}
+          style={at('none', 'scaleX(0.1)', 160)}
+        />
+      </Page>
+      <Mark solid={tone.solid} d={420} className="-bottom-1.5 -left-1.5" Glyph={Back} />
+    </div>
+  ),
   // One section of a page comes up between the others.
   show_section: ({ tone }) => (
     <div className={`relative flex h-[50px] w-[70px] shrink-0 flex-col gap-[4px] p-1.5 ${PANEL}`}>
@@ -211,6 +270,23 @@ export const SITE_ACTION_SCENES: Readonly<Record<string, ItemVignette>> = {
       </span>
       <span className={`${BAR} w-full bg-slate-200 dark:bg-slate-600`} />
       <Mark solid={tone.solid} d={360} className="-right-1.5 -top-1.5" Glyph={Eye} />
+    </div>
+  ),
+  // A card drops onto a board's column, each answer on a line of its own.
+  answer_card: ({ tone }) => (
+    <div className={`relative flex h-[50px] w-[74px] shrink-0 gap-[5px] p-[6px] ${PANEL}`}>
+      {[0, 1].map((i) => (
+        <span key={i} className="flex-1 rounded-[3px] bg-slate-100 dark:bg-slate-700/60" />
+      ))}
+      <span
+        className={`ats-t ats-in absolute left-[9px] top-[9px] flex w-[24px] flex-col gap-[3px] rounded-[3px] p-[4px] ${tone.soft}`}
+        style={at('none', 'translateY(-14px)', 160)}
+      >
+        <span className={`w-full ${INK}`} />
+        <span className={`w-3/4 ${INK}`} />
+        <span className={`w-full ${INK}`} />
+      </span>
+      <Mark solid={tone.solid} d={420} className="-right-1.5 -top-1.5" Glyph={CheckGlyph} />
     </div>
   ),
 };

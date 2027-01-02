@@ -37,6 +37,7 @@ import {
 import { guardRequest } from '@liveworkspace/api-kit/request-failure';
 import { withD1OutageWatch } from './d1-outage.ts';
 import { createApiRouteLabel } from '@liveworkspace/telemetry/error-tokens';
+import { GUEST_EXPLORER_PATH, guestToExplorer, guestToExplorerProof } from './guest-explorer.ts';
 import { sweepIdleGuests } from './guest-sweep.ts';
 import { sweepExpired } from './expired-sweep.ts';
 import {
@@ -58,6 +59,7 @@ import { LINK_PATHS, LINK_PROVIDERS, linkHop } from './link-social.ts';
 const GET_SESSION_PATH = '/get-session';
 import { SIGN_IN_OPTIONS_PATH, signInOptions } from './sign-in-options.ts';
 import { sendEmail, sendTeamInviteEmail } from './email.ts';
+import { openGalleries } from './own-spaces/galleries.ts';
 import { runOwnSpaceJob } from './own-spaces/job.ts';
 import { callOwnSpace } from './own-spaces/services.ts';
 import { tellWaitingOwnSpaces } from './own-spaces/tell.ts';
@@ -96,6 +98,7 @@ const routeLabel = createApiRouteLabel(
   new Set(['auth', 'account']),
   new Set([
     'guest',
+    'explorer',
     'workspace-token',
     'end-session',
     'sign-in-options',
@@ -206,6 +209,13 @@ async function serve(incoming: Request, env: Env, ctx: ExecutionContext): Promis
       }
       return guestHandoff(request, env, getAuth(env));
     }
+    // The Explorer opened from an app without the guest cookie: the guest the app proved (guest-explorer.ts).
+    if (pathname === `${AUTH_BASE_PATH}${GUEST_EXPLORER_PATH}`) {
+      if (!(await env.GUEST_LIMITER.limit({ key: `ip:${networkOf(request, env)}` })).success) {
+        return Response.json({ error: 'rate_limited' }, { status: 429 });
+      }
+      return guestToExplorer(request, env, getAuth(env));
+    }
     // liveworkspace.app's own Explorer: a short-lived token for the session's account or the browser's guest.
     if (pathname === `${AUTH_BASE_PATH}${WORKSPACE_TOKEN_PATH}`) {
       return workspaceToken(request, env, getAuth(env));
@@ -243,11 +253,17 @@ async function serve(incoming: Request, env: Env, ctx: ExecutionContext): Promis
   }
 
   // Renewing a guest with the app's guest token as proof, when Safari cleared `lw_guest` (guests.ts guestRenewal).
-  if (request.method === 'POST' && pathname === `${AUTH_BASE_PATH}${GUEST_PATH}`) {
+  // Or proving it to the Explorer, opened from that app (guest-explorer.ts).
+  const provesGuest =
+    pathname === `${AUTH_BASE_PATH}${GUEST_PATH}` ||
+    pathname === `${AUTH_BASE_PATH}${GUEST_EXPLORER_PATH}`;
+  if (request.method === 'POST' && provesGuest) {
     if (!(await env.GUEST_LIMITER.limit({ key: `ip:${networkOf(request, env)}` })).success) {
       return Response.json({ error: 'rate_limited' }, { status: 429 });
     }
-    return guestRenewal(request, env, getAuth(env));
+    return pathname.endsWith(GUEST_EXPLORER_PATH)
+      ? guestToExplorerProof(request, env, getAuth(env))
+      : guestRenewal(request, env, getAuth(env));
   }
 
   if (request.method === 'POST' && pathname === CLIENTS_PATH) {
@@ -441,6 +457,9 @@ const worker = {
       if (told.told + told.waiting > 0) console.info('[own-space] told', JSON.stringify(told));
       const job = await runOwnSpaceJob(env.AUTH_DB, callOwnSpace(env));
       if (job.ran) console.info('[own-space] job', JSON.stringify(job));
+      const galleries = await openGalleries(env, callOwnSpace(env), now);
+      if (galleries.opened + galleries.told > 0)
+        console.info('[own-space] galleries', JSON.stringify(galleries));
     });
     // Every run: organisations not yet keyed by name (one an older Worker made, or one the migration couldn't key) are
     // keyed, or renamed when their name is taken (organisations.md "Organisation names are unique").

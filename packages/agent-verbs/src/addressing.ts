@@ -58,6 +58,8 @@ const REF_KINDS: Readonly<Record<string, string>> = {
   doc: 'livedocuments',
   design: 'livedesign',
   knowledgebase: 'liveknowledge',
+  site: 'livesites',
+  person: 'livemanage',
 };
 const REF = /^([a-z]+):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
@@ -65,11 +67,14 @@ export type AddressingBinding<N extends string> = {
   product: AgentProduct<N>;
   // The product's sweep of every file the caller reaches (./find `listAllFiles`).
   listAllFiles: (api: ApiClient) => Promise<FoundFile[]>;
+  // What others shared with the caller (./find `sharedFiles`), asked only when no library holds what was named.
+  sharedFiles?: (api: ApiClient) => Promise<FoundFile[]>;
 };
 
 export function createAddressing<N extends string>({
   product,
   listAllFiles,
+  sharedFiles,
 }: AddressingBinding<N>) {
   const { cli, noun, collection } = product;
   const word = wordOf(product);
@@ -181,13 +186,21 @@ export function createAddressing<N extends string>({
       )[noun];
       return { id: file.id, name: file.name };
     }
-    const all = await listAllFiles(api);
     const lower = input.toLowerCase();
-    const matches = all.filter(
-      (d) =>
-        (input.length >= REF_MIN_PREFIX && d.id.startsWith(input)) ||
-        d.name.toLowerCase() === lower,
-    );
+    const named = (files: readonly FoundFile[]) =>
+      files.filter(
+        (d) =>
+          (input.length >= REF_MIN_PREFIX && d.id.startsWith(input)) ||
+          d.name.toLowerCase() === lower,
+      );
+    let all = await listAllFiles(api);
+    let matches = named(all);
+    if (matches.length === 0 && sharedFiles) {
+      // Best-effort, as the teams' libraries are: an api that can't list them leaves the name not found.
+      const shared = await sharedFiles(api).catch(() => []);
+      matches = named(shared);
+      all = [...all, ...shared];
+    }
     // Every address is tried as a name; `prefix` only when an id prefix is what matched.
     const how = matches.some((d) => d.name.toLowerCase() !== lower) ? 'prefix' : 'name';
     log(`address ${noun} ${how} ${matches.length} matches`);
@@ -225,7 +238,8 @@ export function createAddressing<N extends string>({
     doc: string,
     log: AddressLog = silent,
   ): TabSummary {
-    const ordered = [...tabs].sort((a, b) => a.orderIndex - b.orderIndex);
+    // A tab a one-tab share link keeps back is not there: neither matched nor offered.
+    const ordered = tabs.filter((t) => !t.outOfScope).sort((a, b) => a.orderIndex - b.orderIndex);
     const refs = shortestUniquePrefixes(ordered.map((t) => t.id));
     const candidates = ordered.map((t) => ({
       ref: refs.get(t.id)!,

@@ -6,20 +6,20 @@ side imports, so a change here is a change there.
 
 ## Names
 
-| Term   | Meaning                                                                                       |
-| ------ | --------------------------------------------------------------------------------------------- |
-| item   | One Canvas, Plan, Document, Design, Space, Knowledgebase or Site, or one uploaded file. Its   |
-|        | id is a UUID the index gives it when it is made (a file's, its uploader's browser).           |
-| app    | `livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `livehuddle`, `liveknowledge` or |
-|        | `livesites` (below). A file's is `liveworkspace`: the platform's own, no app.                 |
-| kind   | `canvas`, `plan`, `document`, `design`, `space`, `knowledgebase` or `site`: one per app, the  |
-|        | word people see. And `file`, for what was uploaded.                                           |
-| person | Who is asking: an account (`user_…`) or a guest (`guest_…`). The same id in every app.        |
-| index  | The service at `liveworkspace.app/api/index` and its database. The only record of everything  |
-|        | about an item except its content.                                                             |
-| grant  | A short-lived token, signed by the index, saying a person (or a link visitor) may open an     |
-|        | item at a level.                                                                              |
-| level  | `view` < `participate` < `edit`, as every app uses.                                           |
+| Term   | Meaning                                                                                                |
+| ------ | ------------------------------------------------------------------------------------------------------ |
+| item   | One Canvas, Plan, Document, Design, Space, Knowledgebase, Site or Person, or one uploaded file. Its id |
+|        | is a UUID the index gives it when it is made (a file's, its uploader's browser).                       |
+| app    | `livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `livehuddle`, `liveknowledge`,            |
+|        | `livesites` or `livemanage` (below). A file's is `liveworkspace`: the platform's own, no app.          |
+| kind   | `canvas`, `plan`, `document`, `design`, `space`, `knowledgebase`, `site` or `person`: one per app, the |
+|        | word people see. And `file`, for what was uploaded.                                                    |
+| person | Who is asking: an account (`user_…`) or a guest (`guest_…`). The same id in every app.                 |
+| index  | The service at `liveworkspace.app/api/index` and its database. The only record of everything           |
+|        | about an item except its content.                                                                      |
+| grant  | A short-lived token, signed by the index, saying a person (or a link visitor) may open an              |
+|        | item at a level.                                                                                       |
+| level  | `view` < `participate` < `edit`, as every app uses.                                                    |
 
 liveknowledge (its kind `knowledgebase`, a person's "Knowledgebase") is an app since its registration
 ([liveknowledge's platform registration](../../../../liveknowledge/docs/specs/016-platform/platform-registration.md)): every link level
@@ -34,6 +34,13 @@ level (Editor, Participant, Viewer), Editor the default, as livedesign, which it
 `site` and its editor route `/site/<id>`. The `items` table takes `livesites` and `site` since
 the third rebuild (`0045_items_livesites.sql`, rehearsed on a production export before it deploys:
 [blueprints/items.md](blueprints/items.md#rebuilding-items)), and nothing pushes one until `INDEX_KEY_LIVESITES` is set.
+
+livemanage (its kind `person`, a person's "Person") is an app since its registration
+([livemanage's platform registration](../../../../livemanage/docs/specs/016-platform/platform-registration.md)): every link level (Editor, Participant,
+Viewer), **Viewer** the default, as what is shared is a private record. Its apiNoun is `person` and its editor route
+`/person/<id>`. The `items` table takes `livemanage` and `person` since the fourth rebuild (`0054_items_livemanage.sql`, to be
+rehearsed on a production export before it deploys: [blueprints/items.md](blueprints/items.md#rebuilding-items)), and nothing
+pushes one until `INDEX_KEY_LIVEMANAGE` is set. The index is told how many records a file holds, never what is in one.
 
 livehuddle (its kind `space`, a person's "Space") was registered before its launch
 ([Registered before launch](../002-architecture/integrating-an-app.md#registered-before-launch)) and is listed since
@@ -123,6 +130,8 @@ silently. The app hands off again on the first page load that needs it once it h
 still holds, the app presents that token in a form body (never a query string), so a guest whose cookie Safari
 cleared keeps their id; the cookie wins when both name a guest, and a chain of renewals by token alone ends 180 days
 after the cookie last vouched for the guest ([accounts.md](../003-accounts/accounts.md#renewing-without-the-cookie)).
+An Explorer opened from an app in a browser with no cookie asks that app to prove its guest the same way before it makes
+a new one ([accounts.md](../003-accounts/accounts.md#opening-the-explorer-without-the-cookie)).
 
 **Becoming an account.** When someone signs in or signs up on liveworkspace.app with an `lw_guest`
 cookie, accounts tells the index (`POST /internal/merge`, accounts' own key), which moves the guest's
@@ -176,7 +185,7 @@ every item is, by the same routes and rules, with these differences:
 - It is listed only to a caller that sends `X-Index-Files`, as every client of `@liveworkspace/index-client` does. A page or a
   tool from before files is listed none of them.
 
-`items` takes `liveworkspace` and `file` since the fourth rebuild (`0054_items_files.sql`, rehearsed on a production export
+`items` takes `liveworkspace` and `file` since the fifth rebuild (`0055_items_files.sql`, rehearsed on a production export
 before it deploys: [blueprints/items.md](blueprints/items.md#rebuilding-items)).
 
 ## Items
@@ -435,11 +444,11 @@ space, out of its lists, and closed to opening and editing until it is brought b
   event with `{archived: '1'}` is recorded, in its team's audit log too. The app is told to end the sessions its links
   admitted (`POST <app>/api/internal/items/:id/revoke`).
 - **A file only its maker sees there.** What was archived before each space had an Archive had been taken to its
-  maker's own Archived, whichever space it came from. It is in the Archive of that person's own space, and stays **theirs
-  alone**, whoever else is in that space, until they bring it back. It is told apart by its scope, `a:<owner>` with no
+  maker's own Archived, whichever space it came from. It is in the Archive of that person's own space, which the cron
+  makes it part of for everyone there ([own-space.md](../003-accounts/own-space.md#converting-the-ones-from-before)). Until
+  then it is **theirs alone**. It is told apart by its scope, `a:<owner>` with no
   `p:` or `t:` in it, and by `archivedAlone: true` on the item. Nobody who was not already its maker is ever answered for
-  one: every door is `404`, and no list, search, count or Trash of theirs holds it. What a deleted team's Archive gives back
-  is kept the same way ("A deleted team"). Nothing new is put there otherwise.
+  one: every door is `404`, and no list, search, count or Trash of theirs holds it. Nothing new is put there.
 - `view=archived` lists what is archived in every space the person is in, or in the `team` filter's alone (`personal`
   for their own space, with what is theirs alone there), newest change first, with `app` and the lens. `view=search`
   includes the Archive of each space it searches. Every other list leaves archived items out: their scope is in none, and
@@ -676,6 +685,9 @@ steps, dueAt?, audience, people?, mine?, counts?, teams?}], admin, name}`. An ac
     `{admin, teams: [{id, name, members}]}` (a team's one team, or every live team of the organisation; `members` their
     joined account ids, at most 2,000 a team); `admin` for a team's admin role or its organisation's admin, and for an
     organisation's admin. 404 for someone in none of it.
+  - **`?own=1`**: the open courses of the live knowledgebases in the person's own space, converted or not, as a team's are:
+    accounts is asked who is in it, and everyone in it is counted. Where accounts holds no record of it they are alone in
+    it, and its admin. `name` is empty. livemanage's Journeys reads it, and a team's, to offer a course as a step.
   - At most `SPACE_COURSES_MAX` (200), the person's own not yet passed first, then by due date.
 
 ## Closing an account
@@ -692,7 +704,8 @@ is made the space's first, here and in media, and `503` answers when media can't
 - **Deleted**: their folders, opens (Recent), use
   days (Most Used), Shared with me rows, placement defaults, their calendar feeds ([Calendar feeds](#calendar-feeds)),
   the suggested edits waiting on them by name on other people's items ([Inbox](#inbox)), the notices an
-  automation's Notify step left in their Inbox, on anyone's items,
+  automation's Notify step left in their Inbox, on anyone's items, every Offline pointer entry of theirs, from every
+  browser and app ([Offline pointers](#offline-pointers)),
   their own old `favourited` events (what is left of Favourites, removed,
   [one-explorer.md "Favourites removed"](one-explorer.md#favourites-removed)), and the guests merged into them
   (`person_aliases`, [Becoming an account](#guests)), so no grant names those keys again (a copy stays only for
@@ -791,9 +804,8 @@ whoever deleted the team** (owner, 2026-12-25).
   until accounts has said which it is. Someone deleting **their own space** chooses instead what happens to the files they
   made in it: moved to another of their spaces, or deleted for good
   ([ending-a-space.md](../003-accounts/ending-a-space.md#where-the-files-go)).
-- **What was in its Archive** goes to whoever made it the same way, in their own space's Archive: still archived, and theirs alone
-  there whoever else is in it ("Archived", "A file only its maker sees there"), since nobody chose to show it to
-  them. A team left holding only an Archive is found by the cron as any other.
+- **What was in its Archive** goes to whoever made it the same way, in their own space's Archive, still archived,
+  for everyone in that space. A team left holding only an Archive is found by the cron as any other.
 - **Folders**: the team's folders go once it holds no item. A folder is the team's, filled by several people, so no one
   person's space takes it; an item leaving a team lands in no folder for the same reason.
 - **Who deleted it**: whoever pressed Delete Team, an organisation's admin from outside the team included, or the last
@@ -949,9 +961,8 @@ have `owner_id` the owner, `team_id` null, scope `p:<owner>`.
 - **Its id on the wire** is `my_<ownerId>` too (`myWorkId` and `myWorkOwner` in `@liveworkspace/api-schema`), the only id a
   `teams` claim, an `X-Index-Teams` or a `team=` names it by. No row stores it until the account is converted.
 - **Access.** A person whose teams hold `my_<ownerId>` edits every item and folder of that owner's whose `team_id` is
-  null, as a joined member edits a team's. Nothing else of the owner's: not what they archived before each space had an
-  Archive (theirs alone, scope `a:<owner>`), not another space's, not an item shared with them, and none of what is a
-  person's rather than a space's (their Inbox, history, settings, kits and picture gallery).
+  null, as a joined member edits a team's. Nothing else of the owner's: not another space's, not an item shared with them, and none of what is a
+  person's rather than a space's (their Inbox, history, settings, kits and, until it is converted, picture gallery).
 - **As its scope.** `my_<ownerId>` reads as both scopes, `p:<ownerId>` and `t:my_<ownerId>`, in every list, search,
   dashboard, Trash and folder tree (`scopesOfSpace`), so a member finds it wherever they find a team, before and after.
 - **Making and moving there.** An item or folder a member makes in it, or moves into it, is the owner's (`owner_id` the
@@ -1255,7 +1266,8 @@ How an app takes the grant is its own business; liveplanner's is the first, and 
   which still says who is asking). The api checks it offline with `createGrantVerifier` (`aud` the app),
   that `item` is the plan in the path, and the level the route needs (`view` < `participate` < `edit`, a
   `tab` confining it to one tab). A caller without one, such as an API token from the CLI or an AI tool,
-  gets one from the index as a delegated caller (above), cached until a minute before it lapses. The item's room
+  gets one from the index as a delegated caller (above), cached until a minute before it lapses; one that came through a
+  share link is not kept, so each request asks again and a link removed or changed holds from the next. The item's room
   refuses a cached grant from before the item was archived or trashed ("Where an item stands"), and the worker then
   drops it.
 - **WebSocket**: a socket cannot send headers, so the grant rides the upgrade as `?t=<grant>`. A session
@@ -1859,6 +1871,10 @@ itemTitle, itemTeamId, byName, at, live}`. One indexed query, from `item_call_in
   has none); **what** (the text's first line) and the item; and **why** as a bolt and **Automation**. Its pane shows
   the whole text and which rule sent it, with Open in the app (the item). It asks nothing, so it is never counted.
   **Automations** joins the filter while one is listed (or it is the choice) (`Activity·Changed` `Automations`).
+  A message is listed for 30 days (`AUTOMATION_NOTICE_DAYS`) and then deleted by the daily run (`sweepAutomationNotices`):
+  the run uses the age the list does, so nothing still listed is ever deleted. It takes the oldest first, at most 10,000
+  a run, the rest the next day. It deletes messages alone: a card's status moves in the same table, comment threads,
+  actions and updates are never its to take.
 - **Courses** (liveknowledge's [Courses](../../../../liveknowledge/docs/specs/030-knowledgebase/courses.md)):
   `courses` answers each open course whose audience holds me (above, `PUT /app/items/:id/courses`) and that I have not
   passed, on items I reach or, for `organisation`, on any item of my organisation (the course lets me read its pages),
@@ -2053,6 +2069,11 @@ never content. Kept in the index Worker's KV namespace `OFFLINE_POINTERS`, not i
   other entries are listed by prefix (`<owner>:`), the newest 30 by their metadata. `here` is true for this browser's.
   An id in this browser's entries, live or archived, hides the same id in another's, live or archived. A guest has one browser, so only its own are read.
   Refused: no browser (`403 forbidden`).
+- **A closed account's go at once**, with the rest of what the index holds for it ([Closing an
+  account](#closing-an-account)): every entry under `<owner>:`, deleted first, so a slow purge never leaves them
+  behind. Nobody else's is touched, a file of theirs in a shared space included: their note is under their own id.
+  The purge is not done until they are gone, so a failure is tried again by the cron, and the runs of the two hours
+  after catch one an open tab sent late.
 - **Archived ones are a list of their own, not a mark on an item**, so that nothing older takes one for a live file: an index that doesn't know `archived` reads `items` alone and keeps no trace of the rest, a site that doesn't reads `items` alone, and an entry read by an older index lists its live ones. An app that doesn't know it sends `items` alone. A newer app on an older index sends its archived ones again on its next change or its daily send.
 - **Without the binding** (a self-hosted index with no KV namespace) `GET` answers `{ items: [], archived: [] }` and `PUT` `204`,
   writing nothing: the Explorer on liveworkspace.app lists no Offline items.

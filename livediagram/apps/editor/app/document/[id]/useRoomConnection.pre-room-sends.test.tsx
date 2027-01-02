@@ -85,6 +85,9 @@ const openVote = (): Tab[] => [
 
 type Props = { documentId: string; serverStored: boolean; teamId?: string | null };
 
+// The tabs read again, for a handler that asks for it.
+const resyncFromServer = vi.fn(async () => {});
+
 // One editor: its room hook, its pre-room hold, the hooks that send through it, and the tabs a peer's ops land in.
 function client(id: string, initial: Props) {
   let tabs = openVote();
@@ -115,13 +118,14 @@ function client(id: string, initial: Props) {
           lastSeenRef: { current: new Map() },
           selfParticipantRef: { current: self },
           saveBaseline: {
-            tabs: { current: [] },
-            name: { current: '' },
+            tabs: { current: [{ id: 't1', name: 'Board', elements: [] }] },
+            name: { current: 'Stored' },
             journal: { current: { entries: [] } as never },
           },
           sessionShareCodeRef: { current: null },
           roomRef,
           preRoomOutbox,
+          resyncFromServer,
           loadedTabIdsRef: { current: new Set(['t1']) },
           applyRemoteOp: (apply: (prev: Tab[]) => Tab[]) => {
             tabs = apply(tabs);
@@ -253,5 +257,25 @@ describe('sends made before the room opens', () => {
       round: 'r1',
     });
     expect(tabs[0]!.vote!.votes['box']).toEqual(['sender']);
+  });
+});
+
+// docs/specs/012-collaboration/resync-without-reload.md "Work done while disconnected".
+describe('back from a gap in the room alone', () => {
+  it('reads what was stored since, as at a join, and says the tab list as it is saved', async () => {
+    const ana = client('ana', { documentId: 'doc-1', serverStored: true });
+    await waitFor(() => expect(relay.clients.some((c) => c.id === 'ana')).toBe(true));
+    const { handlers } = relay.clients.find((c) => c.id === 'ana')!;
+    resyncFromServer.mockClear();
+    await act(async () => handlers.onReadAgain?.());
+    expect(resyncFromServer.mock.calls).toEqual([[{ joined: true }]]);
+    // The room that cannot say what was missed: everything, and whoever asked can wait for it.
+    await act(async () => handlers.onResync?.());
+    expect(resyncFromServer.mock.calls.at(-1)).toEqual([]);
+    expect(handlers.savedList?.()).toEqual({
+      name: 'Stored',
+      tabs: [{ id: 't1', name: 'Board', orderIndex: 0 }],
+    });
+    ana.hook.unmount();
   });
 });

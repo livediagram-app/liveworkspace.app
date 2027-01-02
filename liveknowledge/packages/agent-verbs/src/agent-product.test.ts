@@ -71,7 +71,7 @@ describe('liveknowledge’s agent product', () => {
     });
     // A code with no message, a message with no code and a body that is no JSON take the shared words.
     expect(apiRefusalOf(new ApiError(403, '{"error":"forbidden"}'))?.message).toBe(
-      'The api refused it: you may view this knowledgebase but not change it (or not this part of it).',
+      'The api refused it: you may view this knowledgebase but not change it (or not this part of it), or it is no longer shared with you.',
     );
     expect(apiRefusalOf(new ApiError(413, '{"message":"too big"}'))?.message).toBe(
       'The api refused it: that is more than the knowledgebase can hold.',

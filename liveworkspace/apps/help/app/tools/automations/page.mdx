@@ -227,7 +227,9 @@ The **Templates** tab, and the empty Rules list, show ready-made rules in groups
 <AppNote app="livesites">
   **Run the Website** comes first: **Publish Every Friday**, **Republish When an Article Changes**,
   **Publish When Approved**, **Tell Me When It's Live**, **Tell Slack When a Publish Fails**,
-  **Remind Me About Unpublished Changes** and **Put an Offer Up and Take It Down**.
+  **Remind Me About Unpublished Changes** and **Put an Offer Up and Take It Down**. **Closed for the
+  Holidays**, **Sale or Offer**, **Event Finished** and **Update From a Plan** change the live site
+  for a while, by themselves: see [Timed Changes](/help/publishing/timed-changes/).
 </AppNote>
 
 <AppNote app="livehuddle">
@@ -241,11 +243,15 @@ The **Templates** tab, and the empty Rules list, show ready-made rules in groups
   and **Access Requests to Slack**.
 </AppNote>
 
+<NotFor app="livemanage">
+
 ## Describe a Rule
 
 Press **New Rule**, then **Describe a Rule**, and say in your own words when the rule should run and what it should do: "Every Friday at 5, take a snapshot and email me". The examples above the box, under **Try an Example**, fill it in for you. Press **Draft Rule**, and a few seconds later the rule opens in the builder, drafted from your words. It is not saved and it is off: check each step, try it with **Test Rule**, then press **Save Rule**. If no rule could be made from your words, the dialog says so and keeps them to change.
 
 Only your words, the names of the <Noun />'s <TabWord plural /> and the kinds of trigger and step are sent, never what the <Noun /> holds, its people or its connections. Drafting runs on [the AI key of the space](/help/account-and-data/ai-keys/) the <Noun /> is in when it has one, else on built-in AI, where it counts toward the <Noun />'s 100 AI asks a day; the line under the box says which. AI steps in a rule always run on built-in AI.
+
+</NotFor>
 
 ## Make a Rule
 
@@ -256,12 +262,18 @@ Press **New Rule**, then **Blank Rule**. The rule reads from top to bottom: **Wh
 Every app has these:
 
 - **Scheduled**: every day, every weekday, weekly on the days you pick, or monthly on a day, at a time on the quarter hour, in your time zone when you saved the rule.
-- **On a Date**: one day you pick, at a time, once.<ForApps app="livesites"> It can have an end, when the rule runs again and a section it showed is hidden.</ForApps>
+- **On a Date**: one day you pick, at a time, once or **Every Year**.<ForApps app="livesites"> It can have an end, when what the rule put up comes down.</ForApps>
 - **Run by Hand**: you start it with **Run Rule** (below).
 - **Incoming Webhook**: another tool starts it by calling the rule's own address ([below](#start-a-rule-from-another-tool)).
+
+<NotFor app="livemanage">
+
 - **<TabWord capital /> Added** and **<TabWord capital /> Removed**.
 - **Edited, Then Quiet**: the <Noun /> changed and then nothing changed for a while you choose (5 minutes to 24 hours), on any <TabWord /> or one. It runs once when a burst of edits settles, never on every keystroke, so it is the trigger for "tell me when this changed".
 - **Not Edited For**: nothing in the <Noun /> has changed for 1 to 365 days, checked once a day at a time you pick. It runs once each time the <Noun /> goes that long untouched.
+
+</NotFor>
+
 - **Snapshot Taken**: someone takes a snapshot by hand.
 - **Someone Joined**: a person opens the <Noun /> through a share link for the first time.
 - **Access Requested**: someone asks for access to the <Noun />.
@@ -269,9 +281,19 @@ Every app has these:
 - **Approval Given**: everyone asked to approve the <Noun /> has approved it.
 </NotFor>
 
+<ForApps app="livemanage">
+
+livemanage adds its own: a catchup finished, a performance entry added, an action agreed or overdue, the day before a catchup and a review period ending. See [Automations for People](/help/tools/people-automations/).
+
+</ForApps>
+
 <NotFor app="livehuddle">
 
+<NotFor app="livemanage">
+
 With comments, there are also **Comment Added** (a new thread or a reply), **Thread Resolved**, **All Threads Resolved** (the last open thread on a tab is resolved), **Action Assigned** and **Action Done**. A rule's own comments start nothing. These are heard when the <Noun /> next settles its comments, within about a minute.
+
+</NotFor>
 
 </NotFor>
 
@@ -316,7 +338,8 @@ Verifying a page, changing its owner and Always in Context are never edits, so t
 
 - **Site Published**: the site goes live with new changes, published by a person or a rule.
 - **Publish Failed**: a check, a source or an error stopped a publish. The live site is as it was.
-- **Connected Content Changed**: something the site shows from another app was edited, then left for five minutes, so an hour of writing is one run. Pick one item, or hear anything the site shows. Only what the rule's author can open is heard.
+- **Connected Content Changed**: something the site shows from another app was edited, then left for five minutes, so an hour of writing is one run. Pick one item, or hear anything the site shows. It can wait for a card to move to a column you name, such as Sold Out. Only what the rule's author can open is heard.
+- **Contact Form Answered**: a visitor sends a Contact form, any form or one. Every answer is kept in [Enquiries](/help/publishing/enquiries/) first, then the steps run, and if one step fails the others still go. Each answer is 1 run, and spam never uses one.
 - **Changes Waiting**: changes have been left unpublished for 1 to 90 days, checked once a day at a time you pick.
 - **Agent Made Changes**: an AI agent or a script changes the <Noun />: its pages, sections or theme.
 - There is no **Component Changed** for a site. A section you save as a component is part of the site itself, so changing it is an edit to the site, which **Edited, Then Quiet** hears (and **Agent Made Changes**, when an agent makes it).
@@ -336,15 +359,27 @@ A tab picked on Someone Arrived or Everyone Left means that tab; with none, each
 
 **+ Add Condition** checks, before any step runs:
 
+<NotFor app="livemanage">
+
 - **<TabWord capital />**: the run's <TabWord /> is, or is not, one of the <TabWord plural /> you pick.
+
+</NotFor>
+
 - **Who Did It**: whoever started the rule is, or is not, a person you pick, an Editor, a Participant or an agent. A rule on a time, Edited, Then Quiet or an Incoming Webhook has nobody behind it, so this isn't offered there.
 - **Day of Week**: today, in the rule's time zone, is one of the days you pick.
+
+<NotFor app="livemanage">
+
 - **Text**: a value (a comment, a webhook field) contains, or does not contain, some text, in any case.
 
 <AppNote app="livesites">
   **Has Unpublished Changes** and **Has Problems** ask whether anything is waiting to be published,
-  and whether a check would stop it. Each can be turned round.
+  and whether a check would stop it. Each can be turned round. Under Contact Form Answered,
+  **Answer** asks what a field says, and **Not Replied** holds until someone marks the enquiry as
+  replied, which suits a reminder after a **Wait**.
 </AppNote>
+
+</NotFor>
 
 ### Steps
 
@@ -352,11 +387,21 @@ A tab picked on Someone Arrived or Everyone Left means that tab; with none, each
 - **Revert to Snapshot**: puts the whole <Noun /> back to a snapshot you pick, for everyone ([below](#revert-to-snapshot)).
 - **Send Email**: to the <Noun />'s owner, whoever started the rule, a person you pick, or addresses you type in ([below](#email-from-a-rule)).
 - **Post to Slack**, **Post to Microsoft Teams** and **Send to Webhook**: a message through one of the <Noun />'s [connections](#connections).
+
+<NotFor app="livemanage">
+
 - **Summarise with AI**: reads the <Noun />'s text (or one <TabWord />'s) and keeps a summary for the steps after it, as the **Summary** value.
+
+</NotFor>
+
 - **Wait**: holds the rest of the rule for 1 hour to 30 days. The run shows as **Waiting** in the Audit Trail until then.
 - **If / Else**: runs one list of steps when its conditions hold, another when they don't.
 
+<NotFor app="livemanage">
+
 **Add a <TabWord capital /> from a Template** adds a <TabWord /> made from a template you pick, named by the rule, last in order, as **New <TabWord capital />** makes it.<ForApps app="livesites"> The templates are the site templates of [Start a Site](/help/getting-started/start-a-site/), and the Blank Site, so the new tab holds a site.</ForApps> Everyone with the <Noun /> open sees it arrive.
+
+</NotFor>
 
 <AppNote app="livediagram">
   A canvas that already holds 200 tabs fails that step, so a rule on a schedule never adds tabs for
@@ -390,13 +435,31 @@ A failed step stops the run; the steps before it stay done.
 <AppNote app="livesites">
 
 - **Publish Site**: puts everything waiting live, as the **Publish** button does, with the same checks and limits. If someone connects something new that they can't open themselves, the rule stops and asks for one publish by hand first. See [Publishing by a Rule](/help/publishing/publish-your-site/#publishing-by-a-rule).
-- **Show or Hide a Section**: turns a section's **Visibility** on or off, on every device you want. Follow it with Publish Site for visitors to see it.
+- **Show or Hide a Section**: turns a section's **Visibility** on or off, on every device you want. Only that goes live, by itself; a rule made before this needs Publish Site after it.
+- **Show a Notice**: puts a bar of words across the top of every page, with a link if you want one.
+- **Change Part of a Page**: changes chosen words, a picture or a link on the live site. Press the part on the page to pick it.
+- **Put It Back**: takes down what this rule, or another one, put up.
+- **Make a Card from the Answer**: under Contact Form Answered, a card in a plan with every answer in its own field.
+
+A notice, a changed part and a section go live without your unpublished edits. See [Timed Changes](/help/publishing/timed-changes/).
+
+Under Contact Form Answered, **Send Email** has **Replies Go To**: pick **The Visitor** and pressing Reply in the email writes to them. A visitor's address is never where a rule sends an email.
 
 </AppNote>
 
 ### Insert a Value
 
+<ForApps app="livemanage">
+
+Text a rule writes, such as an email or a message, can hold values filled in when it runs. Pick one from **Insert a Value**: the person's name and link, who did it, the rule's name, a date, and an action's words and due day. Nothing else from the file is offered.
+
+</ForApps>
+
+<NotFor app="livemanage">
+
 Text a rule writes (a snapshot's name, an email, a message) can hold values filled in when it runs. Pick one from **Insert a Value**: the <Noun />'s name and link, the run's <TabWord /> and its link, **Who Did It**, the comment, the rule's name, today's date or a day before or after it, and the **Summary** a Summarise with AI step made. An Incoming Webhook rule adds **Webhook Field…**, which reads a field of the call's body by its path, such as `build.status`. They show as chips in the text.
+
+</NotFor>
 
 <AppNote app="livediagram">
   A Poll Ended rule adds the poll's question, its results (each option and its count, the most
@@ -417,7 +480,8 @@ Text a rule writes (a snapshot's name, an email, a message) can hold values fill
 
 <AppNote app="livesites">
   **Site Address** is the live site's address, **What Changed** names what a publish sent (or what is
-  waiting), and **Problems Found** says what stopped one. None of them holds anything a visitor typed.
+  waiting), and **Problems Found** says what stopped one. None of those holds anything a visitor typed. Under Contact Form Answered there are **Every Answer**, **Visitor's Email** and one for each of the form's fields, by its label. When a card
+  moves, its name and column are values too.
 </AppNote>
 
 <AppNote app="livehuddle">
@@ -557,9 +621,13 @@ Only an **Editor of the whole <Noun />**, signed in, makes, changes, turns on or
 
 A copy of the <Noun /> (**Duplicate** in the Explorer), and the <Noun />'s exported file when it is imported, bring its rules along **turned off**. What was the original's own (a snapshot, a connection) is left for you to pick again. A copy made through a share link or a Community post takes no rules. Reverting to a snapshot puts back content only: the rules stay as they are.
 
+<NotFor app="livemanage">
+
 ## Agents and the Command Line
 
-<NotFor app="livehuddle,liveknowledge">
+</NotFor>
+
+<NotFor app="livehuddle,liveknowledge,livemanage">
 
 An AI tool connected through the [MCP server](/help/account-and-data/connect-ai-mcp/), or a script with the [command line](/help/developers/cli/making-changes/#automations-rules), works your rules as you would: <Per livesites={<code>list_rules</code>} all={<code>list_plan_rules</code>} /> reads them and their recent runs, and <Per livesites={<code>change_rules</code>} all={<code>change_plan_rules</code>} /> adds, changes, turns on and off, duplicates, deletes, tests and runs them; on the command line, the `rule` command does the same. It never makes or reads an Incoming Webhook secret, picks a connection, or saves a rule that reverts to a snapshot.
 

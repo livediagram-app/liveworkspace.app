@@ -1,21 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { kindWords } from '../words';
 import {
   daysLeftLabel,
   keptForLabel,
   leavingSoon,
   soonWindow,
   staySpan,
+  TRASH_LINE,
+  TRASH_OFFER_TITLE,
+  trashCountLabel,
+  trashEmptyLine,
   trashKeepDays,
-  trashLine,
-  trashProNoteWords,
+  trashOfferLine,
+  trashSoonCount,
   trashSpace,
-  trashStats,
+  trashTitle,
 } from './trash-days';
 
 const names: Record<string, string> = { t2: 'Team 2' };
 const teamName = (id: string | null) => (id ? (names[id] ?? null) : null);
-const words = kindWords('liveplanner');
 const DAY = 24 * 60 * 60 * 1000;
 
 describe('trashSpace', () => {
@@ -29,21 +31,16 @@ describe('trashSpace', () => {
   });
 });
 
-describe('trashStats', () => {
-  it('counts what the Trash holds and what leaves this week', () => {
-    const now = 100 * DAY;
-    const stats = trashStats(
-      [{ trashedAt: now - 25 * DAY }, { trashedAt: now - DAY }],
-      now,
-      false,
-      words,
-    );
-    expect(stats.map((s) => s.label)).toEqual(['2 plans', '1 leaving soon']);
+describe('the list’s header', () => {
+  it('counts what the Trash holds, and marks a count with more pages waiting', () => {
+    expect(trashCountLabel(1, false)).toBe('1 item');
+    expect(trashCountLabel(4, false)).toBe('4 items');
+    expect(trashCountLabel(1, true)).toBe('1+ items');
   });
 
-  it('marks a count with more pages waiting', () => {
-    const stats = trashStats([{ trashedAt: 0 }], 0, true, words);
-    expect(stats[0]!.label).toBe('1+ plans');
+  it('counts what is leaving soon', () => {
+    const now = 100 * DAY;
+    expect(trashSoonCount([{ trashedAt: now - 25 * DAY }, { trashedAt: now - DAY }], now)).toBe(1);
   });
 });
 
@@ -65,7 +62,8 @@ describe('the Trash by plan', () => {
   it('keeps 7 days on Free and 30 on Pro, the newest item’s stay while it is not known', () => {
     expect(trashKeepDays('free', [], now)).toBe(7);
     expect(trashKeepDays('pro', [], now)).toBe(30);
-    expect(trashKeepDays(null, [], now)).toBe(30);
+    // With nothing to go by, it says what each plan keeps rather than guessing.
+    expect(trashKeepDays(null, [], now)).toBeNull();
     const items = [
       { trashedAt: now - 9 * DAY, purgeAt: null },
       { trashedAt: now - DAY, purgeAt: now + 6 * DAY },
@@ -73,19 +71,21 @@ describe('the Trash by plan', () => {
     expect(trashKeepDays(null, items, now)).toBe(7);
   });
 
-  it('says the days in the band, and the quiet Free line', () => {
+  it('says the days in the box, and what Pro changes about them', () => {
     expect(keptForLabel(7)).toBe('Kept for 7 days');
-    expect(trashLine('plans', 7)).toBe(
-      'Deleted plans wait here for 7 days, then they are removed for good. Restoring one puts it back where it was.',
-    );
-    expect(trashProNoteWords('plans')).toBe(
-      'Free keeps deleted plans for 7 days. Pro keeps Trash for 30 days.',
+    expect(trashTitle(7)).toBe('Kept for 7 Days');
+    expect(trashTitle(null)).toBe('Kept for 7 days on Free, 30 on Pro');
+    expect(TRASH_LINE).toBe('Then removed for good. Restoring an item puts it back where it was.');
+    expect(TRASH_OFFER_TITLE).toBe('30 Days With Pro');
+    expect(trashOfferLine(false)).toBe('What’s in here now gets the longer stay too.');
+    expect(trashOfferLine(true)).toBe('Three more weeks to change your mind.');
+    expect(trashEmptyLine(7)).toBe(
+      'Delete an item and it waits here for 7 days, so you can restore it.',
     );
   });
 
   it('does not count a Free item with days to spare as leaving soon', () => {
-    const stats = trashStats([{ trashedAt: now, purgeAt: now + 7 * DAY }], now, false, words);
-    expect(stats.map((s) => s.label)).toEqual(['1 plan']);
+    expect(trashSoonCount([{ trashedAt: now, purgeAt: now + 7 * DAY }], now)).toBe(0);
   });
 
   it('counts the last quarter of a stay as leaving soon: 2 of Free’s 7 days, 7 of Pro’s 30', () => {

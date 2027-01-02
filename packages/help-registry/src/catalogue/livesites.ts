@@ -297,6 +297,28 @@ export const articles: Article[] = [
     apps: ['livesites'],
   },
   {
+    slug: 'enquiries',
+    title: 'Contact Forms and Enquiries',
+    description:
+      'Choose where a Contact form’s answers go, read every one in Enquiries, and send on any that were not sent.',
+    keywords:
+      'contact form forms answers enquiry enquiries inquiry inquiries message messages lead leads email plan card slack teams reply replied not sent waiting lost spam csv download export delete kept days automation runs cost where answers go send on',
+    category: 'Publishing',
+    categorySlug: 'publishing',
+    apps: ['livesites'],
+  },
+  {
+    slug: 'timed-changes',
+    title: 'Timed Changes',
+    description:
+      'Put up a closure notice, an offer or new words for set dates, and have them come down by themselves.',
+    keywords:
+      'timed change changes closed for the holidays christmas closure notice banner bar announcement sale offer schedule scheduled dates every year yearly temporary opening hours sold out put back take down automatically preview date approve words',
+    category: 'Publishing',
+    categorySlug: 'publishing',
+    apps: ['livesites'],
+  },
+  {
     slug: 'site-dashboard',
     title: 'Site Dashboard',
     description:

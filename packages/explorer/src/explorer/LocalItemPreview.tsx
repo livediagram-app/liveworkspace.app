@@ -1,16 +1,16 @@
 'use client';
 
 // An Offline item's picture (liveworkspace/docs/specs/004-index/one-explorer.md "Offline previews"): the drawing its
-// app keeps in this browser's preview store (this-browser-previews.ts), else Offline's picture (LocalPreview). Every
+// app keeps in this browser's preview store (this-browser-previews.ts), else its app's logo (LocalPreview). Every
 // Offline picture in the Explorer goes through here: Home's cards and rows, Offline's rows, the panel's, the Trash and
 // Archived groups.
 //
-// Never in the list's way: the store is read only once the box is near the screen, Offline's picture shows until the
+// Never in the list's way: the store is read only once the box is near the screen, the app's logo shows until the
 // read answers, and the answer is kept page-wide (PREVIEW_CACHE_MAX, least recently used out), so a remount paints at
 // once. A host that can draw (`drawPreview`, the editor's panel) is asked for a missing or stale drawing on an idle
 // moment, one at a time across the page; its answer is kept for every Explorer on the origin.
 
-import { memo, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { memo, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { App } from '@liveworkspace/index-client';
 import type { ThisBrowserItem } from '../this-browser';
 import {
@@ -20,11 +20,10 @@ import {
   type ThisBrowserDrawing,
   type ThisBrowserPreview,
 } from '../this-browser-previews';
-import { siteOf } from '../words';
 import { useExplorer } from './context';
 import { useLocalApp } from './local-item';
 import { useHostExtras } from './host';
-import { LocalPreview } from './LocalPreview';
+import { LocalPreview, OfflineMark } from './LocalPreview';
 
 export const PREVIEW_CACHE_MAX = 120;
 const ROOT_MARGIN = '200px';
@@ -173,19 +172,22 @@ function hearChanges(app: App): void {
   });
 }
 
-/** An Offline item's picture: its kept drawing with the Offline mark on its corner, else Offline's picture. Fills its
- *  box; the caller sizes and rounds it. */
+/** An Offline item's picture: its kept drawing with the Offline mark on its corner, else its app's logo. Fills its box;
+ *  the caller sizes and rounds it. */
 export const LocalItemPreview = memo(function LocalItemPreview({
   item,
   iconSize,
   className = '',
   framed = false,
+  mark = false,
 }: {
   item: ThisBrowserItem;
   iconSize: number;
   className?: string;
   /** A row's bare square, with no border of its own around it: the drawing gets a hairline. */
   framed?: boolean;
+  /** Nothing beside it says Offline: the logo carries the small Offline mark (a drawing always does). */
+  mark?: boolean;
 }) {
   // Its own app's picture (liveworkspace.app lists several apps' items); the host draws only its own.
   const app = useLocalApp(item);
@@ -255,7 +257,7 @@ export const LocalItemPreview = memo(function LocalItemPreview({
           <OfflineMark app={app} small={iconSize < 18} />
         </>
       ) : (
-        <LocalPreview app={app} iconSize={iconSize} className="h-full w-full" />
+        <LocalPreview app={app} iconSize={iconSize} mark={mark} className="h-full w-full" />
       )}
     </span>
   );
@@ -275,31 +277,4 @@ export function previewBoxClass(className: string, drawn: boolean, framed: boole
   ]
     .filter(Boolean)
     .join(' ');
-}
-
-// The crossed cloud on the app's accent, on the drawing's lower right corner: still an Offline item at a glance.
-function OfflineMark({ app, small }: { app: App; small: boolean }) {
-  const site = siteOf(app);
-  const size = small ? 12 : 20;
-  return (
-    <span
-      data-offline-mark=""
-      style={{ '--local-accent': site.accent, width: size, height: size } as CSSProperties}
-      className={`absolute flex items-center justify-center rounded-full bg-[var(--local-accent)] text-white ring-2 ring-white dark:ring-slate-900 ${small ? 'bottom-0.5 right-0.5' : 'bottom-1.5 right-1.5'}`}
-    >
-      <svg
-        width={size - (small ? 4 : 7)}
-        height={size - (small ? 4 : 7)}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2.4}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M8.5 19.5h8a4 4 0 0 0 .9-7.9 5.5 5.5 0 0 0-10.3-1.3A4.5 4.5 0 0 0 7 19.4" />
-        <path d="M4 4l16 16" />
-      </svg>
-    </span>
-  );
 }

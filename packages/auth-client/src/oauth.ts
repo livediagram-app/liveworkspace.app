@@ -124,6 +124,18 @@ export function guestHandoffUrl(options: GuestHandoffOptions): string {
   return url.toString();
 }
 
+/** Where the app's page proves its guest to an Explorer opened from it (accounts.md "Opening the Explorer without the
+ *  cookie"): the hand-off's client, with no state, since the way on is the accounts site's own Explorer. */
+export function guestExplorerUrl(options: Omit<GuestHandoffOptions, 'state'>): string {
+  const url = accountsRoute(options.accountsUrl, '/api/auth/guest/explorer');
+  url.search = new URLSearchParams({
+    client_id: options.clientId,
+    redirect_uri: options.redirectUri,
+    resource: options.resource,
+  }).toString();
+  return url.toString();
+}
+
 // The app's client credentials as HTTP Basic, each part URL-encoded as OAuth asks (and the accounts Worker reads).
 export function basicAuthorization(credentials: ClientCredentials): string {
   return `Basic ${btoa(`${encodeURIComponent(credentials.clientId)}:${encodeURIComponent(credentials.clientSecret)}`)}`;

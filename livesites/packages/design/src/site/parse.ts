@@ -3,7 +3,6 @@
 // through here before anything draws it.
 import { parseSource } from './connected';
 import { parseBackground } from './fills';
-import { parseStoredSendTo } from './contact';
 import { parseConcept } from './concept-graphic';
 import { parseAnim, parseHover } from './animation';
 import { MEDIA_LIMITS, MEDIA_LOOKS, MEDIA_MODES, parseEmbed, parseVideo } from './media';
@@ -145,6 +144,7 @@ export function parseProps(v: unknown): NodeProps {
   set('link', parseLink(v.link));
   set('src', str(v.src, 200_000));
   set('originalSrc', str(v.originalSrc, 200_000));
+  set('shareSrc', str(v.shareSrc, 2000));
   set('alt', str(v.alt, 300));
   set('art', oneOf(ART_KINDS, v.art));
   if (isAspect(v.aspect) || v.aspect === 'auto') out.aspect = v.aspect;
@@ -359,10 +359,6 @@ export function parseSite(v: unknown, fallbackTheme: SiteTheme): Site | undefine
     if (isSiteId(raw.componentId)) s.componentId = raw.componentId;
     const source = parseSource(s.kind, raw.source);
     if (source) s.source = source;
-    if (s.kind === 'contact') {
-      const sendTo = parseStoredSendTo(raw.sendTo);
-      if (sendTo) s.sendTo = sendTo;
-    }
     if (s.kind === 'concept') {
       const concept = parseConcept(raw.concept);
       if (concept) s.concept = concept;

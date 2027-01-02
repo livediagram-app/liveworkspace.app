@@ -4,6 +4,7 @@
 // components live in its site and change with the tab, never through the library a main is stored in.
 
 import { agentChangedTrigger, type TriggerKind } from '@liveworkspace/automations/item';
+import { ENQUIRY_TRIGGERS } from './enquiries';
 import { WEBSITE_TRIGGERS } from './website';
 
 const agentChanged = agentChangedTrigger({
@@ -12,4 +13,8 @@ const agentChanged = agentChangedTrigger({
 });
 
 /** livesites's own triggers, in the picker's order. */
-export const SITE_TRIGGERS: readonly TriggerKind[] = [...WEBSITE_TRIGGERS, agentChanged];
+export const SITE_TRIGGERS: readonly TriggerKind[] = [
+  ...WEBSITE_TRIGGERS,
+  ...ENQUIRY_TRIGGERS,
+  agentChanged,
+];

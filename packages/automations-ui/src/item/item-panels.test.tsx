@@ -543,6 +543,34 @@ describe('the steps’ panels', () => {
     expect(within(select('To')).queryByRole('group')).toBeNull();
   });
 
+  it('offers who a reply goes to only where the trigger has a visitor, and never as a To', () => {
+    const email = { kind: 'email' as const, to: { owner: true as const }, subject: 'Hi', body: '' };
+    const onChange = vi.fn();
+    const view = render(
+      <ItemEmailPanel action={email} onChange={onChange} outline={outlineOf()} {...base} />,
+    );
+    expect(screen.queryByRole('combobox', { name: 'Replies Go To' })).toBeNull();
+    const draw = (action: typeof email & { replyTo?: 'visitor' }, visitor: boolean) =>
+      view.rerender(
+        <ItemEmailPanel
+          action={action}
+          onChange={onChange}
+          outline={outlineOf()}
+          {...base}
+          visitor={visitor}
+        />,
+      );
+    draw(email, true);
+    expect(optionsOf('Replies Go To')).toEqual(['Nobody', 'The Visitor']);
+    expect(optionsOf('To').join()).not.toContain('Visitor');
+    fireEvent.change(select('Replies Go To'), { target: { value: 'visitor' } });
+    expect(onChange).toHaveBeenLastCalledWith({ ...email, replyTo: 'visitor' });
+    // One kept from under another trigger is shown, so it can be taken off.
+    draw({ ...email, replyTo: 'visitor' }, false);
+    fireEvent.change(select('Replies Go To'), { target: { value: '' } });
+    expect(onChange).toHaveBeenLastCalledWith(email);
+  });
+
   it('a step in another app: its target marked with nothing picked, a Notify held to its most people', () => {
     const page = {
       kind: 'kb_page' as const,

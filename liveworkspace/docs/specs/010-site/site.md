@@ -245,12 +245,13 @@ moves between them, and the one account that joins them.
    To assistive tech and AI tools the preview is a figure whose caption is a line on what the tour shows (the
    `label` in `Apps.tsx`). From `lg` the tour takes the wider column, alternating sides from app to app; below `lg`
    it sits between the summary and the three things it does, its box reserved so nothing shifts.
-   An app with no tour yet (livesites, until its own is cut) shows its scene in the same place, a figure drawn as the
+   An app with no tour yet (livesites and livemanage, until their own are cut) shows its scene in the same place, a figure drawn as the
    front door's browser windows are (`components/landing/SiteScene.tsx`, through `SCENES` in `Apps.tsx`): its editor
    with one site's home page at Desktop 1280 and Phone 390 (Harbour & Hearth, the bakery the livesites marketing site
    builds too, down to its order band), a heading selected and a collaborator's cursor, every word
-   drawn rather than written and the window named once for assistive tech. It has no video, transcript or
-   `VideoObject`, and `apps-tours.test.tsx` holds livesites to being the one app waiting for its tour.
+   drawn rather than written and the window named once for assistive tech. livemanage's is the Timeline its own landing
+   page draws (`@livemanage/ui/scene/timeline`). Neither has a video, transcript or
+   `VideoObject`, and `apps-tours.test.tsx` holds these two to being the only apps waiting for a tour.
    Every logo is the app's own UI package `Brand`, with its hover
    shimmer, "live" in the app's deep shade on light and its own 400 on dark, which reads at AA on a dark card where its 500
    accent does not (`components/landing/AppLogo.tsx`). The three things are each app's headline features as it stands (livediagram's workshops, liveplanner's
@@ -416,9 +417,17 @@ downgrade but history older than the tier keeps). livesites's published sites (2
 the terms say a published site is its owner's public content, that publishing at a lasting address needs an account,
 what a free address may not ask for, the Report page, holds and takedown; the privacy policy says a published site sets
 no cookies, runs no analytics and loads no third-party fonts, that its forms are liveplanner forms, and what a report
-keeps (90 days, a network hash, never the address). That wording is the owner's to review before launch. Where the code breaks a promise the page makes, the page keeps the
-promise and the break is a bug card, never a softer sentence. The operator's legal name, address and ICO
-registration, the refund and cancellation terms, and the vendor settings the policy relies on (AI Gateway logging,
+keeps (90 days, a network hash, never the address). Work Tracker 2098 (checked claim by claim against main on 2027-01-01) brought both up to date with what had shipped since: the pages
+say what the code does, and where a promise worth keeping is one the code breaks, the page is worded truthfully and the break is
+listed for its own card, so neither page ever says what isn't so. It added livesites in full (what a site keeps, its address and
+domain, its visitors, forms, reports, unpublishing, deletion and takedown, what becomes public, and who is responsible for
+visitors' data: the site's owner for what the site says, asks for and embeds, the platform for the checks, counts and reports it
+runs), livediagram's GitHub App, livehuddle's Attendance, liveknowledge's courses, reading and questions, Send Feedback, access
+requests and approvals, the emails and browser storage left out, what expired sign-in data is kept for, and the AI features and
+credits. A custom domain is written as a condition ("if you connect a domain"), true with `CUSTOM_DOMAINS` on or off. Both say what the
+code now does with a published site (livesites/docs/specs/040-publishing): its owner is emailed about a hold, a takedown and the
+outcome, a takedown disconnects its domain, its published versions go 30 days after it is unpublished, and old reports and visit
+totals go each day. The operator's legal name, address, ICO registration and the governing law are left out until the owner adds them. They, and the vendor settings the policy relies on (AI Gateway logging,
 the providers' transfer terms) are the owner's to confirm, never guessed here. Pro stays
 out of both pages while it is off: the terms' availability sentence and Paid Plans, and the privacy policy's Stripe
 line and Paying for Pro, read `proOn()`. The products' landing-page privacy promises are one shared builder,
@@ -435,14 +444,24 @@ sentence is that calls are never recorded, and livehuddle's "Relayed, never reco
 The terms have a Calls section saying the same in a sentence, and that calls may be limited to audio or paused (the
 [calls kill switch](../../../../livehuddle/docs/specs/016-platform/calls-kill-switch.md)). Every app is MIT-licensed, and the terms say so app by app. Wherever
 either page names all the apps (each page's description, the terms' opening and The software), it names every listed
-app (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites), and so do the site's own
+app (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livemanage), and so do the site's own
 description (`app/layout.tsx`, which the Open Graph and X cards reuse; it says the apps are shared with your team and your AI agents, in its first sentence so a search result's cut never drops that) and its install manifest; `app/app-lists.test.ts` fails when a listed app is missing from
 any of them. Each listed app has its own part under App by app, if only to say it does nothing beyond the rest. livesites's
-part, in both pages, says that a site its owner publishes (at `<name>.livesites.app`) is public web content its owner
+part, in both pages, says that a site its owner publishes (at `www.livesites.app/live/<name>`, or its own domain) is public web content its owner
 is responsible for, that anyone can report one, and that one may be taken down
-([livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md)). A
+([livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md)). livemanage's
+part in the policy, and the terms' **Records about people**, say what a file about someone holds, who can read it, and that
+whoever keeps it answers for having a reason to ([privacy.md](../../../../livemanage/docs/specs/013-workspace/privacy.md)). A
 sentence about a feature only some apps have (Image search: every app, but in liveplanner only its Forms builder) names just those. Both share
 `components/LegalPage.tsx`, and their date and contact form are in `lib/legal.ts`. Change them when what an app stores or who it uses changes.
+
+**Keeping them true.** A new app, store, table or outside company can't ship unreviewed: CI's **Privacy and terms are
+reviewed** step (`.github/scripts/legal-review-guard.mjs`, docs/ci.md "Privacy and terms") reads the real lists from the
+repository and fails, naming both pages, on anything `.github/scripts/legal-review.json` doesn't list under the section
+that covers it. Every link within either page, and from one to the other, has its target (`app/legal-pages.test.tsx`).
+The date at the top changes with the words. The terms promise that date and nothing more for a change, so nobody is emailed about one
+unless it takes something away from them.
+
 The privacy policy's Security section and the terms' Acceptable use send a vulnerability to the private advisory
 form (`SECURITY_ADVISORY_URL`), never the contact form
 ([Vulnerability disclosure](../001-platform-scope/vulnerability-disclosure.md)).
@@ -456,7 +475,8 @@ settings** button as the footer (Work Tracker 1946). Its **Offline files** part 
 words, what an app sends for an item kept Offline: its id, title, last change, app and kind, and whether it is archived, never its content
 (one-explorer.md "Offline on liveworkspace.app"); why (so the Explorer on liveworkspace.app, another site, can list
 it); where it is kept (Cloudflare, with the index, under the person's guest or account id and their browser); that
-it expires 45 days after the last visit to that app; and that deleting or syncing the item removes it.
+it expires 45 days after the last visit to that app; that deleting or syncing the item removes it; and that closing
+the account deletes it at once.
 
 ### Security reporting (`/.well-known/security.txt`)
 
@@ -1152,8 +1172,8 @@ its slug and title (Title Case), the search it is written for (`searchTerm`), it
 line, at most 160 characters), lede and card summary; its apps, the first the one it leans on most; its topic; the day
 it was published and the day its words last changed (`published`, `updated`); its owner (the app team that keeps it
 true) and the day its claims are checked against the apps again (`reviewBy`, three months on); its picture; the Short
-Answer; its sections (paragraphs, lists, numbered steps with their minutes, tables, and where the call to open its
-board stands); its Common Questions; the call itself (`try`: its heading, line, button, the address it opens and the
+Answer; its sections (paragraphs, lists, numbered steps with their minutes, tables, code, a before and after picture,
+and where the call to open its board stands); its Common Questions; the call itself (`try`: its heading, line, button, the address it opens and the
 app it opens in); and Read Next's picks. Links are written `[words](href)` in the words and read left to right
 (`lib/blog/inline.ts`); every product claim links to the help article that says it (an article for two or more apps at
 `/help/…` here, one app's at that app's own `/help`), and `lib/blog/blog-content.test.ts` fails when one no longer
@@ -1202,6 +1222,16 @@ in the page (its notes, the voted one ringed, the card it became), or a still of
 A still shows the real app with a template or made-up data in it, never anyone's own work. Each is
 a `role="img"` with words saying what it shows. Only the lead picture (a guide's own, and the front page's lead) loads
 at once; every other is `loading="lazy"`, with its width and height set so nothing moves when it arrives.
+
+**Before and after.** A guide can show two pictures of one thing as a pair, **Before** and **After** over them and one
+caption under both: side by side from `sm`, one over the other on a phone, so each is wide enough to read. They are real
+pictures of the product's own output with made-up data, lazy, light enough to load (40 KB at most each), each with its
+own alt text, and a little dimmer in dark as the stills are.
+
+**Code.** Commands and files stand in a block of their own, in a section or under a step, a file's name over it. Long
+lines wrap rather than scroll out of sight on a phone, hanging in from their own start so none reads as a new command,
+and what is copied is the text as written. Every command and file
+was run as it stands before the guide was published. Code is left out of the read time and the search index.
 
 **Static and readable.** Every blog page is static HTML from the build, the whole guide in it, so it reads with
 JavaScript off; the only scripts a blog page adds are On This Page's marker and the search box, whose results and index

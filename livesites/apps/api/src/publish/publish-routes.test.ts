@@ -186,35 +186,6 @@ describe("the dashboard's doors", () => {
   });
 });
 
-describe('the Contact forms reach check', () => {
-  it("names the forms whose plan its chooser can't edit, to Editors only", async () => {
-    const site = plainSite();
-    const contact = site.sections.find((s) => s.kind === 'contact')!;
-    contact.sendTo = {
-      kind: 'plan',
-      planId: 'p1',
-      cardTypeId: 'lead',
-      status: 'new',
-      chosenBy: 'user_e',
-    };
-    const planner = vi.fn(async (req: Request) => {
-      const body = await req.json<{ owner: string; check: boolean }>();
-      return new Response(null, { status: body.check && body.owner === 'user_e' ? 403 : 500 });
-    });
-    const { db, call } = await setUp({
-      LIVEPLANNER_API: { fetch: planner } as unknown as Fetcher,
-      LIVEPLANNER_KEY: 'k',
-    });
-    db.sql
-      .prepare("UPDATE tabs SET data = ?, rev = rev + 1 WHERE id = 't1'")
-      .run(JSON.stringify({ id: 't1', name: 'Site', elements: [], site }));
-    const res = await call('editor-link', 'GET', '/contact-reach');
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ unreachable: [contact.id] });
-    expect((await call('participant', 'GET', '/contact-reach')).status).toBe(403);
-  });
-});
-
 describe('the publish doors', () => {
   it('lets the owner publish and everyone with a share read the panel', async () => {
     vi.stubGlobal('fetch', fonts.fetch);
@@ -535,6 +506,22 @@ describe('custom domains', () => {
     expect([...objects.keys()].filter((k) => k.startsWith('sites/D/'))).toEqual([]);
     // A site never published has nothing to forget.
     await forgetPublishedSite(db.env, 'never');
+  });
+
+  it('can’t be added to a site that is taken down, and nothing is asked of Cloudflare', async () => {
+    const cf = cloudflare([{ status: 'active', ssl: 'active' }]);
+    vi.stubGlobal('fetch', cf.fetch);
+    const { call, registry } = await setUp(SAAS);
+    await call('owner', 'POST', '', { name: 'bakery-down' });
+    await registry.core.moderate('D', 'take-down', null, 'moderator');
+    const res = await call('owner', 'POST', '/domain', { hostname: 'www.bakery.co.uk' });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ error: 'taken_down' });
+    expect(cf.calls).toEqual([]);
+    await registry.core.moderate('D', 'restore', null, 'moderator');
+    expect((await call('owner', 'POST', '/domain', { hostname: 'www.bakery.co.uk' })).status).toBe(
+      200,
+    );
   });
 
   it("is Pro's: a Free owner is refused", async () => {

@@ -19,7 +19,7 @@ space made for them.
 ## accounts (migration 0036)
 
 - `team.madeForPerson INTEGER NOT NULL DEFAULT 0`: the mark.
-- `own_space (person_id PRIMARY KEY, space_id, named, renamed_at, name_seen_at, made_at, told_at)`. `named` 0: still
+- `own_space (person_id PRIMARY KEY, space_id, named, renamed_at, name_seen_at, made_at, told_at, gallery_told_at, gallery_opened_at)`. `named` 0: still
   "My Space", taking a name when the person gives their first. `told_at` null: the other services haven't all taken it,
   or a put back has begun.
 - `own_space_switch (name PRIMARY KEY, is_on, changed_at)`: `signups`, `job`, `guests`. No row is off.
@@ -39,7 +39,7 @@ Accounts tells each service with `POST …/internal/own-space`, on the key and b
 it on to media, which accounts has no link to.
 
 ```
-{ personId, ownSpaceId, op: 'convert' | 'put_back' | 'count' | 'point' | 'end', to?, ending? }
+{ personId, ownSpaceId, op: 'convert' | 'put_back' | 'count' | 'point' | 'end' | 'open', to?, ending? }
 ```
 
 | op         | Does                                                                                                    |
@@ -49,6 +49,7 @@ it on to media, which accounts has no link to.
 | `count`    | Counts both forms together. Changes nothing                                                             |
 | `point`    | Sets the pointer only: someone has a new own space                                                      |
 | `end`      | Media only, from the index: the space is deleted, and what is theirs alone goes `to` or goes for good   |
+| `open`     | Media only: what only they saw in the space's gallery and Library is everyone's in it                   |
 
 Each is one D1 batch, so an account is never half converted in a service, and each may be repeated freely. Each service
 keeps `own_spaces (person_id PRIMARY KEY, space_id, converted_at)`.
@@ -115,6 +116,11 @@ since that row is what files anyone's new work there under the space.
 
 - `images.owner` `x` becomes `team:my_x` (`left:x`, `left:team:my_x`); `library_items` `personal`/`x` becomes
   `team`/`my_x`. Both get `private_to = x`, and a list or a lookup by hash for anyone else leaves those out.
+- **Opening** (`openGallery`) clears `private_to` on the person's rows in the space they are converted to, let-go pictures
+  included. Accounts' cron asks for it (`own-spaces/galleries.ts`), 50 a run: each open own space every service has taken,
+  again a day after the last time. `own_space.gallery_told_at` is when its person was emailed, claimed before the send and
+  cleared when it fails; `gallery_opened_at` is when it was last opened (accounts migration 0040). One opened before never
+  waits for an email again: whoever added somebody since was told by the warning. A put-back leaves an opened row where it is.
 - A guest's `guest:<hash>` galleries are not converted.
 - `x` and `team:my_x` are one gallery to picture moves and to a room's picture check.
 
@@ -138,6 +144,10 @@ No change of address: a sync is found by `my_<accountId>`, before and after.
   Taking the name is no move: no push, count, picture or Community check follows it.
 - **An answer to a person** names no space for a file in their own, its id to anyone else in it, and none to anyone
   outside `my_<id>`, since that id names a person (`redactItemForReader`). A list of someone's teams leaves their own out.
+  Who is in it is their token's claim, or the grant on the request when no share link gave it (`teamsWithGrant`), so
+  somebody added since their token was minted is told as well.
+- **A space's people** (`GET /api/teams/:id/members`, every app) go to somebody accounts has as joined to it now, whatever
+  their token says, or who entered it as its organisation's admin. Anyone else hears `404 team_not_found`.
 - **Who is told of a file** is who accounts says is in its space now. A `my_<id>` accounts has no record of is that person
   alone. While accounts can't say, nobody is told.
 - **Closing an account** in an app deletes no file there once the claim names an own space: the index does it, as it is
@@ -145,7 +155,8 @@ No change of address: a sync is found by `my_<accountId>`, before and after.
 
 ## The job
 
-In accounts, on its 15-minute cron, under a lease. One account at a time:
+In accounts, on its 15-minute cron, under a lease. One account at a time; guests five at a time, 600 a run at most
+(a Worker may wait for six answers at once and make 10,000 requests):
 
 1. **make** the space, its admin and its pointer. The person's tokens name it from now on.
 2. **wait** until every token minted before step 1 has run out (15 minutes and a margin), so no request can come from
@@ -153,5 +164,6 @@ In accounts, on its 15-minute cron, under a lease. One account at a time:
 3. **count** in the index and media.
 4. **media**, **index**, **media** again (a picture added between the two), **subscription**.
 5. **count** again and compare. The same: done. Different: `put_back` everywhere, the switch goes off, an error is logged.
+   Guests under way beside it finish, and no more start.
 
 A crash at any point leaves the row at its last finished step, and the next run goes on from there.

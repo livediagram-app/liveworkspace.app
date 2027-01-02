@@ -380,32 +380,56 @@ describe('the new name, said once', () => {
 });
 
 describe('a guest', () => {
-  it('sees People, and is asked for an account before adding anyone, coming back there', async () => {
-    open(
-      null,
-      { kind: 'people' },
-      {
-        viewerId: 'guest_1',
-        signedIn: false,
-        signInHref: '/sign-in?return=/explorer/people',
-        signUpHref: '/sign-up?return=/explorer/people',
-      },
-    );
+  const asGuest = {
+    viewerId: 'guest_1',
+    signedIn: false,
+    signInHref: '/sign-in?return=/explorer/people',
+    signUpHref: '/sign-up?return=/explorer/people',
+  };
+
+  it('is asked once for an account in place of every way to add someone, coming back to People', async () => {
+    open(null, { kind: 'people' }, asGuest);
     expect(await screen.findByRole('tab', { name: 'People' })).toBeTruthy();
     expect(within(sidebar()).getByText('My Work')).toBeTruthy();
-    // Nobody owns their space: their own row reads as anyone's alone in a space.
-    expect(await screen.findByText('Only admin')).toBeTruthy();
-    expect(screen.queryByText('Owner')).toBeNull();
-    fireEvent.change(await screen.findByLabelText('Invite by Email'), {
-      target: { value: 'cat@x.test' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Send Invite' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Sign In to Add People' });
-    const href = (name: string) => within(dialog).getByRole('link', { name }).getAttribute('href');
-    expect(href('Sign In')).toBe('/sign-in?return=/explorer/people');
+    const panel = await screen.findByRole('region', { name: 'Work on This With Other People' });
+    expect(
+      within(panel)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual([
+      'Invite people by email or with a link',
+      'Up to 5 people in your space for free',
+      'Everything you’ve made as a guest comes with you',
+    ]);
+    const href = (name: string) => within(panel).getByRole('link', { name }).getAttribute('href');
     expect(href('Create Account')).toBe('/sign-up?return=/explorer/people');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Turn On Link' }));
-    expect(await screen.findByRole('dialog', { name: 'Sign In to Add People' })).toBeTruthy();
+    expect(href('I already have one')).toBe('/sign-in?return=/explorer/people');
+    // Nothing that would be refused, and no second ask: no invite field, join link, Drive or upgrade offer.
+    expect(screen.queryByLabelText('Invite by Email')).toBeNull();
+    for (const box of ['[data-team-link]', '[data-team-drive]', '[data-team-plan]'])
+      expect(document.querySelector(box)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Invite|Turn On Link|Upgrade|Pro$/ })).toBeNull();
+    expect(document.querySelector('[data-sign-in-nudge]')).toBeNull();
+    // Nobody owns their space: their own row reads as anyone's alone in a space.
+    expect(screen.getByText('Only admin')).toBeTruthy();
+    expect(screen.queryByText('Owner')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'What Each Role Can Do' })).toBeTruthy();
+    expect(screen.getByText('Everything you make, kept as a guest.')).toBeTruthy();
+  });
+
+  it('still has the sidebar’s ask on every other page', async () => {
+    open(null, { kind: 'all' }, asGuest);
+    await waitFor(() => expect(document.querySelector('[data-sign-in-nudge]')).toBeTruthy());
+  });
+
+  it('finds Invite by Email ready on the same People tab once they have an account', async () => {
+    open(null, { kind: 'people' }, asGuest);
+    await screen.findByRole('region', { name: 'Work on This With Other People' });
+    cleanup();
+    // Back at the address Create Account named, signed in.
+    const { host } = accounts();
+    open(host, { kind: 'people' });
+    expect(await screen.findByLabelText('Invite by Email')).toBeTruthy();
+    expect(document.querySelector('[data-guest-invite]')).toBeNull();
   });
 });

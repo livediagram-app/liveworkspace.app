@@ -10,4 +10,5 @@ export const { clientFor, apiFetch, apiJson, apiText, postTelemetry, reportApiFa
     product: 'livesites',
     agentHeaders: { client: CLIENT_HEADER, agent: AGENT_NAME_HEADER },
     errorTypeToken,
+    oneTab: { noun: 'site', collection: 'sites' },
   });

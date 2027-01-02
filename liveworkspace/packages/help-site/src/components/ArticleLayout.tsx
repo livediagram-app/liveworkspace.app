@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { APP_ORDER, topCategorySlug, type Article } from '@liveworkspace/help-registry';
+import { topCategorySlug, type Article } from '@liveworkspace/help-registry';
 import { articleHref, categoryHref } from '@liveworkspace/help-registry/hrefs';
 import { articleLink } from '../lib/neighbours';
 import type { HelpSite } from '../site';
-import { AppNotesFold, findAppNotes, groupNotes, notedApps, SameIn } from './AppNote';
+import { AppNotesFold, findAppNotes, groupNotes, notedApps, SameIn, sameApps } from './AppNote';
 import { ArticleShell, type ArticleLayoutProps, type ReadInLink } from './ArticleShell';
 
 // The layout every article's MDX renders (liveworkspace/docs/specs/017-help/help-centre.md "Article pages"). A server component:
@@ -52,10 +52,7 @@ function appNotesAfter(site: HelpSite, article: Article, children: ReactNode): R
           `[help] "${article.title}": <AppNote app="${note.apps.join(',')}"> names ${app}, which the article does not apply to (${article.apps.join(', ')})`,
         );
   if (notes.length === 0) return undefined;
-  const noted = new Set(notedApps(notes));
-  const same = APP_ORDER.filter(
-    (a) => article.apps.includes(a) && !noted.has(a) && (scope === 'all' || a !== scope),
-  );
+  const same = sameApps(article.apps, notedApps(notes), scope);
   return (
     <>
       {scope !== 'all' && <AppNotesFold notes={notes} scope={scope} />}

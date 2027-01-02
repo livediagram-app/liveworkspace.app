@@ -4,14 +4,13 @@
 // app, a search, New Plan), its board and column, and the card(s) as the words read them, every field editable before
 // sending. Centred on screen, a bottom sheet on a phone. Opens on the plan, board and column last sent to from this
 // item. A place already sent offers its card first; sending again is a choice, never a surprise.
-import { useEffect, useEffectEvent, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import {
   IndexError,
   newAttempt,
   planSendRef,
-  type AutomationTargetDescription,
-  type Item,
   type PlanSend,
+  type AutomationTargetDescription,
 } from '@liveworkspace/index-client';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { workbenchHelp } from '../primitives/WorkbenchHelp';
@@ -26,7 +25,6 @@ import {
 } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { workbench } from '../../bindings';
-import { useSettled } from '../../hooks/ui/useSettled';
 import { useToast } from '../../hooks/ui/useToast';
 import { indexClient } from '../../lib/index-client';
 import { Dialog } from '../dialogs/Dialog';
@@ -35,35 +33,20 @@ import { recallSend, rememberSend } from './send-memory';
 import { addSends, currentSends } from './send-store';
 import type { SendNoun, SendRequest } from './send-to-plan-entry';
 import { matchPerson, readSendWords } from './send-words';
-import { SendPlanList, type PlanList } from './SendPlanList';
+import { SendPlanList } from './SendPlanList';
+import { usePlanList, usePlanTarget } from './usePlanPick';
 import { chipWords, openSentCard } from './SentChip';
 import { LinkTabsOption } from '../link-tabs/LinkTabsOption';
 import { useLinkTabs } from '../link-tabs/useLinkTabs';
 import { intoView } from '../../lib/into-view';
-import { useReturnCount } from '@liveworkspace/explorer/return-to-tab';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 
-const PLAN_LIST_LIMIT = 30;
-const SEARCH_SETTLE_MS = 250;
 const LABEL = 'text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400';
 
 type Client = Pick<
   typeof indexClient,
   'listItems' | 'automationTarget' | 'sendToPlan' | 'newPlanForSend' | 'linkedTabs' | 'linkTabs'
 >;
-type Target =
-  | { state: 'idle' }
-  | { state: 'loading' }
-  | {
-      state: 'ready';
-      boards: NonNullable<AutomationTargetDescription['boards']>;
-      people: { name: string }[];
-    }
-  | { state: 'refused' };
-
-const IDLE: Target = { state: 'idle' };
-const LOADING: Target = { state: 'loading' };
-
 const NOUNS: Record<SendNoun, string> = {
   sticky: 'this sticky',
   shape: 'this shape',
@@ -102,14 +85,9 @@ export function SendToPlanDialog({
   const remembered = useMemo(() => recallSend(sourceId), [sourceId]);
 
   const [query, setQuery] = useState('');
-  const settledQuery = useSettled(query.trim(), SEARCH_SETTLE_MS);
-  const [plansFor, setPlansFor] = useState<{ key: string; list: PlanList } | null>(null);
-  const [extraPlans, setExtraPlans] = useState<Item[]>([]);
   const [plan, setPlan] = useState<{ id: string; title: string } | null>(
     remembered ? { id: remembered.planId, title: remembered.planTitle } : null,
   );
-  // The last plan's boards, columns and people as they came; any other plan's are on their way.
-  const [loaded, setLoaded] = useState<{ planId: string; target: Target } | null>(null);
   const [board, setBoard] = useState(remembered?.board ?? '');
   const [column, setColumn] = useState(remembered?.column ?? '');
   const [mode, setMode] = useState<SendMode>('each');
@@ -141,54 +119,12 @@ export function SendToPlanDialog({
     workbench.track('UI', 'Opened', 'SendToPlan');
   }, []);
 
-  // The person's plans, most recent across every app first; read again on each return to the page (one renamed in
-  // another tab), the rows held kept meanwhile (Work Tracker 1460).
-  const returns = useReturnCount();
-  useEffect(() => {
-    const abort = new AbortController();
-    client
-      .listItems(
-        {
-          app: 'liveplanner',
-          view: 'recent',
-          limit: PLAN_LIST_LIMIT,
-          ...(settledQuery ? { q: settledQuery } : {}),
-        },
-        { signal: abort.signal },
-      )
-      .then((page) =>
-        setPlansFor({ key: settledQuery, list: { state: 'ready', items: page.items } }),
-      )
-      .catch(() => {
-        if (abort.signal.aborted) return;
-        setPlansFor((had) =>
-          had?.key === settledQuery && had.list.state === 'ready'
-            ? had
-            : { key: settledQuery, list: { state: 'failed' } },
-        );
-      });
-    return () => abort.abort();
-  }, [client, settledQuery, returns]);
-  const listed: PlanList =
-    plansFor?.key !== settledQuery
-      ? { state: 'loading' }
-      : plansFor.list.state === 'ready' && !settledQuery
-        ? {
-            state: 'ready',
-            items: [
-              ...extraPlans,
-              ...plansFor.list.items.filter((i) => !extraPlans.some((e) => e.id === i.id)),
-            ],
-          }
-        : plansFor.list;
+  const { listed, add } = usePlanList(client, query);
 
-  // The plan's boards, columns and people, through liveplanner's own door with the person's grant.
-  const planId = plan?.id ?? null;
-  const target: Target = !planId ? IDLE : loaded?.planId === planId ? loaded.target : LOADING;
   // The board kept is read once, as a plan's boards come; picking another board after is the person's own.
-  const arrived = useEffectEvent((id: string, d: AutomationTargetDescription) => {
+  const planId = plan?.id ?? null;
+  const target = usePlanTarget(client, planId, (d) => {
     const boards = d.boards ?? [];
-    setLoaded({ planId: id, target: { state: 'ready', boards, people: d.people ?? [] } });
     const keep = boards.find((b) => b.id === board) ?? boards[0];
     setBoard(keep?.id ?? '');
     setColumn((was) => (keep?.columns.includes(was) ? was : (keep?.columns[0] ?? '')));
@@ -196,17 +132,6 @@ export function SendToPlanDialog({
     // Someone picked in the plan before stays only where this plan has them too, as the column does.
     setAssignee((was) => (d.people?.some((p) => p.name === was) ? was : (named ?? '')));
   });
-  useEffect(() => {
-    if (!planId) return;
-    const abort = new AbortController();
-    client
-      .automationTarget(planId, { signal: abort.signal })
-      .then((d) => arrived(planId, d))
-      .catch(() => {
-        if (!abort.signal.aborted) setLoaded({ planId, target: { state: 'refused' } });
-      });
-    return () => abort.abort();
-  }, [client, planId]);
 
   const boards = target.state === 'ready' ? target.boards : [];
   const columns = boards.find((b) => b.id === board)?.columns ?? [];
@@ -225,7 +150,7 @@ export function SendToPlanDialog({
     try {
       const { item } = await client.newPlanForSend(name, attempt.id());
       attempt.done();
-      setExtraPlans((was) => [item, ...was]);
+      add(item);
       setPlan({ id: item.id, title: item.title });
       setQuery('');
     } catch {

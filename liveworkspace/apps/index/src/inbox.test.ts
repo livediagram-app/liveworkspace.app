@@ -90,6 +90,40 @@ describe('Inbox threads', () => {
     expect(owned).toMatchObject({ onYourItem: true, youCommented: false, mentionsYou: false });
   });
 
+  // liveworkspace/docs/specs/003-accounts/own-space.md "Who is offered, and who is told".
+  it('reach everyone in a person’s own space, and nobody out of it', async () => {
+    const SPACE = 'my_user_a';
+    h.db.sql.exec(
+      `INSERT INTO own_spaces (person_id, space_id, converted_at) VALUES ('user_a', '${SPACE}', 1)`,
+    );
+    const ada = await person('user_a', { teams: [{ id: SPACE, own: true }] });
+    const bea = await person('user_b', { teams: [{ id: SPACE }] });
+    const item = await makeItem(ada.auth, { title: 'Garden' });
+    await asApp(`/app/items/${item.id}/collab/t1`, {
+      threads: [
+        thread({
+          participantIds: ['user_z'],
+          mentionedIds: ['user_a', 'user_b', 'user_c', 'user_d'],
+        }),
+      ],
+      actions: ['user_a', 'user_b', 'user_c', 'user_d'].map((assigneeId) =>
+        action({ actionId: `for-${assigneeId}`, assigneeId, assignerId: 'user_z', teamId: SPACE }),
+      ),
+    });
+    const has = async (auth: string) => {
+      const { threads, actions } = await inbox(auth);
+      return [
+        threads.map((t) => [t.mentionsYou, t.itemTeamId]),
+        actions.map((a) => [a.actionId, a.itemTeamId]),
+      ];
+    };
+    expect(await has(ada.auth)).toEqual([[[true, null]], [['for-user_a', null]]]);
+    expect(await has(bea.auth)).toEqual([[[true, SPACE]], [['for-user_b', SPACE]]]);
+    // Cy's token, minted since they were removed, names it no more; Dee was never in it.
+    for (const id of ['user_c', 'user_d'])
+      expect(await has((await person(id, { teams: [] })).auth)).toEqual([[], []]);
+  });
+
   // Work Tracker 1036: a reply after a mention, the mentioned person's own or a third person's, never changes who
   // mentioned them, and the latest author's id comes back so the reader's own reply reads as theirs.
   it('name who mentioned the reader whoever replies after', async () => {

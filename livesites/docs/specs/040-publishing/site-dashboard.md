@@ -53,6 +53,8 @@ in the visits' place. An Offline site has no dashboard until it is synced.
      they are worked out is behind **Estimated**, read on hover, focus and by a screen reader.
 2. **Needs You.** One list of problems, then new answers, each with one button that does it. With nothing in it, one calm
    row with a green tick, a heading and a sentence, with no picture or buttons of its own, never a bare line.
+   [Timed changes](timed-changes.md#what-people-see) have a card beside it: what is coming, what shows and when it
+   ends, and what waits for a yes.
 3. **Visits** and **Came From**.
 4. **Pages**, most visited first, each with its views ("4,817 views", "1 view"), and "1 to Fix" on a page with problems
    of its own. Five across where there is room, two on a phone. Choosing one shows that page's own last 7 and 30 days and
@@ -71,18 +73,20 @@ yet, numbers that could not be read (with Try Again), and a guest asked to sign 
 The all clear speaks only for what was looked at. For a guest Editor, or when the links or answers could not be asked
 for, it says nothing of links or answers, and why. A page removed since publishing keeps its name in What Has Changed.
 
-| Problem                                                    | Its button     | Opens                                                       |
-| ---------------------------------------------------------- | -------------- | ----------------------------------------------------------- |
-| A link to a page the site doesn't have                     | Show Me        | The link, selected on its page                              |
-| A link to another website that can't be found any more     | Show Me        | The link                                                    |
-| A social site's placeholder link                           | Show Me        | The link                                                    |
-| A page with no title                                       | Name Page      | That page's settings                                        |
-| No social picture for the site                             | Choose Picture | The Social Picture window                                   |
-| A picture with no description                              | Show Me        | The picture                                                 |
-| A connected section with nothing connected, or a plan lost | Show Me        | The section                                                 |
-| A scheduled or automatic publish that was stopped          | See Why        | The Publish panel                                           |
-| A form's or a Contact form's new answers                   | Open Plan      | The plan they are kept in                                   |
-| New answers sent by email                                  | Mark as Seen   | Nothing: they are in the owner's email, and no copy is kept |
+| Problem                                                | Its button     | Opens                                       |
+| ------------------------------------------------------ | -------------- | ------------------------------------------- |
+| A link to a page the site doesn't have                 | Show Me        | The link, selected on its page              |
+| A link to another website that can't be found any more | Show Me        | The link                                    |
+| A social site's placeholder link                       | Show Me        | The link                                    |
+| A page with no title                                   | Name Page      | That page's settings                        |
+| No social picture for the site                         | Choose Picture | The Social Picture window                   |
+| A picture with no description                          | Show Me        | The picture                                 |
+| A connected section with nothing connected             | Show Me        | The section                                 |
+| A Contact form sent to nobody                          | Show Me        | The form                                    |
+| Answers kept in Enquiries and not sent                 | See Enquiries  | The Enquiries window, at Not Sent           |
+| A scheduled or automatic publish that was stopped      | See Why        | The Publish panel                           |
+| A form's new answers                                   | Open Plan      | The plan they are kept in                   |
+| A Contact form's new answers                           | See Enquiries  | The Enquiries window, which marks them seen |
 
 - **Links to other websites** (`https` ones) are asked for once a day at most, when the dashboard is opened: at most 40 of a site's
   links, through the SSRF-safe fetch every outside address goes through. Only a website that isn't there (its name
@@ -90,9 +94,8 @@ for, it says nothing of links or answers, and why. A page removed since publishi
   moment is not.
 - **New answers.** A Form section's are liveplanner's own: how many the form holds and how many this person has not
   seen, as its Form tab says, asked with the person's own access. A form in a plan they can't open is left out.
-- **Contact answers** go to a plan or the owner's email and no copy is kept, so the site keeps only one number for
-  each form (never what was sent or who sent it) and how many each person has seen. Opening the plan, or Mark as Seen,
-  marks them seen.
+- **Contact answers** are kept in [Enquiries](enquiries.md). The dashboard shows one number for each form (never what was
+  sent or who sent it) and how many each person has not seen. See Enquiries opens the window and marks them seen.
 
 ## What is counted
 
@@ -149,7 +152,8 @@ finer than the day, any identifier, or the address someone came from beyond its 
 - At most **100** different names are kept for a site a day. Past it, visits are kept under **Other Websites**, so a flood
   of made-up names can't fill the storage.
 - **A day is a UTC day.**
-- **400 days** are kept, then dropped: a full year and the month to compare it with.
+- **400 days** are kept, then dropped by the site's own daily upkeep, visited or not: a full year and the month to compare
+  it with.
 - **Deleting the site** for good deletes its counts with its storage, and so does closing the owner's account. A copy of
   a site starts with none. How many answers someone has seen goes with their account.
 - **Download Your Data** has them as two tables in the site's folder, Visits and Referring Websites.

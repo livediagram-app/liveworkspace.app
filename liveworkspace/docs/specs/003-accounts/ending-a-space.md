@@ -58,10 +58,8 @@ rest is [A deleted team](../004-index/one-explorer-contracts.md#a-deleted-team).
   [nobody's for certain](own-space.md#converting-the-ones-from-before). Delete Them for Good says how many of the files those
   are, and the tick names them too. The server holds to it: it deletes nothing unless it is sent the number of them that it
   counts itself (`409 files_changed { files, unknown }`). **Move Them** takes them along, still marked.
-- **What only they see is never moved.** Files archived before spaces had an Archive are their owner's alone. In the space
-  the rest goes to, others could open them, so they stay as they are, and the person is given a space of their own for them
-  when they have none: they find, open and bring them back there. They are in the number, and go with the rest when it is
-  deleted for good.
+- **The Archive goes with the rest**, files from before spaces had an Archive included: to the Archive of the space they
+  choose, or deleted for good.
 - **The count is a promise.** Deleting for good takes exactly the files that were counted. If the number is another by the
   time they press, nothing is deleted and the dialog says the new number (`409 files_changed { files }`). A file that
   arrives in the moment after goes home to its maker instead.
@@ -125,6 +123,9 @@ is an ordinary space.
 - **A file kept in one browser and synced later is never put where others see it.** It was its person's alone, and nobody is
   there to ask, so it goes to a space of their own, made for them when they have none. A default folder for its kind is used
   only when that folder is in their own space. A file brought over from the old app goes the same way.
+- **A file about someone ([livemanage](../../../../livemanage/docs/specs/013-workspace/sharing.md)) never goes to a shared
+  space by default.** With no place named it goes to a space of the person's own, made for them when they have none, a copy
+  made from a link included. Nobody is asked to pick, and a default folder is used only when it is in their own space.
 - **Nothing made for their own space lands in one they have just left.** Accounts is asked which is theirs as each such file
   is made or moved, since their token and the index may not have heard yet.
 

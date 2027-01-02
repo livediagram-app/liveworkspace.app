@@ -23,6 +23,7 @@ import {
 } from '@liveworkspace/workbench/lib/room-presence';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { watchRoom } from '@liveworkspace/workbench/lib/away-edits';
+import { tabListEntries } from '@liveworkspace/workbench/lib/peer-tab-list';
 import { prunePeerDragPreviews } from '@/hooks/collab/peer-drag-previews';
 import { joinRefusedBecauseTrashed } from './room-refusal';
 import { resetSpeechBubbles } from '@livehuddle/avatar/speech-store';
@@ -246,8 +247,15 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
     // be a full page reload, on the assumption it was rare; live
     // telemetry said otherwise, and a reload also destroyed the
     // viewport, selection, and undo history to fix stale content.
-    void resyncFromServer();
+    return resyncFromServer();
   });
+  // Saved or read again here while only the room was gone: what was stored since is read, as at a join
+  // (docs/specs/012-collaboration/resync-without-reload.md "Work done while disconnected").
+  const roomReadAgain = useEffectEvent(() => resyncFromServer({ joined: true }));
+  const roomSavedList = useEffectEvent(() => ({
+    name: opts.saveBaseline.name.current,
+    tabs: tabListEntries(opts.saveBaseline.tabs.current),
+  }));
 
   useEffect(() => {
     // Open the realtime room for every server-stored document: shared and team documents for their
@@ -308,6 +316,8 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       onItemArchived: () => roomItemArchived(),
       onRefused: () => roomRefused(),
       onResync: () => roomResync(),
+      onReadAgain: () => roomReadAgain(),
+      savedList: () => roomSavedList(),
       // Our own socket dropped (it reconnects as a new presence): the room lowered our raised hand for everyone, so
       // the Call dock lowers it too (docs/specs/012-collaboration/meeting-rooms-and-stage.md "Raise hand").
       onClose: () => {

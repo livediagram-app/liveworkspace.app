@@ -27,6 +27,8 @@ export type ItemEmailInput = {
   itemName: string;
   // Where the button goes: the item, or the run's tab.
   url: string;
+  // A visitor's words for this person: sent whatever their notification settings, and stopped at the rule.
+  direct?: true;
 };
 
 export type ItemRenderedEmail = {
@@ -59,9 +61,11 @@ export function itemAutomationEmail(look: ItemEmailLook, input: ItemEmailInput):
       outro: `Sent by the rule <strong>${xmlEscape(input.rule)}</strong> in <strong>${nameOf(look, input.itemName)}</strong>.`,
       ctaText: `Open the ${look.noun}`,
       ctaHref: input.url,
-      footer: look.manageNotificationsFooter(
-        `You’re receiving this because a rule in ${article(look.noun)} ${look.noun} you work on sends it.`,
-      ),
+      footer: input.direct
+        ? `You’re receiving this because someone wrote to you through your ${look.noun}. To stop these emails, change the rule above in the ${look.noun}’s Automations.`
+        : look.manageNotificationsFooter(
+            `You’re receiving this because a rule in ${article(look.noun)} ${look.noun} you work on sends it.`,
+          ),
     }),
     unsubscribeUrl: look.profileUrl,
   };

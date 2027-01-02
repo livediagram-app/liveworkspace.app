@@ -83,7 +83,7 @@ describe('serveExternal: hello', () => {
     const local = trustedOrigins('development');
     expect(local.has('http://localhost:3000')).toBe(true);
     expect(local.has('https://www.liveworkspace.app')).toBe(false);
-    expect(trustedOrigins('production').size).toBe(8);
+    expect(trustedOrigins('production').size).toBe(9);
   });
 
   it('trusts this build’s sites by default', () => {
@@ -258,5 +258,32 @@ describe('settingsReply', () => {
       inboxNotifications: false,
       appearance: 'system',
     });
+  });
+});
+
+// Every page that signs the person out says so (extension.md "Talking to the sites").
+describe('serveExternal: signed-out', () => {
+  it('answers once everything kept for the person is cleared, for a site of ours alone', async () => {
+    let cleared: () => void = () => undefined;
+    const signedOut = vi.fn(() => new Promise<void>((done) => (cleared = done)));
+    const listen = serveExternal('2.4.0', trustedOrigins('production'), undefined, signedOut);
+    const respond = vi.fn();
+    expect(listen({ type: 'signed-out' }, { origin: 'https://evil.example' }, respond)).toBe(false);
+    expect(signedOut).not.toHaveBeenCalled();
+    expect(listen({ type: 'signed-out' }, SITE, respond)).toBe(true);
+    await Promise.resolve();
+    expect(respond).not.toHaveBeenCalled();
+    cleared();
+    await vi.waitFor(() => expect(respond).toHaveBeenCalledWith({ type: 'signed-out' }));
+  });
+
+  it('says so when it could not clear them', async () => {
+    const respond = vi.fn();
+    serveExternal('2.4.0', trustedOrigins('production'), undefined, async () => {
+      throw new Error('no');
+    })({ type: 'signed-out' }, SITE, respond);
+    await vi.waitFor(() =>
+      expect(respond).toHaveBeenCalledWith({ type: 'error', reason: 'failed' }),
+    );
   });
 });

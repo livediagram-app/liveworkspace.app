@@ -7,6 +7,10 @@ import type { AutomationTemplatePickAt } from '@liveworkspace/automations';
 import type { ItemPick, ItemRuleBody, ItemTemplate } from '@liveworkspace/automations/item';
 import { AGENT_CHANGED_EVENT, APPROVAL_GIVEN_EVENT } from '@liveworkspace/automations/item';
 import { DAY_MS, dayKey } from '@liveworkspace/automations';
+import { closedWords, HOLIDAY_NAME, timedRule } from './holiday-rules';
+import { ANSWER, ANSWER_CARD, CONTACT_ANSWERED, NOT_REPLIED } from './enquiries';
+import { answerEmail, ownerEmail } from './form-rules';
+import { CHANGE_PART } from './timed';
 import {
   CHANGES_WAITING,
   CONNECTED_CHANGED,
@@ -21,6 +25,7 @@ import {
 /** The gallery's sections, in order. */
 export const TEMPLATE_CATEGORIES = [
   { id: 'website', name: 'Run the Website' },
+  { id: 'enquiries', name: 'Answer Enquiries' },
   { id: 'feedback', name: 'Feedback and Handoff' },
   { id: 'loop', name: 'Stay in the Loop' },
   { id: 'safe', name: 'Keep It Safe' },
@@ -158,7 +163,7 @@ export const SITE_TEMPLATES: readonly Template[] = [
   {
     id: 'offer-dates',
     name: 'Put an Offer Up and Take It Down',
-    description: 'Show a section from one day to another, publishing the site both times.',
+    description: 'Show a section from one day to another. Only that section goes live.',
     category: 'website',
     build: ({ timeZone }) => ({
       body: rule(
@@ -169,12 +174,132 @@ export const SITE_TEMPLATES: readonly Template[] = [
           at: '09:00',
           until: { on: dayIn(15), at: '09:00' },
         },
-        [{ kind: SHOW_SECTION, section: '', show: true }, publish],
+        [{ kind: SHOW_SECTION, section: '', show: true, live: true }],
         timeZone,
       ),
       picks: [],
     }),
   },
+  // Opened in its own window, with the page in it (apps/live components/timed); in the builder, the same rule.
+  {
+    id: 'holidays',
+    name: HOLIDAY_NAME,
+    description:
+      'A notice goes up on one date and comes down on another. Your page goes back to how it was.',
+    category: 'website',
+    build: ({ timeZone }) => {
+      const from = { on: dayIn(7), at: '09:00' };
+      const until = { on: dayIn(23), at: '07:00' };
+      const notice = { words: closedWords(from, until) };
+      return {
+        body: timedRule(
+          HOLIDAY_NAME,
+          { from, until, yearly: true, notice, parts: [] },
+          { timeZone, rules: [] },
+        ),
+        picks: [],
+      };
+    },
+  },
+  {
+    id: 'sale',
+    name: 'Sale or Offer',
+    description:
+      'Put a sale across the top of every page for set dates. Change a price too by adding a step.',
+    category: 'website',
+    build: ({ timeZone }) => ({
+      body: timedRule(
+        'Sale or Offer',
+        {
+          from: { on: dayIn(1), at: '09:00' },
+          until: { on: dayIn(8), at: '23:45' },
+          yearly: false,
+          notice: { words: '20% off everything this week.' },
+          parts: [],
+        },
+        { timeZone, rules: [] },
+      ),
+      picks: [],
+    }),
+  },
+  template(
+    'event-finished',
+    'website',
+    'Event Finished',
+    'When the day has passed, change Book Now to See You Next Year. Pick the button it changes.',
+    { kind: 'on_date', on: dayIn(1), at: '23:00' },
+    [{ kind: CHANGE_PART, section: '', node: '', text: 'See You Next Year', link: null }],
+    [],
+  ),
+  template(
+    'update-from-plan',
+    'website',
+    'Update From a Plan',
+    'When a card the site shows moves to Sold Out, change words on the page. Pick the words it changes.',
+    { kind: CONNECTED_CHANGED, moves: { to: 'Sold Out' } },
+    [{ kind: CHANGE_PART, section: '', node: '', text: 'Sold Out' }],
+    [],
+  ),
+  template(
+    'enquiry-email',
+    'enquiries',
+    'Email Me Each Enquiry',
+    'When someone sends a contact form, email the owner every answer. Replying writes to the visitor.',
+    { kind: CONTACT_ANSWERED },
+    [ownerEmail()],
+    [],
+  ),
+  template(
+    'enquiry-card',
+    'enquiries',
+    'Make Each Enquiry a Card',
+    'When someone sends a contact form, make a card in a plan with each answer in its own field.',
+    { kind: CONTACT_ANSWERED },
+    [{ kind: ANSWER_CARD, planId: '', cardTypeId: '', status: '' }],
+    [],
+  ),
+  template(
+    'enquiry-slack',
+    'enquiries',
+    'Enquiries to Slack',
+    'When someone sends a contact form, post every answer to Slack.',
+    { kind: CONTACT_ANSWERED },
+    [toSlack('New message from {{item.name}}\n\n{{answer.all}}')],
+    slackPick(0),
+  ),
+  template(
+    'enquiry-person',
+    'enquiries',
+    'Right Person for Each Enquiry',
+    'When an answer mentions a wedding, email one person. Everything else goes to the owner.',
+    { kind: CONTACT_ANSWERED },
+    [
+      {
+        kind: 'if',
+        conditions: [{ kind: ANSWER, field: 'all', op: 'contains', text: 'wedding' }],
+        then: [answerEmail({ person: '' })],
+        else: [ownerEmail()],
+      },
+    ],
+    [{ path: 'steps.0.then.0', pick: 'person' }],
+  ),
+  template(
+    'enquiry-follow',
+    'enquiries',
+    'Follow Up if Nobody Has Replied',
+    'Two days after an enquiry, remind the owner if nobody has marked it as replied.',
+    { kind: CONTACT_ANSWERED },
+    [
+      { kind: 'wait', hours: 48 },
+      {
+        ...ownerEmail(),
+        subject: 'Nobody has replied to this yet',
+        body: 'It came two days ago.\n\n{{answer.all}}',
+      },
+    ],
+    [],
+    [{ kind: NOT_REPLIED }],
+  ),
   template(
     'feedback-slack',
     'feedback',

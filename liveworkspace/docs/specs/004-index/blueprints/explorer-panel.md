@@ -45,12 +45,20 @@ the store and in a guest's localStorage, and `normaliseHomeLayout` puts one neit
 default column. `hasTopRow` (Continue first in main, Pinned first in side) draws the two in a row (`data-home-top`) and
 the columns below hold the rest, so each column may be two `data-home-column` pieces: `dropPlace` counts the places in
 the piece before. A widget drawn anew by a move keeps its drag (`usePointerDrag`'s `find`) and its grip's focus.
+The drag's own code (`home/drag-session.ts`: `startDrag`, Home's `dropPlace`) comes with the grips, which hand it to
+`begin` on a press, so Home's first load leaves it out.
 
 EP2c. In the panel (`host`) the top row is 6 and 6 of 12 parts, not 7 and 5, and Continue's look is `over` (Work Tracker
 2094): at 64rem its preview is about 450 by 260 px and a pin's tile 142 by 196, where 56rem gave 238 by 412 and 97 by 196.
 
+EP2d. Edit Layout's bar (Work Tracker 2197) comes before the top row in `HomeDashboard`, arranging or not. With the hero hidden
+`PaneHeader` registers a slot on Home's heading line (`home/home-layout-slot.ts`) and the bar is drawn into it; only the
+bar subscribes, in a layout effect, so the dashboard draws no more often and the bar never shows in the wrong place
+first. In the panel the slot stays the panel header's.
+
 EP3. Reading again: the panel mounts as it opens, so each opening reads. `useHomeDash`, Recent and New read again on the
-panel's `returns` (`useReturnCount`), Home's own on coming back to the tab at most every 5 seconds.
+panel's `returns` (`useReturnCount`). The Explorer page counts its own the same way (`Explorer.tsx`), and `ItemsPane`, the
+Folder widget, `useSpaceDash`, the hero's count and the first-run question (`WelcomeProvider`) read again on it too.
 
 EP4. The widget menu (Work Tracker 2039). `widgetProps` gives each widget's `data-widget` wrapper `tabIndex=0`,
 `role="group"` named by the widget, `aria-haspopup="dialog"`, `aria-keyshortcuts="Shift+F10"`, and the host's opener on
@@ -130,4 +138,4 @@ own widgets' chunks as on Home. The dashboard adds no request beside Home's one 
   the border), and a scrollbar takes up to 15, so 64rem is the first whole step at which it passes Home's own 60rem for
   two columns; 44rem keeps one column above 40rem, Home's wide look, on a 768 px tablet.
 - `PANEL_NEW_BUSY_MS` = 4000: how long New reads busy when the page has not left for `/new`.
-- `RETURN_GAP_MS` = 5000: how far apart two returns to Home must be to read again.
+- `RETURN_REREAD_GAP_MS` = 1000: how far apart two returns to the page must be to read again.

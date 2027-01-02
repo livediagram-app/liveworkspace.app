@@ -25,6 +25,7 @@ import {
   APP_LINK_LEVELS,
   isApp,
   type IndexClient,
+  type Item,
   type Level,
   type ShareLink,
   type ShareLinkExpiry,
@@ -37,6 +38,7 @@ import { quoted } from '../quoted';
 import { useClock } from '../time';
 import { APP_ITEMS } from '@liveworkspace/sites';
 import { Button, CompactEmptyState, CountBadge } from '@liveworkspace/ui';
+import { Callout } from '@liveworkspace/ui/callout';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { shareHeroArt } from '@liveworkspace/ui/dialog-hero-art/share';
 import { Dialog } from '../ui/Dialog';
@@ -44,6 +46,7 @@ import { LinkIcon } from '../ui/icons';
 import { useFocusHandOver } from '../ui/useFocusHandOver';
 import type { ItemRef, ShareUrl } from '../types';
 import { kindWords, scopeWords } from '../words';
+import { passShows, recordsIn } from './shows-a-team';
 import { ActivePass } from './share/ActivePass';
 import { writeClipboard } from './share/CopyMenu';
 import { ExpiredPass } from './share/ExpiredPass';
@@ -89,7 +92,8 @@ export type ShareDialogProps = {
   client: IndexClient;
   // `teamId`: the space it is in, null for the reader's own. While anyone else is in it, they can all open the item (the
   // status line says so).
-  item: ItemRef & { title: string; teamId?: string | null };
+  // `summary` only where the caller has it: a person's file says how many records a pass opens.
+  item: ItemRef & { title: string; teamId?: string | null; summary?: Item['summary'] };
   // The item's own address in its app, for the Team tab's link; left out, the item's path on this page's origin (an
   // editor, which runs on its app's site).
   itemUrl?: string;
@@ -172,6 +176,9 @@ export function ShareDialog({
 }: ShareDialogProps) {
   // Approval (approvals.md): for an Editor where the editor offers approvals; the badge opens the dialog on it.
   const approvals = useApprovalDoor();
+  // A file of private notes about someone (livemanage): said before a pass is made, and never open to a guest.
+  const isPrivateRecord = item.app === 'livemanage';
+  const shows = passShows(item.title || 'Untitled', recordsIn(item));
   const approvalTab = Boolean(approvals?.door.canRequest);
   // Team (one-explorer-contracts.md "Sharing and access"): first, for an item in a space others are in.
   const here = useSpacesHere();
@@ -403,6 +410,11 @@ export function ShareDialog({
           aria-labelledby={tabbed ? shareTabId('passes') : undefined}
           className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-5"
         >
+          {isPrivateRecord ? (
+            <Callout tone="warning" size="md" role="note">
+              <strong className="font-semibold">{shows.lead}</strong> {shows.rest}
+            </Callout>
+          ) : null}
           <ShareComposer
             tabs={tabs}
             busy={share.busy}
@@ -559,6 +571,7 @@ export function ShareDialog({
                   passwordSet={share.passwordSet}
                   busy={share.busy || share.loading}
                   helpHref={helpHref}
+                  embeds={!isPrivateRecord}
                   lockedReason={passwordLockedReason}
                   onSet={async (p) => {
                     const ok = await share.setPassword(p);
@@ -568,6 +581,7 @@ export function ShareDialog({
                 />
                 <SignInSection
                   signIn={share.signIn}
+                  always={isPrivateRecord}
                   suggestedDomain={share.suggestedDomain}
                   busy={share.busy || share.loading}
                   helpHref={helpHref}

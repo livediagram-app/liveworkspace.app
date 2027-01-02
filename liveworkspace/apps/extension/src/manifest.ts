@@ -12,11 +12,12 @@ const SITES: readonly SiteId[] = [
   'livehuddle.app',
   'liveknowledge.app',
   'livesites.app',
+  'livemanage.app',
 ];
 
 export const EXTENSION_NAME = 'liveworkspace';
 export const EXTENSION_DESCRIPTION =
-  'Find, capture and keep your liveworkspace diagrams, plans, docs, designs, spaces, pages and sites beside any tab.';
+  'Find, capture and keep your liveworkspace diagrams, plans, docs, designs, spaces, pages, sites and people beside any tab.';
 
 /** The hosts the extension always reaches: every site's own origin in the environment. */
 export function hostPermissions(environment: Environment): string[] {
@@ -59,6 +60,8 @@ export function buildManifest(
       'activeTab',
       'notifications',
       'search',
+      // To clear the pages' kept lists when the person signs out (background/kept.ts); the browser asks nothing for it.
+      'offscreen',
     ],
     host_permissions: hostPermissions(environment),
     optional_host_permissions: ['<all_urls>'],

@@ -297,6 +297,8 @@ function pictureDecls(
     if (node.most) out['--ls-pm'] = `${node.most}px`;
     // Flush in a card or a panel, the card's own colour is its ground.
     if (p.radius === 'none') out.background = 'none';
+    // A share picture of the usual shape is its frame, edge to edge.
+    else if (node.flush !== undefined) out.padding = '0';
   } else if (p.focus && p.focus !== 'center') out['--ls-pk'] = FOCUS_POSITION[p.focus];
 }
 
@@ -376,6 +378,8 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
         out['align-self'] = 'auto';
       }
       boxDecls(p, bp, out, 'leaf');
+      const { flush } = node as FramedNode;
+      if (flush && out.flex) out.flex = `${p.grow} 1 ${flush}px`;
       if (!out['border-radius']) out['border-radius'] = '0';
       break;
     }

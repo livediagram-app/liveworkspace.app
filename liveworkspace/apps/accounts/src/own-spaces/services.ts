@@ -3,7 +3,8 @@
 import { SUBSCRIPTION_API_URL, SUBSCRIPTION_APP_HEADER } from '@liveworkspace/subscription';
 import type { Env } from '../env.ts';
 
-export type OwnSpaceOp = 'convert' | 'put_back' | 'count' | 'point';
+/** `open`: media's alone, what was one person's gallery is everyone's in the space (./galleries.ts). */
+export type OwnSpaceOp = 'convert' | 'put_back' | 'count' | 'point' | 'open';
 export type OwnSpaceService = 'index' | 'media' | 'subscription';
 
 /** What a service answered: its counts, and after `put_back` how much stayed (`left`). */

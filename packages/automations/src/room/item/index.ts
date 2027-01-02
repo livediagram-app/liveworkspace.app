@@ -10,6 +10,7 @@ export * from './time';
 export * from './actions';
 export * from './ai';
 export * from './run';
+export * from './watch';
 export * from './wake';
 export * from './hook';
 export * from './kept';

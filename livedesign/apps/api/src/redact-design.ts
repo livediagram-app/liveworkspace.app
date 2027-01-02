@@ -23,8 +23,7 @@
 // visitor always has their own code already (the one they arrived with), and
 // only the owner manages links, so nobody else needs it.
 
-import { redactItemForReader } from '@liveworkspace/api-kit/redact-item';
-import type { TeamClaim } from '@liveworkspace/auth-client';
+import { redactItemForReader, type CallerTeams } from '@liveworkspace/api-kit/redact-item';
 import type { DesignDTO } from './types';
 
 // `caller` is the resolved owner of the request (account id, API-token owner,
@@ -38,7 +37,7 @@ import type { DesignDTO } from './types';
 export const redactDesignForReader = (
   liveDoc: DesignDTO,
   caller: string | null,
-  teams: readonly TeamClaim[] | null | undefined,
+  teams: CallerTeams,
 ): DesignDTO => redactItemForReader(liveDoc, caller, teams);
 
 // A Community visitor's copy (docs/specs/025-community/community.md "Viewing a post's design"), on top of the

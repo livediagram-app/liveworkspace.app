@@ -28,7 +28,7 @@ Paths are relative to `https://www.livedesign.app/api`. For the exact request an
 
 ## List your designs
 
-A design **list** returns the designs in your own space, as metadata only, not the tab contents. Add `?team=all` to include every team you have joined, `q=` to search by name, `limit=` for one page of results, or `archived=1` for what is archived instead, in every space you are in (with `team=<id>` or `team=personal`, in that one alone):
+A design **list** returns the designs in your own space, as metadata only, not the tab contents. Add `?team=all` to include every team you have joined, `q=` to search by name, `limit=` for one page of results, or `archived=1` for what is archived instead, in every space you are in (with `team=<id>` or `team=personal`, in that one alone). Use `shared=1` on its own (with `q=` and `limit=` if you like) for the designs other people shared with you, each with your `role` and its `ownerName`:
 
 ```bash
 curl https://www.livedesign.app/api/designs \

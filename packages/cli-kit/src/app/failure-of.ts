@@ -70,7 +70,19 @@ function apiFailure(err: ApiError, host: string, product: Product): CliFailure {
   }
 }
 
-export function failureOf(err: unknown, host: string, product: Product): CliFailure {
+/** The failure to report: `refusal` gives the api's no in the product's own words, where its answer carries only a code. */
+export function failureOf(
+  err: unknown,
+  host: string,
+  product: Product,
+  refusal: (error: unknown) => string | null = () => null,
+): CliFailure {
+  const failure = failureIn(err, host, product);
+  const said = refusal(err);
+  return said === null ? failure : { ...failure, message: said, hint: undefined };
+}
+
+function failureIn(err: unknown, host: string, product: Product): CliFailure {
   if (err instanceof CliError) return err.failure;
   if (err instanceof AddressError) return addressFailure(err);
   if (err instanceof VerbRefusal)

@@ -32,6 +32,7 @@ export const ITEMS = [
     name: 'Team handbook (knowledgebase)',
   },
   { app: 'livesites', kind: 'site', id: 'S-bakery', name: 'Bakery website (site)' },
+  { app: 'livemanage', kind: 'person', id: 'H-priya', name: 'Priya Nair (person)' },
 ] as const;
 
 const D = { documentId: 'D-checkout' };
@@ -43,6 +44,7 @@ const RETRO = { projectId: 'P-retro' };
 const LOGO = { designId: 'G-logo' };
 const HB = { documentId: 'K-hb' };
 const BAKERY = { designId: 'S-bakery' };
+const PRIYA = { personId: 'H-priya' };
 
 const e = (app: AppId, tool: string, args?: Record<string, ArgMatch>): Expected => ({
   app,
@@ -75,6 +77,21 @@ export const REQUESTS: readonly EvalRequest[] = [
     id: 'find-plan',
     ask: 'Find my marketing plan.',
     expect: [e('liveplanner', 'find_projects', { query: 'marketing' })],
+  },
+  {
+    id: 'find-shared',
+    ask: 'Priya shared her budget spreadsheet with me last week. Can you find it?',
+    expect: [e('liveplanner', 'find_projects', { query: 'budget', shared: 'true' })],
+  },
+  {
+    id: 'find-all-shared',
+    ask: 'What diagrams have other people shared with me?',
+    expect: [e('livediagram', 'find_documents', { shared: 'true' })],
+  },
+  {
+    id: 'read-shared-link',
+    ask: 'What is on this plan? https://www.liveplanner.app/project/shared?s=K7QX2M9PLA',
+    expect: [e('liveplanner', 'read_project', { projectId: 'shared?s=K7QX2M9PLA' })],
   },
   {
     id: 'find-design',
@@ -204,6 +221,21 @@ export const REQUESTS: readonly EvalRequest[] = [
     id: 'make-site',
     ask: 'Build me a website for my photography portfolio.',
     expect: [e('livesites', 'create_site')],
+  },
+  {
+    id: 'write-catchup',
+    ask: 'I just had my catchup with Priya. She seemed good, and she will book the course by Friday. Write it down.',
+    expect: [e('livemanage', 'add_record', PRIYA)],
+  },
+  {
+    id: 'before-catchup',
+    ask: 'I see Priya in ten minutes. What did we talk about last time?',
+    expect: [e('livemanage', 'read_person', PRIYA)],
+  },
+  {
+    id: 'late-actions',
+    ask: 'Which actions from my catchups are overdue, across everyone I manage?',
+    expect: [e('livemanage', 'list_actions')],
   },
   {
     id: 'make-kb',

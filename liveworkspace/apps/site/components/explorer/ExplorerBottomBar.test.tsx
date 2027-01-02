@@ -54,7 +54,9 @@ describe('ExplorerBottomBar', () => {
     const button = screen.getByRole('button', { name: 'liveplanner Settings' });
     expect(button.textContent).toBe('');
     fireEvent.pointerEnter(button, { pointerType: 'mouse' });
-    expect((await screen.findByRole('tooltip')).textContent).toContain('liveplanner Settings');
+    expect((await screen.findByRole('tooltip')).textContent).toBe(
+      'Your liveplanner settings, kept for your account.',
+    );
   });
 
   // drive.md "The Explorer's sync indicator": Google Drive's sync icon, handed over by the Explorer, sits immediately

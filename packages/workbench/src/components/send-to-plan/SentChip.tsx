@@ -37,6 +37,7 @@ export function SentChip({
   const words = chipWords(newest);
   return (
     <HoverCard
+      titled
       title={newest.card.title || 'Card'}
       description={`${words}${more > 0 ? `, and ${more} more card${more === 1 ? '' : 's'}` : ''}. Opens in liveplanner.`}
     >
@@ -59,7 +60,7 @@ export function SentChip({
         <span className="shrink-0" aria-hidden>
           {done ? <DoneGlyph /> : <CardGlyph />}
         </span>
-        <span className="min-w-0 truncate text-optical-centre">{words}</span>
+        <span className="min-w-0 truncate text-optical-line">{words}</span>
         {more > 0 ? <span className="shrink-0 tabular-nums opacity-70">+{more}</span> : null}
       </button>
     </HoverCard>

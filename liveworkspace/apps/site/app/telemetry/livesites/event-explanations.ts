@@ -102,7 +102,7 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Document|Created|Offline': 'A brand-new site was created.',
   'Document|Deleted|': 'A site was deleted.',
   'Document|Created|SiteContactPlan':
-    "Someone made a liveplanner plan for a Contact section's answers from Send Answers To.",
+    "Someone made a liveplanner plan for a Contact section's answers from Where Answers Go.",
   // Automations (docs/specs/013-workspace/automations.md "Telemetry", in the livesites folder).
   'Document|Created|AutomationRule':
     'Someone saved a new automation rule on the Automations screen.',
@@ -140,6 +140,9 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone opened Automations without signing in, which asks them to sign in first.',
   'UI|Opened|AutomationDescribe':
     'Someone opened Describe a Rule on the Automations screen, to draft a rule from words with AI.',
+  'UI|Opened|Enquiries':
+    'Someone opened Enquiries, the list of what visitors sent with a site’s Contact forms.',
+  'Document|Exported|Enquiries': 'Someone downloaded a site’s enquiries as a CSV file.',
   'UI|Opened|PublishLater':
     'Someone opened Publish Later from the arrow beside Publish, to publish once on a day they pick.',
   'UI|Opened|PublishSchedule':

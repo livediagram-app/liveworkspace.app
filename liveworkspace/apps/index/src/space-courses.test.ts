@@ -455,3 +455,47 @@ describe('an organisation’s courses', () => {
     expect((await read(xan.auth, 'organisation=org1')).status).toBe(404);
   });
 });
+
+describe('the courses in someone’s own space', () => {
+  const OWN = 'my_user_a';
+  const converted = (members: string[], admins = ['user_a']) => {
+    accounts({ teams: { [OWN]: { id: OWN, name: 'Ada’s Space', members } }, admins });
+    h.db.sql
+      .prepare('INSERT INTO own_spaces (person_id, space_id, converted_at) VALUES (?, ?, 1)')
+      .run('user_a', OWN);
+    return person('user_a', { teams: [{ id: OWN, role: 'admin', own: true }] });
+  };
+  const learner = (personId: string) => ({ personId, done: 1, total: 5, startedAt: 1 });
+  const holds = async (auth: string) => {
+    const item = await makeItem(auth, { title: 'Handbook' });
+    const learners = ['user_a', 'user_b'].map(learner);
+    expect((await push(item.id, [course({ id: 'c1', learners })])).status).toBe(204);
+    return h.db.sql.prepare('SELECT scope FROM items WHERE id = ?').get(item.id);
+  };
+
+  it('are found before it is converted, with them alone in it', async () => {
+    accounts();
+    const ada = await person('user_a');
+    expect(await holds(ada.auth)).toEqual({ scope: 'p:user_a' });
+    const got = await courses(ada.auth, 'own=1');
+    expect(got).toMatchObject({ admin: true, name: '' });
+    expect(byId(got, 'c1').counts).toMatchObject({ assigned: 1, inProgress: 1 });
+  });
+
+  it('are found once it is, counting everyone in it', async () => {
+    const ada = await converted(['user_a', 'user_b', 'user_c']);
+    expect(await holds(ada.auth)).toEqual({ scope: `t:${OWN}` });
+    const got = await courses(ada.auth, 'own=1');
+    expect(ids(got)).toEqual(['c1']);
+    expect(byId(got, 'c1').counts).toMatchObject({ assigned: 3, inProgress: 2, notStarted: 1 });
+  });
+
+  it('are nobody’s who is out of it by now, and wait for an accounts that can’t say', async () => {
+    const ada = await converted(['user_a', 'user_b']);
+    await holds(ada.auth);
+    accounts({ teams: { [OWN]: { id: OWN, name: 'x', members: ['user_b'] } } });
+    expect(ids(await courses(ada.auth, 'own=1'))).toEqual([]);
+    accounts({ down: true });
+    expect((await read(ada.auth, 'own=1')).status).toBe(503);
+  });
+});

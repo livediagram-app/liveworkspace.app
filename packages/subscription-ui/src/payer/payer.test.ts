@@ -4,7 +4,16 @@ import { GARDEN, meResponse, team } from '../testing';
 import { formatDay } from '../price';
 import { spacesOf } from '../spaces';
 import { upgradeAction } from '../upgrade/upgrade-model';
-import { mayManageBilling, payerLine, payerNotice, type Paid } from './payer-copy';
+import {
+  askPayer,
+  cancelQuestion,
+  mayManageBilling,
+  mayOpenBilling,
+  payerLine,
+  payerNotice,
+  payInstead,
+  type Paid,
+} from './payer-copy';
 
 // Whose card pays, in words, and what each person is offered (subscription.md "Whose card pays").
 
@@ -95,7 +104,7 @@ describe('the notice', () => {
   });
 
   it('says it was cancelled by one who stays, and when an organisation takes over', () => {
-    expect(ending({})!.body).toBe('Ada Byron cancelled it, so it won’t renew.');
+    expect(ending({})!.body).toBe('It was cancelled, so it won’t renew.');
     expect(ending({ takenOn: true })).toMatchObject({ title: 'Its Organisation Pays Next' });
     expect(
       payerNotice(paid({ ...other, takenOn: true }, { state: 'cancelling', periodEnd: null }))!
@@ -120,15 +129,19 @@ describe('the notice', () => {
 });
 
 describe('what the upgrade dialog offers a space on Pro', () => {
-  const offer = (payer: SpacePayer, role: 'admin' | 'member' = 'admin') => {
-    const me = meResponse({ teams: [team(GARDEN, 'Garden', role, 'pro', { payer })] });
+  const offer = (
+    payer: SpacePayer,
+    role: 'admin' | 'member' = 'admin',
+    state: 'active' | 'cancelling' = 'active',
+  ) => {
+    const me = meResponse({ teams: [team(GARDEN, 'Garden', role, 'pro', { payer, state })] });
     return upgradeAction(me, false, spacesOf(me)[1]!);
   };
   it('is the billing page for the payer, a card for another admin once it ends, else whom to ask', () => {
     expect(offer({ ...other, who: 'you', manage: true }, 'member')).toMatchObject({
       kind: 'portal',
     });
-    expect(offer({ ...other, left: true, addCard: true })).toMatchObject({
+    expect(offer({ ...other, left: true, addCard: true }, 'admin', 'cancelling')).toMatchObject({
       kind: 'checkout',
       label: 'Add a Card',
     });
@@ -137,5 +150,34 @@ describe('what the upgrade dialog offers a space on Pro', () => {
       reason: 'Ada Byron’s card pays for Garden. Ask them to change or cancel it',
     });
     expect(offer({ ...other, left: true })).toMatchObject({ reason: 'Garden is already on Pro' });
+  });
+});
+
+describe('what the other admins may do', () => {
+  const may = { ...other, cancel: true, addCard: true, chargedFrom: DAY };
+
+  it('is opened by an admin whose card doesn’t pay, once the service says they may', () => {
+    expect(mayOpenBilling(paid(may), true)).toBe(true);
+    expect(mayOpenBilling(paid(may), false)).toBe(false);
+    // Before the payer was told, from an older service, by the payer, and once they have left.
+    expect(mayOpenBilling(paid(other), true)).toBe(false);
+    expect(mayOpenBilling(paid(undefined), true)).toBe(false);
+    expect(mayOpenBilling(paid({ ...may, who: 'you' }), true)).toBe(false);
+    expect(mayOpenBilling(paid({ ...may, left: true }), true)).toBe(false);
+    // Cancelled: what is left is paying instead.
+    const over = { ...may, cancel: false };
+    expect(mayOpenBilling(paid(over, { state: 'cancelling' }), true)).toBe(true);
+  });
+
+  it('says what each does to both cards', () => {
+    expect(askPayer(may, 'Garden')).toContain('cancel it or pay instead');
+    expect(askPayer(other, 'Garden')).toContain('Ask them');
+    expect(payInstead(may)).toBe(
+      `Pay with your card instead: nothing is charged today, and the first payment is on ${formatDay(DAY)}. Ada Byron’s card won’t be charged again.`,
+    );
+    expect(payInstead({ ...may, chargedFrom: null })).toContain('charged today');
+    const { title, message } = cancelQuestion(paid(may), 'Garden');
+    expect(title).toBe('Cancel Pro in Garden?');
+    expect(message).toContain(`until ${formatDay(DAY)}, then Garden goes back to Free`);
   });
 });

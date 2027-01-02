@@ -105,6 +105,6 @@ export function syncHiddenTags(
       }
     }
     // Drawn at least once: a tag from here on comes with its switch, so it fades in.
-    el.setAttribute('data-hidden-seen', '');
+    if (!el.hasAttribute('data-hidden-seen')) el.setAttribute('data-hidden-seen', '');
   }
 }

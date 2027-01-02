@@ -43,8 +43,40 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
 - A double press on words (a text, a button, a link) types into them in place in one gesture, however deep the
   selection was (a double press on a heading of a section that is not selected types into the heading), the word
   under the pointer selected as in any text field (Enter on a selected node selects all its words instead); a double
-  press on anything else selects the deepest part under the pointer. Enter (Shift+Enter for a new line in a
-  paragraph) or a press elsewhere keeps the words, Escape puts them back. Words are the page's at every breakpoint.
+  press on anything else selects the deepest part under the pointer. In a heading, a button or a
+  link, Enter or a press elsewhere keeps the words. In other text (a paragraph, the small line above a heading, a figure
+  such as a price) Enter adds a new line, and a press elsewhere keeps them. Shift+Enter adds a new line in a heading
+  too; a button's and a link's words stay one line. Escape puts the words back. Words are the page's at every
+  breakpoint.
+- Words are kept as they were typed, whatever capitals their style shows them in. The small line above a heading shows
+  in capitals: "r1 away" typed there still shows as "R1 AWAY", is saved as "r1 away", and reads that way again if the
+  style later changes. Line breaks and blank lines are kept (at most one blank line in a row). Opening words and
+  leaving without typing changes nothing, and Escape puts back the words as they were, in their own capitals, with
+  what is drawn among them (a link's logo, a Rise heading's moving words). While they are typed into, words select as
+  in any text field: Mod+A takes all of them, and a drag the ones it passes.
+- **Typing goes on while others change the page** (Work Tracker 2220). While someone types into words, another
+  person's change to anything else on the page, the same section included, is drawn at once and the typing is not
+  touched: the cursor, the selection and what has been typed stay as they are.
+  - **Around the words** everything follows the change: the other parts of the section, its layout, its style, its
+    place on the page and the site's look. The words' own look (their text style, size and colour) follows it too, with
+    the typed words in it.
+  - **Another layout** (Swap Layout, a shuffled look) builds the section's parts anew with the words kept: the typing goes
+    on in the same words, where the new layout has them.
+  - **The same words.** The words being typed are the typist's until they finish, and the page keeps showing them. When
+    they finish, the later change stands, as everywhere
+    ([Two people, one element](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md)): theirs
+    is saved, one toast says "Someone else changed these words too. Yours are kept, and Undo brings theirs back.", and
+    Undo does. Finishing without having typed anything, or with Escape, shows the other person's words.
+  - **The words went.** Someone deleted them, their section or their page, hid them at the size shown, or moved them to
+    another page: typing ends and nothing is selected. What was typed is saved if the words are still on the site. If
+    they were deleted they stay deleted, and when something had been typed the toast Undo uses says so: "Someone else
+    has changed this since, so their change stays."
+  - **The next keys do nothing.** After that, no key reaches the editor, so words typed on never run a shortcut, until
+    the person presses somewhere with a pointer, or presses Escape or Tab. A phone's keyboard closes.
+  - **Input methods.** While a word is being composed (an accent, Japanese, Chinese, a phone's keyboard suggesting a
+    word) its section stays exactly as it is, and the change is drawn as soon as the word is done. Other sections
+    change at once.
+  - **Undo** takes back the typist's words in one step, and nothing anyone else changed while they typed.
 - The page's header and footer are the site's: drawn on every page, edited once.
 - **Page transitions on the canvas** (Thomas, 2026-12-29: "the new page style transitions should also take effect in
   the editor when changing page"): changing page in the editor (the Pages sidebar, its rail, the phone's Pages sheet,
@@ -354,7 +386,7 @@ The two sidebars join the cards at the top corners the way livedocuments' Conten
 
 The site's structure, always there on a desktop (Thomas, 2026-12-20: "a permanent left sidebar, for pages ... to
 show a website structure", rather than a document's pages flowing one after another). It replaces the Pages pop-over and the toolbar's
-Pages button. The logo that heads it carries the **Beta** badge beside it (`BetaBadge` from `@livesites/ui`), as the
+Pages button. The logo that heads it carries the **Beta** badge beside it (`BetaBadge` from `@liveworkspace/ui`), as the
 landing page's header does (Thomas, 2026-12-29: 'Add a "BETA" badge next to the logo in the landing page and the
 editor').
 
@@ -572,7 +604,9 @@ that is visual is picked by its picture, never by a word list.
   as a row of frames with **Auto** first, and in Showcase **Size** as a slider (Small, Medium, Large, Full, with its px).
   A line under them says what Auto is and how many pictures have their own choice. A Work section with no choice made,
   one from before there was one, opens with a notice that the edges of its pictures may be cut off and **Show Whole**. A
-  section of videos alone has Shape and Size only.
+  section of videos alone has Shape and Size only. A link's share picture
+  ([Section library](../030-site/section-library.md#a-links-share-picture)) reads as Whole and is never said to be cut; a
+  line says it keeps its own size until a Shape or Size is chosen.
 - **Content** (a Features item selected; [Section library](../030-site/section-library.md#a-features-subtitle-and-detail)):
   its **Title**, **Subtitle**, **Detail** and **Text** as fields, those it has. A quiet dashed button adds each part it
   lacks (**Add Subtitle**, **Add Detail**; **Show 2018 to 2022** for a detail kept hidden), putting the typing in its new
@@ -721,7 +755,7 @@ things like that which involve a size"): **Columns** (1 to 6), **Gap** and **Pad
 the MCP changes), and reads out the step's name and its size at the breakpoint shown in its label row ("Roomy
 144px", "XL 32px", "Wide 1280px"); arrows, Home and End step it, and each step is one change (`StepSlider`).
 Choices that are not sizes are the panel's one choice control (`PictureChoice`: a tray of tiles, the chosen one raised
-in white, a lighter slate in dark, arrow keys moving it), so Goes To, Send Answers To, On Phone, Hover and Look read
+in white, a lighter slate in dark, arrow keys moving it), so Goes To, On Phone, Hover and Look read
 alike, never a filled segment beside a raised one (Thomas, 2026-12-29: "review all UI"); a segment
 shows a glyph with its name, or its name alone, never a one to three letter label (the optical audit reads such a
 label by its ink, and a label's ink is never as centred as its advance). Each setting overridden at the shown
@@ -866,6 +900,8 @@ yet it is disabled, and its hover card says why ("Add a page to preview the site
   renderer the published build uses (the site model's `renderSitePage`), with the site's theme, fonts, pictures and
   connected content as the editor reads them. It follows the draft live: an edit in the editor redraws the preview,
   keeping the place it was scrolled to.
+- **Its date:** on a site with [timed changes](../040-publishing/timed-changes.md), the bar has the day too: the page as
+  it will look then, As It's Live or With My Edits, each change outlined.
 - **Links:** a link to another page of the site goes to that page inside the preview
   (`/site/<id>/preview/<route>`, so Back and Forward step through the pages tried and a reload stays on the page),
   with the site's Page Transition played on the page's frame as on the canvas (the way out, then the new page's way
@@ -909,7 +945,7 @@ story from top to bottom with its button pinned at the foot:
   Verifying, Active or Problem) with Check Again and Remove; on Free, the Pro badge and
   **Connect Domain** greyed with why ("Part of Pro." and **Upgrade**).
 - **What Gets Published**: the pages that go out, and what would stop the publish or make the site worse (a
-  Contact form whose plan isn't chosen, pictures linked from other websites, pictures with no description), each
+  Contact form sent to nobody, answers waiting in Enquiries, pictures linked from other websites, pictures with no description), each
   with Show Me.
 - **Built with livesites**: the footer group's own setting, drawn the same (Pro may hide it; on Free, a locked switch
   and Upgrade).

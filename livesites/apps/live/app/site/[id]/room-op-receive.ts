@@ -4,7 +4,7 @@ import { setRemoteBesideTab } from '@liveworkspace/workbench/lib/split-presence'
 import type { RoomHandlers } from '@/lib/api-client';
 import type { PresenceCoalescer } from '@liveworkspace/workbench/lib/presence-coalescer';
 import { applyRoomOpToTabs, remoteRoomOp, remoteTabOp } from './room-op-apply';
-import { keepUnsavedTabChanges } from './meta-keep-local';
+import { keepUnsavedTabChanges } from '@liveworkspace/workbench/lib/meta-keep-local';
 import { foldRemoteOpIntoBaseline } from './save-baseline';
 import { isSupersededByOwnWrite } from '@liveworkspace/workbench/lib/own-element-writes';
 import { closeStartsOnReplacedTabs } from '@liveworkspace/workbench/components/start/replaced-tab-starts';

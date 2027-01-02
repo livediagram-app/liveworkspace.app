@@ -4,7 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { budgetOf } from './account-purge';
 import { returnTeamsWork, sweepDeletedTeams } from './deleted-teams';
 import worker from './index';
-import { deleteTheirs, moveTheirs, readSpaceEnd, unfinishedEnds, type SpaceEnd } from './space-end';
+import {
+  deleteTheirs,
+  finishEnd,
+  moveTheirs,
+  readSpaceEnd,
+  unfinishedEnds,
+  type SpaceEnd,
+} from './space-end';
 import { convertOwnSpace, putBackOwnSpace } from './own-spaces';
 import { BASE, body, call, h, person, useHarness } from './test-support';
 
@@ -253,7 +260,7 @@ describe('deleting for good', () => {
     h.spaces = (door) => door === 'own-spaces' && { people: [{ personId: ADA, spaceId: 'fresh' }] };
     expect(await returnTeamsWork(h.db.env, [OWN], plenty())).toMatchObject({ done: true });
     expect(rows()).toEqual([
-      { id: 'archived', scope: `a:${BEA}`, owner_id: BEA },
+      { id: 'archived', scope: `a:p:${BEA}`, owner_id: BEA },
       { id: 'beas', scope: `p:${BEA}`, owner_id: BEA },
       { id: 'elsewhere', scope: 't:works', owner_id: ADA },
       { id: 'late', scope: 't:fresh', owner_id: ADA },
@@ -326,8 +333,7 @@ describe('moving them', () => {
     accountsSay(end);
     expect(await returnTeamsWork(h.db.env, [OWN], plenty())).toMatchObject({ done: true, left: 0 });
     expect(rows()).toEqual([
-      // What only she saw stays hers alone: never where other people would see it.
-      { id: 'alone', scope: `a:${ADA}`, owner_id: ADA },
+      { id: 'alone', scope: 'a:t:works', owner_id: ADA },
       { id: 'archived', scope: 'a:t:works', owner_id: ADA },
       { id: 'beas', scope: `p:${BEA}`, owner_id: BEA },
       { id: 'elsewhere', scope: 't:works', owner_id: ADA },
@@ -345,7 +351,7 @@ describe('moving them', () => {
     await returnTeamsWork(h.db.env, [OWN], plenty());
     expect(rows().find((r) => r.id === 'beas2')).toEqual({
       id: 'beas2',
-      scope: `a:${BEA}`,
+      scope: `a:p:${BEA}`,
       owner_id: BEA,
     });
   });
@@ -422,7 +428,7 @@ describe('moving them', () => {
     expect(await moveTheirs(h.db.env, budgetOf({ ms: 60_000, calls: 2 }), OWN, end, [ADA])).toEqual(
       { items: 0, done: false },
     );
-    expect(await moveTheirs(h.db.env, plenty(), OWN, end, [ADA])).toEqual({ items: 3, done: true });
+    expect(await moveTheirs(h.db.env, plenty(), OWN, end, [ADA])).toEqual({ items: 4, done: true });
   });
 
   it('waits to send anybody’s home until accounts has said where that is', async () => {
@@ -450,10 +456,9 @@ describe('finishing', () => {
   };
   const underWay = () => h.db.sql.prepare('SELECT space_id FROM space_ends').all();
 
-  it('makes them a space to hold what only they see, whether or not the index has heard theirs is another', async () => {
-    accountsSay(end);
+  it('makes them a space to hold what came back to them archived meanwhile, whether or not the index has heard theirs is another', async () => {
     const asked = doors({ 'own-spaces': { people: [{ personId: ADA, spaceId: 'fresh' }] } });
-    expect(await returnTeamsWork(h.db.env, [OWN], plenty())).toMatchObject({ done: true });
+    expect(await finishEnd(h.db.env, OWN, end)).toBe(true);
     expect(asked).toContainEqual(['own-spaces', { ids: [ADA] }]);
     expect(h.db.sql.prepare('SELECT space_id FROM own_spaces').get()).toEqual({
       space_id: 'fresh',
@@ -479,8 +484,10 @@ describe('finishing', () => {
     }
     h.db.sql.exec(`UPDATE own_spaces SET space_id = '${OWN}'`);
     h.db.sql.exec(`DELETE FROM items WHERE id = 'beas'`);
+    // Given back by another space that ended, archived, and not settled yet.
+    add('back', ADA, `a:${ADA}`);
     doors({ 'own-spaces': away() });
-    expect(await returnTeamsWork(h.db.env, [OWN], plenty())).toMatchObject({ done: false });
+    expect(await finishEnd(h.db.env, OWN, end)).toBe(false);
     expect(underWay()).toEqual([{ space_id: OWN }]);
     const asked = doors({ 'own-spaces': people, 'spaces-ended': { ok: true } });
     await sweepDeletedTeams(h.db.env);

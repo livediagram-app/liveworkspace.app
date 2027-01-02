@@ -25,7 +25,11 @@ export const POP_OUT_TEXT = {
     description:
       'Keep the Space’s people in a small window on top while you work in other tabs and apps.',
   },
-  open: { label: 'Pop Out', title: 'Mini View: Open', description: 'Press to close it.' },
+  open: {
+    label: 'Pop Out',
+    title: 'Mini View: Open',
+    description: 'Press to close it.',
+  },
 } as const;
 
 export function PopOutSegment({ sharing = false }: { sharing?: boolean }) {

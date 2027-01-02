@@ -135,4 +135,38 @@ export function describeArchiveRoutes<Ctx>(f: {
       expect(body[`${item}s`]!.map((d) => d.id)).toEqual(['d1']);
     });
   });
+
+  describe(`GET /api/${item}s?shared=1`, () => {
+    it('lists the index’s Shared With Me in this app, with the role and no folder or space', async () => {
+      answer = () =>
+        Response.json({
+          shared: [
+            {
+              item: { ...ITEM, ownerId: 'user_b', folderId: 'f_theirs', sharedVia: 'CODE' },
+              code: 'CODE',
+              level: 'participate',
+              tabId: null,
+              lastSeenAt: 4,
+            },
+          ],
+          nextCursor: null,
+        });
+      const res = await f.handleList(
+        f.makeTestRouteContext('GET', `/api/${item}s?shared=1&q=plan&limit=5`, {
+          accountUserId: 'user_a',
+          owner: 'user_a',
+          env: ENV,
+          grant: null,
+        }),
+      );
+      expect(res.status).toBe(200);
+      const asked = new URL(calls[0]!.path, 'https://index.test');
+      expect(asked.pathname).toBe('/shared');
+      expect(Object.fromEntries(asked.searchParams)).toEqual({ app: f.app, q: 'plan', limit: '5' });
+      const body = await res.json<Record<string, object[]>>();
+      expect(body[`${item}s`]).toMatchObject([
+        { id: 'd1', role: 'participate', folderId: null, teamId: null },
+      ]);
+    });
+  });
 }

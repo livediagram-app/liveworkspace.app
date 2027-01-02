@@ -34,6 +34,7 @@ const KIND_WORDS: Record<Kind, { one: string; many: string }> = {
   space: { one: 'Space', many: 'Spaces' },
   knowledgebase: { one: 'Knowledgebase', many: 'Knowledgebases' },
   site: { one: 'Site', many: 'Sites' },
+  person: { one: 'Person', many: 'People' },
   file: { one: 'File', many: 'Files' },
 };
 
@@ -102,6 +103,7 @@ const HERO_WORDS: Record<Exclude<Kind, 'file'>, HeroWords> = {
   space: { question: 'who are you meeting today?', lead: LEAD },
   knowledgebase: { question: 'what are you writing down today?', lead: LEAD },
   site: { question: 'what are you building today?', lead: LEAD },
+  person: { question: 'who are you catching up with today?', lead: LEAD },
 };
 
 // The hero in no app: no one kind's verb.
@@ -163,6 +165,7 @@ export const APP_LINES: Record<App, string> = {
   livehuddle: 'Rooms for calls and huddles',
   liveknowledge: 'Pages your team can search',
   livesites: 'Websites from your work',
+  livemanage: 'Catchups, notes and reviews',
 };
 
 /** Where a New menu files what it makes: a space others are in (shared with them), inside a folder, and whether the view holds

@@ -684,3 +684,35 @@ describe('values', () => {
     expect(none('tab.name')).toBe('');
   });
 });
+
+describe('Send Email’s format', () => {
+  const kinds = (visitor?: string) =>
+    defineItemKinds({
+      itemWord: 'site',
+      collab: false,
+      tabTemplates: false,
+      triggers: [
+        defineTrigger({
+          kind: 'answered',
+          name: 'Answered',
+          group: 'Forms',
+          line: 'a form is answered',
+          format: '{"kind":"answered"}',
+          read: () => ({ kind: 'answered' }),
+          defaults: () => ({ kind: 'answered' }),
+          words: () => [],
+          hears: [],
+          matches: () => false,
+          said: () => '',
+          ...(visitor ? { visitor } : {}),
+        }),
+      ],
+    });
+  const format = (visitor?: string) => kinds(visitor).action('email')!.format;
+
+  it('says replies may go to the visitor only where a trigger has one', () => {
+    expect(format('answer.email')).toContain('"replyTo"?:"visitor"}');
+    expect(format()).not.toContain('replyTo');
+    expect(format()).toContain('characters} (values allowed in both)');
+  });
+});

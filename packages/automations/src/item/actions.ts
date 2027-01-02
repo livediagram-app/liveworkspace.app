@@ -137,7 +137,13 @@ function readTo(value: unknown, path: string, personless: boolean): ItemEmailTo 
       );
     return { trigger: true };
   }
-  if (to['person'] !== undefined) return { person: id(to['person'], `${path}.person`) };
+  if (to['person'] !== undefined) {
+    const person = id(to['person'], `${path}.person`);
+    // Who it goes to is picked, never filled in: a value may be what someone outside typed.
+    return person.includes('{{')
+      ? refuse(`${path}.person`, `${path}.person must be a person’s id, not a value`)
+      : { person };
+  }
   const list = to['addresses'];
   if (!Array.isArray(list) || list.length === 0 || list.length > AUTOMATION_EMAIL_ADDRESSES_MAX)
     refuse(
@@ -151,6 +157,18 @@ function readTo(value: unknown, path: string, personless: boolean): ItemEmailTo 
   return { addresses: [...new Set(addresses)] };
 }
 
+function readReplyTo(value: unknown, path: string, visitor: boolean): { replyTo?: 'visitor' } {
+  if (value === undefined || value === null || value === 'nobody') return {};
+  if (value !== 'visitor') refuse(path, `${path} must be visitor, or left out`);
+  if (!visitor)
+    unsupported(
+      'automation_step_unsupported',
+      path,
+      'no visitor is behind this trigger, so there is no address for replies to go to',
+    );
+  return { replyTo: 'visitor' };
+}
+
 /** Who an email goes to, in words. `names`: absent for a reader, who never sees a person or an address. */
 export function emailToWords(to: ItemEmailTo, names?: ItemNames): string {
   if ('owner' in to) return 'the owner';
@@ -159,26 +177,30 @@ export function emailToWords(to: ItemEmailTo, names?: ItemNames): string {
   return names ? addressWords(to.addresses) : 'typed-in addresses';
 }
 
-const email = defineAction<ItemEmail & ItemPart>({
-  kind: 'email',
-  name: 'Send Email',
-  group: 'Messages',
-  line: 'emails the owner, whoever started the rule, a chosen person or typed-in addresses',
-  format:
-    '{"kind":"email","to":{"owner":true} or {"trigger":true} (whoever started it) or {"person":person} or ' +
-    `{"addresses":[1 to ${AUTOMATION_EMAIL_ADDRESSES_MAX} emails]},"subject":1 to ${AUTOMATION_SUBJECT_MAX} ` +
-    `characters,"body":1 to ${AUTOMATION_TEXT_MAX} characters} (values allowed in both)`,
-  read: (value, path, ctx) => ({
+// `visitor`: one of the app's triggers has one, so the format says replies may go to them.
+const email = (visitor: boolean) =>
+  defineAction<ItemEmail & ItemPart>({
     kind: 'email',
-    to: readTo(value['to'], `${path}.to`, ctx.personless),
-    subject: text(value['subject'], `${path}.subject`, AUTOMATION_SUBJECT_MAX, ctx.text),
-    body: text(value['body'], `${path}.body`, AUTOMATION_TEXT_MAX, ctx.text),
-  }),
-  defaults: () => ({ kind: 'email', to: { owner: true }, subject: '', body: '' }),
-  words: (a, names) => [{ chip: `Send Email to ${emailToWords(a.to, names)}` }],
-  would: (a, ctx) => `Would email ${emailToWords(a.to, ctx.names)}: ${ctx.fill(a.subject)}`,
-  summary: (a) => `Send Email to ${emailToWords(a.to)}`,
-});
+    name: 'Send Email',
+    group: 'Messages',
+    line: 'emails the owner, whoever started the rule, a chosen person or typed-in addresses',
+    format:
+      '{"kind":"email","to":{"owner":true} or {"trigger":true} (whoever started it) or {"person":person} or ' +
+      `{"addresses":[1 to ${AUTOMATION_EMAIL_ADDRESSES_MAX} emails]},"subject":1 to ${AUTOMATION_SUBJECT_MAX} ` +
+      `characters,"body":1 to ${AUTOMATION_TEXT_MAX} characters${visitor ? ',"replyTo"?:"visitor"' : ''}} ` +
+      '(values allowed in both)',
+    read: (value, path, ctx) => ({
+      kind: 'email',
+      to: readTo(value['to'], `${path}.to`, ctx.personless),
+      subject: text(value['subject'], `${path}.subject`, AUTOMATION_SUBJECT_MAX, ctx.text),
+      body: text(value['body'], `${path}.body`, AUTOMATION_TEXT_MAX, ctx.text),
+      ...readReplyTo(value['replyTo'], `${path}.replyTo`, ctx.visitor),
+    }),
+    defaults: () => ({ kind: 'email', to: { owner: true }, subject: '', body: '' }),
+    words: (a, names) => [{ chip: `Send Email to ${emailToWords(a.to, names)}` }],
+    would: (a, ctx) => `Would email ${emailToWords(a.to, ctx.names)}: ${ctx.fill(a.subject)}`,
+    summary: (a) => `Send Email to ${emailToWords(a.to)}`,
+  });
 
 const addTab = defineAction<ItemAddTab & ItemPart>({
   kind: 'add_tab',
@@ -280,11 +302,11 @@ const summarise = defineAction<ItemSummarise & ItemPart>({
   summary: () => SUMMARY_AI_STEP,
 });
 
-/** The steps every app has; with `tabTemplates`, Add a Tab from a Template too. */
-export const sharedActions = (tabTemplates: boolean): ActionKind[] => [
+/** The steps every app has; with `tabTemplates`, Add a Tab from a Template too; `visitor` where a trigger has one. */
+export const sharedActions = (tabTemplates: boolean, visitor = false): ActionKind[] => [
   takeSnapshot,
   revertSnapshot,
-  email,
+  email(visitor),
   ...(tabTemplates ? [addTab] : []),
   notify,
   summarise,

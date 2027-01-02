@@ -21,17 +21,29 @@ import type { AutomationSendsClient } from '../automation-sends';
 import type { AutomationStore } from '../automation-store';
 import type { CrossAppClient } from '../cross-app';
 import type { Sql } from '../sql';
+import type { RunWatch } from './watch';
 
 // How a step went, as its line on the Audit Trail says it. `gone`: what a failure names that the item lacks.
 // `skip`: nothing was wrong and nothing was done (a limit, nothing to do): the run goes on and ends Skipped with it.
 // `pause`: the rule's author lost the right the step acts with, so the rule stops now, to be taken over.
 export type StepOutcome =
-  | { ok: true; text: string }
-  | { ok: false; text: string; gone?: AutomationGone; skip?: true; pause?: true };
+  // `reached`, `limit`, `unsure`: for a run its item watches (watch.ts).
+  | { ok: true; text: string; reached?: readonly string[]; limit?: { until: number } }
+  | {
+      ok: false;
+      text: string;
+      gone?: AutomationGone;
+      skip?: true;
+      pause?: true;
+      limit?: { until: number };
+      unsure?: true;
+    };
 
 // What an app says of a run before it spends anything (spec "Runs, limits and loops"): `skip`, it would do nothing, so
-// it ends Skipped with these words, free; `later`, the app has put it off itself, so it leaves no trace.
-export type RunBefore = { skip: string } | { later: true };
+// it ends Skipped with these words, free; `later`, the app has put it off itself, so it leaves no trace; `paid`, the
+// app has spent the month's runs for it already (both ends of a change taken when it goes up), so it spends none;
+// `pause`, the rule's author lost the right it acts with, so the rule stops now, to be taken over, free.
+export type RunBefore = { skip: string } | { later: true } | { paid: true } | { pause: string };
 
 // The steps in other apps (cross-app.ts): how the room reaches the index, and which app the item is.
 export interface ItemCrossApp {
@@ -43,7 +55,15 @@ export interface ItemCrossApp {
 export type ItemSendSubject = { title: string; url: string };
 
 // One email a rule sends.
-export type ItemMessage = { subject: string; body: string; rule: string };
+// `replyTo`: the visitor's address. `direct`: a visitor's words, for the one person they are meant for, so it goes
+// whatever that person chose for notification emails.
+export type ItemMessage = {
+  subject: string;
+  body: string;
+  rule: string;
+  replyTo?: string;
+  direct?: true;
+};
 
 // A typed-in address's unsubscribe links: the one-click door, and the page the email's link opens.
 export type ItemOptOutLinks = { unsubscribeUrl: string; unsubscribePage: string };
@@ -61,8 +81,8 @@ export interface ItemMailer {
     links: ItemOptOutLinks,
   ) => Promise<unknown>;
   // An account person, by id (they manage their own notifications): false when there is no address to send to,
-  // 'unsent' when there is one and the email could not be sent.
-  sendToPerson: (personId: string, message: ItemMessage) => Promise<boolean | 'unsent'>;
+  // 'unsent' when there is one and the email could not be sent, 'unsure' when it may have been.
+  sendToPerson: (personId: string, message: ItemMessage) => Promise<boolean | 'unsent' | 'unsure'>;
 }
 
 // What a rule's own change is tagged with, so the events it queues obey the chain rules.
@@ -127,6 +147,8 @@ export interface ItemRoomKit {
   values?(event: ItemEvent, rule: ItemRule): Promise<Readonly<Record<string, string>>>;
   // Asked once a run's conditions hold, before one of the month's runs is spent. Null: the run goes on.
   before?(rule: ItemRule, event: ItemEvent): Promise<RunBefore | null>;
+  // The app's own record of what a run reached (watch.ts), for a trigger it keeps one for. Never asked for a dry run.
+  watch?(rule: ItemRule, event: ItemEvent): RunWatch | null;
   // When what a counting time trigger counts from began (TriggerKind.counts), or null for nothing to count.
   since?(kind: string): Promise<number | null>;
   // Which of `ids` the item still has, for a reference of the app's own (`field`: item/refs.ts ItemOwnRef). Asked by

@@ -5,6 +5,8 @@
 // an Editor and Done to go back to reading. Nothing changes until it is accepted.
 import type { KnowledgeSuggestion } from '@liveknowledge/api-schema';
 import { Button } from '@liveknowledge/ui';
+import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
+import { belowToolbarStyle } from '@liveworkspace/workbench/lib/below-toolbar';
 
 export function SuggestionReviewBar({
   suggestion,
@@ -23,11 +25,13 @@ export function SuggestionReviewBar({
   onDismiss: () => void;
   onDone: () => void;
 }) {
+  const toolbarScale = useUiScale('toolbar');
   return (
     <div
       role="region"
       aria-label="Reviewing a Suggested Edit"
       data-suggestion-review={suggestion.id}
+      style={belowToolbarStyle(64, toolbarScale)}
       className="pointer-events-auto fixed left-1/2 top-16 z-[var(--z-toolbar)] flex w-[min(720px,calc(100vw-32px))] -translate-x-1/2 flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-violet-200 bg-violet-50 px-4 py-2.5 text-[13px] leading-5 text-violet-900 shadow-lg motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:starting:-translate-y-1 motion-safe:starting:opacity-0 phone:top-auto phone:bottom-4 dark:border-violet-500/30 dark:bg-violet-950 dark:text-violet-100"
     >
       <p className="min-w-0 flex-1">

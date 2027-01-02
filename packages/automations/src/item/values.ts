@@ -62,7 +62,7 @@ export function itemValueOptions(
   const personless = kinds.trigger(place.trigger.kind)?.personless === true;
   return [
     ...kinds.values
-      .filter((v) => itemValueKnown(kinds, place, v.name))
+      .filter((v) => !v.family && itemValueKnown(kinds, place, v.name))
       .map((v) => ({ name: v.name, label: v.label })),
     ...AUTOMATION_SHARED_VALUE_NAMES.filter((name) => name !== 'person' || !personless).map(
       (name) => ({ name, label: AUTOMATION_SHARED_VALUE_LABELS[name] }),

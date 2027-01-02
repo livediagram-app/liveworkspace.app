@@ -5,6 +5,7 @@
 // with the Explorer.
 
 import type { ReactNode } from 'react';
+import { FOCUS_RING } from '../../ui/classes';
 import { DashArt } from './dash-art';
 
 export const DASH_CARD =
@@ -83,7 +84,8 @@ export function DashCard({
         {/* The heading is the card's name alone; its count follows it, read after it. */}
         <h2
           id={headingId}
-          className="m-0 min-w-0 truncate text-[14px] font-semibold leading-5 text-slate-900 dark:text-slate-100"
+          // Its ring: keyboard focus lands here when the widget before it is taken away (focus-after.ts).
+          className={`m-0 min-w-0 truncate rounded-sm text-[14px] font-semibold leading-5 text-slate-900 dark:text-slate-100 ${FOCUS_RING}`}
         >
           {title}
         </h2>

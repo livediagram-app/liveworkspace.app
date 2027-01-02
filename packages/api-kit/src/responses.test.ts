@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BASE_ALLOWED_HEADERS,
   BASE_EXPOSED_HEADERS,
+  IMAGE_UPLOAD_HEADERS,
   corsHeaders,
   createResponses,
 } from './responses';
@@ -218,6 +219,19 @@ describe('corsHeaders', () => {
     expect(allow).not.toContain('X-Owner-Id');
     expect(CORS_HEADERS['Access-Control-Expose-Headers']).toBe(
       ['ETag', ...BASE_EXPOSED_HEADERS].join(', '),
+    );
+  });
+
+  it('allows what an upload says about its picture, whatever the product names itself', () => {
+    const bare = corsHeaders({ allowHeaders: [], exposeHeaders: [] });
+    expect(IMAGE_UPLOAD_HEADERS).toEqual([
+      'X-Image-Sha256',
+      'X-Image-Width',
+      'X-Image-Height',
+      'X-Image-Original-Name',
+    ]);
+    expect(bare['Access-Control-Allow-Headers']!.split(', ')).toEqual(
+      expect.arrayContaining([...IMAGE_UPLOAD_HEADERS]),
     );
   });
 

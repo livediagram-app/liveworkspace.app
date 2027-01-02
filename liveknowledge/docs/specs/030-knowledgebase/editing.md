@@ -123,6 +123,25 @@ editing share live (everyone who may edit joins them) and that no Viewer sees un
 - Undoing the change that made the draft takes back that change alone: what someone else has written in the draft since
   stays, in a draft of its own. With nothing of theirs in it, the page has no unsaved changes again.
 
+## Who hears of a comment or an action, and when
+
+The rule: **a message goes when the person it is for can see what it is about.** (Work Tracker 2226: a mention made while
+editing emailed someone a link to a page that did not have it yet.)
+
+- **In the draft only.** A comment or an action on words picked while editing, new words or saved ones, or on a picture,
+  drawing or shape added while editing, is **held**: its mark on the words, or what it is on, is only in the draft. Nobody is emailed or notified of it, it is in nobody's Inbox,
+  and no automation hears it. The people editing see it on the page, live.
+- **Save sends it.** The Save that puts the words or the picture on the page sends what is there then: each mention, each
+  reply and new-comment notice, and each assignment, once, in the name of whoever wrote or assigned it, whoever pressed
+  Save. The api sends from the page as it stored it, so closing the browser right after Save loses nothing, and the next
+  Save sends nothing again.
+- **Discard sends nothing**, nor does a draft thrown away after 30 days. A comment deleted before Save, and an action
+  deleted, or closed, before it, send nothing. An action handed to someone else before Save tells the last one only.
+- **On what the saved page already has**, at once, editing or not: a reply in a thread the saved page holds, and a comment
+  on an object it holds, are not part of the draft and Cancel does not take them back, so everyone sees them straight away.
+  So are all comments made while reading.
+- **The Email switch** of an action assigned in a draft is kept on the action until Save, which honours it.
+
 ## What reads the saved page only
 
 Search and its index, Ask and its sources, every agent read (MCP, CLI, the API), page links' hover cards, backlinks,

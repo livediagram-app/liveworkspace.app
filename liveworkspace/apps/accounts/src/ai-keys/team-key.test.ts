@@ -16,6 +16,7 @@ import {
   addTeam,
   putKey,
   everythingThatLeft,
+  TEAM_KEY_ENDING,
 } from './ai-keys-test-kit.ts';
 
 useAiKeys();
@@ -74,7 +75,9 @@ describe("a team's key", () => {
     const saved = await putKey('/teams/team_1/ai-key', { provider: 'openai', key: TEAM_KEY });
     expect(saved.status).toBe(200);
     expect(await saved.clone().json()).toMatchObject({
-      teams: [{ id: 'team_1', canManage: true, key: { provider: 'openai', hint: '9c1d' } }],
+      teams: [
+        { id: 'team_1', canManage: true, key: { provider: 'openai', hint: TEAM_KEY_ENDING } },
+      ],
     });
     await putKey('/teams/team_1/ai-key', { provider: 'openai', key: TEAM_KEY });
     await call('/teams/team_1/ai-key', { method: 'PATCH', body: { model: 'gpt-6-luna' } });
@@ -105,8 +108,8 @@ describe("a team's key", () => {
     ]);
     const leaked = await everythingThatLeft([saved, removed]);
     expect(leaked).not.toContain(TEAM_KEY);
-    expect(JSON.stringify(k.sent)).not.toContain('9c1d');
-    expect(JSON.stringify(events)).not.toContain('9c1d');
+    expect(JSON.stringify(k.sent)).not.toContain(TEAM_KEY_ENDING);
+    expect(JSON.stringify(events)).not.toContain(TEAM_KEY_ENDING);
   });
 
   it('is refused to a member, a removed member and a stranger, and its ending shown only to admins', async () => {

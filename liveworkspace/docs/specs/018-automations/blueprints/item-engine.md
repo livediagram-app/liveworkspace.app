@@ -461,6 +461,20 @@ Worker, where `serveItemHook` asks the network's write limit (429) before it rea
 
 `keptSnapshotIds(store)` is the snapshots door's `kept`.
 
+### A run watched by its item
+
+`TriggerKind.keepsGoing`: a failed step is noted and the rest go on; the run ends `failed` with the first failure, and
+`pause` from a step is a failure. `TriggerKind.visitor`: the value that holds an outsider's address. It lets Send Email
+hold `replyTo: 'visitor'` (`ItemReadContext.visitor`), which is filled and checked as an address when it is sent, makes an
+email to a person of the item `direct` (`ItemMessage.direct`, sent whatever their notification settings) and keeps filled
+text off the Audit Trail's lines. `ValueKind.family`: a name that is a prefix, taking any id after it.
+
+`ItemRoomKit.watch?(rule, event): RunWatch | null` (`room/item/watch.ts`), never asked for a dry run: `begin(step, at)`
+answers null, `{ skip }` or `{ except }`; `ended(step, at, outcome)`; `key(step, at)` replaces the run's id in what
+is pushed to other services; `over(run, why)` is called once, whatever the run did, `why` `'day'` or `'month'` when it
+never started. `RunBefore` gains `{ pause }`. `ItemRunOptions.hand`: no run is spent or counted and `store.settle` is not
+called. Outcomes carry `limit` (a day's or an hour's cap, with `until`) and, for typed-in addresses, `reached`.
+
 ## Wiring an app
 
 Nearly all of it is `@liveworkspace/automations/room`'s (`src/room/app/`); an app writes only what is its own.
@@ -585,7 +599,8 @@ a link table with the triggers, and a fake kit that records what it was asked).
 
 ## A date, an app's own step answers, and free runs
 
-- `on_date` (`src/item/on-date.ts`): `{ kind, on: 'YYYY-MM-DD', at, until?: { on, at } }`. `schedule.ts` reads its
+- `on_date` (`src/item/on-date.ts`): `{ kind, on: 'YYYY-MM-DD', at, until?: { on, at }, yearly?: true }`. Every year,
+  `dateSpans(t, zone, moment)` answers the times round that start from the year before `moment` to two years after. `schedule.ts` reads its
   moments (`dateMoments`) in place of a recurrence: `nextMoment` the first after, `latestMissed` the latest within a day.
   `until` is read only when the app's kinds set `dateEnds`, and must be after the start. `TriggerKind.momentData` puts
   `date.end` on the event of the end's moment.
@@ -596,7 +611,8 @@ a link table with the triggers, and a fake kit that records what it was asked).
 - `StepOutcome` gains `skip` and `pause`; `run.ts` reads them for an app's own step as for one in another app.
 - `ItemRoomKit.before(rule, event)`: asked once a run's conditions hold and before a run of the month is spent.
   `{ skip }` ends the run Skipped with the words, free; `{ later: true }` drops the claim, for a run the app has put
-  off itself.
+  off itself; `{ paid: true }` goes on and spends nothing, for one the app paid for (`runsOfMonthUsed(…, 2)`, both or
+  neither).
 - `ItemRoomKit.values(event, rule)`: `rule` says which values and conditions are named, so an app reads only those.
 - `ItemRoomKit.since(kind)`: when what a once-a-stretch time trigger counts from began, for a trigger that counts from
   something other than the last edit (`ItemTimeMoment.since`).

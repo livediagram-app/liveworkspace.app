@@ -205,7 +205,7 @@ const KIND_EDITORS: Record<
   },
   rows: {
     label: 'Edit Rows',
-    description: 'Add, remove and reorder them, and set what it is made of.',
+    description: 'Add, remove and reorder the rows, and set what it is made of.',
     icon: icon(lucideRows2),
   },
   segments: {

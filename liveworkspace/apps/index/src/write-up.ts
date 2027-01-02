@@ -6,6 +6,7 @@
 //   POST /items/:id/write-up    the page, written as the person                                                → 201
 
 import {
+  isPrivateFile,
   readWriteUpAsk,
   type WriteUpAnswer,
   type WriteUpTarget,
@@ -37,7 +38,7 @@ async function readTarget(ctx: RouteContext, itemId: string): Promise<Response> 
   if (person instanceof Response) return person;
   const item = await loadAppItem(ctx.env, itemId, ctx.caller, 'edit');
   if (item instanceof Response) return item;
-  if (item.row.app === 'liveknowledge')
+  if (item.row.app === 'liveknowledge' || isPrivateFile(item.row.app))
     return json({ knowledgebase: null } satisfies WriteUpTarget);
   const knowledgebase = await defaultKnowledgebase(ctx.env, item.row, person, { own: true });
   return json({ knowledgebase } satisfies WriteUpTarget);
@@ -51,6 +52,7 @@ async function writeUp(ctx: RouteContext, itemId: string): Promise<Response> {
   const item = await loadAppItem(env, itemId, ctx.caller, 'edit');
   if (item instanceof Response) return item;
   if (item.row.trashed_at !== null) return notFound();
+  if (isPrivateFile(item.row.app)) return badRequest('private_file');
   const limited = await overRunLimit(env, `write-up:${person.id}`);
   if (limited) return limited;
   const ask = readWriteUpAsk(await readObject(ctx.request));

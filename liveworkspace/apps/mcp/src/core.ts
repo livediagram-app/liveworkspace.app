@@ -22,6 +22,7 @@ import { toolArguments } from './tool-arguments';
 import { CORE_NAMES, CORE_TOOLS } from './core-tools';
 import { listFolders, moveItem, type FolderReader } from './folder-tools';
 import { viewImage, type PictureReader } from './view-image';
+import { NOT_AN_ITEM_ADDRESS, appOfAddress, isAddress, type AppOrigins } from './item-links';
 
 export { CORE_NAMES, CORE_TOOLS };
 
@@ -37,6 +38,8 @@ export type CoreContext = {
   call: (spec: AppSpec, appTool: string, args: Record<string, unknown>) => Promise<ToolResult>;
   // The app's own MCP guidance, for list_app_tools; absent (the eval), none is given.
   guide?: (spec: AppSpec) => Promise<string>;
+  // Where each app's editor is, for an item named by its address; absent, on its own site.
+  origins?: AppOrigins;
 } & PictureReader &
   FolderReader;
 
@@ -58,6 +61,13 @@ function notAllowed(ctx: CoreContext, spec: AppSpec): ToolResult {
 }
 
 function byRef(ctx: CoreContext, args: Record<string, unknown>) {
+  // An address goes on as it is: the app's own tool opens it, as the person (@liveworkspace/mcp-kit/item-link).
+  if (isAddress(args.ref)) {
+    const spec = appOfAddress(args.ref, ctx.origins);
+    if (!spec) return { error: refused(NOT_AN_ITEM_ADDRESS) };
+    if (!allowedSpec(ctx, spec)) return { error: notAllowed(ctx, spec) };
+    return { spec, id: args.ref.trim() };
+  }
   const parsed = parseRef(args.ref);
   if (!parsed)
     return {
@@ -110,22 +120,39 @@ function errorText(result: ToolResult): string {
   return result.content.find((c) => c.type === 'text')?.text ?? 'failed';
 }
 
-// An app's Trash narrowed as find_items narrows a library: list_trash takes no query or limit, so the words (each in
-// the name, case aside) and a limit asked for are applied here, or the whole Trash came back whatever was asked.
-function inTrash(
-  items: Record<string, unknown>[],
-  query: unknown,
-  limit: number | undefined,
-): Record<string, unknown>[] {
+// An app's Trash narrowed as find_items narrows a library: list_trash takes no query, so the words (each in the name,
+// case aside) are looked for here, or the whole Trash came back whatever was asked.
+function inTrash(items: Record<string, unknown>[], query: unknown): Record<string, unknown>[] {
   const words = typeof query === 'string' ? query.toLowerCase().split(/\s+/).filter(Boolean) : [];
-  const found = words.length
+  return words.length
     ? items.filter((item) => {
         const name = typeof item.name === 'string' ? item.name.toLowerCase() : '';
         return words.every((word) => name.includes(word));
       })
     : items;
-  return limit ? found.slice(0, limit) : found;
 }
+
+// Where find_items looks besides the library, and how an app's find tool is asked for each.
+const FIND_ASKS: Readonly<Record<string, Record<string, unknown>>> = {
+  archived: { archived: true },
+  shared: { shared: true },
+};
+
+// A search of the library that finds nothing says where else the item may be, and asks nothing more itself: a second
+// list in every app would double what every miss costs (mcp.md "Items shared with the person").
+const SHARED_NOTE =
+  'Nothing in the library matches. To search what other people shared with the person, call find_items again with where "shared".';
+
+// At most this many from each app, and when the call gives no limit. An app is asked for one more than is shown, so a
+// list cut short is known without another call (mcp.md "A list cut short says so").
+const FIND_LIMIT_MAX = 50;
+const FIND_LIMIT = 20;
+
+const moreNote = (kinds: readonly string[], limit: number) =>
+  `Only the first ${limit} are shown of these kinds, which have more: ${kinds.join(', ')}. ` +
+  (limit < FIND_LIMIT_MAX
+    ? `Call find_items again with a higher limit (up to ${FIND_LIMIT_MAX}) or a narrower query for the rest.`
+    : 'Call find_items again with a narrower query for the rest.');
 
 async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promise<ToolResult> {
   const kind = typeof args.kind === 'string' ? args.kind : null;
@@ -134,9 +161,13 @@ async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promi
   if (kind && !only)
     return asked ? notAllowed(ctx, asked) : refused(`kind must be one of ${KINDS.join(', ')}.`);
   const specs = only ? [only] : ctx.allowed;
-  const where = args.where === 'trash' || args.where === 'archived' ? args.where : 'library';
-  const limit =
-    typeof args.limit === 'number' ? Math.min(50, Math.max(1, Math.floor(args.limit))) : undefined;
+  const where = args.where ?? 'library';
+  if (typeof where !== 'string' || !['library', 'trash', ...Object.keys(FIND_ASKS)].includes(where))
+    return refused('where must be one of library, shared, archived, trash.');
+  const asksLimit = typeof args.limit === 'number';
+  const limit = asksLimit
+    ? Math.min(FIND_LIMIT_MAX, Math.max(1, Math.floor(args.limit as number)))
+    : FIND_LIMIT;
   const answers = await Promise.all(
     specs.map(async (spec) => {
       try {
@@ -145,12 +176,15 @@ async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promi
             ? await ctx.call(spec, spec.core.listTrash, {})
             : await ctx.call(spec, spec.core.find, {
                 ...(typeof args.query === 'string' && args.query ? { query: args.query } : {}),
-                ...(where === 'archived' ? { archived: true } : {}),
-                ...(limit ? { limit } : {}),
+                ...FIND_ASKS[where],
+                limit: limit + 1,
               });
         if (result.isError) return { spec, error: errorText(result) };
         const found = withRefs(spec, result);
-        return { spec, items: where === 'trash' ? inTrash(found, args.query, limit) : found };
+        const matches = where === 'trash' ? inTrash(found, args.query) : found;
+        // The Trash comes whole, and is cut only at a limit that was asked for.
+        const cut = (where !== 'trash' || asksLimit) && matches.length > limit;
+        return { spec, items: cut ? matches.slice(0, limit) : matches, cut };
       } catch (err) {
         if (err instanceof TokenRefused) throw err;
         return { spec, error: err instanceof Error ? err.message : 'failed' };
@@ -158,8 +192,16 @@ async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promi
     }),
   );
   const items = answers.flatMap((a) => a.items ?? []);
+  const cut = answers.filter((a) => a.cut).map((a) => a.spec.kind);
   const failed = answers.filter((a) => a.error).map((a) => ({ kind: a.spec.kind, error: a.error }));
-  const value = { count: items.length, items, ...(failed.length ? { failed } : {}) };
+  const missed = where === 'library' && items.length === 0 && typeof args.query === 'string';
+  const value = {
+    count: items.length,
+    items,
+    ...(cut.length ? { more: moreNote(cut, limit) } : {}),
+    ...(missed && args.query ? { note: SHARED_NOTE } : {}),
+    ...(failed.length ? { failed } : {}),
+  };
   return { ...textResult(value), structuredContent: value };
 }
 
@@ -173,6 +215,10 @@ async function createItem(ctx: CoreContext, args: Record<string, unknown>): Prom
   const theme = typeof args.theme === 'string' && args.theme ? args.theme : undefined;
   // What this kind does not take is refused by name, as style_item refuses it, not dropped: the item came out
   // without the look asked for.
+  if (spec.kind === 'person' && (theme || args.style || args.font))
+    return refused(
+      'A person is made without a theme, style or font: leave them out, then change their colour or backdrop with style_person.',
+    );
   const hasLook = spec.kind === 'doc' || spec.kind === 'diagram';
   const lookAsked = (['style', 'font'] as const).filter(
     (k) => typeof args[k] === 'string' && args[k],
@@ -200,16 +246,19 @@ async function createItem(ctx: CoreContext, args: Record<string, unknown>): Prom
     ...(typeof args.space === 'string' && args.space ? { space: args.space } : {}),
   };
   const appArgs: Record<string, unknown> =
-    spec.kind === 'knowledgebase'
-      ? { name: args.name, ...(template ? { template } : {}), ...place }
-      : {
-          name: args.name,
-          // An app makes nothing without a tab: a blank one when no template is named.
-          tabs: [template ? { template } : { elements: [] }],
-          ...(theme ? { theme } : {}),
-          ...look,
-          ...place,
-        };
+    spec.kind === 'person'
+      ? // What someone starts with is a rhythm and a few reminders (list_person_starters), not a tab.
+        { name: args.name, ...(template ? { starter: template } : {}), ...place }
+      : spec.kind === 'knowledgebase'
+        ? { name: args.name, ...(template ? { template } : {}), ...place }
+        : {
+            name: args.name,
+            // An app makes nothing without a tab: a blank one when no template is named.
+            tabs: [template ? { template } : { elements: [] }],
+            ...(theme ? { theme } : {}),
+            ...look,
+            ...place,
+          };
   const result = await ctx.call(spec, spec.core.create, appArgs);
   if (result.isError) return inCoreWords(ctx, spec, result);
   return withRef(spec, result);
@@ -310,6 +359,8 @@ function withAppId(
   const args = { ...given };
   const current = args[spec.idParam];
   const asRef = (value: unknown) => {
+    // An address is the app tool's to open, and to refuse when it is another app's.
+    if (isAddress(value)) return value.trim();
     const parsed = parseRef(value);
     return parsed && parsed.spec.app === spec.app ? parsed.id : null;
   };
@@ -414,7 +465,7 @@ async function inCoreWords(
   });
   if (!catalogue) return result;
   const here = new Map([...catalogue.toApp].map(([name, own]) => [own, name]));
-  const core: [string, string][] = [
+  const core: [string | null, string][] = [
     [spec.core.find, 'find_items'],
     [spec.core.listTrash, 'find_items'],
     [spec.core.create, 'create_item'],
@@ -426,6 +477,7 @@ async function inCoreWords(
   ];
   const renames = new Map<string, string>();
   for (const [own, verb] of core) {
+    if (own === null) continue;
     renames.set(own, verb);
     const name = here.get(own);
     if (name) renames.set(name, verb);
@@ -504,6 +556,10 @@ function styleCall(
     Promise.resolve({ content: [{ type: 'text' as const, text }], isError: true });
   if (Object.keys(given).length === 0)
     return refuse('Give at least one of theme, font, finish and style.');
+  if (!spec.core.style)
+    return refuse(
+      'A person has a colour and a backdrop, not a theme: change them with style_person (change_with_app_tool).',
+    );
   if (given.style !== undefined && spec.kind !== 'doc' && spec.kind !== 'diagram')
     return refuse(
       '"style" (a whole look) is a doc’s or a diagram’s: give a theme, font or finish instead.',
@@ -529,6 +585,8 @@ function coreCall(
 ): Promise<ToolResult> {
   const idArg = { [spec.idParam]: id };
   if (name === 'read_item') {
+    if (typeof args.tabId === 'string' && spec.kind === 'person')
+      return Promise.resolve(refused('A person has no tabs: leave "tabId" out.'));
     // A knowledgebase's read is its page tree: a page asked for by its tabId is read_knowledge_page's, refused here
     // rather than answered with the whole tree.
     if (typeof args.tabId === 'string' && spec.kind === 'knowledgebase')
@@ -542,12 +600,20 @@ function coreCall(
       ...(typeof args.tabId === 'string' ? { tabId: args.tabId } : {}),
     });
   }
-  if (name === 'share_item')
+  if (name === 'share_item') {
+    // Everything in the item becomes readable by whoever has the link, so its app leaves that to a human.
+    if (!spec.core.share)
+      return Promise.resolve(
+        refused(
+          `Only a human shares a ${spec.itemNoun}: ask the person you work for to do it in ${spec.app}.`,
+        ),
+      );
     return ctx.call(spec, spec.core.share, {
       ...idArg,
       ...(typeof args.role === 'string' ? { role: args.role } : {}),
       ...(typeof args.expiry === 'string' ? { expiry: args.expiry } : {}),
     });
+  }
   if (name === 'rename_item')
     return ctx.call(spec, spec.core.rename, { ...idArg, name: args.name });
   if (name === 'trash_item') return ctx.call(spec, spec.core.trash, idArg);

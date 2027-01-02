@@ -115,8 +115,8 @@ export function RaisedHands(props: {
                 title={`${label}`}
                 description={
                   speaking
-                    ? 'Press Done to end their turn. Their hand goes down.'
-                    : 'Press to let them speak: the whole Space hears them, as from the stage.'
+                    ? `${label}. Press Done to end their turn.`
+                    : `${label}. Press to let them speak to the whole Space.`
                 }
               >
                 <button

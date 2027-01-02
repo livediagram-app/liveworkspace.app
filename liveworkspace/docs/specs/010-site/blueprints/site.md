@@ -78,8 +78,13 @@ The app the person came from: `?from=<app>`, else the referrer's site, else none
 visit (`components/explorer/explorer-landing.ts`); then `keepFrom` puts `?from=<app>` back on every Explorer address
 the page moves to (the Explorer's links, its navigation, a search result, an editor's door), unless the page is on
 the app's own address (Work Tracker 1681). The last app is
-kept in `localStorage` (`liveworkspace:explorer-app`): what New makes and whose welcome Home shows in no app; it never
+kept in `localStorage` (`liveworkspace:explorer-app`, `lib/explorer/arrival.ts`): what New makes and whose welcome Home shows in no app; it never
 filters the lists. On an app's address the app is the host's. Settings opens through `?settings=<section>`.
+
+Three parts are modules of their own, which `host.ts` hands on, because pages outside the Explorer read one of them and
+none of the rest: `arrival.ts` (the app the person came from, which every page that asks for a session reads),
+`keep-from.ts` (`keepFrom`) and `item-addresses.ts` (an item's, a share link's and New's addresses). Such a page imports
+the part, never `host.ts`.
 
 Which apps is the Explorer's own (`useAppsInAddress` in `packages/explorer/src/explorer/Explorer.tsx`): read from
 `?apps=` (`EXPLORER_APPS_PARAM` in `@liveworkspace/sites`) as the page mounts, written back with `replaceState`, and
@@ -171,7 +176,7 @@ own catalogue draws the row), so no second row appears beside an editor's own De
 ### Sorry to See You Go (`app/goodbye/page.tsx`; Work Tracker 1759)
 
 A server component with no client code: `AccountPage alone` and a narrow `AccountCard`, every listed app's mark
-(`AppMark`, `listedApps()`, seven since livesites) in a row over the heading, two paragraphs, then the actions as anchors drawn with
+(`AppMark`, `listedApps()`, eight since livemanage) in a row over the heading, two paragraphs, then the actions as anchors drawn with
 `buttonClassName`: **Sign Up** (`/sign-up`, primary) and **Tell Us Why** (`CONTACT_DELETED_ACCOUNT_URL`, new tab,
 `rel="noopener"`), and **Go to the Home Page** as a text link. `metadata`: its own title (`Sorry to see you go ·
 liveworkspace`), `robots: { index: false, follow: false }`, no Open Graph. Not in `sitemap.ts`.
@@ -215,6 +220,9 @@ No secrets: the site's Worker serves assets only. Pages read the session through
 
 Every page is prebuilt; first-load JavaScript is the cost to watch (each page's budget is in the products' perf
 rules).
+
+**Finish setting up loads with its card (2027-01-01).** The Explorer's Home card for a first run left for later
+(`SetupCard`) is fetched only when it is due, which takes `/explorer` from 389.8 to 389.3 KiB.
 
 **Chunk split after the Webhooks rework (2026-11-02, Work Tracker #207).** Commit `ad24a3eec8` (Settings › Webhooks
 reworked) took first-load gzip on `/` from 209,145 to 210,152 B (+1,007 B) and on `/explorer` from 397,581 to 398,661 B
@@ -431,6 +439,12 @@ constant of `data/team-errors.ts`, which brought every refusal's words with it: 
 unchanged at 212.4 KiB. `app/first-load-lazy.test.ts` and `panes-lazy-load.test.ts` keep both out. The budget stays at
 390 KiB.
 
+**Each app's hero drawing leaves `/explorer` (2027-01-01, Work Tracker 2004).** livemanage as an eighth app took `/explorer`
+to 391.1 KiB (27 scripts), over its budget, in small pieces: its names, colours, tile and its drawing behind Home's hero. Home
+opens in no app, on the dots, and drew none of the eight drawings it carried. They are now `hero/AppBackdrop.tsx`
+(`packages/explorer`), a `lazyPanel` the dots stand in for, fetched on idle too. `first-load-lazy.test.ts` keeps it out of a
+static import. Measured the same way: 388.0 KiB, 26 scripts. The budget stays at 390 KiB.
+
 **Closing a toast stays inside the budget (2026-11-20, #2058).** Closing a toast now dismisses it (it fades in place
 and leaves the notification list) and a popover risen from the bottom chrome is a toast floor. The toast provider,
 stack and floor hook are in `/explorer`'s first load, and the first cut added 135 bytes gzipped (389,052 to 389,187,
@@ -584,6 +598,73 @@ fetched on idle or with the first call. A folder's menu, My Work's and Offline's
 (`explorer/lazy-row-menus.ts`), as a team's already was, fetched on idle too. Measured the same way: 397,605 bytes (388.3 KiB), 27 scripts.
 The budget stays at 390 KiB. `dialogs-lazy-load.test.ts` keeps both out of a static import.
 
+**The apps' items leave every page (2027-01-01, Work Tracker 2221).** livemanage, the eighth app (#3092), added a row to
+each table of the apps, and three tables are in the first load of every page with a header: a guide went from 217.8 KiB
+in 14 scripts to 219.0 KiB in 15. Both builds hold the same modules. Three grew, by 1,301 bytes before compression:
+`packages/sites/src/index.ts` (+698: the app's site and its `APP_ITEMS` row), `packages/brand/src/apps.ts` (+570: its
+logo's colours and its ramp) and `packages/settings/src/device.ts` (+33: its settings keys). That took a shared chunk of
+51.7 KB past the size Turbopack cuts one at, and the two it became compress less well.
+
+No such page read `APP_ITEMS` or the settings keys for any app. They are now apart from what every page does read, by
+moving code alone, so nothing loads later than it did:
+
+- `APP_ITEMS` (each app's words for its items, and where they open) is `packages/sites/src/app-items.ts`. `index.ts`
+  hands it on and never reads it: the apps' names come from `APP_SITES`, and the package is marked `sideEffects: false`.
+  A row holds the app's words and its differences, and the rest is filled in from its name (4.3 KB to 1.8 KB).
+- The settings keys reach the first-touch boot script through `lib/consent-keys.ts`, which the layout alone imports.
+- `ask-app-guest.ts`, on every page that asks for a session, read one function of `lib/explorer/host.ts` and so brought
+  the Explorer's whole host. It reads `arrival.ts` ("The Explorer's host", above).
+- `SIGN_IN_PAGE_ROUTES` is marked pure, so a page that reads another address from `workspace-proxy.ts` drops it.
+- An editor's old `/offline` page is handed its item path by the server (`packages/explorer/src/offline-redirect.tsx`), and
+  livemanage's offline store names its own database, so neither loads the table for one field.
+
+The logo's colours stay one table, each app's ramp with them: every page draws the logo, and moving the ramps out made
+the logo's module small enough that Turbopack copied it into two chunks of livemanage's editor (+7 KiB on its sign-in).
+
+Every page of the site, measured with each build's own export (KiB gzipped, script files):
+
+| Page                                       | Before livemanage | Main      | Now       |
+| ------------------------------------------ | ----------------- | --------- | --------- |
+| A guide (`/blog/<slug>`, 41 pages)         | 217.8, 14         | 219.0, 15 | 217.1, 14 |
+| `/blog` and each app's (`/blog/app/<app>`) | 216.0, 14         | 217.2, 15 | 216.0, 14 |
+| `/`                                        | 212.0, 14         | 212.3, 14 | 211.2, 14 |
+| `/explorer` and its views (29 pages)       | 389.1, 27         | 387.4, 26 | 387.3, 26 |
+| `/pricing`, `/subscription/…`              | 170.2, 7          | 170.2, 7  | 170.2, 7  |
+| `/account`, its settings and tokens        | 179.3, 11         | 179.4, 11 | 178.3, 11 |
+| `/privacy`, `/terms`                       | 209.1, 13         | 209.4, 13 | 208.3, 13 |
+| `/sign-in`, `/sign-up`                     | 221.4, 15         | 221.7, 15 | 220.6, 15 |
+| `/ai`                                      | 213.0, 14         | 213.3, 14 | 212.2, 14 |
+| `/cli`                                     | 209.7, 13         | 209.9, 13 | 208.9, 13 |
+| `/compare`                                 | 209.0, 13         | 209.3, 13 | 208.2, 13 |
+| `/consent`                                 | 210.5, 14         | 210.8, 14 | 209.7, 14 |
+| `/extension`                               | 209.7, 13         | 210.0, 13 | 208.9, 13 |
+| `/goodbye`                                 | 209.0, 13         | 209.2, 13 | 208.2, 13 |
+| `/licences`                                | 209.5, 13         | 209.8, 13 | 208.7, 13 |
+| `/organisations`                           | 210.6, 14         | 210.8, 14 | 209.8, 14 |
+| `/status`                                  | 230.0, 15         | 230.5, 15 | 229.5, 15 |
+| `/telemetry`                               | 240.4, 17         | 241.5, 17 | 239.7, 17 |
+| `/walkthrough`                             | 212.6, 14         | 213.0, 14 | 212.0, 14 |
+| `/welcome`                                 | 311.2, 21         | 312.0, 21 | 308.9, 20 |
+| `/kits`                                    | 286.5, 20         | 287.4, 20 | 285.4, 20 |
+| `/join`                                    | 235.7, 16         | 236.3, 16 | 235.4, 16 |
+| `/join/decline`                            | 236.3, 16         | 236.9, 16 | 236.0, 16 |
+| `/community`                               | 261.0, 16         | 261.6, 16 | 260.3, 16 |
+| `/community/post`                          | 257.8, 16         | 258.4, 16 | 257.1, 16 |
+| `/community/forum`                         | 266.7, 17         | 267.4, 17 | 264.0, 17 |
+| `/community/forum/topic`                   | 275.6, 18         | 276.2, 18 | 272.9, 18 |
+| `/drive/connect`                           | 251.4, 17         | 252.1, 17 | 249.4, 17 |
+| `/drive/connected`                         | 251.6, 17         | 252.3, 17 | 249.6, 17 |
+| `/drive/open`                              | 250.6, 17         | 251.3, 17 | 248.6, 17 |
+| `/oauth/consent`                           | 230.6, 15         | 231.0, 15 | 230.3, 16 |
+| `/oauth/device`                            | 229.6, 15         | 229.9, 15 | 229.4, 15 |
+| `/workbench/pair`                          | 237.3, 16         | 237.9, 16 | 237.5, 16 |
+| The not-found page                         | 176.3, 10         | 176.3, 10 | 176.3, 10 |
+
+`/oauth/consent` is 0.7 KiB smaller in one more file: where Turbopack cuts its chunks moved.
+
+`app/first-load-lazy.test.ts` holds the imports, and `KEPT_OUT` in `lib/first-load/budget.ts` fails the build when a script
+of `/`, `/blog` or a guide holds either table again, however much room the budget has. The budgets stay as they are.
+
 ## Presentation and UX
 
 The pages, their layout and their states are in [site.md](../site.md); the shared components come from
@@ -680,6 +761,9 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 | `liveworkspace/apps/site/lib/explorer/app-session.ts`            | The app's own session, for the Explorer shown on that app's address (page-app.ts): its signed-in account from the app's API, its sign-in and sign-out, and its guest token                                                                                               |
 | `liveworkspace/apps/site/lib/explorer/signed-out.ts`             | Where signing out from the Explorer goes (`SIGNED_OUT_HREF`, `/`), never the Explorer again (Work Tracker 1443)                                                                                                                                                          |
 | `liveworkspace/apps/site/lib/explorer/daily-return.ts`           | The app's returning visitor (liveworkspace/docs/specs/008-telemetry/telemetry.md "The Explorer on liveworkspace.app"), counted by the Explorer on the app's own address the way the app's edit…                                                                          |
+| `liveworkspace/apps/site/lib/explorer/arrival.ts`                | Which app the person came from, and the last one: on every page that asks for a session, so apart from host.ts                                                                                                                                                           |
+| `liveworkspace/apps/site/lib/explorer/item-addresses.ts`         | An item's, a share link's and New's addresses, from `APP_ITEMS`; a kit's run reads them without the Explorer's host                                                                                                                                                      |
+| `liveworkspace/apps/site/lib/explorer/keep-from.ts`              | `keepFrom`: `?from=` kept on every move inside the Explorer                                                                                                                                                                                                              |
 | `liveworkspace/apps/site/lib/explorer/host.ts`                   | What liveworkspace.app hands the shared Explorer (@liveworkspace/explorer) to be its host (liveworkspace/docs/specs/010-site/site.md "The Explorer"): which app the person came from, and…                                                                               |
 | `liveworkspace/apps/site/lib/explorer/imports.tsx`               | "Import from" on liveworkspace.app's Explorer: the shared Import From host (@liveworkspace/explorer/imports), over each app's own address                                                                                                                                |
 | `liveworkspace/apps/site/lib/explorer/inbox.tsx`                 | The Inbox's extras (@liveworkspace/explorer `InboxHost`): a Plan card's type glyph, from the Plan glyph set liveplanner's own Inbox draws, and the help article on actions…                                                                                              |
@@ -712,6 +796,7 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 | `liveworkspace/apps/site/lib/teams.ts`                           | What the join and decline landings need (liveworkspace/docs/specs/010-site/site.md "Joining and declining"): where a team and the invitations are in the Explorer, the token a join link …                                                                               |
 | `packages/marketing-site/src/lib/together.ts`                    | How work moves between the apps (liveworkspace/docs/specs/010-site/site.md "How work moves between them"): the cross-app features, one card each, with the apps they join and a help link; `togetherFor`, `handoffSpans`, `routeFor` lay out the band                    |
 | `liveworkspace/apps/site/lib/turnstile.ts`                       | Cloudflare Turnstile on the sign-in pages: the one script this site loads from another origin (the Trusted Types boot in app/layout.tsx allows it)                                                                                                                       |
+| `packages/sites/src/app-items.ts`                                | `APP_ITEMS`: each app's words for its items and where they open, handed on by index.ts and read by nothing in it                                                                                                                                                         |
 | `packages/sites/src/app-origins.ts`                              | Every address an app answers on, per environment (liveworkspace/docs/specs/003-accounts/accounts.md "Signing in on the app's own address")                                                                                                                               |
 | `packages/sites/src/index.ts`                                    | liveworkspace's sites (liveworkspace/docs/specs/010-site/site-switcher.md): the platform first, then each app                                                                                                                                                            |
 | `packages/sites/src/network.ts`                                  | Visitors' addresses, for the platform's per-network limits and counts: the address a request came from, as the app's router names it when it forwarded the request, and th…                                                                                              |
@@ -816,7 +901,7 @@ The site keeps nothing on a server. In the browser:
 
 | Key                                   | Storage          | Written by                   | Holds                                                 |
 | ------------------------------------- | ---------------- | ---------------------------- | ----------------------------------------------------- |
-| `liveworkspace:explorer-app`          | `localStorage`   | `lib/explorer/host.ts`       | the last app the person came from                     |
+| `liveworkspace:explorer-app`          | `localStorage`   | `lib/explorer/arrival.ts`    | the last app the person came from                     |
 | the device preferences key per host   | `localStorage`   | `@liveworkspace/settings-ui` | device settings (read by `lib/explorer/telemetry.ts`) |
 | `liveworkspace:handoff`               | `sessionStorage` | `lib/accounts.ts`            | the hand-off bind for this tab                        |
 | `liveworkspace:share-password:<code>` | `localStorage`   | `SharedFilePage.tsx`         | the password that opened a file's link                |
@@ -901,7 +986,7 @@ in both environments to the sitemap's pages but the build's `--skip` (`/communit
 | `WARM_ASSETS_MAX`               | `80`                                                            | `item-warm.ts`              |
 | `WARM_TIMEOUT_MS`               | `8000`                                                          | `item-prefetch.ts`          |
 | `WORKSPACE_TOKEN_URL`           | `'/api/auth/workspace-token'`                                   | `token.ts`                  |
-| `LEGAL_UPDATED`                 | `'25 October 2026'`                                             | `legal.ts`                  |
+| `LEGAL_UPDATED`                 | `'2 January 2027'`                                              | `legal.ts`                  |
 | `CONTACT_URL`                   | `'https://www.liveplanner.app/form/90Bgj5sY9eTpVrjhx9tTZj'`     | `legal.ts`                  |
 | `LICENCE_APPS`                  | `(object or list, see file)`                                    | `apps.ts`                   |
 | `EMBEDDED_WORKS`                | `(object or list, see file)`                                    | `embedded-works.ts`         |
@@ -915,8 +1000,8 @@ in both environments to the sitemap's pages but the build's `--skip` (`/communit
 | `PLATFORM_SITE`                 | `(object or list, see file)`                                    | `index.ts`                  |
 | `APP_SITES`                     | `(object or list, see file)`                                    | `index.ts`                  |
 | `SITES`                         | `[PLATFORM_SITE, ...APP_SITES]`                                 | `index.ts`                  |
-| `APP_ITEMS`                     | `(object or list, see file)`                                    | `index.ts`                  |
-| `APP_NAMES`                     | `Object.keys(APP_ITEMS) as AppName[]`                           | `index.ts`                  |
+| `APP_ITEMS`                     | `(object or list, see file)`                                    | `app-items.ts`              |
+| `APP_NAMES`                     | `APP_SITES.map((site) => site.name as AppName)`                 | `index.ts`                  |
 | `EXPLORER_PATH`                 | `'/explorer'`                                                   | `index.ts`                  |
 | `EXPLORER_FROM_PARAM`           | `'from'`                                                        | `index.ts`                  |
 | `TERMS_LABEL`                   | `'Terms of Use'`                                                | `index.ts`                  |
@@ -1111,6 +1196,7 @@ every test green. `vitest.setup.test.tsx` is the deterministic guard on that wir
 - `liveworkspace/apps/site/vitest.setup.test.tsx`
 - `packages/sites/src/app-origins.test.ts`
 - `packages/sites/src/explorer.test.ts`
+- `packages/sites/src/app-items.test.ts`
 - `packages/sites/src/index.test.ts`
 - `packages/sites/src/network.test.ts`
 - `packages/sites/src/open-explorer.test.ts`

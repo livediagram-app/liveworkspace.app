@@ -229,8 +229,13 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
   Pro keeps serving when they move to Free (nothing is deleted because a tier changed); only adding one is refused.
   The free `<name>.livesites.app` address is every tier's. With Pro off a deployment that has custom domains set up has
   them for every site ([custom-domains.md](../../../../livesites/docs/specs/040-publishing/custom-domains.md)).
+- **Reviews and rating scales in livemanage**: Free holds 2 performance reviews in one person's file (`personReviews`) and
+  the 1 to 5 scale; Pro has any number and a scale of your own (`ownRatingScale`). They follow the file's owner (its space's
+  tier), decided on the server. A downgrade deletes nothing: reviews past the limit and a scale already in use stay, and
+  only starting another or changing the scale waits
+  ([limits.md](../../../../livemanage/docs/specs/013-workspace/limits.md)).
 - **Pro's features**, the ones Free has none of: Public Roadmaps, Public Knowledgebases (Publish to the Web),
-  Subscribe to Calendar, Custom Domains, Google Drive Sync and Diagrams Kept in GitHub. Everything else works on every tier, with the limits
+  Subscribe to Calendar, Custom Domains, Your Own Rating Scale, Google Drive Sync and Diagrams Kept in GitHub. Everything else works on every tier, with the limits
   above (Reader Insights with its last 7 days).
 - **With Pro on, AI credits are the limit people meet** (Work Tracker 1588): a built-in AI operation that spends
   credits meets its month's credits first, never a fixed daily cap. Its daily caps become abuse ceilings, set so a
@@ -281,6 +286,7 @@ spend these amounts and the screens say them from one table (`AI_CREDIT_COSTS` i
 | livedocuments: AI on selected text (built-in)          | 1                    | two asks at most, 4,000 tokens written each         |
 | livediagram: Draw with AI (built-in)                   | 2                    | three asks at most, 2,000 tokens written each       |
 | livediagram: Diagram Check's Write with AI (built-in)  | 1                    | one picture or the tab's outline, 300 written       |
+| livemanage: a draft or Generate With AI (built-in)     | 1                    | 12,000 characters of notes or records read          |
 
 - **Said before, in the words the operation's own screen uses:** "Uses 2 AI credits" beside the button that starts
   it, "Each run of this step uses 1 AI credit." in a step's panel, and for a photo, "Read 60 notes with AI · Uses 3
@@ -462,7 +468,8 @@ mock's own pages are not there.
   1 or more).
 
 Only its owner may subscribe a My Work not converted yet, or manage its billing, whoever else is in it. Only its admins may subscribe
-another space, and only the person whose card pays opens its billing page ([Whose card pays](#whose-card-pays)). Who is an admin is asked of accounts **at that
+another space, and only the person whose card pays opens Stripe's billing page. Its other admins have
+[our own](#what-the-other-admins-may-do). Who is an admin is asked of accounts **at that
 moment**, for the checkout, for the portal and for every change made in the mock portal: a sign-in's word on it can
 be fifteen minutes old, and a billing page stays open longer than a role may last. If accounts cannot answer, the
 request is refused to be tried again, never let through. Stripe's portal is Stripe's page: it is opened only for
@@ -570,7 +577,7 @@ subscription, its customers and payers, the month's use, what is published and t
   there is no moment at which the space reads as Free or its use as 0.
 - **Whose card pays is written down as it converts**: its owner's. So another admin doesn't find a billing page open to
   them that was hers alone. From then on the rules are [any space's](#whose-card-pays): any admin may subscribe it, only
-  whoever pays opens the billing page, and a payer who leaves is not charged again.
+  whoever pays opens Stripe's billing page, and a payer who leaves is not charged again.
 - **Stripe is told after.** The subscription's `metadata.owner`, and its description where that says My Work, are set
   once the rows have moved. One Stripe didn't take is told again by a repeat of the call and by the hourly sweep. Nothing
   waits on it: `p:<accountId>` at Stripe, in an old event or from a checkout opened before, is read as that space.
@@ -620,10 +627,44 @@ A space's subscription is paid by one person's card: whoever took it at the chec
 Work Tracker 2083). A My Work's is its owner. The service keeps who that is for each subscription, with the Stripe
 customer their card is under (`subscription_payers`).
 
-**The billing page is the payer's.** Only they open Stripe's portal, where the card, the invoices and Cancel are, and
-only while they are in the space, an admin or not. Its other admins see who pays, by name, and never the card, its
-digits or an address. They ask that person to change or cancel it. Once it is set to end, whoever ended it, any other
-admin may **Add a Card** (below). A member who neither pays nor is an admin is told nothing of who pays.
+**Stripe's billing page is the payer's.** Only they open Stripe's portal, where the card, the address and the invoices are,
+and only while they are in the space, an admin or not. Its other admins see who pays, by name, and never the card, its
+digits, an address or an invoice. A member who neither pays nor is an admin is told nothing of who pays.
+
+### What the other admins may do
+
+Any admin of a space may end what it pays for, or pay for it instead (owner, 2027-01-01, Work Tracker 2079). **Manage
+Billing** opens our own page for them, a dialog: the plan, how many people it pays for, what it costs, the day it renews or
+ends, and who pays. An organisation's other admins have the same for its subscription.
+
+- **Cancel Pro** sets it to end with the month paid for, as the payer's own cancel does, after asking. The payer's card is not
+  charged again, and they may resume in Stripe's page until that day. Another admin can't resume it on the payer's card: they
+  pay with their own. Accounts is asked that they are an admin at that moment (`POST /cancel`).
+- **Add a Card** while it is still renewing takes over from the payer's card: a checkout of their own, first charged on the day
+  the month already paid for ends. The payer's subscription goes on untouched unless that checkout is paid, and is then
+  stopped at once, or by the next sweep where Stripe can't be reached. It isn't offered in the 3 hours before a renewal, when
+  both cards could be charged for one month. If a renewal slips through all the same, an error is logged for a refund.
+- While a payment has failed they may cancel, and add a card once it is set to end.
+
+**The payer is told first.** Every button that starts a checkout says, by it, that any admin can see what it costs, cancel it
+or pay instead, and never sees the card (`told_admins` in the metadata). Someone who paid before that was said is emailed by
+the hourly sweep, once their space has another admin (or its organisation has), and it takes effect **7 days after**
+(`admins_from`). Until then, and whenever the email can't be sent, nothing changes for that subscription: it is asked about
+again a day later. A person's own My Work not converted yet is theirs alone to pay for, and none of this applies.
+
+**The payer is told when another admin cancels** (owner, 2027-01-01), a space's or an organisation's: who did, the day Pro ends,
+that their card won't be charged again unless it is resumed, and how to resume. Where an organisation takes the space on
+next, nothing is said of resuming.
+
+- **Once for each cancel.** Who cancelled is noted before Stripe is asked (`cancelled_by`, `cancelled_at`), and the email is
+  claimed and sent once the subscription is set to end. Two admins at once, a repeated request and Stripe's webhooks send
+  no second one. Resumed and cancelled again is another cancel.
+- **It never holds the cancel up.** It is sent after the answer. When accounts says nobody was sent it, the hourly sweep asks
+  again; when no answer came, it may have gone, and is not repeated.
+- **Dropped** when there is nothing left to say: resumed, ended, paid by another card, the payer has left (they are sent
+  "your card won't be charged again"), or not set to end an hour after it was asked for.
+- As every billing email, it goes only to a verified address and can't be turned off.
+- Not sent when the payer cancels themselves, or when another admin pays instead.
 
 **When the payer leaves**, their card is not charged again. Leaving is: they leave the space, are removed, or close
 their account, **whether or not they are an admin of its organisation** (the owner's decision: whoever leaves or is removed
@@ -814,13 +855,14 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   when you are in another space: My Work first and chosen when the page opens, then each of your spaces by name.
   Choosing one shows that space's usage against its limits, the same list as its Usage tab, for an admin and a
   member alike; the line under the selector says whose library counts toward the figures.
-- **A team's page in the Explorer** (owner, 2026-11-22): its card carries the team's plan as a row under its header,
-  so the way to upgrade is where the team is run. The row reads the team's tier: "Free Plan", or "Pro" with its badge
-  and seats on a subscribed team, and on Free a quiet line, "Pro makes room for more people and raises the space's limits.", for whoever can act.
-  Its button follows Settings' rules: Upgrade to Pro (the upgrade dialog, this space chosen) for an admin on
+- **A team's page in the Explorer** (owner, 2026-11-22): its People tab has a **Plan** card, so the way to upgrade is
+  where the team is run ([one-explorer.md "The People tab's cards"](../004-index/one-explorer.md#a-teams-page),
+  Work Tracker 2189). Under a picture of who is in the space it reads the tier: "Free · 4 of 5 places", or the solid Pro
+  badge and its seats on a subscribed team, and on Free "Pro makes room for more people and raises the space's limits.";
+  on Pro, whose card or which organisation pays. Its button follows Settings' rules: Upgrade to Pro (the upgrade dialog, this space chosen) for an admin on
   Free, Manage Billing for an admin of a subscribed team, Ask an Admin for a member of a Free team, and nothing for a
-  member of a subscribed team. It loads with the team card, never in the first load, and is absent with Pro off or
-  until the service answers.
+  member of a subscribed team. It loads with the People tab, never in the first load, keeps its place while the service
+  answers, and is absent with Pro off, for a guest, or where the service doesn't answer.
   Its **Usage** tab (owner, 2026-11-25) shows the team's usage against its limits for everyone in it, the same list
   as Settings' Your Usage, with what Pro allows beside each row on Free.
   My Work has a **Usage** tab too (Work Tracker 1633): the person's own usage against their personal limits, the same
@@ -851,11 +893,11 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
     tall on a touch screen. A paid space's Pro badge is no link.
   - The words "Free Plan" in a card with its own upgrade button (the Plan card, the Usage tab, a space's Dashboard,
     Settings' Your Spaces) are no badge: the button beside them is the way.
-- **A space's Dashboard** (Work Tracker 1757): a Free space's Dashboard, My Work's or a team's, carries a slim
-  Upgrade to Pro card under its stats, with the three limits Pro raises there (File Storage, Trash, AI Credits) in
-  the comparison's own figures: Upgrade to Pro for My Work's owner or a team's admin (Open Teams, to the
+- **A space's Dashboard** (Work Tracker 1757): a Free space's Dashboard, My Work's or a team's, carries an
+  Upgrade to Pro card among its widgets, with the four biggest steps up in the tiers' own figures: Upgrade to Pro for My Work's owner or a team's admin (Open Teams, to the
   organisation's Teams tab and its Pro switches, when the reader runs an organisation that already pays and doesn't cover this team),
-  Ask an Admin for a team's member. Not Now hides it on that space for 14 days. It reads the tier the limits use, so
+  and no card for a team's member. An X takes it off that person's own Dashboard of that space until they add it back
+  (owner, 2027-01-01). It reads the tier the limits use, so
   a team its organisation covers is Pro and shows none; it is absent with Pro off and while the plan loads
   ([one-explorer.md](../004-index/one-explorer.md#a-spaces-dashboard)).
 - **The upgrade dialog:** the space it is for (a selector of My Work and every space you are in, opened on the
@@ -924,10 +966,10 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
 - **Billing states:** a banner in Subscription while `past_due` (with the day Pro ends unless the payment is
   recovered, and Update Payment) and while `cancelling` (with the day Pro ends, and Keep Pro). Both buttons open the
   billing portal, so only the payer has them. Another admin reads the same banner with what they can do: ask the payer, or
-  Add a Card once it is set to end.
+  Add a Card once it is set to end. Who cancelled it isn't kept, so the words don't say.
 - **Whose card:** a paid space's row in Settings, its Plan card in the Explorer and an organisation's Billing tab say
-  "Your card pays for this space" to the payer and "Ada Byron's card pays for this space" to its other admins, who have no
-  Manage Billing. Someone who pays and is no longer an admin also reads "Cancel in Manage Billing to stop paying".
+  "Your card pays for this space" to the payer and "Ada Byron's card pays for this space" to its other admins, whose
+  Manage Billing opens [our own page](#what-the-other-admins-may-do). Someone who pays and is no longer an admin also reads "Cancel in Manage Billing to stop paying".
 - **After the payer leaves:** a calm notice there for the admins, "Pro Ends on 14 January": "Ada Byron's card paid for it
   and won't be charged again. Add a card to keep Pro: nothing is charged today, and the first payment is on 14 January."
   with **Add a Card** and the terms by it. The upgrade dialog and Choose a Space say the same by theirs, and the checkout
@@ -939,13 +981,22 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
 - **In a list of spaces** (Settings, Subscription) every notice's title, and a refusal under the list, names its space
   ("Meadow: Pro Ends on 14 January"), and the notice sits under its own row's words. On a space's or an organisation's own
   page the title is as above.
-- **Back from the checkout:** "You're on Pro" (My Work) or "<Space> Is on Pro" is said once, and only for what that
-  checkout gained: the owner this browser left to subscribe, now paid. Where that cannot be known nothing is said.
-  It is a card at the foot of the page, in the toast stack where every notice sits ([Toasts](../016-notifications/toasts.md)
-  "One place for everything that pops up"), standing on the bottom chrome, never a dialog: the tier, the three things it changed in the contract's own
-  figures (automation runs a member, as many people as you like, and AI credits, file storage and version history), and See Limits. It leaves
-  by itself after twenty seconds, waiting while the pointer rests on it or the keyboard is inside it, or when
-  dismissed, and does not come back on a reload.
+- **Back from the checkout:** "You're on Pro" (My Work), "<Space> Is on Pro" or "<Organisation> Is on Pro" is said
+  once, and only for what that checkout gained: the payer this browser left to subscribe, on Free then and paid now. A
+  card added to a space already on Pro gained nothing, and neither did a checkout that was cancelled. Where that cannot
+  be known nothing is said.
+  It is a modal centred over the page (Thomas, Work Tracker 2203: "more of a modal instead ... so that I can dismiss
+  it"), an ink card 28rem wide: the tier, the three things it changed in the contract's own figures (automation runs a
+  member, as many people as you like, and AI credits, file storage and version history), and See Limits. On a phone it is a
+  sheet from the bottom edge, as every small modal is, in the same ink. An organisation's says "Your teams' new limits
+  are live in every app" where a space's says "Your space's".
+  - **How it closes:** its close, Escape, a press outside it, a phone sheet's swipe, or following See Limits. It stays
+    until then: no timer. Focus moves into it, and goes back to where it was when it closes.
+  - **When it waits:** while another dialog, a start panel or the payment step is up it isn't drawn; it shows once that
+    has closed, never over it.
+  - **Once an upgrade:** it counts as said the moment it shows, so closing it, a reload or coming back never brings it
+    back, and a second tab that holds the same checkout says nothing. A reload before it showed keeps it waiting. Where
+    the browser refuses storage, no word of leaving is kept and nothing is said: it may be missed, never said twice.
 - **You're Back on Free:** when a person opens Subscription within 30 days of their paid tier ending, a card over
   their tier says Pro has ended and nothing was deleted, and lists what works differently now with where each
   stands: Automation Runs (Lower Limit), Members in a Space (nobody leaves; nobody can be added while over 5), File Storage (Uploads Paused when over Free's storage,

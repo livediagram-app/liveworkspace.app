@@ -193,15 +193,15 @@ padding, 8 px corners, a 12 px gap):
 
 The lines say what the option makes, or, where it matters more, where it lands:
 
-| Option                        | Its line                                                                                                                                                                                                                                                                                                                          |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| An app's New                  | The app's (`APP_LINES`): livediagram "Diagrams, flows and whiteboards", liveplanner "Boards, sheets and forms", livedocuments "Decks, articles and infographics", livedesign "Graphics, photos and 3D", livehuddle "Rooms for calls and huddles", liveknowledge "Pages your team can search", livesites "Websites from your work" |
-| An app's New, in a team       | "Shared with everyone in the team"                                                                                                                                                                                                                                                                                                |
-| An app's New, without folders | "Saved to My Work", by the space's name (Recent, Search, Home: what is made there lands in My Work)                                                                                                                                                                                                                               |
-| New Subfolder                 | "Inside this folder" (a folder, or a team's folder)                                                                                                                                                                                                                                                                               |
-| New Folder at My Work         | "Keep files together"                                                                                                                                                                                                                                                                                                             |
-| New Folder in a team          | "A folder the whole team sees"                                                                                                                                                                                                                                                                                                    |
-| Upload Files                  | "Photos, PDFs or any other file" ([Files](#files))                                                                                                                                                                                                                                                                                |
+| Option                        | Its line                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An app's New                  | The app's (`APP_LINES`): livediagram "Diagrams, flows and whiteboards", liveplanner "Boards, sheets and forms", livedocuments "Decks, articles and infographics", livedesign "Graphics, photos and 3D", livehuddle "Rooms for calls and huddles", liveknowledge "Pages your team can search", livesites "Websites from your work", livemanage "Catchups, notes and reviews" |
+| An app's New, in a team       | "Shared with everyone in the team"                                                                                                                                                                                                                                                                                                                                          |
+| An app's New, without folders | "Saved to My Work", by the space's name (Recent, Search, Home: what is made there lands in My Work)                                                                                                                                                                                                                                                                         |
+| New Subfolder                 | "Inside this folder" (a folder, or a team's folder)                                                                                                                                                                                                                                                                                                                         |
+| New Folder at My Work         | "Keep files together"                                                                                                                                                                                                                                                                                                                                                       |
+| New Folder in a team          | "A folder the whole team sees"                                                                                                                                                                                                                                                                                                                                              |
+| Upload Files                  | "Photos, PDFs or any other file" ([Files](#files))                                                                                                                                                                                                                                                                                                                          |
 
 **An app with two ways to make** (`APP_CREATE_VARIANTS`, Work Tracker 1824): livehuddle's New is two rows, its app tile
 on each: **Create a Space** (its own line) and under it **Start a Meeting**, "A video call grid, no Space to build"
@@ -283,7 +283,7 @@ share):
   shows two or three times as many while Restore and Delete Forever stay beside what they act on.
 - **A team's People** fills a wide screen the same way (owner, Work Tracker 1997: "the people page on a team or
   space only uses a small amount of width on a widescreen monitor, like trash did recently"): no cap, the invite
-  field and the list take the pane less the side cards (18rem, beside them from `lg`), and the members and Waiting
+  field and the list take the pane less the side cards (20rem, beside them from a 56rem pane), and the members and Waiting
   to Join stand in columns by the Trash's own rule (`ROW_COLUMNS`, one rule in `ui/classes.ts` for both). The rule
   follows the list's own width, not the pane's (the list is its own size container), so People, which gives its
   side cards their room, turns two columns once its list reaches 80rem (a 1920 px window) and three at 130rem;
@@ -313,9 +313,9 @@ then fans in"):
 - **The motion.** Each piece fades up from 6 px low at 97% scale (the shared `dialog-in` keyframe) over the `micro`
   motion token (150 ms), eased `cubic-bezier(0.16, 1, 0.3, 1)`, one beat after the piece before it. Transform and
   opacity only, so nothing moves the layout and nothing is measured off its place.
-- **Home's and a space's Dashboard: the widgets.** On a 25 ms beat (the board header's), in reading order: Home's top
-  row while it has one (Continue and Pinned, or their placeholders) as one piece, the Edit Layout row (Home's, and a space's below `lg`,
-  where it is not up in the tab bar), then the widgets row by row
+- **Home's and a space's Dashboard: the widgets.** On a 25 ms beat (the board header's), in reading order: the Edit Layout row (Home's while the
+  hero shows, and a space's below `lg`, where it is not up in the tab bar), Home's top row while it has one (Continue and
+  Pinned, or their placeholders) as one piece, then the widgets row by row
   across the columns (Home: main then side; a space: left to right), and a space's stats row first. It plays as the
   dashboard is first drawn, its panels with their loading looks if the read is still out: what fills them later
   simply appears in them.
@@ -390,12 +390,18 @@ follow the app the person came from, as New does, though the list holds every ap
 four. In no app it shows one per app, that app's first kind in that app's colour, named by the app's kind (Canvas,
 Plan, Document, Design, Space, Knowledgebase, Site). Every app's set has the same layout, size and spacing: from `lg` up
 the tiles stand two by two in the hero's right column; below `lg` they sit under the search field, four across, a
-phone included (smaller there, so the hero stays short), inside the page's 16 px gutter. No app's set keeps the same
+phone included (smaller there, so the hero stays short), inside the page's 16 px gutter; only where the hero is too narrow
+for four (a 320 px phone, or a 640 px window with the sidebar open) do they stand two by two there as well. No app's set keeps the same
 tile: a tighter 4 px gap and 11 px names below `sm` so the longest name holds one line on a 390 px phone, and three to
-a row, each tile the same size, its name centred under its picture. A last row is never one tile alone (seven, with
-livesites): Start a Project then leaves its bar under the grid and fills that row beside the seventh, a card as tall
+a row, each tile the same size, its name centred under its picture. A last row is never one tile alone (seven, as
+before livemanage): Start a Project then leaves its bar under the grid and fills that row beside the seventh, a card as tall
 as the tiles, its marks and chevron over its name and line (Thomas, 2026-12-29); a last row of two stands centred
-(`allLayout`). The same set shows on a first run, in the welcome's hero. A tile's tooltip ("New
+(`allLayout`). **A name never breaks mid-word** (Work Tracker 2201: "Whiteboar", "d" on an iPad): it fits on one line,
+wraps between its words, or, one long word, breaks where its two words meet (White, board; Knowledge, base; Info,
+graphic), its text and accessible name staying whole. The hero's own width decides the tiles' size, never the window's,
+since the sidebar takes its share: below 29rem of hero every set has the tighter gap and padding and 11 px names. Tiles
+in a row keep one height. A test holds every name to the narrowest tile, so a new kind with a longer one fails until it
+is given its break. The same set shows on a first run, in the welcome's hero. A tile's tooltip ("New
 Canvas in livediagram", on hover or keyboard focus) opens below the tile, and above it only when there is no room
 below, so it never covers the What You Can Make heading over the tiles (Work Tracker 1757).
 
@@ -443,14 +449,17 @@ in no app.
 | livehuddle    | Virtual Office (`virtual-office`), Team Pod (`team-pod`) and Coworking Space (`coworking-space`) under Office, All-Hands Hall (Events, `all-hands-hall`)                             |
 | liveknowledge | Knowledgebase (Company), its Company Wiki's group: one kind, so no card                                                                                                              |
 | livesites     | Website (Blank Pages, `blank-wireframe-browser`), then Landing Page (`landing`), Portfolio (`portfolio`) and Blog (`blog`): a category each, so no card                              |
+| livemanage    | Person (`blank-person`): one kind, so no card                                                                                                                                        |
+
+livemanage has one kind too, the Person (`blank-person`): a file is always the same work, about somebody else.
 
 liveknowledge has one kind, the Knowledgebase: every knowledgebase is the same kind of work, its structures only
 differ in their first pages, so it opens the start once, on the group of its best known structure (until Work
 Tracker 1831 it showed four structures, Company Wiki, Team Handbook, Engineering Handbook and Runbooks, four tiles of
 the same article miniature). livesites's kinds are what people most often build, a blank website first: each drawn as
 its own page (a site is a set of routes, each a wireframe page at Desktop, Tablet and Phone). In no app the set is one
-tile per listed app, seven today, on a grid of six half-columns where each tile takes two (`grid-cols-6`, each tile
-`col-span-2`): three, three, then the seventh alone and centred (`col-start-3`), at every width.
+tile per listed app, eight today, on a grid of six half-columns where each tile takes two (`grid-cols-6`, each tile
+`col-span-2`): three, three, then two centred, at every width.
 
 **The tiles follow Which apps** (owner, 2026-12-14, Work Tracker 1831). On All Apps the set is the one above, one per
 app. With apps ticked in the header's Which apps, the tiles come only from those apps, from one ranked list of each
@@ -465,6 +474,7 @@ app's **best blank options** (`BEST_BLANKS` in `hero/work-kinds.tsx`, each an en
 | livehuddle    | Virtual Office, All-Hands Hall, Team Pod, Coworking Space |
 | liveknowledge | Knowledgebase (its Company Wiki start)                    |
 | livesites     | Website, Blog, Landing Page, Portfolio                    |
+| livemanage    | Person                                                    |
 
 Each list puts first what most people start with, then the option least like it, so an app's two best are two
 different kinds of work (a Flowchart and a Whiteboard, not a Flowchart and a Mind Map). liveknowledge has one: every
@@ -509,6 +519,7 @@ header reads too ([The start header](#the-start-header-wears-the-same-theme)).
 | livehuddle    | **Huddle**: a room's voice: rings every 28 px spread from the band's top right corner, fading into the paper as they go; in the gap a round table seen from above, its seats taken and the one speaking ringed, a speech bubble over them, and a pill in the bottom right ("LIVE · 5 HERE").                                         |
 | liveknowledge | **Tree**: plain paper with an index's two ruled hairlines down the left edge; in the gap a page with three pages under it, joined the way a page tree joins them. The heading keeps the page's own face. In a start header: the paper, and the page with two under it in the gap.                                                    |
 | livesites     | **Columns**: a site's layout grid, its columns a faint wash with the gutters left as paper; in the gap the same page at its three breakpoints, Desktop over Tablet over Phone, cascading down, joined down the left by a dashed cascade line, as a larger breakpoint's style cascades to the smaller ones.                           |
+| livemanage    | **Timeline**: one person's timeline, a rail with a record at each point, most of them gold and a performance entry blue; the gap holds its cards, drawn without a word in them.                                                                                                                                                      |
 
 The textures (dots, lanes, grid, baseline grid, rings, columns) and the corner pieces run the band's full width at every size. The pieces
 drawn in the gap between the words and the tiles show only from `xl`, where that gap is wide enough that they never
@@ -792,8 +803,12 @@ least 200px is left. A failed read keeps its plain line with what to do.
 
 ##### Edit layout
 
-**Edit Layout**, at the right of the row over the widgets, turns on arranging (on a space's Dashboard, from `lg`, it
-sits at the right end of the tab bar instead: [One set of widgets](#one-set-of-widgets)). It is there only with two columns (a
+**Edit Layout** turns on arranging. On Home it is the first thing of the layout's own area, at its right, **above Continue
+and Pinned** and every other widget, so it clearly covers all of them (Work Tracker 2197: under the two, it looked as if it
+covered only what was below it). With the hero hidden, Home has a heading of its own, and the button stands on that
+heading's line, before Help and Create, taking no row; under the hero there is no heading, so it keeps the one row, the
+same whether Continue and Pinned are there, empty or removed. (On a space's Dashboard, from `lg`, it
+sits at the right end of the tab bar instead: [One set of widgets](#one-set-of-widgets).) It is there only with two columns (a
 pane 60rem and wider): in one column (a phone, a narrow pane) the button is left out, a pane that narrows while
 arranging leaves it without saving (a drag under way ends too), and the saved layout shows in its stacked order (main, then side). Pins are
 still pinned, unpinned and reordered there.
@@ -809,7 +824,8 @@ still pinned, unpinned and reordered there.
   arrangement begun on the default is never saved over it.
 - **Done** saves; **Reset** puts the default back (main: Continue, Recent; side: Pinned, Inbox, Live Now, Most Used;
   every added widget removed); Escape leaves without saving.
-- While arranging, the bar stands over every widget, the top row included, so it holds still as they move.
+- The arranging controls take the button's own place, over every widget, so nothing changes order as arranging starts or
+  ends and the bar holds still as the widgets move. On the heading's line the hint shows from `2xl`, as in a space's tab bar.
 - A column may be emptied; the other then takes the full width. Continue and Pinned move and are removed like any added
   widget; Recent, Inbox, Live Now and Most Used move and always stay.
 - **Saved.** To the person's account (`PUT /home-layout`), so it follows them to every device and app, read back in
@@ -843,6 +859,20 @@ every item in the answer. The Inbox widget reads the Explorer's Inbox, which
 the sidebar's count already reads. Pins are read on their own (`GET /pins`) only where an item's menu needs them away
 from Home.
 
+##### Coming back to the page
+
+Files are made, synced and renamed in the apps, each in its own tab, while the Explorer stays open. So when the person
+comes back to it, what is on screen is read again, in every view: Home (its first run too), a space's Files and
+Dashboard, a folder, the Trash, Recent, Search and the rest, Home's Folder widgets, and the Files tab's count beside a
+space's other tabs. It is quiet: the count, the rows and the
+pages already scrolled to stay until the answer lands, and stay if the read fails. One return is one read of each list,
+and Home's is still one request; two returns within a second count as one (`useReturnCount`).
+
+Offline's list is read on the same return ([Offline on liveworkspace.app](#offline-on-liveworkspaceapp)), so a file
+synced since leaves Offline and shows in its space, never in neither. A new guest who left Home on its welcome, made
+something and synced it finds it there on coming back. The welcome never comes from an answer older than what this
+browser kept: once nothing is kept Offline any more, the question is asked again first.
+
 #### Offline on Home
 
 Where the Explorer knows this browser's Offline items (the editor's panel reads the app's store; liveworkspace.app the
@@ -851,7 +881,7 @@ and Recent's candidates by the same rule (opened or made most recently first), e
 Offline's own menu. They cannot be pinned (a pin is kept by the index, which does not know them).
 
 Each shows its **real preview** where its app keeps one in this browser ([Offline previews](#offline-previews)), else
-Offline's picture (`LocalPreview`).
+its app's logo (`LocalPreview`).
 
 #### Offline previews
 
@@ -863,13 +893,27 @@ Every Offline picture in the Explorer (Home's cards and rows, Offline's rows, th
 Archived groups) goes through one component, `LocalItemPreview`:
 
 - It reads the store only once its box is near the screen, from a page-wide cache after the first read, and never
-  holds the list up: Offline's picture shows until the read answers.
+  holds the list up: the app's logo shows until the read answers.
 - A kept drawing shows as the item's picture in the reader's appearance, with a small Offline mark (the crossed
   cloud on the app's accent) on its corner, so it still reads as an Offline item at a glance.
 - A host that can draw (`ThisBrowserHost.drawPreview`, the editor's panel) is asked for a missing or stale one (kept
   at an older `updatedAt`) on an idle moment, one at a time; the answer is kept for every Explorer on the origin. The
   Explorer page, liveworkspace's build, has no `drawPreview` and shows what the app kept.
-- An app that keeps none (every other app today) shows `LocalPreview`, as before.
+- An item with no drawing kept (every app but liveplanner today, or nothing on it yet) shows **its app's logo**
+  (`LocalPreview`; owner, 2027-01-01, in place of the browser window with a crossed-out cloud of 2026-11-17): the
+  shared prism in the app's accent, centred on a soft wash of that accent, as calm as a server file's "No preview yet"
+  sheet. It is at most 40 px on a large card, 30 px on a phone or a small card, and fitted inside a row's small
+  square, so the card or row stays the size of any other. It is drawn by code already in the bundle, never fetched,
+  so it shows with no connection. The editors' thumbnails draw the same one.
+- "Only on this device" stays clear. Where the place says Offline in words or with its pill (Offline's rows, its Trash
+  and Archive, its folders' cards, Recent, Continue's main card, the panel's This <Kind>), the logo stands alone.
+  Where nothing else says it (Continue's Before That rows, the editors' thumbnails) the small Offline mark is on the
+  logo's corner, as it is on a drawing.
+
+**An Offline row's edges.** A row in Offline, its Trash or its Archive has no border of its own: only the list's quiet
+one and the hairline between rows, at rest and on hover. The hover tint covers the whole row, its buttons too. Keyboard
+focus on the row's link draws one outline around the whole row, inside the list's edge and following its corners; a
+button in the row has its own.
 
 #### Home's first run
 
@@ -1327,9 +1371,14 @@ between them, the same on every space and in every app's Explorer:
 - **Adding the first other person** to a space made for someone, by an invitation or the join link, first opens
   **Share Ada’s Space?**: everyone added sees and edits everything in it, how many items that is, and that nobody owns
   it, so any admin can change roles or remove people. **Share This Space** goes on; Cancel adds nobody.
-- **A guest's People** is My Work's with only them in it. Sending an invitation or turning the link on opens **Sign In to
-  Add People**, whose Sign In and Create Account both come back to People. Nobody owns it: their row reads **Only
-  admin**, with no Owner.
+- **A guest's People** (Work Tracker 2194) is My Work's with only them in it. Nobody can be added to it, so nothing on
+  it offers to: where Invite by Email stands for anyone else there is one **sign-up panel**, "Work on This With Other
+  People", saying what an account lets them do (invite people by email or with a link, up to 5 people in their space for
+  free while Pro is on, and that what they made as a guest comes with them), with **Create Account** and **I already have
+  one**. Both come back to People, where Invite by Email is then ready. There is no Invite Link, Google Drive or Plan
+  card, and the sidebar's Sign In to Use Teams nudge steps aside while the tab is open, so a guest is asked once and is
+  never offered an upgrade before they have an account. Nobody owns the space: their row reads **Only admin**, with no
+  Owner. The line under My Work's name reads "Everything you make, kept as a guest."
 - **My Work's People**, before that (Thomas, Work Tracker 2069), at `/explorer/people`: the owner first ("You, owner", with no
   controls), then everyone they have added, with the same list, roles, Invite People, join link and invitations as a
   team's People. The first press of Invite People or Turn On Link opens **Share My Work?**, which says what anyone added
@@ -1342,7 +1391,7 @@ between them, the same on every space and in every app's Explorer:
   find a file rather than look at the dashboard"; it opened on its Dashboard from 2026-12-10, Work Tracker 1673): the
   sidebar's My Work and team rows, a team's ⋯ menu's Open, a team made or joined, an invitation accepted, an
   organisation's Teams tab, Search's team results (the Explorer's and every editor's), the space's badge and name in
-  one of its folders, the Trash's team crumb and an emptied Trash all open Files. **Addresses keep their meaning**: a
+  one of its folders and the Trash's team crumb all open Files. **Addresses keep their meaning**: a
   team's Dashboard is still `/explorer/team?id=<id>` and My Work's `/explorer/dashboard`, so an old link or a
   bookmark to a Dashboard opens the Dashboard; the doors above name Files (`&tab=files`, `/explorer/all`). Nothing is
   remembered between visits to pick a tab. An organisation's page has neither tab (its Teams tab stays its first).
@@ -1421,18 +1470,18 @@ between them, the same on every space and in every app's Explorer:
   page up under the pointer (`useSteadyTabSwitch`); a tab's count keeps a badge's room while it is unknown, so the
   Files count landing never pushes the tabs after it; the Dashboard's Most Used Images draws its last read at once on
   a return; and a loading tab shows a skeleton of its content's size (the Audit Log's included), never an empty pane.
-- **The Trash tab** is the space's Trash ([The Trash](#the-trash)), unchanged inside. **It shows only while the
-  space's Trash holds something** (owner, 2026-12-11, Work Tracker 1716: "don't show the Trash tab if there is nothing
+- **The Trash tab** is the space's Trash ([The Trash](#the-trash)). **It shows only while the
+  space's Trash holds something, or while it is the open tab** (owner, 2026-12-11, Work Tracker 1716: "don't show the Trash tab if there is nothing
   in the trash"), in My Work, every team and Offline alike. It is hidden until the count is known, so the row never
   shows it and then takes it away; it appears at once when something of the space is deleted (the Explorer's own
-  delete counts it before the index answers, and takes it back if the index refuses), and goes once the Trash is
-  emptied or the last item in it is restored or deleted for good. The count comes from reads the page already
+  delete counts it before the index answers, and takes it back if the index refuses), and an empty one goes when the
+  person leaves it. The count comes from reads the page already
   makes, never a request of its own on each open: the Dashboard's answer (`trash.count`, below), the Trash list
   itself once loaded whole, and Offline's list in this browser; a page opened straight on Files, Assets or Usage
   that has neither asks for the Dashboard's answer once for the page's life (the same answer the Dashboard draws
-  at once when opened). A link or a remembered `/explorer/trash` on an empty Trash lands on the space's first tab
-  (its Dashboard; Offline's Files), replacing the address, never a blank page; so does the Trash tab once its last
-  item goes. At rest it is text alone, as every other tab is (owner 2026-12-04, Work Tracker 1581). It is also the
+  at once when opened). **An empty Trash stays open** (Thomas, 2027-01-01, Work Tracker 2193): a link or a remembered
+  `/explorer/trash` on an empty one, and the tab once its last item goes, show its empty state rather than moving the
+  person to another tab. At rest it is text alone, as every other tab is (owner 2026-12-04, Work Tracker 1581). It is also the
   space's drop target, **hidden or not**: while something of its space drags on the page it appears in its place in
   the row and wakes (dashed, its bin icon, "Drop to Trash"), fills with the brand
   colour while the drag is over it ("Let go to trash it") and swallows the item, as the sidebar's Trash row did.
@@ -1741,7 +1790,20 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
     back from Add Widget.
     Who is an admin is the team page's own live read when it says so: `/me` takes the role from the sign-in's token,
     which can be older than the role (a team made, or an admin made, since), and never shows an admin Ask an Admin.
-  - **No Not Now** (owner, 2026-12-12): it stays while the space is on Free.
+  - **An X removes it** (owner, 2027-01-01, in place of 2026-12-12's "No Not Now": it is an advert, so it must be easy to
+    be rid of). The shared close button ([close-button.md](../022-interface-design/close-button.md)) in its dark tone, at
+    the card's top right after "You're on the Free Plan", named and tooltipped **Remove from Dashboard**, on every form
+    of the card. One press takes the card away at once, with no question asked, and the widgets close up.
+    - It is the layout's own removal: saved at once in the person's layout of that space (one write), so it is theirs
+      alone, stays gone after a reload and on their other devices, and leaves every other space's card. Add Widget and
+      Reset bring it back. A save that fails says so, as any layout's does.
+    - The live region says where it went: "Upgrade to Pro removed. To bring it back, choose Edit Layout, then Add
+      Widget." (in one column, which has no Edit Layout, "on a wider screen" too). Focus goes to the next widget's
+      heading, or the page's heading with no widget left.
+    - While arranging, the X is hidden: the widget's bar has the one Remove.
+    - Until the person's saved layout has been read the card waits, so one they removed never shows for a moment, and
+      a press never writes over a layout not yet known.
+    - A default layout with only this card gone keeps the default's phone order, so no other widget moves.
   - **Never shown** while the space is on Pro or covered by its organisation, while the plan is loading
     or couldn't be read, for a team `/me` doesn't list, with Pro off in the build (a self-hosted deployment), or
     without a subscription provider. It goes at once when an upgrade lands (the page's subscription is read again).
@@ -1771,7 +1833,7 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   the people store; and the gallery's list and usage, the same two reads the Assets tab makes, through one cache kept
   for a minute (`library/gallery-cache.ts`), so Assets opened from the dashboard reads nothing again. The dashboard's
   answer is kept per space for the page's life (at most twelve), drawn at once when the space opens again, and read
-  again then, and when the page comes back to the front after 30 seconds away. Each picture's bytes load only as its
+  again then, and on [coming back to the page](#coming-back-to-the-page). Each picture's bytes load only as its
   tile nears the screen, four at a time across the page, as the Gallery's do.
 - **Keys and screen readers.** Each widget is a `section` named by its heading; every row and tile is one link or
   button named by what it opens ("Q3 Roadmap", "Logo.png, used in 9 files", "Ada Kowal, editing Q3 Roadmap");
@@ -1899,22 +1961,26 @@ long the Trash keeps an item", Work Tracker 1582). The index's daily sweep remov
 the same in every app's Explorer and on liveworkspace.app (owner, Work Tracker 1492: it looked basic, so it was
 redrawn):
 
-- **The band** (`ShelfIntro`): the bin in a slate tile (never red: a delete is undoable), "Kept for 7 days" or
-  "Kept for 30 days" (the space's owner's tier, as the Explorer reads it for the Pro offer; 30 with Pro off, for Offline and while it loads), the line
-  "Deleted items wait here for 7 days, then they are removed for good. Restoring one puts it back where it was.",
-  and on the right how many it holds ("12+" while more pages wait) and, in amber, how many are leaving soon ("2 leaving soon").
-  An item is leaving soon in the last quarter of its stay, at least 1 day and at most 7: the last 2 of Free's 7 days,
+- **One box at the top** (Thomas, 2027-01-01, Work Tracker 2193): a calendar leaf with the days on it, "Kept for 7 Days"
+  or "Kept for 30 Days" (the space's plan, read from the space itself so an empty Trash knows it too; 7 for a guest, 30
+  with Pro off and for Offline) and "Then removed for good. Restoring an item puts it back where it was." While the plan
+  can't be read, the stay the newest item was given stands in, and with nothing in it "Kept for 7 days on Free, 30 on
+  Pro".
+- **On Free, Pro's offer is part of that box**, on Upgrade to Pro's ground beside it (under it on a narrow pane): "30
+  Days With Pro" and "What's in here now gets the longer stay too.", which the index does when a space gets Pro; empty,
+  "Three more weeks to change your mind." **See Pro** for whoever may put the space on Pro, **Ask an Admin** for its
+  members. It is not drawn on Pro, with Pro off, for a guest or for Offline.
+- **The list's header** says how many it holds ("4 items", "12+ items" while more pages wait) and, in amber, how many
+  are leaving soon ("2 leaving soon"), with **Empty Trash** at its right (My Work's and a team's), emptying that space's
+  alone. The space's name is not repeated: its page's own header says it. An item is leaving soon in the last quarter of its stay, at least 1 day and at most 7: the last 2 of Free's 7 days,
   the last 7 of Pro's 30, so nothing turns amber the moment it is deleted.
-  Empty, the Trash shows only its empty state.
-- **On Free, one quiet line** under the band: the shared `ProNote` ("Free keeps deleted items for 7 days. Pro keeps
-  Trash for 30 days."), with See Pro for the account's own space and Ask an Admin for a team's member, as every other
-  Free limit offers it. It is not drawn with Pro off, on Pro, for Offline, or while the tier is still loading.
+- **Empty**, the box stays, and under it an open bin over "Nothing in the Trash" and "Delete an item and it waits here
+  for 7 days, so you can restore it." Narrowed by Which Apps to apps with nothing in it, it says so instead and offers
+  Show All Apps.
 - **One space's Trash** (Work Tracker 1551): each space has its own, its **Trash** tab ([above](#a-spaces-tabs)),
   listing only what was deleted from that space (`GET /trash?team=<id>`, or `team=personal` for My Work's, which holds
-  the space's archived items' too; no new data: a trashed item keeps its team and folder). Its one card's header
-  has the space's disc (My Work's sky, a team's indigo, Offline's teal), its name, how many (once the list is loaded
-  whole) and, for My Work's and a team's, **Empty Trash** (quiet, rose on hover) at its right, emptying that space's
-  alone. Offline's Trash lists what the app's own Trash holds in this browser; each opens in its app, which restores
+  the space's archived items' too; no new data: a trashed item keeps its team and folder). Anything that lists several
+  spaces' deleted items together still names each one's space. Offline's Trash lists what the app's own Trash holds in this browser; each opens in its app, which restores
   or deletes it. Deleting an item anywhere puts it in its own space's Trash, and restoring it puts it back where it
   was, as before.
 - **In the order they go** (Work Tracker 2089): the item deleted for good soonest is at the top and the last at the
@@ -2015,6 +2081,10 @@ every app's Explorer and on liveworkspace.app.
   Explorer writes the record's `name` and `savedAt` into the app's offline store (`renameThisBrowserRecord`, as the
   editor's own rename writes them; the page shares the app's origin), then its row in the list, the mark kept. Where
   it can't reach the store, a toast says it couldn't rename. Delete deletes it for good, as any Offline item. On liveworkspace.app, which can't read an app's store, Offline's Archive tab and Archived list the archived ones from the pointers each app sends ([Offline on liveworkspace.app](#offline-on-liveworkspaceapp)): Bring Back, Change Folder and Delete go to the app's action page, and Rename isn't offered.
+- **A person going into a team is said first** (livemanage, whose files are private notes about someone): Change Folder
+  says **Continue**, then who will see how many records, and moves only from **Move to the Team**; a drop on a team opens
+  that step, and syncing one kept Offline into a team says the same (`dialogs/shows-a-team.ts`,
+  [sharing.md](../../../../livemanage/docs/specs/013-workspace/sharing.md)).
 - **Move Folder** offers what Change Folder does: "Choose a Space" (My Work and every space the person can add to, New
   Team), then the folders of the one chosen, and New Folder. The folder itself and what is under it are never offered,
   and neither is Archived. It opens on the space the folder is in. A person in no team is shown My Work alone, headed by
@@ -2118,7 +2188,7 @@ the address's fragment (Work Tracker 2018) was fragile and is gone.
 - **Where it is kept.** The index Worker's KV namespace (`OFFLINE_POINTERS`), under `<owner>:<browser>:<app>`,
   for 45 days from its last write (`expirationTtl`, `OFFLINE_POINTERS_TTL_SECONDS`, the same 45 days as a guest token,
   accounts.md "Guests"). Each write starts the 45 days again, so a person who keeps coming back never loses theirs and
-  one nobody comes back to goes by itself.
+  one nobody comes back to goes by itself. Closing the account deletes every one of its entries at once.
 - **Owner and browser come from the token**, never the body. A guest: both are the guest id (`guest_…`, one per
   browser and the same on every app and on liveworkspace.app, accounts.md "Guests"). Signed in: the account, and the
   accounts session the token was minted under (its `sid`). One sign-in in one browser is one session on
@@ -2348,8 +2418,8 @@ suites run on any port (an agent's own block, a CI runner's) and never read as a
 - **Offline on Home.** An opened Offline item is one card among Recent's others, the same size and
   shape as the rest of its group (a thumbnail area, the title, and a line with the **Offline** badge and when it
   was opened). It has no server snapshot (none leaves the browser), so its thumbnail is the drawing its app keeps in this
-  browser ([Offline previews](#offline-previews)), else a picture of the browser it lives in, tinted in the accent of
-  the app that owns it (`LocalPreview`): the same picture on its Offline rows, on the page and in the panel. The **Offline** badge, in teal (no app's accent and no status colour, with its icon and words), says where it lives; the tint says whose it is. It has the same ⋯ menu and right-click as any card, with Offline's own verbs: **Open**, **Sync**
+  browser ([Offline previews](#offline-previews)), else the logo of the app that owns it, in its accent
+  (`LocalPreview`): the same picture on its Offline rows, on the page and in the panel. The **Offline** badge, in teal (no app's accent and no status colour, with its icon and words), says where it lives; the logo says whose it is. It has the same ⋯ menu and right-click as any card, with Offline's own verbs: **Open**, **Sync**
   (signed in, as Offline's rows offer it: in place in the panel, handed over to the editor on the page) and,
   where the host has `remove`, **Delete**, asked first and in place (the card leaves Recent where it was). It drags as
   the others do, and each target means what it can for an item the account doesn't hold. On **Offline's Trash** it
@@ -2450,7 +2520,7 @@ Libraries and Trash, and Offline are the full Explorer's, one link away in the p
 - **New <Kind>.** The panel header's first control (owner, Work Tracker 1915: "add a New Canvas button to the left of
   Edit Widgets"), makes a new item of the app's kind without leaving for the dashboard: **New
   Canvas** in livediagram, **New Plan** in liveplanner, **New Document** in livedocuments, **New Design** in
-  livedesign, **New Knowledgebase** in liveknowledge and **New Site** in livesites; in livehuddle, which makes a Space or a Meeting, it is **New**
+  livedesign, **New Knowledgebase** in liveknowledge, **New Site** in livesites and **New Person** in livemanage; in livehuddle, which makes a Space or a Meeting, it is **New**
   with a chevron opening the same choice as its dashboard's New. It is Home's New (`NewItemButton`, with no place):
   the panel is no place of its own, so the item lands where Home's New puts it, through the editor's own create path, the same `/new` flow, defaults and `Created` event, and opens.
   It looks like Edit Widgets after it (a ghost button: the plus and its words, 14 px icon, the same height, weight and
@@ -2523,7 +2593,8 @@ Offline's list instead: its title, the app's picture of a local item (`LocalPrev
 and "Updated <relative time>". Its name renames it through the editor's own rename (the app's offline store, which
 writes Offline's list), and its ⋯ menu and right-click are Offline's (**Open**, **Rename**, which opens the same name field, **Sync <Kind>**
 signed in, **Delete <Kind>** asked first, for good; Thomas, 2026-12-29: "I can't rename my site in the ... menu"). Nothing about it is sent to the index. The editors read the index's copy
-through the package's `useOpenItem`.
+through the package's `useOpenItem`, which reads again when its host says the item changed: a move can save after the panel
+has closed, or be undone from its message.
 
 - **Which card.** The editor says whether the open item is kept only in this browser (its own offline check, the
   same that draws its header's Offline badge). While it is, the card is Offline's, whatever the index
@@ -2611,7 +2682,8 @@ editor, resolves it).
   - anything else they reach (shared with them, or a team item reached through a link): **Shared With Me**.
 - **Then the item itself.** The place opens with the item marked: its row or card is scrolled to the middle of the
   list and wears the selected ring (the host's brand, `data-arrived`, with `aria-current`), until the person leaves
-  the view. Lists draw only the rows on screen, so each list view (List, Card, Details, Shared With Me) first brings
+  the view. An Offline row wears a soft wash of the brand instead, with no ring (owner, 2027-01-01: in liveworkspace.app's
+  slate the ring read as a stray black border). Lists draw only the rows on screen, so each list view (List, Card, Details, Shared With Me) first brings
   the item into its window: it loads further pages until the item is in the list (at most ten more), reveals the card
   batch that holds it, and scrolls to where its row will be (`useRevealArrived` in
   `packages/explorer/src/explorer/arrived-item.ts`). No single look is trusted: a card grid draws every card before it
@@ -2659,7 +2731,7 @@ to the item and marks it, the way an editor's door marks the open item ("Opening
   own address (Back returns to where the person was); the panel opens the place in its own pane, never the site.
 - **Then the item.** The place opens with the item marked as the editor's door marks it: its row or card is brought
   into the list's window (further pages loaded if need be, at most ten), scrolled to the middle, and wears the
-  selected ring with `aria-current`. The ring is brief: it goes after six seconds (`CONTAINING_RING_MS`), or as soon
+  selected ring (an Offline row its wash) with `aria-current`. The ring is brief: it goes after six seconds (`CONTAINING_RING_MS`), or as soon
   as the person leaves the place.
 - **Where it is hidden.** Where it would do nothing or show what the person can't reach:
   - inside the place already (the open folder lists the item; a lens typed there still counts as the folder);
@@ -2705,10 +2777,13 @@ The journeys, one way each:
      Invites" for several, at most 50 at once). Each address is invited on its own request, one after another, so a
      refusal (already in the team, the team full) never stops the rest: what was refused stays as a chip, with why.
      A word that isn't an address is a red chip and holds the send. The invitations are emailed.
-   - **Invite Link** (admins, a side card): On or Off; on, the link, Copy, **Make a New Link** (the old one stops
-     working) and **Turn Off**, and the day it ends; off, **Turn On Link**. It lasts 7 days. The header's **Copy
+   - **Invite Link** (admins, a card of its own; a member sees none, as accounts gives the link to admins alone): On or
+     Off; on, what it does and the day it ends, the link, **Copy Link** as the card's one filled button (it turns green
+     and reads **Copied** for a moment, said to a screen reader too), **Make a New Link** (the old one stops working)
+     and **Turn Off**; off, **Turn On Link**. It lasts 7 days. Turned on or off from the card, the keyboard goes to the
+     button that took the pressed one's place. The header's **Copy
      Link** copies it, or opens Invite by Link while it is off.
-   - **Google Drive** (a side card under Invite Link, and for admins **Google Drive Sync** in the ⋯ menu): the space's one
+   - **Google Drive** (a side card, and for admins **Google Drive Sync** in the ⋯ menu): the space's one
      sync, connected, paused and disconnected by any admin; members see that it is on and whose Drive it copies to
      ([drive.md "The space's card"](../005-drive/drive.md#the-spaces-card)). My Work's People has the same card.
    - **Roles and removal** (admins): each member row's role select (on a phone, the role is a pill and its change
@@ -2854,12 +2929,33 @@ are as on every view.
   label and count keep AA on the hover in both looks (Work Tracker 2043);
   then the members as a table (Name with "you" and the address, Role, **Added**, the ⋯ menu) and Waiting to Join.
   Added is the day the person's row was made (the invitation, or the team for its maker), as accounts keeps no
-  separate joined date. Beside it on a wide screen (under it on a phone): Invite Link (admins), Plan (with Pro on:
-  the tier, "Pro makes room for more people and raises the space's limits." and Upgrade to Pro, Ask an Admin or Manage Billing, as
-  [subscription.md](../019-subscription/subscription.md) says), **What Each Role Can Do** (Admin "Invites people
-  and runs the team.", Member "Works in the team's library.", each line under its badge; left out on a phone) and
-  Leave Team. On a wide screen the page has no cap: the members and Waiting to Join stand in two or three columns
+  separate joined date. Then the cards ([below](#a-teams-page)): Invite Link (admins), Google Drive, Plan,
+  **What Each Role Can Do** and Leave Team. On a wide screen the page has no cap: the members and Waiting to Join stand in two or three columns
   as the Trash's rows do ([The page's width](#the-pages-width), Work Tracker 1997).
+- **The People tab's cards** (Thomas, 2027-01-01, "Pictures on Every Box", Work Tracker 2188 to 2191). Each opens with a
+  picture of what it is about over its title, state and one action, and the picture's ground says how things stand:
+  Upgrade to Pro's own gradient (the Dashboard's card) where Pro is what is missing, slate while nothing is set up, soft
+  indigo once it works, amber where something needs somebody, green for a moment after a copy. The pictures are
+  decoration, drawn once as SVG and CSS in the app's own colours and hidden from a screen reader: everything they say is
+  in words beside them. None moves but a spinner, which stands still under reduced motion.
+  - **Order.** On a wide pane (56rem) Invite by Email and the list stand on the left and the cards on the right, 20rem
+    wide: Invite Link, Google Drive, Plan, What Each Role Can Do, Leave. Narrower, one column: Invite by Email, Invite
+    Link (the other way to invite), the list, then Google Drive, Plan, the roles and Leave. The keyboard and a screen
+    reader follow the one-column order at every width.
+  - **Invite Link**: a ticket with the space's logo or initials, its name, "Joins as a Member" and a bar of the seven
+    days with those left lit; greyed while the link is off.
+  - **Google Drive**: files on their way into a Drive folder ([drive.md "The space's card"](../005-drive/drive.md#the-spaces-card)).
+  - **Plan**: the people in the space; on Free each of its places, the open invitations as envelopes and the rest empty
+    ([subscription.md](../019-subscription/subscription.md)). Only Google Drive's Upgrade to Pro is filled, so the two
+    side by side read as one offer. With every place taken the notice over Invite by Email says so with no button of its
+    own, since the Plan card has it.
+  - **What Each Role Can Do**, on a phone too: Admin's box holds what only an admin may do (Invite and remove people,
+    Change roles, Connect Google Drive), then "And everything a Member can:" around Member's box (See and edit its files,
+    Share a file with a link, Restore or empty the Trash), so what a member can't do is what stands outside their box.
+    Each row is a glyph and its words, short enough for one line down to a 320px phone at the ordinary text size. Each
+    follows the server's own check: accounts refuses a member's invite, removal and role change (`403 admin_only`), the
+    Drive service a member's connect (`403 not_team_admin`), and the index lets every member edit, share, restore and
+    delete a space's items.
 - **Files**: the team's list, as before, under a toolbar in place of the pane's title: **All** and a chip per
   app the library holds, each its app's logo and name (livediagram, liveplanner, ...) and how many, in one row
   that scrolls sideways rather than wrapping, which set the

@@ -33,7 +33,7 @@ import type { SiteRoom } from './site-room';
 import type { SiteEnv } from '../types';
 import { closeSockets } from '@liveworkspace/index-app/room/sessions/sockets';
 
-// The site's own daily upkeep: old changesets go.
+// The site's own daily upkeep: old changesets and old visit totals go.
 export const MAINTENANCE_EVERY_MS = 24 * 60 * 60 * 1000;
 
 export const MAINTENANCE_KEY = 'maintenance-at';
@@ -91,15 +91,19 @@ function drainEnvOf(room: SiteRoom): SiteEnv | undefined {
   return { ...env, SITE_DB: db.asD1() };
 }
 
+// The daily upkeep is set from a site's first write or count, and sets itself again each day (maintain).
+export function planUpkeep(room: SiteRoom): void {
+  if (room.maintenanceAt !== null) return;
+  room.maintenanceAt = Date.now() + MAINTENANCE_EVERY_MS;
+  void room.state.storage.put(MAINTENANCE_KEY, room.maintenanceAt);
+  room.armAlarm();
+}
+
 // A content write happened: push to the index and the media service on idle, at most once a minute (site-outbox.ts). Writes the drains
 // themselves make go through drainEnvOf and never reach here.
 export function noteWrite(room: SiteRoom): void {
   room.writes++;
-  if (room.maintenanceAt === null) {
-    room.maintenanceAt = Date.now() + MAINTENANCE_EVERY_MS;
-    void room.state.storage.put(MAINTENANCE_KEY, room.maintenanceAt);
-    room.armAlarm();
-  }
+  planUpkeep(room);
   // A shared tab's holders get their copy on idle (tab-shares.ts).
   if (room.shares.noteWrite()) room.armAlarm();
   // A drain set far off, for a key in backoff, gives way to the key just written.
@@ -154,7 +158,8 @@ export async function drainIndex(room: SiteRoom): Promise<void> {
     room.flushAt = nextOutboxFlushAt(room.state.storage.sql, Date.now(), room.lastFlushAt);
 }
 
-// The site's daily upkeep, once a day per site with content: changesets past their retention go (CS28).
+// The site's daily upkeep, once a day per site with content: changesets past their retention go (CS28), and visit
+// totals past theirs (docs/specs/040-publishing/site-dashboard.md "What is kept"), visited or not.
 export async function maintain(room: SiteRoom, now: number): Promise<void> {
   const env = room.roomEnv;
   const siteId = room.siteId;
@@ -162,6 +167,11 @@ export async function maintain(room: SiteRoom, now: number): Promise<void> {
   await room.state.storage.put(MAINTENANCE_KEY, room.maintenanceAt);
   await keepLedger(room, now);
   if (!env || !siteId || !room.schemaReady) return;
+  try {
+    room.visits.dropOld();
+  } catch (error) {
+    console.warn('[visits] upkeep failed', { siteId, error: String(error) });
+  }
   try {
     const gone = await deleteOldChangesets(env, now - CHANGESET_RETENTION_MS);
     await dropOldSourcePeople(env.SITE_DB, now);
@@ -259,5 +269,7 @@ export async function purge(room: SiteRoom, siteId?: string): Promise<void> {
   // Its rules went with its SQLite: nothing is heard and nothing of theirs wakes it.
   forgetRoomAutomations(room);
   room.sources.forget();
+  room.timed.forget();
+  room.enquiries.forget();
   console.info('[room] purged');
 }

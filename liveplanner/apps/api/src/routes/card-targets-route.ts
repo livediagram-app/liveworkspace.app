@@ -1,5 +1,5 @@
 // GET /api/projects/:id/card-targets (docs/specs/015-api/api.md): the card types the plan's boards show, each with the
-// columns its cards can be seen in, for another app that makes cards here (a livesites Contact form's Send Answers To
+// columns its cards can be seen in, for another app that makes cards here (a livesites Contact form's Where Answers Go,
 // Plan). An Editor of the whole plan's; anyone else is refused, as the plan's own write doors refuse them.
 import { intakeBoardsOf, intakeTypesOf } from '../email-intake/intake-boards';
 import { json, methodNotAllowed } from '../responses';

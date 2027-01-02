@@ -16,9 +16,11 @@ import type { ZodRawShapeCompat } from '@modelcontextprotocol/sdk/server/zod-com
 import type { ZodRawShape } from 'zod';
 import type { McpToolVerb } from '@liveknowledge/agent-verbs/mcp';
 import { pascalToken } from '@liveknowledge/api-schema';
-import { apiRefusalOf } from '@liveknowledge/agent-verbs';
+import { AGENT_PRODUCT, apiRefusalOf, parseDocumentUrl } from '@liveknowledge/agent-verbs';
 import { answerFixable, isErrorResult, toolAnnotations } from '@liveworkspace/mcp-kit/tool-result';
-import { postTelemetry } from './api';
+import { createItemLinks } from '@liveworkspace/mcp-kit/item-link';
+import { apiJson, postTelemetry } from './api';
+import { appBase } from './tool-helpers';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { runInTool } from './tool-scope';
 
@@ -55,7 +57,9 @@ export function registerTool<
   // it reports which tool it came from (tool-scope.ts).
   const scoped = ((...args: unknown[]) =>
     runInTool(name, async () => {
-      const result = await answered(() => (handler as (...a: unknown[]) => unknown)(...args));
+      const result = await answered(() =>
+        withItemLink(env, args, handler as (...a: unknown[]) => unknown),
+      );
       // `Mcp·Used·<Tool>` counts calls that SUCCEEDED (docs/specs/017-telemetry/telemetry.md's success-path
       // rule): a thrown error (no token, api down) or an `isError` result
       // (bad input the model has to correct) isn't a use. A 5xx underneath is
@@ -72,3 +76,12 @@ export function registerTool<
 
 // A fixable mistake answers as a tool error in words; anything else throws (`@liveworkspace/mcp-kit/tool-result`).
 const answered = (run: () => unknown) => answerFixable(run, apiRefusalOf);
+
+// A share link's address, or the knowledgebase's own, wherever a tool takes its id (`@liveworkspace/mcp-kit/item-link`).
+const withItemLink = createItemLinks({
+  product: AGENT_PRODUCT,
+  idKey: 'documentId',
+  hostOf: appBase,
+  parseUrl: parseDocumentUrl,
+  apiJson,
+});

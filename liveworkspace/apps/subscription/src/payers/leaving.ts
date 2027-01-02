@@ -33,7 +33,7 @@ import { accountsUrl, type Env } from '../env';
 import { afterPayerChanged } from '../organisations';
 import { atAccounts, canLeaveSql, heldSql } from '../spaces';
 import { applyChange, readSubscription } from '../subscriptions/store';
-import { tellAboutLeavers } from './notices';
+import { tellAboutAdmins, tellAboutCancels, tellAboutLeavers } from './notices';
 import { markLeft, noteChecked, type PayerRow } from './store';
 import { workOutPayers } from './work-out';
 
@@ -314,6 +314,8 @@ export async function sweepPayers(
     swept.left = await markGone(env, results, now, fetcher);
     swept.stopped = await stopDue(env, now, fetcher);
     swept.told = await tellAboutLeavers(env, now, fetcher);
+    swept.told += await tellAboutAdmins(env, now, fetcher);
+    swept.told += await tellAboutCancels(env, now, fetcher);
   } catch (error) {
     console.error('[subscription] the payers’ sweep failed', { error: String(error) });
   }

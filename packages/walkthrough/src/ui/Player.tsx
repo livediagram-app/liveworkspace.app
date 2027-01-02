@@ -341,7 +341,7 @@ function PlayerBar({
       className="pointer-events-auto flex w-[min(36rem,100%)] items-center gap-3 rounded-2xl border border-slate-200 bg-white/95 py-2 pl-2 pr-2 shadow-2xl shadow-slate-900/15 backdrop-blur dark:border-slate-700 dark:bg-slate-900/95 dark:shadow-black/40"
     >
       {playing ? (
-        <HoverCard title="Pause" description="Space">
+        <HoverCard title="Pause" line="Pause (Space)" description="Space">
           <button
             type="button"
             aria-label="Pause"
@@ -352,7 +352,11 @@ function PlayerBar({
           </button>
         </HoverCard>
       ) : (
-        <HoverCard title={looking ? 'Resume' : 'Play'} description="Space">
+        <HoverCard
+          title={looking ? 'Resume' : 'Play'}
+          line={looking ? 'Resume (Space)' : 'Play (Space)'}
+          description="Space"
+        >
           <button
             type="button"
             aria-label={looking ? 'Resume' : 'Play'}
@@ -416,7 +420,7 @@ function PlayerBar({
           {speed}x
         </button>
       </HoverCard>
-      <HoverCard title="Close" description="Esc">
+      <HoverCard title="Close" line="Close (Esc)" description="Esc">
         <button
           type="button"
           aria-label="Close walkthrough"

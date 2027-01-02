@@ -14,7 +14,7 @@ import type {
 
 // What an app calls the thing its rules belong to, as its copy says it.
 export type ItemWord =
-  'document' | 'canvas' | 'design' | 'site' | 'Space' | 'plan' | 'knowledgebase';
+  'document' | 'canvas' | 'design' | 'site' | 'Space' | 'plan' | 'knowledgebase' | 'person';
 
 // Who made the change a rule answers. Absent: nobody of the item (a time, an Incoming Webhook call).
 export type ItemRole = 'editor' | 'participant' | 'viewer' | 'agent' | 'automation';
@@ -87,7 +87,15 @@ export type ItemTakeSnapshot = { kind: 'take_snapshot'; name: string };
 export type ItemRevertSnapshot = { kind: 'revert_snapshot'; snapshot: string; name?: string };
 export type ItemEmailTo =
   { owner: true } | { trigger: true } | { person: string } | { addresses: string[] };
-export type ItemEmail = { kind: 'email'; to: ItemEmailTo; subject: string; body: string };
+// `replyTo`: the visitor who set the rule off, under a trigger that has one (TriggerKind.visitor); absent, nobody. An
+// outsider's address is never a `to`.
+export type ItemEmail = {
+  kind: 'email';
+  to: ItemEmailTo;
+  subject: string;
+  body: string;
+  replyTo?: 'visitor';
+};
 export type ItemAddTab = { kind: 'add_tab'; template: string; name: string };
 // `tab`: 'run' for the run's own tab, a tab's id, or absent for the whole item.
 export type ItemSummarise = { kind: 'ai'; task: 'summarise'; tab?: string };

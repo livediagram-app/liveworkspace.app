@@ -7,8 +7,10 @@
 import { isInOwnSpace, spaceIdOf } from './my-work';
 import {
   emailDomainOf,
+  isPrivateFile,
   parseShareDomains,
   suggestedShareDomain,
+  type ItemApp,
   type ShareSignInRule,
 } from '@liveworkspace/index-client';
 import type { Person } from './auth';
@@ -28,15 +30,21 @@ export const SIGN_IN_COLUMNS = 'ss.require_account, ss.domains';
 const domainsOf = (stored: string | null): string[] =>
   stored ? stored.split(' ').filter(Boolean) : [];
 
-/** The stored rule as the wire has it. */
-export function ruleOf(columns: Partial<SignInColumns> | null | undefined): ShareSignInRule {
+/** The stored rule as the wire has it. A private file (a person's) asks for an account whatever is stored. */
+export function ruleOf(
+  app: ItemApp,
+  columns: Partial<SignInColumns> | null | undefined,
+): ShareSignInRule {
   const domains = domainsOf(columns?.domains ?? null);
-  return { requireAccount: columns?.require_account === 1 || domains.length > 0, domains };
+  const requireAccount = isPrivateFile(app) || columns?.require_account === 1 || domains.length > 0;
+  return { requireAccount, domains };
 }
 
 /** Whether a rule holds anyone back at all. */
-export const ruleIsOn = (columns: Partial<SignInColumns> | null | undefined): boolean =>
-  ruleOf(columns).requireAccount;
+export const ruleIsOn = (
+  app: ItemApp,
+  columns: Partial<SignInColumns> | null | undefined,
+): boolean => ruleOf(app, columns).requireAccount;
 
 // How the rule refuses: a guest or nobody is asked to sign in, an account at another domain is told it can't open
 // it. Both name the domains (and nothing else of the item), so the visitor's page can say who it is for.
@@ -47,10 +55,11 @@ const domainNotAllowed = (domains: string[]) =>
 
 /** Whether this person passes the rule: null when they do (or there is none), else the refusal to send. */
 export function signInRefusal(
+  app: ItemApp,
   columns: Partial<SignInColumns> | null | undefined,
   person: Person | null,
 ): Response | null {
-  const rule = ruleOf(columns);
+  const rule = ruleOf(app, columns);
   if (!rule.requireAccount) return null;
   if (!person || person.kind !== 'account') return signInRequired(rule.domains);
   if (rule.domains.length === 0) return null;
@@ -60,9 +69,10 @@ export function signInRefusal(
 
 /** Whether this person passes the rule, for a read that leaves out what it can't open (lookup.ts). */
 export const passesSignIn = (
+  app: ItemApp,
   columns: Partial<SignInColumns> | null | undefined,
   person: Person | null,
-) => signInRefusal(columns, person) === null;
+) => signInRefusal(app, columns, person) === null;
 
 /** The domain a team item's domain box starts with: the asker's own, unless a public mail provider's. */
 export function suggestedDomainOf(row: ItemRow, person: Person | null): string | null {
@@ -117,9 +127,9 @@ export async function putSignIn(
   const same =
     (stored?.require_account ?? 0) === next.require_account &&
     (stored?.domains ?? null) === next.domains;
-  const signIn = ruleOf(next);
+  const signIn = ruleOf(row.app, next);
   if (same) return json({ signIn });
-  if (!signIn.requireAccount) {
+  if (next.require_account === 0) {
     // Off: the row goes, and nobody is sent away.
     await db.prepare('DELETE FROM share_sign_in WHERE item_id = ?').bind(row.id).run();
     return json({ signIn });

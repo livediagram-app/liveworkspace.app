@@ -17,6 +17,7 @@ import {
   putKey,
   settled,
   useAiKeys,
+  KEY_ENDING,
 } from './ai-keys-test-kit.ts';
 
 useAiKeys();
@@ -56,7 +57,7 @@ describe('a My Work’s key', () => {
     expect((await shareMyWork(k.env.AUTH_DB, ADA, true)).ok).toBe(true);
     joinBea('member');
     expect(await (await call('/ai-key')).json()).toMatchObject({
-      myWork: { id: 'my_user_ada', shared: true, key: { hint: '4f2a' } },
+      myWork: { id: 'my_user_ada', shared: true, key: { hint: KEY_ENDING } },
       teams: [],
     });
     k.signedIn = BEA;

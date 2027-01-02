@@ -1,6 +1,7 @@
 // Text serialisation of a Tab: the non-visual export formats (JSON snapshot and Markdown outline), shared by the
 // editor's Export dialog and the CLI's export. They share nothing with a rasteriser beyond the Tab data model.
 
+import { withCoarsePictures } from '@liveworkspace/model-core/coarse-picture';
 import { isBoxed, type ArrowElement, type BoxedElement, type Tab } from './index';
 import { visibleLayerElements } from './layers';
 
@@ -37,7 +38,8 @@ export function tabToJsonTextAs<Kind extends string>(kind: Kind, tab: Tab): stri
     exportedAt: Date.now(),
     tab,
   };
-  return JSON.stringify(envelope, null, 2);
+  // A tab kept in this browser may hold an embedded file's picture from before: a file carries it coarse at most.
+  return withCoarsePictures(JSON.stringify(envelope, null, 2));
 }
 
 // ---------------------------------------------------------------------

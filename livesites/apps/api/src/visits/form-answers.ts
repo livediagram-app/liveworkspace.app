@@ -8,7 +8,6 @@ import {
   isChromeSlot,
   isConnected,
   isContactForm,
-  parseSendTo,
   type Site,
   type SiteSection,
 } from '@livesites/design/site';
@@ -31,14 +30,10 @@ export async function siteAnswers(
       if (route === null) return null;
       if (isContactForm(site, section)) {
         const count = contact.get(section.id) ?? { total: 0, seen: 0 };
-        const send = parseSendTo(section.sendTo);
-        const where =
-          send?.kind === 'plan'
-            ? { kind: 'plan' as const, name: send.planName ?? '', planId: send.planId }
-            : { kind: 'email' as const, name: '' };
         return {
           sectionId: section.id,
-          ...where,
+          kind: 'contact',
+          name: '',
           route,
           total: count.total,
           unseen: count.total - count.seen,

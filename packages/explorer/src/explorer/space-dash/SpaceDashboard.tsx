@@ -63,6 +63,7 @@ import {
   COLUMN_NAMES,
   crossIn,
   defaultSpaceColumns,
+  isDefaultButPro,
   isSpaceCard,
   placeIn,
   removeIn,
@@ -73,6 +74,7 @@ import {
   moveIn,
 } from './space-layout';
 import { useSpaceLayout } from './useSpaceLayout';
+import { focusAfterWidget } from './focus-after';
 import { WidgetEditBar } from '../home/WidgetEditBar';
 import type { DashSpace } from './more-cards-model';
 import { usePaneWidth, widgetName } from '../home/HomeDashboard';
@@ -327,8 +329,8 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   const { editing } = layoutState;
   const columns = layoutState.columns;
   // The design's phone stack (Recently Changed, Trash, Shared by Link first, Activity last) holds while the layout
-  // is the default; an arranged one stacks in its own reading order.
-  const stack = layoutState.isDefault && !editing;
+  // is the default, Upgrade to Pro there or gone; an arranged one stacks in its own reading order.
+  const stack = isDefaultButPro(columns, fallback) && !editing;
   const STACK: Partial<Record<string, string>> = stack
     ? {
         pro: '-order-4 @2xl:order-none',
@@ -344,6 +346,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
     current: string | null;
   } | null>(null);
   const [announce, setAnnounce] = useState('');
+  const grid = useRef<HTMLDivElement | null>(null);
   const knowledgeShown = Boolean(useExplorer().inboxHost?.actions?.api?.('liveknowledge'));
   // One column has no Edit Layout: a pane that narrows while arranging leaves it unsaved, as Home's does.
   useEffect(() => {
@@ -359,15 +362,27 @@ export function SpaceDashboard({ team }: { team: string | null }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [editing, adding, layoutState]);
 
+  // Upgrade to Pro's own X: gone and saved at once, outside Edit Layout.
+  const removePro = () => {
+    focusAfterWidget(grid.current, 'pro', narrow && stack ? 'changed' : null, () =>
+      layoutState.update((c) => removeIn(c, 'pro')),
+    );
+    onWorkspace?.('Widget.Removed');
+    setAnnounce(
+      `${CARD_NAMES.pro} removed. To bring it back, choose Edit Layout${narrow ? ' on a wider screen' : ''}, then Add Widget.`,
+    );
+  };
   const card = (id: string): ReactNode => {
     switch (id) {
       case 'pro':
-        return spaceFree ? (
+        // Not before the saved layout is read: it may have been removed.
+        return spaceFree && layoutState.ready ? (
           <ProCard
             team={team}
             organisationId={dashTeam?.details.team.organisationId ?? null}
             now={now}
             myRole={dashTeam?.details.team.myRole ?? null}
+            onRemove={editing ? undefined : removePro}
           />
         ) : null;
       case 'changed':
@@ -517,7 +532,6 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   const nameOf = (id: string) =>
     isSpaceCard(id) ? CARD_NAMES[id] : widgetName(id as HomeWidgetId);
   // A drag by the grip, as on Home (owner, 2026-12-12): the widget follows the pointer and the columns make room.
-  const grid = useRef<HTMLDivElement | null>(null);
   const dragging = useRef<string | null>(null);
   const columnsRef = useRef(columns);
   useInsertionEffect(() => {
@@ -566,13 +580,13 @@ export function SpaceDashboard({ team }: { team: string | null }) {
             name={nameOf(id)}
             place={at}
             column={COLUMN_NAMES[at.column] ?? 'Column'}
-            onGrab={(e) => {
+            onGrab={(e, drag) => {
               const el = (e.currentTarget as HTMLElement).closest<HTMLElement>(
                 '[data-space-widget]',
               );
               if (!el) return;
               dragging.current = id;
-              begin(e, el);
+              begin(drag.start, e, el);
             }}
             onStep={(by) => layoutState.change(stepIn(columns, id, by))}
             onCross={(by) => {

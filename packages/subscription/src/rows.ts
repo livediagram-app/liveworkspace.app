@@ -28,6 +28,7 @@ export const ROW_APPS = [
   'livehuddle',
   'liveknowledge',
   'livesites',
+  'livemanage',
 ] as const;
 /** An app a row applies to: each one's logo is drawn beside the row (owner, 2026-11-22: never liveworkspace's). */
 export type RowApp = (typeof ROW_APPS)[number];
@@ -180,6 +181,31 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     unit: 'included',
     // Every tier has the last 7 days; Pro's is the longer history (Work Tracker 1971).
     tierWords: { without: 'Last 7 days', with: '180 days' },
+  },
+  {
+    key: 'personReviews',
+    label: 'Reviews for a Person',
+    group: 'People',
+    apps: ['livemanage'],
+    info: [
+      'Performance reviews in one person’s file.',
+      'Everything else in the file is on every plan.',
+      'On Free, reviews past the limit stay. Nothing is deleted.',
+    ],
+    unit: 'count',
+    atMost: true,
+  },
+  {
+    key: 'ownRatingScale',
+    label: 'Your Own Rating Scale',
+    group: 'People',
+    apps: ['livemanage'],
+    info: [
+      'Rename, add or remove the ratings a review uses.',
+      'Every plan has the 1 to 5 scale.',
+      'On Free, a scale you already use stays.',
+    ],
+    unit: 'included',
   },
   {
     key: 'aiCreditsPerMonth',

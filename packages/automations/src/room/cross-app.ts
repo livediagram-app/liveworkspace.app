@@ -24,12 +24,15 @@ import {
   refusalWords,
 } from '../cross-app/words';
 import { ruleRunsToday } from './automation-log';
+import { nextDay } from './item/watch';
 import type { Sql } from './sql';
 
 // What a step in another app answered, as the engine takes it. `pause`: the author lost access, and the rule stops
 // now; `skip`: a loop or a cap held the step back, and the run ends Skipped once the rest is done.
 export type CrossAppOutcome =
-  { ok: true; text: string } | { ok: false; text: string; pause?: true; skip?: true };
+  | { ok: true; text: string }
+  // `limit`: the day's cap on a rule's steps in other apps held it back, until then.
+  | { ok: false; text: string; pause?: true; skip?: true; limit?: { until: number } };
 
 // The index, as a room pushes a step to it (the app's index client: kitCrossApp).
 export interface CrossAppClient {
@@ -52,6 +55,13 @@ export interface CrossAppRun {
   now: number;
 }
 
+const capped = (text: string, now: number): CrossAppOutcome => ({
+  ok: false,
+  text,
+  skip: true,
+  limit: { until: nextDay(now) },
+});
+
 /** One step in another app, run: the line it leaves. `step`'s texts are filled already (fillCrossAppStep). */
 export async function runCrossAppStep(
   run: CrossAppRun,
@@ -65,7 +75,7 @@ export async function runCrossAppStep(
   if (stop) return { ok: false, text: refusalWords(stop, '', target), skip: true };
   // This run's own pending row is among them: past the cap, this is the 101st.
   if (ruleRunsToday(run.sql, run.rule.id, run.now) > CROSS_APP_RULE_DAY_MAX)
-    return { ok: false, text: CROSS_APP_RULE_CAPPED, skip: true };
+    return capped(CROSS_APP_RULE_CAPPED, run.now);
   let answer: AutomationStepAnswer;
   try {
     answer = await run.client.push(run.itemId, {
@@ -85,7 +95,8 @@ export async function runCrossAppStep(
   const text = refusalWords(answer.code, answer.reason, target);
   if (answer.code === 'no_access' || answer.code === 'target_gone')
     return { ok: false, text, pause: true };
-  if (answer.code === 'loop' || answer.code === 'chain_long' || answer.code === 'capped')
+  if (answer.code === 'capped') return capped(text, run.now);
+  if (answer.code === 'loop' || answer.code === 'chain_long')
     return { ok: false, text, skip: true };
   return { ok: false, text };
 }

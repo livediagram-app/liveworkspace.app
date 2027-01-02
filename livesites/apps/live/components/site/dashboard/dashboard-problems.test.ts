@@ -162,19 +162,14 @@ describe('new answers', () => {
         action: { kind: 'plan', planId: 'p1', tabId: 't1' },
       }),
     ]);
-    const [plan] = newAnswers([
-      form({ kind: 'plan', name: 'Enquiries', tabId: undefined, unseen: 1, total: 1 }),
-    ]);
-    expect(plan).toMatchObject({
-      title: 'Contact Form, 1 new answer',
-      line: '1 answer sent to Enquiries',
-      action: { kind: 'plan', planId: 'p1', sectionId: 's1' },
+    const contact = form({ kind: 'contact', name: '', planId: undefined, tabId: undefined });
+    expect(newAnswers([contact])[0]).toMatchObject({
+      title: 'Contact Form, 3 new answers',
+      line: '38 answers so far',
+      action: { kind: 'enquiries', sectionId: 's1' },
     });
-    const [email] = newAnswers([form({ kind: 'email', name: '', planId: undefined })]);
-    expect(email).toMatchObject({
-      line: '38 answers sent to the owner’s email',
-      action: { kind: 'seen', sectionId: 's1' },
-    });
+    // Somebody who may not read them is offered nothing they'd be refused.
+    expect(newAnswers([contact], false)[0]!.action).toEqual({ kind: 'seen', sectionId: 's1' });
     expect(newAnswers([form({ unseen: 0 })])).toEqual([]);
   });
   it('are all seen in an all clear', () => {

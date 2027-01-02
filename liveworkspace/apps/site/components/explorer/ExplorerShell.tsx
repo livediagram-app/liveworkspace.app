@@ -69,7 +69,6 @@ import { useSpacesHere } from '@liveworkspace/ui/own-space';
 import { useSession } from '@/lib/session';
 import { workspaceHref } from '@/lib/explorer/page-app';
 import { WELCOME_PATH, welcomeHref } from '@/lib/onboarding';
-import { SetupCard } from './SetupCard';
 import { explorerDrive } from '@/lib/drive/client';
 import {
   ENDED_PARAM,
@@ -146,6 +145,8 @@ const WELCOME_DETOUR_KEY = 'lw.welcome-detour';
 
 // The Search panel and its entries: fetched when Search is pointed at or pressed, never with the page.
 const loadSearch = () => import('./ExplorerSearch');
+// Finish setting up: only while the first-run setup is due, so its card lands when it is (site.md "Performance and limits").
+const SetupCard = lazy(() => import('./SetupCard').then((m) => ({ default: m.SetupCard })));
 const ExplorerSearch = lazy(loadSearch);
 // The Settings panel: fetched when Settings is pointed at or pressed (or `?settings=` opens it).
 const SiteSettingsDialog = lazy(loadSettings);
@@ -533,11 +534,13 @@ export function ExplorerShell() {
             imports={imports}
             homeCard={
               settings.setup ? (
-                <SetupCard
-                  state={settings.setup}
-                  href={workspaceHref(WELCOME_PATH)}
-                  onDismiss={settings.onDismissSetup}
-                />
+                <Suspense fallback={null}>
+                  <SetupCard
+                    state={settings.setup}
+                    href={workspaceHref(WELCOME_PATH)}
+                    onDismiss={settings.onDismissSetup}
+                  />
+                </Suspense>
               ) : undefined
             }
             heroHidden={settings.heroHidden}

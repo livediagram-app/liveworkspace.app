@@ -76,7 +76,7 @@ export function GithubKeepBadge({ phone = false }: { phone?: boolean }) {
       {phone ? (
         <span className={PHONE_GROUND}>{badge}</span>
       ) : (
-        <HoverCard title={words.label} description={words.line}>
+        <HoverCard titled title={words.label} description={words.line}>
           {badge}
         </HoverCard>
       )}

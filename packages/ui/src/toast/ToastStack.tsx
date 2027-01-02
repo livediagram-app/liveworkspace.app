@@ -67,9 +67,12 @@ export const TOAST_REACH_KEY = 'F6';
 
 const ACTION = '[data-toast-action]:not([disabled])';
 
-// The newest toast with an action, and the action F6 lands on: its primary, else its last.
+// Every toast on its way nowhere, oldest first, after the notice row (an Inbox notice, a suggestion) above them all.
+const CARDS = '[data-toast-notices]:not(.hidden), [data-toast-id]:not([aria-hidden])';
+
+// The newest toast with an action, else the notice showing, and the action F6 lands on: its primary, else its last.
 function newestAction(stack: HTMLElement): HTMLElement | null {
-  const cards = [...stack.querySelectorAll<HTMLElement>('[data-toast-id]:not([aria-hidden])')];
+  const cards = [...stack.querySelectorAll<HTMLElement>(CARDS)];
   for (let i = cards.length - 1; i >= 0; i--) {
     const card = cards[i]!;
     const target =
@@ -125,7 +128,8 @@ export function ToastStack({ toasts, on }: { toasts: ToastEntry[]; on: ToastAnsw
         const entry = latest.current.toasts.find(
           (t) => String(t.id) === card?.getAttribute('data-toast-id'),
         );
-        if (!entry) return;
+        // A notice closes itself on this press: only the focus is the stack's to hand back.
+        if (!entry) return giveBack();
         e.preventDefault();
         e.stopImmediatePropagation();
         latest.current.on.close(entry);
@@ -144,6 +148,16 @@ export function ToastStack({ toasts, on }: { toasts: ToastEntry[]; on: ToastAnsw
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, [hydrated, giveBack]);
+  // A notice answered or dismissed hands focus back too. Its buttons are its own, so the press is heard on the row.
+  useEffect(() => {
+    const el = row.current;
+    if (!hydrated || !el) return;
+    const onClick = (e: MouseEvent) => {
+      if (e.target instanceof Element && e.target.closest('a, button')) giveBack();
+    };
+    el.addEventListener('click', onClick);
+    return () => el.removeEventListener('click', onClick);
+  }, [hydrated, giveBack]);
   const beside = placement.right !== null;
   const atStart = placement.left != null;
   if (!hydrated) return null;
@@ -154,8 +168,9 @@ export function ToastStack({ toasts, on }: { toasts: ToastEntry[]; on: ToastAnsw
         {...{ [TOAST_STACK_ATTR]: '' }}
         aria-label="Notifications"
         // Above the modal rung (z-toast) so a failure shows over an open dialog. Side padding clears a
-        // landscape notch; the bottom clears the home indicator and the bottom chrome (toast-floor.ts).
-        className={`pointer-events-none fixed inset-x-0 z-[var(--z-toast)] flex flex-col gap-2 ${atStart ? 'items-start' : beside ? 'items-end' : 'items-center'}`}
+        // landscape notch; the bottom clears the home indicator and the bottom chrome (toast-floor.ts). A size container:
+        // a card with long buttons answers to the room the stack has (ToastCard).
+        className={`@container/toasts pointer-events-none fixed inset-x-0 z-[var(--z-toast)] flex flex-col gap-2 ${atStart ? 'items-start' : beside ? 'items-end' : 'items-center'}`}
         style={{
           bottom: `max(${placement.bottom}px, calc(16px + ${safeInset('bottom')}))`,
           // At a start column's left edge (liveknowledge's page column), else clear of a landscape notch.

@@ -21,7 +21,15 @@ import {
 } from '../../limits';
 import { AUTOMATION_COLOR, AUTOMATION_PERSON_ID, type AutomationPerson } from '../../types';
 import { claimAddresses, sendToAddresses, withinOwnersDay } from '../automation-addresses';
-import type { ItemActionContext, ItemDeps, ItemRoomKit, SnapshotDone, StepOutcome } from './kit';
+import type {
+  ItemActionContext,
+  ItemDeps,
+  ItemMessage,
+  ItemRoomKit,
+  SnapshotDone,
+  StepOutcome,
+} from './kit';
+import { nextDay } from './watch';
 import { withItemWriter } from './writer';
 
 export const SNAPSHOT_GONE = 'The snapshot is gone';
@@ -41,6 +49,8 @@ export interface SharedRun {
   deps: ItemDeps;
   // A step the day's limit held back: the run ends Skipped once the rest is done.
   cap(reason: string): void;
+  // The typed-in addresses an earlier try reached already (watch.ts).
+  except?: readonly string[];
 }
 
 type SharedRunner = (
@@ -112,6 +122,24 @@ const revertSnapshot = (
     ),
   );
 
+const ADDRESS = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+
+/** Where replies go, when the step says The Visitor and they gave an address that reads as one; and that the email is
+ *  a visitor's words, so no notification setting holds it back from a person of the item. */
+function visitorOf(
+  action: ItemEmail,
+  ctx: ItemActionContext,
+  kit: ItemRoomKit,
+): Pick<ItemMessage, 'replyTo' | 'direct'> {
+  const from = kit.kinds.trigger(ctx.rule.trigger.kind)?.visitor;
+  if (from === undefined) return {};
+  const address = action.replyTo === 'visitor' ? ctx.fill(`{{${from}}}`).trim() : '';
+  return {
+    direct: true,
+    ...(ADDRESS.test(address) && address.length <= 254 ? { replyTo: address } : {}),
+  };
+}
+
 async function sendEmail(
   action: ItemEmail,
   ctx: ItemActionContext,
@@ -124,6 +152,7 @@ async function sendEmail(
     subject: ctx.fill(action.subject).trim(),
     body: ctx.fill(action.body).trim(),
     rule: ctx.rule.name,
+    ...visitorOf(action, ctx, kit),
   };
   if (!message.subject || !message.body) return failed(EMAIL_EMPTY);
   const { to } = action;
@@ -131,7 +160,11 @@ async function sendEmail(
     let claim: ReturnType<typeof claimAddresses>;
     try {
       // Synchronous: no await between the day's count read and its write.
-      claim = claimAddresses(run.deps.sql(), to.addresses, ctx.now);
+      claim = claimAddresses(
+        run.deps.sql(),
+        to.addresses.filter((a) => !run.except?.includes(a)),
+        ctx.now,
+      );
     } catch {
       return failed(EMAIL_COUNT_FAILED);
     }
@@ -155,7 +188,10 @@ async function sendEmail(
     const sent = sends.sent.length ? `Emailed ${addressWords(sends.sent)}` : 'Emailed nobody';
     const text = notes.length ? `${sent} (${notes.join(', ')})` : sent;
     // Every address failing fails the step; some sent, it is done with the rest named on its line.
-    return sends.failed.length > 0 && sends.sent.length === 0 ? failed(text) : ok(text);
+    const held = claim.capped + day.held > 0 ? { limit: { until: nextDay(ctx.now) } } : {};
+    return sends.failed.length > 0 && sends.sent.length === 0
+      ? { ok: false, text, ...held }
+      : { ok: true, text, reached: sends.sent, ...held };
   }
   const words = emailToWords(to, ctx.names);
   if ('person' in to && !ctx.outline.people.some((p) => p.id === to.person))
@@ -173,6 +209,12 @@ async function sendEmail(
   if (!personId) return failed(EMAIL_NOBODY);
   const sent = await mailer.sendToPerson(personId, message);
   if (sent === 'unsent') return failed(`Couldn’t email ${words}: the email could not be sent`);
+  if (sent === 'unsure')
+    return {
+      ok: false,
+      text: `The email to ${words} may have been sent: nobody can say`,
+      unsure: true,
+    };
   return sent ? ok(`Emailed ${words}`) : failed(`Couldn’t email ${words}: no address to send to`);
 }
 

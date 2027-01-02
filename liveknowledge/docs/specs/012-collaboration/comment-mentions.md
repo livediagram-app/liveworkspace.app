@@ -15,6 +15,11 @@ invited, except yourself. That is exactly the Assign Action picker's rule
 ([Assigned actions](assigned-actions.md) §2), for the same reason: a mention should reach someone
 who can open the document and read the thread, and a teammate on another team
 almost certainly cannot.
+
+"Team" here is whatever space the document is in, a person's own space (the one that was My Work) included: once it is an
+ordinary space and somebody else is in it, everyone in it can mention everyone else, its person too
+([Who is offered, and who is told](../../../../liveworkspace/docs/specs/003-accounts/own-space.md#who-is-offered-and-who-is-told)).
+
 The editor reads them from `GET /api/teams/<teamId>/members` (the team as liveworkspace keeps it, for a caller
 whose token names the team), the same list the Assign Action picker uses.
 
@@ -93,10 +98,13 @@ page as every thread does.
 
 ## The email
 
+A comment in a page's unsaved draft waits for Save ([Reading and editing a
+page](../030-knowledgebase/editing.md#who-hears-of-a-comment-or-an-action-and-when)).
+
 The api sends it when the comment is saved, from what it stored, so the editor asks for nothing: a comment
 posted through the comment routes (on the canvas) at once, and a canvas comment that reaches
 the document with a tab save (or an agent-free changeset) with that save. A save emails only about the comments it
-adds that its writer wrote (`newCommentsBy` in `apps/api/src/comments.ts`), never one already stored, and never
+adds that its writer wrote (`tellOfSave` in `apps/api/src/tell-of-save.ts`), never one already stored, and never
 a peer's comment that reached the writer live first. An API token's comment emails nobody. Best-effort, in
 `waitUntil`: the comment has already persisted, and a failure is swallowed.
 

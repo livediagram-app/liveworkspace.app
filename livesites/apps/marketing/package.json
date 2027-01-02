@@ -34,6 +34,7 @@
   },
   "devDependencies": {
     "@livesites/design": "workspace:*",
+    "@livesites/example-sites": "workspace:*",
     "@livesites/help-registry": "workspace:*",
     "@livesites/licences": "workspace:*",
     "@livesites/tailwind-config": "workspace:*",

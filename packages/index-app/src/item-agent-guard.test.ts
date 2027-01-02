@@ -4,12 +4,15 @@ import { describe, expect, it } from 'vitest';
 
 // Every app's write path names the agent that wrote (Work Tracker 1381): miss one and History silently shows the
 // person. So each call of recordItemEditor in a product's api passes itemAgentOf, and each API client's create
-// (createItemGrant) names its agent too. Scans the products' api sources, never imports them.
+// (createItemGrant) names its agent too. Scans the products' api sources and the routes they share
+// (packages/api-core), never imports them.
 const ROOT = join(__dirname, '../../..');
 
 function sources(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
+    // testing/: the shared test suites, which write no one's item.
+    if (name === 'testing') continue;
     if (statSync(path).isDirectory()) sources(path, out);
     else if (name.endsWith('.ts') && !name.endsWith('.test.ts')) out.push(path);
   }
@@ -27,6 +30,9 @@ const apis = readdirSync(ROOT)
     }
   });
 
+// Where a write path can be: each product's own, and the one they share.
+const writers = [...apis, join(ROOT, 'packages/api-core/src')];
+
 // Each call of `fn` in `text`, from its name to its closing parenthesis.
 function callsOf(text: string, fn: string): string[] {
   const out: string[] = [];
@@ -42,6 +48,13 @@ function callsOf(text: string, fn: string): string[] {
   return out;
 }
 
+// livemanage's room is handed the agent its route already read (person's `Caller`), so its one call names that instead;
+// and it takes no changesets, each record being its own request.
+const READ_AT_THE_ROUTE: Readonly<Record<string, string>> = {
+  'livemanage/apps/api/src/person/room.ts': 'livemanage/apps/api/src/routes/persons.ts',
+};
+const NO_CHANGESETS = new Set(['livemanage']);
+
 describe("every app's write path names its agent", () => {
   it('finds the apps', () => {
     expect(apis.length).toBeGreaterThanOrEqual(6);
@@ -50,16 +63,26 @@ describe("every app's write path names its agent", () => {
   it('passes itemAgentOf to every recordItemEditor and createItemGrant call', () => {
     const missing: string[] = [];
     let seen = 0;
-    for (const file of apis.flatMap((dir) => sources(dir))) {
+    for (const file of writers.flatMap((dir) => sources(dir))) {
       const text = readFileSync(file, 'utf8');
       for (const fn of ['recordItemEditor', 'createItemGrant'])
         for (const call of callsOf(text, fn)) {
           seen++;
-          if (!call.includes('itemAgentOf(')) missing.push(`${file.slice(ROOT.length + 1)}: ${fn}`);
+          const path = file.slice(ROOT.length + 1);
+          const route = READ_AT_THE_ROUTE[path];
+          const named = route
+            ? /\bagent\b/.test(call) &&
+              readFileSync(join(ROOT, route), 'utf8').includes('itemAgentOf(')
+            : call.includes('itemAgentOf(');
+          if (!named) missing.push(`${path}: ${fn}`);
         }
     }
     expect(missing).toEqual([]);
-    expect(seen).toBeGreaterThanOrEqual(12);
+    // Each product's room records its editors, liveplanner's contact form makes a plan, and the shared route makes
+    // every product's item.
+    expect(seen).toBeGreaterThanOrEqual(9);
+    const shared = readFileSync(join(ROOT, 'packages/api-core/src/routes/item-doors.ts'), 'utf8');
+    expect(callsOf(shared, 'createItemGrant')).toHaveLength(1);
   });
 });
 
@@ -68,7 +91,7 @@ describe("every app's write path names its agent", () => {
 describe("every app's create undoes a refused one", () => {
   it('calls dropRefusedCreate wherever it calls createItemGrant', () => {
     const missing: string[] = [];
-    for (const file of apis.flatMap((dir) => sources(dir))) {
+    for (const file of writers.flatMap((dir) => sources(dir))) {
       const text = readFileSync(file, 'utf8');
       if (
         callsOf(text, 'createItemGrant').length > 0 &&
@@ -87,6 +110,7 @@ describe("every app's changeset marks an agent's comments", () => {
     const missing: string[] = [];
     let seen = 0;
     for (const dir of apis) {
+      if (NO_CHANGESETS.has(dir.slice(ROOT.length + 1).split('/')[0]!)) continue;
       const file = join(dir, 'routes/changesets.ts');
       const text = readFileSync(file, 'utf8');
       for (const call of callsOf(text, 'submitChangeset')) {

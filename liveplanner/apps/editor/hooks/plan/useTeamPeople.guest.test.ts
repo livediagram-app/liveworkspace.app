@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { renderHook, waitFor } from '@testing-library/react';
+import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { itemPersonId } from '@liveplanner/items';
 
@@ -9,6 +9,13 @@ import { itemPersonId } from '@liveplanner/items';
 const members = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/api-client', () => ({ apiTeamMembers: members }));
 
+vi.mock('@liveworkspace/settings-ui/ai-enabled', () => ({ watchAiEnabled: vi.fn() }));
+
+import { forgetSpaces, saySpaces } from '@liveworkspace/ui/own-space';
+import {
+  sayItemOwner,
+  useAiSourceScope,
+} from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import { useTeamPeople } from './useTeamPeople';
 
 afterEach(() => members.mockReset());
@@ -87,5 +94,55 @@ describe('useTeamPeople', () => {
     await waitFor(() => expect(warn).toHaveBeenCalled());
     expect(result.current).toEqual([]);
     warn.mockRestore();
+  });
+});
+
+// liveworkspace/docs/specs/003-accounts/own-space.md "Who is offered, and who is told": a plan in Ada's own space.
+describe('a plan in a person’s own space', () => {
+  const SPACE = 'my_user_ada';
+  const say = (id: string, inIt: number) =>
+    saySpaces({
+      own: { id: `my_${id}`, name: 'Ada’s Space', role: 'admin', converted: true },
+      members: inIt,
+      alone: new Set(),
+      myWorksOf: new Set(),
+    });
+  const open = (who: string, teamId: string | null, teams: { id: string }[], inSpace = true) => {
+    sayItemOwner('p1', who === 'user_ada' ? who : '');
+    return renderHook(() => {
+      useAiSourceScope({ itemId: 'p1', teamId, own: inSpace, accountId: who });
+      return useTeamPeople(who, true, true, teams, teamId);
+    }).result;
+  };
+  // Before the next test, and the next person: one open plan a page.
+  const leave = () => {
+    cleanup();
+    forgetSpaces();
+  };
+  afterEach(leave);
+
+  it('offers its cards to everyone in it, for its owner and for a member', async () => {
+    members.mockResolvedValue([member('a', 'user_ada', 'Ada'), member('b', 'user_bea', 'Bea')]);
+    say('user_ada', 2);
+    const hers = open('user_ada', null, []);
+    await waitFor(() => expect(hers.current.map((p) => p.name)).toEqual(['Ada', 'Bea']));
+    leave();
+    say('user_bea', 3);
+    const beas = open('user_bea', SPACE, [{ id: SPACE }]);
+    await waitFor(() => expect(beas.current.map((p) => p.name)).toEqual(['Ada', 'Bea']));
+    expect(members.mock.calls).toEqual([
+      ['user_ada', SPACE],
+      ['user_bea', SPACE],
+    ]);
+  });
+
+  it('asks for nobody while she is alone in it, or for a visitor by a link', async () => {
+    say('user_ada', 1);
+    open('user_ada', null, []);
+    leave();
+    say('user_cy', 2);
+    open('user_cy', null, [], false);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(members).not.toHaveBeenCalled();
   });
 });

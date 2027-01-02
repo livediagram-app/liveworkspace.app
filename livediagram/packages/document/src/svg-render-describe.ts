@@ -15,6 +15,7 @@ import type {
 import type { TagColour } from '@liveworkspace/element-model/tag-colours';
 import { isPersonNode } from '@liveworkspace/element-model/person-node';
 import { imageCornerPx } from '@liveworkspace/element-model/drawn-outline-finish';
+import { livePictureHref } from '@liveworkspace/element-model/live-item';
 import { ownColours } from './behaviour-skin';
 import {
   defaultFillColor,
@@ -179,11 +180,16 @@ export function describeBoxedExport(
   const { resolveImageHref, resolveIconArt, resolveStickerArt } = opts;
   const fontFamily = exportFontFamily(el, opts.tabFont, opts.tabFinish);
   const opacity = el.opacity ?? 1;
-  // A live embed draws its snapshot, never the item (liveworkspace/docs/specs/004-index/live-embeds.md "Snapshots").
-  if (el.type === 'video' && el.embedProvider === 'live' && el.livePoster) {
+  // A live embed draws the file's own picture when the reader's export was given it, else its coarse one
+  // (liveworkspace/docs/specs/004-index/live-embeds.md "Snapshots").
+  const livePicture =
+    el.type === 'video' && el.embedProvider === 'live'
+      ? livePictureHref(el, resolveImageHref)
+      : undefined;
+  if (livePicture) {
     return {
       opacity,
-      shape: { kind: 'image', href: el.livePoster, objectFit: 'cover', radius: 0 },
+      shape: { kind: 'image', href: livePicture, objectFit: 'cover', radius: 0 },
       label: null,
     };
   }

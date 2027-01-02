@@ -139,10 +139,7 @@ export function registerTools(server: McpServer, env: Env): void {
     // Personal + team shared libraries (docs/specs/013-workspace/team-shared-documents.md): a document filed into a
     // team leaves the personal list, so both are searched, at the index in one
     // request (@liveworkspace/agent-verbs/find `searchFiles`).
-    const found = await searchDocuments(clientFor(env, token), args.query, args.limit ?? 20, {
-      archived: args.archived,
-      archivedIn: args.archivedIn,
-    });
+    const found = await searchDocuments(clientFor(env, token), args.query, args.limit ?? 20, args);
     const matched = found.map((d) => ({ ...d, url: deepLink(env, d.id) }));
     return textResult({ count: matched.length, documents: matched });
   });

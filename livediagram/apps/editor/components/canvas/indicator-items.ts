@@ -37,7 +37,7 @@ export type IndicatorItem = {
   word?: string;
   // The action's assignee, drawn as an initials disc in the footer.
   assignee?: { initials: string; color: string };
-  hoverCard?: { title: string; description: string };
+  hoverCard?: { title: string; description: string; titled?: boolean };
   dataAttr?: string;
 };
 
@@ -170,7 +170,10 @@ export function buildIndicatorItems(input: {
       word: 'Action',
       onClick: onOpen,
       assignee: { initials, color },
-      hoverCard: { title: 'Open action', description: `Assigned to ${assigneeName}` },
+      hoverCard: {
+        title: 'Open action',
+        description: `Open the action assigned to ${assigneeName}`,
+      },
       dataAttr: 'data-action-trigger',
     });
   }
@@ -182,7 +185,7 @@ export function buildIndicatorItems(input: {
       label: `Open the card “${title}”${done ? ', done' : ''}, ${where}, in liveplanner`,
       word: done ? 'Done' : 'Card',
       onClick: onOpen,
-      hoverCard: { title, description: `${where}. Opens in liveplanner.` },
+      hoverCard: { titled: true, title, description: `${where}. Opens in liveplanner.` },
       dataAttr: 'data-sent-card',
     });
   }
@@ -193,7 +196,7 @@ export function buildIndicatorItems(input: {
       label: `Open the page “${title}”, ${where}, in liveknowledge`,
       word: 'Page',
       onClick: onOpen,
-      hoverCard: { title, description: `${where}. Opens in liveknowledge.` },
+      hoverCard: { titled: true, title, description: `${where}. Opens in liveknowledge.` },
       dataAttr: 'data-sent-knowledge',
     });
   }

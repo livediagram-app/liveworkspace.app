@@ -11,6 +11,8 @@ import { askCitationOf } from '@liveworkspace/index-client';
 import { lucideArrowLeft, lucideSparkles, lucideX } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@liveworkspace/ui';
 import { APP_ITEMS, siteOfApp, siteUrlHere } from '@liveworkspace/sites';
+import { belowToolbarStyle } from '../../lib/below-toolbar';
+import { useUiScale } from '../providers/ui-scale';
 
 const AskIcon = lucideGlyph(lucideSparkles, 14);
 const BackIcon = lucideGlyph(lucideArrowLeft, 14);
@@ -33,6 +35,7 @@ const serverHash = () => '';
 export function AskCitationBar({ hash }: { hash?: string } = {}) {
   const opened = useSyncExternalStore(noSubscribe, readOpenedHash, serverHash);
   const [closed, setClosed] = useState(false);
+  const toolbarScale = useUiScale('toolbar');
   const citation = useMemo(() => askCitationOf(hash ?? opened), [hash, opened]);
   if (closed || !citation || typeof document === 'undefined') return null;
   return createPortal(
@@ -40,6 +43,7 @@ export function AskCitationBar({ hash }: { hash?: string } = {}) {
       role="region"
       aria-label="Cited by Ask"
       data-ask-citation-bar=""
+      style={belowToolbarStyle(64, toolbarScale)}
       className="pointer-events-auto fixed left-1/2 top-16 z-50 flex w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 items-center gap-2 rounded-xl border border-violet-300 bg-white py-1.5 pl-3 pr-1.5 text-sm shadow-lg dark:border-violet-500/50 dark:bg-slate-900"
     >
       <span

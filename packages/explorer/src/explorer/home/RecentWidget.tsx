@@ -418,8 +418,8 @@ function RecentRow({ item, activity }: { item: ShownItem; activity: Activity<Can
   );
 }
 
-/** An Offline item among Recent's: the same sheet in the host's light, its picture the browser it lives in, Offline's
- *  own menu; no coin row (it has no marks: it lives only here). */
+/** An Offline item among Recent's: the same sheet in the host's light, its picture its app's logo or kept drawing,
+ *  Offline's own menu; no coin row (it has no marks: it lives only here). */
 const LocalRecentCard = memo(function LocalRecentCard({
   item,
   activity,

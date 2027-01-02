@@ -74,7 +74,7 @@ async function linkFor(env: Env, itemId: string, caller: Caller): Promise<LinkRo
 // before any password is read, so the rule spends no guesses. Behind a rule a public link is closed, as behind a password.
 export async function linkAccess(
   env: Env,
-  row: Pick<ItemRow, 'id' | 'team_id'>,
+  row: Pick<ItemRow, 'id' | 'team_id' | 'app'>,
   link: LinkRow,
   password: string | null,
   visitor: string | null,
@@ -84,10 +84,10 @@ export async function linkAccess(
   const itemId = row.id;
   // A site's link is a viewing surface for everyone too, closed the same way behind a password or a rule.
   const open = !!link.public || link.site_id !== null;
-  if ((link.hash || ruleIsOn(link)) && open) return notFound();
+  if ((link.hash || ruleIsOn(row.app, link)) && open) return notFound();
   // A team's, while its organisation has Community publishing off: closed as well (community-spaces.ts).
   if (link.public && !(await publicLinkOpens(env, row))) return notFound();
-  const outside = signInRefusal(link, person);
+  const outside = signInRefusal(row.app, link, person);
   if (outside) return outside;
   if (link.hash) {
     if (!password) {

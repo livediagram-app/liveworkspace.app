@@ -1,3 +1,4 @@
+import { nextDay } from './item/watch';
 import {
   CROSS_APP_RULE_DAY_MAX,
   type AutomationStepAnswer,
@@ -154,6 +155,7 @@ describe('a step in another app', () => {
     expect(await runCrossAppStep(runOf({ client: c, sql }), page)).toEqual({
       ok: false,
       text: CROSS_APP_RULE_CAPPED,
+      limit: { until: nextDay(Date.now()) },
       skip: true,
     });
     expect(c.pushed).toEqual([]);

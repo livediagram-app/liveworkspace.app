@@ -4,17 +4,15 @@
 
 import { DurableObject } from 'cloudflare:workers';
 import type { Env } from '../types';
-import { ContactSends, type SendBy, type SendEnd } from './contact-sends';
 import { sitesDomainOf } from './publish-env';
 import {
   RegistryCore,
   type DomainClaim,
   type DomainUpdate,
   type GoLive,
-  type ModerationAction,
-  type ReportInput,
   type RegistrySql,
 } from './registry-core';
+import type { Moderation, ModerationAction, ReportInput } from './registry-moderation';
 
 function sqlOf(storage: DurableObjectStorage): RegistrySql {
   return {
@@ -31,12 +29,10 @@ function sqlOf(storage: DurableObjectStorage): RegistrySql {
 
 export class SiteRegistry extends DurableObject<Env> {
   private readonly core: RegistryCore;
-  private readonly sends: ContactSends;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.core = new RegistryCore(sqlOf(ctx.storage), env.SITES_KV ?? null, sitesDomainOf(env));
-    this.sends = new ContactSends(sqlOf(ctx.storage));
   }
 
   site(siteId: string) {
@@ -84,8 +80,14 @@ export class SiteRegistry extends DurableObject<Env> {
   report(input: ReportInput) {
     return this.core.report(input);
   }
-  moderate(siteId: string, action: ModerationAction, reason: string | null, by: string) {
-    return this.core.moderate(siteId, action, reason, by);
+  moderate(
+    siteId: string,
+    action: ModerationAction,
+    reason: string | null,
+    by: string,
+    kind?: Moderation['kind'],
+  ) {
+    return this.core.moderate(siteId, action, reason, by, kind);
   }
   reportsSince(since: number, limit?: number) {
     return this.core.reportsSince(since, limit);
@@ -93,17 +95,47 @@ export class SiteRegistry extends DurableObject<Env> {
   moderationOf(siteId: string) {
     return this.core.moderationOf(siteId);
   }
-  contactState(key: string) {
-    return this.sends.state(key);
+  forget(siteId: string) {
+    return this.core.forget(siteId);
   }
-  claimContact(key: string, by: SendBy) {
-    return this.sends.claim(key, by);
+  forgotFiles(siteId: string) {
+    return this.core.forgotFiles(siteId);
   }
-  contactToEmail(key: string) {
-    this.sends.toEmail(key);
+  leftHostnames(limit: number, siteId?: string | null) {
+    return this.core.leftHostnames(limit, siteId);
   }
-  settleContact(key: string, end: SendEnd) {
-    this.sends.settle(key, end);
+  isLeftHostname(cfId: string) {
+    return this.core.isLeftHostname(cfId);
+  }
+  settleHostname(cfId: string, gone: boolean) {
+    return this.core.settleHostname(cfId, gone);
+  }
+  filesDue(limit: number) {
+    return this.core.filesDue(limit);
+  }
+  claimFiles(siteId: string) {
+    return this.core.claimFiles(siteId);
+  }
+  filesComing(siteId: string) {
+    return this.core.filesComing(siteId);
+  }
+  filesDeleted(siteId: string) {
+    return this.core.filesDeleted(siteId);
+  }
+  filesLater(siteId: string) {
+    return this.core.filesLater(siteId);
+  }
+  dropOldReports() {
+    return this.core.dropOldReports();
+  }
+  owedMail(limit: number, siteId?: string | null) {
+    return this.core.owedMail(limit, siteId);
+  }
+  claimMail(id: number) {
+    return this.core.claimMail(id);
+  }
+  settleMail(id: number, done: boolean) {
+    return this.core.settleMail(id, done);
   }
 }
 

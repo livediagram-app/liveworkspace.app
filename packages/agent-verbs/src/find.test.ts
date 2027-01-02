@@ -17,11 +17,8 @@ function summary(overrides: Partial<Summary>): Summary {
   return { id: 'd1', name: 'Untitled', folderId: null, teamId: null, savedAt: 1, ...overrides };
 }
 
-const { fetchTeamLibraries, listAllFiles, matchFiles, readLibraries, searchFiles } = createFind<
-  Summary,
-  Folder,
-  'sketches'
->(TEST_PRODUCT);
+const { fetchTeamLibraries, listAllFiles, matchFiles, readLibraries, searchFiles, sharedFiles } =
+  createFind<Summary, Folder, 'sketches'>(TEST_PRODUCT);
 
 // Each path answers its body as JSON, or a 500 with the message when it is an Error.
 function apiRouting(routes: Record<string, unknown>): ApiClient & { calls: string[] } {
@@ -320,5 +317,53 @@ describe('searchFiles', () => {
   it('passes any other failure on', async () => {
     const client = api({ '/sketches?team=all&limit=5': 503, '/teams': TEAMS });
     await expect(searchFiles(client, '', 5)).rejects.toThrow('api 503');
+  });
+});
+
+describe('what others shared with the caller', () => {
+  const answering = (body: unknown) => {
+    const asked: string[] = [];
+    const api = createApiClient({
+      baseUrl: 'https://x/api',
+      headers: () => ({}),
+      fetch: async (req: Request) => {
+        const url = new URL(req.url);
+        asked.push(`${url.pathname}${url.search}`);
+        return Response.json(body);
+      },
+    });
+    return { api, asked };
+  };
+  const theirs = { ...summary({ id: 's1', name: 'Team budget', savedAt: 5 }), role: 'view' };
+
+  it('is one request, each marked shared with the role and the owner it came with', async () => {
+    const { api, asked } = answering({
+      sketches: [
+        { ...theirs, ownerName: 'Ada' },
+        { ...theirs, id: 's2', role: 'edit' },
+      ],
+    });
+    const row = { name: 'Team budget', updatedAt: 5, library: 'shared', shared: true };
+    expect(await searchFiles(api, ' team budget ', 20, { shared: true })).toEqual([
+      { id: 's1', ...row, role: 'view', owner: 'Ada' },
+      { id: 's2', ...row, role: 'edit' },
+    ]);
+    expect(asked).toEqual(['/api/sketches?shared=1&limit=20&q=team+budget']);
+    await sharedFiles(api);
+    expect(asked[1]).toBe('/api/sketches?shared=1&limit=200');
+  });
+
+  it('never passes off as shared what an older api answers, its library', async () => {
+    const { api } = answering({ sketches: [summary({ id: 'mine' })] });
+    expect(await sharedFiles(api)).toEqual([]);
+  });
+
+  it('has no Archive, so the two are refused together', async () => {
+    const { api, asked } = answering({});
+    for (const more of [{ archived: true }, { archivedIn: 'personal' }])
+      await expect(searchFiles(api, 'x', 20, { shared: true, ...more })).rejects.toMatchObject({
+        code: 'usage',
+      });
+    expect(asked).toEqual([]);
   });
 });

@@ -3,6 +3,7 @@
 
 import { appSignOut as signOutOfApp } from '@liveworkspace/account-menu';
 import { accountColourOf, accountPictureOf } from '@liveworkspace/auth-client/account-name';
+import { guestTokenStorageKey } from '@liveworkspace/auth-client/guest-renewal';
 import { retrySilentSignIn } from '@liveworkspace/auth-client/silent';
 import { createGuestTokens, type GuestTokens } from '@liveworkspace/index-client/browser';
 import { SIGNED_IN_HINT_COOKIE as DIAGRAM_HINT } from '@livediagram/api-schema';
@@ -12,6 +13,7 @@ import { SIGNED_IN_HINT_COOKIE as DESIGN_HINT } from '@livedesign/api-schema';
 import { SIGNED_IN_HINT_COOKIE as HUDDLE_HINT } from '@livehuddle/api-schema';
 import { SIGNED_IN_HINT_COOKIE as KNOWLEDGE_HINT } from '@liveknowledge/api-schema';
 import { SIGNED_IN_HINT_COOKIE as SITE_HINT } from '@livesites/api-schema';
+import { SIGNED_IN_HINT_COOKIE as MANAGE_HINT } from '@livemanage/api-schema';
 import type { AppName } from '@liveworkspace/sites';
 import { fullNameOf } from '../accounts';
 import { pageApp } from './page-app';
@@ -27,6 +29,7 @@ export const SIGNED_IN_HINTS: Partial<Record<AppName, string>> = {
   livehuddle: HUDDLE_HINT,
   liveknowledge: KNOWLEDGE_HINT,
   livesites: SITE_HINT,
+  livemanage: MANAGE_HINT,
 };
 
 // ---------- The app's own session, on its address ----------------------------------------------------------------
@@ -270,7 +273,7 @@ export function appGuestTokens(app: AppName): GuestTokens {
   let tokens = guestTokens.get(app);
   if (!tokens) {
     tokens = createGuestTokens({
-      storageKey: `${app}:v2:guest-token`,
+      storageKey: guestTokenStorageKey(app),
       sessionPrefix: app,
       apiBase: '/api',
       fallbackPath: '/explorer',

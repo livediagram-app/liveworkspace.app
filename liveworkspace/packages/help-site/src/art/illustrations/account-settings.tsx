@@ -4,11 +4,11 @@
 // primitives so the house style holds.
 
 import { Scene, Panel, Dialog, Button, Label } from '../primitives';
-import { capital, plural } from '../noun';
+import { capital } from '../noun';
 import { Switch } from './settings-dialog';
 
-/** The Trash view: one group per scope, each row with when it was deleted, the
- *  days it has left, Restore and Delete Forever, and Empty Trash per group. */
+/** The Trash view's list: how many it holds and Empty Trash, then each row with when it was deleted, the days it has
+ *  left, Restore and Delete Forever. */
 export function TrashView({ noun }: { noun: string }) {
   const rows: [string, string][] = [
     ['Service map', 'Deleted 2 Oct · 25 days left'],
@@ -18,7 +18,7 @@ export function TrashView({ noun }: { noun: string }) {
     <Scene w={420} h={156} bg="plain">
       <Panel x={14} y={14} w={392} h={128}>
         <Label x={30} y={36} size={11} weight={700} tone="strong">
-          {`Your ${plural(noun)}`}
+          {`${rows.length} items`}
         </Label>
         <Label x={392} y={36} anchor="end" size={10} weight={600} tone="muted">
           Empty Trash
@@ -111,6 +111,7 @@ export function McpConsent({ product }: { product: string; noun?: string }) {
     ['livedesign', 'Designs'],
     ['liveknowledge', 'Knowledgebases'],
     ['livesites', 'Websites'],
+    ['livemanage', 'People'],
   ];
   const apps = [...all.filter(([a]) => a === product), ...all.filter(([a]) => a !== product)];
   return (

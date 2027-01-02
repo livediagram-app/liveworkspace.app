@@ -14,6 +14,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import { createApiClient } from '@liveworkspace/api-client';
 import { serverIdentity } from '@liveworkspace/mcp-kit/listing';
+import { isTokenRefusal } from '@liveworkspace/mcp-kit/token-refusal';
 import { AppUnavailable, TokenRefused, callerFor, type Caller } from './app-refusal';
 import type { AppId, AppSpec } from './apps';
 import {
@@ -54,8 +55,8 @@ export type RequestEnv = Env & { REQUEST?: RequestState };
 export const INSTRUCTIONS =
   'One connection to the person’s liveworkspace apps: diagrams (livediagram), docs (livedocuments: slide ' +
   'decks, articles, infographics), plans (liveplanner: boards of cards, sheets, forms), designs (livedesign), ' +
-  'knowledgebases (liveknowledge) and sites (livesites: websites). Every item is named by a ref, "<kind>:<id>". Start with find_items to find ' +
-  'something, or create_item to make something (in a folder or space: list_folders); read_item reads it, move_item files it elsewhere. To change what is inside an item (boxes and ' +
+  'knowledgebases (liveknowledge), sites (livesites: websites) and people (livemanage: private notes on someone the person works with; read only what the task needs). Every item is named by a ref, "<kind>:<id>". Start with find_items to find ' +
+  'something (where "shared" for what others shared with the person; a share link they give goes in as the ref), or create_item to make something (in a folder or space: list_folders); read_item reads it, move_item files it elsewhere. To change what is inside an item (boxes and ' +
   'arrows, slides, article text, cards, sheet cells, knowledgebase pages), list_app_tools names that kind’s ' +
   'editing tools; read_with_app_tool runs one that only reads, change_with_app_tool one that changes something. Asked what a team’s knowledgebase says, search its pages ' +
   '(search_knowledge_pages) rather than guessing. Comments you write are marked as AI with your name and stay ' +
@@ -68,6 +69,7 @@ function context(env: Env, state: RequestState, caller: Caller): CoreContext {
     allowed: state.allowed,
     notOffered: state.notOffered,
     leftOut: caller.leftOut,
+    origins: env.APP_ORIGINS,
     catalogue: (spec) => appCatalogue(env, spec, caller),
     call: async (spec, appTool, args) => {
       const catalogue = await appCatalogue(env, spec, caller);
@@ -78,13 +80,16 @@ function context(env: Env, state: RequestState, caller: Caller): CoreContext {
       return appGuide(env, spec, caller, catalogue.rewrite);
     },
     // view_image's read: the app's own picture route, as the person (mcp.md "Seeing a picture").
-    picture: async (spec, path) => {
+    picture: async (spec, path, code) => {
       const api = env.APIS?.[spec.binding];
       if (!api) return new Response(null, { status: 503 });
       const response = await api.fetch(`https://${spec.app}-api/api${path}`, {
-        headers: { Authorization: `Bearer ${caller.token}` },
+        headers: {
+          Authorization: `Bearer ${caller.token}`,
+          ...(code ? { 'X-Share-Code': code } : {}),
+        },
       });
-      if (response.status === 401) throw await caller.refusedBy(spec.app);
+      if (await isTokenRefusal(response)) throw await caller.refusedBy(spec.app);
       return response;
     },
     // list_folders' and move_item's calls: the app's own api, as the person (mcp.md "Folders and moving").
@@ -96,7 +101,7 @@ function context(env: Env, state: RequestState, caller: Caller): CoreContext {
           const api = env.APIS?.[spec.binding];
           if (!api) throw new Error(`no api bound for ${spec.app}`);
           const response = await api.fetch(request);
-          if (response.status === 401) throw await caller.refusedBy(spec.app);
+          if (await isTokenRefusal(response)) throw await caller.refusedBy(spec.app);
           return response;
         },
       }),
