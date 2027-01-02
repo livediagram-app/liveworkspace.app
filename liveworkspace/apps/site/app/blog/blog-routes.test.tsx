@@ -75,8 +75,9 @@ describe('the blog’s static pages', () => {
       blog.map((e) => [new URL(e.url).pathname, e.lastModified as string]),
     );
     for (const a of BLOG_ARTICLES) expect(dated[`/blog/${a.slug}`]).toBe(a.updated);
-    expect(dated['/blog']).toBe('2026-12-31');
-    expect(dated['/blog/topic/ai']).toBe('2026-12-29');
+    expect(dated['/blog']).toBe('2027-01-02');
+    expect(dated['/blog/topic/ai']).toBe('2027-01-02');
+    expect(dated['/blog/topic/remote-work']).toBe('2026-12-30');
   });
 
   it('serves the feed as RSS', async () => {
@@ -118,6 +119,24 @@ describe('a guide’s server HTML', () => {
     );
     expect(html).toContain('<span class="sr-only">Step 1: </span>');
     expect(html).toMatch(/<code[^>]*>claude mcp add --transport http liveworkspace/);
+  });
+
+  it('shows a guide’s code as written, and its before and after pictures sized, lazy and described', () => {
+    const html = renderToStaticMarkup(
+      <ArticleBody article={articleBySlug('diagram-version-control')!} />,
+    );
+    const text = html.replace(/<[^>]+>/g, '');
+    expect(text).toContain('livediagram sync\ngit add diagrams\ngit commit -m');
+    expect(text).toContain('pull-requests: write\njobs:\n  diagrams:');
+    for (const [label, file] of [
+      ['Before', 'diagram-review-before.webp'],
+      ['After', 'diagram-review-after.webp'],
+    ])
+      expect(html).toMatch(
+        new RegExp(
+          `${label}</p><img src="/blog/${file}" alt="${label}: [^"]+" width="1000" height="724" loading="lazy"`,
+        ),
+      );
   });
 });
 

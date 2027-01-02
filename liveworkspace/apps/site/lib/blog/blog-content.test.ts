@@ -34,6 +34,7 @@ function linksOf(article: BlogArticle): string[] {
       else if (block.kind === 'list') lines.push(...block.items);
       else if (block.kind === 'steps') lines.push(...block.steps.map((s) => s.body));
       else if (block.kind === 'table') lines.push(...block.rows.flat());
+      else if (block.kind === 'compare') lines.push(block.caption);
     }
   for (const { answer } of article.faq) lines.push(answer);
   return [...lines.flatMap(inlineLinks), article.try.href];
@@ -186,6 +187,22 @@ describe('the guides’ pictures', () => {
       const file = new URL(`../../public/blog/${picture.src}`, import.meta.url);
       expect(existsSync(file), picture.src).toBe(true);
       expect(statSync(file).size).toBeLessThan(40_000);
+    },
+  );
+});
+
+describe('the guides’ before and after pictures', () => {
+  const pairs = BLOG_ARTICLES.flatMap((a) =>
+    a.sections.flatMap((s) => s.blocks.flatMap((b) => (b.kind === 'compare' ? [b] : []))),
+  );
+
+  it.each(pairs.flatMap((p) => [p.before, p.after]).map((shot) => [shot.src, shot] as const))(
+    '%s is there, light, and says what it shows',
+    (_src, shot) => {
+      const file = new URL(`../../public/blog/${shot.src}`, import.meta.url);
+      expect(existsSync(file), shot.src).toBe(true);
+      expect(statSync(file).size).toBeLessThan(40_000);
+      expect(shot.alt.length).toBeGreaterThan(40);
     },
   );
 });
