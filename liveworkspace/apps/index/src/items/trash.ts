@@ -8,7 +8,7 @@ import type { Env } from '../env';
 import { signalKnowledgeSources } from '../knowledge-sources';
 import type { ItemRow } from '../rows';
 import { signalSiteSources } from '../site-sources';
-import { tellStanding } from '../standing';
+import { spacesTold, tellStanding } from '../standing';
 
 /** After `row` moved into the Trash at `at`: its owner's Drive mirror, its app (which stops what it runs on its own
  *  clock for it), the knowledgebases reading it (knowledge-sources.md "Keeping in step") and every item holding a
@@ -25,6 +25,7 @@ export function afterTrashed(
     archived: row.archived_at != null,
     trashed: true,
     at,
+    ...spacesTold(row.app, row),
   });
   waitUntil(signalKnowledgeSources(env, row.id, true));
   // The sites showing it, for the authors who can still see it there (site-sources.md "Word of a change").
@@ -48,6 +49,7 @@ export function afterRestored(
     archived: row.archived_at != null,
     trashed: false,
     at,
+    ...spacesTold(row.app, row),
   });
   waitUntil(signalKnowledgeSources(env, row.id));
   waitUntil(signalSiteSources(env, row.id));

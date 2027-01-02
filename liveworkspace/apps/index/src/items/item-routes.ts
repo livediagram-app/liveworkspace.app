@@ -45,7 +45,7 @@ import { recordVisitorCopy, recordVisitorOpen } from '../visitors';
 import { recordOpen } from './opens';
 import { insertItem, itemFor, optionalId } from './create';
 import { clientIpOf } from './shared';
-import { tellStanding } from '../standing';
+import { spacesTold, tellMoved, tellStanding } from '../standing';
 import { tellTitle } from '../item-title';
 import { readAutomationTarget } from '../automation-steps';
 import { keepMadeSpace } from '../item-call-sweep';
@@ -314,8 +314,10 @@ async function tryUpdate(
       archived: false,
       trashed: row.trashed_at !== null,
       at: now,
+      ...spacesTold(row.app, row, stored),
     });
-  }
+  } else if (moving)
+    tellMoved(env, ctx.waitUntil, [{ id, app: row.app, from: row, to: stored }], now);
   // Renamed: its app names its own content so, and the editors open on it hear it (item-title.ts).
   if (renamed) tellTitle(env, ctx.waitUntil, row.app, id, title);
   // Renamed or moved: its owner's mirror before and after (into or out of a team, one side is personal). A move

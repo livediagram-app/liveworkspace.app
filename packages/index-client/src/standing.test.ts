@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   grantSignedAt,
+  hearsSpaces,
   isPutAway,
   itemStandingPath,
   parseItemStanding,
@@ -20,6 +21,19 @@ describe('an item standing', () => {
       trashed: true,
       at: 9,
     });
+  });
+
+  it('reads which spaces’ lists it changes, and leaves out what isn’t one or two', () => {
+    const at = { archived: false, trashed: false, at: 5 };
+    for (const spaces of [['team_1'], ['my_user_a', 'team_1']])
+      expect(parseItemStanding({ ...at, spaces })).toEqual({ ...at, spaces });
+    for (const spaces of [[], ['a', 'b', 'c'], [1], [''], ['x'.repeat(201)], 'team_1', null])
+      expect(parseItemStanding({ ...at, spaces })).toEqual(at);
+  });
+
+  it('is told with its spaces only to an app that keeps a list open', () => {
+    expect(hearsSpaces('livemanage')).toBe(true);
+    expect(hearsSpaces('liveplanner')).toBe(false);
   });
 
   it('refuses anything else', () => {

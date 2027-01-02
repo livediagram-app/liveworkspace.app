@@ -14,7 +14,7 @@ import type { Env } from './env';
 import { conflict, fail, forbidden, json, notFound } from './http';
 import { decorate, getItemRow, memberAccess, type ItemRow } from './rows';
 import { eventStatements } from './events';
-import { tellStanding } from './standing';
+import { spacesTold, tellStanding } from './standing';
 import { keepMadeSpace } from './item-call-sweep';
 
 /** Whether a row is in an Archive. */
@@ -136,6 +136,7 @@ async function tryArchive(ctx: RouteContext, id: string): Promise<Response | nul
     archived: true,
     trashed: false,
     at: now,
+    ...spacesTold(row.app, row),
   });
   // Its links are revoked for good once the standing is answered: the standing closes every open session as archived
   // (4010, one-explorer.md "Archived from elsewhere while open"), so a link's visitor hears that, not the revoke's close.

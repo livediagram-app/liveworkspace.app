@@ -48,6 +48,7 @@ import { spaceSeenBy } from './my-work';
 import { handToMakers, haveOwnSpace, placeOf, settleOwnSpace, type Place } from './own-spaces';
 import { tellPictures } from './picture-moves';
 import { directAccess, LIVE_LINK, type ItemRow } from './rows';
+import { tellMoved } from './standing';
 import { bulkItemAuditStatement } from './team-audit';
 
 // A folder changed under a move is read again this many times before the move is refused.
@@ -464,13 +465,19 @@ export async function moveFolder(
     const ids = moved.map((m) => m.id);
     if (place.teamId && ids.length > 0) afterMovedToTeam(env, ctx.waitUntil, ids, place.teamId);
     if (ids.length > 0) ctx.waitUntil(tellPictures(env));
+    const into = { owner_id: place.ownerId, team_id: place.teamId };
+    tellMoved(
+      env,
+      ctx.waitUntil,
+      tree.files.map((f) => ({ id: f.id, app: f.app, from: f, to: into })),
+      now,
+    );
     // Both sides' Drive mirrors, the files named: a move leaves their updatedAt alone.
-    const there = { owner_id: place.ownerId, team_id: place.teamId };
     touchItem(ctx.drive, root);
-    touchItem(ctx.drive, there);
+    touchItem(ctx.drive, into);
     for (const id of ids) {
       touchItem(ctx.drive, root, id);
-      touchItem(ctx.drive, there, id);
+      touchItem(ctx.drive, into, id);
     }
     const stored = await getFolderRow(env, root.id);
     if (!stored) return notFound();
