@@ -9,18 +9,15 @@ const PLANS = [
     line: 'For as many people as you support.',
     points: [
       'No limit on people, records or actions',
-      'Two performance reviews for each person',
+      '2 performance reviews for each person',
+      'Rating scales of your own, from 2 to 10 steps',
       'Journeys, connected files and automations',
     ],
   },
   {
     name: 'Pro',
     line: 'One subscription across every liveworkspace app.',
-    points: [
-      'No limit on performance reviews',
-      'Rating scales of your own, from 2 to 10 steps',
-      'Higher limits in the other apps too',
-    ],
+    points: ['No limit on performance reviews', 'Higher limits in the other apps too'],
   },
 ];
 

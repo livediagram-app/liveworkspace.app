@@ -209,8 +209,7 @@ export function ScaleScene() {
         <Scale x={24} y={23} w={372} labels={SCALE} on={3} />
       </Card>
       <Card x={14} y={80} w={392} h={60} r={10} gold>
-        <Scale x={24} y={93} w={330} labels={['Learning', 'Doing', 'Leading', 'Teaching']} on={2} />
-        <Pill x={364} y={110} label="Pro" size={8.4} />
+        <Scale x={24} y={93} w={372} labels={['Learning', 'Doing', 'Leading', 'Teaching']} on={2} />
       </Card>
     </Scene>
   );

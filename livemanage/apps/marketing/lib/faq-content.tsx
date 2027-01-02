@@ -8,7 +8,7 @@ import {
 } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@/site';
 import { FREE_FAQ, PERSON_FAQ } from './alternatives-facts';
-import { REVIEWS_PLAN, SCALE_PLAN } from './plan';
+import { REVIEWS_PLAN } from './plan';
 
 // The questions on /faq, in its search and in its FAQPage data. Answers are plain strings, so the three can't differ.
 
@@ -123,7 +123,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'Can I change the rating scale?',
-        a: `It starts as 1 to 5: Well Below, Below, On Track, Strong and Outstanding. For each person it can be 2 to 10 steps with your own labels. A finished review keeps the scale it was rated on.${SCALE_PLAN}`,
+        a: 'It starts as 1 to 5: Well Below, Below, On Track, Strong and Outstanding. For each person it can be 2 to 10 steps with your own labels. A finished review keeps the scale it was rated on.',
       },
       {
         q: 'Does livemanage rate people for me?',

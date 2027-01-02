@@ -4,7 +4,7 @@ import * as Time from '@/components/feature-art/over-time';
 import * as Plans from '@/components/feature-art/plans';
 import * as Records from '@/components/feature-art/records';
 import type { SceneKey } from '@/components/scene/FeatureScene';
-import { REVIEWS_PLAN, SCALE_PLAN } from './plan';
+import { REVIEWS_PLAN } from './plan';
 
 // The feature categories: the landing page's beats and tiles, /features, and a page each at /features/<id>. Every
 // sentence is something a spec under livemanage/docs/specs says is so.
@@ -188,7 +188,8 @@ export const LANDING_SECTIONS: LandingSection[] = [
       {
         art: <Time.ScaleArt />,
         title: 'A rating from 1 to 5',
-        description: `Well Below, Below, On Track, Strong and Outstanding, or a scale of 2 to 10 steps with labels of your own. A finished review keeps the scale it was rated on.${SCALE_PLAN}`,
+        description:
+          'Well Below, Below, On Track, Strong and Outstanding, or a scale of 2 to 10 steps with labels of your own. A finished review keeps the scale it was rated on.',
       },
     ],
   },
