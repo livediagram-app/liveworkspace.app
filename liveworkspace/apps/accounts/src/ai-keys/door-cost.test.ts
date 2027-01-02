@@ -8,8 +8,8 @@ import { addClient, addUser, testD1 } from '../test-d1.ts';
 import { AI_KEY_INTERNAL_PATH, handleAiKeyInternal } from './internal.ts';
 import { aiKeyHint, aiKeySecrets, openAiKey, sealAiKey } from './seal.ts';
 import { saveAiKeyStatement } from './store.ts';
+import { KEY } from './ai-keys-test-kit.ts';
 
-const KEY = 'sk-ant-api03-planted-secret-key-4f2a';
 const auth = {
   handler: async (request: Request) => {
     const token = new URLSearchParams(await request.text()).get('token');

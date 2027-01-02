@@ -4,7 +4,17 @@ import { describe, expect, it } from 'vitest';
 import type { Env } from '../env.ts';
 import { aiKeySecrets, sealAiKey } from './seal.ts';
 import { moveAccountKeys, readSpaceKey } from './store.ts';
-import { KEY, SECRET, TEAM_KEY, addTeam, door, k, putKey, useAiKeys } from './ai-keys-test-kit.ts';
+import {
+  KEY,
+  SECRET,
+  TEAM_KEY,
+  addTeam,
+  door,
+  k,
+  putKey,
+  useAiKeys,
+  KEY_ENDING,
+} from './ai-keys-test-kit.ts';
 
 useAiKeys();
 
@@ -14,7 +24,7 @@ async function personal(user: string, key = KEY, from = secrets()) {
   k.sql
     .prepare(
       `INSERT INTO ai_key (owner_kind, owner_id, provider, model, sealed, key_version, hint, set_by, set_at)
-       VALUES ('account', ?, 'anthropic', 'claude-haiku-5-5', ?, ?, '4f2a', ?, 7)`,
+       VALUES ('account', ?, 'anthropic', 'claude-haiku-5-5', ?, ?, '${KEY_ENDING}', ?, 7)`,
     )
     .run(user, sealed, version, user);
   return sealed;
@@ -40,7 +50,7 @@ describe('moving personal keys', () => {
     ]);
     expect(await readSpaceKey(k.env.AUTH_DB, 'my_user_ada')).toMatchObject({
       model: 'claude-haiku-5-5',
-      hint: '4f2a',
+      hint: KEY_ENDING,
       setBy: 'user_ada',
       setAt: 7,
     });
