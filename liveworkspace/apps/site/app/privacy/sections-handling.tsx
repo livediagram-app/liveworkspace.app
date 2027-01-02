@@ -208,12 +208,12 @@ export const HANDLING_SECTIONS: LegalSection[] = [
       <p>
         If you have an account, you can download your own space, from every app, as one file of up
         to 2 GB and 10,000 items: its documents, a picture of each tab (the first 20 of each
-        document), the comments you wrote in them, your profile and the images you uploaded. What is
-        in the Trash, in Offline Mode or in a walkthrough is not in it. The admins of a space other
-        people are in can do the same for what is in that space (nobody else can for your own space
-        while it is still called My Work). The file is built on our servers and kept in Cloudflare
-        object storage until its link lapses, 3 days after it is ready, when it is deleted. The link
-        only works while you are signed in as the account it was made for.
+        document), the comments you wrote in them, your profile, and the images and files you
+        uploaded. What is in the Trash, in Offline Mode or in a walkthrough is not in it. The admins
+        of a space other people are in can do the same for what is in that space (nobody else can
+        for your own space while it is still called My Work). The file is built on our servers and
+        kept in Cloudflare object storage until its link lapses, 3 days after it is ready, when it
+        is deleted. The link only works while you are signed in as the account it was made for.
       </p>
     ),
   },

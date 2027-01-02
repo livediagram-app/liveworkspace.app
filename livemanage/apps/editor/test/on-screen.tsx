@@ -129,6 +129,20 @@ export function wide(px: number) {
   }));
 }
 
+/** A phone's window, `px` wide. `wide` alone says nothing of the shared parts' own phone query. */
+export function onPhone(px = 390) {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query.split(',').some((part) => {
+      const min = /min-width: ([\d.]+)px/.exec(part);
+      const max = /max-width: ([\d.]+)px/.exec(part);
+      return (min || max) && px >= Number(min?.[1] ?? 0) && px <= Number(max?.[1] ?? Infinity);
+    }),
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+}
+
 const BY: PersonFile['records'][number]['addedBy'] = { name: ME.name, agent: null };
 type Row = PersonFile['records'][number];
 const row = (id: string, record: Row['record'], addedBy = BY): Row => ({

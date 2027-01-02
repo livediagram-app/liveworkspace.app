@@ -5,7 +5,7 @@
 import { isSharedSpace, spacesHere } from '@liveworkspace/ui/own-space';
 import type { Item } from '@liveworkspace/index-client';
 import { relativeSince } from '../time';
-import { kindWords } from '../words';
+import { itemWord } from '../words';
 import {
   isTrashExpired,
   TRASH_NEXT_CLEAN_UP,
@@ -66,9 +66,9 @@ const PAGE_KIND_WORDS: Record<string, string> = {
 };
 
 /** What the item is, in a word or two: its app's kind ("Canvas"), or a document's leading page kind ("Slide deck"). */
-export function kindWordOf(item: Pick<Item, 'app' | 'summary'>): string {
+export function kindWordOf(item: Pick<Item, 'app' | 'title' | 'summary'>): string {
   const page = item.app === 'livedocuments' ? item.summary?.pageKind : undefined;
-  return (typeof page === 'string' && PAGE_KIND_WORDS[page]) || kindWords(item.app).one;
+  return (typeof page === 'string' && PAGE_KIND_WORDS[page]) || itemWord(item);
 }
 
 /** "Deletes in 12 days", "Deletes in 1 day", "Deletes today" in its last 24 hours, "Deletes in under 7 days" just after a
@@ -124,7 +124,15 @@ export type FileLine = {
 export function fileLine(
   item: Pick<
     Item,
-    'app' | 'summary' | 'updatedAt' | 'trashedAt' | 'purgeAt' | 'lastOpenedAt' | 'lastEdit' | 'call'
+    | 'app'
+    | 'title'
+    | 'summary'
+    | 'updatedAt'
+    | 'trashedAt'
+    | 'purgeAt'
+    | 'lastOpenedAt'
+    | 'lastEdit'
+    | 'call'
   >,
   now: number,
   viewerId: string | null,

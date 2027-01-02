@@ -3,6 +3,7 @@
 // export), the apps' export doors (@liveworkspace/app-doors, with DATA_EXPORT_KEY_<APP>), and accounts, told when an
 // export finishes. Each through its service binding; a request is counted against the chunk's budget before it goes.
 
+import { FILES_API_PATH } from '@liveworkspace/files';
 import { createAppDoors, type AppDoors } from '@liveworkspace/app-doors';
 import {
   DATA_EXPORT_READY_PATH,
@@ -14,15 +15,17 @@ import {
   INDEX_APP_HEADER,
   INDEX_PERSON_HEADER,
   INDEX_TEAMS_HEADER,
-  isApp,
+  INDEX_FILES_HEADER,
+  isItemApp,
   LIST_LIMIT_MAX,
   type App,
+  type ItemApp,
 } from '@liveworkspace/index-client';
 import { MEDIA_APP_HEADER, type MediaImage } from '@liveworkspace/media';
 import { appKey, appOrigin, setting, type Env } from './env';
 
 /** An item as the export lists it. */
-export type ListedItem = { id: string; app: App; name: string; updatedAt: number };
+export type ListedItem = { id: string; app: ItemApp; name: string; updatedAt: number };
 
 export interface Sources {
   /** One page of the scope's items, and the cursor for the next (null: the last page). */
@@ -35,6 +38,12 @@ export interface Sources {
   listImages(owner: string): Promise<MediaImage[]>;
   /** An image's bytes, or null when it is gone. */
   imageBytes(id: string): Promise<Uint8Array | null>;
+  /** An uploaded file's bytes, from the start, or null when it is gone. */
+  fileBytes(
+    scope: ExportScope,
+    requestedBy: string,
+    id: string,
+  ): Promise<ReadableStream<Uint8Array> | null>;
   doors: Pick<AppDoors, 'exportFile' | 'exportSvg' | 'exportTables' | 'exportComments'>;
   /** Whether the service has the app's origin and key: an app it can't reach is never asked for an item. */
   reachable(app: App): boolean;
@@ -75,17 +84,21 @@ export function createSources(env: Env, count: () => void = () => {}): Sources {
     [MEDIA_APP_HEADER]: EXPORT_DELEGATE,
   });
 
+  // The index as the person, or as the admin who asked for the team's.
+  const indexHeaders = (scope: ExportScope, requestedBy: string): Record<string, string> => ({
+    Authorization: `Bearer ${setting(env.INDEX_KEY_EXPORT) ?? ''}`,
+    [INDEX_APP_HEADER]: EXPORT_DELEGATE,
+    [INDEX_FILES_HEADER]: '1',
+    [INDEX_PERSON_HEADER]: scope.kind === 'personal' ? scope.personId : requestedBy,
+    ...(scope.kind === 'team' ? { [INDEX_TEAMS_HEADER]: scope.teamId } : {}),
+  });
+
   return {
     async listItems(scope, requestedBy, cursor) {
       const query = new URLSearchParams({ limit: String(LIST_LIMIT_MAX) });
       if (cursor) query.set('cursor', cursor);
       const res = await index(`${INDEX_API_PATH}/items?${query}`, {
-        headers: {
-          Authorization: `Bearer ${setting(env.INDEX_KEY_EXPORT) ?? ''}`,
-          [INDEX_APP_HEADER]: EXPORT_DELEGATE,
-          [INDEX_PERSON_HEADER]: scope.kind === 'personal' ? scope.personId : requestedBy,
-          ...(scope.kind === 'team' ? { [INDEX_TEAMS_HEADER]: scope.teamId } : {}),
-        },
+        headers: indexHeaders(scope, requestedBy),
       });
       if (!res.ok) {
         await res.body?.cancel();
@@ -96,7 +109,7 @@ export function createSources(env: Env, count: () => void = () => {}): Sources {
         nextCursor?: unknown;
       };
       const items = (body.items ?? []).flatMap((item) =>
-        typeof item.id === 'string' && isApp(item.app)
+        typeof item.id === 'string' && isItemApp(item.app)
           ? [
               {
                 id: item.id,
@@ -135,6 +148,17 @@ export function createSources(env: Env, count: () => void = () => {}): Sources {
         throw new SourceError(`export: media bytes ${res.status}`);
       }
       return new Uint8Array(await res.arrayBuffer());
+    },
+
+    // Read as the index lets this export read the item: media asks it each time (006-media/files.md "Reading").
+    async fileBytes(scope, requestedBy, id) {
+      const res = await media(`${FILES_API_PATH}/${encodeURIComponent(id)}/content`, {
+        headers: indexHeaders(scope, requestedBy),
+      });
+      if (res.ok) return res.body ?? new Blob([]).stream();
+      await res.body?.cancel();
+      if (res.status === 404) return null;
+      throw new SourceError(`export: file bytes ${res.status}`);
     },
 
     doors,

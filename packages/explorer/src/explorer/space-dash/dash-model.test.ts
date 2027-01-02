@@ -120,7 +120,7 @@ describe('Most Used Images', () => {
   });
 });
 
-describe('Image Storage', () => {
+describe('File Storage', () => {
   it('splits the bytes by format, from the type or the name, the rest as Other', () => {
     const split = storageSplit([
       image('a', { contentType: 'image/png', byteSize: 300 }),
@@ -136,6 +136,19 @@ describe('Image Storage', () => {
       { format: 'SVG', bytes: 50 },
       { format: 'Other', bytes: 25 },
     ]);
+  });
+
+  it("adds the space's own files after the pictures, and nothing for none", () => {
+    const split = storageSplit([image('a', { contentType: 'image/png', byteSize: 300 })], {
+      count: 2,
+      bytes: 700,
+    });
+    expect([split.total, split.count]).toEqual([1000, 3]);
+    expect(split.parts).toEqual([
+      { format: 'PNG', bytes: 300 },
+      { format: 'Files', bytes: 700 },
+    ]);
+    expect(storageSplit([]).parts).toEqual([]);
   });
 });
 

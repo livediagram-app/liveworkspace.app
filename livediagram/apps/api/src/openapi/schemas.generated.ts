@@ -4161,6 +4161,17 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "FileGroup": {
+    "enum": [
+      "image",
+      "pdf",
+      "video",
+      "audio",
+      "text",
+      "other"
+    ],
+    "type": "string"
+  },
   "FindField": {
     "enum": [
       "label",
@@ -5221,6 +5232,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "link": {
         "$ref": "#/components/schemas/ElementLink"
       },
+      "linkedFile": {
+        "$ref": "#/components/schemas/LinkedFile"
+      },
       "locked": {
         "type": "boolean"
       },
@@ -5893,6 +5907,41 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     },
     "required": [
       "url"
+    ],
+    "type": "object"
+  },
+  "LinkedFile": {
+    "additionalProperties": false,
+    "properties": {
+      "durationMs": {
+        "type": "number"
+      },
+      "group": {
+        "$ref": "#/components/schemas/FileGroup"
+      },
+      "height": {
+        "type": "number"
+      },
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "pages": {
+        "type": "number"
+      },
+      "size": {
+        "type": "number"
+      },
+      "width": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "group"
     ],
     "type": "object"
   },

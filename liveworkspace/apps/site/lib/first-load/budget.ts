@@ -15,7 +15,8 @@ export const FIRST_LOAD_BUDGETS: Readonly<Record<string, number>> = {
   // The Explorer, where most people land once signed in: 371.1 KiB measured (2026-11-12, Work Item 341); 382.3 KiB
   // with Home's Add Widget (2026-12-02, site.md "Add Widget raises /explorer to 384 KiB"); 384.4 KiB on Next 16.5;
   // 388.2 KiB with the header's lazy Product and Support menus (2026-12-08, site.md "The Explorer's header menus").
-  'explorer.html': 390,
+  // 394.9 KiB with files (2027-01-01, Work Tracker 1709, site.md "Files raise /explorer to 397 KiB").
+  'explorer.html': 397,
   // The blog's front page and a guide, the pages search brings people to: 208.1 and 208.8 KiB measured (2026-12-29,
   // Work Tracker 2035, site.md "The Blog"); a guide adds only On This Page's marker to the site's shared first load. 216.2 and
   // 217.3 KiB with the search box (2026-12-31, site.md "The blog's search raises its pages to 218 and 219 KiB").

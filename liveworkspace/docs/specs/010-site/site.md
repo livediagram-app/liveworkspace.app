@@ -1909,8 +1909,9 @@ discovery documents), and the bare-domain redirect leaves `/.well-known/*` alone
 
 The site is its static export, with one small script in front of six pages: `/`, `/compare`, `/pricing`, `/privacy`,
 `/terms` and `/licences` answer their Markdown to an agent that prefers `text/markdown`, and their HTML with
-`Vary: Accept` to everyone else ([Markdown for agents](markdown-for-agents.md)). The script runs first on those six
-paths only (`run_worker_first`); every other path, the build's assets and the app pages included, is served from the
+`Vary: Accept` to everyone else ([Markdown for agents](markdown-for-agents.md)). The script runs first on those
+paths and on `/file/*`, a file's own address ([One Explorer](../004-index/one-explorer.md#a-files-own-address)), which one static
+page answers for every file (`run_worker_first`); every other path, the build's assets and the app pages included, is served from the
 static assets as before. Each Markdown page is also at its own address (`/compare.md`), and `/llms.txt` lists them
 with the help centre's list.
 

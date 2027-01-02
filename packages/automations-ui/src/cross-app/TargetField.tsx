@@ -5,7 +5,7 @@
 // rule reads "Create a Card in “Launch”" without a read. The target's own lists (boards, pages, tabs, templates) are
 // read once it is set (useCrossTarget), for the fields below it.
 import { useState, type ReactNode } from 'react';
-import type { App, AutomationTargetDescription } from '@liveworkspace/index-client';
+import { type App, type AutomationTargetDescription, isApp } from '@liveworkspace/index-client';
 import { appWord, type CrossAppTarget } from '@liveworkspace/automations/cross-app';
 import { Button } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
@@ -88,7 +88,7 @@ export function TargetField({
           onClose={() => setOpen(false)}
           onPick={(item) => {
             setOpen(false);
-            onChange({ app: item.app, item: item.id, title: item.title });
+            if (isApp(item.app)) onChange({ app: item.app, item: item.id, title: item.title });
           }}
         />
       ) : null}

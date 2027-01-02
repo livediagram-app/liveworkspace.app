@@ -43,8 +43,13 @@ export type Placement = { folderId: string | null; teamId: string | null };
 /** A team the person has joined (from their access token's `teams` claim; the index keeps no teams). */
 export type TeamRef = { id: string; name: string };
 
-export type ItemHref = (item: ItemRef, at?: ItemPlace) => string;
-export type ShareUrl = (link: ShareLink, item: ItemRef) => string;
+/** An app's item, as a host links to it: a file is never asked of a host (files/href.ts has its address). */
+export type AppItemRef = Omit<ItemRef, 'app'> & { app: App };
+
+export type ItemHref = (item: AppItemRef, at?: ItemPlace) => string;
+/** An item's address inside the Explorer, a file's too. */
+export type AnyItemHref = (item: ItemRef, at?: ItemPlace) => string;
+export type ShareUrl = (link: ShareLink, item: AppItemRef) => string;
 export type RenderThumbnail = (item: Item, size: 'row' | 'card') => ReactNode;
 
 /** A host's own mark on an item, where rows, cards and the panel draw it: `title` beside the item's name (after its

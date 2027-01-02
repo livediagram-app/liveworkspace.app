@@ -9,8 +9,8 @@ const many = (word: string, n: number) => Array.from({ length: n }, () => word).
 
 describe('wordsAround', () => {
   it('keeps short words whole', () => {
-    expect(wordsAround('image storage limit', 'file storage limit')).toEqual([
-      'image storage limit',
+    expect(wordsAround('photo storage limit', 'file storage limit')).toEqual([
+      'photo storage limit',
       'file storage limit',
     ]);
   });
@@ -18,8 +18,8 @@ describe('wordsAround', () => {
   it('shortens long words around where they differ, back to whole words', () => {
     const note = (kind: string) =>
       `SUBSCRIPTION binding, SUBSCRIPTION_KEY: an owner's plan and its ${kind} storage limit`;
-    expect(wordsAround(note('image'), note('file'))).toEqual([
-      "…an owner's plan and its image storage limit",
+    expect(wordsAround(note('photo'), note('file'))).toEqual([
+      "…an owner's plan and its photo storage limit",
       "…an owner's plan and its file storage limit",
     ]);
     const [was, now] = wordsAround(

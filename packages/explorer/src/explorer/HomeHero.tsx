@@ -24,6 +24,7 @@ import { HeroBackdrop, heroBackdropOf, heroHeadingFace } from '../hero/HeroBackd
 import { LENS_VALUE_SEPARATOR, SPACE_TEAM_PREFIX } from '../lens/dimensions';
 import { Tooltip } from '@liveworkspace/ui';
 
+const HOME_PLACE = { folderId: null, teamId: null };
 const HEADING_ID = 'explorer-home-hero';
 
 const HERO_COPY = {
@@ -161,7 +162,8 @@ export function HomeHero({
   const newItem = (
     <NewItemButton
       label={`New ${kind.one}`}
-      onCreate={createAt(onCreate, { folderId: null, teamId: null })}
+      onCreate={createAt(onCreate, HOME_PLACE)}
+      uploadTo={HOME_PLACE}
       icon={<PlusIcon size={14} />}
       iconOnlyOnPhone
       className={`flex h-11 shrink-0 items-center gap-2 rounded-xl bg-brand-700 px-[18px] text-[15px] font-semibold text-white transition hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-700 ${FOCUS_RING}`}

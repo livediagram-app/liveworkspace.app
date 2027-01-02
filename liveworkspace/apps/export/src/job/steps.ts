@@ -22,6 +22,7 @@ import type { Sources } from '../sources';
 import { PartWriter, type PartSink, type UploadedPart } from '../upload';
 import {
   centralHeader,
+  chunksOf,
   directoryBytes,
   endRecord,
   zipFile,
@@ -217,7 +218,12 @@ async function work(
   const append = async (files: readonly ZipFile[]) => {
     for (const file of files) {
       pending.entries.push({ ...file.entry, offset: writer.offset });
+      const end = writer.offset + file.length;
       await writer.append(file.bytes);
+      if (!file.rest) continue;
+      for await (const chunk of chunksOf(await file.rest())) await writer.append([chunk]);
+      // Cut short, or changed since its header was written: nothing of this chunk is kept.
+      if (writer.offset !== end) throw new Error('export: file cut short');
     }
   };
   // Whether these files still fit under the caps, with room for the finish.

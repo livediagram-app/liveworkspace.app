@@ -5,6 +5,7 @@
 // within Live Now's window, wears the red Live mark. Reorder turns on Move Earlier and Move Later on each tile (keys and
 // touch) and a drag by the tile's grip; the order is laid as it changes, and Done saves it.
 
+import { useShownFiles } from '../../files/context';
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button, Tooltip } from '@liveworkspace/ui';
 import { PINS_MAX } from '@liveworkspace/index-client';
@@ -17,13 +18,13 @@ import { moveId, stepId } from './dashboard';
 import { DashEmpty } from './DashEmpty';
 import { DashPanel } from './DashPanel';
 import { HomeItemMenu, HomeItemName, LiveMark, useHomeItem, type LiveInfo } from './HomeItem';
-import { AppMark } from '../badges';
 import { DOG_EAR_OPEN, DogEar, FilePaper, PreviewFaces } from '../FileCard';
 import { AppCoin, ChangedDot, FileLineText, MarkCoin, useFileFacts } from '../FileMarks';
 import { CloseSmallIcon, GripIcon, MoveLeftIcon, MoveRightIcon, PinIcon } from './home-icons';
 import { startDrag } from './drag-session';
 import { layoutRect, useFlip, usePointerDrag, type DragPoint } from './motion';
 import { usePins } from './pins';
+import { ItemMark } from '../../files/FileSign';
 
 const TILE_ICON_BUTTON = `inline-flex size-7 cursor-pointer items-center justify-center rounded-lg bg-white/95 text-slate-600 shadow-sm ring-1 ring-slate-200 transition duration-micro hover:text-slate-900 disabled:cursor-default disabled:opacity-40 dark:bg-slate-900/95 dark:text-slate-300 dark:ring-slate-700 dark:hover:text-white ${FOCUS_RING}`;
 
@@ -70,6 +71,7 @@ export function PinnedPanel({
   const store = usePins();
   const [draft, setDraft] = useState<string[] | null>(null);
   const reordering = draft !== null;
+  useShownFiles(pins);
   const byId = useMemo(() => new Map(pins.map((p) => [p.id, p])), [pins]);
   const shown = useMemo(
     () => (draft ? draft.flatMap((id) => byId.get(id) ?? []) : [...pins]),
@@ -297,7 +299,7 @@ function PinTile({
               {/* A phone's mini tile has no coin row: its app's glyph leads its name, as the old tiles did. */}
               {small ? (
                 <span data-pin-app="" className="flex shrink-0">
-                  <AppMark app={item.app} size={12} />
+                  <ItemMark item={item} size={12} />
                 </span>
               ) : null}
               {line?.changed ? <ChangedDot /> : null}

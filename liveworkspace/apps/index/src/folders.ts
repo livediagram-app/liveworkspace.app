@@ -3,7 +3,8 @@
 // Deleting one moves its folders and items up a level.
 
 import { inTeamNow, reachesFolder } from './fresh-teams';
-import { FOLDER_NAME_MAX, TITLE_MAX, type Folder } from '@liveworkspace/index-client';
+import { FILE_KIND, FOLDER_NAME_MAX, TITLE_MAX, type Folder } from '@liveworkspace/index-client';
+import { settleFileNames } from './files/free-name';
 import { truncateName } from '@liveworkspace/model-core/names';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { ownLiveScopes, scopesOf, spaceScopes, type Person } from './auth';
@@ -143,7 +144,12 @@ export async function handleFolders(ctx: PersonContext): Promise<Response> {
       // Up to the folder it is in as the batch runs, and only while it is in the space it was read in.
       const up = '(SELECT parent_id FROM folders WHERE id = ?1)';
       const here = 'EXISTS (SELECT 1 FROM folders WHERE id = ?1 AND scope = ?2)';
-      const [, , gone] = await db.batch([
+      const [files, , , gone] = await db.batch<{ id: string }>([
+        db
+          .prepare(
+            `SELECT id FROM items WHERE folder_id = ?1 AND kind = '${FILE_KIND}' AND trashed_at IS NULL`,
+          )
+          .bind(folder.id),
         db
           .prepare(`UPDATE folders SET parent_id = ${up} WHERE parent_id = ?1 AND ${here}`)
           .bind(folder.id, folder.scope),
@@ -156,6 +162,11 @@ export async function handleFolders(ctx: PersonContext): Promise<Response> {
       ]);
       // Moved to another space, or deleted, since the read.
       if (gone!.meta.changes === 0) return notFound();
+      // Those already where it was keep their names.
+      await settleFileNames(
+        env,
+        files!.results.map((f) => f.id),
+      );
       touchItem(ctx.drive, folder);
       return noContent();
     }

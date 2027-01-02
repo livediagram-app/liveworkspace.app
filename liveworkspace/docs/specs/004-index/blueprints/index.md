@@ -498,6 +498,7 @@ Migrations, in order:
   adds rows)
 - `0045_items_livesites.sql` (the third items rebuild, which lets in livesites's Sites: [items.md](items.md#rebuilding-items))
 - `0054_items_livemanage.sql` (the fourth, which lets in livemanage's People)
+- `0055_items_files.sql` (the fifth, which lets in uploaded files: [files.md](../../006-media/blueprints/files.md))
 
 | Table                  | Columns                                                                                                                                                                                                                                                                 | Created in                                       |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |

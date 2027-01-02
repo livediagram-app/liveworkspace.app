@@ -1,12 +1,11 @@
 // Design-level calls: load, create and save-meta, the shared-tabs summary, the snapshot, and the room ticket. Listing,
 // copying, deleting and sharing designs are the index's (@liveworkspace/workbench/lib/index-client.ts, the shared Explorer).
+import { previewPicture } from '@liveworkspace/workbench/lib/preview-picture';
 import { withPreviewReader } from '@liveworkspace/media/preview-reader';
 import { isPasswordRefusal } from '@liveworkspace/workbench/lib/api/core';
 import {
   INDEX_GRANT_HEADER,
   DESIGN_CONVERSION_HEADER,
-  scalableSnapshotSvg,
-  svgBackgroundColor,
   type CreationIntent,
   type DesignConversion,
   type SharedTabsSummary,
@@ -249,25 +248,19 @@ export async function apiFetchDesignThumbnailUrl(
   designId: string,
   opts: { version?: number; shareCode?: string | null } = {},
 ): Promise<{ url: string; backgroundColor: string | null } | null> {
-  const svg = await apiFetchDesignThumbnailSvg(ownerId, designId, opts);
-  if (svg == null) return null;
-  // The letterbox matches the design's own background (svgBackgroundColor, the snapshot's first
-  // rect) instead of a generic slate.
-  const backgroundColor = svgBackgroundColor(svg);
-  const scalable = scalableSnapshotSvg(svg);
-  const blobUrl = URL.createObjectURL(new Blob([scalable], { type: 'image/svg+xml' }));
-  return { url: blobUrl, backgroundColor };
+  const answer = await apiFetchDesignThumbnail(ownerId, designId, opts);
+  return answer && previewPicture(answer);
 }
 
-// The design's preview SVG, liveworkspace's (liveworkspace/docs/specs/006-media/previews.md: the router sends /api/previews there),
+// The design's preview (a file's is its thumbnail), liveworkspace's (liveworkspace/docs/specs/006-media/previews.md: the router sends /api/previews there),
 // through the authenticated client; null on 404 / 503 (nothing drawn, no access, the service down). `version` is
 // only the browser's cache key. Behind the Explorer's thumbnails and the landing page's Welcome back
 // (docs/specs/019-marketing/returning-visitor.md).
-export async function apiFetchDesignThumbnailSvg(
+export async function apiFetchDesignThumbnail(
   ownerId: string,
   designId: string,
   opts: { version?: number; shareCode?: string | null } = {},
-): Promise<string | null> {
+): Promise<Response | null> {
   const params = new URLSearchParams();
   if (opts.version != null) params.set('v', String(opts.version));
   const qs = params.toString();
@@ -275,8 +268,7 @@ export async function apiFetchDesignThumbnailSvg(
   const headers = new Headers(await apiHeaders(ownerId, { share: opts.shareCode ?? null }));
   // Named for this reader, so the browser's day-long copy is never another account's (previews.md).
   const res = await apiFetch(await withPreviewReader(url, headers), { headers });
-  if (!res.ok) return null;
-  return res.text();
+  return res.ok ? res : null;
 }
 
 // Mint a one-time WebSocket room ticket (docs/specs/015-api/api.md "Realtime model"). The WS upgrade

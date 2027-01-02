@@ -6,8 +6,8 @@ import {
   FILTER_VALUES_MAX,
   SEARCH_MAX,
   SEARCH_WORDS_MAX,
-  isApp,
-  type App,
+  isItemApp,
+  type ItemApp,
   ITEM_SOURCES,
   type ItemSource,
   ITEM_OWNERS,
@@ -18,6 +18,7 @@ import {
   NEWEST_MAX,
   LIST_LIMIT_MAX,
   ITEM_VIEWS,
+  FILE_KIND,
 } from '@liveworkspace/index-client';
 import { type Person, ownScopes, spaceScopes, withArchives } from '../auth';
 import { isId, parseLimit, decodeCursor, decodeTrashCursor } from '../codec';
@@ -65,9 +66,9 @@ export async function parseListFilters(
   }
   const apps = params.get('apps');
   if (apps !== null) {
-    const values = readList(apps, isApp);
+    const values = readList(apps, isItemApp);
     if (!values) return badRequest('invalid_query');
-    filters.apps = values as App[];
+    filters.apps = values as ItemApp[];
   }
   const source = params.get('source');
   if (source !== null) {
@@ -122,7 +123,7 @@ export async function parseListSpec(
   view: ItemView,
 ): Promise<ListSpec | Response> {
   const app = params.get('app');
-  if (app !== null && !isApp(app)) return badRequest('invalid_app');
+  if (app !== null && !isItemApp(app)) return badRequest('invalid_app');
   const limit = parseLimit(params.get('limit'));
   if (limit === null) return badRequest('invalid_query');
   const decode = view === 'trash' ? decodeTrashCursor : decodeCursor;
@@ -229,7 +230,7 @@ export async function handleTrash(ctx: PersonContext): Promise<Response> {
   if (request.method !== 'DELETE') return notFound();
   // `app` empties that app's items only, as an Explorer filtered to one app shows them; without it, every app's.
   const appParam = url.searchParams.get('app');
-  if (appParam !== null && !isApp(appParam)) return badRequest('invalid_app');
+  if (appParam !== null && !isItemApp(appParam)) return badRequest('invalid_app');
   // An app acting for a person may empty its own items, never every app's.
   if (person.app && appParam !== person.app) return forbidden('wrong_app');
   const team = url.searchParams.get('team');
@@ -238,8 +239,9 @@ export async function handleTrash(ctx: PersonContext): Promise<Response> {
   const scopes = JSON.stringify(
     team ? withArchives(person.id, spaceScopes(team)) : ownScopes(person),
   );
+  // A page from before files shows none there, so it never empties one it couldn't show.
   const { results: listed } = await env.INDEX_DB.prepare(
-    `SELECT id, app FROM items WHERE scope IN (SELECT value FROM json_each(?)) AND trashed_at IS NOT NULL${appParam ? ' AND app = ?' : ''}
+    `SELECT id, app FROM items WHERE scope IN (SELECT value FROM json_each(?)) AND trashed_at IS NOT NULL${appParam ? ' AND app = ?' : ''}${person.files ? '' : ` AND kind <> '${FILE_KIND}'`}
      ORDER BY updated_at DESC LIMIT ?`,
   )
     .bind(...(appParam ? [scopes, appParam, EMPTY_TRASH_MAX] : [scopes, EMPTY_TRASH_MAX]))

@@ -15,3 +15,12 @@ describe('explorer.css sources', () => {
     },
   );
 });
+
+// A viewer lies over the whole window, and a reserved scrollbar gutter would show as a pale strip beside it.
+describe('explorer.css under an open file', () => {
+  it('gives up the page scrollbar and its gutter', () => {
+    expect(css).toMatch(
+      /html:has\(\[data-file-viewer\]\) \{\s*overflow: hidden;\s*scrollbar-gutter: auto;\s*\}/,
+    );
+  });
+});

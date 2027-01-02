@@ -17,7 +17,7 @@ routes = [
 workers_dev = false
 # Markdown for agents (liveworkspace/docs/specs/010-site/markdown-for-agents.md): a small Worker that runs first only on
 # the pages that answer Markdown (run_worker_first, pinned to the sitemap by agent-markdown.test.ts; the blog's guides
-# and filters as one /blog/* pattern, so a new guide needs no line here), so an agent that
+# and filters as one /blog/* pattern, so a new guide needs no line here), and on a file's address (/file/*, one static page for every file), so an agent that
 # prefers text/markdown gets the page's Markdown. Every other path, the build's assets and the app pages included, is
 # served from the static assets without it.
 main = "worker/index.ts"
@@ -28,7 +28,7 @@ main = "worker/index.ts"
 directory = "./out"
 binding = "ASSETS"
 not_found_handling = "404-page"
-run_worker_first = ["/", "/organisations", "/ai", "/compare", "/pricing", "/privacy", "/terms", "/licences", "/cli", "/extension", "/blog", "/blog/*"]
+run_worker_first = ["/", "/organisations", "/ai", "/compare", "/pricing", "/privacy", "/terms", "/licences", "/cli", "/extension", "/blog", "/blog/*", "/file/*"]
 
 [env.staging]
 name = "liveworkspace-site-staging"
@@ -39,4 +39,4 @@ workers_dev = false
 directory = "./out"
 binding = "ASSETS"
 not_found_handling = "404-page"
-run_worker_first = ["/", "/organisations", "/ai", "/compare", "/pricing", "/privacy", "/terms", "/licences", "/cli", "/extension", "/blog", "/blog/*"]
+run_worker_first = ["/", "/organisations", "/ai", "/compare", "/pricing", "/privacy", "/terms", "/licences", "/cli", "/extension", "/blog", "/blog/*", "/file/*"]

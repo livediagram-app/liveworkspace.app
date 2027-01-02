@@ -34,7 +34,7 @@ import { handleImages } from './images';
 
 const PLAN = 'plan-1';
 const MEDIA_URL = 'https://media.test/api/media';
-// Largest Image, the same 25 MB on every tier (Free and Pro).
+// The largest picture, the same 25 MB on every tier (Free and Pro).
 const FREE_MAX = IMAGE_MAX_BYTES;
 // Between Free's old 5 MB and the legacy cap: under the legacy 10 MiB.
 const UNDER_LEGACY = 6_000_000;

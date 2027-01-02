@@ -93,7 +93,7 @@ of it as theirs.
 
 - `x` as an owner in a request is **that person asking for their own gallery**: their own space's, whichever it is now.
 - `team:my_x` is the gallery of **the space made for them**, for anyone in it. While it is not converted it is still x's
-  alone: someone added to it adds to it and never sees it (`404`), and counts against its Image Storage.
+  alone: someone added to it adds to it and never sees it (`404`), and counts against its File Storage.
 
 **What was one person's opens to the space.** A picture that came from a personal gallery is marked with the one account
 that sees it (`private_to`) until accounts has it opened: at once when nobody else is in the space, and a week after its
@@ -142,7 +142,7 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
   caller sends with `?team=` for a team they are not in (refused, 404). An explicit `?team=<id>` (the Explorer's team
   Gallery) uploads to that team's. The editor names the item on every upload (`?d=`), whether Pro is on or off.
 - **An item that names no team** is in its owner's own space. An upload for one of someone else's, by a person in that
-  space who may add to the item, goes to `team:my_<owner>` and counts against its Image Storage, 5 GB for each of its
+  space who may add to the item, goes to `team:my_<owner>` and counts against its File Storage, 5 GB for each of its
   members on Pro; until that person is converted, the uploader reads such a picture only through the item
   ([accounts.md](../003-accounts/accounts.md#sharing-my-work)). An upload for an item in the caller's own space, whichever
   way the item names it, goes to that space, and the answer names no team. liveplanner keeps its uploads in their
@@ -156,7 +156,7 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
   `@liveworkspace/index-app`'s `image-grants.ts` holds the rule.
 - **Read.** A member reads a team picture's bytes directly (`GET /api/images/<id>`), as an owner reads their own;
   anyone else only through an item that serves it.
-- **Who pays.** A team picture counts against the team's Image Storage (`team:<id>` is the team's tier, "With Pro on"
+- **Who pays.** A team picture counts against the team's File Storage (`team:<id>` is the team's tier, "With Pro on"
   below), never the uploader's, and the gallery's storage meter shows the team's.
 - **Each app's api**: `GET /api/images?team=<id>` (the team's gallery, with its storage, and `space: { id, name, admin }`
   so the Explorer offers Delete to admins alone), `POST /api/images?team=<id>`,
@@ -263,7 +263,7 @@ team. A picture's id pasted into a file by someone who may not see it is copied 
 see its files' pictures, and nobody else gains anything.
 
 **Storage.** A picture counts against the gallery it is in, so My Work goes down and the space goes up in the same step.
-Moves and copies go past the space's Image Storage if need be, as the caps limit uploads and a move must never lose a
+Moves and copies go past the space's File Storage if need be, as the caps limit uploads and a move must never lose a
 picture; the space then takes no more uploads until it is under.
 
 **Files already moved** (criterion 12). The moves of the last 30 days, as long as the index keeps them, are settled by
@@ -434,21 +434,21 @@ With `PRO_ENABLED` off (the default) everything above is as written: 10 MB a fil
 `[vars]`. With it on ([subscription.md](../019-subscription/subscription.md) "Tiers and limits") two limits come from
 a tier instead, and the service works both out itself, from entitlements it reads with its own key:
 
-| Limit         | Free   | Pro           | In place of                                           |
-| ------------- | ------ | ------------- | ----------------------------------------------------- |
-| Largest Image | 25 MB  | 25 MB         | The 10 MB cap (a PDF follows the same limit)          |
-| Image Storage | 500 MB | 5 GB a member | `IMAGE_MAX_BYTES_PER_OWNER`; no count cap on any tier |
+| Limit           | Free   | Pro           | In place of                                           |
+| --------------- | ------ | ------------- | ----------------------------------------------------- |
+| Largest Picture | 25 MB  | 25 MB         | The 10 MB cap (a PDF follows the same limit)          |
+| File Storage    | 500 MB | 5 GB a member | `IMAGE_MAX_BYTES_PER_OWNER`; no count cap on any tier |
 
 **Who pays.** A picture lives in its uploader's gallery, so storage is counted against the uploader, as it always
 was, and the two limits follow two rules:
 
-- **Image Storage is the gallery's own tier's, always** (`p:<account>`; a guest, `guest:<hash>`, is Free; a team's
+- **File Storage is the gallery's own tier's, always** (`p:<account>`; a guest, `guest:<hash>`, is Free; a team's
   gallery, `team:<id>`, is the team's, whoever uploads to it). The item an upload is for never changes it: the gallery is the uploader's in
   every app, so a bigger one lent by one item's owner would be storage charged to nobody.
-- **Largest Image is the better of two tiers:** the uploader's own and, when the upload is for an item, that item's
+- **A picture's largest size is the better of two tiers:** the uploader's own and, when the upload is for an item, that item's
   owner's (a person or a team), the larger number. Every tier takes 25 MB (owner, 2026-11-23), so today the two are
   the same; the rule stays so a tier could differ again.
-- **Who is lent the owner's Largest Image.** Only a caller who may add to the item: the app's api names the item's
+- **Who is lent the owner's a picture's largest size.** Only a caller who may add to the item: the app's api names the item's
   owner for a grant of `edit` or `participate` (the owner's own, a team member's, or a share link the owner made at
   that level) and for nothing else (`imageUploadAllowance`). A `view` grant, which is all a Community post's public
   link ever gives, lends nothing, and neither does an item in the Trash.
@@ -482,8 +482,8 @@ The refusals say what the limit is, for the editor to word:
 
 `GET /app/images?owner=` also answers `storage: { used, limit, maxImageBytes, owner }` with Pro on (the uploader's own
 tier: a gallery is one person's), which each app's `GET /api/images` passes on, and the image library draws as its
-storage meter: Storage and "312 MB of 500 MB", then "Each image up to 5 MB. Your images in every app count here.", and
-on Free a ProNote, "Free keeps 500 MB, each image up to 5 MB. Pro keeps 5 GB a member, up to 25 MB each." with See Pro
+storage meter: Storage and "312 MB of 500 MB", then "Each image up to 25 MB. Your images in every app and the files you upload count here.", and
+on Free a ProNote with See Pro
 (owner, 2026-11-22). With Pro off there is no `storage`.
 
 **What still uses the 10 MB cap.** An email's pictures and PDFs (liveplanner's Email to Board), a picture fetched by
@@ -493,7 +493,7 @@ person's limit is.
 
 **In the editors.** The server's refusal is drawn by one shared notice (`ImageLimitNotice`,
 `@liveworkspace/subscription-ui`): "This Image Is Over 25 MB" over "Free takes images up to 25 MB." with **Choose
-Another** and no offer (every tier takes the same), and "Image Storage Is Full" over "Your images are all safe. Delete some to upload more, or get 5 GB a member with Pro." with **Upgrade to Pro**
+Another** and no offer (every tier takes the same), and "File Storage Is Full" over "Your files are all safe. Delete some to upload more, or get 5 GB a member with Pro." with **Upgrade to Pro**
 and **Manage Images**. The offer is only for someone who may upgrade the owner named; anyone else reads the limit and
 nothing more. With Pro off the editors' messages are as they were.
 

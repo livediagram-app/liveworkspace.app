@@ -162,6 +162,7 @@ export const ORDER: readonly string[] = [
   'explorer/folders/default-folders',
   'explorer/personal-space',
   'explorer/team-spaces',
+  'explorer/uploaded-files',
   'explorer/image-gallery',
   'explorer/profile',
   'collaboration/teams',

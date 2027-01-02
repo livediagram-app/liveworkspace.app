@@ -25,7 +25,9 @@ import {
   type SharePreviewDoor,
 } from '@liveworkspace/media';
 import { PREVIEW_READER_PARAM, previewReaderKey } from '@liveworkspace/media/preview-reader';
+import { isApp, type App } from '@liveworkspace/index-client';
 import type { Env } from '../env';
+import { thumbnailOf } from '../files/routes';
 import { isRefused, reachItem, reachLink, type PreviewItem, type Reach } from './access';
 import { shareCardPng } from './share-card-png';
 import {
@@ -101,7 +103,7 @@ function svgResponse(
 }
 
 const subjectOf = (
-  item: PreviewItem,
+  item: AppPreviewItem,
   tabId: string | null,
   appearance: PreviewAppearance | null = null,
 ): Subject => ({
@@ -113,6 +115,10 @@ const subjectOf = (
   site: item.site,
   appearance,
 });
+
+// What an app draws: every item but an uploaded file.
+type AppPreviewItem = PreviewItem & { app: App };
+const isAppPreview = (item: PreviewItem): item is AppPreviewItem => isApp(item.app);
 
 // ---------- The Explorer's preview -------------------------------------------------------------------------------
 
@@ -139,6 +145,9 @@ async function itemPreview(request: Request, env: Env, url: URL, id: string, def
     : item.publicCode || item.site
       ? PREVIEW_PUBLIC_ITEM_CACHE
       : PREVIEW_ITEM_CACHE;
+  // A file's picture is the thumbnail made as it was uploaded; without one its card draws its sign (files.md).
+  if (!isAppPreview(item))
+    return thumbnailOf(env, id, cache, () => answer(404, PREVIEW_DENIED_CACHE));
   // The summary already says the first tab has nothing to draw: no call at all.
   if (item.empty && item.tabId === null) return answer(404, cache);
   const d = await drawing(env, subjectOf(item, item.tabId, appearance), defer);
@@ -161,6 +170,18 @@ async function shareDoor(
   const item = await reachLink(env, request, code);
   if (isRefused(item)) return refusedAnswer(item, PUBLIC_HEADERS);
   const isPublic = item.publicCode !== null;
+  // A file is drawn by no app: its link says its name, and its card is the brand's.
+  if (!isAppPreview(item)) {
+    if (door === 'card')
+      return new Response(JSON.stringify({ name: item.title } satisfies SharePreviewCard), {
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store',
+          ...PUBLIC_HEADERS,
+        },
+      });
+    return door === 'image.png' ? brandCard() : denied(PUBLIC_HEADERS);
+  }
   // A website's link: its picture goes as soon as a post's does, and says whether its tab is still there.
   const nothing = () =>
     item.site
@@ -215,7 +236,7 @@ const brandCard = () =>
     headers: { Location: BRAND_CARD_PATH, 'Cache-Control': BRAND_CARD_REDIRECT_CACHE },
   });
 
-async function shareCard(env: Env, item: PreviewItem, defer: Defer): Promise<Response> {
+async function shareCard(env: Env, item: AppPreviewItem, defer: Defer): Promise<Response> {
   const bucket = env.MEDIA;
   if (!bucket) return unavailable();
   const cache = item.publicCode !== null || item.site ? PUBLIC_LINK_CACHE : SHARE_CARD_CACHE;

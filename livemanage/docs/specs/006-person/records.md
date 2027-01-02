@@ -42,8 +42,10 @@ doesn't look for one or offer to merge.
 Everyone has a team, which groups them in the sidebar: New Person and Details ask for one (Thomas, 2027-01-01), and someone made
 in a team's space starts with its name. A file from before, or made through the API, may have none until Details is next
 saved. They also have a job role (picked from a list or typed, which suggests [journeys](journeys.md)), how they relate to you ("Reports to you") and since when, all optional. The team
-is typed, or picked from the teams you are in, which copies its name. It is only a label: it shares nothing with that team, and
-stays as it is when the team is renamed.
+is typed, or picked from the teams you are in, which copies its name. It is only a label: it shares nothing with that team, tells
+nobody in it, and stays as it is when the team is renamed.
+The teams offered are those your sign-in names, in the order [roles](journeys.md#suggestions) are. Your own space isn't a team, so it
+isn't one of them. Signed out, offline or in no team there are none to offer, and the field is plain typing with no list and no error.
 Until you add a photo their picture is their initials, on the colour of their file. Never a drawn face: one guesses at
 somebody (Thomas, 2027-01-01).
 

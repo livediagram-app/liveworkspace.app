@@ -1,7 +1,14 @@
 // Which index list each Explorer view reads, and which items still belong in it once a change is laid over
 // them. One request a page, at most LIST_PAGE items; never a request per row or folder.
 
-import type { App, IndexClient, Item, ItemFilters, Level } from '@liveworkspace/index-client';
+import type {
+  App,
+  IndexClient,
+  Item,
+  ItemFilters,
+  Level,
+  ItemApp,
+} from '@liveworkspace/index-client';
 import type { ExplorerView } from '../views';
 import type { ShownItem } from './overlay';
 import {
@@ -75,14 +82,15 @@ export function viewList(
   apps: readonly App[] | null = null,
 ): ViewList | null {
   const lensed = lens ? lens.matches : () => true;
+  const inSeveral = (app: ItemApp, among: readonly ItemApp[]) => among.includes(app);
   const several = !only && apps && apps.length > 1 ? apps : null;
   // With the lens's Opens in as well, both must hold: the apps in both.
   const allowed =
-    several && lens?.filters?.apps ? lens.filters.apps.filter((a) => several.includes(a)) : null;
+    several && lens?.filters?.apps ? lens.filters.apps.filter((a) => inSeveral(a, several)) : null;
   const narrowed = only
     ? (i: ShownItem) => i.app === only && lensed(i)
     : several
-      ? (i: ShownItem) => several.includes(i.app) && lensed(i)
+      ? (i: ShownItem) => inSeveral(i.app, several) && lensed(i)
       : lensed;
   const page = (cursor: string | null) => ({
     limit: LIST_PAGE,
@@ -103,7 +111,7 @@ export function viewList(
       const counts = counted && !cursor ? { counts: true } : {};
       const res = await client.listItems({ ...query, ...page(cursor), ...counts }, { signal });
       const kept = several
-        ? res.items.filter((i) => (allowed ?? several).includes(i.app))
+        ? res.items.filter((i) => inSeveral(i.app, allowed ?? several))
         : res.items;
       return {
         items: kept,

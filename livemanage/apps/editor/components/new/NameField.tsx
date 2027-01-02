@@ -21,6 +21,7 @@ export const NameField = ({
     id={id}
     value={value}
     found={matching(people, value)}
+    offers={people.length > 0}
     heading="From Your Teams"
     placeholder={people.length ? 'Type a name, or pick from your teams' : 'Type a name'}
     maxLength={120}

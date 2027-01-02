@@ -1,4 +1,6 @@
 import {
+  PDF_DECODER_WORKS,
+  PDF_EMSCRIPTEN_WORK,
   FEATHER_WORK,
   INTER_WORK,
   LUCIDE_WORK,
@@ -14,4 +16,7 @@ export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
   INTER_WORK,
   LUCIDE_WORK,
   FEATHER_WORK,
+  // The Explorer's file viewer's PDF decoders (packages/file-viewer).
+  ...PDF_DECODER_WORKS,
+  PDF_EMSCRIPTEN_WORK,
 ];

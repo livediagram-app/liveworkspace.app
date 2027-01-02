@@ -1,5 +1,6 @@
 // The verbs the CLI handles itself (blueprint CLI55): guides, the skill, the api escape hatch, and auth.
 
+import { readAnswer, type FileAnswer, type TextAnswer } from './answer';
 import { isApiTokenFormat } from '@liveworkspace/api-kit/api-token';
 import type { ApiClient } from '@liveworkspace/api-client';
 import type { CurrentTokenResponse } from '@liveworkspace/api-schema/api-tokens';
@@ -91,7 +92,7 @@ export async function callApi(
   { product, collection }: { product: Pick<CliProduct, 'name'>; collection: string },
   api: ApiClient,
   input: { method: string; path: string; body?: string },
-): Promise<{ text: string; status: number }> {
+): Promise<TextAnswer | FileAnswer> {
   const method = input.method.toUpperCase();
   const usage = (message: string, hint = `${product.name} api --help`) =>
     new CliError({ exit: EXIT.usage, code: 'usage', message, hint });
@@ -108,7 +109,7 @@ export async function callApi(
     );
   const body = input.body === undefined ? undefined : await inputReader(io)(input.body);
   const res = await api.fetch(path, { method, ...(body ? { body } : {}) });
-  return { text: await res.text(), status: res.status };
+  return readAnswer(res);
 }
 
 // A token from stdin (`--with-token`): never read from a terminal, and only an API token (`lwt_`, or an `lvd_` one

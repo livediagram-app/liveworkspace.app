@@ -103,14 +103,14 @@ correction: ElementOp | null, reason }`:
 
 Permitted fields on another's element:
 
-| Element                   | Fields                                                                                                      |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Any element carrying text | `label`, `richText` (`PARTICIPANT_TEXT_FIELDS`)                                                             |
-| `table`                   | also `cells`, only when every row keeps its length and the row count is unchanged                           |
-| `sticky`, `image`         | also `x`, `y` (finite), `width`, `height` (positive) (`PARTICIPANT_PLACE_FIELDS`, `isParticipantPlaceable`) |
-| `sticky`                  | also `fillColor`, `strokeColor`, `textColor`, `penTextColour` (`PARTICIPANT_STICKY_FIELDS`)                 |
-| `text` with `sizing` set  | also `width` and `height`: a text box that hugs its words follows them (SR10)                               |
-| `image`                   | also `imageId`, `naturalWidth`, `naturalHeight`, `alt`, `credit` (`PARTICIPANT_IMAGE_FIELDS`): its picture  |
+| Element                   | Fields                                                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Any element carrying text | `label`, `richText` (`PARTICIPANT_TEXT_FIELDS`)                                                                          |
+| `table`                   | also `cells`, only when every row keeps its length and the row count is unchanged                                        |
+| `sticky`, `image`         | also `x`, `y` (finite), `width`, `height` (positive) (`PARTICIPANT_PLACE_FIELDS`, `isParticipantPlaceable`)              |
+| `sticky`                  | also `fillColor`, `strokeColor`, `textColor`, `penTextColour` (`PARTICIPANT_STICKY_FIELDS`)                              |
+| `text` with `sizing` set  | also `width` and `height`: a text box that hugs its words follows them (SR10)                                            |
+| `image`                   | also `imageId`, `linkedFile`, `naturalWidth`, `naturalHeight`, `alt`, `credit` (`PARTICIPANT_IMAGE_FIELDS`): its picture |
 
 `addableOn(el)` (module-private): `sticky`, `text` and `image`. An own
 element's update must leave it addable, else `refused` (`not-holdable`).

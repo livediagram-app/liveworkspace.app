@@ -7,6 +7,7 @@ import type { DriveStoppedReason } from '@liveworkspace/drive';
 import { createAppDoors } from '../app-doors';
 import { createIndexApi } from '../index-api';
 import { environmentOf, googleConfig, publicOrigin, type Env } from '../env';
+import { createUploadedFiles } from '../uploaded-files';
 import { workerRasterise } from '../thumbnail';
 import type { OpenTarget } from '../open';
 import { Mirror, type SignalChange, type SpaceAdmin } from './mirror';
@@ -30,6 +31,7 @@ export class DriveMirror extends DurableObject<Env> {
       environment: environmentOf(env),
       index: createIndexApi(env),
       doors: createAppDoors(env),
+      files: createUploadedFiles(env),
       rasterise: workerRasterise,
       now: () => Date.now(),
     });

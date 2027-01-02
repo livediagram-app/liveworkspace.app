@@ -7,6 +7,11 @@
 // onDragOver / onDrop handlers to spread onto the
 // canvas <main>.
 
+import type { LinkedFile } from '@liveworkspace/element-model/linked-file';
+import {
+  droppedFile,
+  overWithFile,
+} from '@liveworkspace/workbench/components/linked-file/linked-file-drag';
 import type { DragEvent as ReactDragEvent, RefObject } from 'react';
 import type { ShapeKind } from '@livedesign/design';
 import { pointerToCanvas } from '@/lib/canvas';
@@ -44,6 +49,9 @@ type PaletteDropDeps = {
   // A Library item's tile (liveworkspace/docs/specs/006-media/libraries.md "Placing: a click or a drag"), by its id,
   // with the canvas point it was released at. Absent where nothing can be placed.
   onDropLibraryItem?: (id: string, at: { x: number; y: number }) => void;
+  // A file dragged out of the Explorer (liveworkspace/docs/specs/004-index/linked-files.md "Placing one"), with the canvas
+  // point it was released at. Absent where nothing can be placed.
+  onDropLinkedFile?: (file: LinkedFile, at: { x: number; y: number }) => void;
 };
 
 export function usePaletteDrop({
@@ -52,6 +60,7 @@ export function usePaletteDrop({
   wrapperRef,
   onDropFile,
   onDropLibraryItem,
+  onDropLinkedFile,
 }: PaletteDropDeps) {
   const onDragOver = (e: ReactDragEvent<HTMLElement>) => {
     // Something inside the canvas already took this drag (a folder in the Explorer panel taking a dragged
@@ -79,6 +88,7 @@ export function usePaletteDrop({
       e.dataTransfer.types.includes(ICON_DND_MIME) ||
       e.dataTransfer.types.includes(TECH_ICON_DND_MIME) ||
       e.dataTransfer.types.includes(STICKER_DND_MIME) ||
+      (onDropLinkedFile && overWithFile(e)) ||
       (onDropLibraryItem && e.dataTransfer.types.includes(LIBRARY_ITEM_DND_MIME))
     ) {
       e.preventDefault();
@@ -100,6 +110,14 @@ export function usePaletteDrop({
       const rect = wrapperRef.current?.getBoundingClientRect();
       if (!rect) return;
       onDropFile?.(file, pointerToCanvas(e.clientX, e.clientY, rect, viewportZoom));
+      return;
+    }
+    const linkedFile = onDropLinkedFile ? droppedFile(e) : null;
+    if (linkedFile) {
+      e.preventDefault();
+      const rect = wrapperRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      onDropLinkedFile?.(linkedFile, pointerToCanvas(e.clientX, e.clientY, rect, viewportZoom));
       return;
     }
     const libraryItem = onDropLibraryItem

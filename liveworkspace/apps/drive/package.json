@@ -20,6 +20,7 @@
     "@liveworkspace/app-doors": "workspace:*",
     "@liveworkspace/auth-client": "workspace:*",
     "@liveworkspace/drive": "workspace:*",
+    "@liveworkspace/files": "workspace:^",
     "@liveworkspace/index-app": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",
     "@liveworkspace/platform-kit": "workspace:*",

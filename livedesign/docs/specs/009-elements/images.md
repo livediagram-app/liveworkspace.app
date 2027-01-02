@@ -386,6 +386,23 @@ your image gallery: list_images lists the pictures you can place`). That keeps t
   be checked are kept, naming the items that use it, unless forced (`force: true`, `--force`), which leaves those
   elements showing a broken picture.
 
+## Linked files
+
+A file from the Explorer ([Linked files](../../../../liveworkspace/docs/specs/004-index/linked-files.md), Work Tracker 1709) is an image element with `linkedFile` in
+place of an `imageId`: the file's id, and what it was last seen as. Whose access shows it, what is drawn and how one is
+chosen are the platform's; here:
+
+- **On a page** a photo looks like any image and crops and masks as one; any other file is a frame with its name row. Gone, a
+  photo gains the name row too. It lands in step with the page's width.
+- **Placing.** Dragged from the Explorer panel, or **File** beside Embed File in the palette's **Media** and its Search.
+- **Its toolbar** leads with **Open File** and **Replace**, then More and Delete; the rest is under More. A double-click opens
+  the file.
+- Contents and a prototype's screens draw the thumbnail for whoever can have it.
+- **Who.** Whoever may place a picture may place one, and whoever may swap a picture ("Locked images") may replace its file.
+  Opening it takes access to the file and nothing here.
+- It takes no File Storage and no `image_refs` row, and Select Image, Remove Background and Remove Image don't apply to it.
+  Choosing a gallery picture for the element lets the link go.
+
 ## Out of scope
 
 - **Metadata on every format.** The media service strips PNG, WebP and GIF metadata as it does a JPEG's (liveworkspace/docs/specs/006-media/media.md "Uploads"): eXIf, text and XMP chunks, WebP's EXIF and XMP, GIF comments and XMP, keeping only what draws. A file whose structure doesn't hold is stored as sent.

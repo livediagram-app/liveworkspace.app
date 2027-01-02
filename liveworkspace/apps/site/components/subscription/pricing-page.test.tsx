@@ -171,8 +171,8 @@ describe('the pricing page, signed out', () => {
     expect(table.querySelectorAll('[data-limit-row]')).toHaveLength(
       LIMIT_ROWS.filter((row) => row.compared !== false).length,
     );
-    // Largest Image is the same on every tier, so it is not compared (owner, 2026-11-23).
-    expect(table.querySelector('[data-limit-row="imageMaxBytes"]')).toBeNull();
+    // Largest File is the same on every tier, so it is not compared.
+    expect(table.querySelector('[data-limit-row="fileMaxBytes"]')).toBeNull();
     // Google Drive sync is Pro's on every space (Work Tracker 2069): Free, then Pro.
     const drive = table.querySelector('[data-limit-row="driveSync"]') as HTMLElement;
     expect(

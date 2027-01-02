@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import type { Item } from '@liveworkspace/index-client';
+import type { Item, App } from '@liveworkspace/index-client';
 import {
   appOfUrl,
   arrival,
@@ -20,7 +20,8 @@ import {
   startHref,
 } from './host';
 
-const item = (over: Partial<Item>): Item => ({ id: 'p1', app: 'liveplanner', ...over }) as Item;
+const item = (over: Partial<Item>) =>
+  ({ id: 'p1', app: 'liveplanner', ...over }) as Item & { app: App };
 
 describe('which app the person came from', () => {
   it('reads ?from= first, then the referrer; from anywhere else (liveworkspace.app itself) it is in no app', () => {

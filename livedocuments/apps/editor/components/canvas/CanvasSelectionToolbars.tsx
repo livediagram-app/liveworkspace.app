@@ -1,3 +1,5 @@
+import { linkedFileIn } from '@liveworkspace/element-model/linked-file';
+import { LinkedFileActions } from '@liveworkspace/workbench/components/linked-file/linked-file-face';
 import { useCallback } from 'react';
 import { useViewportOf } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import type { View } from '@liveworkspace/workbench/lib/viewport-store';
@@ -17,7 +19,8 @@ import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
 // The floating multi-selection toolbar (docs/specs/008-canvas/canvas-and-palette.md), riding a sibling wrapper
 // that mirrors the canvas transform so it counter-scales with zoom and floats over the selection. A single
 // selected element has no toolbar in livedocuments ("Selection popover"): what it held is in the element menu,
-// opened by a right-click or a long-press.
+// opened by a right-click or a long-press. A linked file is the one that has (liveworkspace/docs/specs/004-index/
+// linked-files.md "Selected"): what it is selected for is the file.
 
 // What the toolbar reads while it is not drawn: never drawn, so any fixed view will do.
 const RESTING_VIEW: View = { zoom: 1, offset: { x: 0, y: 0 } };
@@ -32,23 +35,56 @@ export function CanvasSelectionToolbars({
   props: CanvasProps;
   selectionInput: CanvasSelectionInput;
 }) {
-  const { multiToolbarBounds, showMultiToolbar } = useCanvasSelectionView(
-    selectionInput,
-    props.activeTabId ?? '',
-  );
+  const {
+    selected,
+    selectionBounds,
+    selectedLocked,
+    showPopover,
+    multiToolbarBounds,
+    showMultiToolbar,
+  } = useCanvasSelectionView(selectionInput, props.activeTabId ?? '');
+  const linkedFile = showPopover && selected ? linkedFileIn(selected) : null;
+  const showing = showMultiToolbar || linkedFile !== null;
   const multiSelectedIds = useSelectionOf(multiOf);
   // The toolbar mirrors the canvas transform, so it follows the view, but only while it shows:
   // otherwise a zoom renders none of this (docs/specs/008-canvas/blueprints/viewport-store.md).
   const { zoom: viewportZoom, offset: viewportOffset } = useViewportOf(
-    useCallback((v: View) => (showMultiToolbar ? v : RESTING_VIEW), [showMultiToolbar]),
+    useCallback((v: View) => (showing ? v : RESTING_VIEW), [showing]),
   );
   // While a selection is moved, resized or reshaped the toolbar stands down and stops measuring
   // (docs/specs/008-canvas/canvas-performance.md); it comes back at the new place when it ends.
   const multiStale = selectionMoving(useCanvasGesture());
   const { elements, readOnly, canvasTool, onOpenMultiContextMenu } = props;
   const editor = useOptionalEditorContext();
+  const overlay = {
+    transform: `scale(${viewportZoom}) translate(${viewportOffset.x}px, ${viewportOffset.y}px)`,
+    opacity: multiStale ? 0 : 1,
+    visibility: multiStale ? 'hidden' : 'visible',
+    transition:
+      'opacity var(--transition-duration-micro) ease, visibility var(--transition-duration-micro) ease',
+  } as const;
   return (
     <>
+      {selected && linkedFile && selectionBounds && canvasTool !== 'spotlight' ? (
+        <div
+          className="pointer-events-none absolute inset-0 z-[var(--z-overlay)] origin-center"
+          style={overlay}
+        >
+          <FloatingToolbar
+            bounds={selectionBounds}
+            canvasOffset={viewportOffset}
+            zoom={viewportZoom}
+            suspended={multiStale}
+          >
+            <LinkedFileActions
+              elementId={selected.id}
+              file={linkedFile}
+              canReplace={!!props.imageContext?.onOpenPicker}
+              onDelete={readOnly || selectedLocked ? undefined : editor?.deleteSelected}
+            />
+          </FloatingToolbar>
+        </div>
+      ) : null}
       {/* Marquee multi-selection toolbar — floats over the selection's union
           bounds (above, or below when there's no room) instead of pinning to
           the top of the screen. Rides
@@ -60,13 +96,7 @@ export function CanvasSelectionToolbars({
       {showMultiToolbar && multiToolbarBounds && canvasTool !== 'spotlight' ? (
         <div
           className="pointer-events-none absolute inset-0 z-[var(--z-overlay)] origin-center"
-          style={{
-            transform: `scale(${viewportZoom}) translate(${viewportOffset.x}px, ${viewportOffset.y}px)`,
-            opacity: multiStale ? 0 : 1,
-            visibility: multiStale ? 'hidden' : 'visible',
-            transition:
-              'opacity var(--transition-duration-micro) ease, visibility var(--transition-duration-micro) ease',
-          }}
+          style={overlay}
         >
           <FloatingToolbar
             bounds={multiToolbarBounds}

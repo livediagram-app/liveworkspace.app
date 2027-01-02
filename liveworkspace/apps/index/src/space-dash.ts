@@ -36,6 +36,7 @@ import {
   type SpaceDashLinkLevel,
   type SpaceDashLinks,
   type SpaceDashTrash,
+  FILE_APP,
 } from '@liveworkspace/index-client';
 import {
   archivesOf,
@@ -174,6 +175,20 @@ export function buildSpaceActivityQuery(
         ORDER BY y.occurred_at DESC, y.id DESC LIMIT ${SPACE_DASH_EVENTS_PER_ITEM})
     ORDER BY e.occurred_at DESC, e.id DESC LIMIT ${SPACE_DASH_ACTIVITY_MAX}`;
   return { sql, args: [...scan.args, ACTIVITY_TYPES] };
+}
+
+/** The files the scopes hold and their bytes, for the File Storage card: whichever app is picked, since the storage is
+ *  the space's. Files alone are walked, live through `items_live_app` and trashed through `items_trash`. */
+export function buildStoredFilesQuery(scopes: readonly string[]): BuiltQuery {
+  const held = (
+    index: string,
+    trashed: string,
+  ) => `SELECT x.summary FROM items x INDEXED BY ${index}
+    WHERE x.scope IN (SELECT value FROM json_each(?)) AND x.app = '${FILE_APP}' AND x.trashed_at IS ${trashed}`;
+  const sql = `SELECT COUNT(*) AS n, COALESCE(SUM(json_extract(summary, '$.file.size')), 0) AS bytes FROM (
+    ${held('items_live_app', 'NULL')} UNION ALL ${held('items_trash', 'NOT NULL')})`;
+  const list = JSON.stringify(scopes);
+  return { sql, args: [list, list] };
 }
 
 /** The Trash's scopes (its Trash tab's: a person's own and Archived, a team's) counted one past the cap through
@@ -377,6 +392,7 @@ export async function readSpaceDash(
     buildPinsQuery(person, now, app, scopeList),
     buildMostUsedQuery(person, { app, scopes: [...scopeList], limit: SPACE_DASH_USED_MAX }, now),
     buildArchivedCountQuery(archivesOf(person.id, scopeList), app),
+    buildStoredFilesQuery(trashScopes),
   ];
   const answers = await db.batch(queries.map((q) => db.prepare(q.sql).bind(...q.args)));
   const count = (i: number) =>
@@ -403,6 +419,7 @@ export async function readSpaceDash(
   const linkRows = (answers[10] as D1Result<LinkRow>).results;
   const liveRows = (answers[11] as D1Result<LiveNowRow>).results;
   const pinRows = (answers[12] as D1Result<ItemRow>).results;
+  const stored = (answers[15] as D1Result<{ n: number; bytes: number }>).results[0];
   const usedRows = (answers[13] as D1Result<ItemRow & { use_opens: number }>).results;
   // Each item once, decorated as the lists' are: a row the person cannot reach is dropped.
   const rows = new Map<string, ItemRow>();
@@ -450,6 +467,7 @@ export async function readSpaceDash(
     }),
     // Calls (owner, 2026-12-13): the live calls on the items this answer holds, one bounded statement.
     calls: await liveCallsOf(ctx.env, [...items.keys()], now),
+    files: { count: stored?.n ?? 0, bytes: stored?.bytes ?? 0 },
   };
 }
 

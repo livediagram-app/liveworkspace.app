@@ -29,11 +29,11 @@ const what = (changes: ReturnType<typeof lapsedChanges>, key: string) =>
   changes.find((change) => change.key === key)?.what;
 
 describe('lapsedChanges', () => {
-  it('says Pro’s pooled limits, Image Storage among them, were a member’s', () => {
+  it('says Pro’s pooled limits, File Storage among them, were a member’s', () => {
     for (const space of [mine(), garden()]) {
       const changes = lapsedChanges(space);
       expect(what(changes, 'images')).toBe(
-        '500 MB again, down from 5 GB a member. Every image stays.',
+        '500 MB again, down from 5 GB a member. Every file stays.',
       );
       expect(what(changes, 'runs')).toContain('down from 2,000 a member.');
       // Rules have no limit on either plan now.

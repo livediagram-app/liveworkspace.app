@@ -1,4 +1,6 @@
 import {
+  PDF_DECODER_WORKS,
+  PDF_WASM,
   FEATHER_WORK,
   LUCIDE_WORK,
   RESVG_WORKS,
@@ -38,7 +40,7 @@ export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
     licence: 'MIT OR NCSA',
     carrier: 'WebAssembly modules compiled with Emscripten',
     homepage: 'https://github.com/emscripten-core/emscripten',
-    trigger: { assets: new RegExp(`${WEBP_WASM.source}|${ORT_WASM.source}`) },
+    trigger: { assets: new RegExp(`${WEBP_WASM.source}|${ORT_WASM.source}|${PDF_WASM.source}`) },
     texts: text('emscripten-3.1.28-LICENSE.txt'),
   },
   // An SVG renderer a Worker may bundle: resvg 0.34 and its rasteriser, compiled by resvg-js 2.6.2. No livehuddle
@@ -69,4 +71,6 @@ export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
   },
   LUCIDE_WORK,
   FEATHER_WORK,
+  // The Explorer's file viewer's PDF decoders (packages/file-viewer).
+  ...PDF_DECODER_WORKS,
 ];

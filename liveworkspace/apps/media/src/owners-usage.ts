@@ -17,6 +17,7 @@ import {
 } from '@liveworkspace/subscription';
 import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import type { Env } from './env';
+import { UPLOAD_HOLD_MS } from './files/store';
 import { badRequest, json, notFound } from './http';
 import { formsOf, galleryFrom, type OwnSpaceRow } from './own-space/gallery';
 
@@ -70,8 +71,12 @@ async function ownSpacesOf(env: Env, scopes: readonly OwnerScope[]): Promise<Own
   return results;
 }
 
-export const STORED_SQL = `SELECT owner, COALESCE(SUM(byte_size), 0) AS held FROM images
-  WHERE owner IN (SELECT value FROM json_each(?)) GROUP BY owner`;
+export const STORED_SQL = `SELECT owner, SUM(held) AS held FROM (
+    SELECT owner, SUM(byte_size) AS held FROM images
+     WHERE owner IN (SELECT value FROM json_each(?1)) GROUP BY owner
+    UNION ALL SELECT owner, SUM(byte_size) FROM files
+     WHERE owner IN (SELECT value FROM json_each(?1)) AND (state <> 'uploading' OR created_at > ?2) GROUP BY owner)
+  GROUP BY owner`;
 export const RECORDED_SQL = `SELECT owner, COUNT(*) AS held FROM walkthroughs
   WHERE owner IN (SELECT value FROM json_each(?)) GROUP BY owner`;
 
@@ -99,7 +104,10 @@ export async function handleOwnersUsage(
   const among = (pick: (h: Holds) => readonly string[]) =>
     JSON.stringify([...new Set(holds.flatMap((h) => (h ? pick(h) : [])))]);
   const [images, walkthroughs] = await env.MEDIA_DB.batch<{ owner: string; held: number }>([
-    env.MEDIA_DB.prepare(STORED_SQL).bind(among((h) => h.pictures)),
+    env.MEDIA_DB.prepare(STORED_SQL).bind(
+      among((h) => h.pictures),
+      Date.now() - UPLOAD_HOLD_MS,
+    ),
     env.MEDIA_DB.prepare(RECORDED_SQL).bind(among((h) => h.recorders)),
   ]);
   const stored = new Map(images!.results.map((row) => [row.owner, row.held]));

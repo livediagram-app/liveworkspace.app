@@ -139,7 +139,7 @@ describe('what an editor says and sends', () => {
       'This image is over 5 MB, the largest that can be uploaded here.',
     );
     expect(imageLimitSentence(FULL)).toBe(
-      'Image storage is full. Delete some images to upload more.',
+      'File storage is full. Delete some files to upload more.',
     );
   });
 });
@@ -193,10 +193,10 @@ describe('ImageLimitNotice: storage full', () => {
     const notice = screen.getByRole('status');
     await waitFor(() =>
       expect(notice.textContent).toContain(
-        'Your images are all safe. Delete some to upload more, or get 5 GB a member with Pro.',
+        'Your files are all safe. Delete some to upload more, or get 5 GB a member with Pro.',
       ),
     );
-    expect(notice.textContent).toContain('Image Storage Is Full');
+    expect(notice.textContent).toContain('File Storage Is Full');
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
       'Upgrade to Pro',
       'Manage Images',
@@ -218,7 +218,7 @@ describe('ImageLimitNotice: storage full', () => {
       page(<ImageLimitNotice refusal={FULL} onManageImages={() => {}} />, 'none'),
     );
     const notice = screen.getByRole('status');
-    expect(notice.textContent).toContain('Your images are all safe. Delete some to upload more.');
+    expect(notice.textContent).toContain('Your files are all safe. Delete some to upload more.');
     expect(notice.textContent).not.toContain('with Pro');
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Manage Images']);
     unmount();

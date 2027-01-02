@@ -35,6 +35,14 @@ describe('isGalleryImageId', () => {
 });
 
 describe('imageRefIds', () => {
+  it('leaves out a linked file, whose bytes are never the document’s to hold', () => {
+    const linked = {
+      ...image(null),
+      linkedFile: { id: 'file_1', name: 'Roof.jpg', group: 'image' },
+    };
+    expect(imageRefIds([linked, image('a')])).toEqual(['a']);
+  });
+
   it('returns the distinct gallery ids of image elements in document order', () => {
     expect(imageRefIds([image('b'), image('a'), image('b')])).toEqual(['b', 'a']);
   });

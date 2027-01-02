@@ -21,9 +21,10 @@ const PRODUCTS = [
 ];
 const SKIPPED = new Set(['node_modules', 'out', 'dist', '.next', '.open-next', '.wrangler', 'e2e']);
 
-// Answers that never draw an avatar, so their own locked-down CSP stays: an SVG picture on its own, and a
-// knowledgebase's public site, which names a writer at most (publishing.md: never an avatar).
+// Answers that never draw an avatar, so their own locked-down CSP stays: an SVG picture on its own, an
+// uploaded file's bytes, and a knowledgebase's public site, which names a writer at most (publishing.md: never an avatar).
 const NO_AVATARS = [
+  'liveworkspace/apps/media/src/files/routes.ts',
   'liveworkspace/apps/media/src/previews/routes.ts',
   'liveknowledge/apps/api/src/publishing/embed-pictures.ts',
   'liveknowledge/apps/api/src/publishing/public-media.ts',

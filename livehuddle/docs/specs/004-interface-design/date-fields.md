@@ -19,8 +19,8 @@ field grid on an iPad) the field ran past the panel's edge and pushed the page s
 - **Default, everywhere.** The shared theme (`@liveworkspace/tailwind-config`) gives every date and
   time field no minimum width and a maximum of its container, so a field does nothing to fit.
 - **On touch WebKit** (iOS and iPadOS) the native pill is dropped: the field draws with its own
-  border, padding and type like any text field, the value sits left-aligned, and an empty field keeps
-  one line's height. Tapping still opens the system date picker.
+  border, padding and type like any text field, the value sits left-aligned and centred in
+  the box's height, whether the height comes from padding or is fixed, and an empty field keeps one line's height. Tapping still opens the system date picker.
 - **Desktop browsers** keep their native look and calendar icon.
 - In the base layer, so a field's own utilities still win.
 

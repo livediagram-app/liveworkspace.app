@@ -168,7 +168,7 @@ describe('each app’s rows on every page’s first load', () => {
 });
 
 describe('Pro in the Explorer’s first load', () => {
-  it('the upload ceiling reads Largest Image alone, not the whole limits table', () => {
+  it('the upload ceiling reads a picture’s own ceiling alone, not the whole limits table', () => {
     // The gallery's upload check is on the Explorer's first load: importing TIER_LIMITS there put the table (about
     // 0.5 KiB gzipped) on it for one number (packages/subscription/src/image-sizes.ts).
     const src = readFileSync(

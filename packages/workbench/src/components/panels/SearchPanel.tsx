@@ -1,9 +1,10 @@
 'use client';
 
+import { fileHref } from '@liveworkspace/explorer/files';
 import { appLabel, everyAppResults, useItemSearch } from '@liveworkspace/explorer/item-search';
 import { useBlogSearch } from '@liveworkspace/explorer/blog-search';
 import type { IconPrim } from '@liveworkspace/icons';
-import type { App, IndexClient } from '@liveworkspace/index-client';
+import { type App, type IndexClient, isApp, type ItemApp } from '@liveworkspace/index-client';
 import {
   CloseIcon,
   isComposingKey,
@@ -197,7 +198,7 @@ export type PanelSearchInput<Tab, Add, Own> = Pick<
 > & {
   query: string;
   workspaceItems?:
-    readonly { id: string; title: string; app: App; sharedVia: string | null }[] | undefined;
+    readonly { id: string; title: string; app: ItemApp; sharedVia: string | null }[] | undefined;
   blogItems?: readonly BlogSearchItem[] | undefined;
 };
 
@@ -438,8 +439,12 @@ export function createSearchPanel<
         onSelectElement(item.tabId, item.elementId);
       else if (item.kind === 'palette' && onAddPaletteItem) onAddPaletteItem(item.add);
       else if (item.kind === 'command' && onRunCommand) onRunCommand(item.id);
-      else if (item.kind === 'workspace' && onSelectWorkspaceItem) onSelectWorkspaceItem(item);
-      else onSelectOwn?.(picked);
+      else if (item.kind === 'workspace') {
+        const { app } = item;
+        // A file opens on its own page, in a tab of its own, so what is open here stays.
+        if (!isApp(app)) window.open(fileHref(item), '_blank', 'noopener');
+        else onSelectWorkspaceItem?.({ ...item, app });
+      } else onSelectOwn?.(picked);
       events.selected(titleCaseType(picked.kind));
       onClose();
     };
@@ -707,7 +712,7 @@ export function createSearchPanel<
 }
 
 /** The app a result from every app opens in, by name in the app's own colour. */
-function AppWord({ app }: { app: App }) {
+function AppWord({ app }: { app: ItemApp }) {
   const { name, accent, deep } = appLabel(app);
   return (
     <span

@@ -167,8 +167,64 @@ describe('on a desktop', () => {
   });
 });
 
+// livemanage has no palette, so its own top row keeps Share and the account (phone-apps-drawer.md "The rule", 2).
+describe('on a phone, in an app that keeps the actions in its own row', () => {
+  const row = () => document.querySelector<HTMLElement>('[data-corner-actions][data-phone-row]')!;
+
+  it('draws Share and the account there, the drawer keeping its own', async () => {
+    phone(true);
+    const onOpenShare = vi.fn();
+    editor({ corner: { phoneRow: true, onOpenShare } });
+    fireEvent.click(within(row()).getByRole('button', { name: 'Share, Shared and Team' }));
+    expect(onOpenShare).toHaveBeenCalledOnce();
+    expect(within(row()).getByText('Account control')).toBeTruthy();
+    await openApps();
+    expect(tileNames()).toContain('share');
+  });
+
+  it('has no Share for someone who may not share', () => {
+    phone(true);
+    editor({ corner: { phoneRow: true, showShare: false } });
+    expect(within(row()).queryByRole('button')).toBeNull();
+    expect(within(row()).getByText('Account control')).toBeTruthy();
+  });
+
+  it('changes nothing from the phone breakpoint up', () => {
+    phone(false);
+    const { container } = editor({ corner: { phoneRow: true } });
+    expect(row()).toBeNull();
+    expect(container.querySelectorAll('[data-corner-actions]')).toHaveLength(1);
+  });
+
+  it('stands the wordmark in the logo’s own button where the app asks for it', () => {
+    phone(true);
+    render(
+      withAuth(
+        signedIn,
+        <ExplorerMenuButtons
+          app="livemanage"
+          open={false}
+          onToggle={() => {}}
+          itemId="p1"
+          phoneWordmarkClassName="a-word"
+        />,
+      ),
+    );
+    const logo = screen.getByRole('button', { name: 'Apps' });
+    expect(logo.querySelector('[data-logotype]')?.textContent).toContain('livemanage');
+    expect(logo.querySelector('[data-logotype]')?.className).toContain('a-word');
+    expect(logo.className).toContain('h-11');
+  });
+});
+
 describe('on a phone', () => {
   beforeEach(() => phone(true));
+
+  it('has the mark alone unless an app asks for its wordmark', () => {
+    editor();
+    expect(document.querySelector('[data-phone-logo] [data-logotype]')).toBeNull();
+    expect(document.querySelector('[data-phone-row]')).toBeNull();
+  });
 
   it('puts the logo alone in the menu card, named Apps, opening the drawer and never the Explorer panel', async () => {
     document.documentElement.style.setProperty('--corner-card-room', '120px');

@@ -27,7 +27,6 @@ import { useExtras } from './extras';
 import { useHostExtras } from './host';
 import { PaneHeader } from './PaneHeader';
 import { quoted } from '../quoted';
-import { AppMark } from './badges';
 import { deletesIn } from './file-marks';
 import { FileCard } from './FileCard';
 import { RowThumb } from './rows';
@@ -45,6 +44,7 @@ import {
   trashSpace,
 } from './trash-days';
 import { useTrashTier } from './trash-tier';
+import { ItemMark } from '../files/FileSign';
 
 /** The list's own header: how many it holds, how many leave soon, and what there is to do with them all. */
 function TrashListHeader({
@@ -189,7 +189,7 @@ const TrashRow = memo(function TrashRow({
       <RowThumb item={item} />
       <div className="min-w-[10rem] flex-1">
         <p className="flex min-w-0 items-center gap-1.5">
-          <AppMark app={item.app} size={14} />
+          <ItemMark item={item} size={14} />
           <span className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
             {name}
           </span>

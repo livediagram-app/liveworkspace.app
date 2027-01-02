@@ -4,8 +4,9 @@
 // app's key and name, the same pair the app pushes with.
 
 import { pooled } from '@liveworkspace/api-kit/pooled';
-import { INDEX_APP_HEADER, type App } from '@liveworkspace/index-client';
+import { FILE_APP, INDEX_APP_HEADER, type App, type ItemApp } from '@liveworkspace/index-client';
 import { APP_CALL_TIMEOUT_MS } from './config';
+import { dropFile } from './files/media';
 import { appKey, appOrigin, type Env } from './env';
 
 export type AppCallResult = { ok: true } | { ok: false; error: string };
@@ -41,14 +42,18 @@ async function sendToApp(
   }
 }
 
+/** A call to an item's app. A file has none: its bytes are the media service's, which drops them as an app drops a purged
+ *  item's content; whatever else an app would be told of it, nobody needs to hear. */
 export async function callApp(
   env: Env,
-  app: App,
+  app: ItemApp,
   method: 'POST' | 'PUT' | 'DELETE',
   path: string,
   body?: unknown,
   timeoutMs = APP_CALL_TIMEOUT_MS,
 ): Promise<AppCallResult> {
+  if (app === FILE_APP)
+    return method === 'DELETE' ? dropFile(env, path.slice('/items/'.length)) : { ok: true };
   const res = await sendToApp(env, app, method, path, body, timeoutMs);
   if (!(res instanceof Response)) return { ok: false, error: res.error };
   // The body isn't needed; release it.

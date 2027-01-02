@@ -4,24 +4,26 @@ Derived from [one-explorer.md "The editors' panel: Home's dashboard"](../one-exp
 (Work Tracker 2057, over 1858, 2039, 2042 and 2053). The spec decides; this file only adds engineering precision. Paths
 are relative to the repository root.
 
-| File                                                      | Role                                                                                                                                   |
-| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/explorer/src/panel/ExplorerPanel.tsx`           | the providers, This <Kind> (`CurrentItem` or `LocalCurrentItem`), `navigate` to the full Explorer, the scroll and the foot             |
-| `packages/explorer/src/panel/PanelDashboard.tsx`          | This <Kind>'s card, Comments Here and Here Now, the header's doors, the heading line, and `HomeDashboard` with its `host`              |
-| `packages/explorer/src/panel/PanelWidgetMenu.tsx`         | a dashboard widget's menu: its rows over `HomeDashApi`, and where the focus goes after                                                 |
-| `packages/explorer/src/explorer/home/dash-host.ts`        | `HomeDashHost`, all the panel may ask to differ, and `HomeDashApi`, the changes a menu makes                                           |
-| `packages/explorer/src/explorer/home/HomeDashboard.tsx`   | the one dashboard, Home's and the panel's                                                                                              |
-| `packages/explorer/src/explorer/home/useHomeLayout.ts`    | the one layout: read, saved in order, the draft, a guest's from this browser                                                           |
-| `packages/explorer/src/explorer/home/useHomeDash.ts`      | Home's dashboard read, the layout stamped with when its read began (`LayoutRead`)                                                      |
-| `packages/explorer/src/explorer/home/LayoutBar.tsx`       | Edit Layout's bar: in the panel, Edit Widgets in the header's slot                                                                     |
-| `packages/explorer/src/panel/PanelNew.tsx`                | New <Kind>, first in the header's slot, not drawn without `canCreate` or while arranging                                               |
-| `packages/explorer/src/panel/PanelOpenExplorer.tsx`       | Open Explorer after it: a link to `explorerItemHrefHere(currentId)` (liveworkspace.app's Explorer)                                     |
-| `packages/explorer/src/panel/widget-menu-kit.ts`          | `PanelWidgetMenuKit`: the shape of the workbench's widget menu and opener each editor hands in                                         |
-| `packages/workbench/src/components/widget-menu/`          | `WidgetMenu`, `useWidgetMenuOpener` and `EXPLORER_PANEL_WIDGET_MENU`, the one widget menu (liveworkspace 011-workbench/widget-menu.md) |
-| `packages/explorer/src/panel/header-slot.tsx`             | `ExplorerPanelHeaderSlot`, which each editor puts among its `headerActions`, and `usePanelHeaderSlot`                                  |
-| `packages/explorer/src/panel/PanelInboxLink.tsx`          | the foot's Inbox link and its count (`inboxBadge`)                                                                                     |
-| `packages/explorer/src/explorer/space-dash/ItemCards.tsx` | Comments Here (`commentsHere`) and Here Now (`useLiveCall` and the every-space Dashboard's live rows)                                  |
-| `<app>/apps/editor/components/panels/Explorer.tsx`        | each editor's MovablePanel: `ExplorerPanelHeaderSlot` first in `headerActions`; `widgetMenu={EXPLORER_PANEL_WIDGET_MENU}`; the foot    |
+| File                                                           | Role                                                                                                                                   |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/explorer/src/panel/ExplorerPanel.tsx`                | the providers, This <Kind> (`CurrentItem` or `LocalCurrentItem`), `navigate` to the full Explorer, the scroll and the foot             |
+| `packages/explorer/src/panel/PanelDashboard.tsx`               | This <Kind>'s card, Comments Here and Here Now, the header's doors, the heading line, and `HomeDashboard` with its `host`              |
+| `packages/explorer/src/panel/PanelWidgetMenu.tsx`              | a dashboard widget's menu: its rows over `HomeDashApi`, and where the focus goes after                                                 |
+| `packages/explorer/src/explorer/home/dash-host.ts`             | `HomeDashHost`, all the panel may ask to differ, and `HomeDashApi`, the changes a menu makes                                           |
+| `packages/explorer/src/explorer/home/HomeDashboard.tsx`        | the one dashboard, Home's and the panel's                                                                                              |
+| `packages/explorer/src/explorer/home/useHomeLayout.ts`         | the one layout: read, saved in order, the draft, a guest's from this browser                                                           |
+| `packages/explorer/src/explorer/home/useHomeDash.ts`           | Home's dashboard read, the layout stamped with when its read began (`LayoutRead`)                                                      |
+| `packages/explorer/src/explorer/home/LayoutBar.tsx`            | Edit Layout's bar: in the panel, Edit Widgets in the header's slot                                                                     |
+| `packages/explorer/src/panel/PanelNew.tsx`                     | New <Kind>, first in the header's slot, not drawn without `canCreate` or while arranging                                               |
+| `packages/explorer/src/panel/PanelOpenExplorer.tsx`            | Open Explorer after it: a link to `explorerItemHrefHere(currentId)` (liveworkspace.app's Explorer)                                     |
+| `packages/explorer/src/panel/PanelUpload.tsx`                  | Upload Files, the arrow alone, between New and Open Explorer; not drawn until the page knows who is there                              |
+| `packages/workbench/src/hooks/persistence/useExplorerFiles.ts` | each editor's `files` for the panel, Manage Files and the uploads panel's floor                                                        |
+| `packages/explorer/src/panel/widget-menu-kit.ts`               | `PanelWidgetMenuKit`: the shape of the workbench's widget menu and opener each editor hands in                                         |
+| `packages/workbench/src/components/widget-menu/`               | `WidgetMenu`, `useWidgetMenuOpener` and `EXPLORER_PANEL_WIDGET_MENU`, the one widget menu (liveworkspace 011-workbench/widget-menu.md) |
+| `packages/explorer/src/panel/header-slot.tsx`                  | `ExplorerPanelHeaderSlot`, which each editor puts among its `headerActions`, and `usePanelHeaderSlot`                                  |
+| `packages/explorer/src/panel/PanelInboxLink.tsx`               | the foot's Inbox link and its count (`inboxBadge`)                                                                                     |
+| `packages/explorer/src/explorer/space-dash/ItemCards.tsx`      | Comments Here (`commentsHere`) and Here Now (`useLiveCall` and the every-space Dashboard's live rows)                                  |
+| `<app>/apps/editor/components/panels/Explorer.tsx`             | each editor's MovablePanel: `ExplorerPanelHeaderSlot` first in `headerActions`; `widgetMenu={EXPLORER_PANEL_WIDGET_MENU}`; the foot    |
 
 EP1. The panel has no widget, layout or default of its own. `PanelDashboard` renders `HomeDashboard` with a `host`:
 `openId`, `singleBelow` (`PANEL_SINGLE_BELOW`, 800), the header's `slot`, `start` (Edit Widgets) and `hint`, `arrange`
@@ -85,6 +87,10 @@ EP4c. Edit Widgets (Work Tracker 2053) is Home's `LayoutBar` in the header's slo
 column as in two. In the panel Escape is taken on the window's capture, ahead of the popover's own, unless Add Widget, a
 drag (`[data-dragging]`) or a widget menu is open.
 
+EP4d. Files ([files-in-the-explorer.md](files-in-the-explorer.md)): the panel is one drop target for `HOME_PLACE`, and `UploadsCorner` is
+mounted beside `MovablePanel`, never in it, so closing the Explorer keeps the uploads. `MOVABLE_PANEL_INSIDE` names
+`[data-uploads]`, so a press on them leaves the panel open.
+
 EP5. On a phone's sheet (`layout="sheet"`) the dashboard is Home's phone look with no Edit Widgets, and the header's
 controls are 44 px. A phone opens no panel today (phone-apps-drawer.md), so the sheet is the form a narrow host would draw.
 
@@ -119,6 +125,7 @@ own widgets' chunks as on Home. The dashboard adds no request beside Home's one 
 | `packages/explorer/src/panel/ExplorerPanel.test.tsx`          | no rail, This <Kind> and Share, the Inbox doors, the current card, Offline's card, returns                                                                                                               |
 | `packages/explorer/src/panel/PanelDashboard.test.tsx`         | Home's layout drawn, an edit in each place showing in the other, an old panel layout retired, the open item left out, Edit Widgets, the widget menu, Undo, keyboard and focus, one column, sheet, no kit |
 | `packages/explorer/src/panel/PanelNew.test.tsx`               | New <Kind> before Open Explorer, not drawn without `canCreate`, creates, busy, sheet                                                                                                                     |
+| `packages/explorer/src/panel/PanelUpload.test.tsx`            | Upload Files for an account, a guest and nobody yet; files dropped on the panel                                                                                                                          |
 | `packages/explorer/src/panel/panel-widgets.test.tsx`          | Comments Here and Here Now, each row's place, card and writer                                                                                                                                            |
 | `packages/explorer/src/explorer/home/home-dashboard.test.tsx` | the dashboard itself, a guest's layout sent to the index, a newer read winning over a landed save                                                                                                        |
 | `packages/explorer/src/explorer/home/top-widgets.test.tsx`    | Continue and Pinned moved, removed and added back, their row, looks, empty panels and telemetry, a pin with Pinned off Home                                                                              |

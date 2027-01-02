@@ -142,14 +142,14 @@ describe('link review', () => {
 
     it('shows one picture for a change to a note alone, and says what changed', async () => {
       const { json, err, comment } = await reviewed(
-        ['f', 'Flow', [noted(cart, 'image storage limit'), pay]],
+        ['f', 'Flow', [noted(cart, 'photo storage limit'), pay]],
         ['f', 'Flow', [noted(cart, 'file storage limit'), pay]],
       );
       expect(json).toMatchObject({ tabs: 1, drawn: 1, listed: 0 });
       expect(json.pictures).toHaveLength(1);
       expect(comment.match(/!\[/g)).toHaveLength(1);
       expect(comment).toContain(
-        "doesn't show in it:\n\n- **Cart**, note: image storage limit, now file storage limit\n",
+        "doesn't show in it:\n\n- **Cart**, note: photo storage limit, now file storage limit\n",
       );
       expect(err).toContain('[review] details d1 f 1 same');
       expect(err).not.toContain('storage');

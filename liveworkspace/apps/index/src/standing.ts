@@ -5,7 +5,7 @@
 // A call that can't be delivered is tried once more about a second later, in the same waitUntil; one still undelivered is
 // logged and dropped, and the app runs the item as before (fails open) and takes the next grant signed for it as its standing.
 
-import { itemStandingPath, type App, type ItemStanding } from '@liveworkspace/index-client';
+import { itemStandingPath, type ItemApp, type ItemStanding } from '@liveworkspace/index-client';
 import { callApp } from './app-calls';
 import type { Env } from './env';
 
@@ -14,7 +14,7 @@ export const STANDING_RETRY_MS = 1_000;
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-async function deliver(env: Env, app: App, id: string, standing: ItemStanding): Promise<void> {
+async function deliver(env: Env, app: ItemApp, id: string, standing: ItemStanding): Promise<void> {
   let res = await callApp(env, app, 'POST', itemStandingPath(id), standing);
   if (!res.ok) {
     // One bounded retry: a lost restore would leave the plan's rules paused until the next grant.
@@ -29,7 +29,7 @@ async function deliver(env: Env, app: App, id: string, standing: ItemStanding): 
 export function tellStanding(
   env: Env,
   waitUntil: (promise: Promise<unknown>) => void,
-  app: App,
+  app: ItemApp,
   id: string,
   standing: ItemStanding,
 ): Promise<void> {

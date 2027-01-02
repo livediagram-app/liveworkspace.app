@@ -47,7 +47,7 @@ export function usageWords(props: LibraryUsageProps): { each: string; note: stri
   const pro = limitsFor('pro');
   if (props.kind === 'images') {
     return {
-      each: `Each image up to ${formatBytes(props.maxImageBytes)}. Your images in every app count here.`,
+      each: `Each image up to ${formatBytes(props.maxImageBytes)}. Your images in every app and the files you upload count here.`,
       note: `Free keeps ${formatBytes(props.limit)}. Pro keeps ${formatTierLimit(limitRow('imageStorageBytes'), 'pro')}.`,
     };
   }
@@ -70,7 +70,7 @@ export function LibraryUsage(props: LibraryUsageProps) {
   if (!proOn()) return null;
   return (
     <section
-      aria-label={props.kind === 'images' ? 'Image Storage' : 'Walkthroughs Stored'}
+      aria-label={props.kind === 'images' ? 'File Storage' : 'Walkthroughs Stored'}
       data-library-usage={props.kind}
       className={props.className}
     >

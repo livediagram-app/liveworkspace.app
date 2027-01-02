@@ -192,6 +192,7 @@ export const ELEMENT_FIELD_NAMES = {
     'layerId',
     ...BOX_FIELDS,
     'imageId',
+    'linkedFile',
     'naturalWidth',
     'naturalHeight',
     'objectFit',

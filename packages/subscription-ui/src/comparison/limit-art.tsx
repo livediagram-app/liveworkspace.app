@@ -355,22 +355,38 @@ const ownAiKeyArt = (
   </Art>
 );
 
-/** Image Storage: pictures kept, filling the space. */
+/** File Storage: a file and a picture kept, filling the space. */
 const imageStorageArt = (
-  <Art label="Pictures kept in your storage">
+  <Art label="Files and pictures kept in your storage">
     {[
-      { x: 34, y: 30, r: -8 },
-      { x: 58, y: 22, r: 5 },
+      { x: 34, y: 30, r: -8, file: true },
+      { x: 58, y: 22, r: 5, file: false },
     ].map((p) => (
       <g key={p.x} transform={`rotate(${p.r} ${p.x + 32} ${p.y + 26})`}>
         <rect x={p.x} y={p.y} width="64" height="52" rx="7" className={CARD} strokeWidth={1.5} />
-        <circle cx={p.x + 18} cy={p.y + 16} r="5" className="fill-amber-300" />
-        <path
-          d={`M${p.x + 6} ${p.y + 44} l16 -16 12 10 10 -8 14 14`}
-          className={STROKE_BRAND}
-          strokeWidth={2}
-          strokeLinejoin="round"
-        />
+        {p.file ? (
+          [12, 20, 28, 36].map((y) => (
+            <rect
+              key={y}
+              x={p.x + 9}
+              y={p.y + y}
+              width={y === 12 ? 18 : 32}
+              height="4"
+              rx="2"
+              className={y === 12 ? BRAND : LINE}
+            />
+          ))
+        ) : (
+          <>
+            <circle cx={p.x + 18} cy={p.y + 16} r="5" className="fill-amber-300" />
+            <path
+              d={`M${p.x + 6} ${p.y + 44} l16 -16 12 10 10 -8 14 14`}
+              className={STROKE_BRAND}
+              strokeWidth={2}
+              strokeLinejoin="round"
+            />
+          </>
+        )}
       </g>
     ))}
     <Arrow x1={136} x2={166} y={60} />
@@ -383,7 +399,34 @@ const imageStorageArt = (
   </Art>
 );
 
-/** Largest Image: one picture, measured. */
+/** Largest File: one file, measured. */
+const fileMaxArt = (
+  <Art label="The largest file you can upload">
+    <g className={FLOAT} style={FLOAT_STYLE}>
+      <rect x="104" y="14" width="72" height="82" rx="9" className={CARD} strokeWidth={1.5} />
+      <rect x="116" y="28" width="30" height="6" rx="3" className={BRAND} />
+      {[44, 56, 68, 80].map((y) => (
+        <rect
+          key={y}
+          x="116"
+          y={y}
+          width={y === 80 ? 30 : 48}
+          height="5"
+          rx="2.5"
+          className={LINE}
+        />
+      ))}
+    </g>
+    <path
+      d="M104 106 H176 M104 101 v10 M176 101 v10"
+      className={STROKE_SOFT}
+      strokeWidth={2}
+      strokeLinecap="round"
+    />
+  </Art>
+);
+
+/** A picture's own ceiling: one picture, measured. */
 const imageMaxArt = (
   <Art label="The largest picture you can upload">
     <g className={FLOAT} style={FLOAT_STYLE}>
@@ -692,6 +735,7 @@ const LIMIT_ART: Record<LimitKey, ReactNode> = {
   aiCreditsPerMonth: aiCreditsArt,
   ownAiKey: ownAiKeyArt,
   imageStorageBytes: imageStorageArt,
+  fileMaxBytes: fileMaxArt,
   imageMaxBytes: imageMaxArt,
   historyDays: historyArt,
   trashDays: trashArt,

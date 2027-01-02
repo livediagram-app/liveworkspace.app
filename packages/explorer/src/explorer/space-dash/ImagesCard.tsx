@@ -1,11 +1,12 @@
 'use client';
 
-// Most Used Images and Image Storage on a space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A
+// Most Used Images and File Storage on a space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A
 // space's Dashboard"): the space's pictures placed by the most items, three to a row with a use badge, each opening
-// Assets › Images at itself; and the pictures' bytes all told, against the limit with Pro on, split by format. Both
+// Assets › Images at itself; and the bytes of its pictures and its files all told, against the limit with Pro on, split by format. Both
 // read the one Gallery read the Assets tab shares (library/gallery-cache.ts); each picture's bytes load only as its
 // tile nears the screen, four at a time across the page (library/blobs.ts).
 
+import type { SpaceDashFiles } from '@liveworkspace/index-client';
 import { memo, useMemo } from 'react';
 import { CompactEmptyState } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
@@ -164,39 +165,49 @@ const FORMAT_FILL: Record<StorageFormat, string> = {
   GIF: 'bg-violet-600 dark:bg-violet-400',
   WebP: 'bg-teal-600 dark:bg-teal-400',
   Other: 'bg-slate-400 dark:bg-slate-500',
+  // Slate is the files' own colour everywhere in the Explorer.
+  Files: 'bg-slate-700 dark:bg-slate-200',
 };
 
 export function StorageCard({
   gallery,
+  files,
+  waiting,
   limit,
   to,
   toLabel,
 }: {
   gallery: DashGallery;
-  /** The space's Image Storage limit with Pro on; null without one to show. */
+  /** The files the space keeps; undefined while the dashboard's read is on its way, or from an older index. */
+  files: SpaceDashFiles | undefined;
+  /** The dashboard's read is still on its way: the total waits for it, so it never jumps. */
+  waiting: boolean;
+  /** The space's File Storage limit with Pro on; null without one to show. */
   limit: number | null;
   to: ExplorerView;
   toLabel: string;
 }) {
   const split = useMemo(
     () =>
-      gallery.status === 'ready' && gallery.read.images ? storageSplit(gallery.read.images) : null,
-    [gallery],
+      gallery.status === 'ready' && gallery.read.images
+        ? storageSplit(gallery.read.images, files)
+        : null,
+    [gallery, files],
   );
-  const loading = gallery.status === 'loading';
+  const loading = gallery.status === 'loading' || waiting;
   // The bar is the share of the limit used, each format its part of that; without a limit, the formats fill it.
   const whole = limit && split ? Math.max(limit, split.total) : (split?.total ?? 0);
   return (
     <DashCard
       id="storage"
-      title="Image Storage"
+      title="File Storage"
       busy={loading}
       link={<CardLink view={to} label={toLabel} />}
     >
       {loading ? (
         <BarSkeleton />
       ) : !split ? (
-        <Callout tone="error">Couldn’t load the pictures.</Callout>
+        <Callout tone="error">Couldn’t load the storage used.</Callout>
       ) : (
         <div className="flex flex-col gap-3">
           <p className="m-0 flex items-baseline gap-1.5 tabular-nums">
@@ -206,7 +217,7 @@ export function StorageCard({
             <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400">
               {limit
                 ? `of ${bytesWords(limit)}`
-                : `in ${split.count.toLocaleString()} ${split.count === 1 ? 'picture' : 'pictures'}`}
+                : `in ${split.count.toLocaleString()} ${split.count === 1 ? 'file' : 'files'}`}
             </span>
           </p>
           <span
@@ -214,7 +225,7 @@ export function StorageCard({
             aria-label={
               limit
                 ? `${bytesWords(split.total)} used of ${bytesWords(limit)}`
-                : `${bytesWords(split.total)} in ${split.count} pictures`
+                : `${bytesWords(split.total)} in ${split.count} ${split.count === 1 ? 'file' : 'files'}`
             }
             className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
           >
@@ -247,7 +258,7 @@ export function StorageCard({
               ))}
             </ul>
           ) : (
-            <p className="m-0 text-xs text-slate-500 dark:text-slate-400">No pictures yet.</p>
+            <p className="m-0 text-xs text-slate-500 dark:text-slate-400">No files yet.</p>
           )}
         </div>
       )}

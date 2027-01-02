@@ -1,6 +1,8 @@
 // One boxed element as an export draws it (docs/specs/015-api/mcp-server.md §5), split out of svg-render.ts:
 // its face (svgBoxedFace) and the finish pass over it (svgBoxed). svg-render.ts re-exports svgBoxed.
 
+import { isLinkedPicture, linkedFileIn } from '@liveworkspace/element-model/linked-file';
+import { svgLinkedFile } from '@liveworkspace/element-model/svg-render-linked-file';
 import { isImageMask } from '@liveworkspace/element-model/image-frame';
 import { svgTabWindow } from './tab-window';
 import { isBrandLogo } from './brand-logo';
@@ -180,7 +182,11 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
       fontFamily,
     )}</g>`;
   }
-  if (shape.kind === 'image') {
+  // A linked file that is no photo, or a photo nobody could read (linked-files.md "Exports and everywhere else").
+  const linked = linkedFileIn(el);
+  if (linked && shape.kind === 'image' && !(shape.href && isLinkedPicture(linked))) {
+    shapeStr = svgLinkedFile(el, linked, { href: shape.href, surface, fontFamily });
+  } else if (shape.kind === 'image') {
     shapeStr =
       (shape.href
         ? svgImageShape(el, shape.href, shape.objectFit, shape.radius, {

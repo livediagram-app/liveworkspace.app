@@ -167,7 +167,7 @@ export const articles: Article[] = [
     slug: 'person-details',
     title: 'A Person’s Details',
     description:
-      'Change a name, job role, team, how you know them, since when and their email. You type all of it, and only a name and team are needed.',
+      'Change a name, job role, team, how you know them, since when and their email. Type each, or pick a job role or a team. Only a name and team are needed.',
     keywords:
       'edit name rename job title role team since start date email address picture photo avatar portrait relation',
     category: 'People',

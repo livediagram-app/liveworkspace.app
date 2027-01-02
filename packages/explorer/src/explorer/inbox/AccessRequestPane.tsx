@@ -12,9 +12,9 @@ import {
   APP_LINK_LEVELS,
   IndexError,
   linkLevelOffered,
-  type App,
   type IndexClient,
   type Level,
+  type ItemApp,
 } from '@liveworkspace/index-client';
 import { Button, Tooltip } from '@liveworkspace/ui';
 import { LEVEL_PASS, levelBlurb } from '../../dialogs/share/parts';
@@ -25,7 +25,7 @@ import { useRowPress } from './useRowPress';
 import { firstName, type InboxAccessEntry, type InboxEntry } from './sections';
 
 /** The level a request is shared at with one press: Viewer where the app offers it, else the app's default. */
-export const grantLevel = (app: App): Level =>
+export const grantLevel = (app: ItemApp): Level =>
   linkLevelOffered(app, 'view') ? 'view' : APP_DEFAULT_LINK_LEVEL[app];
 
 type Failure = 'limit' | 'domain' | 'archived' | 'share' | 'decline';

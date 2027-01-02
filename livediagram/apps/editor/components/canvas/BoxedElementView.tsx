@@ -38,6 +38,7 @@ import { useIconDropTarget } from '@/components/canvas/useIconDropTarget';
 import { clearingInset } from '@liveworkspace/workbench/components/canvas/InsetContent';
 
 import type { BoxedElementViewProps } from './BoxedElementView.types';
+import { useNamedByFile } from '@liveworkspace/workbench/components/linked-file/linked-file-names';
 import { isPanThrough } from '@liveworkspace/workbench/hooks/canvas/pan-through';
 import { useBoxedFaceParts } from './boxed-element-face-parts';
 import { useBoxedElementChrome } from './boxed-element-chrome';
@@ -199,6 +200,8 @@ function BoxedElementViewImpl(raw: BoxedElementViewProps) {
   // The element's wrapper node, so the context-menu handlers can read its
   // live screen rect to anchor the menu at the bottom-right corner.
   const wrapperRef = useRef<HTMLDivElement>(null);
+  // Read out by its file's name of now, when it shows one.
+  const named = useNamedByFile(element);
   // The face's own parts in its finish: Marker's frames and shapes, Professional's pills (finish.md "Faces").
   useFaceFinishPass(wrapperRef, faceFinish, element.id);
 
@@ -364,7 +367,7 @@ function BoxedElementViewImpl(raw: BoxedElementViewProps) {
       // so 'Square "Login"' reads consistently across both surfaces. A face with controls of its own is a named group,
       // so its buttons stay reachable, as is one showing indicator buttons (its link, note, action or comments).
       role={elementRole(element, indicators.items.length > 0)}
-      aria-label={elementAriaLabel(element)}
+      aria-label={elementAriaLabel(named)}
       // Frames are tagged so isometric mode can settle them just under the
       // base plane (globals.css [data-iso] rule): a frame's big surface is
       // coplanar with its contents under preserve-3d, and coplanar layers

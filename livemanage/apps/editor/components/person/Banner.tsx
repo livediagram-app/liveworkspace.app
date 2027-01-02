@@ -2,12 +2,13 @@
 
 import { addMonths, daysBetween } from '@livemanage/people';
 import { useMenuButton } from '@liveworkspace/ui';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import {
   MenuActionRow,
   MenuGroupSeparator,
   PortalMenu,
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import { monthAndYear, MONTHS } from '@/lib/person/dates';
 import { alongTwelveMonths, moodPoints, moodY, type MoodPoint } from '@/lib/person/mood';
 import { finished, RHYTHM_WORDS } from '@/lib/person/reading';
@@ -111,6 +112,9 @@ const Fact = ({ icon, children }: { icon: ReactNode; children: ReactNode }) => (
 const jobOf = ({ title, team }: { title: string; team: string }) =>
   [title, team].filter(Boolean).join(', ');
 
+/** At the top while the page scrolls under it, but on a phone, where it is part of the page and scrolls away. */
+const STAYS = 'sticky top-(--banner-top,0px) phone:relative phone:top-0';
+
 /** The Timeline's banner: the mood line, then who this is. */
 export function Banner({ band }: { band: Band }) {
   const { person, open } = usePersonPage();
@@ -122,14 +126,14 @@ export function Banner({ band }: { band: Band }) {
   const moods = useMood().length > 0;
   // The page scrolls under it. The mood line goes first: only who this is, as tall as with no line, stays.
   const goes = moods ? (phone ? 146 : 238) : 0;
-  const [banner, lifted] = useLifted(goes);
+  const [banner, lifted] = useLifted(useIsMobileViewport() ? null : goes);
   return (
     <section
       ref={banner}
       data-lifted={lifted}
       aria-label={person.name}
-      className={`person-banner sticky z-20 shrink-0 overflow-hidden ${phone || !moods ? '' : 'pt-14'}`}
-      style={{ top: -goes }}
+      className={`person-banner z-20 shrink-0 overflow-hidden ${STAYS} ${phone || !moods ? '' : 'pt-14'}`}
+      style={{ '--banner-top': `${-goes}px` } as CSSProperties}
     >
       <MoodLine phone={phone} />
       <div
@@ -202,13 +206,13 @@ export function SlimBanner({ children }: { children?: ReactNode }) {
   const { person } = usePersonPage();
   const points = useMood();
   const job = jobOf(person.details);
-  const [banner, lifted] = useLifted();
+  const [banner, lifted] = useLifted(useIsMobileViewport() ? null : 0);
   return (
     <section
       ref={banner}
       data-lifted={lifted}
       aria-label={person.name}
-      className="person-banner sticky top-0 z-20 flex min-h-[76px] shrink-0 items-center gap-3.5 overflow-hidden py-3 pr-[calc(var(--corner-card-span,0px)+24px)] pl-6 max-sm:px-4 min-[2260px]:pl-10"
+      className={`person-banner z-20 flex ${STAYS} min-h-[76px] shrink-0 items-center gap-3.5 overflow-hidden py-3 pr-[calc(var(--corner-card-span,0px)+24px)] pl-6 max-sm:px-4 min-[2260px]:pl-10`}
     >
       <div
         aria-hidden
@@ -241,7 +245,7 @@ const ViewTitle = ({ title, children }: { title: string; children?: ReactNode })
     <h2 className="min-w-0 flex-1 basis-60 text-xl font-semibold tracking-tight text-ink">
       {title}
     </h2>
-    <div className="flex gap-3 max-sm:w-full empty:hidden">{children}</div>
+    <div className="flex gap-3 max-sm:w-full max-sm:flex-wrap empty:hidden">{children}</div>
   </div>
 );
 

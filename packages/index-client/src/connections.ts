@@ -11,6 +11,7 @@ import {
   linkLevelOffered,
   TITLE_MAX,
   type App,
+  type ItemApp,
   type Level,
 } from './constants';
 
@@ -72,7 +73,8 @@ export const tabConnectionText = (connection: TabConnection): string =>
 // its team and accounts holding its link, and neither it nor its name goes anywhere else by the platform's own doing:
 // its links always ask for an account and none is public, and it is never connected, sent on, written up or called
 // about. Each is refused as `private_file` (livemanage/docs/specs/013-workspace/sharing.md "Kept private everywhere").
-export const isPrivateFile = (app: App): boolean => app === 'livemanage';
+// An uploaded file (FILE_APP) is not one.
+export const isPrivateFile = (app: ItemApp): boolean => app === 'livemanage';
 /** What names a private file where its own name may not go: another file's share list, a connection's message. */
 export const PRIVATE_FILE_NAME = 'A person in livemanage';
 

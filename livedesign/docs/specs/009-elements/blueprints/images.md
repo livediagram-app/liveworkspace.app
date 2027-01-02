@@ -555,3 +555,16 @@ O1 exists. O2 to O5 do not; Observability stays unchecked until GB5 lands.
 | Gallery placement size     | `240` px on the longer side                       | D40; literal `max` in `addImageFromGallery`                                    |
 | `createImage` size         | 200 × 150                                         | D49                                                                            |
 | `WRITE_RATE_LIMITER`       | 300 per 60 s                                      | `wrangler.toml`, namespace `1001`                                              |
+
+## Linked files
+
+Derived from [images.md "Linked files"](../images.md#linked-files) and the platform's
+[blueprint](../../../../../liveworkspace/docs/specs/004-index/blueprints/linked-files.md).
+
+- `ImageElementView` hands an element with `linkedFile` to `LinkedFileFace`, and draws a photo it is given the bytes of
+  (`source`) as its own.
+- `usePaletteDrop` takes the drop (`onDropLinkedFile`); `Canvas` mounts `FileDropOutline`; `useEditorElements` with `lib/linked-file-size.ts` holds
+  `useLinkedFilePlacing`; `EditorElementDialogs` mounts `LinkedFileHost`.
+- `canReplace` and Choose Another File follow `imageContext.onOpenPicker`, as Select Image does.
+- The palette's tile is `media:file` (`action: { type: 'file' }`), which opens the chooser and arms nothing.
+- `loadTabImages` adds each file's picture under `file:<id>`.

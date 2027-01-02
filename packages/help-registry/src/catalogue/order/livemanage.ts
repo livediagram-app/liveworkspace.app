@@ -57,6 +57,7 @@ export const ORDER: readonly string[] = [
   'explorer/recent',
   'explorer/shared-with-you',
   'explorer/team-spaces',
+  'explorer/uploaded-files',
   'explorer/folders',
   'explorer/folders/default-folders',
   'explorer/filters',

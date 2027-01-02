@@ -7,6 +7,7 @@ Follow the references below only as needed; never upfront.
 - ./connected-tabs.md - when working on connected tabs: a tab in one item that opens another, in any app, its pass, both ways, opening and removing
 - ./kits.md - when working on project kits: one click making a plan, a deck, a diagram and a Space from templates, in a new folder, connected both ways
 - ./live-embeds.md - when one item shows another live, read-only, inside it: each reader's own access, the embed ticket, loading on screen, snapshots for exports and Community
+- ./linked-files.md - when a file from the Explorer is shown on a diagram, a document or a design: each reader's own access, what the element keeps, what is drawn when it is gone, placing and replacing one
 - ./sheet-sources.md - when a chart in one app draws from a sheet in another: the range read on each reader's own access, the door, the change signal, freezing
 - ./site-sources.md - when a livesites site's rule must hear that what it shows changed, or read it with nobody signed in: the watches, the notice, the author reads and their checks
 - ./send-to-knowledge.md - when working on Send to Knowledge Base: a selection in any app documented by AI on a liveknowledge page, the summary, the picker and preview, the section, chips on both sides, agents

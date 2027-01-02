@@ -93,6 +93,9 @@ export type EditorCornerActionsProps = {
   // site-editor.md "Joined to the corners"): the card heads it as its top row, its own frame giving way to the
   // panel's surface and its buttons right aligned across the panel's width, as the menu box heads a docked Contents.
   joinedWidth?: number;
+  // On a phone, Share and the account drawn here, in the app's own top row, rather than only in the Apps drawer
+  // (phone-apps-drawer.md "The rule", 2): for an app with no palette to give the row to (livemanage). Nothing above it.
+  phoneRow?: boolean;
 };
 
 // On a phone (liveworkspace/docs/specs/011-workbench/phone-apps-drawer.md) the card is not drawn: what it would show is
@@ -130,6 +133,7 @@ export function EditorCornerActions(props: EditorCornerActionsProps) {
     },
     phone,
   );
+  if (phone && props.phoneRow) return <PhoneCornerRow {...props} />;
   if (phone)
     return (
       <div className="relative z-[var(--z-modal)] h-0">
@@ -139,30 +143,64 @@ export function EditorCornerActions(props: EditorCornerActionsProps) {
   return <CornerCard {...props} />;
 }
 
-// The corner card's compact call settles (CornerCard): past this many changes of mind within this long, it stays
-// compact until the window passes.
-export const COMPACT_FLIPS_MAX = 2;
-export const COMPACT_SETTLE_MS = 1_000;
+// A phone's row: the card's own controls with no card, each a 44px glyph (styles/corner-actions.css `data-phone-row`).
+function PhoneCornerRow(props: EditorCornerActionsProps) {
+  return (
+    <div data-corner-actions="" data-phone-row="" className="flex shrink-0 items-center">
+      <AskCitationBar />
+      {props.shareAction ?? null}
+      {!props.shareAction && props.showShare ? <CornerShare {...props} /> : null}
+      <AuthControls onOpenAccount={props.onOpenAccount} />
+    </div>
+  );
+}
 
-function CornerCard({
-  showShare,
+// Share, in the card and in a phone's row.
+function CornerShare({
   shareable,
   visibility = {},
   onOpenShare,
   onTakeOffline,
   visibilityActions,
-  onMakeCopy,
-  copying = false,
-  present,
-  onOpenAccount,
-  copyDescription,
-  shareAction,
-  leadAction,
-  approval,
-  call,
-  presence,
-  joinedWidth,
 }: EditorCornerActionsProps) {
+  return (
+    <ShareVisibilityButton
+      state={shareStateOf(shareable, visibility)}
+      states={shareStatesOf(shareable, visibility)}
+      onOpenShare={onOpenShare}
+      actions={{
+        shared: onOpenShare,
+        ...(onTakeOffline ? { offline: onTakeOffline } : {}),
+        ...visibilityActions,
+      }}
+      className={`${CORNER_BTN} hover:bg-slate-100 dark:hover:bg-slate-800`}
+    >
+      <HeaderShareIcon />
+      <span className="phone:sr-only [[data-compact]_&]:sr-only">Share</span>
+    </ShareVisibilityButton>
+  );
+}
+
+// The corner card's compact call settles (CornerCard): past this many changes of mind within this long, it stays
+// compact until the window passes.
+export const COMPACT_FLIPS_MAX = 2;
+export const COMPACT_SETTLE_MS = 1_000;
+
+function CornerCard(props: EditorCornerActionsProps) {
+  const {
+    showShare,
+    onMakeCopy,
+    copying = false,
+    present,
+    onOpenAccount,
+    copyDescription,
+    shareAction,
+    leadAction,
+    approval,
+    call,
+    presence,
+    joinedWidth,
+  } = props;
   const joined = joinedWidth !== undefined;
   // Drawn at the toolbar's UI scale (docs/specs/007-editor/ui-scale.md), as the palette strip and the menu card are,
   // so the three stand the same height in one row, still 12px from the corner.
@@ -326,22 +364,7 @@ function CornerCard({
             </HoverCard>
           ) : null}
           {shareAction ?? null}
-          {!shareAction && showShare ? (
-            <ShareVisibilityButton
-              state={shareStateOf(shareable, visibility)}
-              states={shareStatesOf(shareable, visibility)}
-              onOpenShare={onOpenShare}
-              actions={{
-                shared: onOpenShare,
-                ...(onTakeOffline ? { offline: onTakeOffline } : {}),
-                ...visibilityActions,
-              }}
-              className={`${CORNER_BTN} hover:bg-slate-100 dark:hover:bg-slate-800`}
-            >
-              <HeaderShareIcon />
-              <span className="phone:sr-only [[data-compact]_&]:sr-only">Share</span>
-            </ShareVisibilityButton>
-          ) : null}
+          {!shareAction && showShare ? <CornerShare {...props} /> : null}
           <AuthControls onOpenAccount={onOpenAccount} />
         </div>
       </div>

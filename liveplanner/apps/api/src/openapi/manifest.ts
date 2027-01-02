@@ -89,12 +89,12 @@ const teamGalleryQuery = {
   description: "A team's gallery instead of the caller's own, for a member; 404 otherwise.",
 };
 
-// With subscriptions on, what the caller's pictures use of their Image Storage, on the list of their images
+// With subscriptions on, what is used of the caller's File Storage, on the list of their images
 // (liveworkspace/docs/specs/006-media/media.md "With Pro on"); left out with them off.
 const imageStorage = {
   type: 'object',
   description:
-    "Only with subscriptions on: what the caller's images use of their tier's Image Storage, in bytes, the largest one image may be, and the owner scope whose tier set them.",
+    "Only with subscriptions on: what is used of the caller's File Storage and its limit, in bytes (their images and the files they upload to the Explorer, together), the largest one image may be, and the owner scope whose tier set them.",
   properties: {
     used: { type: 'integer' },
     limit: { type: 'integer' },

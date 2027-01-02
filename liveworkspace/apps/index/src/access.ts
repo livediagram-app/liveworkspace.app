@@ -3,7 +3,7 @@
 // level and on its tab, and the item's share password when it has one. Team membership comes from the
 // token's `teams` claim, and from accounts for a team the claim does not hold yet (fresh-teams.ts).
 
-import { levelAtLeast, type Level } from '@liveworkspace/index-client';
+import { isApp, levelAtLeast, type App, type Level } from '@liveworkspace/index-client';
 import { driveReaches, type Caller, type Person } from './auth';
 import { publicLinkOpens } from './community-spaces';
 import type { Env } from './env';
@@ -147,7 +147,11 @@ export async function accessTo(env: Env, row: ItemRow, caller: Caller): Promise<
 }
 
 // The access of someone in the item's owner's My Work, as accounts has it now.
-async function joinedMyWork(env: Env, row: SpaceRow, person: Person): Promise<Access | null> {
+export async function joinedMyWork(
+  env: Env,
+  row: SpaceRow,
+  person: Person,
+): Promise<Access | null> {
   const space = row.team_id === null ? spaceIdOf(row) : null;
   return space && (await inTeamNow(env, person, space)) ? memberAccess(row, person) : null;
 }
@@ -194,4 +198,25 @@ export async function loadItem(
   if (options.manage && access.via === 'link') return fail(403, 'forbidden');
   if (!levelAtLeast(access.level, need)) return fail(403, 'forbidden');
   return { row, access };
+}
+
+/** An item some app makes and opens: never an uploaded file, which no app has a door for. */
+export type AppItemRow = ItemRow & { app: App };
+export const isAppItem = (row: ItemRow): row is AppItemRow => isApp(row.app);
+
+/** `loadItem` for what only an app's items have (connected tabs, calls, approvals, sends, webhooks, Live Data): a file
+ *  answers as missing there, whatever the caller may do with it. */
+export async function loadAppItem(
+  ...args: Parameters<typeof loadItem>
+): Promise<{ row: AppItemRow; access: Access } | Response> {
+  const loaded = await loadItem(...args);
+  if (loaded instanceof Response) return loaded;
+  const { row, access } = loaded;
+  return isAppItem(row) ? { row, access } : notFound();
+}
+
+/** `getItemRow` for the same: a file is no item there. */
+export async function getAppItemRow(env: Env, id: string): Promise<AppItemRow | null> {
+  const row = await getItemRow(env, id);
+  return row && isAppItem(row) ? row : null;
 }

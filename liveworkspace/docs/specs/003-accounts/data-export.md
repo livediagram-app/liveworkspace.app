@@ -53,6 +53,7 @@ livediagram/<Name> (<id>)/          one folder per item, by app (liveplanner/, l
   01 <Tab>.png                      a picture of each tab, in order (up to EXPORT_TAB_PICTURES_MAX)
   <Board or Sheet>.csv              liveplanner: each Board tab's cards and each Sheet's cells
   Visits.csv, Referring Websites.csv  livesites: a published site's visits, as totals for each day
+files/<Name> (<id>).<ext>           every file uploaded to the Explorer, byte for byte
 images/<id> <name>                  every image and PDF in their own space's gallery, or the team's, in every app,
                                     named with its type's extension (.pdf for a PDF)
 ```
@@ -69,6 +70,9 @@ images/<id> <name>                  every image and PDF in their own space's gal
   text. The CSV carries the same rows, made safe for a spreadsheet.
 - **Names** are the item's name made safe for every file system (no `/ \ : * ? " < > |`, no control characters, at
   most 80 characters), followed by the item's id, so two items of the same name never collide.
+- **Uploaded files** ([files.md](../006-media/files.md)) are exactly as they were uploaded, stored without compressing. One is
+  up to 50 MB, so it is never held: it is read once for its checksum, which the zip's header before it says, and again into
+  the zip.
 - **README.txt** says what each folder holds and how to bring an item back: its file is the same one the Google Drive
   mirror writes, so putting it in Google Drive and opening it with liveworkspace (**Import as a copy**) makes a new item
   from it.
@@ -174,8 +178,8 @@ effort as Drive's disconnect is).
 ### The index
 
 The service reads through its `INDEX` service binding, with `Authorization: Bearer <INDEX_KEY_EXPORT>`,
-`X-Index-App: export` and `X-Index-Person: <account id>`, on `GET /api/index/items` alone (any other route answers
-`404`). Lists are every app's, and narrowed to one scope: the person's own space, or, when the request names a
+`X-Index-App: export` and `X-Index-Person: <account id>`, on `GET /api/index/items` and, for an uploaded file's
+bytes, `GET /api/index/items/:id/file`, which the media service asks with the same headers (any other route answers `404`). Lists are every app's, and narrowed to one scope: the person's own space, or, when the request names a
 team in `X-Index-Teams` (accounts checked the admin before the export started), that team's items. Nothing shared with
 the person is ever in them. A guest id answers `403`, a wrong key `401`.
 

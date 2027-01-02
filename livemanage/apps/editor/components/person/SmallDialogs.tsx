@@ -261,7 +261,7 @@ export function SummaryDialog({ recordId, onClose }: { recordId: string; onClose
     };
   }, [person.id, id, name, shareCode, password, recordId]);
   return (
-    <Dialog open onClose={onClose} titleId={titleId} size="lg">
+    <Dialog open onClose={onClose} titleId={titleId} size="lg" phoneSheet="tall">
       <FormHead
         titleId={titleId}
         title="Catchup Summary"
@@ -270,7 +270,7 @@ export function SummaryDialog({ recordId, onClose }: { recordId: string; onClose
         subtitle="Only actions and the topics you marked. Never how it felt, performance or anything else."
         onClose={onClose}
       />
-      <div className="min-h-40 overflow-y-auto p-6 max-sm:p-4">
+      <div className="min-h-40 flex-1 overflow-y-auto p-6 max-sm:p-4">
         {preview === null ? (
           <div className="flex h-32 items-center justify-center">
             <Spinner />

@@ -2,7 +2,7 @@
 // item they can't open to share it with them. The limits, the Inbox's row, and the notices the index sends the item's
 // app for its emails.
 
-import { isLevel, type App, type Level } from './constants';
+import { isLevel, type ItemApp, type Level } from './constants';
 
 // One person's asks in a day, across every id, real or not.
 export const ACCESS_REQUESTS_PER_PERSON_DAY = 20;
@@ -20,7 +20,7 @@ export type AccessRequestState = 'open' | 'granted' | 'declined';
 /** An open request on an item the reader manages, as the Inbox lists it. */
 export type InboxAccessRequest = {
   id: string;
-  app: App;
+  app: ItemApp;
   itemId: string;
   itemTitle: string;
   itemTeamId: string | null;
@@ -39,7 +39,7 @@ export const INBOX_SHARES_MS = 7 * 24 * 60 * 60 * 1000;
  *  their name as accounts gave it then; null when the event kept none ("Someone"). */
 export type InboxShare = {
   id: string;
-  app: App;
+  app: ItemApp;
   itemId: string;
   itemTitle: string;
   itemTeamId: string | null;

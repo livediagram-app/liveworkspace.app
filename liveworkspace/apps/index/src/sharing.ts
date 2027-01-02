@@ -7,6 +7,7 @@ import {
   PRIVATE_FILE_NAME,
   APP_DEFAULT_LINK_LEVEL,
   isApp,
+  isItemApp,
   isLevel,
   linkLevelOffered,
   SITE_LINK_APPS,
@@ -20,6 +21,7 @@ import {
   type Level,
   type ShareLink,
   type ShareLinkExpiry,
+  FILE_KIND,
 } from '@liveworkspace/index-client';
 import { linkAccess, loadItem, ownAccess } from './access';
 import { archivedRefusal, isArchived } from './archive';
@@ -276,7 +278,9 @@ export async function handleItemShare(ctx: RouteContext, id: string): Promise<Re
     if (body.siteId !== undefined && (!isId(body.siteId) || isPublic)) return badRequest();
     const siteId = (body.siteId as string | undefined) ?? null;
     // An app that doesn't read the grant's `site` would open a site's link as an ordinary one, comments and people shown.
-    if (siteId && !SITE_LINK_APPS.includes(row.app)) return badRequest();
+    if (siteId && !(isApp(row.app) && SITE_LINK_APPS.includes(row.app))) return badRequest();
+    // A file is never a Community post.
+    if (isPublic && row.kind === FILE_KIND) return badRequest('level_not_offered');
     // A level the item's app no longer offers (livehuddle's Viewer) is refused, never mapped; a public link is
     // always `view`, outside the table.
     if (
@@ -567,7 +571,7 @@ export async function handleShared(ctx: PersonContext): Promise<Response> {
   if (limit === null) return badRequest('invalid_query');
   if (cursor === null) return badRequest('invalid_cursor');
   const app = url.searchParams.get('app');
-  if (app !== null && !isApp(app)) return badRequest('invalid_app');
+  if (app !== null && !isItemApp(app)) return badRequest('invalid_app');
   const filters = await parseListFilters(env, person, url.searchParams);
   if (filters instanceof Response) return filters;
   const narrow = filterClauses(person, filters);

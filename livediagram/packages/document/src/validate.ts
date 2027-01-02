@@ -56,6 +56,7 @@ import {
   oneOfRule,
 } from '@liveworkspace/model-core/validate-primitives';
 import { isRecord } from '@liveworkspace/model-core/is-record';
+import { LINKED_FILE_CHECK } from '@liveworkspace/element-model/linked-file';
 import { LIVE_EMBED_ELEMENT_CHECKS } from '@liveworkspace/element-model/live-item';
 import {
   TABLE_CELLS_MAX,
@@ -358,6 +359,8 @@ const IMAGE_FIELD_CHECKS: readonly FieldCheck[] = [
   },
   // Image search credit (docs/specs/009-elements/image-search.md).
   { field: 'credit', valid: isImageCredit, rule: 'an image credit' },
+  // The Explorer's file it shows (liveworkspace/docs/specs/004-index/linked-files.md "What the element keeps").
+  LINKED_FILE_CHECK,
   // Where an empty frame's face sits (docs/specs/009-elements/images.md "Placeholder rendering").
   {
     field: 'emptyFaceArea',

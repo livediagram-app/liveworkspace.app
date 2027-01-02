@@ -1,5 +1,6 @@
 // Plan-level calls: load, create and save-meta, the shared-tabs summary, the snapshot, and the room ticket. Listing,
 // copying, deleting and sharing plans are the index's (@liveworkspace/workbench/lib/index-client.ts, the shared Explorer).
+import { previewPicture } from '@liveworkspace/workbench/lib/preview-picture';
 import { withPreviewReader } from '@liveworkspace/media/preview-reader';
 import { isPasswordRefusal } from '@liveworkspace/workbench/lib/api/core';
 import type { ItemCreate, ItemTypeCatalogue } from '@liveplanner/items';
@@ -7,8 +8,6 @@ import {
   INDEX_GRANT_HEADER,
   indexIntentOf,
   PROJECT_CONVERSION_HEADER,
-  scalableSnapshotSvg,
-  svgBackgroundColor,
   type CreationIntent,
   type ProjectConversion,
   type SharedTabsSummary,
@@ -266,24 +265,18 @@ export async function apiFetchProjectThumbnailUrl(
   projectId: string,
   opts: { version?: number; shareCode?: string | null } = {},
 ): Promise<{ url: string; backgroundColor: string | null } | null> {
-  const svg = await apiFetchProjectThumbnailSvg(ownerId, projectId, opts);
-  if (svg == null) return null;
-  // The letterbox matches the project's own background (svgBackgroundColor, the snapshot's first
-  // rect) instead of a generic slate.
-  const backgroundColor = svgBackgroundColor(svg);
-  const scalable = scalableSnapshotSvg(svg);
-  const blobUrl = URL.createObjectURL(new Blob([scalable], { type: 'image/svg+xml' }));
-  return { url: blobUrl, backgroundColor };
+  const answer = await apiFetchProjectThumbnail(ownerId, projectId, opts);
+  return answer && previewPicture(answer);
 }
 
-// The project's preview SVG, liveworkspace's (liveworkspace/docs/specs/006-media/previews.md: the router sends /api/previews there),
+// The project's preview (a file's is its thumbnail), liveworkspace's (liveworkspace/docs/specs/006-media/previews.md: the router sends /api/previews there),
 // through the authenticated client; null on 404 / 503 (nothing drawn, no access, the service down). `version` is
 // only the browser's cache key. Behind the Explorer's thumbnails.
-async function apiFetchProjectThumbnailSvg(
+async function apiFetchProjectThumbnail(
   ownerId: string,
   projectId: string,
   opts: { version?: number; shareCode?: string | null } = {},
-): Promise<string | null> {
+): Promise<Response | null> {
   const params = new URLSearchParams();
   if (opts.version != null) params.set('v', String(opts.version));
   const qs = params.toString();
@@ -291,8 +284,7 @@ async function apiFetchProjectThumbnailSvg(
   const headers = new Headers(await apiHeaders(ownerId, { share: opts.shareCode ?? null }));
   // Named for this reader, so the browser's day-long copy is never another account's (previews.md).
   const res = await apiFetch(await withPreviewReader(url, headers), { headers });
-  if (!res.ok) return null;
-  return res.text();
+  return res.ok ? res : null;
 }
 
 // Mint a one-time WebSocket room ticket (docs/specs/015-api/api.md "Realtime model"). The WS upgrade

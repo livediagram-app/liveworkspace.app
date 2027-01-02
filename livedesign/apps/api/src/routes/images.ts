@@ -119,7 +119,7 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     // owner of the item named in `?d=` (liveworkspace/docs/specs/006-media/media.md "With Pro on"). Read from their
     // entitlements, never from the request, and checked before a byte of the body is read.
     // The gallery it goes to: `?team=`, or the team of the design it is for, or the caller's own (media.md "Team
-    // galleries"). A team's picture counts against the team's Image Storage.
+    // galleries"). A team's picture counts against the team's File Storage.
     const itemGrant = itemGrantOf(ctx);
     const gallery = await uploadGalleryOf({
       own: await mediaOwner(owner),

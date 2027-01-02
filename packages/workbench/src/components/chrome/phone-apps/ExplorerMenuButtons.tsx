@@ -22,6 +22,8 @@ const AppsDrawer = lazy(() => loadDrawer().then((m) => ({ default: m.AppsDrawer 
 
 const MENU_BTN =
   'relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-md transition';
+const PHONE_LOGO_WORDED =
+  'relative flex h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-md px-2 transition';
 const MENU_OPEN = 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100';
 // The logo as a button: the mark and, where there is room, the wordmark, on the menu button's own height and washes.
 // Whatever follows it in the menu box (a tab's name, the mode switch) stands 8px clear of its wash, the strip's own gap
@@ -47,6 +49,9 @@ export type ExplorerMenuButtonsProps = {
   inbox?: EditorInbox | undefined;
   // The wordmark's classes beside the mark (`hidden lg:inline`: the mark alone on a narrow window).
   wordmarkClassName?: string | undefined;
+  // On a phone, the wordmark beside the mark in the same button, with these classes (livemanage, whose top row has the
+  // room; phone-apps-drawer.md "The rule", 1). Absent, the mark alone. The button is then 44px tall.
+  phoneWordmarkClassName?: string | undefined;
 };
 
 export function ExplorerMenuButtons({
@@ -57,6 +62,7 @@ export function ExplorerMenuButtons({
   itemId,
   inbox,
   wordmarkClassName = 'hidden lg:inline',
+  phoneWordmarkClassName,
 }: ExplorerMenuButtonsProps) {
   const phone = useIsMobileViewport();
   const toggle = (button: HTMLElement) => {
@@ -87,7 +93,14 @@ export function ExplorerMenuButtons({
       </button>
     );
   }
-  return <PhoneLogoButton app={app} itemId={itemId} inbox={inbox} />;
+  return (
+    <PhoneLogoButton
+      app={app}
+      itemId={itemId}
+      inbox={inbox}
+      wordmarkClassName={phoneWordmarkClassName}
+    />
+  );
 }
 
 // The phone's logo, which is Apps (Work Tracker 2023): it opens the Apps drawer with what the corner card held, wears a
@@ -97,10 +110,12 @@ function PhoneLogoButton({
   app,
   itemId,
   inbox,
+  wordmarkClassName,
 }: {
   app: BrandApp;
   itemId: string | null;
   inbox: EditorInbox | undefined;
+  wordmarkClassName: string | undefined;
 }) {
   const [open, setOpen] = useState(false);
   // Its drawer takes what the phone's top row and strip give up (the selection mode, Work Tracker 1989).
@@ -120,14 +135,24 @@ function PhoneLogoButton({
           if (!open) workbench.track('UI', 'Opened', 'PhoneApps');
           setOpen(!open);
         }}
-        className={`${MENU_BTN} ${open ? MENU_OPEN : 'hover:bg-slate-100 active:bg-slate-100 dark:hover:bg-slate-800 dark:active:bg-slate-800'}`}
+        className={`${wordmarkClassName === undefined ? MENU_BTN : PHONE_LOGO_WORDED} ${open ? MENU_OPEN : 'hover:bg-slate-100 active:bg-slate-100 dark:hover:bg-slate-800 dark:active:bg-slate-800'}`}
       >
-        <BrandMark app={app} className="size-7" />
+        {wordmarkClassName === undefined ? (
+          <BrandMark app={app} className="size-7" />
+        ) : (
+          // The mark at the phone's own size, so it looks the same with the word or without.
+          <Brand
+            app={app}
+            size="sm"
+            className="[&>:first-child]:size-7"
+            wordmarkClassName={wordmarkClassName}
+          />
+        )}
         {count ? (
           <span
             aria-hidden="true"
             data-unread-dot=""
-            className="pointer-events-none absolute right-[14%] top-[14%] size-2 rounded-full bg-red-600 ring-2 ring-white dark:ring-slate-900"
+            className={`pointer-events-none absolute ${wordmarkClassName === undefined ? 'right-[14%] top-[14%]' : 'left-[30px] top-[7px]'} size-2 rounded-full bg-red-600 ring-2 ring-white dark:ring-slate-900`}
           />
         ) : null}
       </button>

@@ -7,7 +7,7 @@
 // knowledgebase gone or out of reach says so, with Change Knowledgebase and Remove. Loaded on its own, only once added.
 
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
-import { APP_KINDS, type Item } from '@liveworkspace/index-client';
+import type { Item } from '@liveworkspace/index-client';
 import { FOCUS_RING, MUTED, SECTION_LINK, SKELETON } from '../../ui/classes';
 import { useExplorer } from '../context';
 import { DashEmpty } from './DashEmpty';
@@ -144,7 +144,7 @@ export default function AskKnowledgeWidget({
     (pages.state === 'failed' && pages.gone) ||
     (hits?.state === 'failed' && hits.gone);
   const ref = item
-    ? { id: item.id, app: item.app, kind: APP_KINDS[item.app], sharedVia: item.sharedVia }
+    ? { id: item.id, app: item.app, kind: item.kind, sharedVia: item.sharedVia }
     : null;
   const pageHref = (tab: string) => (ref ? itemHref(ref, { tabId: tab }) : '#');
   const ask = () => {

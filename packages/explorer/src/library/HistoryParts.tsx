@@ -9,7 +9,6 @@ import { createContext, useContext, useMemo } from 'react';
 import { DAY_MONTH, DAY_MONTH_YEAR } from '@liveworkspace/ui/date-format';
 import { usePersonPicture } from '../data/usePeople';
 import { useExtras } from '../explorer/extras';
-import { AppMark } from '../explorer/badges';
 import { useOwnerLabel } from '../explorer/rows';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { historyHeroArt } from '@liveworkspace/ui/dialog-hero-art/history';
@@ -20,6 +19,7 @@ import { relativeSince } from '../time';
 import { kindWords } from '../words';
 import { activityByDay, eventCountLabel, personColour, type ActivityDay } from './history';
 import { ExplorerHelp } from '../help-articles';
+import { ItemMark } from '../files/FileSign';
 
 export const MUTED = 'text-slate-500 dark:text-slate-400';
 
@@ -58,7 +58,7 @@ export function HistoryHeader({
         <span className="flex min-w-0 items-center gap-1.5">
           <span>History</span>
           <span aria-hidden>·</span>
-          <AppMark app={item.app} size={14} />
+          <ItemMark item={item} size={14} />
           <span aria-hidden>{kindWords(item.app).one}</span>
           <span aria-hidden>·</span>
           <span className="truncate">

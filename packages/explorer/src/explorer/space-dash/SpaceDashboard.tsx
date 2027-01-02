@@ -2,12 +2,13 @@
 
 // A space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A space's Dashboard", Work Tracker 1673,
 // design A "Bento overview"): the first tab of My Work and of every team, and the one the space opens on. The stats
-// row, a Free space's Upgrade to Pro (ProCard, Work Tracker 1757), then the widgets as cards: Recently Changed over Shared by Link, Most Used Images over Image Storage, a team's
-// People over the Trash (My Work's Trash over Activity), and a team's Activity under Image Storage (Work Tracker 1687).
+// row, a Free space's Upgrade to Pro (ProCard, Work Tracker 1757), then the widgets as cards: Recently Changed over Shared by Link, Most Used Images over File Storage, a team's
+// People over the Trash (My Work's Trash over Activity), and a team's Activity under File Storage (Work Tracker 1687).
 // Every part leads to the tab that holds its detail. One bounded index read (useSpaceDash), the Gallery's read shared
 // with the Assets tab, the team's members from its page's own read (DashTeamContext), and the subscription the page
 // already holds: no request of a widget's own. From its own chunk (lazy-panes.ts SpaceDashboard).
 
+import { PaneDropCover, useFileDrop } from '../../files/FileDrop';
 import {
   lazy,
   Suspense,
@@ -289,6 +290,8 @@ export function SpaceDashboard({ team }: { team: string | null }) {
     });
   }
 
+  // Files dropped on the Dashboard go to the top of its space, where its New makes things.
+  const fileDrop = useFileDrop(rootPlace);
   const create = onCreate ? createAt(onCreate, rootPlace) : undefined;
   const showImages = gallery.status !== 'none';
   // Left out against an index older than them (no field in its answer).
@@ -390,6 +393,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
             failed={failed}
             files={files}
             onCreate={create}
+            uploadTo={rootPlace}
           />
         );
       case 'links':
@@ -408,6 +412,8 @@ export function SpaceDashboard({ team }: { team: string | null }) {
         return (
           <StorageCard
             gallery={gallery}
+            files={dash?.files}
+            waiting={loading}
             limit={limit}
             to={usage ?? images}
             toLabel={usage ? 'Usage' : 'Assets'}
@@ -632,10 +638,12 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   return (
     <div
       ref={root}
-      className="@container"
+      {...fileDrop.handlers}
+      className="@container relative"
       data-space-dash={team ?? 'personal'}
       style={DASHBOARD_FAN}
     >
+      <PaneDropCover over={fileDrop.over} place={rootPlace} />
       <span className="sr-only" role="status" aria-live="polite">
         {announce}
       </span>

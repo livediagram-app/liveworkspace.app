@@ -16,6 +16,7 @@ describe('a launched app (livehuddle) in the Explorer', () => {
       'knowledgebase',
       'site',
       'person',
+      'file',
     ]);
     expect(appOfKind('space')).toBe('livehuddle');
   });

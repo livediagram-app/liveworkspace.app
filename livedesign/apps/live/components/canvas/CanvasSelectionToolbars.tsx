@@ -1,3 +1,5 @@
+import { linkedFileIn } from '@liveworkspace/element-model/linked-file';
+import { LinkedFileActions } from '@liveworkspace/workbench/components/linked-file/linked-file-face';
 import { useCallback } from 'react';
 import { useSendReady } from '@liveworkspace/workbench/components/send-to-plan/send-ready';
 import {
@@ -65,6 +67,9 @@ export function CanvasSelectionToolbars({
     showMultiToolbar,
   } = useCanvasSelectionView(selectionInput, props.activeTabId ?? '');
   const multiSelectedIds = useSelectionOf(multiOf);
+  // A linked file's toolbar says what is done with the file; the rest of an element's verbs are under More
+  // (liveworkspace/docs/specs/004-index/linked-files.md "Selected").
+  const linkedFile = selected ? linkedFileIn(selected) : null;
   // The toolbars mirror the canvas transform, so they follow the view, but only while they show:
   // with nothing selected a zoom renders none of this (docs/specs/008-canvas/blueprints/viewport-store.md).
   const showing = selected !== null || showMultiToolbar;
@@ -127,6 +132,15 @@ export function CanvasSelectionToolbars({
           }}
         >
           <SelectionPopover
+            lead={
+              selected && linkedFile ? (
+                <LinkedFileActions
+                  elementId={selected.id}
+                  file={linkedFile}
+                  canReplace={!!props.imageContext?.onOpenPicker}
+                />
+              ) : undefined
+            }
             bounds={selectionBounds}
             canvasOffset={viewportOffset}
             zoom={viewportZoom}
@@ -174,14 +188,22 @@ export function CanvasSelectionToolbars({
                 ? 'Tidy this drawing into a path, then adjust its points.'
                 : undefined
             }
-            onDuplicate={readOnly ? undefined : selected ? onDuplicateSelected : undefined}
-            saveToLibrary={readOnly || !selected ? undefined : () => libraryDraftOf([selected])}
+            onDuplicate={readOnly || linkedFile || !selected ? undefined : onDuplicateSelected}
+            saveToLibrary={
+              readOnly || linkedFile || !selected ? undefined : () => libraryDraftOf([selected])
+            }
             // Intra-layer z-order (docs/specs/006-design/layers.md): stack within the element's own
             // band. The element menu's Bring to Front moves LAYERS; these
             // are the missing nudge for two things on the same one.
-            onBringToFront={readOnly || !selected ? undefined : props.onBringSelectedToFront}
-            onSendToBack={readOnly || !selected ? undefined : props.onSendSelectedToBack}
-            onToggleLock={readOnly ? undefined : onToggleLockSelected}
+            onBringToFront={
+              readOnly || linkedFile || !selected ? undefined : props.onBringSelectedToFront
+            }
+            onSendToBack={
+              readOnly || linkedFile || !selected ? undefined : props.onSendSelectedToBack
+            }
+            onToggleLock={
+              readOnly || (linkedFile && !selectedLocked) ? undefined : onToggleLockSelected
+            }
             onDelete={readOnly ? undefined : onDeleteSelected}
             // The comment button is a read-only session's only (Participant and Viewer). Editors
             // reach comments via the right-click / ellipsis context menu (gated !isReadOnly), so the

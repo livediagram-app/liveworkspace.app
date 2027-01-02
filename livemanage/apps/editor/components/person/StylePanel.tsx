@@ -19,7 +19,14 @@ export function StylePanel({ onClose }: { onClose: () => void }) {
     void change('PATCH', '', { details: { style: { ...style, ...next } } });
   };
   return (
-    <Dialog open onClose={onClose} titleId={id} size="sm" className="!w-[420px] !rounded-[20px]">
+    <Dialog
+      open
+      onClose={onClose}
+      titleId={id}
+      size="sm"
+      phoneSheet="tall"
+      className="sm:!w-[420px] sm:!rounded-[20px]"
+    >
       <FormHead titleId={id} title="Style" art={styleHeroArt} help="style" onClose={onClose} />
       <div className="flex flex-col gap-5 overflow-y-auto p-5">
         <StylePicker style={style} onPick={pick} />

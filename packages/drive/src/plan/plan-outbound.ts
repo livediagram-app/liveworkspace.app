@@ -2,7 +2,7 @@
 // in the order the service runs them. Drive parents are resolved when an op runs, since a folder created earlier in
 // the same pass is the parent of what follows.
 
-import { stripDriveName } from '../formats';
+import { stripDriveName, UPLOADED_FILE } from '../formats';
 import {
   expectedFolderParent,
   expectedItemParent,
@@ -91,7 +91,12 @@ export function planOutbound(snapshot: MirrorSnapshot, opts: OutboundOptions): O
     const rename = namesDiffer(item.name, row);
     const move = moves(parent, item.folderId, row);
     let content = false;
-    if (item.updatedAt > (row.mirroredUpdatedAt ?? 0)) {
+    // An uploaded file's bytes never change: renamed or moved, only that is written; changed in Drive, they go back.
+    const stale =
+      item.app === UPLOADED_FILE
+        ? !row.mirroredUpdatedAt
+        : item.updatedAt > (row.mirroredUpdatedAt ?? 0);
+    if (stale) {
       const dueAt =
         opts.flush || row.contentWrittenAt === null
           ? opts.now

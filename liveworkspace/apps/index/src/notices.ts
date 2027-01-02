@@ -9,6 +9,7 @@ import {
   type AccessNotice,
   type App,
   type ApprovalGivenNotice,
+  type ItemApp,
   type ApprovalNotice,
   type ItemNotice,
 } from '@liveworkspace/index-client';
@@ -22,7 +23,7 @@ import { badRequest, json, notFound } from './http';
 export function tellApp(
   waitUntil: (promise: Promise<unknown>) => void,
   env: Env,
-  item: { id: string; app: App },
+  item: { id: string; app: ItemApp },
   notice: ItemNotice | ApprovalNotice | ApprovalGivenNotice | AccessNotice,
 ): void {
   waitUntil(

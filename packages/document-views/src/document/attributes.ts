@@ -2,6 +2,7 @@
 // "Attributes", VW14): draft, icon, link, alt, locked, action, comments, then style. Element links and notes are
 // retired (docs/specs/009-elements/links-and-notes-retired.md): a stored note is never printed, and a link only on a
 // link card or a video, whose link is their content.
+import { linkedFileIn } from '@liveworkspace/element-model/linked-file';
 import type { Element } from '@liveworkspace/document-model';
 import { ACTION_CUT_CHARS, ALT_CUT_CHARS } from './constants';
 import { flagField, objectField, stringField, textField, threadOf } from '../fields';
@@ -75,9 +76,14 @@ export function attributesOf(el: Element, context: AttributeContext): ViewAttrib
     ...(context.rules.attributesOf?.(el) ?? []),
     ...linkAttribute(el, context.tabRefOf),
     // A picture frame with no picture in it, said: a layout's frames start empty, and unmarked they read as done.
-    ...(el.type === 'image' && textField(el, 'imageId') === null && textField(el, 'src') === null
+    ...(el.type === 'image' &&
+    !linkedFileIn(el) &&
+    textField(el, 'imageId') === null &&
+    textField(el, 'src') === null
       ? [flagAttribute('no-picture')]
       : []),
+    // The Explorer's file it shows, by its name alone (linked-files.md "Exports and everywhere else").
+    ...cutAttribute('file', linkedFileIn(el)?.name ?? null, ALT_CUT_CHARS),
     ...(el.type === 'image' ? cutAttribute('alt', textField(el, 'alt'), ALT_CUT_CHARS) : []),
     ...(flagField(el, 'locked') ? [flagAttribute('locked')] : []),
     ...actionAttributes(el),

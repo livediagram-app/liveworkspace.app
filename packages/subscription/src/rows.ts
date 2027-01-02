@@ -3,10 +3,10 @@
 // Settings all draw these rows, so a limit is described once.
 
 import { isPerMemberLimit, TIER_LIMITS, type LimitKey, type Tier } from './tiers';
-import { formatBytes, formatDays, NUMBER } from './format';
+import { formatBinaryBytes, formatBytes, formatDays, NUMBER } from './format';
 
 // Kept here too: the comparison's callers read every formatter from the rows.
-export { formatBytes, formatDays } from './format';
+export { formatBinaryBytes, formatBytes, formatDays } from './format';
 import type { UsageKey } from './wire';
 
 export const LIMIT_GROUPS = [
@@ -39,7 +39,8 @@ const EVERY_APP: readonly RowApp[] = ROW_APPS;
 const WALKTHROUGH_APPS: readonly RowApp[] = ROW_APPS.filter((app) => app !== 'livehuddle');
 
 // `free`: a yes on every tier (Bring Your Own AI). `included`: a yes or no a tier has (Subscribe to Calendar).
-type RowUnit = 'count' | 'bytes' | 'days' | 'duration' | 'free' | 'included';
+// `binaryBytes`: a size set in units of 1,024 (Largest File).
+type RowUnit = 'count' | 'bytes' | 'binaryBytes' | 'days' | 'duration' | 'free' | 'included';
 
 export type LimitRow = {
   key: LimitKey;
@@ -59,11 +60,12 @@ export type LimitRow = {
   atMost?: true;
   /** The usage shown beside it, when there is any to show. */
   usage?: UsageKey;
-  /** Left out of the tier comparison: the same on every tier, so nothing to compare (Largest Image, owner
-   *  2026-11-23). Its row still words a refusal at it. */
+  /** Left out of the tier comparison: the same on every tier, so nothing to compare (Largest File).
+   *  Settings and a space's Usage tab still list it. */
   compared?: false;
 };
 
+/** Every limit people are shown, in the order every list draws them. */
 export const LIMIT_ROWS: readonly LimitRow[] = [
   {
     key: 'spaceMembers',
@@ -244,20 +246,23 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
   },
   {
     key: 'imageStorageBytes',
-    label: 'Image Storage',
+    label: 'File Storage',
     group: 'Storage and History',
     apps: EVERY_APP,
-    info: ['The total size of the images you upload.', 'Counted across every app.'],
+    info: [
+      'The total size of the files you upload to the Explorer.',
+      'The pictures you add in every app count too.',
+    ],
     unit: 'bytes',
     usage: 'imageStorageBytes',
   },
   {
-    key: 'imageMaxBytes',
-    label: 'Largest Image',
+    key: 'fileMaxBytes',
+    label: 'Largest File',
     group: 'Storage and History',
     apps: EVERY_APP,
-    info: ['The largest single image you can upload.'],
-    unit: 'bytes',
+    info: ['The largest single file you can upload.'],
+    unit: 'binaryBytes',
     compared: false,
   },
   {
@@ -340,8 +345,22 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
   },
 ];
 
+/** Limits no list shows: technical ceilings, whose rows only word a refusal at them. */
+export const UNSHOWN_LIMIT_ROWS: readonly LimitRow[] = [
+  {
+    key: 'imageMaxBytes',
+    label: 'Largest Picture',
+    group: 'Storage and History',
+    apps: EVERY_APP,
+    info: ['The largest single picture you can upload.'],
+    unit: 'bytes',
+    compared: false,
+  },
+];
+
 export function limitRow(key: LimitKey): LimitRow {
-  const row = LIMIT_ROWS.find((candidate) => candidate.key === key);
+  const named = (candidate: LimitRow) => candidate.key === key;
+  const row = LIMIT_ROWS.find(named) ?? UNSHOWN_LIMIT_ROWS.find(named);
   if (!row) throw new Error(`No comparison row for ${key}`);
   return row;
 }
@@ -349,6 +368,7 @@ export function limitRow(key: LimitKey): LimitRow {
 /** A plain number of a row's unit, without its period: 1,500, 500 MB, 30 minutes. */
 export function formatAmount(row: LimitRow, value: number): string {
   if (row.unit === 'bytes') return formatBytes(value);
+  if (row.unit === 'binaryBytes') return formatBinaryBytes(value);
   if (row.unit === 'days') return formatDays(value);
   if (row.unit === 'duration') return `${NUMBER.format(Math.round(value / 60_000))} minutes`;
   return NUMBER.format(value);

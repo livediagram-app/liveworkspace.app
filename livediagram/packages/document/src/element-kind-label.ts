@@ -61,7 +61,7 @@ export function elementKindLabel(el: Element): string {
       return kind ? titleCase(kind) : 'Sticky';
     }
     case 'image':
-      return 'Image';
+      return el.linkedFile ? 'File' : 'Image';
     case 'freehand':
       // The marker pen (docs/specs/008-canvas/highlighter.md) and polygon tool (docs/specs/008-canvas/polygon-tool.md) both commit
       // freehands; name them by what the user drew (matching the live

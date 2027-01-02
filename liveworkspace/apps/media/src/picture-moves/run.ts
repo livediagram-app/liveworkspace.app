@@ -9,6 +9,7 @@ import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import type { Env } from '../env';
 import { json, unavailable } from '../http';
 import { doorsOf, movesAfter, type Cursor, type Doors } from './ask';
+import { filesDaily, placeFiles } from '../files/follow';
 import { dropLeft } from './place';
 import {
   personOf,
@@ -31,8 +32,11 @@ export const RETRY_MS = 2 * 24 * 60 * 60 * 1000;
 export const INDEX_CALLER = 'index';
 
 /** Whether a request is the index's, with the key the two share (INDEX_KEY_MEDIA). */
-export async function isIndexCaller(request: Request, env: Env): Promise<boolean> {
-  if (request.headers.get(MEDIA_APP_HEADER) !== INDEX_CALLER) return false;
+export const isIndexCaller = async (request: Request, env: Env): Promise<boolean> =>
+  request.headers.get(MEDIA_APP_HEADER) === INDEX_CALLER && (await isIndexKey(request, env));
+
+/** The key alone, for a route only the index has. */
+export async function isIndexKey(request: Request, env: Env): Promise<boolean> {
   const token = request.headers.get('Authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
   return matchesServiceKey(token, serviceKeys(env, 'INDEX_KEY_MEDIA'));
 }
@@ -106,6 +110,7 @@ async function followMoves(
     for (;;) {
       const page = await movesAfter(doors, after);
       if (!page) return out;
+      if (!(await placeFiles(env, doors, page.files))) return out;
       const done = await settleMoves(env, bucket, doors, page.moves, budget);
       out.moved += done.moved;
       out.copied += done.copied;
@@ -269,6 +274,7 @@ export async function walkPictures(
 /** The daily run's step: the moves a call missed, the walk, and what galleries let go. Never throws. */
 export async function followFilesDaily(env: Env): Promise<void> {
   await runMoves(env);
+  await filesDaily(env);
   await walkPictures(env);
   try {
     const left = await dropLeft(env, Date.now());

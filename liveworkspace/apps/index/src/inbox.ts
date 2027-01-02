@@ -28,6 +28,7 @@ import {
   type InboxThread,
   type InboxResponse,
   inboxRowKeys,
+  FILE_KIND,
 } from '@liveworkspace/index-client';
 import { ownSpaceOf, scopesOf, spacesIn, type Person } from './auth';
 import type { Env } from './env';
@@ -181,7 +182,15 @@ type SuggestionRow = {
   created_at: number;
 };
 
-export function inboxQueries(personId: string, scopes: string[], app: App | null, limit: number) {
+export function inboxQueries(
+  personId: string,
+  scopes: string[],
+  app: App | null,
+  limit: number,
+  files = true,
+) {
+  // A page from before files is told of none.
+  const known = (kind: string) => (files ? '' : `AND ${kind} <> '${FILE_KIND}'`);
   const now = Date.now();
   const reachArgs = [personId, JSON.stringify(scopes), personId, now];
   const appClause = app ? 'AND t.app = ?' : '';
@@ -251,7 +260,7 @@ export function inboxQueries(personId: string, scopes: string[], app: App | null
     sql: `SELECT r.id, mine.app, r.item_id, mine.title AS item_title, mine.team_id AS item_team_id, r.requester_id,
         r.requester_name, r.note, r.asked_at
       FROM (SELECT id, app, title, team_id FROM items
-            WHERE scope IN (SELECT value FROM json_each(?)) AND trashed_at IS NULL) mine
+            WHERE scope IN (SELECT value FROM json_each(?)) AND trashed_at IS NULL ${known('kind')}) mine
       JOIN access_requests r ON r.item_id = mine.id AND r.state = 'open'
       WHERE r.requester_id <> ? ${app ? 'AND mine.app = ?' : ''}
         AND NOT EXISTS (
@@ -269,7 +278,7 @@ export function inboxQueries(personId: string, scopes: string[], app: App | null
       FROM access_requests r JOIN items i ON i.id = r.item_id
       LEFT JOIN events e ON e.item_id = r.item_id AND e.type = 'shared' AND e.occurred_at = r.closed_at
       WHERE r.requester_id = ? AND r.state = 'granted' AND r.closed_at >= ? AND i.trashed_at IS NULL
-        ${app ? 'AND i.app = ?' : ''}
+        ${app ? 'AND i.app = ?' : ''} ${known('i.kind')}
         AND EXISTS (
           SELECT 1 FROM shared_with sw JOIN share_links sl ON sl.code = sw.share_code AND sl.item_id = sw.item_id
           WHERE sw.person_id = r.requester_id AND sw.item_id = r.item_id AND ${LIVE_LINK('sl')})
@@ -340,7 +349,7 @@ export async function handleInbox(ctx: PersonContext): Promise<Response> {
     Math.min(INBOX_LIMIT_DEFAULT, LIST_LIMIT_MAX),
   );
   if (limit === null) return badRequest('invalid_query');
-  const q = inboxQueries(person.id, scopesOf(person), app, limit);
+  const q = inboxQueries(person.id, scopesOf(person), app, limit, person.files === true);
   const db = env.INDEX_DB;
   const now = Date.now();
   // Limited to items the person still reaches, as every other row is: a notice or an invite to someone since taken

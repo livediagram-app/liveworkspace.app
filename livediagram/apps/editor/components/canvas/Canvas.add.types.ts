@@ -1,3 +1,4 @@
+import type { LinkedFile } from '@liveworkspace/element-model/linked-file';
 import type { PenInk } from '@/hooks/canvas/commit-freehand';
 import type { ShapeLibraryItem } from '@livediagram/api-schema';
 import type { LibraryShapeRef } from '@/lib/shape-library-dnd';
@@ -55,6 +56,13 @@ export type CanvasAddProps = {
   // A Library tile dropped on the canvas (libraries.md "Placing: a click or a drag"): placed there once the door
   // answers. Absent where nothing can be placed.
   onDropLibraryItem?: (id: string, at: { x: number; y: number }) => void;
+  // A file dragged out of the Explorer, at its canvas point, and the size it lands at there
+  // (liveworkspace/docs/specs/004-index/linked-files.md "Placing one"). Absent where nothing can be placed.
+  onDropLinkedFile?: (file: LinkedFile, at: { x: number; y: number }) => void;
+  linkedFileSizeAt?: (
+    file: LinkedFile,
+    at: { x: number; y: number },
+  ) => { width: number; height: number };
   // A shape dragged from My shapes, at its canvas point (docs/specs/013-workspace/shape-libraries.md).
   // Absent where nothing can be placed.
   onDropLibraryShape?: (ref: LibraryShapeRef, at: { x: number; y: number }) => void;

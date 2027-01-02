@@ -5,6 +5,7 @@
 // Home's file cards (the dog-ear sheet, compact) in a grid; narrow, rows with the dog-ear thumbnail. The heading names the folder and its space, with Change Folder and Open. A
 // folder deleted or out of reach says so, with Change Folder and Remove. Loaded on its own, only once added.
 
+import { useShownFiles } from '../../files/context';
 import { memo, useMemo, type ReactNode } from 'react';
 import type { ShownItem } from '../../data/overlay';
 import { useItemList } from '../../data/useItemList';
@@ -76,6 +77,7 @@ export default function FolderWidget({
   );
   const max = rowsOf('folder', look);
   const shown = useMemo(() => folderShown(state.items, max), [state.items, max]);
+  useShownFiles(shown);
   const inside = folder ? folders.childrenOf(folder.id, folder.teamId).length : 0;
   const space = folder ? spaceName(folder.teamId) : null;
   const view = folder ? folderView(folder.id, folder.teamId) : null;

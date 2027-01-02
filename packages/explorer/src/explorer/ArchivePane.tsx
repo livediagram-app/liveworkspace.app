@@ -7,6 +7,7 @@
 // bring it back. The list is the view's own paged list, so nothing more is fetched. Offline's Archive lists what this
 // browser archived.
 
+import { FILE_KIND } from '@liveworkspace/index-client';
 import { useSharedSpace } from '@liveworkspace/ui/own-space';
 import { memo, useCallback, useMemo, useRef } from 'react';
 import { canBringBackItem } from '@liveworkspace/api-schema/archive-rules';
@@ -32,7 +33,7 @@ import {
   ThisBrowserArchivedGroup,
   useThisBrowserArchived,
 } from './ArchivedThisBrowser';
-import { AppMark, OnlyYou } from './badges';
+import { OnlyYou } from './badges';
 import { useExplorer } from './context';
 import { EmptyPane, SkeletonRows } from './EmptyPane';
 import { useHostExtras } from './host';
@@ -43,6 +44,7 @@ import { RowThumb, useItemBits } from './rows';
 import { ArchivedIntro } from './ShelfIntro';
 import { TrashGroupHeader } from './TrashPane';
 import { trashSpace } from './trash-days';
+import { ItemMark } from '../files/FileSign';
 
 const ArchiveRow = memo(function ArchiveRow({
   item,
@@ -66,10 +68,11 @@ const ArchiveRow = memo(function ArchiveRow({
       <RowThumb item={item} />
       <div className="min-w-[10rem] flex-1">
         <div className="flex min-w-0 items-center gap-1.5">
-          <AppMark app={item.app} size={14} />
+          <ItemMark item={item} size={14} />
           {renaming ? (
             <InlineRenameInput
               initial={item.title}
+              file={item.kind === FILE_KIND}
               ariaLabel={`Rename ${name}`}
               onCommit={bits.commitRename}
               onCancel={bits.cancelRename}

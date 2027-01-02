@@ -4,6 +4,7 @@
 // the space's items, the last changed first, each with its app's mark, its name and who changed it when. A row opens
 // the item as any card does; its ⋯ menu and right-click are the item's.
 
+import type { Placement } from '../../types';
 import { memo } from 'react';
 import type { App } from '@liveworkspace/index-client';
 import { buttonClassName, CompactEmptyState } from '@liveworkspace/ui';
@@ -11,7 +12,6 @@ import { buttonClassName, CompactEmptyState } from '@liveworkspace/ui';
 import { FOCUS_ROW } from '../../ui/classes';
 import { ItemIcon, PlusIcon } from '../../ui/icons';
 import type { ExplorerView } from '../../views';
-import { AppMark } from '../badges';
 import { useExplorer } from '../context';
 import { HomeItemMenu, HomeItemName, useHomeItem } from '../home/HomeItem';
 import { NewItemButton } from '../NewChoices';
@@ -21,6 +21,7 @@ import { DashCard, DashUnread } from './DashCard';
 import { RowsSkeleton } from './DashSkeleton';
 import { agoWords } from './dash-model';
 import type { ShownDash } from './useSpaceDash';
+import { ItemMark } from '../../files/FileSign';
 
 type Change = ShownDash['recent'][number] & { who: string | null };
 
@@ -30,6 +31,7 @@ export function ChangedCard({
   failed = false,
   files,
   onCreate,
+  uploadTo,
   className,
 }: {
   rows: readonly Change[];
@@ -41,6 +43,8 @@ export function ChangedCard({
   /** New, from the empty card (absent where nothing can be made here): the header's Create's rows, the chosen app's
    *  kind made (Work Tracker 1784). */
   onCreate?: (app?: App, variant?: string) => void;
+  /** Where its New's Upload Files sends them. */
+  uploadTo?: Placement | null;
   className?: string;
 }) {
   const { words } = useExplorer();
@@ -72,6 +76,7 @@ export function ChangedCard({
                     label="New"
                     alwaysMenu
                     onCreate={onCreate}
+                    uploadTo={uploadTo}
                     icon={<PlusIcon size={14} />}
                     className={buttonClassName({ size: 'sm', className: 'mt-1' })}
                   />
@@ -118,7 +123,7 @@ const ChangedRow = memo(function ChangedRow({ row }: { row: Change }) {
           aria-hidden
           className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-50 ring-1 ring-slate-200/80 dark:bg-slate-900/60 dark:ring-slate-700"
         >
-          <AppMark app={row.item.app} size={18} />
+          <ItemMark item={row.item} size={18} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
           {/* The name, or the rename field while it is renamed from the ⋯ menu, as on every Home card. */}

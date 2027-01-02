@@ -6,6 +6,8 @@
 // first opens. Items come from the index's `search` view once the typing pauses, the request before cancelled;
 // folders are read once per opening (the first page); every group shows at most SEARCH_GROUP_MAX.
 
+import { hrefOf } from '../files/href';
+import { ItemMark } from '../files/FileSign';
 import { useSpacesHere } from '@liveworkspace/ui/own-space';
 import {
   useCallback,
@@ -18,7 +20,13 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import type { App, Folder, IndexClient, Item } from '@liveworkspace/index-client';
+import {
+  type App,
+  type Folder,
+  type IndexClient,
+  type Item,
+  isApp,
+} from '@liveworkspace/index-client';
 import { APP_ITEMS, isAppName } from '@liveworkspace/sites';
 import { isComposingKey } from '@liveworkspace/ui';
 import { Dialog } from '../ui/Dialog';
@@ -208,14 +216,20 @@ export function SearchPanel({
     (item: Item): Result => ({
       key: `item:${item.id}`,
       label: item.title || 'Untitled',
-      icon: renderAppLogo ? renderAppLogo(item.app) : <ItemIcon />,
+      icon: !isApp(item.app) ? (
+        <ItemMark item={item} />
+      ) : renderAppLogo ? (
+        renderAppLogo(item.app)
+      ) : (
+        <ItemIcon />
+      ),
       // An archived one has no address: its result opens the Archived view on it, which says so.
       ...(item.archivedAt
         ? {
             hint: 'Archived',
             href: archivedAskHref(explorerPath({ kind: 'archived' }, basePath), 'open', item.id),
           }
-        : { href: itemHref(item) }),
+        : { href: hrefOf(item, itemHref) }),
     }),
     [renderAppLogo, basePath, itemHref],
   );
