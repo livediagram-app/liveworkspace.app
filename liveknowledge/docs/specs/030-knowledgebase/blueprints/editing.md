@@ -152,23 +152,25 @@ Room frames (`packages/api-schema/src/room-messages.ts`, presence: never ordered
 
 - **Held** (`heldElementIds(tab)`, `packages/document/src/page-draft-held.ts`): with a draft open, the elements its record
   names as `made`, and each `article-note` the draft's writing marks and the saved writing does not. Empty, with no walk, for a tab
-  with no draft. `elementsReadersHave(tab)` is the tab's elements less those; the same array when none is held.
-- **Told** (`elementsTold(tab)`): what a save compares with, `elementsReadersHave` and the elements the draft's record keeps as
-  `taken`, so a Cancel that puts one back announces nothing of it again.
+  with no draft.
+- **Waits** (`withWaiting(next, stored, writer)`): the server's mark, set as a page is written by the tab PUT (`lock`), a changeset
+  (`withServerRules`) and the comment routes (`writeOver`), whatever the save sent. A comment new to the page on a held
+  element is stored with `waits: true`; a later write keeps it while the element is held and drops it once readers have
+  it. A comment told of once never waits again, so saved words an agent takes off under a draft announce nothing when Save
+  brings them back. One the room credited with no author id waits for the save that claims it.
+- **An action** assigned on a held element (or on a note the saved writing does not mark yet, `waitsForSave`) carries
+  `tell: { email }` (`ElementAction.tell`) and its assigner, and the editor asks for no email. The api keeps `tell` only when
+  the writer is its `assignerId`, or the stored action has it for the same assignee and assigner, and adds `told: true` once
+  readers have it. An agent's is dropped.
 - **A save** (`tellOfSave`, `apps/api/src/tell-of-save.ts`, called by the tab PUT's `written` and by a changeset's
-  after-work): the comments readers have now and were not told of, grouped by author (`commentsToTell`), each group through
-  the same emails and notifications a comment always sent, at most five comments a push call. With no draft in the stored
-  tab the only author is the writer, as before. A comment the room credited with no author id is told of by the save that claims it.
-- **An action** assigned on a held element (or on a note the saved writing does not mark yet) carries `tell: { email }`
-  (`ElementAction.tell`) and its assigner, and the editor asks for no email. `actionsToTell(next, stored)` answers the open
-  ones readers have now, with an assignee not told before. Sent by api-core's `createActionNotices`, the checks
-  and sends of `POST .../notify-action`, run for the assigner.
-- **Trust**: `tell` is stored only when the writer is its `assignerId` (`rewriteCommentAuthors` in `apps/api/src/comments.ts`,
-  which every tab write meets), or when the stored action has it for the same assignee and assigner; an agent's never. A tab
-  a create seeds keeps neither another person's `tell` nor another person's author id on a held comment (`asSeeded`), so no
-  Save sends in a name nobody proved.
-- **The Inbox and the automations** read `elementsReadersHave` (`document-outbox.ts`, `document-automations.ts`); Save
-  changes the tab's row, so the outbox pushes them with it.
+  after-work): `commentsToTell` is the writer's new comments that do not wait and everyone's that waited until this write,
+  by author, each group through the emails and notifications a comment always sent, at most five comments a push call.
+  `actionsToTell` is the open actions this write marked `told`, sent by api-core's `createActionNotices`, the checks and
+  sends of `POST .../notify-action`, run for the assigner. An element the draft's record keeps as `taken` counts as stored, so a Cancel
+  that puts it back announces nothing.
+- **A create** (`asSeeded`) brings in no `waits`, and no `tell` but its maker's, so no later Save sends in a name nobody proved.
+- **The Inbox and the automations** read `elementsWithoutWaiting` (`document-outbox.ts`, `document-automations.ts`); Save
+  changes the tab's row, so the outbox pushes the rest with it.
 - **A comment through the comment routes** on a held element is stored and waits for Save like any other.
 - **Cost**: a tab with no draft pays one property check. With one, a walk of two flows' note ids, kept per block list.
 

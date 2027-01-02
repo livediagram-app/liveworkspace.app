@@ -99,7 +99,7 @@ page](../030-knowledgebase/editing.md#who-hears-of-a-comment-or-an-action-and-wh
 The api sends it when the comment is saved, from what it stored, so the editor asks for nothing: a comment
 posted through the comment routes (on the canvas) at once, and a canvas comment that reaches
 the document with a tab save (or an agent-free changeset) with that save. A save emails only about the comments it
-adds that its writer wrote (`newCommentsBy` in `apps/api/src/comments.ts`), never one already stored, and never
+adds that its writer wrote (`tellOfSave` in `apps/api/src/tell-of-save.ts`), never one already stored, and never
 a peer's comment that reached the writer live first. An API token's comment emails nobody. Best-effort, in
 `waitUntil`: the comment has already persisted, and a failure is swallowed.
 
