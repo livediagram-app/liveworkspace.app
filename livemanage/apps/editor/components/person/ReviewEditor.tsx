@@ -13,7 +13,7 @@ import {
   type ReviewStatus,
 } from '@livemanage/people';
 import { downloadBlob } from '@liveworkspace/ui/download-blob';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useState, type ReactNode } from 'react';
 import { longDay, plural } from '@/lib/person/dates';
 import {
   byEnd,
@@ -339,7 +339,8 @@ export function ReviewEditor({ review }: { review: ReviewDTO }) {
   );
   const mayLeave = useSafeToLeave(saving);
   const unsaved = saving.state !== 'saved';
-  useEffect(() => {
+  // As it's drawn, not after: a view turned in between would go without asking.
+  useLayoutEffect(() => {
     holdPage?.({ mayLeave, unsaved });
     return () => holdPage?.(null);
   }, [holdPage, mayLeave, unsaved]);
