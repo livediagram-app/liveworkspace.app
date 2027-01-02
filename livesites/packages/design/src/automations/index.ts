@@ -8,4 +8,6 @@ export * from './enquiries';
 export * from './form-rules';
 export * from './site-rules';
 export * from './holiday-rules';
+export * from './template-categories';
 export * from './templates';
+export * from './suggest';

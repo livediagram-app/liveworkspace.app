@@ -10,6 +10,7 @@
     ".": "./src/index.ts",
     "./welcome.json": "./welcome.json",
     "./site": "./src/site/index.ts",
+    "./site/kinds": "./src/site/site-kinds.ts",
     "./site/link": "./src/site/link.ts",
     "./site/describe": "./src/site/describe/index.ts"
   },

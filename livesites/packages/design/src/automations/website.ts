@@ -323,11 +323,15 @@ export const PROBLEMS_FOUND = 'site.problems';
 export const CARD_TITLE = 'card.title';
 export const CARD_COLUMN = 'card.column';
 
+// A job given to someone in a comment: what it is, and whose.
+export const JOB = 'action';
+export const JOB_FOR = 'assignee';
+
 // Each from its event where that says it (a publish's own), else the room's answer for now, which comes first.
-const value = (name: string, label: string, under?: string): ValueKind => ({
+const value = (name: string, label: string, ...under: string[]): ValueKind => ({
   name,
   label,
-  ...(under ? { under: [under] } : {}),
+  ...(under.length > 0 ? { under } : {}),
   fill: (ctx) => dataText(ctx.event, name),
 });
 export const WEBSITE_VALUES: readonly ValueKind[] = [
@@ -336,6 +340,8 @@ export const WEBSITE_VALUES: readonly ValueKind[] = [
   value(PROBLEMS_FOUND, 'Problems Found'),
   value(CARD_TITLE, 'Card Title', CONNECTED_CHANGED),
   value(CARD_COLUMN, 'Card Column', CONNECTED_CHANGED),
+  value(JOB, 'Job', 'action_assigned', 'action_done'),
+  value(JOB_FOR, 'Given To', 'action_assigned'),
 ];
 
 // ---- References ------------------------------------------------------------------------------------------------------

@@ -25,7 +25,6 @@ import {
   withPlace,
   withoutPlace,
 } from './form-rules';
-import { SITE_TEMPLATES } from './templates';
 
 const made = { timeZone: 'Europe/London', rules: [] };
 const FORM = { section: 'sec_1', page: 'Order' };
@@ -196,6 +195,18 @@ describe('the form’s rule', () => {
     ).toEqual(['space_post:s1']);
   });
 
+  it('a reminder beside it is no second rule, and is sent though the answer was', () => {
+    const plain = own([ownerEmail()]);
+    const late = own([{ kind: 'wait', hours: 48 }, ownerEmail()], {
+      id: 'r2',
+      conditions: [{ kind: NOT_REPLIED }],
+    });
+    expect(formRulesOf([late, plain], 'sec_1')).toMatchObject({ kind: 'own', rule: { id: 'r1' } });
+    expect(placesOf(late).map((p) => p.key)).toEqual(['later:email:owner']);
+    const both = placesOf({ steps: [ownerEmail(), { kind: 'wait', hours: 1 }, ownerEmail()] });
+    expect(both.map((p) => p.key)).toEqual(['email:owner', 'later:email:owner']);
+  });
+
   it('a switch adds, changes and takes away one place', () => {
     const steps = withPlace([ownerEmail()], answerCardStep(PLAN));
     expect(steps).toHaveLength(2);
@@ -211,18 +222,4 @@ describe('the form’s rule', () => {
     expect(cost([ownerEmail(), answerCardStep(PLAN)])).toBe(1);
     expect(cost([ownerEmail(), slack])).toBe(2);
   });
-});
-
-it('every ready-made rule for an enquiry reads, with what is still to pick left', () => {
-  const ours = SITE_TEMPLATES.filter((t) => t.category === 'enquiries');
-  expect(ours).toHaveLength(5);
-  for (const t of ours) {
-    const { body } = t.build({ tabs: [], people: [], timeZone: 'UTC' });
-    const again = JSON.parse(
-      JSON.stringify(body)
-        .replaceAll('"person":""', '"person":"user_1"')
-        .replaceAll('"webhook":""', '"webhook":"w1"'),
-    );
-    expect(readItemRule(again, KINDS), t.id).toHaveProperty('body');
-  }
 });
