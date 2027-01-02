@@ -286,6 +286,19 @@ describe('the Publish sheet', () => {
     await waitFor(() => expect(getPublishState().run).toBeNull());
   });
 
+  it.each(['suspended', 'taken-down'] as const)(
+    'offers no Roll Back on a %s site, which the server would refuse, and offers it once restored',
+    (state) => {
+      const build = { id: 'b1', at: Date.now() - 60_000, by: 'Ada', kind: 'publish' as const };
+      const history = [{ ...build, ofBuild: null, pages: 5, bytes: 1, kept: true }];
+      show(liveStatus({ state, history }));
+      expect(screen.getByText('History')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: /^Roll back to/ })).toBeNull();
+      act(() => acceptStatus('site-1', liveStatus({ history })));
+      expect(screen.getAllByRole('button', { name: /^Roll back to/ }).length).toBeGreaterThan(0);
+    },
+  );
+
   it('keeps an Editor who is not the owner to Publish and Roll Back', () => {
     show(liveStatus({ can: { publish: true, manage: false, signedIn: true } }));
     expect(screen.getByRole('button', { name: 'Publish 3 Changes' })).toBeTruthy();

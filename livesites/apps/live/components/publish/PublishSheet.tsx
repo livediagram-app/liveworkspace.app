@@ -266,7 +266,8 @@ function PublishPanel({
         <PublishHistory
           history={status.history}
           liveBuildId={status.state === 'live' ? (status.liveBuild?.id ?? null) : null}
-          canPublish={status.state !== 'taken-down'}
+          // The server refuses a publish or Roll Back on a held or taken-down site.
+          canPublish={status.state !== 'taken-down' && status.state !== 'suspended'}
           locked={running}
           timed={status.timed}
         />
