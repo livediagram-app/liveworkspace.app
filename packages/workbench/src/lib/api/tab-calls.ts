@@ -500,21 +500,19 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
     // Offline Mode: kept in this browser before the page can go, then written (offline/unsaved-edits). The rename and
     // tab order too, like the cloud branch below.
     const moved = movedTo(args.itemId);
+    // The same list as the debounced save's, so a folder colour or a page moved in the last moments is kept. The name
+    // only for a rename from here: with the order alone, the stored one may be newer.
+    const meta = (args.orderChanged || args.nameChanged) && {
+      ...(args.nameChanged ? { name: args.name } : {}),
+      tabs: metaTabEntries(args.tabs, config.metaTabFields),
+    };
     if (moved ? moved === 'here' : offline.isOfflineIdSync(args.itemId)) {
       offline.flush(
         args.itemId,
         {
           tabs: args.changedTabs,
           deletedIds: args.deletedIds,
-          ...(args.orderChanged || args.nameChanged
-            ? {
-                meta: {
-                  // Only a rename from here: with the order alone, another tab's may be newer.
-                  ...(args.nameChanged ? { name: args.name } : {}),
-                  tabs: metaTabEntries(args.tabs, config.metaTabFields),
-                },
-              }
-            : {}),
+          ...(meta ? { meta } : {}),
         },
         Date.now(),
         args.lastSavedTabs,
@@ -562,6 +560,7 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       // A draft of what goes, over the base copy's revision, so an edit the api refuses or never gets comes back on
       // the next load (delta-saves.md "Drafts of unsaved changes"). Written before anything is sent.
       const over = keptHere.has(copyKey(args.itemId, t.id));
+      const lastSaved = args.lastSavedTabs?.find((s) => s.id === t.id);
       // The item moved to the server since this tab read it here: no revision to go by, only what it changed.
       const baseRev = over ? NO_REV : drafts ? deltas?.base(args.itemId, t.id)?.rev : undefined;
       if (drafts && baseRev !== undefined) {
@@ -570,17 +569,16 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
           .of(args.itemId, t.id)
           .filter((s) => s.over === baseRev && JSON.stringify(core.tabForWire(s.tab)) !== bodyOf())
           .map((s) => elementsDigestSync(s.elements));
-        const before = args.lastSavedTabs?.find((s) => s.id === t.id);
         drafts.write(args.ownerId, args.itemId, t.id, {
           baseRev,
           tab: bodyOf(),
           changed: planned?.changed ?? null,
           removed: planned?.removed ?? null,
           ...(own.length > 0 ? { own } : {}),
-          ...(before
+          ...(lastSaved
             ? {
                 over: draftChangesOver(
-                  core.tabForWire(before) as Record<string, unknown>,
+                  core.tabForWire(lastSaved) as Record<string, unknown>,
                   wire as Record<string, unknown>,
                 ),
               }
@@ -593,7 +591,6 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       const moving = isMoving(args.itemId);
       const landed = () =>
         moving ? undefined : drafts?.saveLanded(args.ownerId, args.itemId, t.id, startedAt);
-      const lastSaved = args.lastSavedTabs?.find((s) => s.id === t.id);
       const heldBase = over
         ? lastSaved
           ? { rev: NO_REV, elements: lastSaved.elements as DeltaElement[] }
@@ -698,13 +695,8 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
         )
         .catch(() => {});
     }
-    if (args.orderChanged || args.nameChanged) {
-      // The same list as the debounced save's, so a folder colour or a page moved in the last moments is kept.
-      const body = JSON.stringify({
-        // Only a rename from here, as the debounced save: with the order alone, the stored name may be newer.
-        ...(args.nameChanged ? { name: args.name } : {}),
-        tabs: metaTabEntries(args.tabs, config.metaTabFields),
-      });
+    if (meta) {
+      const body = JSON.stringify(meta);
       void core
         .apiFetch(
           `${core.API_BASE}/${itemPath}/${args.itemId}`,

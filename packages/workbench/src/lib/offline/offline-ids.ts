@@ -98,7 +98,7 @@ export function createOfflineIds<Rec extends { id: string }>(deps: OfflineIdsDep
     if (storeUnavailable) return;
     const held = await deps.holds(id).catch(() => believed);
     if (held === believed) return;
-    debugLog('[offline-ids] moved without this tab being told', { here: held });
+    debugLog('[offline-ids] moved unheard', { here: held });
     applyChange({ kind: held ? 'add' : 'remove', id });
   }
   tellStore({ name: deps.channel, check: checkOfflineId });
