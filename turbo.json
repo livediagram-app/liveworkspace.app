@@ -736,7 +736,7 @@
         "!$TURBO_ROOT$/**/.next*/**"
       ]
     },
-    // Every editor's Explorer panel is this package's.
+    // Every editor's Explorer panel is this package's, and every api answers its upload's preflight.
     "@liveworkspace/explorer#test": {
       "dependsOn": ["^build"],
       "inputs": [
@@ -746,7 +746,25 @@
         "$TURBO_ROOT$/livedesign/apps/live/components/panels/Explorer.tsx",
         "$TURBO_ROOT$/livedocuments/apps/editor/components/panels/Explorer.tsx",
         "$TURBO_ROOT$/livehuddle/apps/editor/components/panels/Explorer.tsx",
-        "$TURBO_ROOT$/liveknowledge/apps/editor/components/panels/Explorer.tsx"
+        "$TURBO_ROOT$/liveknowledge/apps/editor/components/panels/Explorer.tsx",
+        "$TURBO_ROOT$/livediagram/apps/api/src/index.ts",
+        "$TURBO_ROOT$/livediagram/apps/api/src/responses.ts",
+        "$TURBO_ROOT$/liveplanner/apps/api/src/index.ts",
+        "$TURBO_ROOT$/liveplanner/apps/api/src/responses.ts",
+        "$TURBO_ROOT$/livedesign/apps/api/src/index.ts",
+        "$TURBO_ROOT$/livedesign/apps/api/src/responses.ts",
+        "$TURBO_ROOT$/livedocuments/apps/api/src/index.ts",
+        "$TURBO_ROOT$/livedocuments/apps/api/src/responses.ts",
+        "$TURBO_ROOT$/livehuddle/apps/api/src/index.ts",
+        "$TURBO_ROOT$/livehuddle/apps/api/src/responses.ts",
+        "$TURBO_ROOT$/liveknowledge/apps/api/src/index.ts",
+        "$TURBO_ROOT$/liveknowledge/apps/api/src/responses.ts",
+        "$TURBO_ROOT$/livesites/apps/api/src/index.ts",
+        "$TURBO_ROOT$/livesites/apps/api/src/responses.ts",
+        "$TURBO_ROOT$/livemanage/apps/api/src/index.ts",
+        "$TURBO_ROOT$/livemanage/apps/api/src/responses.ts",
+        "$TURBO_ROOT$/packages/api-kit/src/responses.ts",
+        "$TURBO_ROOT$/packages/media/src/wire.ts"
       ]
     },
     // Every product api answers the index's calls.
