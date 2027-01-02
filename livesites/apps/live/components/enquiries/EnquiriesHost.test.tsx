@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // docs/specs/040-publishing/enquiries.md: an email's link opens the window once, and only for who may read it.
 import { act, cleanup, render, screen } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { bindPublishSite, resetPublishStore } from '../publish/publish-store';
 import { rulesWorld } from '../shortcuts/shortcut-testing';
@@ -36,6 +37,14 @@ it('opens on what wasn’t sent, and drops the ask so a refresh doesn’t open i
   expect(await screen.findByText('open {"filter":"unsent"}')).toBeTruthy();
   expect(window.location.search + window.location.hash).toBe('?t=1#x');
   expect(screen.getByRole('button', { name: 'Enquiries…' })).toBeTruthy();
+});
+
+it('stays open when React mounts the editor’s effects twice, as it does in development', async () => {
+  const world = rulesWorld();
+  bindPublishSite(world.access.scope.itemId, { ownerId: 'user_1', shareCode: null });
+  render(<StrictMode>{world.wrap(both)}</StrictMode>);
+  await act(async () => {});
+  expect(await screen.findByText('open {"filter":"unsent"}')).toBeTruthy();
 });
 
 it('draws nothing, and offers no row in Tools, for anyone else', async () => {
