@@ -26,6 +26,8 @@ vi.mock('@/app/site/[id]/EditorContext', () => ({
 let answer: () => Response;
 const doors: string[] = [];
 beforeEach(() => {
+  // While the rule's dates are on: once they have passed it can't be turned on again.
+  vi.setSystemTime(new Date('2026-12-20T12:00:00Z'));
   doors.length = 0;
   answer = () => Response.json(getPublishState().status);
   resetPublishStore();
@@ -43,6 +45,7 @@ afterEach(() => {
   act(() => closeTimed());
   cleanup();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 const rule = (steps: { kind: string }[]) =>
