@@ -884,11 +884,11 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
     tall on a touch screen. A paid space's Pro badge is no link.
   - The words "Free Plan" in a card with its own upgrade button (the Plan card, the Usage tab, a space's Dashboard,
     Settings' Your Spaces) are no badge: the button beside them is the way.
-- **A space's Dashboard** (Work Tracker 1757): a Free space's Dashboard, My Work's or a team's, carries a slim
-  Upgrade to Pro card under its stats, with the three limits Pro raises there (Image Storage, Trash, AI Credits) in
-  the comparison's own figures: Upgrade to Pro for My Work's owner or a team's admin (Open Teams, to the
+- **A space's Dashboard** (Work Tracker 1757): a Free space's Dashboard, My Work's or a team's, carries an
+  Upgrade to Pro card among its widgets, with the four biggest steps up in the tiers' own figures: Upgrade to Pro for My Work's owner or a team's admin (Open Teams, to the
   organisation's Teams tab and its Pro switches, when the reader runs an organisation that already pays and doesn't cover this team),
-  Ask an Admin for a team's member. Not Now hides it on that space for 14 days. It reads the tier the limits use, so
+  and no card for a team's member. An X takes it off that person's own Dashboard of that space until they add it back
+  (owner, 2027-01-01). It reads the tier the limits use, so
   a team its organisation covers is Pro and shows none; it is absent with Pro off and while the plan loads
   ([one-explorer.md](../004-index/one-explorer.md#a-spaces-dashboard)).
 - **The upgrade dialog:** the space it is for (a selector of My Work and every space you are in, opened on the

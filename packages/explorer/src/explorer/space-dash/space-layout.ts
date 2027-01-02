@@ -25,8 +25,8 @@ export const SPACE_CARDS = [
   'forms',
   'automations',
   'used',
-  // A Free space's Upgrade to Pro: on by default, removable in Edit Layout, and back from Add Widget (owner,
-  // 2026-12-12).
+  // A Free space's Upgrade to Pro: on by default, removable with its own X (owner, 2027-01-01) or in Edit Layout, and
+  // back from Add Widget (owner, 2026-12-12).
   'pro',
 ] as const;
 export type SpaceCardId = (typeof SPACE_CARDS)[number];
@@ -90,6 +90,10 @@ export function normaliseSpaceColumns(columns: readonly (readonly string[])[]): 
 
 export const sameColumns = (a: SpaceColumns, b: SpaceColumns) =>
   a.every((col, i) => col.join('\n') === b[i]!.join('\n'));
+
+/** The default, or the default with only Upgrade to Pro gone: no other widget was moved, so a phone keeps its stack. */
+export const isDefaultButPro = (columns: SpaceColumns, fallback: SpaceColumns) =>
+  sameColumns(columns, fallback) || sameColumns(columns, removeIn(fallback, 'pro'));
 
 export type SpacePlace = { column: number; index: number; size: number };
 

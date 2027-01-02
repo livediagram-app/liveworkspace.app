@@ -12,7 +12,9 @@ pointer finds it without aiming.
   band's hue, and in dark mode it is a faint white. Hover deepens the well a step, a press a step more; a keyboard's
   focus draws the brand ring around it.
 - **Over a dark bar** (a video's, livehuddle's Screen, the image viewer's), the same circle in white on a faint white
-  well, and with its Help the pill's dark tone (below).
+  well, and with its Help the pill's dark tone (below). Its focus ring is white too, as the brand's would be lost there.
+- **On a card in the brand's colour** that a person may take away (the Dashboard's Upgrade to Pro), the dark tone again,
+  named for what it does ("Remove from Dashboard").
 - **Its name.** "Close", or what it closes where the header says more ("Close Version History", "Close navigation").
   Its tooltip says the same name, after the usual hover delay, never on touch.
 - **Where it sits.** Last in the header's row, after the dialog's own controls (a primary button), in one pill with

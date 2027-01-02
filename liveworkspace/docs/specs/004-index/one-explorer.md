@@ -1683,7 +1683,20 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
     back from Add Widget.
     Who is an admin is the team page's own live read when it says so: `/me` takes the role from the sign-in's token,
     which can be older than the role (a team made, or an admin made, since), and never shows an admin Ask an Admin.
-  - **No Not Now** (owner, 2026-12-12): it stays while the space is on Free.
+  - **An X removes it** (owner, 2027-01-01, in place of 2026-12-12's "No Not Now": it is an advert, so it must be easy to
+    be rid of). The shared close button ([close-button.md](../022-interface-design/close-button.md)) in its dark tone, at
+    the card's top right after "You're on the Free Plan", named and tooltipped **Remove from Dashboard**, on every form
+    of the card. One press takes the card away at once, with no question asked, and the widgets close up.
+    - It is the layout's own removal: saved at once in the person's layout of that space (one write), so it is theirs
+      alone, stays gone after a reload and on their other devices, and leaves every other space's card. Add Widget and
+      Reset bring it back. A save that fails says so, as any layout's does.
+    - The live region says where it went: "Upgrade to Pro removed. To bring it back, choose Edit Layout, then Add
+      Widget." (in one column, which has no Edit Layout, "on a wider screen" too). Focus goes to the next widget's
+      heading, or the page's heading with no widget left.
+    - While arranging, the X is hidden: the widget's bar has the one Remove.
+    - Until the person's saved layout has been read the card waits, so one they removed never shows for a moment, and
+      a press never writes over a layout not yet known.
+    - A default layout with only this card gone keeps the default's phone order, so no other widget moves.
   - **Never shown** while the space is on Pro or covered by its organisation, while the plan is loading
     or couldn't be read, for a team `/me` doesn't list, with Pro off in the build (a self-hosted deployment), or
     without a subscription provider. It goes at once when an upgrade lands (the page's subscription is read again).
