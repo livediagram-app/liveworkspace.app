@@ -57,7 +57,8 @@ never a poll), so a team joined after the palette or the dialog first loaded is 
 **A person's own space** ([media.md](media.md#a-persons-own-space)) has a team library once the account is converted, and
 to that person it is still **Personal**: the service answers its items to them as `personal`, takes `personal` as that
 space, and never lists it among their teams, while everyone else in it sees it under its name. Items from before are that
-person's alone (`private_to`): nobody else, an admin included, sees, places or tidies them. A picture only one person sees goes into
+person's alone (`private_to`) until the space's gallery opens, which takes them too: until then nobody else, an admin
+included, sees, places or tidies them. A picture only one person sees goes into
 someone's gallery with an item only when that person saved the item. What is saved since is
 everyone's in the space, and its admins tidy it; that person tidies it too only while they are one. Until it is
 converted, someone's My Work has no library for the people they added: it is not among their teams, and saving to it is

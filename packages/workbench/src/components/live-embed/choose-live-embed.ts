@@ -1,5 +1,5 @@
 // Choosing a live embed's file (liveworkspace/docs/specs/004-index/live-embeds.md "Making one"): the file a row or a
-// pasted share link names, checked as one a live embed can show, with a fresh snapshot (its name and a small picture,
+// pasted share link names, checked as one a live embed can show, with a fresh snapshot (its name and a coarse picture,
 // drawn in the person's appearance). A pasted link is resolved through the index as opening it would be, and its code
 // is dropped as soon as the file is known: nothing of it reaches the element.
 import { cutText } from '@liveworkspace/model-core/text-cut';
@@ -12,7 +12,7 @@ import {
   type LiveTab,
 } from '@liveworkspace/element-model/live-item';
 import { parseLiveEmbedShareLink } from './live-embed-target';
-import { captureLivePoster } from './live-poster';
+import { coarsePictureOf } from './live-poster';
 
 // The tab type, for the hosts' writes (useElementLinks.applyLiveTab), which need not reach the model package.
 export type { LiveTab };
@@ -49,7 +49,7 @@ export function liveEmbedBlock(item: Pick<Item, 'id' | 'app'>, hostId: string): 
 export async function choiceOf(
   item: Pick<Item, 'id' | 'app' | 'title'>,
   appearance: 'light' | 'dark',
-  capture: typeof captureLivePoster = captureLivePoster,
+  capture: typeof coarsePictureOf = coarsePictureOf,
 ): Promise<LiveEmbedChoice> {
   if (!isLiveEmbedApp(item.app)) throw new Error('not a live embed app');
   const livePoster = await capture(item.id, appearance);

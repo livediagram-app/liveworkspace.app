@@ -10,6 +10,12 @@ import { memberName, memberState, orderMembers } from '../rules';
 export const INVITATION_DAYS = 28;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** A join link works for this long after it was turned on (accounts.md "The join link"). */
+export const LINK_DAYS = 7;
+/** The days a join link has left, a part day as a whole one: 0 once it has ended. */
+export const linkDaysLeft = (expiresAt: number, now: number): number =>
+  Math.min(LINK_DAYS, Math.max(0, Math.ceil((expiresAt - now) / DAY_MS)));
+
 export const PEOPLE_FILTERS = ['everyone', 'admins', 'members', 'pending'] as const;
 export type PeopleFilter = (typeof PEOPLE_FILTERS)[number];
 

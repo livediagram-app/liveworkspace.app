@@ -15,6 +15,7 @@
     "./sign-in-methods": "./src/sign-in-methods.ts",
     "./sign-out": "./src/sign-out.ts",
     "./push-sign-out": "./src/push-sign-out.ts",
+    "./extension-sign-out": "./src/extension-sign-out.ts",
     "./signed-out-here": "./src/signed-out-here.ts",
     "./token-answer": "./src/token-answer.ts",
     "./api-tokens": "./src/api-tokens.ts",

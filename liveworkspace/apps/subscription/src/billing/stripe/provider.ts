@@ -32,6 +32,8 @@ export function sendsAtCheckout(
     payer: start.by,
     // Since when: whoever is in the space now and leaves before they press Pay has left it too.
     paying_since: now,
+    // Our page said, by the button, what the space's other admins may do about it.
+    told_admins: 1,
     unit_amount: start.unitAmount,
     takes_over: start.takesOver?.subscription,
     first_charge_at: firstCharge,
@@ -162,6 +164,22 @@ export function stripeProvider(
         configuration: config.portalConfiguration ?? undefined,
       });
       return { url: session.url };
+    },
+    async cancel(row, now) {
+      const id = row.provider_ref!;
+      try {
+        await call('POST', `/subscriptions/${encodeURIComponent(id)}`, {
+          cancel_at_period_end: true,
+        });
+      } catch (error) {
+        // Over at Stripe already, which the row is about to say: anything else is a failure.
+        if (!(error instanceof StripeError) || (error.status !== 404 && error.status !== 400))
+          throw error;
+      }
+      const synced = await syncSubscription(db, config, call, id, now);
+      const state = typeof synced === 'string' ? null : synced.row.state;
+      if (state === 'active' || state === 'past_due') throw new Error('Stripe did not cancel it');
+      return state === 'cancelling' ? 'cancelled' : 'not_subscribed';
     },
   };
 }

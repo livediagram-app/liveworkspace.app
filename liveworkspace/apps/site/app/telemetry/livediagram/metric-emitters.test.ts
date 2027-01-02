@@ -242,7 +242,7 @@ describe('computed emitters', () => {
 describe('the Settings tab', () => {
   it('has a chart for every Settings row the editor emits', () => {
     const charts = SETTINGS_STACKS.flatMap((s) => s.members);
-    const rows = KNOWN.filter((e) => e.path.endsWith('settings-catalogue.ts'));
+    const rows = KNOWN.filter((e) => /settings-catalogue\.ts$|\/settings\/rows\//.test(e.path));
     expect(rows.length).toBeGreaterThan(20);
     const missing = rows.filter(
       (e) =>

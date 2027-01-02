@@ -21,7 +21,7 @@ export const mermaidDiagramEditor: BlogArticle = {
   apps: ['livediagram'],
   topic: 'planning',
   published: '2026-12-30',
-  updated: '2026-12-30',
+  updated: '2027-01-02',
   owner: 'livediagram',
   reviewBy: '2027-03-30',
   picture: {
@@ -121,7 +121,7 @@ export const mermaidDiagramEditor: BlogArticle = {
         },
         {
           kind: 'p',
-          text: 'One warning: Mermaid text holds what connects to what, not where things sit. Your careful layout stays on the canvas, and GitHub will arrange the exported text its own way. Decide which of the two is the real one and say so in the README, in a sentence with a link.',
+          text: 'One warning: Mermaid text holds what connects to what, not where things sit. Your careful layout stays on the canvas, and GitHub will arrange the exported text its own way. Decide which of the two is the real one and say so in the README, in a sentence with a link. If it is the canvas, you can [keep the drawing itself in the repository](/blog/diagram-version-control) and review it as pictures, layout and all.',
         },
         {
           kind: 'p',

@@ -10,7 +10,7 @@ import type { ThisBrowserHost } from '@liveworkspace/explorer';
 import type { ThisBrowserItem } from '@liveworkspace/explorer/this-browser';
 import { offlineActionHref, type OfflineAction } from '@liveworkspace/explorer/offline-action';
 import type { App, ListedOfflinePointer } from '@liveworkspace/index-client';
-import { appItemHref } from '@/lib/explorer/host';
+import { appItemHref } from '@/lib/explorer/item-addresses';
 import { appOrigin } from '@/lib/explorer/page-app';
 import type { OfflinePointers } from '@/lib/explorer/offline-pointers';
 

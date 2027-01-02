@@ -61,8 +61,9 @@ A guest's work is in a space called My Work, `my_<guestId>`. A guest has no acco
 guest reaches it by being that guest, and the server gives nobody else a way in.
 
 - Adding someone, a join link and Pro are refused there. No request can make a guest an admin of anything.
-- People is shown to a guest. Trying to add someone shows the shared sign-up prompt, and brings them back to People once
-  they have an account.
+- People is shown to a guest. In place of Invite by Email a panel says what an account lets them do and asks them to
+  make one, and brings them back to People once they have it
+  ([one-explorer.md](../004-index/one-explorer.md#a-spaces-tabs) "A guest's People").
 - Signing up moves everything in it into the new account's own space. Signing in to an account they already had moves it
   into **that account's own space**, whoever else is in it. The guest's space then ends.
 - A guest's pictures stay in each app's own gallery for that guest until then ([media](../006-media/media.md)).
@@ -96,10 +97,17 @@ Every space made before this is converted by a background job, one account at a 
   converts. It is never deleted for good with the rest of a space unless its owner has been told that other people may have
   made it ([Where the files go](ending-a-space.md#where-the-files-go)). In a My Work nobody else was ever in, every file is
   the owner's.
-- **What was private stays private.** A file archived before spaces had an Archive is its owner's alone
-  (scope `a:<owner>`). The job leaves it as it is and counts it apart. A picture from a personal gallery is marked, and
-  only the person whose gallery it was sees it when browsing; a picture placed in a file shows to whoever can open the
-  file.
+- **The Archive is the space's.** A file archived before spaces had an Archive was its owner's alone (scope `a:<owner>`).
+  It joins the Archive of their own space, converted or not, so everyone in the space sees it (owner, 2027-01-01: whoever
+  added people knows they can see the space). Nobody is told first. Nothing new is put where only its owner sees it.
+- **The gallery.** Everyone in the space browses its gallery and its Library, what its person had before included. A picture
+  from a personal gallery is marked as theirs when the space is converted, and the mark is taken off:
+  - at once, when nobody else is in the space. The warning before the first person is added says they will see it;
+  - **7 days after an email to its person**, when somebody is. The email names the space and the day, so they can delete what
+    they'd rather not share. If it can't be sent, the gallery doesn't open; it is tried again at the next run. Someone whose
+    address was never confirmed can't be told, so theirs stays as it is.
+  - A picture that arrives marked later (a guest's, as they sign up) opens within about a day.
+  - Someone who is no longer in the space made for them keeps what only they saw there.
 - **It can be put back.** Each row's old owner, team and scope are kept. Putting back restores what hasn't changed since,
   and leaves the rest where it is, still open to everyone who could open it.
 - **It checks itself.** Files, folders, images, Trash and Archive are counted before and after. A difference puts that

@@ -427,11 +427,11 @@ space, out of its lists, and closed to opening and editing until it is brought b
   event with `{archived: '1'}` is recorded, in its team's audit log too. The app is told to end the sessions its links
   admitted (`POST <app>/api/internal/items/:id/revoke`).
 - **A file only its maker sees there.** What was archived before each space had an Archive had been taken to its
-  maker's own Archived, whichever space it came from. It is in the Archive of that person's own space, and stays **theirs
-  alone**, whoever else is in that space, until they bring it back. It is told apart by its scope, `a:<owner>` with no
+  maker's own Archived, whichever space it came from. It is in the Archive of that person's own space, which the cron
+  makes it part of for everyone there ([own-space.md](../003-accounts/own-space.md#converting-the-ones-from-before)). Until
+  then it is **theirs alone**. It is told apart by its scope, `a:<owner>` with no
   `p:` or `t:` in it, and by `archivedAlone: true` on the item. Nobody who was not already its maker is ever answered for
-  one: every door is `404`, and no list, search, count or Trash of theirs holds it. What a deleted team's Archive gives back
-  is kept the same way ("A deleted team"). Nothing new is put there otherwise.
+  one: every door is `404`, and no list, search, count or Trash of theirs holds it. Nothing new is put there.
 - `view=archived` lists what is archived in every space the person is in, or in the `team` filter's alone (`personal`
   for their own space, with what is theirs alone there), newest change first, with `app` and the lens. `view=search`
   includes the Archive of each space it searches. Every other list leaves archived items out: their scope is in none, and
@@ -687,7 +687,8 @@ is made the space's first, here and in media, and `503` answers when media can't
 - **Deleted**: their folders, opens (Recent), use
   days (Most Used), Shared with me rows, placement defaults, their calendar feeds ([Calendar feeds](#calendar-feeds)),
   the suggested edits waiting on them by name on other people's items ([Inbox](#inbox)), the notices an
-  automation's Notify step left in their Inbox, on anyone's items,
+  automation's Notify step left in their Inbox, on anyone's items, every Offline pointer entry of theirs, from every
+  browser and app ([Offline pointers](#offline-pointers)),
   their own old `favourited` events (what is left of Favourites, removed,
   [one-explorer.md "Favourites removed"](one-explorer.md#favourites-removed)), and the guests merged into them
   (`person_aliases`, [Becoming an account](#guests)), so no grant names those keys again (a copy stays only for
@@ -786,9 +787,8 @@ whoever deleted the team** (owner, 2026-12-25).
   until accounts has said which it is. Someone deleting **their own space** chooses instead what happens to the files they
   made in it: moved to another of their spaces, or deleted for good
   ([ending-a-space.md](../003-accounts/ending-a-space.md#where-the-files-go)).
-- **What was in its Archive** goes to whoever made it the same way, in their own space's Archive: still archived, and theirs alone
-  there whoever else is in it ("Archived", "A file only its maker sees there"), since nobody chose to show it to
-  them. A team left holding only an Archive is found by the cron as any other.
+- **What was in its Archive** goes to whoever made it the same way, in their own space's Archive, still archived,
+  for everyone in that space. A team left holding only an Archive is found by the cron as any other.
 - **Folders**: the team's folders go once it holds no item. A folder is the team's, filled by several people, so no one
   person's space takes it; an item leaving a team lands in no folder for the same reason.
 - **Who deleted it**: whoever pressed Delete Team, an organisation's admin from outside the team included, or the last
@@ -944,9 +944,8 @@ have `owner_id` the owner, `team_id` null, scope `p:<owner>`.
 - **Its id on the wire** is `my_<ownerId>` too (`myWorkId` and `myWorkOwner` in `@liveworkspace/api-schema`), the only id a
   `teams` claim, an `X-Index-Teams` or a `team=` names it by. No row stores it until the account is converted.
 - **Access.** A person whose teams hold `my_<ownerId>` edits every item and folder of that owner's whose `team_id` is
-  null, as a joined member edits a team's. Nothing else of the owner's: not what they archived before each space had an
-  Archive (theirs alone, scope `a:<owner>`), not another space's, not an item shared with them, and none of what is a
-  person's rather than a space's (their Inbox, history, settings, kits and picture gallery).
+  null, as a joined member edits a team's. Nothing else of the owner's: not another space's, not an item shared with them, and none of what is a
+  person's rather than a space's (their Inbox, history, settings, kits and, until it is converted, picture gallery).
 - **As its scope.** `my_<ownerId>` reads as both scopes, `p:<ownerId>` and `t:my_<ownerId>`, in every list, search,
   dashboard, Trash and folder tree (`scopesOfSpace`), so a member finds it wherever they find a team, before and after.
 - **Making and moving there.** An item or folder a member makes in it, or moves into it, is the owner's (`owner_id` the
@@ -1854,6 +1853,10 @@ itemTitle, itemTeamId, byName, at, live}`. One indexed query, from `item_call_in
   has none); **what** (the text's first line) and the item; and **why** as a bolt and **Automation**. Its pane shows
   the whole text and which rule sent it, with Open in the app (the item). It asks nothing, so it is never counted.
   **Automations** joins the filter while one is listed (or it is the choice) (`Activity·Changed` `Automations`).
+  A message is listed for 30 days (`AUTOMATION_NOTICE_DAYS`) and then deleted by the daily run (`sweepAutomationNotices`):
+  the run uses the age the list does, so nothing still listed is ever deleted. It takes the oldest first, at most 10,000
+  a run, the rest the next day. It deletes messages alone: a card's status moves in the same table, comment threads,
+  actions and updates are never its to take.
 - **Courses** (liveknowledge's [Courses](../../../../liveknowledge/docs/specs/030-knowledgebase/courses.md)):
   `courses` answers each open course whose audience holds me (above, `PUT /app/items/:id/courses`) and that I have not
   passed, on items I reach or, for `organisation`, on any item of my organisation (the course lets me read its pages),
@@ -2048,6 +2051,11 @@ never content. Kept in the index Worker's KV namespace `OFFLINE_POINTERS`, not i
   other entries are listed by prefix (`<owner>:`), the newest 30 by their metadata. `here` is true for this browser's.
   An id in this browser's entries, live or archived, hides the same id in another's, live or archived. A guest has one browser, so only its own are read.
   Refused: no browser (`403 forbidden`).
+- **A closed account's go at once**, with the rest of what the index holds for it ([Closing an
+  account](#closing-an-account)): every entry under `<owner>:`, deleted first, so a slow purge never leaves them
+  behind. Nobody else's is touched, a file of theirs in a shared space included: their note is under their own id.
+  The purge is not done until they are gone, so a failure is tried again by the cron, and the runs of the two hours
+  after catch one an open tab sent late.
 - **Archived ones are a list of their own, not a mark on an item**, so that nothing older takes one for a live file: an index that doesn't know `archived` reads `items` alone and keeps no trace of the rest, a site that doesn't reads `items` alone, and an entry read by an older index lists its live ones. An app that doesn't know it sends `items` alone. A newer app on an older index sends its archived ones again on its next change or its daily send.
 - **Without the binding** (a self-hosted index with no KV namespace) `GET` answers `{ items: [], archived: [] }` and `PUT` `204`,
   writing nothing: the Explorer on liveworkspace.app lists no Offline items.

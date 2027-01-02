@@ -1,3 +1,4 @@
+import { COARSE_PICTURE, SHARP_PICTURE } from '@liveworkspace/model-core/testing/pictures';
 import { describe, expect, it } from 'vitest';
 import { planPalette } from '@liveplanner/project';
 import { embedArt } from './dashboard-card-art';
@@ -13,10 +14,21 @@ describe('an Embed File’s picture', () => {
   });
 
   it('draws the name over the snapshot', () => {
-    const svg = embedArt({ liveName: 'Roadmap', livePoster: 'data:image/png;base64,AAAA' }, r, p);
+    const svg = embedArt({ liveName: 'Roadmap', livePoster: COARSE_PICTURE }, r, p);
     expect(svg).toContain('Roadmap');
-    expect(svg).toContain('<image href="data:image/png;base64,AAAA"');
+    expect(svg).toContain(`<image href="${COARSE_PICTURE}"`);
     expect(svg).toContain('y="24"');
+  });
+
+  it('draws the file’s own picture when the export was given it, and never a stored one that is not coarse', () => {
+    const embed = {
+      liveItem: { app: 'livediagram', itemId: 'd1' } as const,
+      liveName: 'Roadmap',
+      livePoster: COARSE_PICTURE,
+    };
+    expect(embedArt(embed, r, p, new Map([['d1', SHARP_PICTURE]]))).toContain(SHARP_PICTURE);
+    expect(embedArt(embed, r, p, new Map())).toContain(COARSE_PICTURE);
+    expect(embedArt({ ...embed, livePoster: SHARP_PICTURE }, r, p)).not.toContain('<image');
   });
 
   it('draws the name alone when there is no snapshot', () => {

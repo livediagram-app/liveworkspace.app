@@ -15,6 +15,38 @@ describe('askSignOut', () => {
     expect(init).toMatchObject({ method: 'POST', credentials: 'same-origin' });
   });
 
+  it('tells the browser extension once the liveworkspace session has ended, before it answers', async () => {
+    const order: string[] = [];
+    const ending = (body: unknown, status = 200) =>
+      vi.fn<typeof fetch>(async () => {
+        order.push('sign-out');
+        return Response.json(body, { status });
+      });
+    const tell = vi.fn(async () => void order.push('told'));
+    const hop = 'https://www.liveworkspace.app/api/auth/end-session?ticket=t';
+    await askSignOut('/', { fetchImpl: ending({ next: hop }), noteHereOnly: true, tell });
+    expect(order).toEqual(['sign-out', 'told']);
+    // This app alone signed out, or nothing did: the extension's own session goes on.
+    await askSignOut('/', { fetchImpl: ending({ next: null }), noteHereOnly: true, tell });
+    await askSignOut('/', { fetchImpl: ending({}, 503), noteHereOnly: true, tell });
+    expect(tell).toHaveBeenCalledTimes(1);
+    // After Delete Account the session went with the account.
+    await askSignOut('/', { fetchImpl: ending({ next: null }), tell });
+    await askSignOut('/', { fetchImpl: ending({}, 503), tell });
+    expect(tell).toHaveBeenCalledTimes(3);
+  });
+
+  it('sends the extension its message from a page that has one', async () => {
+    const sendMessage = vi.fn((_id: string, _m: unknown, reply: (r: unknown) => void) => reply({}));
+    vi.stubGlobal('chrome', { runtime: { sendMessage } });
+    try {
+      await askSignOut('/', { fetchImpl: answer({ next: 'https://x.test/hop' }) });
+      expect(sendMessage.mock.calls[0]![1]).toEqual({ type: 'signed-out' });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("forgets this browser's phone notifications first, while the session still holds", async () => {
     const order: string[] = [];
     const fetchImpl = vi.fn<typeof fetch>(async () => {

@@ -81,17 +81,19 @@ the slot in place of an element.
   connected to is first connected one way at the role, as Connect File does: a connected tab at the end of the tab bar,
   the way in for readers who cannot open the file themselves. A file they may not share is embedded with no tab.
 - **What readers see** is the platform's face (`LiveEmbedView`), filling the slot under the slot's own frame: the
-  file live with the reader's own access, or its snapshot made unreadable with **Open in <App>** for anyone who cannot
+  file live with the reader's own access, or its coarse picture with **Open in <App>** for anyone who cannot
   open it (a Participant, a Viewer, a guest and a link's reader alike, when the file is not theirs to open), or "No
   file chosen yet" before one is chosen. **Use the file** and **Open** sit on the embed's top row.
 - **A tab.** A file of several tabs is embedded whole or at one tab, chosen in Embed File's **Choose a tab** and changed
   after from the tab chip on the embed's name row, as on the canvas apps ([Choosing a
   tab](../../../../liveworkspace/docs/specs/004-index/live-embeds.md#choosing-a-tab)): an Editor's pick is kept on the
   slot (one undo step), anyone else's moves only their own frame, and a Fixed tab keeps every reader on it.
-- **A fresh snapshot.** An Editor's live frame redraws the slot's `livePoster` when the file has changed, outside undo
+- **A fresh snapshot.** The slot keeps a coarse `livePoster`, and each reader's picture comes from the file as they may
+  see it. An Editor's live frame redraws the coarse one when the file has changed, outside undo
   history ([Kept fresh](../../../../liveworkspace/docs/specs/004-index/live-embeds.md#the-snapshot-picture)).
 - **Limits.** At most three frames are live in the page at once, and none off screen, as for every host.
-- **Exports** (image, PDF) draw the snapshot. A Community copy drops `liveItem` and keeps the snapshot.
+- **Exports** (image, PDF) draw the file's picture as the person exporting may see it, else the coarse one. A Community
+  copy drops `liveItem` and `liveName` and keeps the coarse picture.
 
 ## Live embeds of a plan
 
@@ -103,7 +105,7 @@ in this embed's look rather than the workbench's (`live=1`, Work Tracker 1386): 
 on its board, with only the tab switcher for several tabs ("What renders" above), and no zoom controls, header, footer
 (Tools, Settings, Inbox), tab bar, palette, panels, Map, tour or Open in liveplanner badge, as the host's own row holds
 **Open**. A developer tool's workbench (no `live=1`) keeps the workbench's chrome. A reader without their own access never
-reaches this frame: the host shows its snapshot instead. Like every workbench frame it asks liveworkspace's index
+reaches this frame: the host shows its picture instead. Like every workbench frame it asks liveworkspace's index
 nothing: no grant, no share links, no recorded open (the index refuses the session, and the api resolves its access
 itself), and it reads no route its allow-list confines (the Automations rules), so its console shows no 401 or
 confined refusal (Work Tracker 1138).

@@ -313,8 +313,10 @@ Explorer words (`teamErrorMessage`). One client, `data/teams.ts`; no host writes
   headline, member discs, Copy Link, Invite People, the ⋯ menu), the tabs Library (the default), People and (admins) Audit Log, in
   the address as `tab`. People: Invite by Email (`InviteComposer.tsx`, one or many addresses as chips), the Everyone,
   Admins, Members and Pending chips with Find a person, the member table and Waiting to Join (`PeopleList.tsx`:
-  Resend, Withdraw, Invite Again, Remove), and the side cards (`TeamSideCards.tsx`: Invite Link, Plan, What Each
-  Role Can Do, Leave Team). No width cap: on a wide pane the member rows and Waiting to Join stand in columns by the
+  Resend, Withdraw, Invite Again, Remove), and the boxes, each under its picture
+  (`TeamSideCards.tsx`: Invite Link, What Each Role Can Do, Leave Team; `TeamDriveCard.tsx`; `../TeamPlan.tsx`; the
+  pictures in `people-art.tsx`, their grounds and the card in `ui/picture-ground.tsx`). A guest has `GuestInvite.tsx`, one
+  ask for an account, in place of everything that adds people. The tab loads in a chunk of its own. No width cap: on a wide pane the member rows and Waiting to Join stand in columns by the
   Trash's rule (`ui/classes.ts`'s `ROW_COLUMNS`, the list its own size container). The sums and words are pure (`teams/page/people.ts`). Library: `ItemsPane` draws the
   list under a toolbar of kind chips and Sort (`explorer/team/`). Actions and their questions are one hook,
   `teams/useTeamActions.tsx`.

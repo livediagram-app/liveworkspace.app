@@ -83,6 +83,7 @@ foot out of reach, the view eases them back by the same spring with no stretch f
 | `ImageField`              | `components/site/design/ImageField.tsx`: the thumbnail card (a picture through `useShownPicture`, else `BuiltInPreview`), Replace and Remove, Use a Link; opens `components/panels/ImagePicker.tsx` with its `builtIn` source (`BUILT_IN_IMAGES`); a pick is `sitePictureAddress`, an Offline pick `fitSitePicture` (at most `SITE_PICTURE_MAX`, parse.ts's `src` cap)                                                                                  |
 | A section's own look      | `design/HeaderScrolling.tsx` (When Scrolling), `design/FeatureParts.tsx` (an item's Content and add buttons, `DetailsSit`), `design/PicturesControls.tsx` (`PicturesControls` for the section; `PictureFrame`, the nine places and `keptPart` in an image's Frame). All write Desktop's base through `editorFor(…, 'desktop')` or `item-parts.ts`                                                                                                       |
 | Site pictures             | `components/site/pictures/site-pictures.ts`: `deferPictures` holds the canvas's `/api/images/` pictures in `data-ls-picture`, `fillPictures` (SiteFrame, after each section is built) and `useShownPicture` fetch each once with the person's token (`apiFetchImageBlobUrl`); the api counts them in `image_refs` (`apps/api/src/db/site-image-refs.ts`)                                                                                                |
+| Typed words               | `components/site/typed-words.ts`: `readWords` walks an edited node's children for the words and line breaks `innerText` would give, without the style's capitals (`text-transform`); `SiteFrame` reads with it before and after typing, and Escape puts back a copy of the nodes drawn before                                                                                                                                                           |
 | `PageSettingsPopover`     | `components/site/pages/PageSettingsPopover.tsx`: `PageSettingsForm` in the workbench `PortalMenu` (`surface="control"`, a dialog) anchored to the row's More button; a `PhoneDrawer` on a phone                                                                                                                                                                                                                                                         |
 | Describe                  | `SiteToolbar`'s trailing group: its own icon-only button (`h-9 w-9`, Preview Dark's size; named "Describe"; registered in the bar's `buttons` map as `describe`, `data-category-bar-button`) left of Preview Dark, opening the Describe a New One category's flyout                                                                                                                                                                                     |
 | `EditingLine`             | `components/site/design/EditingLine.tsx`: the Design panel's first line, `role="status"`: the breakpoint's chip, its words, Reset to Desktop                                                                                                                                                                                                                                                                                                            |
@@ -92,6 +93,45 @@ foot out of reach, the view eases them back by the same spring with no stretch f
 The tab bar (`editorViewFooter`) returns null on a site item; `CanvasChrome` hands the site its sidebar in Contents'
 place (`useContentsChrome` returns the site's sidebar), so the menu join, the toast start and the corner stacks follow
 it as they follow Contents.
+
+## Typing while others change the page
+
+How "Typing goes on while others change the page" ([Site editor](../site-editor.md) "The canvas") is built. Typing is a
+**typing session** (`components/site/typing/typing-session.ts`), one per frame, held in a ref by `SiteFrame`.
+
+| Part           | Where                         | What it does                                                                                                          |
+| -------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `startTyping`  | `typing/typing-session.ts`    | Opens an element for typing and owns its listeners: `blur` finishes, Enter and Escape, composing, `selectstart`       |
+| `redraw`       | the session                   | Takes a section's new drawing round the words; answers `kept`, or `gone` when the new drawing does not hold the words |
+| `redrawAround` | `typing/redraw-around.ts`     | The DOM work: the words' element and every element holding it stay, and everything beside them is replaced            |
+| `placeAround`  | `typing/redraw-around.ts`     | Puts the page's sections in order without ever moving the one being typed into                                        |
+| `holdKeys`     | `typing/hold-keys.ts`         | The neutral place focus goes when the words go                                                                        |
+| `onTextEdited` | `SiteCanvas` from `SiteFrame` | The words kept, and whether someone else changed them meanwhile (`overTheirs`), which raises the toast                |
+| `onTextGone`   | `SiteCanvas` from `SiteFrame` | The words went: saves them if the node is still on the site, else `sayEditLeft`; then `holdKeys`                      |
+
+- **Redraw.** `redrawAround(was, next, words)` finds the words in the new drawing by `data-node` and compares the two
+  chains of elements from the section down to them. Same tags: attributes are copied on to the elements that stay
+  (`contenteditable` and the canvas's own animation classes kept) and the nodes beside them are swapped. Only the words'
+  own tag changed (a text style, or the page's one `<h1>` moving): the typed nodes move into the new element. Another
+  layout: the new section goes in and the words' element moves to its place. Swap Layout gives every part a new id, so words whose id is gone are
+  looked for by what they said (`findWords`: the same turn among as many alike), and `onTypingMoved` tells the store
+  their new id. The last two refocus and restore the
+  selection in the same task, with `blur` ignored meanwhile.
+- **The words drawn last** are kept beside the typed ones, so Escape and an unchanged finish show the newest, and
+  `overTheirs` is the newest differing from those typing began with.
+- **The root** keeps its element while typing: a theme change copies its attributes instead of drawing the page again.
+- **Composing.** From `compositionstart` to `compositionend` the section keeps its drawing, its CSS and its place among
+  its neighbours; the session asks for one redraw when composing ends, by any way.
+- **Gone** is also the words no longer being drawn (`checkVisibility`), read once per redraw while typing, never per key.
+- **Keys.** `holdKeys` focuses a read-only, unseen text box (`inputmode="none"`, so no keyboard opens) that stops its own
+  key and clipboard events and keeps Backspace from the browser (some still go back a page on it from a read-only
+  field). Every key handler already leaves a text field alone, so none needs to know of it. It goes
+  when it loses focus, on any pointer press, or on Escape.
+- **Cost.** A keypress runs nothing of this. A change costs one redraw of the changed section, as before.
+- **Roles.** Only an Editor types, so only an Editor is affected. A Participant and a Viewer see changes as before.
+- **Tests.** `typing/redraw-around.test.ts`, `typing/hold-keys.test.ts`, `typing/typing-session.test.ts`, `typing/two-people-typing.test.tsx` (a person on
+  the real canvas and history, and another whose edits come as room ops), `typing/typing-speed.test.tsx`, and
+  `e2e/typing-together.spec.ts` with two browsers.
 
 ## Telemetry
 

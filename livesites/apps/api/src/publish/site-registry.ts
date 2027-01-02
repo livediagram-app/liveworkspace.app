@@ -11,10 +11,9 @@ import {
   type DomainClaim,
   type DomainUpdate,
   type GoLive,
-  type ModerationAction,
-  type ReportInput,
   type RegistrySql,
 } from './registry-core';
+import type { Moderation, ModerationAction, ReportInput } from './registry-moderation';
 
 function sqlOf(storage: DurableObjectStorage): RegistrySql {
   return {
@@ -84,14 +83,62 @@ export class SiteRegistry extends DurableObject<Env> {
   report(input: ReportInput) {
     return this.core.report(input);
   }
-  moderate(siteId: string, action: ModerationAction, reason: string | null, by: string) {
-    return this.core.moderate(siteId, action, reason, by);
+  moderate(
+    siteId: string,
+    action: ModerationAction,
+    reason: string | null,
+    by: string,
+    kind?: Moderation['kind'],
+  ) {
+    return this.core.moderate(siteId, action, reason, by, kind);
   }
   reportsSince(since: number, limit?: number) {
     return this.core.reportsSince(since, limit);
   }
   moderationOf(siteId: string) {
     return this.core.moderationOf(siteId);
+  }
+  forget(siteId: string) {
+    return this.core.forget(siteId);
+  }
+  forgotFiles(siteId: string) {
+    return this.core.forgotFiles(siteId);
+  }
+  leftHostnames(limit: number, siteId?: string | null) {
+    return this.core.leftHostnames(limit, siteId);
+  }
+  isLeftHostname(cfId: string) {
+    return this.core.isLeftHostname(cfId);
+  }
+  settleHostname(cfId: string, gone: boolean) {
+    return this.core.settleHostname(cfId, gone);
+  }
+  filesDue(limit: number) {
+    return this.core.filesDue(limit);
+  }
+  claimFiles(siteId: string) {
+    return this.core.claimFiles(siteId);
+  }
+  filesComing(siteId: string) {
+    return this.core.filesComing(siteId);
+  }
+  filesDeleted(siteId: string) {
+    return this.core.filesDeleted(siteId);
+  }
+  filesLater(siteId: string) {
+    return this.core.filesLater(siteId);
+  }
+  dropOldReports() {
+    return this.core.dropOldReports();
+  }
+  owedMail(limit: number, siteId?: string | null) {
+    return this.core.owedMail(limit, siteId);
+  }
+  claimMail(id: number) {
+    return this.core.claimMail(id);
+  }
+  settleMail(id: number, done: boolean) {
+    return this.core.settleMail(id, done);
   }
   contactState(key: string) {
     return this.sends.state(key);

@@ -18,6 +18,7 @@ import { BrowserIcon } from '../host';
 import { TeamPage } from '../TeamPane';
 import { useExplorer } from '../context';
 import { useTeams } from '../../teams/context';
+import { useExtras } from '../extras';
 import { isOwnSpace, MY_WORK_NAME, useSpacesHere } from '@liveworkspace/ui/own-space';
 import { LazyDriveSyncPill } from '../../drive/drive-context';
 import { filesCountOf, type FilesCountNote, type SpaceTab } from './space';
@@ -74,6 +75,7 @@ function OwnSpacePage({
 }) {
   const offline = 'offline' in space;
   const { viewerId } = useExplorer();
+  const { signedIn } = useExtras();
   const members = useTeams().myTeams?.myWork?.members ?? 1;
   return (
     <SpaceShell
@@ -97,7 +99,9 @@ function OwnSpacePage({
           ? 'Kept in this browser only'
           : members > 1
             ? `Your space, with ${members} members who can see and edit everything in it`
-            : 'Your personal space, unless you share a pass to open a file'
+            : !signedIn
+              ? 'Everything you make, kept as a guest.'
+              : 'Your personal space, unless you share a pass to open a file'
       }
       icon={offline ? <BrowserIcon /> : <MyWorkIcon />}
       tone={offline ? 'teal' : 'sky'}

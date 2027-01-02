@@ -9,6 +9,7 @@ import {
   type MediaUploadResponse,
   type MediaUsageResponse,
 } from '@liveworkspace/media';
+import { SHARP_MARK, SHARP_PICTURE } from '@liveworkspace/model-core/testing/pictures';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../index';
 import type { Env } from '../env';
@@ -106,6 +107,52 @@ const uploaded = async (owner: string, bytes: Uint8Array) => {
 
 const galleryOf = (owner: string) =>
   db.sql.prepare('SELECT id FROM images WHERE owner = ?').all(owner) as { id: string }[];
+
+// live-embeds.md "The snapshot picture": a file embedded in a saved piece keeps its link and name, never its picture.
+describe('a file embedded in a saved item', () => {
+  const EMBED = {
+    id: 'e',
+    type: 'video',
+    liveItem: { app: 'liveplanner', itemId: 'p1' },
+    liveName: 'Roadmap',
+  };
+  const team = { actor: actor('user_m', [MEMBER]) };
+
+  it('is saved and placed without its picture', async () => {
+    const item = await saved({
+      ...team,
+      scope: 'team',
+      teamId: 'team_1',
+      elements: [BOX, { ...EMBED, livePoster: SHARP_PICTURE }],
+    });
+    expect(item.preview).toBe('<svg/>');
+    const row = db.sql.prepare('SELECT elements FROM library_items').get()!;
+    expect(JSON.parse(String(row.elements))).toEqual([BOX, EMBED]);
+    const placed = await lib('place', { ...team, id: item.id });
+    expect(((await placed.json()) as LibraryPlaceResponse).elements).toEqual([BOX, EMBED]);
+  });
+
+  it('reads the same from an item saved before, whose drawing held the picture too', async () => {
+    const item = await saved({ ...team, scope: 'team', teamId: 'team_1' });
+    db.sql
+      .prepare('UPDATE library_items SET elements = ?, preview = ?')
+      .run(
+        JSON.stringify([{ ...EMBED, livePoster: SHARP_PICTURE }]),
+        `<svg><image href="${SHARP_PICTURE}"/></svg>`,
+      );
+    const list = await (await lib('list', team)).text();
+    expect(list).toContain(item.id);
+    expect(list).not.toContain(SHARP_MARK);
+    expect(await (await lib('place', { ...team, id: item.id })).text()).not.toContain(SHARP_MARK);
+    const renamed = await lib('rename', {
+      actor: actor('user_m', [ADMIN]),
+      id: item.id,
+      title: 'Again',
+    });
+    expect(renamed.status).toBe(200);
+    expect(await renamed.text()).not.toContain(SHARP_MARK);
+  });
+});
 
 describe('who may do what', () => {
   it('keeps Personal its owner’s alone', async () => {

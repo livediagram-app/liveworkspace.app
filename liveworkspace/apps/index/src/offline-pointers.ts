@@ -2,7 +2,8 @@
 // what it keeps Offline in one browser, so the Explorer on liveworkspace.app, which can't read the app's storage, can
 // list it. Never content: an item's id, title and last change, its app and kind. In KV, not D1: one entry per browser
 // per app, replaced whole on each write and kept 45 days from it, so nothing piles up for a browser nobody comes back
-// to. The person and the browser are the token's alone.
+// to. Closing the account deletes every one of theirs at once (account-purge.ts). The person and the browser are the
+// token's alone.
 //
 //   PUT /offline-pointers/<app>  { items, archived? }  this browser's entry for the app, whole (both empty deletes it)
 //   GET /offline-pointers                              every entry of the person's, this browser's marked `here`
@@ -18,6 +19,7 @@ import {
   type ListedOfflinePointer,
   type OfflinePointer,
 } from '@liveworkspace/index-client';
+import { type Budget, budgetSpent } from './budget';
 import { OFFLINE_POINTER_RETRY_AFTER_S, OFFLINE_POINTERS_OTHERS_MAX } from './config';
 import type { PersonContext } from './context';
 import type { Env } from './env';
@@ -138,4 +140,32 @@ async function otherEntries(
     .slice(0, OFFLINE_POINTERS_OTHERS_MAX)
     .map((k) => k.name);
   return Promise.all(keys.map((key) => readEntry(kv, key)));
+}
+
+/** Entries deleted at a time: as many connections as a Worker keeps open at once. */
+const DELETED_AT_ONCE = 6;
+
+/** Deletes every entry of a closed account's, from every browser and app; whether it got through them all within
+ *  `budget`. Safe to run again: an entry already gone is nothing to delete. */
+export async function deleteOfflinePointers(
+  env: Env,
+  owner: string,
+  budget: Budget,
+): Promise<boolean> {
+  const kv = env.OFFLINE_POINTERS;
+  if (!kv) return true;
+  let cursor: string | undefined;
+  do {
+    if (budgetSpent(budget)) return false;
+    budget.calls--;
+    const page = await kv.list({ prefix: offlinePointerPrefix(owner), cursor });
+    for (let from = 0; from < page.keys.length; from += DELETED_AT_ONCE) {
+      if (budgetSpent(budget)) return false;
+      const some = page.keys.slice(from, from + DELETED_AT_ONCE);
+      budget.calls -= some.length;
+      await Promise.all(some.map(({ name }) => kv.delete(name)));
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return true;
 }

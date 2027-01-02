@@ -22,7 +22,7 @@ import {
   lucideTrash2,
   lucideX,
 } from '@liveworkspace/icons/lucide';
-import { appItemHref } from '@/lib/explorer/host';
+import { appItemHref } from '@/lib/explorer/item-addresses';
 import { DOCK } from './KitSetup';
 import {
   appName,

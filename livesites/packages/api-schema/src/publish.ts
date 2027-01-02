@@ -2,6 +2,7 @@
 // api answers the editor about a site's publishing, and the records the api writes for the host Worker to read. Types
 // and small pure readers only, so the host can import this alone (`@livesites/api-schema/publish`).
 
+export * from './example-addresses';
 export * from './free-address';
 
 // --- The shapes a picture is served in (hosting.md "Pictures") -----------------------------------------------------
@@ -171,6 +172,8 @@ export type PublishState = 'never' | SiteState;
 export type PublishStatus = {
   state: PublishState;
   address: PublishAddress | null;
+  /** An unpublished site still holding its free address: from when it may be released. Absent otherwise. */
+  addressReleasesAt?: number;
   liveBuild: BuildSummary | null;
   /** How many changes the live site is behind the saved site; null before a first publish. */
   changes: number | null;

@@ -11,6 +11,8 @@
 // the index existed (`ledger-indexed`), a save lists the tab as it used to. The daily upkeep pages through every
 // ledger key once.
 
+import { withCoarsePicturesIn } from '@liveworkspace/model-core/coarse-picture';
+
 /** The storage value limit is 128 KiB; an entry that would pass it stops growing rather than failing the write. */
 export const LEDGER_VALUE_MAX_CHARS = 120_000;
 /** An entry changed this recently goes with every save, whatever its cursor (see `read`). */
@@ -147,7 +149,7 @@ export class RoomLedgerStore<E extends object, L> {
       .then(async () => {
         const stored = await this.storage.get<unknown>(key);
         const prev = isEntry(stored) ? unstamped<E>(stored) : undefined;
-        const next = this.rules.recordInLedger(prev, op, seq);
+        const next = withCoarsePicturesIn(this.rules.recordInLedger(prev, op, seq));
         if (!next || JSON.stringify(next).length > LEDGER_VALUE_MAX_CHARS) return;
         const marks = await this.storedMarks();
         // Issued together with no wait between, so the runtime lands the entry and its index row as one write.
@@ -209,7 +211,7 @@ export class RoomLedgerStore<E extends object, L> {
       if (!isEntry(value)) continue;
       const stamp = stampOf(value);
       if (since !== undefined && stamp && stamp.seq <= since && stamp.at <= recent) continue;
-      entries.push([key, unstamped<E>(value)]);
+      entries.push([key, withCoarsePicturesIn(unstamped<E>(value))]);
     }
     return this.rules.tabLedgerFrom(tabId, entries);
   }
@@ -226,7 +228,8 @@ export class RoomLedgerStore<E extends object, L> {
     const entries: [string, unknown][] = [];
     for (let i = 0; i < wanted.length; i += LEDGER_GET_BATCH) {
       const got = await this.storage.get<unknown>(wanted.slice(i, i + LEDGER_GET_BATCH));
-      for (const [key, value] of got) if (isEntry(value)) entries.push([key, unstamped<E>(value)]);
+      for (const [key, value] of got)
+        if (isEntry(value)) entries.push([key, withCoarsePicturesIn(unstamped<E>(value))]);
     }
     return this.rules.tabLedgerFrom(tabId, entries);
   }

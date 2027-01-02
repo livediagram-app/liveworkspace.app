@@ -128,8 +128,19 @@ Help keeps the vocabulary each app's help already sends (`Help·View`, `Help·Se
 `Help·Unhelpful`, by article id or search outcome) and adds `Help·Changed·Scope.<scope>` for the app switch. The
 scope is the batch's sender: an app's help sends as that app (it is served on the app's address, through the app's
 own `siteTrack`, so the app's opt-out holds); All Apps sends as `liveworkspace.app`, which the ingest accepts for
-these events alone (`@liveworkspace/telemetry` `isPlatformHelpTelemetryEvent`), and sends nothing when the browser
-asks sites not to track (Global Privacy Control or Do Not Track).
+these events alone (`@liveworkspace/telemetry` `isPlatformHelpTelemetryEvent`), and follows the person's own setting
+(`lib/all-apps-usage.ts`, `createUsageChoice`):
+
+- The browser asks sites not to track (Global Privacy Control or Do Not Track): nothing is sent or asked.
+- Else the first event asks `GET /api/auth/get-session`, once a page load and after the page has painted. Nobody signed
+  in (the answer most readers get, with no error): on. Someone signed in: `GET /api/account/settings/livediagram.app`
+  (any app's read carries the shared `all` scope), on unless `all.telemetryEnabled` is `false`. Either failing, or
+  taking over 5 seconds: unknown, and nothing is sent.
+- Events tracked while it is unknown wait, at most `USAGE_HELD_MAX` (25); they go out on a yes and are dropped on a no
+  or no answer. After no answer the next event asks again.
+- The answer is asked for again once the page comes back into view and when the site's own copy of the setting
+  (`liveworkspace:telemetry-choice:v1`) changes in another tab, so a change made in Settings beside an open article
+  holds from its next event.
 
 ## Performance
 

@@ -1,18 +1,14 @@
 // @vitest-environment jsdom
-// The API Tokens category (docs/specs/015-api/public-api-and-tokens.md#36-management-the-settings-dialogs-api-tokens-category):
-// a guest gets the reason plus a Sign In link; a signed-in user is sent to liveworkspace.app, where
-// the account's tokens are run (liveworkspace/docs/specs/003-accounts/accounts.md "API tokens").
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describeTokensRow } from '@liveworkspace/editor-suites/settings-tokens-row-suite';
+import { vi } from 'vitest';
 
-const auth = vi.hoisted(() => ({ signedIn: true }));
-vi.mock('@/hooks/persistence/useAccountBootstrap', () => ({
-  useAccountBootstrap: () => ({
-    authLoaded: true,
-    isSignedIn: auth.signedIn,
-    accountUserId: auth.signedIn ? 'user_1' : null,
-  }),
-}));
+// The API Tokens category (docs/specs/015-api/public-api-and-tokens.md), over this editor's row.
+const suite = vi.hoisted(
+  () => () => import('@liveworkspace/editor-suites/settings-tokens-row-suite'),
+);
+vi.mock('@/hooks/persistence/useAccountBootstrap', async () =>
+  (await suite()).accountBootstrapMock(),
+);
 vi.mock('@liveworkspace/workbench/lib/auth-config', () => ({
   manageTokensUrl: 'https://liveworkspace.app/account/tokens',
 }));
@@ -25,28 +21,9 @@ vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
 import { SETTINGS_CATEGORIES } from './settings-catalogue';
 import { SettingsTokensRow } from './SettingsTokensRow';
-import type { SettingsTokensRowSpec } from './settings-catalogue';
 
-const ROW = SETTINGS_CATEGORIES.find((c) => c.id === 'tokens')!.rows[0] as SettingsTokensRowSpec;
-
-afterEach(() => {
-  cleanup();
-  auth.signedIn = true;
-  vi.clearAllMocks();
-});
-
-describe('SettingsTokensRow', () => {
-  it('sends a signed-in person to liveworkspace.app to manage their tokens', () => {
-    render(<SettingsTokensRow row={ROW} />);
-    expect(screen.getByRole('link', { name: 'Manage API Tokens' }).getAttribute('href')).toBe(
-      'https://liveworkspace.app/account/tokens',
-    );
-  });
-
-  it('gives a guest the reason and a way to sign in, and no link out', () => {
-    auth.signedIn = false;
-    render(<SettingsTokensRow row={ROW} />);
-    expect(screen.getByText(/Sign in to create API tokens/)).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'Manage API Tokens' })).toBeNull();
-  });
+describeTokensRow({
+  SETTINGS_CATEGORIES,
+  SettingsTokensRow,
+  paired: null,
 });

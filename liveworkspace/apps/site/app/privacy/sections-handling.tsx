@@ -64,8 +64,8 @@ export const HANDLING_SECTIONS: LegalSection[] = [
             one note per browser, for up to 50 documents and 50 archived ones, stored with our index
             on Cloudflare under your guest id or account and the browser it came from. It expires 45
             days after the app last sent it, and visiting the app sends it again, at most once a day
-            when nothing has changed, so it lasts while you keep coming back, and lapses by itself
-            after you close your account. Deleting or syncing a document takes it out of the note.
+            when nothing has changed, so it lasts while you keep coming back. Closing your account
+            deletes it at once. Deleting or syncing a document takes it out of the note.
           </li>
           <li>
             <strong>Where you came from.</strong> Each app and liveworkspace.app may also keep the
@@ -102,10 +102,12 @@ export const HANDLING_SECTIONS: LegalSection[] = [
             space&rsquo;s admins whenever its AI key is added, replaced or removed, a note when an
             API token is made or a tool or the command line is connected to your account, a note
             when someone asks you for access or gives it to you, a note to a space&rsquo;s other
-            admins when its Google Drive sync stops because someone left, a link when a download of
-            your data, or of a team&rsquo;s you are an admin of, is ready (or a note if it failed),
-            a note if one of your forms is suspended after reports, and what visitors send through a
-            contact form on your site, if you chose email.
+            admins when its Google Drive sync stops because someone left, notes about whose card
+            pays for Pro in a space or organisation (when it stops paying, and when another admin
+            can cancel it or has), a link when a download of your data, or of a team&rsquo;s you are
+            an admin of, is ready (or a note if it failed), a note if one of your forms is suspended
+            after reports, and what visitors send through a contact form on your site, if you chose
+            email.
           </li>
           <li>
             <strong>Notifications about your work</strong>: when someone first opens a document you
@@ -230,11 +232,12 @@ export const HANDLING_SECTIONS: LegalSection[] = [
               the currency, chosen from the country your connection comes from. From Stripe we keep
               its customer and subscription ids, the plan, its state, the number of members, the
               currency, the amount and the billing dates. We keep which account&rsquo;s card pays,
-              and since when: a space&rsquo;s other admins see that person&rsquo;s name, never their
-              card, address or invoices. If they leave, we keep their Stripe customer id with the
-              subscription they paid for, for refunds and our legal records, and show it to nobody.
-              When a member of a space asks its admins for Pro, we keep who asked, their name, the
-              limit that prompted it and their note, for 30 days.
+              and since when: a space&rsquo;s other admins see that person&rsquo;s name, what it
+              costs and when it renews, never their card, address or invoices. If they leave, we
+              keep their Stripe customer id with the subscription they paid for, for refunds and our
+              legal records, and show it to nobody. When a member of a space asks its admins for
+              Pro, we keep who asked, their name, the limit that prompted it and their note, for 30
+              days.
             </p>
           ),
         },
@@ -364,19 +367,19 @@ export const HANDLING_SECTIONS: LegalSection[] = [
           you remove it in your Google account, and a download is deleted by itself after 3 days. A
           space only you are in goes. You leave every other space, and one you were the only admin
           of passes to its longest-standing member. What is in a space with other people in it stays
-          with them, what you made there included. What only you could see there goes: a file in its
-          Archive with your account, and a picture in its gallery once no document shows it. That
-          goes for the space made for you too, whether or not it is still called My Work.
+          with them, what you made there included. A picture in its gallery that only you could see
+          goes once no document shows it. All of this goes for the space made for you too, whether
+          or not it is still called My Work.
         </p>
         <p>
           Other things are kept only as long as they are useful: anonymous product events for 60
           days, changes made by connected AI tools for 30 days, so they can be undone, Timeline
-          entries for 30 days, most Inbox updates for 14 (an automation&rsquo;s messages stay with
-          the item), Forum reports and reports about a published site for 90 and a space&rsquo;s log
-          for 365. A guest&rsquo;s documents have no account to delete: remove them in the Explorer,
-          or ask us. A guest id that no app has been handed for 400 days can&rsquo;t be used again,
-          so its preferences, display name and colour are then deleted, and so is every document in
-          its space, the Trash included, as a closed account&rsquo;s are.
+          entries for 30 days, most Inbox updates for 14 (an automation&rsquo;s messages for 30),
+          Forum reports and reports about a published site for 90 and a space&rsquo;s log for 365. A
+          guest&rsquo;s documents have no account to delete: remove them in the Explorer, or ask us.
+          A guest id that no app has been handed for 400 days can&rsquo;t be used again, so its
+          preferences, display name and colour are then deleted, and so is every document in its
+          space, the Trash included, as a closed account&rsquo;s are.
         </p>
         <p>
           Our databases are run by Cloudflare, which keeps rolling backups of them so they can be

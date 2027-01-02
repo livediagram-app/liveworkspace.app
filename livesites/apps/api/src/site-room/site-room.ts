@@ -74,6 +74,7 @@ import {
   exportComments,
   exportTables,
   noteAnswer,
+  clearPublishedFiles,
   recordVisits,
   addConnectedTab,
   removeConnectedTab,
@@ -132,6 +133,7 @@ import {
   type SiteSources,
 } from './automations/site-sources';
 import { roomVisitStore, type VisitStore } from '../visits/visit-store';
+import type { Cleared } from '../publish/clear-published';
 import { newNotedSources } from '../connected/source-people';
 import { LinkChanges } from '@liveworkspace/api-kit/room-link-changes';
 import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
@@ -438,6 +440,11 @@ export class SiteRoom extends DurableObject<Env> {
 
   noteAnswer(siteId: string, section: string): Promise<void> {
     return noteAnswer(this, siteId, section);
+  }
+
+  // The daily run's: its published files go, 30 days after it was unpublished (publish/clear-published.ts).
+  clearPublished(siteId: string): Promise<Cleared> {
+    return clearPublishedFiles(this, siteId);
   }
 
   exportTables(siteId: string): Promise<ExportTablesResult> {

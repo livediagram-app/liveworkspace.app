@@ -46,7 +46,7 @@ export function PublishFoot({
   running: boolean;
   /** The site as it is now would be stopped (no pages). */
   blocked: boolean;
-  /** Before the first publish: the address form the button submits, and whether its name may be used. */
+  /** With no address yet: the address form the button submits, and whether its name may be used. */
   firstPublish: { formId: string; ready: boolean } | null;
 }) {
   const action = usePublishAction();
@@ -98,7 +98,8 @@ export function PublishFoot({
         <div className="pb-3.5">
           <p className="text-sm leading-snug text-slate-700 dark:text-slate-200">
             Unpublish this site? {host} shows “This site isn’t published” within a minute, and its
-            address stays yours for 30 days. Publishing again brings it back.
+            address stays yours for 30 days. Publishing again brings it back. After 30 days its
+            published versions are deleted; the site stays here to edit.
           </p>
           {action.error && action.error.key === 'unpublish' ? (
             <ActionError message={action.error.message} className="pt-2" />

@@ -16,7 +16,10 @@ precision. Paths are relative to the repository root.
 | `packages/editor-suites/src/keep-words-suite.ts` | The two-person suite every product runs over its own receiver, save and rebase                |
 
 Each product binds its rules in `rebase-local-edits.ts` and calls them in `room-op-apply.ts` (`remoteRoomOp`,
-`remoteTabOp`) and `useRoomResync.ts`.
+`remoteTabOp`) and `useRoomResync.ts`. The reading again itself is one copy, `createRoomResync`
+(`packages/workbench/src/hooks/collab/useRoomResync.ts`), and the stored tab list it applies is
+`packages/workbench/src/lib/resync-tab-list.ts`: a product's `useRoomResync.ts` hands it its rebase, its reads and what
+its item keeps beside the tabs, every one required, and `packages/editor-suites/src/room-resync-suite.ts` runs over each.
 
 ## Interfaces and contracts
 

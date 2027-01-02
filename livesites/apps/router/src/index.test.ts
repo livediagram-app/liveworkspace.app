@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
+import { EXAMPLE_SITE_NAMES } from '@livesites/api-schema/publish';
 import { categories } from '@livesites/help-registry';
 import { describeAppRouter } from '@liveworkspace/sites/app-router-testing';
 import router, { type Env } from './index';
@@ -103,6 +104,19 @@ describe('published sites at /live/<name>', () => {
     const plain = await router.fetch(get('/live/harbour/', 'http://www.livesites.app'), env);
     expect(plain.headers.get('Location')).toBe('https://www.livesites.app/live/harbour/');
     expect(host.urls).toEqual([]);
+  });
+
+  it("answers the example sites' addresses with and without www.", async () => {
+    for (const name of EXAMPLE_SITE_NAMES) {
+      const host = recorder();
+      const env = { HOST: host.fetcher } as unknown as Env;
+      const bare = await router.fetch(new Request(`https://livesites.app/live/${name}`), env);
+      expect(bare.status).toBe(301);
+      const www = bare.headers.get('Location')!;
+      expect(www).toBe(`https://www.livesites.app/live/${name}`);
+      await router.fetch(new Request(www), env);
+      expect(host.urls).toEqual([www]);
+    }
   });
 
   it('reaches the local host at HOST_ORIGIN, and says so when neither is set', async () => {

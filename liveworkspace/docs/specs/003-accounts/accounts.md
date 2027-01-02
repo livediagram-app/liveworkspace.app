@@ -1137,6 +1137,11 @@ last one's "Maya mentioned you in …" ([push.md "Signing out"](push.md#signing-
 (`forgetPushDevice`, `@liveworkspace/auth-client/push-sign-out`), and it costs nothing in a browser with no
 subscription.
 
+**The browser extension is told.** Once the liveworkspace session has ended, and before the page leaves, the same
+sign-outs tell the extension, which clears what it keeps for the person
+([extension.md "Sign-in"](../024-extension/extension.md#sign-in)). The page waits at most a second, and not at all in a
+browser without it.
+
 **Signed out of this app only.** When `next` is null after a person's own Sign Out (the accounts site didn't answer
 within 5 s, or there was no refresh token), only this app signed out, and the page says so where it lands rather than
 letting the person believe every app did. Before it leaves, the page notes the time in its tab's sessionStorage
@@ -1884,6 +1889,9 @@ account`, it says the code deletes the account and everything in it in every app
   closes their account. It says who, that nothing more is copied, that their copy stays in their Drive, and that any admin
   can connect their own, with a button to the space's Google Drive card. It can't be turned off: their files stopped
   being copied.
+- **Your picture gallery opens to your space** goes to a person whose own space has other people in it, a week before they
+  can browse the pictures it had before ([own-space.md](own-space.md#converting-the-ones-from-before)). It can't be turned
+  off.
 - **Every email has a plain-text part** beside its HTML, with the same words and each link written out. Every value
   a person chose (a name, a team's name, a token's name) is escaped wherever it lands in the HTML.
 
@@ -2211,14 +2219,16 @@ old organisation's admin may have no part in it now. A merge names nobody: the a
 ### Telling people about billing
 
 The subscription service sends no mail, so it asks accounts to: `POST /api/account/internal/billing/notice` `{ kind,
-owner, payer, endsAt, paidUntilThen }`, with an OAuth client's credentials as the reads above (`src/billing-notice.ts`). Each is short
-and plain, carries no card and nobody else's address, and can't be turned off, as it is about money.
+owner, payer, endsAt, paidUntilThen, by, mayResume }` (the last two for `cancelled`), with an OAuth client's credentials as the reads above (`src/billing-notice.ts`). Each is short
+and plain, carries no card and nobody else's address, goes only to a verified one, and can't be turned off, as it is about money.
 
-| `kind`        | To                                                            | Says                                                                          |
-| ------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `stopped`     | the person who paid                                           | their card won't be charged again for the space, and the day its Pro ends     |
-| `card_needed` | the space's joined admins (an organisation's admins) but them | who paid, why they no longer do, the day Pro ends, and one button, Add a Card |
-| `reminder`    | the same                                                      | the same day again, that nobody has added a card, and the button              |
+| `kind`              | To                                                            | Says                                                                                                                                                                                                           |
+| ------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stopped`           | the person who paid                                           | their card won't be charged again for the space, and the day its Pro ends                                                                                                                                      |
+| `card_needed`       | the space's joined admins (an organisation's admins) but them | who paid, why they no longer do, the day Pro ends, and one button, Add a Card                                                                                                                                  |
+| `reminder`          | the same                                                      | the same day again, that nobody has added a card, and the button                                                                                                                                               |
+| `admins_may_manage` | the person whose card pays, where there is another admin      | from which day the other admins can cancel Pro or pay instead, and that they never see the card. `409 nobody_to_tell` when nobody was sent it                                                                  |
+| `cancelled`         | the person whose card pays                                    | which other admin cancelled Pro (`by`, by name), the day it ends, that their card won't be charged again unless it is resumed, and a button to Manage Billing to resume. `mayResume` false leaves resuming out |
 
 **Why they no longer pay** is said from what accounts holds as it sends, and changes nothing about who is stopped. To the
 person and to the admins: "no longer in it" for someone who ever had a place in the space; "no longer runs it as an

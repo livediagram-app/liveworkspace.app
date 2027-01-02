@@ -60,7 +60,7 @@ describe('the blog’s lookups', () => {
   });
 
   it('dates a list by its newest change, and writes days the same in every locale', () => {
-    expect(lastChanged(BLOG_ARTICLES)).toBe('2026-12-31');
+    expect(lastChanged(BLOG_ARTICLES)).toBe('2027-01-02');
     expect(lastChanged([])).toBe('');
     expect(longDate('2026-12-29')).toBe('29 December 2026');
     expect(longDate('2027-01-06')).toBe('6 January 2027');

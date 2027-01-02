@@ -20,14 +20,21 @@ const originOnServer = () => PLATFORM_SITE.url;
  *  form or dialog it sits under keeps what was typed. `className` sets the type and colour; the links take both. */
 export function TermsConsent({
   className = 'text-xs leading-normal text-slate-500 dark:text-slate-400',
+  admins,
 }: {
   className?: string;
+  /** By a button that starts a checkout: whose other admins may cancel what is bought, said before it is (subscription.md
+   *  "What the other admins may do"). The checkout tells the service that it was. */
+  admins?: 'space' | 'organisation';
 }) {
   const origin = useSyncExternalStore(noChange, originHere, originOnServer);
   return (
     <p data-terms-consent="" className={`m-0 ${className}`}>
       By continuing you agree to the <Policy href={`${origin}/terms`}>{TERMS_LABEL}</Policy> and{' '}
       <Policy href={`${origin}/privacy`}>{PRIVACY_LABEL}</Policy>.
+      {admins
+        ? ` Any admin of the ${admins} can see what it costs, cancel it or pay instead, but never sees your card.`
+        : null}
     </p>
   );
 }

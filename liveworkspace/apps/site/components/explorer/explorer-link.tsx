@@ -8,7 +8,7 @@
 import Link from 'next/link';
 import type { LinkComponent } from '@liveworkspace/explorer';
 import type { AppName } from '@liveworkspace/sites';
-import { keepFrom } from '@/lib/explorer/host';
+import { keepFrom } from '@/lib/explorer/keep-from';
 
 /** The path of one of the Explorer's own addresses on this origin (`/explorer…`, its query and hash kept), or null. */
 export function explorerPath(href: string): string | null {

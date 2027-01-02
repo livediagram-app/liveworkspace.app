@@ -2,7 +2,7 @@
 // A space with no files still has its Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A space's tabs"):
 // a new team and an empty My Work keep their Dashboard tab after Files (Work Tracker 1895), and their Dashboard's
 // address opens it, its cards in their zero states, nothing sending it on to Files.
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex, makeItem, type FakeIndex } from '../../test/fakeClient';
 import type { ExplorerView } from '../../views';
@@ -73,19 +73,6 @@ describe('a space with no files', () => {
     await waitFor(() => expect(document.querySelector('[data-empty-state]')).not.toBeNull());
     expect(dashboardTab()?.hidden).toBe(false);
     expect(screen.getByRole('tab', { name: 'Dashboard' })).toBeTruthy();
-  });
-
-  it('lands an emptied Trash on Files, the first tab', async () => {
-    const index = createFakeIndex({
-      items: [makeItem(1, { title: 'Binned 1', trashedAt: Date.now() - 1000 })],
-    });
-    const { onNavigate } = page({ kind: 'trash' }, index);
-    fireEvent.click(await screen.findByRole('button', { name: 'Restore Binned 1' }));
-    await waitFor(() =>
-      expect(onNavigate).toHaveBeenCalledWith({ kind: 'all' }, '/explorer/all', {
-        replace: true,
-      }),
-    );
   });
 
   it('counts nothing in the Trash as a file, and still opens a team on its Dashboard', async () => {

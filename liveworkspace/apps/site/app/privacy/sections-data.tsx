@@ -67,16 +67,15 @@ export const DATA_SECTIONS: LegalSection[] = [
             while you are the only one in it. The first time you invite a person or turn on its join
             link, we ask you first, and nobody is added until you agree. From then on, everyone in
             it can see and edit everything in it, including what you made while you were alone in
-            it, and can see your name, your email address and who else is in it. They never see your
-            Inbox, your settings, your AI key, anything in another space, or anything you archived
-            before spaces had an Archive of their own, unless you bring it back. Pictures already in
-            your gallery when your space changed over from My Work (see below) stay visible only to
-            you there. Pictures added since show to everyone in the space, and a picture placed in a
-            document shows to everyone who can open it. What people make in the space stays in it.
-            Nobody owns it: any admin can change what people can do in it or remove them, you
-            included, and someone removed loses access within 15 minutes. If you are removed from
-            the only space you have, you get a new, empty one. We keep the same details about the
-            people in it as about a team&rsquo;s members.
+            it, its Archive and every picture in its gallery, and can see your name, your email
+            address and who else is in it. They never see your Inbox, your settings, your AI key or
+            anything in another space. If people were already in your space when it changed over
+            from My Work (see below), we email you a week before they can see the pictures you had
+            in your gallery until then. A picture placed in a document shows to everyone who can
+            open it. What people make in the space stays in it. Nobody owns it: any admin can change
+            what people can do in it or remove them, you included, and someone removed loses access
+            within 15 minutes. If you are removed from the only space you have, you get a new, empty
+            one. We keep the same details about the people in it as about a team&rsquo;s members.
           </li>
           <li>
             <strong>Your default space.</strong> If you choose a space for your new files other than
@@ -85,10 +84,9 @@ export const DATA_SECTIONS: LegalSection[] = [
           </li>
           <li>
             <strong>If your own space is still called My Work.</strong> Accounts made before spaces
-            had names see My Work until theirs changes over, which happens by itself and gives
-            nobody new access. Until then it is yours, not shared equally: nobody can remove you
-            from it, what the people you add make there is yours, and they never see your image
-            gallery.
+            had names see My Work until theirs changes over, which happens by itself and adds nobody
+            to it. Until then it is yours, not shared equally: nobody can remove you from it, what
+            the people you add make there is yours, and they never see your image gallery.
           </li>
           <li>
             <strong>API tokens, if you create them.</strong> We store a one-way hash of each token
@@ -147,12 +145,14 @@ export const DATA_SECTIONS: LegalSection[] = [
           it, for 30 days, and for the Inbox it keeps, for each comment thread and action, who is in
           it, whether it is resolved or done, and the name of its latest author with the start of
           the latest comment (up to 500 characters); other Inbox updates are kept 14 days. A message
-          an automation sends to your Inbox shows for 30 days, and is kept with the item. A
-          space&rsquo;s admins see a log of what was done to the space&rsquo;s items and settings,
-          and by whom, kept for 365 days. For a call started from a document, the document keeps a
-          record of it for its Meetings: when it started and ended, the names of the people who were
-          in it (up to 50), and the page its summary was written to and the plan its actions were
-          sent to. An invitation to a call waits in the Inbox for a day.
+          an automation sends to your Inbox shows for 30 days, and a daily clean-up then deletes it.
+          A plan card&rsquo;s status moves leave its assignees&rsquo; Inbox after 30 days too, but
+          stay stored with the plan. A space&rsquo;s admins see a log of what was done to the
+          space&rsquo;s items and settings, and by whom, kept for 365 days. For a call started from
+          a document, the document keeps a record of it for its Meetings: when it started and ended,
+          the names of the people who were in it (up to 50), and the page its summary was written to
+          and the plan its actions were sent to. An invitation to a call waits in the Inbox for a
+          day.
         </li>
         <li>
           <strong>Asking for access or approval.</strong> If you ask to open something, we keep your
@@ -497,12 +497,13 @@ export const DATA_SECTIONS: LegalSection[] = [
           can turn off the events your browser sends: signed in, one setting turns them off in every
           app and on liveworkspace.app; as a guest, in each app&rsquo;s Settings, and on
           liveworkspace.app your browser&rsquo;s Global Privacy Control or Do Not Track does. The
-          help centre on liveworkspace.app goes by those two browser settings alone, signed in or
-          not. Other totals are counted by our servers and can&rsquo;t be turned off, such as
-          sign-ups and sign-ins, accounts closed, first visits to a share link, multiplayer
-          sessions, AI features used, what connected AI tools read and change, team, API token and
-          GitHub connection changes, automation runs, forms filled in and reported, cards made by
-          email, roadmap ideas, emails sent and server errors. They are as anonymous as the rest.
+          help centre on liveworkspace.app follows the same setting when you are signed in, and
+          those two browser settings whether you are or not. Other totals are counted by our servers
+          and can&rsquo;t be turned off, such as sign-ups and sign-ins, accounts closed, first
+          visits to a share link, multiplayer sessions, AI features used, what connected AI tools
+          read and change, team, API token and GitHub connection changes, automation runs, forms
+          filled in and reported, cards made by email, roadmap ideas, emails sent and server errors.
+          They are as anonymous as the rest.
         </p>
         <p>
           To learn which channels bring new people (a launch post, a comparison page, a shared link,

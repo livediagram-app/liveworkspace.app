@@ -58,7 +58,7 @@ type Unsynced = 'not_ours' | 'not_used' | 'another_is_live' | 'duplicate' | 'rep
  * - `not_used`: a state this service has no use for (never paid, paused).
  * - `another_is_live`: the owner's live row is another subscription's, and this one has ended: an old one's late word.
  * - `duplicate`: the owner's live row is another Stripe subscription's, and this one is live too. The caller cancels it.
- *   Not one that takes over from the row's, set to end: the row is this one's from now on.
+ *   Not one that takes over from the row's: the row is this one's from now on.
  *
  * `proUntil`: how long Pro lasts for one cancelled at once because its payer left with the last month unpaid.
  */
@@ -136,9 +136,9 @@ export function rowFromStripe(
   return { row, owner };
 }
 
-/** Whether `sub` was bought to take over from the subscription `held`, which is set to end. */
+/** Whether `sub` was bought to take over from the subscription `held`: set to end, or renewing until this one came. */
 const takesOver = (sub: StripeSubscription, held: SubscriptionRow): boolean =>
-  held.state === 'cancelling' &&
+  (held.state === 'cancelling' || held.state === 'active') &&
   held.provider_ref !== null &&
   sub.metadata.takes_over === held.provider_ref;
 
@@ -309,6 +309,7 @@ async function trySync(
               account: sub.metadata.payer,
               customer: sub.customer,
               since: payingSince(sub, sub.metadata.payer, sub.metadata.by),
+              told: sub.metadata.told_admins === '1',
             },
             now,
           ),
@@ -319,5 +320,31 @@ async function trySync(
       ? [clearOpenCheckout(db, made.owner, now), clearTeamRequests(db, made.owner)]
       : []),
   ]);
-  return written!.meta.changes === 1 ? { synced: made, sub, payer } : null;
+  if (written!.meta.changes !== 1) return null;
+  if (took?.provider === STRIPE && took.provider_ref)
+    await stopReplaced(call, sub, { ...took, provider_ref: took.provider_ref });
+  return { synced: made, sub, payer };
+}
+
+/** The one whose place was taken may still be renewing: stopped at once. The next sweep does it where this can't. */
+async function stopReplaced(
+  call: StripeCall,
+  by: StripeSubscription,
+  held: SubscriptionRow & { provider_ref: string },
+): Promise<void> {
+  // Its month renewed after the new one was to take over at the old month's end: two cards paid for one month.
+  const meant = Number(by.metadata.first_charge_at ?? 0) * 1000;
+  if (meant > 0 && held.period_start >= meant - 1000)
+    console.error('[subscription] a subscription renewed as another card took over: refund one', {
+      subscription: held.provider_ref,
+      by: by.id,
+    });
+  try {
+    await stopCharging(call, held.provider_ref);
+  } catch (error) {
+    console.error('[subscription] the card taken over from is not stopped yet: the sweep will', {
+      subscription: held.provider_ref,
+      error: String(error),
+    });
+  }
 }

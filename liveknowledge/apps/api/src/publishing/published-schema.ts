@@ -95,7 +95,8 @@ export function publishedMediaSchemaStep(exec: Exec): void {
   for (const statement of MEDIA) exec(statement);
 }
 
-/** The schema step that redraws every published page once (document-schema.ts V49; blueprint P42, Work Tracker 1609):
+/** The schema step that redraws every published page once (document-schema.ts V49, and V56 once embedded files' own
+ *  pictures are drawn with what they embed coarse; blueprint P42, Work Tracker 1609):
  *  a page published before embeds were drawn as cards keeps its sliced snapshot until it is drawn again, so each is
  *  marked, and the site's next read draws it. Adds no table; a room with nothing published marks nothing. */
 export function publishedEmbedsRedrawStep(exec: Exec): void {

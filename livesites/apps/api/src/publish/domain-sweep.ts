@@ -4,7 +4,7 @@
 // and is freed. A Cloudflare that can't be reached keeps the claim for the next run, so no hostname is left at
 // Cloudflare with nothing here holding it.
 
-import { DOMAIN_UNVERIFIED_RELEASE_MS } from './constants';
+import { DOMAIN_UNVERIFIED_RELEASE_MS, LEFT_HOSTNAMES_A_DAY } from './constants';
 import { deleteCustomHostname, type SaasConfig } from './cloudflare-saas';
 import type { RegistryApi } from './publish-service';
 
@@ -39,4 +39,37 @@ export async function sweepUnverifiedDomains(
   }
   if (lapsed.length) console.info('[publish] unverified domains swept', { released, kept });
   return { released, kept };
+}
+
+/** Deletes at Cloudflare the custom hostnames freed here with a takedown or a site deleted for good (custom-domains.md
+ *  "Removing a domain"): a site's, or every site's. One that can't be deleted stays for the next daily run. Never
+ *  throws: what freed them is done whatever Cloudflare says. */
+export async function removeLeftHostnames(
+  registry: Pick<RegistryApi, 'leftHostnames' | 'isLeftHostname' | 'settleHostname'>,
+  saas: SaasConfig | null,
+  siteId: string | null = null,
+): Promise<{ removed: number; kept: number }> {
+  const done = { removed: 0, kept: 0 };
+  // With custom domains switched off there is nothing to ask from here: they wait.
+  if (!saas) return done;
+  try {
+    for (const left of await registry.leftHostnames(LEFT_HOSTNAMES_A_DAY, siteId)) {
+      // Adopted by a site that connected the domain since it was listed.
+      if (!(await registry.isLeftHostname(left.cfId))) continue;
+      const gone = await deleteCustomHostname(saas, left.cfId).then(
+        () => true,
+        (err: unknown) => {
+          const why = { siteId: left.siteId, reason: String(err) };
+          console.warn('[publish] custom hostname not removed', why);
+          return false;
+        },
+      );
+      await registry.settleHostname(left.cfId, gone);
+      if (gone) done.removed += 1;
+      else done.kept += 1;
+    }
+  } catch (err) {
+    console.warn('[publish] left hostnames not swept', { reason: String(err) });
+  }
+  return done;
 }

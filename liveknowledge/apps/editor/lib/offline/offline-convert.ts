@@ -15,7 +15,7 @@ import {
   conversionInProgress,
   oneConversion,
 } from '@liveworkspace/workbench/lib/offline/one-conversion';
-import { steadyCopy } from '@liveworkspace/workbench/lib/offline/steady-copy';
+import { createTakeOffline, everyTab } from '@liveworkspace/workbench/lib/offline/take-offline';
 import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
 import { embedTabImages, isDataImageId, tabImageIds } from './offline-images';
 import {
@@ -37,23 +37,8 @@ export function saveOfflineToCloud(offlineId: string, ownerId: string): Promise<
   return oneConversion(offlineId, () => syncOfflineDocument(offlineId, ownerId));
 }
 
-// Cloud → Offline ("Take offline"). Downloads the whole document, writes it to
-// IndexedDB, then DELETES the server record (and thus any share links). The
-// local write happens first so a failed delete leaves a (harmless) duplicate
-// rather than nothing. The server delete goes through the raw `apiDelete` so it
-// isn't re-routed to the local store once the id is registered offline.
-export function takeCloudOffline(
-  documentId: string,
-  ownerId: string,
-  shareCode: string | null = null,
-  // Whether the editor it is open in still has a save of it on the way.
-  saving: () => boolean = () => false,
-): Promise<void> {
-  return oneConversion(documentId, () =>
-    downloadAndRemoveCloudCopy(documentId, ownerId, shareCode, saving),
-  );
-}
-
+// The whole item as the record it becomes. Everything but its tabs' place is the only other copy's: the server's is
+// deleted once it is written.
 async function downloadCloudCopy(
   documentId: string,
   ownerId: string,
@@ -61,26 +46,9 @@ async function downloadCloudCopy(
 ): Promise<{ rec: OfflineDocumentRecord; savedAt: number | undefined }> {
   const liveDoc = await apiLoadDocument(ownerId, documentId);
   if (!liveDoc) throw new Error('document not found');
-  const fetchedTabs = (
-    await Promise.all(
-      liveDoc.tabs.map((s) => apiLoadTab(ownerId, documentId, s.id, shareCode).catch(() => null)),
-    )
-  ).filter((t): t is NonNullable<typeof t> => t !== null);
-  // EVERY tab, or nothing. A tab can come back null from two directions — a
-  // thrown request caught above, or a 404 that `expectOkOrNull` turns into a
-  // null without throwing — and either way filtering the gap away and carrying
-  // on would write an offline record missing that tab, then DELETE the server
-  // copy below. That is the one failure in this file that isn't recoverable:
-  // the tab's elements would exist nowhere, and the user would be told the
-  // conversion worked.
-  //
-  // The best-effort filter is borrowed from duplicate-document.ts, where it's
-  // correct because duplication leaves the source intact. Here the source is
-  // destroyed, which inverts the trade. Abort exactly as the image-embed guard
-  // below does, and for a stronger reason: that one protects bytes a reaper
-  // might collect in 30 days, this one protects content that would be gone
-  // immediately.
-  if (fetchedTabs.length !== liveDoc.tabs.length) throw new Error('tab load incomplete');
+  const fetchedTabs = await everyTab(liveDoc.tabs, (tabId) =>
+    apiLoadTab(ownerId, documentId, tabId, shareCode),
+  );
   // Embed referenced R2 images as data URIs BEFORE the server delete below:
   // once the document row is gone, its images count as unused and the api's
   // 30-day retention reaper would delete the bytes the offline document still
@@ -116,39 +84,22 @@ async function downloadCloudCopy(
   return { rec, savedAt: liveDoc.savedAt };
 }
 
-async function downloadAndRemoveCloudCopy(
-  documentId: string,
-  ownerId: string,
-  shareCode: string | null,
-  saving: () => boolean,
-): Promise<void> {
-  // Made again when anything was saved while it was made: the server's copy, deleted below, held it alone.
-  const { rec } = await steadyCopy({
-    copy: () => downloadCloudCopy(documentId, ownerId, shareCode),
-    savedAtNow: async () => (await apiLoadDocument(ownerId, documentId))?.savedAt,
-    saving,
-    refuse: () => new SyncStillSavingError(),
-  });
-  await offlinePutRecord(rec);
-  // Raw server delete — the id is now in the offline index, so the dispatching
-  // apiDeleteDocument would target the local store instead of the server.
-  try {
-    // Declare the conversion: this DELETE is indistinguishable from a real
-    // delete at the boundary, and undeclared the feed told the owner their
-    // document had been deleted (docs/specs/006-document/offline-mode.md + docs/specs/013-workspace/history.md).
-    await apiDelete(`${API_BASE}/documents/${documentId}`, ownerId, {
+// Cloud → Offline ("Take offline"), the order of it every editor's (@liveworkspace/workbench/lib/offline/take-offline): the
+// whole document written to IndexedDB, then the server record (and thus any share links) DELETED. The delete goes through the
+// raw `apiDelete`, and is declared as a conversion (docs/specs/006-document/offline-mode.md + docs/specs/013-workspace/history.md).
+export const takeCloudOffline = createTakeOffline<OfflineDocumentRecord>({
+  download: downloadCloudCopy,
+  savedAtNow: async (documentId, ownerId) => (await apiLoadDocument(ownerId, documentId))?.savedAt,
+  changesWait: null,
+  refuse: () => new SyncStillSavingError(),
+  putRecord: (rec) => offlinePutRecord(rec),
+  deleteRecord: (id) => offlineDeleteDocument(id),
+  deleteCloudCopy: (documentId, ownerId) =>
+    apiDelete(`${API_BASE}/documents/${documentId}`, ownerId, {
       action: 'take offline',
       extra: { [DOCUMENT_CONVERSION_HEADER]: 'offline' },
-    });
-  } catch (e) {
-    // The server copy survived, so ROLL BACK the local copy: leaving both
-    // registered under one id would shadow the live cloud document behind a
-    // stale offline fork (and duplicate the Explorer row). Data-safe: the
-    // server still holds everything.
-    await offlineDeleteDocument(rec.id).catch(() => {});
-    throw e;
-  }
-}
+    }),
+});
 
 // Toast copy for a failed Sync Document, shared by the Explorer menus (via
 // useOfflineConversion) and the Share dialog's offline gate. A 413 is the
@@ -178,6 +129,3 @@ export function syncFailureMessage(e: unknown): string {
     return 'Your sign-in has lapsed, so this knowledgebase can’t sync. Sign in and try again.';
   return 'Could not sync this knowledgebase. Check your connection and try again.';
 }
-
-// Re-exported for callers that only need to create an offline document from
-// scratch (kept here so conversion + creation share one import site).

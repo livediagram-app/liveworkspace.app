@@ -45,6 +45,8 @@ type CollaboratorsDialogConfig<Tab> = {
   useAppearance: () => { appearance: 'light' | 'dark' };
   // A tab's dot, legible on the dialog in the viewer's appearance.
   tabAccent: (tab: Tab, isDark: boolean) => string;
+  // A group whose tab is gone from the list, by what the product calls one: "Another Tab", "Another Page".
+  anotherTab: string;
 };
 
 const TITLE_ID = 'collaborators-dialog-title';
@@ -55,6 +57,7 @@ export function createCollaboratorsDialog<Tab extends { id: string; name: string
   ParticipantAvatar,
   useAppearance,
   tabAccent,
+  anotherTab,
 }: CollaboratorsDialogConfig<Tab>) {
   return function CollaboratorsDialog({
     participantsByTab,
@@ -104,7 +107,7 @@ export function createCollaboratorsDialog<Tab extends { id: string; name: string
           {roster.groups.map((group) => (
             <section
               key={group.tab?.id ?? 'another-tab'}
-              aria-label={group.tab?.name ?? 'Another Tab'}
+              aria-label={group.tab?.name ?? anotherTab}
             >
               <div className="mb-1.5 flex items-center gap-2">
                 {group.tab ? (
@@ -115,7 +118,7 @@ export function createCollaboratorsDialog<Tab extends { id: string; name: string
                   />
                 ) : null}
                 <h3 className="truncate text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  {group.tab?.name ?? 'Another Tab'}
+                  {group.tab?.name ?? anotherTab}
                 </h3>
                 {group.isActive ? (
                   <Chip className="bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">

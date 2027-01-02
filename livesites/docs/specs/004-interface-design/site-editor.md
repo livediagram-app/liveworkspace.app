@@ -43,8 +43,40 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
 - A double press on words (a text, a button, a link) types into them in place in one gesture, however deep the
   selection was (a double press on a heading of a section that is not selected types into the heading), the word
   under the pointer selected as in any text field (Enter on a selected node selects all its words instead); a double
-  press on anything else selects the deepest part under the pointer. Enter (Shift+Enter for a new line in a
-  paragraph) or a press elsewhere keeps the words, Escape puts them back. Words are the page's at every breakpoint.
+  press on anything else selects the deepest part under the pointer. In a heading, a button or a
+  link, Enter or a press elsewhere keeps the words. In other text (a paragraph, the small line above a heading, a figure
+  such as a price) Enter adds a new line, and a press elsewhere keeps them. Shift+Enter adds a new line in a heading
+  too; a button's and a link's words stay one line. Escape puts the words back. Words are the page's at every
+  breakpoint.
+- Words are kept as they were typed, whatever capitals their style shows them in. The small line above a heading shows
+  in capitals: "r1 away" typed there still shows as "R1 AWAY", is saved as "r1 away", and reads that way again if the
+  style later changes. Line breaks and blank lines are kept (at most one blank line in a row). Opening words and
+  leaving without typing changes nothing, and Escape puts back the words as they were, in their own capitals, with
+  what is drawn among them (a link's logo, a Rise heading's moving words). While they are typed into, words select as
+  in any text field: Mod+A takes all of them, and a drag the ones it passes.
+- **Typing goes on while others change the page** (Work Tracker 2220). While someone types into words, another
+  person's change to anything else on the page, the same section included, is drawn at once and the typing is not
+  touched: the cursor, the selection and what has been typed stay as they are.
+  - **Around the words** everything follows the change: the other parts of the section, its layout, its style, its
+    place on the page and the site's look. The words' own look (their text style, size and colour) follows it too, with
+    the typed words in it.
+  - **Another layout** (Swap Layout, a shuffled look) builds the section's parts anew with the words kept: the typing goes
+    on in the same words, where the new layout has them.
+  - **The same words.** The words being typed are the typist's until they finish, and the page keeps showing them. When
+    they finish, the later change stands, as everywhere
+    ([Two people, one element](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md)): theirs
+    is saved, one toast says "Someone else changed these words too. Yours are kept, and Undo brings theirs back.", and
+    Undo does. Finishing without having typed anything, or with Escape, shows the other person's words.
+  - **The words went.** Someone deleted them, their section or their page, hid them at the size shown, or moved them to
+    another page: typing ends and nothing is selected. What was typed is saved if the words are still on the site. If
+    they were deleted they stay deleted, and when something had been typed the toast Undo uses says so: "Someone else
+    has changed this since, so their change stays."
+  - **The next keys do nothing.** After that, no key reaches the editor, so words typed on never run a shortcut, until
+    the person presses somewhere with a pointer, or presses Escape or Tab. A phone's keyboard closes.
+  - **Input methods.** While a word is being composed (an accent, Japanese, Chinese, a phone's keyboard suggesting a
+    word) its section stays exactly as it is, and the change is drawn as soon as the word is done. Other sections
+    change at once.
+  - **Undo** takes back the typist's words in one step, and nothing anyone else changed while they typed.
 - The page's header and footer are the site's: drawn on every page, edited once.
 - **Page transitions on the canvas** (Thomas, 2026-12-29: "the new page style transitions should also take effect in
   the editor when changing page"): changing page in the editor (the Pages sidebar, its rail, the phone's Pages sheet,

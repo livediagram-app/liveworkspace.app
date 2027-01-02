@@ -25,6 +25,7 @@ export default defineConfig(({ mode }) => ({
         sidepanel: resolve(src, 'sidepanel/index.html'),
         newtab: resolve(src, 'newtab/index.html'),
         options: resolve(src, 'options/index.html'),
+        offscreen: resolve(src, 'offscreen/index.html'),
         background: resolve(src, 'background/main.ts'),
       },
       onwarn(warning, warn) {
