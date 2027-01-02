@@ -4,6 +4,7 @@
 
 import {
   etagVersion,
+  EXPORT_RULES_HEADER,
   EXPORT_SITE_VIEW,
   EXPORT_VIEW_HEADER,
   exportEtag,
@@ -26,8 +27,9 @@ type DoorQuery = {
 };
 
 type DoorAnswer =
-  | { status: 'ok'; svg: string; version: number }
-  | { status: 'empty'; version: number }
+  // `rules`: the drawing rules the app says it drew by, '' from one that says none.
+  | { status: 'ok'; svg: string; version: number; rules: string }
+  | { status: 'empty'; version: number; rules: string }
   | { status: 'unchanged'; version: number }
   | { status: 'not_found' }
   | { status: 'error'; reason: string };
@@ -70,10 +72,11 @@ export async function callDoor(env: Env, app: App, query: DoorQuery): Promise<Do
     return { status: 'error', reason: 'no_site_view' };
   }
   if (res.status === 304) return { status: 'unchanged', version };
-  if (res.status === 204) return { status: 'empty', version };
+  const rules = res.headers.get(EXPORT_RULES_HEADER) ?? '';
+  if (res.status === 204) return { status: 'empty', version, rules };
   if (res.status !== 200) {
     await res.body?.cancel();
     return { status: 'error', reason: `status_${res.status}` };
   }
-  return { status: 'ok', svg: await res.text(), version };
+  return { status: 'ok', svg: await res.text(), version, rules };
 }

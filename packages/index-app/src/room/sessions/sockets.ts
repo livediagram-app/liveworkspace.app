@@ -20,6 +20,7 @@ import {
   sessionMatchesAccessClose,
   type AccessCloseMatch,
 } from '@liveworkspace/api-kit/room-access';
+import { withCoarsePictures } from '@liveworkspace/model-core/coarse-picture';
 import type { RoomHost } from './room-host';
 
 /** A close code and its reason. */
@@ -38,7 +39,7 @@ export const VIEW_ONLY_TAG = 'view-only';
 
 /** Deliver one frame to one socket. A send that throws is a socket that died: it sheds its rate window. */
 export function sendTo(host: RoomHost, ws: WebSocket, payload: unknown): void {
-  sendFrame(host, ws, JSON.stringify(payload));
+  sendFrame(host, ws, withCoarsePictures(JSON.stringify(payload)));
 }
 
 function sendFrame(host: RoomHost, ws: WebSocket, frame: string): void {
@@ -226,6 +227,8 @@ function opSeenBy(
 // The frame one socket should receive for `payload`: as serialised for an unscoped session, redacted or withheld
 // (null) for a tab-scoped one (docs/specs/013-workspace/tab-scoped-share-links.md), and with other people's ids
 // hidden for a Viewer's. Only op frames carry tab content.
+//
+// An embedded file's picture goes out coarse (live-embeds.md "The snapshot picture"), whichever way the op came in.
 export function frameFor(
   host: FramingHost,
   rules: FrameRules,
@@ -234,6 +237,17 @@ export function frameFor(
   serialized: string,
 ): string | null {
   if (payload.kind !== 'op') return serialized;
+  const frame = opFrameFor(host, rules, ws, payload, serialized);
+  return frame === null ? null : withCoarsePictures(frame);
+}
+
+function opFrameFor(
+  host: FramingHost,
+  rules: FrameRules,
+  ws: WebSocket,
+  payload: RoomFrame,
+  serialized: string,
+): string | null {
   const viewer = viewerOf(host, ws);
   if (scopeOf(host, ws) === null && viewer === null && !rules.opForSocket) return serialized;
   const op = opSeenBy(host, rules, ws, payload.op, viewer);

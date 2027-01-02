@@ -3,9 +3,11 @@
 // and the quiet line a slot says while it is empty, loading or lost. Pure: markup at the slot's rect.
 import {
   calendarDayAfter,
+  dashboardEmbedPicture,
   daysUntil,
   svgWrapLines,
   type DashboardContent,
+  type DashboardEmbedContent,
   type PlanPalette,
 } from '@liveplanner/project';
 import { relativeSince } from '@liveworkspace/ui/relative-time';
@@ -39,6 +41,7 @@ type CardArtInput = {
   now: Date;
   tabName: (id: string) => string | undefined;
   metric?: SheetMetricArt;
+  livePictures?: ReadonlyMap<string, string> | undefined;
 };
 
 // Lines of text from the top of `r`, each paragraph wrapped to its width, as many lines as fit.
@@ -256,7 +259,7 @@ export function cardArt(content: DashboardContent, input: CardArtInput): string 
       return slotMessageArt(r, p, content.name ?? FORM_METRIC_NAMES[content.metric], true);
     // An Embed File draws its snapshot, never the file live (live-embeds.md "Snapshots", Work Tracker 1375).
     case 'embed':
-      return embedArt(content, r, p);
+      return embedArt(content, r, p, input.livePictures);
     default:
       return '';
   }
@@ -265,28 +268,30 @@ export function cardArt(content: DashboardContent, input: CardArtInput): string 
 // The height of an Embed File's name row, as the shared face draws it (LiveEmbedView's NameBar).
 const EMBED_NAME_ROW = 24;
 
-// An Embed File as a still: its name in the top row and its snapshot under it, cut to the card; without a snapshot the
-// name alone, centred; before a file is chosen, "No file chosen yet". The snapshot is a raster data URL, checked when
-// it was read (isLivePoster), so it can carry no script and needs no escaping beyond its own alphabet.
+// An Embed File as a still: its name in the top row and its picture under it, cut to the card: the file's own when
+// whoever exports was given it, else the coarse one the slot keeps (live-embeds.md "Snapshots"). With neither the name
+// alone, centred; before a file is chosen, "No file chosen yet". Either is a raster data URL, so it carries no script.
 export function embedArt(
-  content: { liveName?: string; livePoster?: string; liveItem?: unknown },
+  content: Pick<DashboardEmbedContent, 'liveItem' | 'liveName' | 'livePoster'>,
   r: Rect,
   p: PlanPalette,
+  pictures?: ReadonlyMap<string, string>,
 ): string {
   const name = content.liveName?.trim();
-  if (!name && !content.livePoster) return slotMessageArt(r, p, 'No file chosen yet');
+  const picture = dashboardEmbedPicture(content, pictures);
+  if (!name && !picture) return slotMessageArt(r, p, 'No file chosen yet');
   const title = line(r.x + 10, r.y + 16, name || 'Embedded file', {
     size: 12,
     weight: 600,
     color: p.text,
     width: r.width - 20,
   });
-  if (!content.livePoster) return title + slotMessageArt(r, p, name ?? '', true);
+  if (!picture) return title + slotMessageArt(r, p, name ?? '', true);
   const top = r.y + EMBED_NAME_ROW;
   const height = Math.max(0, r.height - EMBED_NAME_ROW);
   return (
     title +
-    `<image href="${xmlEscape(content.livePoster)}" x="${r.x}" y="${top}" width="${r.width}" height="${height}" preserveAspectRatio="xMidYMin slice"/>`
+    `<image href="${xmlEscape(picture)}" x="${r.x}" y="${top}" width="${r.width}" height="${height}" preserveAspectRatio="xMidYMin slice"/>`
   );
 }
 

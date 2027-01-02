@@ -1,3 +1,4 @@
+import { describeLiveEmbedPictures } from '@liveworkspace/api-core/testing/embed-pictures-suite';
 import { describeRoomAgents } from '@liveworkspace/api-core/testing/room-agents-suite';
 import { describeRoomFanout } from '@liveworkspace/api-core/testing/room-fanout-suite';
 import { describeRoomFacilitator } from '@liveworkspace/api-core/testing/room-facilitator-suite';
@@ -89,6 +90,8 @@ const kit = roomKit({
   attachment: { isOwner: false },
 });
 const { newRoom, seedSession } = kit;
+
+describeLiveEmbedPictures(kit);
 // Its own tests pin each: `poll-answer` relays only once the room accepts it for a running poll, under the key the
 // room chose (docs/specs/012-collaboration/vote-integrity.md), a reaction is taking part, and `follow` is the room's.
 const EDITOR_ONLY = ['drag-preview', 'focus-here'];

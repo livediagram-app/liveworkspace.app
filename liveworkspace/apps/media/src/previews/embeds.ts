@@ -9,6 +9,7 @@
 // 200 image/svg+xml with X-Preview-Version (the index's updatedAt the drawing is fresh for); 404 for a file outside
 // the host's scope, no such file, or nothing to draw; 503 when the index or the file's app could not be asked.
 import { INDEX_API_URL, isApp, type App } from '@liveworkspace/index-client';
+import { EXPORT_DRAWING_RULES } from '@liveworkspace/index-app';
 import { isPreviewAppearance, PREVIEW_VERSION_HEADER, type MediaApp } from '@liveworkspace/media';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 import { indexAppOf, type Env } from '../env';
@@ -95,6 +96,11 @@ export async function handleEmbedPreview(
   );
   if (d.kind === 'unavailable') return json(503, 'previews_unavailable');
   if (d.kind !== 'svg') return json(404, 'not_found');
+  // The asker keeps what it is given, so a drawing by earlier rules (its app not yet released) waits for the next ask.
+  if (d.rules !== EXPORT_DRAWING_RULES) {
+    await d.object?.body.cancel();
+    return json(503, 'previews_unavailable');
+  }
   return new Response(await svgText(d), {
     headers: {
       'Content-Type': 'image/svg+xml; charset=utf-8',

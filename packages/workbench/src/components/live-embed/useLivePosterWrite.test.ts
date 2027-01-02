@@ -2,12 +2,17 @@
 
 // A live embed's redrawn snapshot is written outside undo history (live-embeds.md "Kept fresh"): only on the embed it
 // names, only when the picture differs, and the same tabs handed back otherwise so nothing saves.
+import {
+  COARSE_PICTURE,
+  OTHER_COARSE_PICTURE,
+  SHARP_PICTURE,
+} from '@liveworkspace/model-core/testing/pictures';
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { useLivePosterWrite, withLivePosterIn } from './useLivePosterWrite';
 
-const OLD = 'data:image/webp;base64,AA==';
-const NEW = 'data:image/webp;base64,BB==';
+const OLD = COARSE_PICTURE;
+const NEW = OTHER_COARSE_PICTURE;
 const embed = (id: string, livePoster?: string) => ({
   id,
   type: 'video',
@@ -34,6 +39,7 @@ describe('withLivePosterIn', () => {
     expect(withLivePosterIn(before, 'box', NEW)).toBe(before);
     expect(withLivePosterIn(before, 'nope', NEW)).toBe(before);
     expect(withLivePosterIn(before, 'e1', 'data:image/svg+xml;base64,AA==')).toBe(before);
+    expect(withLivePosterIn(before, 'e1', SHARP_PICTURE)).toBe(before);
   });
 });
 
