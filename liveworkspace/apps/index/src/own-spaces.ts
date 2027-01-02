@@ -132,29 +132,14 @@ const PRIVATE_ARCHIVES = `((scope >= 'a:user_' AND scope < 'a:user\`') OR (scope
 const ARCHIVES_PER_BATCH = 200;
 
 /** What its owner alone saw in their Archive (auth.ts `privateArchiveScope`) joins their own space's Archive, for everyone
- *  in it (own-space.md "What was private joins the space"), in whichever form the space is. `ids`: a JSON array. Kept for
- *  putting back as archived in the old form, never as theirs alone again. */
-export const openPrivateArchive = (
-  db: Db,
-  ids: string,
-  now = Date.now(),
-): D1PreparedStatement[] => [
+ *  in it (own-space.md "What was private joins the space"), in whichever form the space is. `ids`: a JSON array. */
+export const openPrivateArchive = (db: Db, ids: string): D1PreparedStatement[] => [
   db
     .prepare(
       `UPDATE items SET scope = 'a:p:' || owner_id
        WHERE id IN (SELECT value FROM json_each(?1)) AND scope = 'a:' || owner_id AND team_id IS NULL`,
     )
     .bind(ids),
-  db
-    .prepare(
-      `INSERT INTO own_space_undo (person_id, what, row_id, owner_id, team_id, scope, made_by)
-       SELECT owner_id, 'item', id, owner_id, NULL, scope, ${MAKER('items')} FROM items
-        WHERE id IN (SELECT value FROM json_each(?1)) AND scope = 'a:p:' || owner_id AND team_id IS NULL
-          AND EXISTS (SELECT 1 FROM own_spaces o
-            WHERE o.person_id = items.owner_id AND o.space_id = 'my_' || o.person_id AND o.converted_at <= ?2)
-       ON CONFLICT DO NOTHING`,
-    )
-    .bind(ids, now),
   settleOwnSpace(db, 'items', ids),
 ];
 
@@ -181,52 +166,6 @@ export async function openPrivateArchives(
     files += results.length;
   }
   return { files, left: true };
-}
-
-/** What a person's space holds, in both forms together. `archived` counts
- *  `alone` in: archived before spaces had an Archive and still its owner's only, which joins the space's Archive whenever it is
- *  settled, so the count is the same before and after. `old`: how much of it is still in the old form. */
-export type OwnSpaceCounts = {
-  live: number;
-  trashed: number;
-  archived: number;
-  folders: number;
-  alone: number;
-  old: number;
-};
-
-export async function countOwnSpace(env: Env, personId: string): Promise<OwnSpaceCounts> {
-  const space = myWorkId(personId);
-  const db = env.INDEX_DB;
-  const scopes = JSON.stringify([`p:${personId}`, `t:${space}`]);
-  const archives = JSON.stringify([`a:p:${personId}`, `a:t:${space}`, `a:${personId}`]);
-  const n = 'SELECT COUNT(*) AS n FROM';
-  const among = 'scope IN (SELECT value FROM json_each(?))';
-  const rows = await db.batch<{ n: number }>([
-    db.prepare(`${n} items WHERE ${among} AND trashed_at IS NULL`).bind(scopes),
-    // The Trash holds what was archived and then deleted too, as GET /trash does.
-    db
-      .prepare(`${n} items WHERE ${among} AND trashed_at IS NOT NULL`)
-      .bind(JSON.stringify([...JSON.parse(scopes), ...JSON.parse(archives)])),
-    db.prepare(`${n} items WHERE ${among} AND trashed_at IS NULL`).bind(archives),
-    db.prepare(`${n} folders WHERE ${among}`).bind(scopes),
-    db.prepare(`${n} items WHERE scope = ?1 AND owner_id = ?2`).bind(`a:${personId}`, personId),
-    db
-      .prepare(
-        `SELECT (${n} items WHERE owner_id = ?1 AND team_id IS NULL AND scope IN ('p:' || ?1, 'a:p:' || ?1))
-           + (${n} folders WHERE owner_id = ?1 AND team_id IS NULL) AS n`,
-      )
-      .bind(personId),
-  ]);
-  const [live, trashed, archived, folders, alone, old] = rows.map((r) => r.results[0]!.n);
-  return {
-    live: live!,
-    trashed: trashed!,
-    archived: archived!,
-    folders: folders!,
-    alone: alone!,
-    old: old!,
-  };
 }
 
 /** Sets which space is someone's own. Theirs already converted keeps when it was. */
@@ -267,21 +206,6 @@ export async function convertOwnSpace(
       .bind(personId),
     db
       .prepare(
-        `INSERT INTO own_space_undo (person_id, what, row_id, owner_id, team_id, scope, made_by)
-         SELECT ?1, 'item', id, owner_id, team_id, scope, ${MAKER('items')} FROM items WHERE ${OLD_ITEMS}
-         ON CONFLICT DO UPDATE SET owner_id = excluded.owner_id, team_id = excluded.team_id, scope = excluded.scope,
-           made_by = excluded.made_by`,
-      )
-      .bind(personId),
-    db
-      .prepare(
-        `INSERT INTO own_space_undo (person_id, what, row_id, owner_id, team_id, scope)
-         SELECT ?1, 'folder', id, owner_id, team_id, scope FROM folders WHERE ${OLD_FOLDERS}
-         ON CONFLICT DO UPDATE SET owner_id = excluded.owner_id, team_id = excluded.team_id, scope = excluded.scope`,
-      )
-      .bind(personId),
-    db
-      .prepare(
         `UPDATE items SET ${MADE_BY('items')} team_id = ?2, scope = CASE WHEN scope = 'p:' || ?1 THEN 't:' || ?2 ELSE 'a:t:' || ?2 END
          WHERE ${OLD_ITEMS}`,
       )
@@ -291,87 +215,6 @@ export async function convertOwnSpace(
       .bind(personId, space),
     pointAt(db, personId, ownSpaceId, now),
   ]);
-}
-
-/**
- * Puts an account back: each row converted that is still in the space, under the owner it had or whoever made it, returns to
- * the old form
- * (its Archive kept: a file archived since stays archived). A file made in the space since, or by somebody else in it,
- * was never in the old form and stays, as does a folder one of those is in, with everything in it: a file and its folder
- * are never apart. Answers how many rows stay. The pointer goes with the last of them; while any stays, so does the
- * pointer, and both forms go on being read.
- */
-export async function putBackOwnSpace(env: Env, personId: string): Promise<{ left: number }> {
-  const db = env.INDEX_DB;
-  const space = myWorkId(personId);
-  // Out of the space made for them, the old form would let them back into it: nothing of it is put back.
-  const held = await ownSpaceRow(env, personId);
-  if (held && held.space_id !== space) return { left: await leftIn(env, space) };
-  // Folders that hold, at any depth, something that has no old form.
-  const kept = `WITH RECURSIVE fresh(id) AS (
-      SELECT f.id FROM folders f WHERE f.scope = 't:' || ?2 AND NOT EXISTS (
-        SELECT 1 FROM own_space_undo u WHERE u.person_id = ?1 AND u.what = 'folder' AND u.row_id = f.id
-          AND u.owner_id = f.owner_id)
-      UNION SELECT i.folder_id FROM items i WHERE i.team_id = ?2 AND i.folder_id IS NOT NULL
-        AND i.scope IN ('t:' || ?2, 'a:t:' || ?2) AND NOT EXISTS (
-        SELECT 1 FROM own_space_undo u WHERE u.person_id = ?1 AND u.what = 'item' AND u.row_id = i.id
-          AND i.owner_id IN (u.owner_id, u.made_by))),
-    kept(id) AS (
-      SELECT id FROM fresh
-      UNION SELECT f.parent_id FROM folders f JOIN kept k ON f.id = k.id WHERE f.parent_id IS NOT NULL),
-    held(id) AS (
-      SELECT id FROM kept
-      UNION SELECT f.id FROM folders f JOIN held h ON f.parent_id = h.id)`;
-  const converted = (what: 'item' | 'folder', table: 'items' | 'folders') =>
-    `EXISTS (SELECT 1 FROM own_space_undo u WHERE u.person_id = ?1 AND u.what = '${what}' AND u.row_id = ${table}.id
-       AND ${table}.owner_id IN (u.owner_id, u.made_by))`;
-  await db.batch([
-    // The files first, while the folders still say where they are.
-    db
-      .prepare(
-        `${kept} UPDATE items SET team_id = NULL, owner_id = ?1,
-           made_by = CASE WHEN owner_id <> ?1 AND substr(owner_id, 1, 5) = 'user_' THEN owner_id ELSE ${STILL_UNKNOWN} END,
-           scope = CASE WHEN scope = 't:' || ?2 THEN 'p:' || ?1 ELSE 'a:p:' || ?1 END
-         WHERE team_id = ?2 AND scope IN ('t:' || ?2, 'a:t:' || ?2) AND ${converted('item', 'items')}
-           AND (folder_id IS NULL OR folder_id NOT IN (SELECT id FROM held))`,
-      )
-      .bind(personId, space),
-    db
-      .prepare(
-        `UPDATE folders SET team_id = NULL, scope = 'p:' || ?1
-         WHERE scope = 't:' || ?2 AND ${converted('folder', 'folders')}
-           AND id NOT IN (${kept} SELECT id FROM held)`,
-      )
-      .bind(personId, space),
-    db
-      .prepare(
-        `DELETE FROM own_space_undo WHERE person_id = ?1 AND CASE what
-           WHEN 'item' THEN NOT EXISTS (SELECT 1 FROM items i WHERE i.id = row_id AND i.team_id = ?2)
-           ELSE NOT EXISTS (SELECT 1 FROM folders f WHERE f.id = row_id AND f.team_id = ?2) END`,
-      )
-      .bind(personId, space),
-    db
-      .prepare(
-        `DELETE FROM own_spaces WHERE person_id = ?1
-           AND NOT EXISTS (SELECT 1 FROM items WHERE scope IN ('t:' || ?2, 'a:t:' || ?2) AND trashed_at IS NULL)
-           AND NOT EXISTS (SELECT 1 FROM items WHERE scope IN ('t:' || ?2, 'a:t:' || ?2) AND trashed_at IS NOT NULL)
-           AND NOT EXISTS (SELECT 1 FROM folders WHERE scope = 't:' || ?2)`,
-      )
-      .bind(personId, space),
-  ]);
-  return { left: await leftIn(env, space) };
-}
-
-/** The rows in the new form in a space. */
-async function leftIn(env: Env, spaceId: string): Promise<number> {
-  const left = await env.INDEX_DB.prepare(
-    `SELECT (SELECT COUNT(*) FROM items WHERE scope IN ('t:' || ?1, 'a:t:' || ?1) AND trashed_at IS NULL)
-       + (SELECT COUNT(*) FROM items WHERE scope IN ('t:' || ?1, 'a:t:' || ?1) AND trashed_at IS NOT NULL)
-       + (SELECT COUNT(*) FROM folders WHERE scope = 't:' || ?1) AS n`,
-  )
-    .bind(spaceId)
-    .first<{ n: number }>();
-  return left?.n ?? 0;
 }
 
 /** Someone's own space is another now: an admin took them out of the last one. What they have in the old form is that
@@ -411,10 +254,9 @@ export async function keepWithinReach(
   return !row || readyOwnSpaces(env, [personId]);
 }
 
-const OPS = ['convert', 'put_back', 'count', 'point'] as const;
+const OPS = ['convert', 'point'] as const;
 // Media's alone: it opens what was one person's gallery to their space (media.md "A person's own space").
 const MEDIA_OPS: readonly unknown[] = [...OPS, 'open'];
-type Op = (typeof OPS)[number];
 
 // The media service's door for the same call (liveworkspace/apps/media): accounts has no link to it, so it goes on from
 // here, with the key the two share.
@@ -475,23 +317,10 @@ export async function handleOwnSpace(request: Request, env: Env): Promise<Respon
     return badRequest();
   }
   if (body?.service === 'media') return tellMedia(env, { personId, ownSpaceId, op });
-  const answer: Record<string, unknown> = { ok: true };
-  switch (op as Op) {
-    case 'convert':
-      await convertOwnSpace(env, personId, ownSpaceId);
-      break;
-    case 'put_back':
-      Object.assign(answer, await putBackOwnSpace(env, personId));
-      break;
-    case 'point':
-      await pointOwnSpace(env, personId, ownSpaceId);
-      break;
-    case 'count':
-      break;
-  }
+  if (op === 'convert') await convertOwnSpace(env, personId, ownSpaceId);
+  else await pointOwnSpace(env, personId, ownSpaceId);
   // `ending`: this index may not have heard yet that a space of theirs is going, and what only they saw with it. A space
   // made to hold that now would be left empty: whoever empties the old one sees to it (space-end.ts `finishEnd`).
-  if ((op === 'convert' || op === 'point') && body?.ending !== true)
-    await keepWithinReach(env, personId);
-  return json({ ...answer, counts: await countOwnSpace(env, personId) });
+  if (body?.ending !== true) await keepWithinReach(env, personId);
+  return json({ ok: true });
 }

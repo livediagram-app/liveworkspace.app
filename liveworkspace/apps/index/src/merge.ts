@@ -149,7 +149,6 @@ export async function handleMerge(
     settleOwnerSpace(db, 'folders', user),
     settleOwnerSpace(db, 'items', user),
     // The guest's own ends here.
-    db.prepare('DELETE FROM own_space_undo WHERE person_id = ?').bind(guest),
     db.prepare('DELETE FROM own_spaces WHERE person_id = ?').bind(guest),
   ]);
   const items = (results[1] as D1Result).meta.changes ?? 0;

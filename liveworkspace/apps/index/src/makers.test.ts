@@ -11,7 +11,7 @@ import { returnTeamsWork } from './deleted-teams';
 import { sweepEvents } from './events';
 import worker from './index';
 import { backfillMakers, MADE_BY_BACK, MADE_BY_LEFT, MAKER, settleMakers, UNKNOWN } from './makers';
-import { convertOwnSpace, HANDED_OVER, putBackOwnSpace } from './own-spaces';
+import { convertOwnSpace, HANDED_OVER } from './own-spaces';
 import { moveTheirs } from './space-end';
 import { BASE, body, call, h, makeItem, person, settle, useHarness } from './test-support';
 
@@ -91,9 +91,6 @@ describe('a file made in a shared My Work', () => {
     await convertOwnSpace(h.db.env, ADA, SPACE);
     expect(row(beas)).toEqual({ owner_id: BEA, team_id: SPACE, made_by: null });
     expect(row(hers)).toEqual({ owner_id: ADA, team_id: SPACE, made_by: null });
-    // Put back, it is held as Ada's again and still known as Bea's.
-    expect(await putBackOwnSpace(h.db.env, ADA)).toEqual({ left: 0 });
-    expect(row(beas)).toEqual({ owner_id: ADA, team_id: null, made_by: BEA });
   });
 
   it('keeps who copied it, and says nothing of it to anyone', async () => {
@@ -150,11 +147,9 @@ describe('moving one', () => {
     expect(makerOf(old)).toBe('unknown');
     await convertOwnSpace(h.db.env, ADA, SPACE);
     expect(row(old)).toEqual({ owner_id: ADA, team_id: SPACE, made_by: 'unknown' });
-    await putBackOwnSpace(h.db.env, ADA);
-    expect(row(old)).toEqual({ owner_id: ADA, team_id: null, made_by: 'unknown' });
     await moves(bea, old, { teamId: null });
     await moves(bea, old, { teamId: SPACE });
-    expect(row(old)).toMatchObject({ owner_id: ADA, made_by: BEA });
+    expect(row(old)).toMatchObject({ owner_id: BEA, team_id: SPACE });
   });
 
   it('with its folder follows the same rules, and an Undo puts back who made it', async () => {
@@ -470,26 +465,6 @@ describe('the files from before', () => {
     ]);
   });
 
-  it('are marked too in a space converted before makers were kept, and nothing newer is', async () => {
-    const old = await makes(ada);
-    const beas = await makes(bea);
-    await convertOwnSpace(h.db.env, ADA, SPACE);
-    // What that conversion left: both held as Ada's.
-    run('UPDATE items SET owner_id = ?', ADA);
-    run('UPDATE own_space_undo SET made_by = NULL');
-    run('DELETE FROM events WHERE item_id = ?', old);
-    const own = await person(ADA, { teams: [{ id: SPACE, own: true }] });
-    const newer = (await makeItem(own.auth!, {})).id;
-    run('DELETE FROM events WHERE item_id = ?', newer);
-    shared(200);
-    await settled();
-    expect([old, beas, newer].map(row)).toEqual([
-      { owner_id: ADA, team_id: SPACE, made_by: 'unknown' },
-      { owner_id: BEA, team_id: SPACE, made_by: null },
-      { owner_id: ADA, team_id: SPACE, made_by: null },
-    ]);
-  });
-
   it('wait for the next run when this one is spent, and the cron carries them on', async () => {
     for (const id of ['my_user_a', 'my_user_b', 'my_user_c']) shared(200, id);
     expect(await backfillMakers(h.db.env, budgetOf({ ms: 60_000, calls: 2 }))).toEqual({
@@ -575,9 +550,7 @@ describe('the plans', () => {
     );
   // `value`s of a json_each and a subquery of one row are no table.
   const scans = (lines: string[]) =>
-    lines.filter((line) =>
-      /^SCAN (items|events|e|i|b|u|own_space_undo|team_audit_events)\b/.test(line),
-    );
+    lines.filter((line) => /^SCAN (items|events|e|i|b|team_audit_events)\b/.test(line));
 
   it('read a file by its id, its events by theirs, and never walk a table', () => {
     for (const text of [MAKER('items'), UNKNOWN('items'), MADE_BY_LEFT, MADE_BY_BACK("'x'")]) {

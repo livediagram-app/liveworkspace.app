@@ -1,9 +1,9 @@
 // Converting a person's own space (liveworkspace/docs/specs/003-accounts/own-space.md): who can open each file is the
-// same before and after, nothing is lost whenever it stops, and it can be put back. Every check goes through the
+// same before and after, and nothing is lost whenever it stops. Every check goes through the
 // Worker's own routes. Ada's space is being converted; Bea was added to it; Cy never was, or was removed.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { budgetOf } from './budget';
-import { countOwnSpace, convertOwnSpace, openPrivateArchives, putBackOwnSpace } from './own-spaces';
+import { convertOwnSpace, openPrivateArchives } from './own-spaces';
 import { MAKER } from './makers';
 import { buildListQuery } from './lists';
 import { sweepDeletedTeams, sweepRanges } from './deleted-teams';
@@ -53,6 +53,21 @@ const sql = <T = Record<string, unknown>>(text: string, ...args: string[]) =>
   h.db.sql.prepare(text).all(...args) as T[];
 const rowOf = (id: string) =>
   sql('SELECT owner_id, team_id, scope, folder_id FROM items WHERE id = ?', id)[0];
+/** What her space holds, in both forms together. */
+const counts = () => ({
+  ...sql<
+    Record<string, number>
+  >(`SELECT COALESCE(SUM(trashed_at IS NULL AND substr(scope, 1, 2) <> 'a:'), 0) AS live,
+      COALESCE(SUM(trashed_at IS NOT NULL), 0) AS trashed,
+      COALESCE(SUM(trashed_at IS NULL AND substr(scope, 1, 2) = 'a:'), 0) AS archived
+    FROM items WHERE scope IN ('p:${ADA}', 'a:p:${ADA}', 'a:${ADA}', 't:${SPACE}', 'a:t:${SPACE}')`)[0],
+  folders: sql(`SELECT id FROM folders WHERE scope IN ('p:${ADA}', 't:${SPACE}')`).length,
+});
+/** How much of it is still in the old form. */
+const old = () =>
+  ['items', 'folders'].flatMap((table) =>
+    sql(`SELECT id FROM ${table} WHERE scope IN ('p:${ADA}', 'a:p:${ADA}', 'a:${ADA}')`),
+  ).length;
 const everyRow = () => [
   sql('SELECT * FROM items ORDER BY id'),
   sql('SELECT * FROM folders ORDER BY id'),
@@ -179,11 +194,13 @@ describe('converting', () => {
 
   it('keeps every count, and opens what only its owner saw in the Archive to everyone in the space', async () => {
     const made = await fill();
-    const before = await countOwnSpace(h.db.env, ADA);
-    expect(before).toEqual({ live: 2, trashed: 1, archived: 2, folders: 2, alone: 1, old: 6 });
+    const before = counts();
+    expect(before).toEqual({ live: 2, trashed: 1, archived: 2, folders: 2 });
+    expect(old()).toBe(7);
     expect((await ask(bea, `/items/${made.alone}`)).status).toBe(404);
     await convert();
-    expect(await countOwnSpace(h.db.env, ADA)).toEqual({ ...before, alone: 0, old: 0 });
+    expect(counts()).toEqual(before);
+    expect(old()).toBe(0);
     expect(rowOf(made.alone)).toMatchObject({ team_id: SPACE, scope: `a:t:${SPACE}` });
     expect((await ask(bea, `/items/${made.alone}`)).status).toBe(200);
     expect((await ask(cy, `/items/${made.alone}`)).status).toBe(404);
@@ -211,18 +228,17 @@ describe('converting', () => {
     await expect(convertOwnSpace(h.db.env, ADA, SPACE)).rejects.toThrow(/crash/);
     expect(everyRow()).toEqual(before);
     expect(sql('SELECT * FROM own_spaces')).toEqual([]);
-    expect(sql('SELECT * FROM own_space_undo')).toEqual([]);
     h.db.sql.exec('DROP TRIGGER crash');
     await convert();
-    expect((await countOwnSpace(h.db.env, ADA)).old).toBe(0);
+    expect(old()).toBe(0);
   });
 
   it('run twice, or two at once, changes nothing more', async () => {
     await fill();
     await Promise.all([convert(), convert()]);
-    const after = [...everyRow(), sql('SELECT * FROM own_space_undo ORDER BY row_id')];
+    const after = everyRow();
     await convert();
-    expect([...everyRow(), sql('SELECT * FROM own_space_undo ORDER BY row_id')]).toEqual(after);
+    expect(everyRow()).toEqual(after);
   });
 
   it('answers accounts’ key alone, and refuses what is no person or no operation', async () => {
@@ -231,7 +247,7 @@ describe('converting', () => {
       expect((await call('/internal/own-space', { method: 'POST', auth, body: sent })).status).toBe(
         401,
       );
-    for (const wrong of [{ personId: 'team_1' }, { op: 'wipe' }, { ownSpaceId: 7 }])
+    for (const wrong of [{ personId: 'team_1' }, { op: 'put_back' }, { ownSpaceId: 7 }])
       expect(
         (
           await call('/internal/own-space', {
@@ -354,7 +370,7 @@ describe('what is made once a person is converted', () => {
     expect(rowOf(beas.id)).toMatchObject({ owner_id: 'user_bea', team_id: SPACE });
     expect(beas['teamId']).toBe(SPACE);
     await makeFolder(ada, { name: 'New' });
-    expect((await countOwnSpace(h.db.env, ADA)).old).toBe(0);
+    expect(old()).toBe(0);
   });
 
   it('by an app acting for her that names none of her spaces is hers, and it reaches what is', async () => {
@@ -440,9 +456,8 @@ describe('someone taken out of the space made for them', () => {
     expect(item['teamId']).toBeNull();
     expect((await ask(bea, `/items/${item.id}`)).status).toBe(404);
     expect((await ask(bea, `/items/${made.live}`)).status).toBe(200);
-    // Nothing converts or puts back its way into, or out of, the space she left.
+    // Nothing converts its way into, or out of, the space she left.
     await own('convert', NEXT);
-    expect(await putBackOwnSpace(h.db.env, ADA)).toMatchObject({ left: expect.any(Number) });
     expect((await ask(now, `/items/${made.live}`)).status).toBe(404);
     expect(rowOf(made.live)).toMatchObject({ team_id: SPACE });
   });
@@ -498,9 +513,6 @@ describe('a file somebody else made there', () => {
     ]);
     for (const who of [bea, await adaWith(SPACE)])
       for (const id of [hers, beas]) expect((await ask(who, `/items/${id}`)).status).toBe(200);
-    // And goes back to what it was with the rest.
-    expect(await body(await own('put_back'))).toMatchObject({ left: 0 });
-    expect(rowOf(beas)).toMatchObject({ owner_id: ADA, team_id: null, scope: `p:${ADA}` });
   });
 
   it('follows the moves that made it somebody’s', async () => {
@@ -542,27 +554,6 @@ describe('a file somebody else made there', () => {
     expect(rowOf(late)).toMatchObject({ owner_id: 'user_bea', team_id: SPACE });
   });
 
-  it('no longer names its maker, where putting it back would need it, once their account closes', async () => {
-    const beas = await madeBy(bea);
-    await convert();
-    h.db.sql.exec(`INSERT INTO own_space_undo (person_id, what, row_id, owner_id, scope, made_by)
-      VALUES ('user_zed', 'item', 'z', 'user_zed', 'p:user_zed', 'user_cy')`);
-    const closes = await call('/internal/purge-person', {
-      method: 'POST',
-      auth: 'merge-key',
-      body: { personId: 'user_bea', teamIds: [] },
-    });
-    expect(closes.status).toBeLessThan(300);
-    expect(sql('SELECT row_id, made_by FROM own_space_undo ORDER BY row_id')).toEqual(
-      expect.arrayContaining([
-        { row_id: beas, made_by: 'deleted' },
-        { row_id: 'z', made_by: 'user_cy' },
-      ]),
-    );
-    expect(await body(await own('put_back'))).toMatchObject({ left: 0 });
-    expect(ownerOf(beas)).toBe(ADA);
-  });
-
   it('is found by an index, whatever the event log holds', () => {
     const plan = h.db.sql
       .prepare(`EXPLAIN QUERY PLAN SELECT ${MAKER('items')} FROM items WHERE id = 'x'`)
@@ -570,63 +561,6 @@ describe('a file somebody else made there', () => {
       .map((row) => String((row as { detail: string }).detail));
     expect(plan.some((line) => /events_item \(item_id=\?\)/.test(line))).toBe(true);
     expect(plan.some((line) => /^SCAN (e|events|items)\b/.test(line))).toBe(false);
-  });
-});
-
-describe('putting an account back', () => {
-  it('restores every row exactly', async () => {
-    await fill();
-    await openPrivateArchives(h.db.env, plenty());
-    const before = everyRow();
-    await convert();
-    expect(await body(await own('put_back'))).toMatchObject({ ok: true, left: 0 });
-    expect(everyRow()).toEqual(before);
-    expect(sql('SELECT * FROM own_spaces')).toEqual([]);
-    expect(sql('SELECT * FROM own_space_undo')).toEqual([]);
-    await convert();
-    expect((await countOwnSpace(h.db.env, ADA)).old).toBe(0);
-  });
-
-  it('leaves what is new or somebody else’s, with the folders it is in, and everyone still opens all of it', async () => {
-    const made = await fill();
-    await convert();
-    const now = await adaWith(SPACE);
-    const loose = await makeItem(now.auth, { title: 'New, loose' });
-    const deep = await makeItem(bea.auth!, { title: 'Bea’s', teamId: SPACE, folderId: made.inner });
-    // One moved out since stays where it was moved to.
-    await ok(await ask(now, `/items/${made.archived}`, 'PATCH', { teamId: TEAM }));
-    const { left } = await putBackOwnSpace(h.db.env, ADA);
-    expect(rowOf(made.live)).toMatchObject({ team_id: null, scope: `p:${ADA}` });
-    expect(rowOf(made.archived)).toMatchObject({ team_id: TEAM });
-    for (const id of [loose.id, deep.id, made.filed])
-      expect(rowOf(id)).toMatchObject({ team_id: SPACE });
-    // 2 new files, the folder and its parent, and the two of hers filed in them.
-    expect(left).toBe(6);
-    // A file and its folder always agree.
-    expect(
-      sql(`SELECT i.id FROM items i JOIN folders f ON f.id = i.folder_id
-           WHERE replace(i.scope, 'a:', '') <> f.scope`),
-    ).toEqual([]);
-    for (const who of [now, bea])
-      for (const id of [made.live, made.filed, loose.id, deep.id])
-        expect((await ask(who, `/items/${id}`)).status, `${who.id} ${id}`).toBe(200);
-    expect((await ask(cy, `/items/${made.live}`)).status).toBe(404);
-    const all = await ok<{ items: { id: string }[] }>(await ask(now, '/items?team=personal'));
-    expect(all.items.map((i) => i.id).sort()).toEqual(
-      [made.live, made.filed, loose.id, deep.id].sort(),
-    );
-  });
-
-  it('never sets off the sweep of deleted spaces', async () => {
-    const made = await fill();
-    await convert();
-    await makeItem(ada.auth!, {});
-    await putBackOwnSpace(h.db.env, ADA);
-    const before = everyRow();
-    h.appAnswer = () => Response.json({ deleted: [] });
-    await sweepDeletedTeams(h.db.env);
-    expect(everyRow()).toEqual(before);
-    expect(made.live).toBeTruthy();
   });
 });
 
@@ -704,7 +638,6 @@ describe('a guest', () => {
     await purge(GUEST, []);
     expect(everyRow()).toEqual([[], []]);
     expect(sql('SELECT * FROM own_spaces')).toEqual([]);
-    expect(sql('SELECT * FROM own_space_undo')).toEqual([]);
   });
 });
 
@@ -793,27 +726,24 @@ describe('what only an owner saw in their Archive', () => {
 
   it('joins the Archive of a My Work not converted yet, its count the same, and goes on with it', async () => {
     const made = await fill();
-    const before = await countOwnSpace(h.db.env, ADA);
+    const before = counts();
     expect(await open()).toEqual({ files: 1, left: false });
     expect(rowOf(made.alone)).toMatchObject({ team_id: null, scope: `a:p:${ADA}` });
     expect((await ask(bea, `/items/${made.alone}`)).status).toBe(200);
     expect((await ask(cy, `/items/${made.alone}`)).status).toBe(404);
-    expect(await countOwnSpace(h.db.env, ADA)).toEqual({ ...before, alone: 0, old: 7 });
+    expect(counts()).toEqual(before);
     expect(await open()).toEqual({ files: 0, left: false });
     await convert();
     expect(rowOf(made.alone)).toMatchObject({ scope: `a:t:${SPACE}` });
   });
 
-  it('joins a converted space’s, in the Trash too, and can be put back with it', async () => {
+  it('joins a converted space’s, in the Trash too', async () => {
     const made = await fill();
     await convert();
     for (const id of [made.alone, made.trashed]) alone(id);
-    h.db.sql.exec('DELETE FROM own_space_undo WHERE row_id = ' + `'${made.alone}'`);
     expect(await open()).toEqual({ files: 2, left: false });
     for (const id of [made.alone, made.trashed])
       expect(rowOf(id)).toMatchObject({ team_id: SPACE, scope: `a:t:${SPACE}` });
-    await putBackOwnSpace(h.db.env, ADA);
-    expect(rowOf(made.alone)).toMatchObject({ team_id: null, scope: `a:p:${ADA}` });
   });
 
   it('follows someone out of the space made for them to the one they have now, never to those left in it', async () => {

@@ -366,17 +366,7 @@ function personalStatements(
                AND trashed_at IS NULL))`,
         )
         .bind(teams, myWorkId(person)),
-    // Which space was their own, and what putting it back would need (own-spaces.ts).
-    byPerson('own_space_undo'),
-    // And their name on what they made in somebody else's.
-    () =>
-      db
-        .prepare(
-          `UPDATE own_space_undo SET made_by = ? WHERE rowid IN (
-             SELECT rowid FROM own_space_undo WHERE made_by = ? LIMIT ?)`,
-        )
-        .bind(ANONYMISED_PERSON, person, CHUNK),
-    // And on the files themselves, which are their owner's from here on; and their My Work among those to settle (makers.ts).
+    // Their name on files they made in somebody else's space, which are their owner's from here on; and their My Work among those to settle (makers.ts).
     () =>
       db
         .prepare(
