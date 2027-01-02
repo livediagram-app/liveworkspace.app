@@ -69,7 +69,13 @@ export function describeChangesetFeed({
   });
 
   // `activeTabId` null: the person is on another tab, so every changeset raises its toast.
-  function setup(seen = new Map([['t1', 1]]), canUndo = true, activeTabId: string | null = null) {
+  function setup(
+    seen = new Map([['t1', 1]]),
+    canUndo = true,
+    activeTabId: string | null = null,
+    loaded = ['t1'],
+    itemId: string | null = 'd1',
+  ) {
     let tabs: TestTab[] = [{ id: 't1', name: 'T', elements: [] }];
     const toast = {
       error: vi.fn(),
@@ -90,11 +96,11 @@ export function describeChangesetFeed({
     };
     const { result } = renderHook(() =>
       useChangesetFeed({
-        [`${noun}Id`]: 'd1',
+        [`${noun}Id`]: itemId,
         selfId: 'me',
         sessionShareCodeRef: { current: null },
         seenRef: { current: seen },
-        loadedTabIdsRef: { current: new Set(['t1']) },
+        loadedTabIdsRef: { current: new Set(loaded) },
         applyRemoteOp: (updater: (tabs: TestTab[]) => TestTab[]) => {
           tabs = updater(tabs);
         },
@@ -203,6 +209,14 @@ export function describeChangesetFeed({
       expect(deps.noteSeen).not.toHaveBeenCalled();
     });
 
+    it('marks a tab it brought whole as loaded', () => {
+      const { result, deps } = setup(new Map(), true, null, []);
+      const tab = { id: 't1', name: 'T', elements: [] };
+      act(() => result.current.receiveChangeset(op({ elementOps: undefined, tab })));
+      expect(deps.markTabLoaded).toHaveBeenCalledWith('t1');
+      expect(deps.noteSeen).toHaveBeenCalledWith('t1', 2);
+    });
+
     it('Show frames what the burst touched and is counted', async () => {
       const { result, deps, press } = setup();
       act(() => result.current.receiveChangeset(op()));
@@ -304,6 +318,12 @@ export function describeChangesetFeed({
       await act(async () => result.current.checkSinceLoad());
       expect(warn).toHaveBeenCalledWith('[changeset] join-check-failed', expect.anything());
       warn.mockRestore();
+    });
+
+    it('asks for nothing while there is no item', async () => {
+      const { result } = setup(undefined, undefined, undefined, undefined, null);
+      await act(async () => result.current.checkSinceLoad());
+      expect(apiListChangesets).not.toHaveBeenCalled();
     });
   });
 }

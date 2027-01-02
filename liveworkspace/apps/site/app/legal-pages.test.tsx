@@ -65,4 +65,30 @@ describe.each([true, false])('the legal pages with Pro %s', (pro) => {
     expect(!!docs['/terms'].getElementById('paid-plans')).toBe(pro);
     expect(!!docs['/privacy'].getElementById('paying-for-pro')).toBe(pro);
   });
+
+  // livesites/docs/specs/040-publishing: abuse.md "What its owner is emailed" and "Takedown", publishing.md
+  // "Unpublish", site-dashboard.md "What is kept".
+  it('says what becomes of a published site that is held, taken down or left offline', async () => {
+    const docs = await pages(pro);
+    const said = (path: keyof typeof docs) =>
+      (docs[path].querySelector('main')?.textContent ?? '').replace(/\s+/g, ' ');
+    const privacy = said('/privacy');
+    for (const words of [
+      'We email its owner when we do',
+      'a domain you connected is disconnected from it',
+      'deleted once it has been offline for 30 days',
+      'Totals more than 400 days old are deleted each day',
+      'and delete them within a day after that',
+    ])
+      expect(privacy).toContain(words);
+    for (const gone of ['the next time a site is reported', 'deleted as new visits are counted'])
+      expect(privacy).not.toContain(gone);
+    const terms = said('/terms');
+    for (const words of [
+      'We email the site’s owner about a hold, a takedown and the outcome',
+      'a domain you connected is disconnected from it',
+      'Its published versions are deleted after those 30 days',
+    ])
+      expect(terms).toContain(words);
+  });
 });

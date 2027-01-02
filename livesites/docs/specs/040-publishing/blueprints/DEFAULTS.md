@@ -28,3 +28,6 @@ One row per default applied where a spec is silent or qualitative.
 | P23 | timed-changes  | How long a question waits                 | 7 days, and 10 answers are shown                                                                       |
 | P24 | timed-changes  | The time zone of a new one                | The zone of the site's other timed changes, else its maker's                                           |
 | P20 | site-dashboard | Who sees the numbers                      | Who may publish: an Editor of the whole site, signed in                                                |
+| P25 | publish-api    | How many sites lose their files a day     | 200, 5 at a time, oldest first                                                                         |
+| P26 | publish-api    | Whose address a hold's email goes to      | The site's owner now, as the site knows them, not whoever published last                               |
+| P27 | publish-api    | An email that may have gone (a timeout)   | Sent again: a second copy is better than none                                                          |

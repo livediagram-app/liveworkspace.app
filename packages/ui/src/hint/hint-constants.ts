@@ -3,11 +3,11 @@
 
 export type HintKind = 'tooltip' | 'hover-card' | 'preview';
 
-// A pointer resting this long on a control is asking what it is called. Long enough that a pause before a
-// click, or a pointer crossing a toolbar, opens nothing over the next control.
-export const TOOLTIP_OPEN_DELAY_MS = 800;
-// After a tooltip closes, the next one skips its delay for this long.
-export const TOOLTIP_WARMUP_MS = 500;
+// A pointer resting this long on a control is asking about it: a tooltip and a hover card wait the same. Long enough
+// that a pause before a click, or a pointer crossing a toolbar, opens nothing over the next control.
+export const HINT_OPEN_DELAY_MS = 800;
+// After one of them closes, the next one skips its delay for this long.
+export const HINT_WARMUP_MS = 500;
 // A pointer resting this long on a row asks to see what it opens: longer than a tooltip, as a
 // picture is a bigger thing to put in the way of a pointer moving down a table.
 export const PREVIEW_OPEN_DELAY_MS = 600;
@@ -23,12 +23,15 @@ export const HINT_TOUCH_LINGER_MS = 1500;
 // A mouse event this soon after a touch is the browser's echo of the tap, not a mouse.
 export const HINT_TOUCH_COMPAT_MS = 1000;
 
-export const TOOLTIP_GAP_PX = 6;
-export const TOOLTIP_ARROW_PX = 8;
-export const HOVER_CARD_GAP_PX = 10;
-export const HOVER_CARD_ARROW_PX = 10;
+// Every hint's distance from its control, and its pointer's side.
+export const HINT_GAP_PX = 8;
+export const HINT_ARROW_PX = 8;
 
-// The hover card's surface without its size or padding: a card that sizes itself to its content (a chart's tooltip)
-// wears the same colours, border and shadow. A plain string here, so a caller takes it without the surface component.
+// Every hint's card without its size or padding (spec "One line, one look"): white in light mode, the dark card
+// surface in dark. A rich one that is no component's (a chart's tooltip) wears it too. Plain strings here, so a caller
+// takes them without the surface component.
 export const HINT_CARD_SURFACE =
   'rounded-lg border border-slate-200 bg-white text-left shadow-lg shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-800 dark:shadow-slate-950/40';
+
+// A tooltip's and a hover card's card: as wide as its words and its padding, wrapping past 16rem or a narrow screen.
+export const HINT_TEXT_SURFACE = `w-fit max-w-[min(16rem,calc(100vw-1rem))] break-words px-2.5 py-1.5 text-xs font-medium leading-snug text-slate-700 dark:text-slate-200 ${HINT_CARD_SURFACE}`;

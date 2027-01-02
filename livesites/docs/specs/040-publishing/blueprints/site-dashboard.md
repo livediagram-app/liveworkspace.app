@@ -75,7 +75,7 @@ Under `/api/sites/<id>/publish`, after the Publish panel's own checks. Each need
 | ------------------- | ----- | ---------- | -------------------------------------------------------- |
 | `FLUSH_MS`          | 10 s  | 1 to 25 s  | Under the 30 s a Worker may run on after answering       |
 | `BUFFER_MAX`        | 2,000 | 500 to 10k | An isolate's memory under a scan of addresses            |
-| `KEEP_DAYS`         | 400   | 60 to 400  | The spec's                                               |
+| `KEEP_DAYS`         | 400   | 60 to 400  | The spec's; older days go in the room's `maintain`       |
 | `REFERRERS_A_DAY`   | 100   | 20 to 500  | The spec's                                               |
 | `REFERRER_NAME_MAX` | 253   |            | A host's own longest                                     |
 | `PAGE_MAX`          | 200   |            | A route's longest, with room                             |

@@ -19,7 +19,8 @@ const rpc = vi.hoisted(() => ({ preview: vi.fn(), session: vi.fn(), signIn: vi.f
 vi.mock('./rpc', () => ({ rpc }));
 
 import { Avatar, colourOf, initialsOf } from './Avatar';
-import { forgetCached, useDebounced, useEnterWhenFound, useLoad, useSession } from './hooks';
+import { forgetCached } from '../shared/cached';
+import { useDebounced, useEnterWhenFound, useLoad, useSession } from './hooks';
 import { ItemRow, liveLine } from './ItemCard';
 import { Preview } from './Preview';
 import { Failed } from './SignedOut';
@@ -151,6 +152,7 @@ describe('hooks', () => {
   });
 
   it('shows the kept answer at once, replaces it with the new one, and drops kept answers on sign-out', async () => {
+    localStorage.setItem('lw-cache:owner', 'u1');
     localStorage.setItem('lw-cache:list', JSON.stringify(['kept']));
     let answer: (v: string[]) => void = () => undefined;
     const load = vi.fn(() => new Promise<string[]>((r) => (answer = r)));
@@ -162,6 +164,27 @@ describe('hooks', () => {
     expect(JSON.parse(localStorage.getItem('lw-cache:list') ?? 'null')).toEqual(['fresh']);
     forgetCached();
     expect(localStorage.getItem('lw-cache:list')).toBeNull();
+  });
+
+  it('shows Sign In the moment the background says the person signed out, and keeps no list that lands after', async () => {
+    const ada = { signedIn: true, sub: 'u1', email: null, name: null, teams: [] };
+    rpc.session.mockResolvedValue(ada);
+    const page = renderHook(() => useSession());
+    await waitFor(() => expect(page.result.current.session).toEqual(ada));
+    let answer: (v: string[]) => void = () => undefined;
+    const list = renderHook(() =>
+      useLoad(() => new Promise<string[]>((r) => (answer = r)), [], 'list'),
+    );
+    localStorage.setItem('lw-cache:home', '["kept"]');
+    // Another account's things being kept is not a sign-out.
+    await act(() => chrome.storage.local.set({ keptFor: 'u1' }));
+    expect(page.result.current.session).toEqual(ada);
+    rpc.session.mockResolvedValue({ signedIn: false });
+    await act(() => chrome.storage.local.set({ keptFor: '' }));
+    expect(page.result.current.session).toEqual({ signedIn: false });
+    await act(async () => answer(['late']));
+    expect(list.result.current.data).toEqual(['late']);
+    expect(Object.keys(localStorage).filter((k) => k.startsWith('lw-cache:'))).toEqual([]);
   });
 
   it('drops the kept answers when another account is signed in, and keeps the same account’s', async () => {

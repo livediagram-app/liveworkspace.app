@@ -1,6 +1,14 @@
 // The surfaces' shared reads: who is signed in (asked fresh on opening), and a call's result with its state.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '../background/auth';
+import {
+  cachedOwner,
+  forgetCached,
+  keepCachedFor,
+  readCached,
+  writeCached,
+} from '../shared/cached';
+import { onKeptCleared } from '../shared/kept-for';
 import { RpcError } from '../shared/rpc';
 import { rpc } from './rpc';
 
@@ -31,7 +39,15 @@ export function useSession(): { session: Session | null; recheck: () => void } {
     // Signing in happens in another tab: look again when the person comes back.
     const onFocus = () => recheck();
     globalThis.addEventListener('focus', onFocus);
-    return () => globalThis.removeEventListener('focus', onFocus);
+    // Signed out on the website while this page is open: shown at once, then asked, in case someone else signed in.
+    const unwatch = onKeptCleared(() => {
+      take({ signedIn: false });
+      recheck();
+    });
+    return () => {
+      globalThis.removeEventListener('focus', onFocus);
+      unwatch();
+    };
   }, [recheck, take]);
   return { session, recheck };
 }
@@ -43,70 +59,12 @@ export type Loaded<T> = {
   reload: () => void;
 };
 
-// The extension's own pages keep their last answers (`useLoad`'s `cache`) so a page paints at once and the network
-// answer replaces it: localStorage, read synchronously before the first paint, dropped on sign-out and when another
-// account signs in. Never in a content script, where localStorage is the visited site's.
-const CACHE_PREFIX = 'lw-cache:';
-const CACHE_OWNER = `${CACHE_PREFIX}owner`;
-const CACHE_MAX_BYTES = 400_000;
-
-function readCached<T>(name: string | undefined): T | undefined {
-  if (!name) return undefined;
-  try {
-    const raw = localStorage.getItem(CACHE_PREFIX + name);
-    return raw ? (JSON.parse(raw) as T) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function writeCached(name: string | undefined, data: unknown) {
-  if (!name) return;
-  try {
-    const raw = JSON.stringify(data);
-    if (raw.length <= CACHE_MAX_BYTES) localStorage.setItem(CACHE_PREFIX + name, raw);
-  } catch {
-    // Full or unavailable: the page just loads as it did.
-  }
-}
-
-/** Whose the kept answers are, or null with none kept. */
-function cachedOwner(): string | null {
-  try {
-    return localStorage.getItem(CACHE_OWNER);
-  } catch {
-    return null;
-  }
-}
-
 /** A key for a page that paints its kept answers before the session is known: new only when the account they were
  *  kept for isn't the one signed in, so the usual start mounts (and reads) once. */
 export function useAccountKey(sub: string | undefined): number {
   const [at, setAt] = useState(() => ({ sub: cachedOwner(), n: 0 }));
   if (sub && sub !== at.sub) setAt({ sub, n: at.sub ? at.n + 1 : at.n });
   return at.n;
-}
-
-/** Drops the kept answers unless they are `sub`'s own: signing out and in on the website, with no page of the
- *  extension open between, is never seen as a sign-out here. */
-function keepCachedFor(sub: string) {
-  try {
-    if (localStorage.getItem(CACHE_OWNER) === sub) return;
-    forgetCached();
-    localStorage.setItem(CACHE_OWNER, sub);
-  } catch {
-    // Unavailable: nothing was kept.
-  }
-}
-
-/** Drops every kept answer: on sign-out, so another account never sees the last one's items. */
-export function forgetCached() {
-  try {
-    for (const k of Object.keys(localStorage))
-      if (k.startsWith(CACHE_PREFIX)) localStorage.removeItem(k);
-  } catch {
-    // Unavailable: nothing was kept.
-  }
 }
 
 /**

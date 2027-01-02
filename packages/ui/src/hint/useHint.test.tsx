@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { placeFocus } from '../focus-origin';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   HINT_CLOSE_GRACE_MS,
@@ -9,7 +9,7 @@ import {
   HINT_TOUCH_LINGER_MS,
   PREVIEW_OPEN_DELAY_MS,
   PREVIEW_WARMUP_MS,
-  TOOLTIP_OPEN_DELAY_MS,
+  HINT_OPEN_DELAY_MS,
   type HintKind,
 } from './hint-constants';
 import { resetHintRegistry } from './hint-registry';
@@ -60,6 +60,11 @@ const advance = (ms: number) =>
     vi.advanceTimersByTime(ms);
   });
 const mouse = { pointerType: 'mouse' };
+/** Rests the pointer on the control for as long as a hint waits. */
+const rest = (el: Element) => {
+  fireEvent.pointerEnter(el, mouse);
+  advance(HINT_OPEN_DELAY_MS);
+};
 const touch = { pointerType: 'touch', isPrimary: true, pointerId: 1 };
 
 // jsdom has no keyboard-modality heuristic; say which focus is visible.
@@ -80,6 +85,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // First: an open hint's unmount starts the warm-up clock the reset below clears.
+  cleanup();
   vi.useRealTimers();
   vi.restoreAllMocks();
   resetHintRegistry();
@@ -90,7 +97,7 @@ describe('useHint, tooltip on pointer', () => {
   it('opens after the delay, not before', () => {
     render(<Harness kind="tooltip" />);
     fireEvent.pointerEnter(wrapper(), mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS - 1);
+    advance(HINT_OPEN_DELAY_MS - 1);
     expect(tip()).toBeNull();
     advance(1);
     expect(tip()).not.toBeNull();
@@ -99,24 +106,27 @@ describe('useHint, tooltip on pointer', () => {
   it('never opens when the pointer leaves first', () => {
     render(<Harness kind="tooltip" />);
     fireEvent.pointerEnter(wrapper(), mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS / 2);
+    advance(HINT_OPEN_DELAY_MS / 2);
     fireEvent.pointerLeave(wrapper(), mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS * 2);
+    advance(HINT_OPEN_DELAY_MS * 2);
     expect(tip()).toBeNull();
   });
 
   it('ignores a touch hover', () => {
     render(<Harness kind="tooltip" />);
     fireEvent.pointerEnter(wrapper(), touch);
-    advance(TOOLTIP_OPEN_DELAY_MS * 2);
+    advance(HINT_OPEN_DELAY_MS * 2);
     expect(tip()).toBeNull();
   });
 });
 
 describe('useHint, hover card on pointer', () => {
-  it('opens at once', () => {
+  it('waits as a tooltip does', () => {
     render(<Harness kind="hover-card" />);
     fireEvent.pointerEnter(wrapper(), mouse);
+    advance(HINT_OPEN_DELAY_MS - 1);
+    expect(tip()).toBeNull();
+    advance(1);
     expect(tip()).not.toBeNull();
   });
 });
@@ -167,7 +177,7 @@ describe('useHint, the mouse echo of a tap', () => {
     fireEvent.pointerDown(document.body, touch);
     fireEvent.pointerUp(document.body, touch);
     fireEvent.pointerEnter(wrapper(), mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS + 100);
+    advance(HINT_OPEN_DELAY_MS + 100);
     expect(tip()).toBeNull();
   });
 
@@ -176,7 +186,7 @@ describe('useHint, the mouse echo of a tap', () => {
     fireEvent.pointerDown(document.body, touch);
     advance(HINT_TOUCH_COMPAT_MS + 1);
     fireEvent.pointerEnter(wrapper(), mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS);
+    advance(HINT_OPEN_DELAY_MS);
     expect(tip()).not.toBeNull();
   });
 });
@@ -242,19 +252,19 @@ describe('useHint, Escape', () => {
 
   it('stays dismissed until the pointer leaves and returns', () => {
     render(<Harness kind="hover-card" />);
-    fireEvent.pointerEnter(wrapper(), mouse);
+    rest(wrapper());
     fireEvent.keyDown(document.body, { key: 'Escape' });
     fireEvent.pointerMove(wrapper(), mouse);
-    fireEvent.pointerEnter(wrapper(), mouse);
+    rest(wrapper());
     expect(tip()).toBeNull();
     fireEvent.pointerLeave(wrapper(), mouse);
-    fireEvent.pointerEnter(wrapper(), mouse);
+    rest(wrapper());
     expect(tip()).not.toBeNull();
   });
 
   it('ignores other keys', () => {
     render(<Harness kind="hover-card" />);
-    fireEvent.pointerEnter(wrapper(), mouse);
+    rest(wrapper());
     fireEvent.keyDown(document.body, { key: 'a' });
     expect(tip()).not.toBeNull();
   });
@@ -263,19 +273,19 @@ describe('useHint, Escape', () => {
 describe('useHint, hoverable', () => {
   it('stays open when the pointer crosses onto the hint within the grace', () => {
     render(<Harness kind="hover-card" />);
-    fireEvent.pointerEnter(wrapper(), mouse);
+    rest(wrapper());
     fireEvent.pointerLeave(wrapper(), mouse);
     advance(HINT_CLOSE_GRACE_MS - 1);
-    fireEvent.pointerEnter(tip()!, mouse);
+    rest(tip()!);
     advance(HINT_CLOSE_GRACE_MS * 5);
     expect(tip()).not.toBeNull();
   });
 
   it('closes after the grace once the pointer leaves the hint too', () => {
     render(<Harness kind="hover-card" />);
-    fireEvent.pointerEnter(wrapper(), mouse);
+    rest(wrapper());
     fireEvent.pointerLeave(wrapper(), mouse);
-    fireEvent.pointerEnter(tip()!, mouse);
+    rest(tip()!);
     fireEvent.pointerLeave(tip()!, mouse);
     advance(HINT_CLOSE_GRACE_MS);
     expect(tip()).toBeNull();
@@ -283,7 +293,7 @@ describe('useHint, hoverable', () => {
 
   it('closes after the grace when the pointer goes elsewhere', () => {
     render(<Harness kind="hover-card" />);
-    fireEvent.pointerEnter(wrapper(), mouse);
+    rest(wrapper());
     fireEvent.pointerLeave(wrapper(), mouse);
     advance(HINT_CLOSE_GRACE_MS - 1);
     expect(tip()).not.toBeNull();
@@ -321,7 +331,7 @@ describe('useHint, pressing', () => {
     render(<Harness kind="tooltip" />);
     fireEvent.pointerEnter(wrapper(), mouse);
     fireEvent.pointerDown(button(), mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS * 2);
+    advance(HINT_OPEN_DELAY_MS * 2);
     expect(tip()).toBeNull();
   });
 });
@@ -330,6 +340,7 @@ describe('useHint, a pointer already resting on the trigger', () => {
   it('opens on the first move over a trigger that mounted under the pointer (no pointerenter came)', () => {
     render(<Harness kind="hover-card" />);
     fireEvent.pointerMove(button(), mouse);
+    advance(HINT_OPEN_DELAY_MS);
     expect(tip()).not.toBeNull();
   });
 
@@ -338,7 +349,7 @@ describe('useHint, a pointer already resting on the trigger', () => {
     fireEvent.pointerEnter(wrapper(), mouse);
     fireEvent.pointerMove(button(), mouse);
     fireEvent.pointerMove(button(), mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS - 1);
+    advance(HINT_OPEN_DELAY_MS - 1);
     expect(tip()).toBeNull();
     advance(1);
     expect(tip()).not.toBeNull();
@@ -349,6 +360,7 @@ describe('useHint, a pointer already resting on the trigger', () => {
     fireEvent.pointerEnter(wrapper(), mouse);
     fireEvent.pointerDown(button(), mouse);
     fireEvent.pointerMove(button(), mouse);
+    advance(HINT_OPEN_DELAY_MS);
     expect(tip()).toBeNull();
   });
 
@@ -365,6 +377,7 @@ describe('useHint, a press that remounts its control', () => {
     const at = { ...mouse, clientX: 40, clientY: 20 };
     const first = render(<Harness kind="hover-card" />);
     fireEvent.pointerEnter(wrapper(), at);
+    advance(HINT_OPEN_DELAY_MS);
     expect(tip()).not.toBeNull();
     fireEvent.pointerDown(button(), at);
     expect(tip()).toBeNull();
@@ -372,11 +385,13 @@ describe('useHint, a press that remounts its control', () => {
     render(<Harness kind="hover-card" />);
     fireEvent.pointerEnter(wrapper(), at);
     fireEvent.pointerMove(button(), at);
+    advance(HINT_OPEN_DELAY_MS);
     expect(tip()).toBeNull();
     // Moving on and coming back opens it as ever.
     fireEvent.pointerMove(document, { ...mouse, clientX: 90, clientY: 20 });
     fireEvent.pointerLeave(wrapper(), mouse);
     fireEvent.pointerEnter(wrapper(), at);
+    advance(HINT_OPEN_DELAY_MS);
     expect(tip()).not.toBeNull();
   });
 
@@ -387,6 +402,7 @@ describe('useHint, a press that remounts its control', () => {
     fireEvent.pointerMove(document, { ...mouse, clientX: 200, clientY: 20 });
     render(<Harness kind="hover-card" />);
     fireEvent.pointerEnter(wrapper(), { ...mouse, clientX: 200, clientY: 20 });
+    advance(HINT_OPEN_DELAY_MS);
     expect(tip()).not.toBeNull();
   });
 });
@@ -414,7 +430,7 @@ describe('useHint, after a press', () => {
       </>,
     );
     const [first, second] = screen.getAllByTestId('wrapper') as [HTMLElement, HTMLElement];
-    fireEvent.pointerEnter(first, mouse);
+    rest(first);
     // Onto the first hint's surface, then the second trigger takes the slot and closes it under the pointer.
     fireEvent.pointerLeave(first, mouse);
     fireEvent.pointerEnter(screen.getByRole('tooltip'), mouse);
@@ -453,7 +469,7 @@ describe('useHint, on a device that cannot hover', () => {
     advance(HINT_TOUCH_COMPAT_MS * 5);
     fireEvent.pointerEnter(wrapper(), mouse);
     fireEvent.pointerMove(wrapper(), mouse);
-    advance(TOOLTIP_OPEN_DELAY_MS);
+    advance(HINT_OPEN_DELAY_MS);
     expect(tip()).toBeNull();
   });
 
@@ -473,7 +489,7 @@ describe('useHint, a press elsewhere', () => {
     ['a click', mouse],
   ])('closes an open hover card on %s outside it', (_, pointer) => {
     render(<Harness kind="hover-card" />);
-    fireEvent.pointerEnter(wrapper(), mouse);
+    rest(wrapper());
     expect(tip()).not.toBeNull();
     fireEvent.pointerDown(document.body, pointer);
     expect(tip()).toBeNull();
@@ -481,7 +497,7 @@ describe('useHint, a press elsewhere', () => {
 
   it('keeps it open for a press on the card itself', () => {
     render(<Harness kind="hover-card" />);
-    fireEvent.pointerEnter(wrapper(), mouse);
+    rest(wrapper());
     fireEvent.pointerDown(tip()!, touch);
     expect(tip()).not.toBeNull();
   });
@@ -498,7 +514,7 @@ describe('useHint, a press elsewhere', () => {
   it('stops listening once closed', () => {
     const remove = vi.spyOn(document, 'removeEventListener');
     render(<Harness kind="hover-card" />);
-    fireEvent.pointerEnter(wrapper(), mouse);
+    rest(wrapper());
     fireEvent.pointerDown(document.body, touch);
     expect(remove).toHaveBeenCalledWith('pointerdown', expect.any(Function), true);
   });
@@ -601,7 +617,7 @@ describe('useHint, surface events', () => {
         <Harness kind="hover-card" />
       </div>,
     );
-    fireEvent.pointerEnter(wrapper(), mouse);
+    rest(wrapper());
     const surface = tip()!;
     fireEvent.pointerDown(surface, mouse);
     fireEvent.mouseDown(surface);
@@ -627,8 +643,8 @@ describe('useHint, lifecycle', () => {
       </>,
     );
     const [first, second] = screen.getAllByTestId('wrapper') as [HTMLElement, HTMLElement];
-    fireEvent.pointerEnter(first, mouse);
-    fireEvent.pointerEnter(second, mouse);
+    rest(first);
+    rest(second);
     expect(screen.getAllByRole('tooltip')).toHaveLength(1);
   });
 });

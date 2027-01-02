@@ -85,6 +85,20 @@ export function registryApiOf(core: RegistryCore): RegistryApi {
     untrash: (id) => core.untrash(id),
     unverifiedDomains: async (before, limit) => core.unverifiedDomains(before, limit),
     releaseDomain: (id, h) => core.releaseDomain(id, h),
+    forget: (id) => core.forget(id),
+    forgotFiles: async (id) => core.forgotFiles(id),
+    leftHostnames: async (n, id) => core.leftHostnames(n, id),
+    isLeftHostname: async (cf) => core.isLeftHostname(cf),
+    settleHostname: async (cf, gone) => core.settleHostname(cf, gone),
+    filesDue: async (n) => core.filesDue(n),
+    claimFiles: (id) => core.claimFiles(id),
+    filesComing: async (id) => core.filesComing(id),
+    filesDeleted: async (id) => core.filesDeleted(id),
+    filesLater: async (id) => core.filesLater(id),
+    dropOldReports: async () => core.dropOldReports(),
+    owedMail: async (n, id) => core.owedMail(n, id),
+    claimMail: async (id) => core.claimMail(id),
+    settleMail: async (id, done) => core.settleMail(id, done),
   };
 }
 

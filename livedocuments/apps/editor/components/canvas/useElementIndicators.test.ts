@@ -78,7 +78,7 @@ describe('elementIndicatorItems', () => {
   it('names an unnamed assignee and still colours their disc', () => {
     const el = { ...createShape('square', 0, 0), action: action('open', '  ') } as BoxedElement;
     const item = elementIndicatorItems(el, handlers())[0]!;
-    expect(item.hoverCard?.description).toBe('Assigned to a teammate');
+    expect(item.hoverCard?.description).toBe('Open the action assigned to a teammate');
     expect(item.assignee?.initials).toBeTruthy();
     expect(item.assignee?.color).toMatch(/^#|^hsl|^rgb/);
   });

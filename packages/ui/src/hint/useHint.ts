@@ -5,9 +5,9 @@ import {
   HINT_CLOSE_GRACE_MS,
   HINT_LONG_PRESS_MS,
   HINT_LONG_PRESS_SLOP_PX,
+  HINT_OPEN_DELAY_MS,
   HINT_TOUCH_LINGER_MS,
   PREVIEW_OPEN_DELAY_MS,
-  TOOLTIP_OPEN_DELAY_MS,
   type HintKind,
 } from './hint-constants';
 import { claimHint, isHintWarm, releaseHint, type HintToken } from './hint-registry';
@@ -53,10 +53,10 @@ type HintState = {
   surfaceProps: HintSurfaceProps;
 };
 
-// How long a pointer rests before each kind opens: a hover card at once.
+// How long a pointer rests before each kind opens.
 const OPEN_DELAY_MS: Record<HintKind, number> = {
-  tooltip: TOOLTIP_OPEN_DELAY_MS,
-  'hover-card': 0,
+  tooltip: HINT_OPEN_DELAY_MS,
+  'hover-card': HINT_OPEN_DELAY_MS,
   preview: PREVIEW_OPEN_DELAY_MS,
 };
 
@@ -263,17 +263,16 @@ export function useHint(
   // T1: a mouse or pen arrived over the trigger.
   const enter = (e: React.PointerEvent) => {
     if (e.pointerType === 'touch' || !canHover() || touchedRecently(Date.now())) return;
-    // I7: a drag across a toolbar or palette (a button held) opens no tooltip on its way.
-    if (kind === 'tooltip' && e.buttons !== 0) return;
+    // I7: a drag across a toolbar or palette (a button held) opens nothing on its way.
+    if (kind !== 'preview' && e.buttons !== 0) return;
     const m = machine.current;
     m.overTrigger = true;
     clearTimers(m, 'closeTimer');
     // Still where a press shut a hint (this trigger's, before a remount): dismissed, as the press would have left it.
     if (!m.open && pressedShutAt(e.clientX, e.clientY, e.currentTarget)) m.dismissed = true;
     if (m.open || m.dismissed || m.openTimer !== null) return;
-    const delay = OPEN_DELAY_MS[kind];
-    if (delay === 0 || isHintWarm(kind, Date.now())) show('pointer');
-    else m.openTimer = setTimeout(() => show('pointer'), delay);
+    if (isHintWarm(kind, Date.now())) show('pointer');
+    else m.openTimer = setTimeout(() => show('pointer'), OPEN_DELAY_MS[kind]);
   };
 
   const triggerProps: HintTriggerProps = {

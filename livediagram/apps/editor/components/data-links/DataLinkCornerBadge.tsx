@@ -17,6 +17,7 @@ export function DataLinkCornerBadge() {
   const live = summary.state === 'live';
   return (
     <HoverCard
+      titled
       title={live ? `Linked to ${summary.name}` : `${summary.name} is paused`}
       description={
         live

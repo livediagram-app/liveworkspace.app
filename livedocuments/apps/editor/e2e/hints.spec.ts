@@ -3,14 +3,12 @@ import { auditContrast } from '@liveworkspace/e2e-kit/contrast';
 import { dismissQuickTour, expect, expectNoPageErrors, startBlankDocument, test } from './fixtures';
 
 // Tooltips and hover cards (docs/specs/004-interface-design/tooltips-hover-cards-popovers.md), in a real
-// browser: the 1 s tooltip delay, instant keyboard focus, the instant hover
-// card, Escape, and hoverability. Dark mode, so the inverse pill is checked
-// against the dark palette.
+// browser: the one 800 ms wait, instant keyboard focus, Escape, and the one card, in dark and in light.
 test.use({ colorScheme: 'dark' });
 
 const TOOLTIP = '[role="tooltip"][data-hint="tooltip"]';
 const HOVER_CARD = '[role="tooltip"][data-hint="hover-card"]';
-// Well under the 1 s delay, and well over a frame: "instant" means this.
+// Well under the 800 ms wait, and well over a frame: "instant" means this.
 const INSTANT_MS = 300;
 
 // A captioned Square tile, in the strip's Search popover: the category flyouts' tiles show their names, so the
@@ -101,15 +99,16 @@ test.describe('Tooltip on a palette tile', () => {
 });
 
 test.describe('Hover card', () => {
-  test('opens at once on hover, with its title and description', async ({ page, pageErrors }) => {
+  test('says one line, after the same wait as a tooltip', async ({ page, pageErrors }) => {
     await openEditor(page);
     await parkPointer(page);
     await page.getByRole('button', { name: /^Appearance: / }).hover();
 
     const card = page.locator(HOVER_CARD);
-    await expect(card).toBeVisible({ timeout: INSTANT_MS });
-    await expect(card).toContainText('Appearance: System');
-    await expect(card).toContainText('The editor chrome follows your device setting.');
+    await page.waitForTimeout(500);
+    await expect(card).toHaveCount(0);
+    await expect(card).toBeVisible({ timeout: 1_500 });
+    await expect(card).toHaveText('Appearance: System');
     expectNoPageErrors(pageErrors);
   });
 });
@@ -132,7 +131,6 @@ async function hintColours(page: Page, selector: string) {
       surface: rgb(style.backgroundColor),
       border: rgb(style.borderTopColor),
       borderWidth: style.borderTopWidth,
-      slate900: token('--color-slate-900'),
       slate800: token('--color-slate-800'),
       slate700: token('--color-slate-700'),
     };
@@ -142,7 +140,7 @@ async function hintColours(page: Page, selector: string) {
 // Dark mode paints hints in the dark chrome's own colours (Steel), never a lighter card
 // (docs/specs/004-interface-design/tooltips-hover-cards-popovers.md, Dark mode).
 test.describe('Hints in dark mode', () => {
-  test('a tooltip is the dark chrome surface with a dark border, and reads at 4.5:1', async ({
+  test('a tooltip is the dark card surface with a dark border, and reads at 4.5:1', async ({
     page,
     pageErrors,
   }) => {
@@ -155,19 +153,18 @@ test.describe('Hints in dark mode', () => {
     await expect(page.locator(TOOLTIP)).toBeVisible({ timeout: 1_500 });
 
     const dark = await hintColours(page, TOOLTIP);
-    expect(dark.surface).toBe(dark.slate900);
+    expect(dark.surface).toBe(dark.slate800);
     expect(dark.border).toBe(dark.slate700);
     expect(dark.borderWidth).toBe('1px');
     const report = await auditContrast(page, TOOLTIP);
     expect(report.measured).toBeGreaterThan(0);
     expect(report.lowest).toBeGreaterThanOrEqual(4.5);
 
-    // The same pill without .dark is the light inverse pill: the variant is what switched.
+    // The same card without .dark is white: the variant is what switched.
     await page.evaluate(() => document.documentElement.classList.remove('dark'));
     const light = await hintColours(page, TOOLTIP);
-    expect(light.surface).toBe(light.slate900);
-    expect(light.surface).not.toBe(dark.surface);
-    expect(light.borderWidth).toBe('0px');
+    expect(light.surface).toBe('255,255,255');
+    expect(light.borderWidth).toBe('1px');
     expect((await auditContrast(page, TOOLTIP)).lowest).toBeGreaterThanOrEqual(4.5);
     expectNoPageErrors(pageErrors);
   });
@@ -179,13 +176,13 @@ test.describe('Hints in dark mode', () => {
     await openEditor(page);
     await parkPointer(page);
     await page.getByRole('button', { name: /^Appearance: / }).hover();
-    await expect(page.locator(HOVER_CARD)).toBeVisible({ timeout: INSTANT_MS });
+    await expect(page.locator(HOVER_CARD)).toBeVisible({ timeout: 1_500 });
 
     const dark = await hintColours(page, HOVER_CARD);
     expect(dark.surface).toBe(dark.slate800);
     expect(dark.border).toBe(dark.slate700);
     const report = await auditContrast(page, HOVER_CARD);
-    expect(report.measured).toBe(2); // title and description
+    expect(report.measured).toBe(1); // one line
     expect(report.lowest).toBeGreaterThanOrEqual(4.5);
     expectNoPageErrors(pageErrors);
   });

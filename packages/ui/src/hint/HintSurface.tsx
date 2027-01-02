@@ -11,46 +11,27 @@ import {
 import { createPortal } from 'react-dom';
 import { POPOVER_VIEWPORT_MARGIN } from '../popover';
 import {
+  HINT_ARROW_PX,
   HINT_CARD_SURFACE,
-  HOVER_CARD_ARROW_PX,
-  HOVER_CARD_GAP_PX,
-  TOOLTIP_ARROW_PX,
-  TOOLTIP_GAP_PX,
+  HINT_GAP_PX,
+  HINT_TEXT_SURFACE,
   type HintKind,
 } from './hint-constants';
+import { fitToWords } from './fit-to-words';
 import { placeHint, type HintLayout, type HintPlacement } from './place-hint';
 
 // Still frames before an open hint stops following its trigger (about half a second), until input wakes it.
 export const HINT_FOLLOW_IDLE_FRAMES = 30;
 import type { HintSurfaceProps } from './useHint';
 
-// The three looks (docs/specs/004-interface-design/tooltips-hover-cards-popovers.md): an inverse pill
-// for a tooltip, a white card for a hover card, a wider framed card for a preview. In dark mode both take the dark chrome's own
-// colours, the Steel surface with a slate 700 border and light text, like the editor's menus;
-// neither is ever a lighter card on the dark chrome. The arrow repeats the surface's colours so
-// it reads as one shape.
-const LOOK: Record<HintKind, { surface: string; arrow: string; gap: number; arrowPx: number }> = {
-  tooltip: {
-    surface:
-      'max-w-xs rounded-md bg-slate-900 px-2 py-1 text-xs font-medium leading-snug text-white shadow-md shadow-slate-900/20 dark:border dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-slate-950/40',
-    arrow: 'bg-slate-900 dark:border-slate-700 dark:bg-slate-900',
-    gap: TOOLTIP_GAP_PX,
-    arrowPx: TOOLTIP_ARROW_PX,
-  },
-  'hover-card': {
-    surface: `w-56 px-3 py-2 ${HINT_CARD_SURFACE}`,
-    arrow: 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800',
-    gap: HOVER_CARD_GAP_PX,
-    arrowPx: HOVER_CARD_ARROW_PX,
-  },
-  // The hover card's surface, wider and with a small inset, so a picture sits in a frame.
-  preview: {
-    surface:
-      'w-80 rounded-lg border border-slate-200 bg-white p-2 text-left shadow-lg shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-800 dark:shadow-slate-950/40',
-    arrow: 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800',
-    gap: HOVER_CARD_GAP_PX,
-    arrowPx: HOVER_CARD_ARROW_PX,
-  },
+// One look for every hint (docs/specs/004-interface-design/tooltips-hover-cards-popovers.md "One line, one look"): the
+// card, sized by its words; a preview's is as wide as the picture it frames.
+// The negative margin: `fit-content` is held to the room right of `left`, so a hint beside the right edge would wrap
+// when its words change or the window narrows. A screen's width more room, and only its words and its maximum size it.
+const SURFACE: Record<HintKind, string> = {
+  tooltip: `-mr-[100vw] ${HINT_TEXT_SURFACE}`,
+  'hover-card': `-mr-[100vw] ${HINT_TEXT_SURFACE}`,
+  preview: `w-80 p-2 ${HINT_CARD_SURFACE}`,
 };
 
 // The portalled box both hints paint into. Measured off-screen and hidden
@@ -89,7 +70,6 @@ export function HintSurface({
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<HintLayout | null>(null);
-  const look = LOOK[kind];
 
   useLayoutEffect(() => {
     const host = hintHost(anchor());
@@ -105,15 +85,23 @@ export function HintSurface({
           trigger: target.getBoundingClientRect(),
           surface: { width: box.width, height: box.height },
           viewport: { width: win.innerWidth, height: win.innerHeight },
-          gap: look.gap,
+          gap: HINT_GAP_PX,
           margin: POPOVER_VIEWPORT_MARGIN,
           ...(order ? { order } : {}),
         }),
       );
     };
-    place();
+    // Measured once per content and screen size, never while only following the trigger.
+    const fit = () => {
+      if (kind !== 'preview' && ref.current) fitToWords(ref.current);
+    };
+    const refit = () => {
+      fit();
+      place();
+    };
+    refit();
     win.addEventListener('scroll', place, true);
-    win.addEventListener('resize', place);
+    win.addEventListener('resize', refit);
     // A trigger can move without a scroll or a resize (a control on the canvas, as the canvas pans or
     // zooms): while open, the hint follows it, re-placing only on a frame where the trigger's box changed.
     // The loop sleeps after HINT_FOLLOW_IDLE_FRAMES still frames, and any input that can move the canvas
@@ -143,9 +131,9 @@ export function HintSurface({
       if (frame) win.cancelAnimationFrame(frame);
       for (const type of WAKE_EVENTS) win.removeEventListener(type, wake, { capture: true });
       win.removeEventListener('scroll', place, true);
-      win.removeEventListener('resize', place);
+      win.removeEventListener('resize', refit);
     };
-  }, [anchor, look.gap, children, order]);
+  }, [anchor, children, kind, order]);
 
   const host = hintHost(anchor());
   if (!host) return null;
@@ -156,7 +144,7 @@ export function HintSurface({
       role="tooltip"
       data-hint={kind}
       {...(passThrough ? {} : surfaceProps)}
-      className={`${passThrough ? 'pointer-events-none' : 'pointer-events-auto'} fixed z-[var(--z-hint)] animate-fade-in motion-reduce:animate-none ${look.surface}`}
+      className={`${passThrough ? 'pointer-events-none' : 'pointer-events-auto'} fixed z-[var(--z-hint)] animate-fade-in motion-reduce:animate-none ${SURFACE[kind]}`}
       style={
         layout
           ? { left: layout.left, top: layout.top }
@@ -164,68 +152,34 @@ export function HintSurface({
       }
     >
       {children}
-      {layout ? (
-        <Arrow
-          placement={layout.placement}
-          offset={layout.arrowOffset}
-          size={look.arrowPx}
-          className={look.arrow}
-          bordered={kind !== 'tooltip'}
-        />
-      ) : null}
+      {layout ? <Arrow placement={layout.placement} offset={layout.arrowOffset} /> : null}
     </div>,
     host.doc.body,
   );
 }
 
-// A rotated square half-tucked under the surface, pointing at the trigger.
+// A rotated square half-tucked under the surface, pointing at the trigger, in the card's own colours.
 // Only the two outward edges carry a border, so it merges with the box.
-function Arrow({
-  placement,
-  offset,
-  size,
-  className,
-  bordered,
-}: {
-  placement: HintPlacement;
-  offset: number;
-  size: number;
-  className: string;
-  bordered: boolean;
-}) {
-  const half = size / 2;
+function Arrow({ placement, offset }: { placement: HintPlacement; offset: number }) {
+  const half = HINT_ARROW_PX / 2;
   // Literal class strings: Tailwind only generates classes it can read.
-  // The tooltip pill is bordered in dark mode only, so its arrow borders
-  // only there.
-  const edges: Record<HintPlacement, { style: CSSProperties; border: string; darkBorder: string }> =
-    {
-      top: {
-        style: { bottom: -half, left: offset - half },
-        border: 'border-r border-b',
-        darkBorder: 'dark:border-r dark:border-b',
-      },
-      bottom: {
-        style: { top: -half, left: offset - half },
-        border: 'border-l border-t',
-        darkBorder: 'dark:border-l dark:border-t',
-      },
-      right: {
-        style: { left: -half, top: offset - half },
-        border: 'border-l border-b',
-        darkBorder: 'dark:border-l dark:border-b',
-      },
-      left: {
-        style: { right: -half, top: offset - half },
-        border: 'border-r border-t',
-        darkBorder: 'dark:border-r dark:border-t',
-      },
-    };
+  const edges: Record<HintPlacement, { style: CSSProperties; border: string }> = {
+    top: { style: { bottom: -half, left: offset - half }, border: 'border-r border-b' },
+    bottom: { style: { top: -half, left: offset - half }, border: 'border-l border-t' },
+    right: { style: { left: -half, top: offset - half }, border: 'border-l border-b' },
+    left: { style: { right: -half, top: offset - half }, border: 'border-r border-t' },
+  };
   const edge = edges[placement];
   return (
     <span
       aria-hidden
-      className={`absolute ${bordered ? edge.border : edge.darkBorder} ${className}`}
-      style={{ ...edge.style, width: size, height: size, transform: 'rotate(45deg)' }}
+      className={`absolute border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800 ${edge.border}`}
+      style={{
+        ...edge.style,
+        width: HINT_ARROW_PX,
+        height: HINT_ARROW_PX,
+        transform: 'rotate(45deg)',
+      }}
     />
   );
 }

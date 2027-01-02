@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  appItemHref,
   appOfAnyOrigin,
   appOfOrigin,
   appOrigins,
@@ -13,6 +12,7 @@ import {
   siteUrlHere,
   stagingOrigin,
 } from './app-origins';
+import { appItemHref } from './app-items';
 import { APP_SITES, PLATFORM_SITE, SITES } from './index';
 
 describe("each app's origins", () => {

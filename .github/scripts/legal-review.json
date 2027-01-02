@@ -225,6 +225,7 @@
     ],
     "livesites-published-sites": [
       "livesites/apps/api: domains",
+      "livesites/apps/api: left_hostnames",
       "livesites/apps/api: names",
       "livesites/apps/api: publish_asks",
       "livesites/apps/api: publish_builds",

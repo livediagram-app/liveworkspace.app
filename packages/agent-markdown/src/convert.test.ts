@@ -112,6 +112,15 @@ describe('pageToMarkdown', () => {
     );
   });
 
+  it('keeps code as written when each of its lines is an element of its own', () => {
+    const out = md(
+      page(
+        '<main><h1>T</h1><pre><code><span>on:\n</span><span>  push:\n</span><span>    x: 1</span></code></pre></main>',
+      ),
+    );
+    expect(out).toContain('```\non:\n  push:\n    x: 1\n```');
+  });
+
   it('writes a question’s summary in bold, and a table as a table', () => {
     const out = md(
       page(

@@ -211,7 +211,7 @@ function SyncButton({ marks, className }: { marks: DriveMarks; className: string
   const name = `Google Drive: ${words.title}${words.title.endsWith('…') ? '' : '.'} ${words.detail}`;
   return (
     <>
-      <HoverCard title={words.title} description={words.detail} disabled={open}>
+      <HoverCard titled title={words.title} description={words.detail} disabled={open}>
         <button
           ref={attach}
           type="button"

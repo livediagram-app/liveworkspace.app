@@ -1,9 +1,9 @@
 import type { BrandApp } from '@liveworkspace/brand';
 import { inlineParts } from '@/lib/blog/inline';
-import type { BlogArticle, BlogBlock, BlogTry } from '@/lib/blog/types';
+import type { BlogArticle, BlogBlock, BlogCode, BlogShot, BlogTry } from '@/lib/blog/types';
 
 // A guide's words (liveworkspace/docs/specs/010-site/site.md "The Blog", The guide page): the Short Answer, each
-// section's paragraphs, lists, numbered steps and tables, the call to open its board, and Common Questions as
+// section's paragraphs, lists, numbered steps, tables, code and before and after pictures, the call to open its board, and Common Questions as
 // details that open in place. All of it is in the exported HTML, so it reads with JavaScript off.
 
 const LINK =
@@ -64,6 +64,76 @@ function TryPanel({ tryIt }: { tryIt: BlogTry }) {
   );
 }
 
+// The longest word of code kept on one line; a longer one, such as an address, may break where it must.
+const WHOLE_WORD = 24;
+
+// Lines wrap, so nothing is out of sight on a phone. What wraps hangs two characters in from its own line's start, so
+// it never reads as a new command, and an option such as `--level` is not split at its hyphens. What is copied is
+// still the code as written.
+function CodeLine({ line, last }: { line: string; last: boolean }) {
+  const hang = `${line.length - line.trimStart().length + 2}ch`;
+  return (
+    <span className="block min-h-[1lh]" style={{ paddingLeft: hang, textIndent: `-${hang}` }}>
+      {line.split(/( +)/).map((word, i) =>
+        word.includes('-') && word.length <= WHOLE_WORD ? (
+          <span key={i} className="whitespace-nowrap">
+            {word}
+          </span>
+        ) : (
+          word
+        ),
+      )}
+      {last ? null : '\n'}
+    </span>
+  );
+}
+
+function Code({ name, code }: BlogCode) {
+  return (
+    <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
+      {name ? (
+        <p className="border-b border-slate-200 px-4 py-2 font-mono text-[13px] leading-normal break-words text-slate-500 dark:border-slate-800 dark:text-slate-400">
+          {name}
+        </p>
+      ) : null}
+      <pre className="px-4 py-3 font-mono text-[13px] leading-[1.65] break-words whitespace-pre-wrap text-slate-900 sm:text-sm sm:leading-[1.65] dark:text-slate-100">
+        <code>
+          {code.split('\n').map((line, i, lines) => (
+            <CodeLine key={i} line={line} last={i === lines.length - 1} />
+          ))}
+        </code>
+      </pre>
+    </div>
+  );
+}
+
+function Shot({
+  label,
+  shot,
+  width,
+  height,
+}: {
+  label: string;
+  shot: BlogShot;
+  width: number;
+  height: number;
+}) {
+  return (
+    <div>
+      <p className="mb-2 text-sm font-semibold text-slate-900 dark:text-white">{label}</p>
+      <img
+        src={`/blog/${shot.src}`}
+        alt={shot.alt}
+        width={width}
+        height={height}
+        loading="lazy"
+        decoding="async"
+        className="h-auto w-full rounded-2xl border border-slate-200 dark:border-slate-800 dark:brightness-[.88]"
+      />
+    </div>
+  );
+}
+
 function Block({ block, article }: { block: BlogBlock; article: BlogArticle }) {
   switch (block.kind) {
     case 'p':
@@ -93,7 +163,7 @@ function Block({ block, article }: { block: BlogBlock; article: BlogArticle }) {
               >
                 <span className="text-optical-centre">{i + 1}</span>
               </span>
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-xl leading-[1.3] font-semibold tracking-[-0.015em] text-slate-900 dark:text-white">
                   <span className="sr-only">{`Step ${i + 1}: `}</span>
                   {step.title}
@@ -108,6 +178,9 @@ function Block({ block, article }: { block: BlogBlock; article: BlogArticle }) {
                 <p className="mt-1">
                   <Inline text={step.body} />
                 </p>
+                {step.code?.map((code) => (
+                  <Code key={code.code} {...code} />
+                ))}
               </div>
             </li>
           ))}
@@ -152,6 +225,20 @@ function Block({ block, article }: { block: BlogBlock; article: BlogArticle }) {
             </tbody>
           </table>
         </div>
+      );
+    case 'code':
+      return <Code name={block.name} code={block.code} />;
+    case 'compare':
+      return (
+        <figure className="mt-5">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Shot label="Before" shot={block.before} width={block.width} height={block.height} />
+            <Shot label="After" shot={block.after} width={block.width} height={block.height} />
+          </div>
+          <figcaption className="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+            <Inline text={block.caption} />
+          </figcaption>
+        </figure>
       );
     case 'try':
       return <TryPanel tryIt={article.try} />;

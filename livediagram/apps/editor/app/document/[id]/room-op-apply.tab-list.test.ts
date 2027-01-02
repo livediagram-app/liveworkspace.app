@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Tab } from '@livediagram/document';
 import type { RoomOp } from '@livediagram/api-schema';
 import { applyRoomOpToTabs } from './room-op-apply';
-import { keepUnsavedTabChanges } from './meta-keep-local';
+import { keepUnsavedTabChanges } from '@liveworkspace/workbench/lib/meta-keep-local';
 
 // Two editors change the tab list at once (docs/specs/012-collaboration/collab-race-hardening.md "Tab lists"):
 // each list op leaves before the other arrives, and the room orders them. Each screen takes the other's op as

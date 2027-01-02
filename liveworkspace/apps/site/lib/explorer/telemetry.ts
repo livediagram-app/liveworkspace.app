@@ -43,7 +43,7 @@ import type {
 } from '@liveworkspace/explorer';
 import type { SettingTelemetryEvent } from '@liveworkspace/settings/catalogue';
 import { DEVICE_PREFERENCES } from '@liveworkspace/settings/device';
-import { APP_ITEMS, isAppName, type AppName } from '@liveworkspace/sites';
+import { isAppName, siteOfApp, type AppName } from '@liveworkspace/sites';
 import { pageApp, workspaceOrigin } from './page-app';
 import { consentOff } from '@liveworkspace/attribution/consent';
 import { rememberAccountTelemetry } from '../consent';
@@ -125,7 +125,7 @@ function deliver(e: Held) {
 
 /** The app an app's events count for on the dashboard (`liveplanner.app`). */
 function senderOfApp(app: AppName): TelemetrySender {
-  return APP_ITEMS[app].site;
+  return siteOfApp(app).id;
 }
 
 /** Who the page's events count for: the app the person came from, or liveworkspace.app in no app (on liveworkspace.app). */
@@ -148,7 +148,7 @@ export function browserOptsOut(): boolean {
 
 // The app's settings as its editor keeps them in this browser (an app's site is always one of DEVICE_PREFERENCES).
 const devicePreferencesKey = (app: AppName) =>
-  DEVICE_PREFERENCES[APP_ITEMS[app].site as keyof typeof DEVICE_PREFERENCES].storageKey;
+  DEVICE_PREFERENCES[siteOfApp(app).id as keyof typeof DEVICE_PREFERENCES].storageKey;
 
 /** A guest's own choice on the app's address: `telemetryEnabled` in the app's settings as kept in this browser, the
  *  key the app's editor reads (unset, unreadable or off this origin reads as on). */

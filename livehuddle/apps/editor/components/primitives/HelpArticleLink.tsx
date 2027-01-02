@@ -9,7 +9,7 @@ import {
 } from '@/lib/help-articles';
 import { track } from '@/lib/telemetry';
 import { HoverCard, Glyph } from '@livehuddle/ui';
-import { HeaderHelpLink } from '@liveworkspace/ui';
+import { HeaderHelpLink, HELP_HINT } from '@liveworkspace/ui';
 
 type HelpArticleLinkProps = {
   /** Which help article to deep-link (key in HELP_ARTICLES). */
@@ -101,7 +101,7 @@ export function HelpArticleLink({
     // primary button's shape (e.g. the explorer "+ Create") but stays neutral
     // slate/white rather than brand, so it reads as a secondary action.
     return (
-      <HoverCard title={title} description={description}>
+      <HoverCard title={title} line={HELP_HINT} description={description}>
         <a
           {...common}
           aria-label={title}
@@ -135,7 +135,7 @@ export function HelpArticleLink({
   // A 44px tap area on a touch screen either way (`touch-target`).
   if (variant === 'labelled') {
     return (
-      <HoverCard title={title} description={description}>
+      <HoverCard title={title} line={HELP_HINT} description={description}>
         <a
           {...common}
           aria-label={title}
@@ -154,7 +154,7 @@ export function HelpArticleLink({
 
   const box = `relative touch-target ${size === 'md' ? 'h-7 w-7 text-[15px]' : 'h-5 w-5 text-[13px]'}`;
   return (
-    <HoverCard title={title} description={description}>
+    <HoverCard title={title} line={HELP_HINT} description={description}>
       <a
         {...common}
         aria-label={title}

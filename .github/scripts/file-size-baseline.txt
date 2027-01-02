@@ -2,7 +2,6 @@
 # and real code still waiting for its split. Written by .github/scripts/file-size-guard.mjs --update;
 # it may only shrink (docs/ci.md "File size").
 livedesign/apps/api/src/openapi/manifest.ts
-livedesign/apps/live/components/dialogs/settings/settings-catalogue.ts
 livedesign/packages/template-previews/src/template-preview-flows.tsx
 livediagram/apps/api/src/openapi/manifest.ts
 livediagram/apps/editor/components/dialogs/settings/settings-catalogue.ts
@@ -15,13 +14,10 @@ livediagram/packages/template-previews/src/template-preview-4.tsx
 livediagram/packages/template-previews/src/template-preview-6.tsx
 livediagram/packages/templates/src/templates.ts
 livedocuments/apps/api/src/openapi/manifest.ts
-livedocuments/apps/editor/components/dialogs/settings/settings-catalogue.ts
 livehuddle/apps/api/src/openapi/manifest.ts
 livehuddle/packages/avatar/src/furniture-art.ts
 liveknowledge/apps/api/src/openapi/manifest.ts
-liveknowledge/apps/editor/components/dialogs/settings/settings-catalogue.ts
 liveplanner/apps/api/src/openapi/manifest.ts
-liveplanner/apps/editor/components/dialogs/settings/settings-catalogue.ts
 liveplanner/packages/agent-verbs/src/mcp/plan-schema.ts
 liveplanner/packages/project/src/element-types.ts
 liveplanner/packages/templates/src/plan-template-catalogue.ts

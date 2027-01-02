@@ -4,7 +4,7 @@
 // Help and close pill (@liveworkspace/ui HeaderHelpLink), handed to the header's `help`. A hover card names all but
 // "Learn More", which says where it goes in its own words.
 
-import { HeaderHelpLink, HoverCard } from '@liveworkspace/ui';
+import { HeaderHelpLink, HELP_HINT, HoverCard } from '@liveworkspace/ui';
 import { ArrowOutGlyph } from './glyphs';
 
 export function HelpLink({
@@ -36,7 +36,7 @@ export function HelpLink({
   }
   if (variant === 'labelled') {
     return (
-      <HoverCard title={label} description={description}>
+      <HoverCard title={label} line={HELP_HINT} description={description}>
         <a
           {...common}
           aria-label={label}
@@ -51,7 +51,7 @@ export function HelpLink({
     );
   }
   return (
-    <HoverCard title={label} description={description}>
+    <HoverCard title={label} line={HELP_HINT} description={description}>
       <a
         {...common}
         aria-label={label}

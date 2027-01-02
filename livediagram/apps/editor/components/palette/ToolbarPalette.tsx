@@ -488,7 +488,7 @@ export function ToolbarPalette(props: Props) {
                           onOpenChange={setSelectionModeOpen}
                           dataTourId="canvas-tool"
                           hoverCardTitle="Selection Mode"
-                          hoverCardDescription="Choose how the pointer acts on the canvas."
+                          hoverCardDescription="Selection Mode: how the pointer acts on the canvas."
                           value={canvasTool}
                           variant="toolbar"
                           iconOnly
@@ -590,6 +590,7 @@ export function ToolbarPalette(props: Props) {
                           <HoverCard
                             disabled={moreShown}
                             title={`More ${category?.label ?? ''}`.trim()}
+                            line={`More ${category?.label ?? ''}`.trim()}
                             description={category?.description ?? 'Everything in this category.'}
                           >
                             {moreButton}

@@ -15,7 +15,7 @@ import {
   conversionInProgress,
   oneConversion,
 } from '@liveworkspace/workbench/lib/offline/one-conversion';
-import { steadyCopy } from '@liveworkspace/workbench/lib/offline/steady-copy';
+import { createTakeOffline, everyTab } from '@liveworkspace/workbench/lib/offline/take-offline';
 import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { embedTabImages, isDataImageId, tabImageIds } from './offline-images';
@@ -34,23 +34,8 @@ export function saveOfflineToCloud(offlineId: string, ownerId: string): Promise<
   return oneConversion(offlineId, () => syncOfflineSite(offlineId, ownerId));
 }
 
-// Cloud → Offline ("Take offline"). Downloads the whole site, writes it to
-// IndexedDB, then DELETES the server record (and thus any share links). The
-// local write happens first so a failed delete leaves a (harmless) duplicate
-// rather than nothing. The server delete goes through the raw `apiDelete` so it
-// isn't re-routed to the local store once the id is registered offline.
-export function takeCloudOffline(
-  siteId: string,
-  ownerId: string,
-  shareCode: string | null = null,
-  // Whether the editor it is open in still has a save of it on the way.
-  saving: () => boolean = () => false,
-): Promise<void> {
-  return oneConversion(siteId, () =>
-    downloadAndRemoveCloudCopy(siteId, ownerId, shareCode, saving),
-  );
-}
-
+// The whole item as the record it becomes. Everything but its tabs' place is the only other copy's: the server's is
+// deleted once it is written.
 async function downloadCloudCopy(
   siteId: string,
   ownerId: string,
@@ -58,26 +43,9 @@ async function downloadCloudCopy(
 ): Promise<{ rec: OfflineSiteRecord; savedAt: number | undefined }> {
   const liveDoc = await apiLoadSite(ownerId, siteId);
   if (!liveDoc) throw new Error('design not found');
-  const fetchedTabs = (
-    await Promise.all(
-      liveDoc.tabs.map((s) => apiLoadTab(ownerId, siteId, s.id, shareCode).catch(() => null)),
-    )
-  ).filter((t): t is NonNullable<typeof t> => t !== null);
-  // EVERY tab, or nothing. A tab can come back null from two directions (a
-  // thrown request caught above, or a 404 that `expectOkOrNull` turns into a
-  // null without throwing) and either way filtering the gap away and carrying
-  // on would write an offline record missing that tab, then DELETE the server
-  // copy below. That is the one failure in this file that isn't recoverable:
-  // the tab's elements would exist nowhere, and the user would be told the
-  // conversion worked.
-  //
-  // The best-effort filter is borrowed from duplicate-design.ts, where it's
-  // correct because duplication leaves the source intact. Here the source is
-  // destroyed, which inverts the trade. Abort exactly as the image-embed guard
-  // below does, and for a stronger reason: that one protects bytes a reaper
-  // might collect in 30 days, this one protects content that would be gone
-  // immediately.
-  if (fetchedTabs.length !== liveDoc.tabs.length) throw new Error('tab load incomplete');
+  const fetchedTabs = await everyTab(liveDoc.tabs, (tabId) =>
+    apiLoadTab(ownerId, siteId, tabId, shareCode),
+  );
   // Embed referenced R2 images as data URIs BEFORE the server delete below:
   // once the site row is gone, its images count as unused and the api's
   // 30-day retention reaper would delete the bytes the offline site still
@@ -109,39 +77,22 @@ async function downloadCloudCopy(
   return { rec, savedAt: liveDoc.savedAt };
 }
 
-async function downloadAndRemoveCloudCopy(
-  siteId: string,
-  ownerId: string,
-  shareCode: string | null,
-  saving: () => boolean,
-): Promise<void> {
-  // Made again when anything was saved while it was made: the server's copy, deleted below, held it alone.
-  const { rec } = await steadyCopy({
-    copy: () => downloadCloudCopy(siteId, ownerId, shareCode),
-    savedAtNow: async () => (await apiLoadSite(ownerId, siteId))?.savedAt,
-    saving,
-    refuse: () => new SyncStillSavingError(),
-  });
-  await offlinePutRecord(rec);
-  // Raw server delete: the id is now in the offline index, so the dispatching
-  // apiDeleteSite would target the local store instead of the server.
-  try {
-    // Declare the conversion: this DELETE is indistinguishable from a real
-    // delete at the boundary, and undeclared the feed told the owner their
-    // design had been deleted (docs/specs/006-site/offline-mode.md + docs/specs/013-workspace/history.md).
-    await apiDelete(`${API_BASE}/sites/${siteId}`, ownerId, {
+// Cloud → Offline ("Take offline"), the order of it every editor's (@liveworkspace/workbench/lib/offline/take-offline): the
+// whole site written to IndexedDB, then the server record (and thus any share links) DELETED. The delete goes through the
+// raw `apiDelete`, and is declared as a conversion (docs/specs/006-site/offline-mode.md + docs/specs/013-workspace/history.md).
+export const takeCloudOffline = createTakeOffline<OfflineSiteRecord>({
+  download: downloadCloudCopy,
+  savedAtNow: async (siteId, ownerId) => (await apiLoadSite(ownerId, siteId))?.savedAt,
+  changesWait: null,
+  refuse: () => new SyncStillSavingError(),
+  putRecord: (rec) => offlinePutRecord(rec),
+  deleteRecord: (id) => offlineDeleteSite(id),
+  deleteCloudCopy: (siteId, ownerId) =>
+    apiDelete(`${API_BASE}/sites/${siteId}`, ownerId, {
       action: 'take offline',
       extra: { [SITE_CONVERSION_HEADER]: 'offline' },
-    });
-  } catch (e) {
-    // The server copy survived, so ROLL BACK the local copy: leaving both
-    // registered under one id would shadow the live cloud site behind a
-    // stale offline fork (and duplicate the Explorer row). Data-safe: the
-    // server still holds everything.
-    await offlineDeleteSite(rec.id).catch(() => {});
-    throw e;
-  }
-}
+    }),
+});
 
 // Toast copy for a failed Sync Site, shared by the Explorer menus (via
 // useOfflineConversions) and the Share dialog's offline gate. A 413 is the
@@ -175,6 +126,3 @@ export function syncFailureMessage(e: unknown, name?: string | null): string {
     return `Your sign-in has lapsed, so ${named ?? 'this site'} can’t sync. Sign in and try again.`;
   return `Could not sync ${named ?? 'this site'}. Check your connection and try again.`;
 }
-
-// Re-exported for callers that only need to create an offline site from
-// scratch (kept here so conversion + creation share one import site).

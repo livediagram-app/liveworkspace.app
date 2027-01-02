@@ -22,7 +22,7 @@ import {
   withSpaceLayout,
   type SpaceLayouts,
 } from '@liveworkspace/settings/space-layouts';
-import { APP_ITEMS, type AppName } from '@liveworkspace/sites';
+import { siteOfApp, type AppName } from '@liveworkspace/sites';
 import type { AppScopes } from '@liveworkspace/settings-ui';
 import { createWriteLine } from '@liveworkspace/settings-ui/write-line';
 import { settingsStore, type AppId } from '@/lib/app-settings';
@@ -105,7 +105,7 @@ export function useExplorerSettings(
   kind: 'account' | 'guest' | null,
   who: string | null = null,
 ): ExplorerSettings {
-  const site = APP_ITEMS[app].site as AppId;
+  const site = siteOfApp(app).id as AppId;
   // Kept with the app it was read for, so a page that moves to another app never shows the last one's.
   const [read, setRead] = useState<{ site: AppId; scopes: AppScopes } | null>(null);
   const scopes = read?.site === site ? read.scopes : null;

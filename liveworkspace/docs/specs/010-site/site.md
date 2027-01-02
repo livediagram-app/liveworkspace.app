@@ -424,7 +424,10 @@ domain, its visitors, forms, reports, unpublishing, deletion and takedown, what 
 visitors' data: the site's owner for what the site says, asks for and embeds, the platform for the checks, counts and reports it
 runs), livediagram's GitHub App, livehuddle's Attendance, liveknowledge's courses, reading and questions, Send Feedback, access
 requests and approvals, the emails and browser storage left out, what expired sign-in data is kept for, and the AI features and
-credits. A custom domain is written as a condition ("if you connect a domain"), true with `CUSTOM_DOMAINS` on or off. The operator's legal name, address, ICO registration and the governing law are left out until the owner adds them. They, and the vendor settings the policy relies on (AI Gateway logging,
+credits. A custom domain is written as a condition ("if you connect a domain"), true with `CUSTOM_DOMAINS` on or off. Both say what the
+code now does with a published site (livesites/docs/specs/040-publishing): its owner is emailed about a hold, a takedown and the
+outcome, a takedown disconnects its domain, its published versions go 30 days after it is unpublished, and old reports and visit
+totals go each day. The operator's legal name, address, ICO registration and the governing law are left out until the owner adds them. They, and the vendor settings the policy relies on (AI Gateway logging,
 the providers' transfer terms) are the owner's to confirm, never guessed here. Pro stays
 out of both pages while it is off: the terms' availability sentence and Paid Plans, and the privacy policy's Stripe
 line and Paying for Pro, read `proOn()`. The products' landing-page privacy promises are one shared builder,
@@ -472,7 +475,8 @@ settings** button as the footer (Work Tracker 1946). Its **Offline files** part 
 words, what an app sends for an item kept Offline: its id, title, last change, app and kind, and whether it is archived, never its content
 (one-explorer.md "Offline on liveworkspace.app"); why (so the Explorer on liveworkspace.app, another site, can list
 it); where it is kept (Cloudflare, with the index, under the person's guest or account id and their browser); that
-it expires 45 days after the last visit to that app; and that deleting or syncing the item removes it.
+it expires 45 days after the last visit to that app; that deleting or syncing the item removes it; and that closing
+the account deletes it at once.
 
 ### Security reporting (`/.well-known/security.txt`)
 
@@ -1168,8 +1172,8 @@ its slug and title (Title Case), the search it is written for (`searchTerm`), it
 line, at most 160 characters), lede and card summary; its apps, the first the one it leans on most; its topic; the day
 it was published and the day its words last changed (`published`, `updated`); its owner (the app team that keeps it
 true) and the day its claims are checked against the apps again (`reviewBy`, three months on); its picture; the Short
-Answer; its sections (paragraphs, lists, numbered steps with their minutes, tables, and where the call to open its
-board stands); its Common Questions; the call itself (`try`: its heading, line, button, the address it opens and the
+Answer; its sections (paragraphs, lists, numbered steps with their minutes, tables, code, a before and after picture,
+and where the call to open its board stands); its Common Questions; the call itself (`try`: its heading, line, button, the address it opens and the
 app it opens in); and Read Next's picks. Links are written `[words](href)` in the words and read left to right
 (`lib/blog/inline.ts`); every product claim links to the help article that says it (an article for two or more apps at
 `/help/…` here, one app's at that app's own `/help`), and `lib/blog/blog-content.test.ts` fails when one no longer
@@ -1218,6 +1222,16 @@ in the page (its notes, the voted one ringed, the card it became), or a still of
 A still shows the real app with a template or made-up data in it, never anyone's own work. Each is
 a `role="img"` with words saying what it shows. Only the lead picture (a guide's own, and the front page's lead) loads
 at once; every other is `loading="lazy"`, with its width and height set so nothing moves when it arrives.
+
+**Before and after.** A guide can show two pictures of one thing as a pair, **Before** and **After** over them and one
+caption under both: side by side from `sm`, one over the other on a phone, so each is wide enough to read. They are real
+pictures of the product's own output with made-up data, lazy, light enough to load (40 KB at most each), each with its
+own alt text, and a little dimmer in dark as the stills are.
+
+**Code.** Commands and files stand in a block of their own, in a section or under a step, a file's name over it. Long
+lines wrap rather than scroll out of sight on a phone, hanging in from their own start so none reads as a new command,
+and what is copied is the text as written. Every command and file
+was run as it stands before the guide was published. Code is left out of the read time and the search index.
 
 **Static and readable.** Every blog page is static HTML from the build, the whole guide in it, so it reads with
 JavaScript off; the only scripts a blog page adds are On This Page's marker and the search box, whose results and index

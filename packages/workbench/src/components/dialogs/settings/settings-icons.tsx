@@ -53,13 +53,17 @@ const SUBCATEGORY_GLYPHS: Record<SettingsSubcategoryId, () => ReactNode> = {
   data: () => <SettingsSharedGlyph id="data" />,
 };
 
-/** A category's icon in the Settings list: its tile, or a sub-category's glyph. */
-export function settingsCategoryIcon(id: SettingsCategoryId): ReactNode {
-  if (id in SETTINGS_TILES)
-    return <SettingsCategoryTile id={SETTINGS_TILES[id as SettingsIconId]} />;
-  return (
-    <SettingsSubcategoryGlyph>
-      {SUBCATEGORY_GLYPHS[id as SettingsSubcategoryId]()}
-    </SettingsSubcategoryGlyph>
-  );
-}
+/** A category's icon in the Settings list: its tile (of the editor's own `tiles`), or a sub-category's glyph. */
+export const createSettingsCategoryIcon =
+  <Id extends string>(tiles: Readonly<Record<Id, SettingsTileId>>) =>
+  (id: Id | SettingsSubcategoryId): ReactNode => {
+    if (id in tiles) return <SettingsCategoryTile id={tiles[id as Id]} />;
+    return (
+      <SettingsSubcategoryGlyph>
+        {SUBCATEGORY_GLYPHS[id as SettingsSubcategoryId]()}
+      </SettingsSubcategoryGlyph>
+    );
+  };
+
+/** The same for an editor with these categories (livediagram, livedocuments and liveknowledge). */
+export const settingsCategoryIcon = createSettingsCategoryIcon(SETTINGS_TILES);

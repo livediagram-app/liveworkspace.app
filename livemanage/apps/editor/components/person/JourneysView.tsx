@@ -12,7 +12,7 @@ import {
   type JourneyStep,
 } from '@livemanage/people';
 import { suggestedJourneys } from '@livemanage/templates';
-import { GlyphDisc, isComposingKey } from '@liveworkspace/ui';
+import { GlyphDisc, isComposingKey, Tooltip } from '@liveworkspace/ui';
 import { withQuery } from '@liveworkspace/explorer/place';
 import { SentChip } from '@liveworkspace/workbench/components/send-to-plan/SentChip';
 import { refPart, useAllSends } from '@liveworkspace/workbench/components/send-to-plan/send-store';
@@ -116,16 +116,17 @@ function Step({ row, step, next }: { row: Held; step: JourneyStep; next: boolean
       </div>
       {action ? <Whose {...whose(action.assignee)} /> : null}
       {makes ? (
-        <Press
-          look={next ? 'plain' : 'icon'}
-          className={`relative shrink-0 touch-target !text-[13px] !font-semibold max-sm:!size-9 max-sm:!min-h-0 max-sm:!px-0 sm:!min-h-9 sm:!w-auto sm:!px-3 ${next ? '' : 'sm:!h-9'}`}
-          aria-label={`Make ${step.title} an action`}
-          title="Make Action"
-          onClick={openAction}
-        >
-          <Icon.Actions size={15} />
-          <span className="max-sm:hidden">Make Action</span>
-        </Press>
+        <Tooltip label={`Make ${step.title} an action`}>
+          <Press
+            look={next ? 'plain' : 'icon'}
+            className={`relative shrink-0 touch-target !text-[13px] !font-semibold max-sm:!size-9 max-sm:!min-h-0 max-sm:!px-0 sm:!min-h-9 sm:!w-auto sm:!px-3 ${next ? '' : 'sm:!h-9'}`}
+            aria-label={`Make ${step.title} an action`}
+            onClick={openAction}
+          >
+            <Icon.Actions size={15} />
+            <span className="max-sm:hidden">Make Action</span>
+          </Press>
+        </Tooltip>
       ) : null}
     </li>
   );

@@ -21,8 +21,9 @@ const REPEAT = 'data-anim-repeat';
 /** The properties a hover moves a node by (its shadow and colours move nothing). */
 const HOVER_MOVES = new Set(['translate', 'scale', 'transform']);
 
-/** One drawn section: its element now, and the element it replaced (itself when kept, null when new to the frame). */
-export type DrawnSection = { el: Element; was: Element | null };
+/** One drawn section: its element now, and the element it replaced (itself when kept, null when new to the frame).
+ *  `parts`: the element stayed and only these in it are new, `was` holding what they replaced (typing/redraw-around.ts). */
+export type DrawnSection = { el: Element; was: Element | null; parts?: readonly Element[] };
 
 type Box = { top: number; bottom: number; left: number; right: number };
 type Entry = { target: Element; isIntersecting: boolean; boundingClientRect: Box };
@@ -132,11 +133,11 @@ export function canvasMotion(
       // Turned on now (first drawn, or reduced motion just turned off): every section is new to it.
       const starting = !io;
       if (!io) io = new IO(onEntries, { rootMargin: ANIM_ROOT_MARGIN });
-      for (const { el, was } of sections) {
+      for (const { el, was, parts } of sections) {
         if (was === el && !starting) continue;
         const from = was && !starting ? statesOf(was, fresh) : null;
         if (was && was !== el) for (const old of animatedIn(was)) unwatch(old);
-        for (const n of animatedIn(el)) {
+        for (const n of parts && !starting ? parts.flatMap(animatedIn) : animatedIn(el)) {
           const state = from?.get(n.getAttribute('data-node') ?? '');
           if (state === 'waiting') {
             n.classList.remove(ANIM_SEEN_CLASS, ANIM_IN_CLASS);

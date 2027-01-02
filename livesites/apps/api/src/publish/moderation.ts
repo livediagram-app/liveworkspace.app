@@ -1,7 +1,8 @@
 // The moderation door (docs/specs/040-publishing/abuse.md "Taking a site down", blueprint publish-api.md "Reports and
 // moderation"): the owner's bearer token alone, never a person's identity. Without MODERATION_TOKEN every door is
 // a 404.
-//   POST /api/moderation/sites/<siteId>   { action: 'hold' | 'restore' | 'take-down', reason }
+//   POST /api/moderation/sites/<siteId>   { action: 'hold' | 'restore' | 'take-down', reason, kind? }
+//     `reason` is for the record alone; `kind`, one of the report reasons, is what the site's owner is told.
 //   GET  /api/moderation/sites?host=<hostname, or a free address's URL>
 //   GET  /api/moderation/reports?since=<ms>
 
@@ -10,11 +11,20 @@ import { json } from '../responses';
 import type { Env } from '../types';
 import { addressKeyOf } from './publish-env';
 import { siteRegistry } from './site-registry';
-import type { ModerationAction } from './registry-core';
+import { removeLeftHostnames } from './domain-sweep';
+import { sendOwedMail } from './moderation-mail';
+import { saasOf } from './publish-routes';
+import type { RegistryApi } from './publish-service';
+import type { ModerationAction } from './registry-moderation';
+import { isReportReason } from '@livesites/api-schema/publish';
 
 const ACTIONS: readonly ModerationAction[] = ['hold', 'restore', 'take-down'];
 
-export async function handleModeration(request: Request, env: Env): Promise<Response> {
+export async function handleModeration(
+  request: Request,
+  env: Env,
+  waitUntil: (p: Promise<unknown>) => void = (p) => void p,
+): Promise<Response> {
   const notFound = () => json({ error: 'not_found' }, { status: 404 });
   const registry = siteRegistry(env);
   if (!env.MODERATION_TOKEN || !registry) return notFound();
@@ -36,7 +46,7 @@ export async function handleModeration(request: Request, env: Env): Promise<Resp
   }
 
   if (segments[2] === 'sites' && segments.length === 4 && request.method === 'POST') {
-    let body: { action?: unknown; reason?: unknown };
+    let body: { action?: unknown; reason?: unknown; kind?: unknown };
     try {
       body = await request.json<typeof body>();
     } catch {
@@ -48,9 +58,21 @@ export async function handleModeration(request: Request, env: Env): Promise<Resp
         { error: 'bad_request', message: 'action is hold, restore or take-down' },
         { status: 400 },
       );
+    const kind = body.kind ?? null;
+    if (kind !== null && !isReportReason(kind))
+      return json(
+        { error: 'bad_request', message: 'kind is one of the report reasons' },
+        { status: 400 },
+      );
     const reason = typeof body.reason === 'string' ? body.reason.slice(0, 500) : null;
-    const site = await registry.moderate(segments[3]!, action, reason, 'moderator');
-    return site ? json({ site }) : notFound();
+    const siteId = segments[3]!;
+    const site = await registry.moderate(siteId, action, reason, 'moderator', kind);
+    if (!site) return notFound();
+    // The site stands as asked already: what follows from it never holds up the answer, and the daily run finishes it.
+    const api = registry as unknown as RegistryApi;
+    if (action === 'take-down') waitUntil(removeLeftHostnames(api, saasOf(env), siteId));
+    waitUntil(sendOwedMail(env, api, siteId));
+    return json({ site });
   }
 
   if (segments[2] === 'reports' && request.method === 'GET') {

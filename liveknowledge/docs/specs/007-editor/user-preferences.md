@@ -739,7 +739,10 @@ and the dialog stays as the one complete, browsable index of them.
   illustration, availability, how to `read` and `write` itself, and its
   telemetry tokens (unchanged from before this rework, so history stays
   continuous). Adding a setting is a catalogue entry, not another JSX block
-  in a file that only grows. Picking a category emits `UI` / `Opened` with a
+  in a file that only grows. A row several editors show in the same words is
+  written once, in `../packages/workbench/src/components/dialogs/settings/rows/`, and the
+  catalogue puts it in its place by name; whatever this editor says, orders or offers
+  differently stays in its own catalogue. Picking a category emits `UI` / `Opened` with a
   `Settings<Category>` type.
 
   **One Settings view for every app.** The dialog's view is shared:

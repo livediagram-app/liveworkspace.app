@@ -6,7 +6,7 @@ const auth = vi.hoisted(() => ({ authLoaded: true, isSignedIn: false }));
 vi.mock('@liveworkspace/workbench/components/providers/deferred-auth', () => ({
   useDeferredAuth: () => auth,
 }));
-vi.mock('@/components/chrome/auth-shared', () => ({
+vi.mock('@liveworkspace/workbench/components/chrome/auth-routes', () => ({
   useAuthHrefs: () => ({ signInHref: '/sign-in/' }),
 }));
 

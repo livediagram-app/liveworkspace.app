@@ -6,7 +6,7 @@ import { parseLaserConfig } from '@/lib/laser-config';
 import type { PresenceCoalescer } from '@liveworkspace/workbench/lib/presence-coalescer';
 import { remoteSelectionOf } from '@/lib/presence-rows';
 import { applyRoomOpToTabs, remoteRoomOp, remoteTabOp, type PendingIdeaIds } from './room-op-apply';
-import { keepUnsavedTabChanges } from './meta-keep-local';
+import { keepUnsavedTabChanges } from '@liveworkspace/workbench/lib/meta-keep-local';
 import { peerModeSwitchOf } from '@/lib/peer-mode-switch';
 import { foldRemoteOpIntoBaseline } from './save-baseline';
 import { isSupersededByOwnWrite } from './own-element-writes';

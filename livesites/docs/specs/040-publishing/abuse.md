@@ -66,20 +66,46 @@ embeds are, but for a brand's own address (`paypal.com`), which is no imitation.
 
 ### What a report does
 
-- Every report is kept 90 days with the site, the reason, the note, the reporter's network hash (never the address)
+- Every report is kept 90 days, then deleted by the daily run whether or not another arrives, with the site, the reason, the note, the reporter's network hash (never the address)
   and the time, and is sent to the moderation inbox (`ABUSE_EMAIL`) when it is set.
 - **A free-address site with reports from 3 networks within 24 hours, at least one for Phishing or Fraud or
   Malware, is held**: it answers **This Site Isn't Available** (`503`) until a moderator looks. Its owner is told by
-  email and in the Publish panel ("This site is on hold while we look at a report. We'll email you."). A site on a
+  email (below) and in the Publish panel. A site on a
   custom domain is never held automatically.
-- A moderator then **Restores** the site (the reports are cleared and it serves again) or **Takes It Down**.
+- A moderator then **Restores** the site (the reports so far no longer count toward a hold, and it serves again) or
+  **Takes It Down**. A moderator can also put any site on hold. A hold keeps the site's files and its custom domain.
+
+### What its owner is emailed
+
+One email for each **hold**, **takedown** and **restore**, whoever or whatever made it, and none for one that changes
+nothing (a hold on a site already held). It goes to the site's owner at their account's verified address. It is about
+their account's own site, so no notification switch turns it off.
+
+- **On hold**: that visitors can't see the site while it is looked at, why in plain words (the kind of reason, such as
+  "phishing or fraud"; with none given, that it may break the terms), that they can still open and edit it and need do
+  nothing else, that another email brings the outcome, and how to reply.
+- **Taken down**: that it is offline at every address and can't be published, the kind of reason, that its custom domain
+  was disconnected if it had one, that they can still open and edit it, and how to ask for a review.
+- **Restored**: that the hold or takedown is over, and whether the site is back online or still unpublished. After a
+  takedown, that a custom domain can be added again in the Publish panel.
+
+It never says who reported the site, what they wrote, their address, or how many did. A moderator's own note is for the
+record and is never sent; the kind of reason is a field of its own.
+
+An email that can't be sent never stops or undoes what it is about: it is tried again by the daily run until it has gone
+once. One whose hold has ended meanwhile is dropped, since the email about what came after says where the site stands.
+An owner with no verified address, or a site deleted since, gets none.
 
 ## Takedown
 
 - A **takedown** stops a site at every address at once: one write of its state to `taken-down`, which the host answers
   with **This Site Isn't Available** (`451`). No content of the site is shown.
 - The site's owner can still open and edit it in the editor; publishing it is refused ("This site was taken down
-  for breaking the terms. Reply to our email to ask for a review.") and its custom domain is removed.
+  for breaking the terms. Reply to our email to ask for a review.").
+- Its **custom domain** is removed in the same step: the site is down first, and its domain is free in livesites at once,
+  then deleted at Cloudflare. A Cloudflare that can't be reached holds nothing up: the daily run asks again until the
+  hostname is gone. No domain can be added while the site is down. A **Restore** does not put it back, because someone
+  else may have it by then: the owner adds it again in the Publish panel.
 - A takedown is made by a moderator through the api's moderation door, behind `MODERATION_TOKEN`
   ([blueprint](blueprints/publish-api.md) "Moderation"). Reversing it (**Restore**) is the same door.
 - Every hold, takedown and restore is logged with its reason and who made it.

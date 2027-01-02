@@ -7,12 +7,12 @@ Status: shipped
 Three kinds of floating content sit beside a control. Each has one name, and the name means one thing
 in code, copy and specs.
 
-| Concept        | Carries                                  | Opens                                                      | Interactive |
-| -------------- | ---------------------------------------- | ---------------------------------------------------------- | ----------- |
-| **Tooltip**    | The control's name, and nothing else     | After an **800 ms** hover; **instantly** on keyboard focus | No          |
-| **Hover card** | A bold title over a one-line description | **Instantly** on hover and on keyboard focus               | No          |
-| **Preview**    | A picture of what the control opens      | After a **600 ms** hover; **instantly** on keyboard focus  | No          |
-| **Popover**    | Controls: menus, pickers, forms          | On click or tap                                            | Yes         |
+| Concept        | Carries                               | Opens                                                      | Interactive |
+| -------------- | ------------------------------------- | ---------------------------------------------------------- | ----------- |
+| **Tooltip**    | The control's name, on one line       | After an **800 ms** hover; **instantly** on keyboard focus | No          |
+| **Hover card** | One line saying what the control does | After an **800 ms** hover; **instantly** on keyboard focus | No          |
+| **Preview**    | A picture of what the control opens   | After a **600 ms** hover; **instantly** on keyboard focus  | No          |
+| **Popover**    | Controls: menus, pickers, forms       | On click or tap                                            | Yes         |
 
 Tooltips, hover cards and previews are the three kinds of **hint**: content that appears because a control was
 hovered or focused, and that goes away when it no longer is. A popover is not a hint. It opens because
@@ -26,10 +26,33 @@ A hint never holds a control. Anything someone has to press lives in a popover o
   palette tile whose caption is shortened or hidden, text cut short by an ellipsis. The tooltip says
   the name the control already carries for assistive technology.
 - **Hover card** when the control needs explaining: what the action does, why it is disabled, what a
-  badge means, a shortcut. The title names; the description explains.
+  badge means, a shortcut. It says so in one line.
 - **Popover** when the floating content has anything to press.
 
-A control has at most one hint. If a hover card is present, it carries the name too, as its title.
+A control has at most one hint.
+
+## One line, one look
+
+A tooltip and a hover card differ in what they say, never in how they look (Work Tracker 2205).
+
+- **One line by default.** A hint says one thing: its name, or one sentence on what it does. "Learn more about how it
+  works", never "Style" over "Read how it works".
+- **A title over a description only where one line can't explain the control** (`HoverCard`'s `titled`): a person and
+  what they are doing, an item and where it is, a state and what to do about it, or why an icon with no name on screen
+  is off. A new one needs the same kind of reason.
+- **Shortening keeps what people need.** Why a control is disabled and its keyboard shortcut stay in the line. The
+  control's accessible name never changes with its hint, and a description left off the screen stays its accessible
+  description.
+- **Every help icon says "Learn more about how it works"**, whatever its article; its accessible name still names the
+  article ("Learn about Import").
+- **One look.** One card: a border, 8 px corners, a soft shadow, small text, the same padding, a small pointer towards
+  the control, 8 px away from it. White with dark text in light mode; the dark card surface (slate 800) with light text
+  in dark mode, never a bright box. A modal header's help icon and its X show the same card.
+- **One timing.** The same 800 ms wait, warm-up and fade for both.
+- **Fits its content.** A hint is as wide as its words and its padding. Past 16 rem (or the screen, less 8 px each side)
+  the words wrap. A wrapped hint takes the width of its longest line. No hint takes a width of its own; only a preview, which frames a picture, has one.
+- **Hints that cannot use the components wear the same card**: one that follows the pointer or marks a place on a
+  canvas, a grid or a chart takes its classes from `@liveworkspace/ui` (`HINT_TEXT_SURFACE`, `HINT_CARD_SURFACE`).
 
 ### When a control gets no tooltip
 
@@ -70,22 +93,21 @@ hover and focus alike, so a tooltip left on a labelled control by mistake still 
   phone that taps Join in a dialog must not find the Settings tooltip up when the dialog closes over it.
 - **The name only**, on one line where it fits, in the interface's small text. It may wrap; it never
   truncates.
-- **Inverse pill.** On light pages, a dark pill (slate 900) with white text and a small pointer
-  towards the control. It reads apart from the white hover card, so the two are never confused.
+- **The one card** ("One line, one look").
 - **Never the only carrier of meaning.** The control keeps an accessible name, from its visible text
   or its `aria-label`, and the tooltip says the same words. On non-interactive text, such as a clipped
   name or a figure, the same words are in the site as visually hidden text.
 
 ## Hover card
 
-- **Opens instantly** on hover and on keyboard-visible focus. It is chosen where the explanation is
-  wanted at once: a control whose purpose is not obvious from its glyph.
-- **A bold title over a one-line description.** The description may run to two or three short lines.
+- **Opens as a tooltip does**: after the same 800 ms hover, at once on keyboard-visible focus, never while a button is
+  held. Tooltips and hover cards share one warm-up, so a row that mixes them reads at one pace.
+- **One line**: its description, or its title when it has none. `titled` shows the bold title over the description, for
+  the cases "One line, one look" allows.
 - **Its description is the control's accessible description** (`aria-describedby`), shown or not, so a screen
   reader hears what the card says; the title is the name the control already carries.
-- **White card** on light pages, with a border, a soft shadow and a pointer.
-- Hover cards are not part of the tooltip warm-up; they have no delay to skip.
-- **Words alone let the pointer through.** A card with only its title and description takes no pointer events, as a
+- **The one card** ("One line, one look").
+- **Words alone let the pointer through.** A card of words takes no pointer events, as a
   tooltip does: a click where it sits lands on the control beneath. A footer card can sit over its neighbours (the
   Settings card over the zoom cluster), and must never eat their click. A card with an action under its words (a
   "Sync Knowledgebase" button) stays hoverable, so the action can be reached.
@@ -152,9 +174,8 @@ These meet WCAG 2.2 AA, including 1.4.13 Content on Hover or Focus.
 - **Dark-aware.** Every hint follows the app's appearance, not the operating system's native tooltip style.
 - **Dark mode uses the dark chrome's colours.** In dark mode a hint is never a lighter card on the
   dark chrome: it takes the colours of the editor's dark menus and cards under the
-  [Steel palette](./color-scheme.md). A tooltip is the dark surface (slate 900) and a hover card the dark
-  card surface (slate 800), each with light text and a dark border (slate 700). Text on either meets
-  4.5:1 in both appearances.
+  [Steel palette](./color-scheme.md). Every hint is the dark card surface
+  (slate 800) with light text and a dark border (slate 700). Its text meets 4.5:1 in both appearances.
 
 ## Anchored overlays stay on screen
 

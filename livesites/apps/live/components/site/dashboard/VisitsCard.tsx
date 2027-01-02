@@ -2,6 +2,7 @@
 // Card 3, Visits and Came From (docs/specs/040-publishing/site-dashboard.md "What it shows, in order" 3): the last 7 and 30
 // days, one quiet line of 30 days with the last 7 shaded, and the websites visitors came from.
 import { useId, useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { HINT_CARD_SURFACE } from '@liveworkspace/ui';
 import { areaPath, linePath, plot, VIEW_H, VIEW_W } from '@liveworkspace/ui/trend-line';
 import type { DayVisits, SiteVisits } from '@livesites/api-schema/site-visits';
 import {
@@ -145,10 +146,10 @@ function DayLine({ days, today }: { days: readonly DayVisits[]; today: string })
             <span
               aria-hidden
               data-day-read=""
-              className="pointer-events-none absolute -top-2 z-10 flex -translate-y-full flex-col rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs whitespace-nowrap text-white shadow-lg dark:bg-slate-700"
+              className={`pointer-events-none absolute -top-2 z-10 flex -translate-y-full flex-col px-2.5 py-1.5 text-xs whitespace-nowrap text-slate-700 dark:text-slate-200 ${HINT_CARD_SURFACE}`}
               style={point.x > 50 ? { right: `${100 - point.x}%` } : { left: `${point.x}%` }}
             >
-              <span className="text-slate-300">{dayWords(day.day, today)}</span>
+              <span className="text-slate-500 dark:text-slate-300">{dayWords(day.day, today)}</span>
               <span className="font-semibold tabular-nums">{words}</span>
             </span>
           </>

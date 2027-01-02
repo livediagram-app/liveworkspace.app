@@ -10,8 +10,11 @@ import { relativeTime } from './relative-time';
 const UNNAMED = 'Unnamed workbench';
 
 // What each pairing may reach, in the row's words.
-const scopeLabel = (scope: string, noun: string) =>
-  scope === 'workspace' ? 'Whole workspace' : `One ${noun} at a time`;
+const scopeLabel = (scope: string, one: string) =>
+  scope === 'workspace' ? 'Whole workspace' : `One ${one} at a time`;
+
+/** What a product calls one of its items, and several. */
+export type PairingWords = { one: string; several: string };
 
 /** A paired workbench, as every product's api lists it: `scope` is `workspace`, or the product's own noun. */
 type TokenPairing = {
@@ -24,13 +27,14 @@ type TokenPairing = {
 };
 
 export function SettingsTokenPairings({
-  noun,
+  words,
   pairings,
   now,
   onUnpair,
 }: {
-  // What the product calls its item: "site", "design".
-  noun: string;
+  // What the product calls one of its items, and several open ones: "design" and "designs", livediagram's "canvas" and
+  // "diagrams".
+  words: PairingWords;
   pairings: readonly TokenPairing[];
   now: number;
   onUnpair: (pairingId: string) => void;
@@ -64,7 +68,7 @@ export function SettingsTokenPairings({
                     {pairing.origin}
                   </code>
                   <span aria-hidden>·</span>
-                  <span>{scopeLabel(pairing.scope, noun)}</span>
+                  <span>{scopeLabel(pairing.scope, words.one)}</span>
                   <span aria-hidden>·</span>
                   <span>Paired {relativeTime(pairing.pairedAt, now)}</span>
                 </p>
@@ -84,7 +88,7 @@ export function SettingsTokenPairings({
       {confirm ? (
         <ConfirmPopover
           anchor={confirm.anchor}
-          message={`Unpair ${confirm.pairing.name ?? UNNAMED}? Its open ${noun}s stop editing until you allow it again.`}
+          message={`Unpair ${confirm.pairing.name ?? UNNAMED}? Its open ${words.several} stop editing until you allow it again.`}
           confirmLabel="Unpair"
           onConfirm={() => {
             onUnpair(confirm.pairing.id);

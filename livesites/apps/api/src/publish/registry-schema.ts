@@ -7,6 +7,12 @@ export const ADDED_COLUMNS: { table: string; column: string; ddl: string }[] = [
   { table: 'domains', column: 'added_at', ddl: 'added_at INTEGER' },
   { table: 'domains', column: 'verified_at', ddl: 'verified_at INTEGER' },
   { table: 'sites', column: 'trashed_live', ddl: 'trashed_live INTEGER NOT NULL DEFAULT 0' },
+  { table: 'sites', column: 'files_from', ddl: 'files_from INTEGER' },
+  { table: 'sites', column: 'clearing', ddl: 'clearing INTEGER NOT NULL DEFAULT 0' },
+  { table: 'moderation', column: 'kind', ddl: 'kind TEXT' },
+  { table: 'moderation', column: 'owed', ddl: 'owed INTEGER NOT NULL DEFAULT 0' },
+  { table: 'moderation', column: 'busy_until', ddl: 'busy_until INTEGER' },
+  { table: 'moderation', column: 'had_domain', ddl: 'had_domain INTEGER NOT NULL DEFAULT 0' },
 ];
 
 export const SCHEMA = `
@@ -42,7 +48,14 @@ CREATE TABLE IF NOT EXISTS sites (
   version        INTEGER NOT NULL DEFAULT 0,
   updated_at     INTEGER NOT NULL,
   unpublished_at INTEGER,
-  trashed_live   INTEGER NOT NULL DEFAULT 0
+  trashed_live   INTEGER NOT NULL DEFAULT 0,
+  files_from     INTEGER,
+  clearing       INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS left_hostnames (
+  cf_id   TEXT PRIMARY KEY,
+  site_id TEXT NOT NULL,
+  at      INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS reports (
   id      TEXT PRIMARY KEY,
@@ -62,6 +75,11 @@ CREATE TABLE IF NOT EXISTS moderation (
   action  TEXT NOT NULL,
   reason  TEXT,
   by      TEXT NOT NULL,
-  at      INTEGER NOT NULL
+  at      INTEGER NOT NULL,
+  kind       TEXT,
+  owed       INTEGER NOT NULL DEFAULT 0,
+  busy_until INTEGER,
+  had_domain INTEGER NOT NULL DEFAULT 0
 );
+CREATE INDEX IF NOT EXISTS moderation_by_site ON moderation (site_id);
 `;

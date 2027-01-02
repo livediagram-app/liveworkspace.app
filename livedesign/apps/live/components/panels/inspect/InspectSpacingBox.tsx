@@ -64,6 +64,7 @@ export function InspectSpacingBox({
             key={side}
             className={SIDE_PLACE[side]}
             title={`${SIDE_NAME[side]}: ${value}`}
+            line={`${SIDE_NAME[side]}: ${value}, to ${to}. Press to copy.`}
             description={`To the ${line.toElement ? to.toLowerCase() : 'screen’s edge'}. Press to copy.`}
           >
             <button

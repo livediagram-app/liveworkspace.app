@@ -1,6 +1,6 @@
 // What the extension tells liveworkspace's own pages (extension.md "Talking to the sites"): Settings › Browser
 // Extension sends `hello` to learn it is installed, then `get-settings` and `set-settings` to show and change the
-// settings listed in EXTERNAL_SETTINGS. The manifest's `externally_connectable` already keeps every other site out; the
+// settings listed in EXTERNAL_SETTINGS. And every page that signs the person out says `signed-out`. The manifest's `externally_connectable` already keeps every other site out; the
 // origin is checked again here, so a page the browser lets through by mistake still hears nothing.
 import {
   checkSettingChange,
@@ -90,12 +90,13 @@ const SYNCED: SettingsStore = { read: readSettings, write: writeSettings };
 
 /**
  * The `runtime.onMessageExternal` listener. `hello` and a refusal answer at once; reading and writing the settings
- * answer once the store has, so for those it returns true to hold the channel open, as the browser asks.
+ * answer once the store has, and `signed-out` once `signedOut` has cleared what was the person's, so for those it returns true to hold the channel open, as the browser asks.
  */
 export function serveExternal(
   version: string,
   trusted: ReadonlySet<string> = trustedOrigins(),
   store: SettingsStore = SYNCED,
+  signedOut: () => Promise<void> = async () => undefined,
 ): (message: unknown, sender: Sender, respond: (reply: ExtensionReply) => void) => boolean {
   return (message, sender, respond) => {
     const origin = originOf(sender);
@@ -105,6 +106,10 @@ export function serveExternal(
       return false;
     }
     const failed = () => respond({ type: 'error', reason: 'failed' });
+    if (message.type === 'signed-out') {
+      signedOut().then(() => respond({ type: 'signed-out' }), failed);
+      return true;
+    }
     if (message.type === 'get-settings') {
       store.read().then((settings) => respond(settingsReply(settings)), failed);
       return true;

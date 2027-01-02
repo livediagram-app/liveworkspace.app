@@ -1,4 +1,5 @@
 import { BrandMark } from '@livediagram/ui';
+import { HINT_CARD_SURFACE } from '@liveworkspace/ui';
 import { PLATFORM_SITE, type SiteId } from '@liveworkspace/sites';
 import type { CSSProperties } from 'react';
 import { listedApps } from '@/lib/apps';
@@ -72,8 +73,7 @@ const NODE =
 const TILE =
   'flex size-14 items-center justify-center rounded-2xl border border-[var(--lw-ring)] bg-white/95 shadow-lg shadow-slate-900/10 transition-[translate,box-shadow,border-color] duration-micro ease-out group-hover:-translate-y-0.5 group-hover:border-[var(--lw-accent)] group-hover:shadow-xl group-hover:ring-4 group-hover:ring-[var(--lw-halo)] motion-reduce:group-hover:translate-y-0 sm:size-[76px] sm:rounded-[22px] dark:bg-slate-900/95 dark:shadow-black/40';
 // What the app makes, under its name while pointed at or focused. Left out on phones, which have no hover.
-const TIP =
-  'pointer-events-none absolute top-full z-10 mt-2 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs whitespace-nowrap text-white opacity-0 shadow-lg transition-opacity duration-micro group-hover:opacity-100 group-focus-visible:opacity-100 max-sm:hidden dark:bg-slate-800 dark:text-slate-100';
+const TIP = `pointer-events-none absolute top-full z-10 mt-2 px-2.5 py-1.5 text-xs whitespace-nowrap text-slate-700 opacity-0 transition-opacity duration-micro group-hover:opacity-100 group-focus-visible:opacity-100 max-sm:hidden dark:text-slate-200 ${HINT_CARD_SURFACE}`;
 
 // Each app's glow: a radial gradient from its colour to nothing at the box's edge, centred on its tile. Never a
 // `filter` blur: iPad Safari re-rasterises a large blur in tiles when it repaints under a touch (a long press, a

@@ -1,23 +1,28 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
 import type { Tab } from '@livediagram/document';
+import { api, describeRoomResync } from '@liveworkspace/editor-suites/room-resync-suite';
 import {
   emptyCardDismissed,
   restoreEmptyCard,
 } from '@liveworkspace/workbench/components/canvas/empty-card-dismissed';
+import { describe, expect, it, vi } from 'vitest';
 
-// docs/specs/012-collaboration/resync-without-reload.md "The tab list": a resync reads the tab list back as well as
-// the held tabs' content, so a peer's tab deleted or added during the gap shows without a reload.
-const api = vi.hoisted(() => ({
-  apiLoadDocument: vi.fn(),
-  apiLoadShared: vi.fn(),
-  apiLoadTabRevisioned: vi.fn(),
-}));
-vi.mock('@/lib/api-client', () => api);
+// docs/specs/012-collaboration/resync-without-reload.md, over this editor's own save baseline and api.
+const suite = vi.hoisted(() => () => import('@liveworkspace/editor-suites/room-resync-suite'));
+vi.mock('@/lib/api-client', async () => (await suite()).apiClientMock('document'));
 vi.mock('@/lib/telemetry', () => ({ track: () => {} }));
 
+import { createRemoteOpJournal, foldRemoteOpIntoBaseline } from './save-baseline';
 import { useRoomResync } from './useRoomResync';
+
+describeRoomResync({
+  noun: 'document',
+  useRoomResync,
+  createRemoteOpJournal,
+  foldRemoteOpIntoBaseline,
+  sharedNamesItem: false,
+});
 
 const t = (id: string, elements: Tab['elements'] = []): Tab => ({ id, name: id, elements });
 const summary = (id: string, orderIndex: number) => ({
@@ -30,13 +35,9 @@ const summary = (id: string, orderIndex: number) => ({
 
 function setUp(
   shareCode: string | null,
-  names = { shown: 'Doc', saved: 'Doc' },
   receiveStoredDeck?: (presentation: string | null) => void,
 ) {
   let screen = [t('a'), t('gone'), t('b')];
-  const lastSaved = { current: screen };
-  let shownName = names.shown;
-  const lastSavedName = { current: names.saved };
   const { result } = renderHook(() =>
     useRoomResync({
       documentId: 'd1',
@@ -47,50 +48,22 @@ function setUp(
       applyRemoteOp: (updater) => {
         screen = updater(screen);
       },
-      lastSavedTabsRef: lastSaved,
+      lastSavedTabsRef: { current: screen },
       setTabLoadErrors: () => {},
       noteChangesetSeen: () => {},
       savedRevOf: () => undefined,
-      setDocumentName: (next) => {
-        shownName = typeof next === 'function' ? next(shownName) : next;
-      },
-      lastSavedNameRef: lastSavedName,
+      setDocumentName: () => {},
+      lastSavedNameRef: { current: 'Doc' },
       receiveStoredDeck,
     }),
   );
-  return {
-    resync: result.current,
-    screen: () => screen,
-    lastSaved,
-    name: () => shownName,
-    lastSavedName,
-  };
+  return { resync: result.current, screen: () => screen };
 }
 
-describe('useRoomResync', () => {
-  it("applies the stored tab list: a peer's deleted tab goes, an added one comes, both on screen and in the baseline", async () => {
-    api.apiLoadTabRevisioned.mockResolvedValue({ tab: { ...t('a'), name: 'A' }, rev: 3 });
-    api.apiLoadDocument.mockResolvedValue({
-      id: 'd1',
-      name: 'Doc',
-      tabs: [summary('a', 0), summary('b', 2), summary('new', 3)],
-    });
-    const { resync, screen, lastSaved } = setUp(null);
-    await act(() => resync());
-    expect(api.apiLoadDocument).toHaveBeenCalledWith('me', 'd1');
-    expect(screen().map((x) => [x.id, x.name])).toEqual([
-      ['a', 'A'],
-      ['b', 'B'],
-      ['new', 'NEW'],
-    ]);
-    expect(lastSaved.current.map((x) => x.id)).toEqual(['a', 'b', 'new']);
-    // A list that keeps saved tabs closes no start (start-diagramming.md "When it shows").
-    expect(emptyCardDismissed('new:diagram')).toBe(false);
-  });
-
+describe('useRoomResync and the start panel', () => {
   it('closes the start of a tab that replaced every saved one, for the session only', async () => {
     api.apiLoadTabRevisioned.mockResolvedValue(null);
-    api.apiLoadDocument.mockResolvedValue({ id: 'd1', name: 'Doc', tabs: [summary('fresh', 0)] });
+    api.apiLoadItem.mockResolvedValue({ id: 'd1', name: 'Doc', tabs: [summary('fresh', 0)] });
     const { resync, screen } = setUp(null);
     await act(() => resync());
     expect(screen().map((x) => x.id)).toEqual(['fresh']);
@@ -100,54 +73,16 @@ describe('useRoomResync', () => {
     }
   });
 
-  it("takes a peer's rename of the document, keeping a rename here that is not saved yet", async () => {
-    api.apiLoadTabRevisioned.mockResolvedValue({ tab: t('a'), rev: 3 });
-    api.apiLoadDocument.mockResolvedValue({ id: 'd1', name: 'Renamed', tabs: [summary('a', 0)] });
-    const clean = setUp(null);
-    await act(() => clean.resync());
-    expect(clean.name()).toBe('Renamed');
-    expect(clean.lastSavedName.current).toBe('Renamed');
-
-    const typing = setUp(null, { shown: 'Mine', saved: 'Doc' });
-    await act(() => typing.resync());
-    expect(typing.name()).toBe('Mine');
-    // The baseline moves, so the autosave still sees 'Mine' as unsaved and writes it.
-    expect(typing.lastSavedName.current).toBe('Renamed');
-  });
-
-  it('reads the list through the share link for a visitor, and reads none for a narrowed refetch', async () => {
-    api.apiLoadDocument.mockClear();
-    api.apiLoadTabRevisioned.mockResolvedValue({ tab: t('a'), rev: 3 });
-    api.apiLoadShared.mockResolvedValue({
-      document: { id: 'd1', name: 'Doc', tabs: [summary('a', 0)] },
-      role: 'view',
-      tabId: null,
-      community: null,
+  it('closes no start when the list keeps saved tabs (start-diagramming.md "When it shows")', async () => {
+    api.apiLoadTabRevisioned.mockResolvedValue({ tab: { ...t('a'), name: 'A' }, rev: 3 });
+    api.apiLoadItem.mockResolvedValue({
+      id: 'd1',
+      name: 'Doc',
+      tabs: [summary('a', 0), summary('b', 2), summary('new', 3)],
     });
-    const visitor = setUp('CODE');
-    await act(() => visitor.resync());
-    expect(api.apiLoadShared).toHaveBeenCalledWith('CODE', 'me');
-    expect(visitor.screen().map((x) => x.id)).toEqual(['a']);
-
-    api.apiLoadShared.mockClear();
-    const narrowed = setUp('CODE');
-    await act(() => narrowed.resync({ tabIds: ['a'] }));
-    expect(api.apiLoadShared).not.toHaveBeenCalled();
-    expect(narrowed.screen().map((x) => x.id)).toEqual(['a', 'gone', 'b']);
-  });
-
-  it('leaves the list alone when it cannot be read, and does nothing when nothing could be read', async () => {
-    api.apiLoadDocument.mockRejectedValue(new Error('offline'));
-    api.apiLoadTabRevisioned.mockResolvedValue({ tab: t('a'), rev: 3 });
-    const listless = setUp(null);
-    await act(() => listless.resync());
-    expect(listless.screen().map((x) => x.id)).toEqual(['a', 'gone', 'b']);
-
-    api.apiLoadTabRevisioned.mockRejectedValue(new Error('offline'));
-    const nothing = setUp(null);
-    const before = nothing.screen();
-    await act(() => nothing.resync());
-    expect(nothing.screen()).toBe(before);
+    const { resync } = setUp(null);
+    await act(() => resync());
+    expect(emptyCardDismissed('new:diagram')).toBe(false);
   });
 });
 
@@ -158,14 +93,14 @@ describe('useRoomResync and the slide deck', () => {
 
   it('hands the stored deck on a full resync, for the owner and through a share link', async () => {
     api.apiLoadTabRevisioned.mockResolvedValue({ tab: t('a'), rev: 3 });
-    api.apiLoadDocument.mockResolvedValue({
+    api.apiLoadItem.mockResolvedValue({
       id: 'd1',
       name: 'Doc',
       tabs: [summary('a', 0)],
       presentation: deck,
     });
     const owner = vi.fn();
-    const asOwner = setUp(null, undefined, owner);
+    const asOwner = setUp(null, owner);
     await act(() => asOwner.resync());
     expect(owner).toHaveBeenCalledWith(deck);
 
@@ -176,7 +111,7 @@ describe('useRoomResync and the slide deck', () => {
       community: null,
     });
     const visitor = vi.fn();
-    const asVisitor = setUp('CODE', undefined, visitor);
+    const asVisitor = setUp('CODE', visitor);
     await act(() => asVisitor.resync());
     expect(visitor).toHaveBeenCalledWith(null);
   });
@@ -184,12 +119,12 @@ describe('useRoomResync and the slide deck', () => {
   it('leaves the deck alone on a narrowed refetch, or when the document cannot be read', async () => {
     api.apiLoadTabRevisioned.mockResolvedValue({ tab: t('a'), rev: 3 });
     const narrowed = vi.fn();
-    const scoped = setUp(null, undefined, narrowed);
+    const scoped = setUp(null, narrowed);
     await act(() => scoped.resync({ tabIds: ['a'] }));
     expect(narrowed).not.toHaveBeenCalled();
-    api.apiLoadDocument.mockRejectedValueOnce(new Error('down'));
+    api.apiLoadItem.mockRejectedValueOnce(new Error('down'));
     const failed = vi.fn();
-    const unread = setUp(null, undefined, failed);
+    const unread = setUp(null, failed);
     await act(() => unread.resync());
     expect(failed).not.toHaveBeenCalled();
   });

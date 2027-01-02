@@ -184,8 +184,9 @@ export const ACCOUNT_ROUTE: WorkspaceRoute = {
 
 const hasSignedRequest = (url: URL) => url.searchParams.has('sig');
 
-/** The pages: `/sign-in`, `/sign-up` and `/consent`, each only with a signed OAuth request in its query. */
-export const SIGN_IN_PAGE_ROUTES: readonly WorkspaceRoute[] = [
+/** The pages: `/sign-in`, `/sign-up` and `/consent`, each only with a signed OAuth request in its query. Marked
+ *  pure, so a page that imports another address from here doesn't keep this list: bundlers can't tell on their own. */
+export const SIGN_IN_PAGE_ROUTES: readonly WorkspaceRoute[] = /* @__PURE__ */ [
   '/sign-in',
   '/sign-up',
   '/consent',

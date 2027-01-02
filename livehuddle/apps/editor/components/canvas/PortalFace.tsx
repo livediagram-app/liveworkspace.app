@@ -133,7 +133,7 @@ export function PortalFace({
         block
         className="h-full w-full"
         title="Portal (not linked)"
-        description="Right-click the portal and open Portal to pick the one it leads to."
+        description="Not linked yet. Right-click the portal and open Portal to pick the one it leads to."
       >
         <div className="pointer-events-auto relative h-full w-full cursor-default">{face}</div>
       </HoverCard>
@@ -144,6 +144,7 @@ export function PortalFace({
       block
       className="h-full w-full"
       title={`Go to ${targetName ?? 'the linked portal'}`}
+      line={`Click or walk in to go to ${targetName ?? 'the linked portal'}. The link works both ways.`}
       description="Click to travel, or walk your Avatar-mode character into it. The link works both ways."
     >
       <button

@@ -98,8 +98,8 @@ type AssignActionDialogProps = {
   // retry-able error line).
   onMoveToTeam?: (teamId: string) => Promise<boolean>;
   onSubmit: (input: SaveActionInput) => void;
-  // A two-step delete inside the dialog, for an action with no popover of its own to hold one. No caller
-  // passes it today.
+  // A two-step delete inside the dialog, for an action with no popover of its own to hold one (one action
+  // of liveplanner's Action panel card).
   onDelete?: () => void;
   onClose: () => void;
 };

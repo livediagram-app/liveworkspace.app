@@ -17,6 +17,8 @@ describe('manifest', () => {
     expect(m.optional_host_permissions).toEqual(['<all_urls>']);
     // Only the sites' own pages may message it (Settings › Browser Extension asking whether it is installed).
     expect(m.externally_connectable).toEqual({ matches: hostPermissions('production') });
+    // For the page that clears the kept lists at a sign-out; the browser asks the person nothing for it.
+    expect(m.permissions).toContain('offscreen');
     expect(m.permissions).not.toContain('tabs');
     expect(m.permissions).not.toContain('cookies');
     // The side panel frames no editor, so no header is rewritten.
