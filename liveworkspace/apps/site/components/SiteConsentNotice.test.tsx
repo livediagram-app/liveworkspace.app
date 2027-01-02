@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ACCOUNT_TELEMETRY_KEY, CONSENT_PREFERENCE_KEYS } from '@/lib/consent';
+import { ACCOUNT_TELEMETRY_KEY } from '@/lib/consent';
+import { CONSENT_PREFERENCE_KEYS } from '@/lib/consent-keys';
 import { SiteConsentNotice } from './SiteConsentNotice';
 
 // The signed-in events opt-out on liveworkspace.app (Work Tracker 1946): honoured before the cookie choice is even

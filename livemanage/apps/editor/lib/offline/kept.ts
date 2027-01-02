@@ -16,7 +16,7 @@ import {
 } from '@liveworkspace/explorer/this-browser';
 import type { InboxLocalRows } from '@liveworkspace/explorer';
 import type { InboxAction } from '@liveworkspace/index-client';
-import { APP_ITEMS } from '@liveworkspace/sites';
+import type { OfflineStore } from '@liveworkspace/sites';
 import {
   indexedDbBackend,
   OfflineStoreUnavailableError,
@@ -39,7 +39,11 @@ export type KeptRecord = {
 /** Who writes in a file kept here while signed out. */
 export const NO_ACCOUNT = 'offline';
 
-let backend: OfflineBackend<KeptRecord> = indexedDbBackend(APP_ITEMS.livemanage.offlineStore);
+/** livemanage's row of the sites registry (`APP_ITEMS.livemanage.offlineStore`; kept.test.ts holds them equal), which the
+ *  Explorer deletes from in place. Named here so a page that only opens the store doesn't load every app's row. */
+export const OFFLINE_STORE: OfflineStore = { db: 'livemanage-offline', store: 'persons' };
+
+let backend: OfflineBackend<KeptRecord> = indexedDbBackend(OFFLINE_STORE);
 
 const list = thisBrowserPublisher<KeptRecord & { opens: number | null }>(
   'livemanage',
@@ -55,7 +59,7 @@ const listed = (rec: KeptRecord) => ({
 });
 
 const ids = createOfflineIds<KeptRecord>({
-  channel: APP_ITEMS.livemanage.offlineStore.db,
+  channel: OFFLINE_STORE.db,
   allRecords: () => backend.all(),
   publish: (records) => list.publish(records.map(listed)),
   isStoreUnavailable: (err) => err instanceof OfflineStoreUnavailableError,

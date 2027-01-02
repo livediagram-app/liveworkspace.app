@@ -5,7 +5,7 @@
 
 import { isSameSitePath } from '@liveworkspace/auth-client/return-path';
 import type { AppName } from '@liveworkspace/sites';
-import { arrival } from './host';
+import { arrival } from './arrival';
 import { appOrigin } from './page-app';
 
 export const ASK_KEY = 'lw-guest-ask';
