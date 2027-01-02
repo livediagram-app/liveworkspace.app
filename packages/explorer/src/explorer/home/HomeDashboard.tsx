@@ -305,6 +305,7 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
   const retry = () => {
     onHome?.('Loaded', 'Retry');
     recent.retry();
+    made.retry();
     dash.retry();
   };
   const pickFrom = (section: 'MostUsed' | 'Recent') => (seeLink: boolean) =>
@@ -318,6 +319,7 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
     openId === null &&
     !loading &&
     !failed &&
+    !made.error &&
     !dash.loading &&
     !parts.continueWith &&
     pins.length === 0 &&
@@ -510,6 +512,7 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
         <Suspense fallback={<TopSkeleton />}>
           <ContinuePanel
             continueWith={parts.continueWith}
+            onRetry={made.error ? retry : null}
             before={parts.before}
             liveOf={liveOf}
             look={
@@ -520,7 +523,7 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
                   : 'beside'
             }
             fill={inTop}
-            pinsKept={pinnedShown}
+            pinned={pinnedShown && pins.length > 0}
             editBar={editBar}
             onPick={onHome ? pickFrom('Recent') : undefined}
             className={`h-full ${ring}`}
@@ -651,12 +654,10 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
     );
   };
 
-  // With nothing to continue the row is Pinned's alone; while arranging, Continue's empty panel holds its place.
-  const alone = !loading && !parts.continueWith && !editing;
   // In the panel the two halves are equal, so a pin's tile keeps Home's shape in the narrower row (one-explorer.md "The
   // editors' panel: Home's dashboard").
   const topSpan = (name: HomeColumn) => {
-    if (single || alone) return 'col-span-12';
+    if (single) return 'col-span-12';
     if (host) return 'col-span-6';
     return name === 'main' ? 'col-span-7' : 'col-span-5';
   };
@@ -666,17 +667,15 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
       className={`grid grid-cols-12 gap-5 ${FAN_PIECE}`}
       style={fanIndex(canArrange ? 1 : 0)}
     >
-      {(['main', 'side'] as const).map((name) =>
-        name === 'main' && alone ? null : (
-          <div
-            key={name}
-            data-home-column={name}
-            className={`flex min-w-0 flex-col ${topSpan(name)}`}
-          >
-            {widget(layout[name][0]!, name, 0, true, true)}
-          </div>
-        ),
-      )}
+      {(['main', 'side'] as const).map((name) => (
+        <div
+          key={name}
+          data-home-column={name}
+          className={`flex min-w-0 flex-col ${topSpan(name)}`}
+        >
+          {widget(layout[name][0]!, name, 0, true, true)}
+        </div>
+      ))}
     </div>
   ) : null;
   const Bar = host ? LayoutBar : HomeLayoutBar;

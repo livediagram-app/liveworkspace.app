@@ -32,6 +32,7 @@ export function mergeMade<T extends { createdAt: number }>(
 type HomeNewState = {
   loading: boolean;
   error: unknown;
+  retry: () => void;
   shown: (ShownItem | ThisBrowserItem)[];
 };
 
@@ -50,5 +51,5 @@ export function useHomeNew(): HomeNewState {
   });
   const { live: local } = useThisBrowserItems();
   const shown = useMemo(() => mergeMade(made.items, local, HOME_NEW), [made.items, local]);
-  return { loading: made.loading, error: made.error, shown };
+  return { loading: made.loading, error: made.error, retry: made.retry, shown };
 }
