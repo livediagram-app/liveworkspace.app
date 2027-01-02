@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
 import { renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { forgetSpaces, saySpaces } from '@liveworkspace/ui/own-space';
 import type { TeamMember } from '@liveworkspace/api-schema/teams';
 import type { PickableMember } from '../../components/dialogs/AssignActionAssigneePicker';
+import { sayItemOwner, useAiSourceScope } from '../../components/ai/ai-source-scope';
 import { useAssigneeOptions } from './useAssigneeOptions';
+
+vi.mock('@liveworkspace/settings-ui/ai-enabled', () => ({ watchAiEnabled: vi.fn() }));
 
 const loadTeamMembers = vi.fn<(ownerId: string, teamId: string) => Promise<TeamMember[]>>();
 
@@ -173,5 +177,83 @@ describe('useAssigneeOptions', () => {
     await waitFor(() => expect(set).toHaveBeenCalled());
     const chosen = set.mock.calls.at(-1)![0] as (cur: PickableMember | null) => PickableMember;
     expect(chosen(null)).toMatchObject({ memberId: 'm2' });
+  });
+});
+
+// liveworkspace/docs/specs/003-accounts/own-space.md "Who is offered, and who is told", in every editor: an item of
+// Ada's own space, which Bea is in too.
+describe('an item in a person’s own space', () => {
+  const SPACE = 'my_ada';
+  const space = (id: string, members: number, converted = true) =>
+    saySpaces({
+      own: { id: `my_${id}`, name: 'Ada’s Space', role: 'admin', converted },
+      members,
+      alone: new Set(),
+      myWorksOf: new Set(),
+    });
+  function open(who: string, at: Partial<Args> & { inSpace?: boolean }) {
+    const { inSpace = true, ...args } = at;
+    sayItemOwner('i1', who === 'ada' ? 'ada' : '');
+    return renderHook(() => {
+      const itemTeamId = args.itemTeamId ?? null;
+      useAiSourceScope({ itemId: 'i1', teamId: itemTeamId, own: inSpace, accountId: who });
+      return useAssigneeOptions({
+        ...base,
+        teams: [],
+        ...args,
+        ownerId: who,
+        selfUserId: who,
+        itemTeamId,
+      });
+    }).result;
+  }
+  const joined = (...ids: string[]) =>
+    loadTeamMembers.mockResolvedValue(
+      ids.map((id) => ({ ...member(`m-${id}`, id, 'joined'), teamId: SPACE })),
+    );
+  beforeEach(() => joined('ada', 'bea', 'cy'));
+  afterEach(forgetSpaces);
+
+  it('offers her everyone in it, each of whom can open it', async () => {
+    space('ada', 3);
+    const bea = { userId: 'bea', name: 'Bea', email: null, teamId: SPACE, teamName: 'Ada’s Space' };
+    const options = open('ada', { assignee: bea });
+    await waitFor(() =>
+      expect(options.current.members?.map((m) => m.userId)).toEqual(['bea', 'cy']),
+    );
+    expect(loadTeamMembers).toHaveBeenCalledWith('ada', SPACE);
+    expect(options.current.memberOfItemTeam).toBe(true);
+    expect(options.current.assigneeAccess).toBe('yes');
+  });
+
+  it('offers somebody in it her and everyone else, never the people of their own space', async () => {
+    space('bea', 4);
+    const options = open('bea', {
+      itemTeamId: SPACE,
+      teams: [{ id: SPACE, name: 'Ada’s Space' }],
+    });
+    await waitFor(() =>
+      expect(options.current.members?.map((m) => m.userId)).toEqual(['ada', 'cy']),
+    );
+    expect(loadTeamMembers.mock.calls).toEqual([['bea', SPACE]]);
+  });
+
+  it('offers nobody who was removed from it', async () => {
+    space('ada', 2);
+    joined('ada', 'cy');
+    const options = open('ada', {});
+    await waitFor(() => expect(options.current.members?.map((m) => m.userId)).toEqual(['cy']));
+  });
+
+  it.each([
+    ['her, alone in it', 'ada', 'ada', 1, true, {}],
+    ['her, while it isn’t an ordinary space', 'ada', 'ada', 2, false, {}],
+    ['a visitor by a link', 'cy', 'cy', 2, true, { inSpace: false }],
+  ] as const)('offers nobody but Myself to %s', (_who, who, own, members, converted, at) => {
+    space(own, members, converted);
+    const options = open(who, at);
+    expect(options.current.members).toEqual([]);
+    expect(options.current.selfRow?.userId).toBe(who);
+    expect(loadTeamMembers).not.toHaveBeenCalled();
   });
 });

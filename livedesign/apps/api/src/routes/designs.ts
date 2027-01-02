@@ -8,7 +8,7 @@ import {
   createItemStart,
   createItemTabs,
 } from '@liveworkspace/api-core/routes/item-doors';
-import { withSpaceTold } from '@liveworkspace/api-kit/redact-item';
+import { teamsWithGrant, withSpaceTold } from '@liveworkspace/api-kit/redact-item';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import type { Tab } from '@livedesign/design';
 import { isValidTab, migrateIncomingTab } from '@livedesign/design';
@@ -297,7 +297,7 @@ export async function handleDesignRequest(ctx: DesignRouteContext): Promise<Resp
       // (docs/specs/025-community/community.md); a tab-scoped visitor
       // (docs/specs/013-workspace/tab-scoped-share-links.md) sees the other tabs locked.
       const caller = ctx.resolveOwner();
-      const reader = redactDesignForReader(d, caller, ctx.teams);
+      const reader = redactDesignForReader(d, caller, teamsWithGrant(ctx.teams, ctx.grant));
       // Its space's own read carries the post's state, for the header's Public badge after a reload.
       const seen =
         caller !== null && grant.shareCode === null
@@ -350,7 +350,11 @@ export async function handleDesignRequest(ctx: DesignRouteContext): Promise<Resp
       // An agent's tab order and folders (the MCP's change_tabs, tab-folders.md "Agents") reach them the same way.
       if (ctx.token && liveDoc && (name !== existing.name || order))
         ctx.waitUntil?.(relayDesignRename(env, id, liveDoc.name, liveDoc.tabs));
-      return json({ design: liveDoc ? redactDesignForReader(liveDoc, owner, ctx.teams) : liveDoc });
+      return json({
+        design: liveDoc
+          ? redactDesignForReader(liveDoc, owner, teamsWithGrant(ctx.teams, ctx.grant))
+          : liveDoc,
+      });
     }
   }
 

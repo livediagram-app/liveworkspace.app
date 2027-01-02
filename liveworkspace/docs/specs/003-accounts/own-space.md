@@ -55,6 +55,35 @@ null` and `personal` from an older API client, the CLI and an assistant all mean
 On the wire a person's own space stays `teamId: null` to them, as it always was, and its id to everyone else in it. So
 an installed CLI, a script and a tab opened before the change go on working, and none shows a file twice.
 
+## Who is offered, and who is told
+
+Assigning an action and mentioning somebody in a comment go by the space a file is in, a person's own like any other, by
+one rule in every app that has them:
+
+- **Who is offered.** Everyone in the space, joined or invited, but the person choosing. They are read from accounts each
+  time, for somebody who is joined to the space at that moment. In a space of one there is nobody to offer.
+- **Which space it is.** An app's answer for a file names its space to everyone in it but the person whose own it is, to
+  whom it names none. Somebody added a moment ago, whose token doesn't name the space yet, is told too: the index let them
+  in as one of its people.
+- **Who is told.** Whoever sends an email or a phone notification asks accounts who is in the space as it goes. Somebody
+  who was removed isn't offered and is told nothing new, the person the space was made for included. What they had in their
+  Inbox from it goes with their access.
+- **Who is offered nobody.** A visitor by a share link, whatever it lets them do (Viewer, Participant or Editor), a
+  guest, and somebody never in the space. The file's own answer names no space to them, and asking for its people
+  answers as for a space that doesn't exist.
+- **Once.** A comment that mentions a file's owner sends them the mention alone.
+
+A My Work that isn't converted yet works as before: a file in it offers nobody to assign or mention.
+
+| App                                    | Comments and mentions | Assigned actions           |
+| -------------------------------------- | --------------------- | -------------------------- |
+| livediagram, livedocuments, livedesign | yes                   | yes                        |
+| liveknowledge                          | yes                   | yes                        |
+| liveplanner                            | yes, cards too        | yes, cards too             |
+| livesites                              | yes, on sections      | no: comment on the section |
+| livemanage                             | no comments           | yes                        |
+| livehuddle                             | no                    | no                         |
+
 ## Guests
 
 A guest's work is in a space called My Work, `my_<guestId>`. A guest has no account, so nobody is a member of it: the

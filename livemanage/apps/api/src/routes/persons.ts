@@ -17,7 +17,7 @@ import {
   type PersonDTO,
   type PersonSummary,
 } from '@livemanage/api-schema';
-import { withSpaceTold } from '@liveworkspace/api-kit/redact-item';
+import { teamsWithGrant, withSpaceTold } from '@liveworkspace/api-kit/redact-item';
 import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { ownSpaceIdOf } from '@liveworkspace/api-schema/own-space';
 import { purgeAtHeaders } from '@liveworkspace/api-schema/trash';
@@ -89,8 +89,11 @@ async function callerOf(ctx: RouteContext, personId: string, grant: ItemGrant): 
     agent: agent?.name ?? null,
     ...(agent ? { via: agent.via } : {}),
     level,
-    team: withSpaceTold({ ownerId: grant.owner ?? '', teamId: grant.team }, personId, ctx.teams)
-      .teamId,
+    team: withSpaceTold(
+      { ownerId: grant.owner ?? '', teamId: grant.team },
+      personId,
+      teamsWithGrant(ctx.teams, grant),
+    ).teamId,
   };
 }
 

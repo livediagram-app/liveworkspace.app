@@ -144,6 +144,10 @@ No change of address: a sync is found by `my_<accountId>`, before and after.
   Taking the name is no move: no push, count, picture or Community check follows it.
 - **An answer to a person** names no space for a file in their own, its id to anyone else in it, and none to anyone
   outside `my_<id>`, since that id names a person (`redactItemForReader`). A list of someone's teams leaves their own out.
+  Who is in it is their token's claim, or the grant on the request when no share link gave it (`teamsWithGrant`), so
+  somebody added since their token was minted is told as well.
+- **A space's people** (`GET /api/teams/:id/members`, every app) go to somebody accounts has as joined to it now, whatever
+  their token says, or who entered it as its organisation's admin. Anyone else hears `404 team_not_found`.
 - **Who is told of a file** is who accounts says is in its space now. A `my_<id>` accounts has no record of is that person
   alone. While accounts can't say, nobody is told.
 - **Closing an account** in an app deletes no file there once the claim names an own space: the index does it, as it is

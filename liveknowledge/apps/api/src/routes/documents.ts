@@ -8,7 +8,7 @@ import {
   createItemStart,
   createItemTabs,
 } from '@liveworkspace/api-core/routes/item-doors';
-import { withSpaceTold } from '@liveworkspace/api-kit/redact-item';
+import { teamsWithGrant, withSpaceTold } from '@liveworkspace/api-kit/redact-item';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import { pageCount } from '@liveknowledge/document';
 import {
@@ -382,7 +382,7 @@ async function documentRequest(ctx: DocumentRouteContext): Promise<Response> {
       // (docs/specs/025-community/community.md); a tab-scoped visitor
       // (docs/specs/013-workspace/tab-scoped-share-links.md) sees the other tabs locked.
       const caller = ctx.resolveOwner();
-      const redacted = redactDocumentForReader(d, caller, ctx.teams);
+      const redacted = redactDocumentForReader(d, caller, teamsWithGrant(ctx.teams, ctx.grant));
       // A Viewer reads each page's people (its owner, verifier and approval) as stand-ins, never their ids
       // (share-roles.md "Ids a Viewer sees"). A Community visitor's pages carry no people at all.
       const see =
@@ -525,7 +525,9 @@ async function documentRequest(ctx: DocumentRouteContext): Promise<Response> {
       if (ctx.token && liveDoc && name !== existing.name)
         ctx.waitUntil?.(relayDocumentRename(env, id, liveDoc.name, liveDoc.tabs));
       return json({
-        document: liveDoc ? redactDocumentForReader(liveDoc, owner, ctx.teams) : liveDoc,
+        document: liveDoc
+          ? redactDocumentForReader(liveDoc, owner, teamsWithGrant(ctx.teams, ctx.grant))
+          : liveDoc,
       });
     }
   }

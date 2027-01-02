@@ -24,8 +24,7 @@
 // visitor always has their own code already (the one they arrived with), and
 // only the owner manages links, so nobody else needs it.
 
-import { redactItemForReader } from '@liveworkspace/api-kit/redact-item';
-import type { TeamClaim } from '@liveworkspace/auth-client';
+import { redactItemForReader, type CallerTeams } from '@liveworkspace/api-kit/redact-item';
 import { presentationForCommunity } from '@liveworkspace/api-kit/redact-item';
 import type { DocumentDTO } from './types';
 
@@ -40,7 +39,7 @@ import type { DocumentDTO } from './types';
 export const redactDocumentForReader = (
   liveDoc: DocumentDTO,
   caller: string | null,
-  teams: readonly TeamClaim[] | null | undefined,
+  teams: CallerTeams,
 ): DocumentDTO => redactItemForReader(liveDoc, caller, teams);
 
 // A Community visitor's copy (docs/specs/025-community/community.md "Viewing a post's document"), on top of the

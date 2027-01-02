@@ -55,7 +55,7 @@ import {
   snapshotRetention,
 } from '@liveworkspace/snapshots/server';
 import type { ItemTier } from '@liveworkspace/subscription';
-import { canOpen, profileOf, pusher, recipientsOf, teamPeople } from '../accounts';
+import { profileOf, pusher, recipientsOf, teamPeople } from '../accounts';
 import { appBaseUrl, catchupDueEmail, notifier, recordUrl, sendEmail } from '../email';
 import { indexService } from '../index-service';
 import { json, notFound } from '../responses';
@@ -264,9 +264,9 @@ export class PersonRoom extends DurableObject<Env> {
   /** Tells whoever keeps the file that it has been longer than usual, while they can still open it. */
   private async nudge(): Promise<void> {
     const env = this.roomEnv!;
-    const { id, name, ownerId } = this.store.head()!;
+    const { id, name, ownerId, teamId } = this.store.head()!;
     const to = (await recipientsOf(env, [ownerId], 'notifyCatchupDue')).get(ownerId);
-    if (to && (await canOpen(env, id, ownerId)))
+    if (to && (await notifier.mayRead(env, { id, ownerId, teamId }, ownerId)))
       await sendEmail(env, { ...catchupDueEmail(env, { id, name }), to });
   }
 
@@ -423,7 +423,8 @@ export class PersonRoom extends DurableObject<Env> {
       const people = given.length && teamId ? await teamPeople(env, teamId) : null;
       for (const { id: actionId, text, due, assignee } of given) {
         // Whoever can't open the file is told nothing, and no address is learned by trying.
-        if (!assignee || !(await canOpen(env, id, assignee))) continue;
+        if (!assignee || !(await notifier.mayRead(env, { id, ownerId, teamId }, assignee)))
+          continue;
         const member = people?.find((p) => p.userId === assignee);
         const item = { id, name };
         const url = recordUrl(env, id, recordId);

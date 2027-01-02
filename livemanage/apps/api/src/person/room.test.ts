@@ -5,7 +5,13 @@ import type { Env } from '../types';
 import { PersonRoom } from './room';
 import { caller, CATCHUP, OWNER, PAT, roomState } from './testing';
 
-const reach = vi.hoisted(() => ({ opens: new Set<string>() }));
+const reach = vi.hoisted(() => ({
+  /** Who the index lets in with no space in hand: by a share link they opened before. */
+  opens: new Set<string>(),
+  /** Who is in the file's space now, by accounts. */
+  space: new Set<string>(),
+  spaceRead: [] as string[],
+}));
 vi.mock('../accounts', async (original) => ({
   ...(await original<typeof import('../accounts')>()),
   profileOf: async (_env: unknown, id: string) => ({
@@ -15,10 +21,16 @@ vi.mock('../accounts', async (original) => ({
   recipientsOf: async (_env: unknown, ids: string[]) =>
     new Map(ids.map((id) => [id, `${id}@example.com`])),
   canOpen: async (_env: unknown, _item: string, id: string) => reach.opens.has(id),
-  teamPeople: async () => [
-    { id: 'm1', userId: 'user_pat', name: 'Pat', email: 'user_pat@example.com', status: 'joined' },
-    { id: 'm2', userId: 'user_owner', name: 'Olive Owner', email: null, status: 'joined' },
-  ],
+  teamPeople: async (_env: unknown, spaceId: string) => {
+    reach.spaceRead.push(spaceId);
+    return [...reach.space].map((id) => ({
+      id: `m-${id}`,
+      userId: id,
+      name: id,
+      email: `${id}@example.com`,
+      status: 'joined',
+    }));
+  },
 }));
 vi.mock('@liveworkspace/index-app', async (original) => ({
   ...(await original<typeof import('@liveworkspace/index-app')>()),
@@ -40,7 +52,8 @@ type Reply = {
 const ID = 'p1';
 const belongs = { owner: OWNER, team: 'team_1' };
 
-function world() {
+function world(team: string | null = 'team_1') {
+  const belongs = { owner: OWNER, team };
   const { state, db } = roomState(ID);
   const { settled } = holdRoomState(state);
   const mail: Mail[] = [];
@@ -81,7 +94,10 @@ function world() {
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date('2026-12-03T09:00:00Z'), toFake: ['Date'] });
-  reach.opens = new Set([OWNER, PAT]);
+  // The index lets nobody in by the space it isn't told they are in (index-service's delegate with no teams).
+  reach.opens = new Set();
+  reach.space = new Set([OWNER, PAT]);
+  reach.spaceRead = [];
   for (const level of ['info', 'warn', 'debug'] as const)
     vi.spyOn(console, level).mockImplementation(() => {});
 });
@@ -284,8 +300,44 @@ describe('an assigned action', () => {
     await w.wake();
     expect(w.mail).toEqual([]);
   });
+  // liveworkspace/docs/specs/003-accounts/own-space.md "Who is offered, and who is told".
+  describe('in its keeper’s own space', () => {
+    const SPACE = `my_${OWNER}`;
+    const give = async (to: string, by: string) => {
+      const w = world(SPACE);
+      const actions = [{ ...CATCHUP.actions[0], assignee: to }];
+      const done = await w.send(
+        'POST',
+        'records',
+        { record: { ...CATCHUP, actions } },
+        caller(by === OWNER ? 'owner' : 'edit', by),
+      );
+      expect(done.status).toBeLessThan(300);
+      vi.setSystemTime(Date.now() + 1000);
+      await w.wake();
+      return w.mail.map((m) => m.to);
+    };
+    it('tells a member, and its keeper by a member', async () => {
+      expect(await give(PAT, OWNER)).toEqual(['user_pat@example.com']);
+      // Who is in it, for the address and for whether they may open it, and no ask of the index.
+      expect(reach.spaceRead).toEqual([SPACE, SPACE]);
+      expect(await give(OWNER, PAT)).toEqual(['user_owner@example.com']);
+    });
+    it('tells nobody removed from it or never in it', async () => {
+      reach.space.delete(PAT);
+      expect(await give(PAT, OWNER)).toEqual([]);
+      expect(await give('user_eve', OWNER)).toEqual([]);
+    });
+    it('tells nobody while it is its keeper’s alone and names no space', async () => {
+      reach.space = new Set([OWNER]);
+      const w = world(null);
+      await w.send('POST', 'records', { record: CATCHUP });
+      await w.wake();
+      expect(w.mail).toEqual([]);
+    });
+  });
   it('tells nobody who can’t open the file', async () => {
-    reach.opens.delete(PAT);
+    reach.space.delete(PAT);
     expect(await given()).toEqual([]);
   });
 });
@@ -310,7 +362,7 @@ describe('what falls due', () => {
     await trashed.wake(30);
     expect(trashed.mail).toEqual([]);
 
-    reach.opens.clear();
+    reach.space.clear();
     const left = world();
     await left.send('GET', '');
     await left.wake(30);
@@ -347,7 +399,7 @@ describe('what falls due', () => {
       { kind: 'action_overdue' },
       { kind: 'email', to: { owner: true }, subject: 'Overdue', body: '{{action.text}}' },
     );
-    reach.opens.delete(PAT);
+    reach.space.delete(PAT);
     await w.send('POST', 'records', { record: CATCHUP });
     vi.setSystemTime(new Date('2026-12-11T07:00:00Z'));
     await w.send('PATCH', '', { details: { title: 'Designer' } });
@@ -377,7 +429,7 @@ describe('what falls due', () => {
         body: '{{action.text}} was due {{action.due}}',
       },
     );
-    reach.opens.delete(PAT);
+    reach.space.delete(PAT);
     await w.send('POST', 'records', { record: CATCHUP });
     await w.wake(8);
     await w.wake(1);

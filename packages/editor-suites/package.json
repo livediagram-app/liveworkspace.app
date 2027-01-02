@@ -33,6 +33,7 @@
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",
     "@liveworkspace/model-core": "workspace:*",
+    "@liveworkspace/ui": "workspace:^",
     "@liveworkspace/vitest-config": "workspace:*",
     "@liveworkspace/workbench": "workspace:*",
     "@testing-library/react": "^16.3.3",

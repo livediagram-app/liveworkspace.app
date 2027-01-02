@@ -16,6 +16,10 @@ invited, except yourself. That is exactly the Assign Action picker's rule
 who can open the design and read the thread, and a teammate on another team
 almost certainly cannot.
 
+"Team" here is whatever space the design is in, a person's own space (the one that was My Work) included: once it is an
+ordinary space and somebody else is in it, everyone in it can mention everyone else, its person too
+([Who is offered, and who is told](../../../../liveworkspace/docs/specs/003-accounts/own-space.md#who-is-offered-and-who-is-told)).
+
 - In a space **nobody else is in**, or for a **guest**, there is nobody to mention.
   Typing `@` then shows one quiet row, "Mention teammates on a team design",
   and nothing is inserted.

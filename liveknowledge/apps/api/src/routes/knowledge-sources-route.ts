@@ -4,7 +4,7 @@
 // Reading is every role's, as AI Settings is; changing is an Editor's. A change owes the room a look at its set of
 // sources (knowledge/source-work.ts), and a folder change a summary push, so the index knows which folder this
 // knowledgebase reads (`knowledgeFolder`, liveworkspace/docs/specs/004-index/knowledge-sources.md "Keeping in step").
-import { withSpaceTold } from '@liveworkspace/api-kit/redact-item';
+import { teamsWithGrant, withSpaceTold } from '@liveworkspace/api-kit/redact-item';
 import { isGuestSpace } from '@liveworkspace/api-schema/own-space';
 import type { KnowledgeSourceRow, KnowledgeSources } from '@liveknowledge/api-schema';
 import { mayReadSources } from '../knowledge/ask-source-read';
@@ -46,7 +46,12 @@ async function readKnowledgeSources(
   );
   return {
     ...settings,
-    teamId: withSpaceTold(route.document, route.ctx.resolveOwner(), route.ctx.teams).teamId ?? null,
+    teamId:
+      withSpaceTold(
+        route.document,
+        route.ctx.resolveOwner(),
+        teamsWithGrant(route.ctx.teams, route.ctx.grant),
+      ).teamId ?? null,
     items: rows
       .filter((row) => folderSeen || row.origin !== 'folder')
       .map(({ readAt, ...row }) => ({ ...row, ...(readAt ? { readAt } : {}) })),

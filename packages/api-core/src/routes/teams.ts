@@ -57,6 +57,12 @@ export function createTeamRoutes<C extends ItemRouteContext<unknown>, Client ext
 
   const inTeam = (ctx: C, owner: string, teamId: string): Promise<boolean> =>
     teamAccess.inTeam(accountsTeamReader(b.accountsOf(ctx.env)), owner, ctx.teams ?? null, teamId);
+  // Whether somebody who isn't one of its people entered the team as its organisation's admin. What `inTeam` just asked
+  // accounts is remembered, so this asks nothing more.
+  const entered = async (ctx: C, owner: string, teamId: string): Promise<boolean> =>
+    (
+      await teamAccess.teamsOf(accountsTeamReader(b.accountsOf(ctx.env)), owner, ctx.teams, teamId)
+    ).some((t) => t.id === teamId && t.via === 'organisation');
 
   return async function handleTeams(ctx: C): Promise<Response> {
     const { request, segments } = ctx;
@@ -118,13 +124,17 @@ export function createTeamRoutes<C extends ItemRouteContext<unknown>, Client ext
   }
 
   // A team's joined and invited people, for someone in it (never an API token: the people are not part of the public
-  // API). Their names are accounts' profiles; an invited person's is null until they join.
+  // API). Their names are accounts' profiles; an invited person's is null until they join. A token is as old as its last
+  // minting, so the list itself says whether the caller is still one of them (own-space.md "Who is offered, and who is
+  // told"): somebody removed hears what somebody never in it does.
   async function members(ctx: C, owner: string, teamId: string): Promise<Response> {
     // A team the caller is not in answers as missing, by name, whoever asks.
     const noTeam = () => json({ error: 'team_not_found' }, { status: 404 });
     if (ctx.token || !(await inTeam(ctx, owner, teamId))) return noTeam();
     const people = await b.teamPeople(ctx.env, teamId);
     if (!people) return noTeam();
+    const joined = people.some((p) => p.userId === owner && p.status === 'joined');
+    if (!joined && !(await entered(ctx, owner, teamId))) return noTeam();
     const list: TeamMember[] = people.map((p) => ({
       id: p.id,
       teamId,
