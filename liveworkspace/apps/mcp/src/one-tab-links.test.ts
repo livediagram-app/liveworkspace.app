@@ -11,7 +11,7 @@ import {
   wordsWithout,
   type Level,
   type World,
-} from './one-tab-kit';
+} from './testing/one-tab-kit';
 
 // The PNG renderer, which plain node cannot load.
 vi.mock('@liveworkspace/mcp-kit/render', () => ({ svgToPngBase64: async () => 'AAAA' }));

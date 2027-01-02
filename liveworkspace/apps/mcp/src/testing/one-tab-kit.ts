@@ -3,8 +3,8 @@
 // the index would give read from a test link. Not a `.test.ts` file, so vitest doesn't collect it.
 import type { DatabaseSync } from 'node:sqlite';
 import { vi } from 'vitest';
-import { appFetcher } from './app-workers';
-import type { AppId } from './apps';
+import { appFetcher } from '../app-workers';
+import type { AppId } from '../apps';
 
 type Grant = { item: string; level: string; tab: string | null; shareCode: string | null };
 type Ctx = { segments: string[]; url: URL; waitUntil?: unknown };
@@ -17,40 +17,43 @@ type Routes = {
 
 const ROUTES: Partial<Record<AppId, () => Promise<Routes>>> = {
   liveplanner: async () => ({
-    sqliteD1: (await import('../../../../liveplanner/apps/api/src/test-sqlite-d1')).sqliteD1,
-    context: (await import('../../../../liveplanner/apps/api/src/routes/test-route-context'))
+    sqliteD1: (await import('../../../../../liveplanner/apps/api/src/test-sqlite-d1')).sqliteD1,
+    context: (await import('../../../../../liveplanner/apps/api/src/routes/test-route-context'))
       .makeTestRouteContext,
-    item: (await import('../../../../liveplanner/apps/api/src/routes/projects')).handleProjects,
+    item: (await import('../../../../../liveplanner/apps/api/src/routes/projects')).handleProjects,
   }),
   livediagram: async () => ({
-    sqliteD1: (await import('../../../../livediagram/apps/api/src/test-sqlite-d1')).sqliteD1,
-    context: (await import('../../../../livediagram/apps/api/src/routes/test-route-context'))
+    sqliteD1: (await import('../../../../../livediagram/apps/api/src/test-sqlite-d1')).sqliteD1,
+    context: (await import('../../../../../livediagram/apps/api/src/routes/test-route-context'))
       .makeTestRouteContext,
-    item: (await import('../../../../livediagram/apps/api/src/routes/documents')).handleDocuments,
+    item: (await import('../../../../../livediagram/apps/api/src/routes/documents'))
+      .handleDocuments,
   }),
   livedocuments: async () => ({
-    sqliteD1: (await import('../../../../livedocuments/apps/api/src/test-sqlite-d1')).sqliteD1,
-    context: (await import('../../../../livedocuments/apps/api/src/routes/test-route-context'))
+    sqliteD1: (await import('../../../../../livedocuments/apps/api/src/test-sqlite-d1')).sqliteD1,
+    context: (await import('../../../../../livedocuments/apps/api/src/routes/test-route-context'))
       .makeTestRouteContext,
-    item: (await import('../../../../livedocuments/apps/api/src/routes/documents')).handleDocuments,
+    item: (await import('../../../../../livedocuments/apps/api/src/routes/documents'))
+      .handleDocuments,
   }),
   livedesign: async () => ({
-    sqliteD1: (await import('../../../../livedesign/apps/api/src/test-sqlite-d1')).sqliteD1,
-    context: (await import('../../../../livedesign/apps/api/src/routes/test-route-context'))
+    sqliteD1: (await import('../../../../../livedesign/apps/api/src/test-sqlite-d1')).sqliteD1,
+    context: (await import('../../../../../livedesign/apps/api/src/routes/test-route-context'))
       .makeTestRouteContext,
-    item: (await import('../../../../livedesign/apps/api/src/routes/designs')).handleDesigns,
+    item: (await import('../../../../../livedesign/apps/api/src/routes/designs')).handleDesigns,
   }),
   liveknowledge: async () => ({
-    sqliteD1: (await import('../../../../liveknowledge/apps/api/src/test-sqlite-d1')).sqliteD1,
-    context: (await import('../../../../liveknowledge/apps/api/src/routes/test-route-context'))
+    sqliteD1: (await import('../../../../../liveknowledge/apps/api/src/test-sqlite-d1')).sqliteD1,
+    context: (await import('../../../../../liveknowledge/apps/api/src/routes/test-route-context'))
       .makeTestRouteContext,
-    item: (await import('../../../../liveknowledge/apps/api/src/routes/documents')).handleDocuments,
+    item: (await import('../../../../../liveknowledge/apps/api/src/routes/documents'))
+      .handleDocuments,
   }),
   livesites: async () => ({
-    sqliteD1: (await import('../../../../livesites/apps/api/src/test-sqlite-d1')).sqliteD1,
-    context: (await import('../../../../livesites/apps/api/src/routes/test-route-context'))
+    sqliteD1: (await import('../../../../../livesites/apps/api/src/test-sqlite-d1')).sqliteD1,
+    context: (await import('../../../../../livesites/apps/api/src/routes/test-route-context'))
       .makeTestRouteContext,
-    item: (await import('../../../../livesites/apps/api/src/routes/sites')).handleSites,
+    item: (await import('../../../../../livesites/apps/api/src/routes/sites')).handleSites,
   }),
 };
 
@@ -69,7 +72,7 @@ export const OPEN = { id: 'bbbbbbbb-2222-4222-8222-bbbbbbbbbbbb', name: 'Money' 
 export const HIDDEN = { id: 'cccccccc-3333-4333-8333-cccccccccccc', name: 'Private notes' };
 export const NOWHERE = 'dddddddd-4444-4444-8444-dddddddddddd';
 const CODE = 'ONETAB22';
-const SITE = 'https://www.example.app';
+const SITE = 'https://www.example.com';
 const OWNER = 'user_ada';
 const READER = 'user_bo';
 
