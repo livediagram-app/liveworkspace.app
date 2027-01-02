@@ -12,6 +12,8 @@ describe('livemanage', () => {
       name: 'livemanage',
       url: siteUrl('livemanage.app', 'https://www.livemanage.app'),
       pitch: 'A private file for each person you work with',
+      category: 'people',
+      makes: 'Catchups · notes · reviews',
       accent: '#f5c518',
       deep: '#7d5a00',
       light: '#f7d033',

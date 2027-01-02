@@ -22,6 +22,8 @@ describe('liveknowledge', () => {
       name: 'liveknowledge',
       url: siteUrl('liveknowledge.app', 'https://www.liveknowledge.app'),
       pitch: 'A team knowledgebase, for people and for AI',
+      category: 'knowledge',
+      makes: 'Knowledgebases · pages · answers',
       accent: '#84cc16',
       deep: '#3f6212',
       light: '#a3e635',

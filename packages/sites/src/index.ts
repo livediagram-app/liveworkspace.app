@@ -1,5 +1,5 @@
 // liveworkspace's sites (liveworkspace/docs/specs/010-site/site-switcher.md): the platform first, then each app. Every
-// app's logo switcher lists them in this order, so a new app is one row here.
+// app's logo switcher lists them in this order, so a new app is one row here, which names its category.
 
 export type SiteId =
   | 'liveworkspace.app'
@@ -27,6 +27,31 @@ export type Site = {
   // WCAG AA (liveplanner's violet-500 on slate-900 is 4.1:1).
   light: string;
 };
+
+/** The categories the apps are grouped in wherever a list of them has to stay short (site-switcher.md "The list"; Work
+ *  Tracker 2202), in the order they show: the app switcher, the front door's orbit and the Explorer's Which Apps. */
+export const APP_CATEGORIES = [
+  { id: 'work', name: 'Work' },
+  { id: 'knowledge', name: 'Knowledge' },
+  { id: 'people', name: 'People' },
+] as const;
+export type AppCategoryId = (typeof APP_CATEGORIES)[number]['id'];
+
+/** An app's row: a site, plus the category it is listed in and one line of what it makes. */
+export type AppSite = Site & { category: AppCategoryId; makes: string };
+
+export type AppCategory<T> = { id: AppCategoryId; name: string; apps: readonly T[] };
+
+/** `apps` by category, in APP_CATEGORIES' order and each in the order given; a category with none is left out. */
+export function appsByCategory<T extends Pick<AppSite, 'category'>>(
+  apps: readonly T[],
+): readonly AppCategory<T>[] {
+  return APP_CATEGORIES.map(({ id, name }) => ({
+    id,
+    name,
+    apps: apps.filter((app) => app.category === id),
+  })).filter(({ apps: mine }) => mine.length > 0);
+}
 
 // Running the apps locally (the root AGENTS.md port blocks): each site's router, or the liveworkspace
 // site, takes the first port of its block, so links between the apps stay on this machine. Next
@@ -118,12 +143,14 @@ export function isStagingHost(host: string): boolean {
   return /^staging\./i.test(host);
 }
 
-export const APP_SITES: readonly Site[] = [
+export const APP_SITES: readonly AppSite[] = [
   {
     id: 'livediagram.app',
     name: 'livediagram',
     url: siteUrl('livediagram.app', 'https://www.livediagram.app'),
     pitch: 'Diagram and draw together',
+    category: 'work',
+    makes: 'Diagrams · whiteboards · mind maps',
     accent: '#0ea5e9',
     deep: '#0369a1',
     light: '#38bdf8',
@@ -133,6 +160,8 @@ export const APP_SITES: readonly Site[] = [
     name: 'liveplanner',
     url: siteUrl('liveplanner.app', 'https://www.liveplanner.app'),
     pitch: 'Plan the work together',
+    category: 'work',
+    makes: 'Boards · sheets · forms',
     accent: '#8b5cf6',
     deep: '#6d28d9',
     light: '#a78bfa',
@@ -142,6 +171,8 @@ export const APP_SITES: readonly Site[] = [
     name: 'livedocuments',
     url: siteUrl('livedocuments.app', 'https://www.livedocuments.app'),
     pitch: 'Write and present together',
+    category: 'knowledge',
+    makes: 'Articles · slides · infographics',
     accent: '#f59e0b',
     deep: '#b45309',
     light: '#fbbf24',
@@ -151,6 +182,8 @@ export const APP_SITES: readonly Site[] = [
     name: 'livedesign',
     url: siteUrl('livedesign.app', 'https://www.livedesign.app'),
     pitch: 'Design logos, wireframes, photos and 3D models together',
+    category: 'work',
+    makes: 'Logos · wireframes · photos · 3D',
     accent: '#f43f5e',
     deep: '#be123c',
     light: '#fb7185',
@@ -160,6 +193,8 @@ export const APP_SITES: readonly Site[] = [
     name: 'livehuddle',
     url: siteUrl('livehuddle.app', 'https://www.livehuddle.app'),
     pitch: 'Meet up in shared Spaces',
+    category: 'people',
+    makes: 'Spaces · rooms · calls',
     accent: '#10b981',
     deep: '#047857',
     light: '#34d399',
@@ -169,6 +204,8 @@ export const APP_SITES: readonly Site[] = [
     name: 'liveknowledge',
     url: siteUrl('liveknowledge.app', 'https://www.liveknowledge.app'),
     pitch: 'A team knowledgebase, for people and for AI',
+    category: 'knowledge',
+    makes: 'Knowledgebases · pages · answers',
     accent: '#84cc16',
     deep: '#3f6212',
     light: '#a3e635',
@@ -178,6 +215,8 @@ export const APP_SITES: readonly Site[] = [
     name: 'livesites',
     url: siteUrl('livesites.app', 'https://www.livesites.app'),
     pitch: 'Build and publish websites from your work',
+    category: 'knowledge',
+    makes: 'Sites · pages · publishing',
     accent: '#06b6d4',
     deep: '#155e75',
     light: '#22d3ee',
@@ -187,6 +226,8 @@ export const APP_SITES: readonly Site[] = [
     name: 'livemanage',
     url: siteUrl('livemanage.app', 'https://www.livemanage.app'),
     pitch: 'A private file for each person you work with',
+    category: 'people',
+    makes: 'Catchups · notes · reviews',
     accent: '#f5c518',
     deep: '#7d5a00',
     light: '#f7d033',
@@ -200,9 +241,9 @@ export const LIST_PLACES = ['header', 'switcher', 'footer', 'elsewhere'] as cons
 export type ListPlace = (typeof LIST_PLACES)[number];
 
 /** The apps kept out of some places on staging and in production, and which: the one switch for it. Such an app works in
- *  full and every other place lists it. Showing livesites in these three is this row's removal. */
+ *  full and every other place lists it. Showing livesites in these two is this row's removal. */
 export const HIDDEN_PLACES: Partial<Record<SiteId, readonly ListPlace[]>> = {
-  'livesites.app': ['header', 'switcher', 'footer'],
+  'livesites.app': ['header', 'footer'],
 };
 
 /** The environment a build or Worker is for: `NEXT_PUBLIC_DEPLOY_ENV` (a site's build) or `DEPLOY_ENV` (a Worker's
@@ -231,7 +272,7 @@ export function heldIn(
 export function listedAppSites(
   place: ListPlace,
   environment: string | undefined = DEPLOY_ENV,
-): readonly Site[] {
+): readonly AppSite[] {
   return APP_SITES.filter((site) => !heldIn(site, place, environment));
 }
 
@@ -239,10 +280,10 @@ export function listedAppSites(
 // integrating-an-app.md "Registered before launch"): accounts, the index, media and telemetry accept them, and no list a
 // person sees reads this, so they show nowhere yet. Launch moves the row into APP_SITES. None today: livehuddle's
 // launched (livehuddle/docs/specs/005-project-roadmap/build-plan.md step 8).
-export const HELD_APP_SITES: readonly Site[] = [];
+export const HELD_APP_SITES: readonly AppSite[] = [];
 
 /** Every app the platform's services accept: the listed ones and the held ones. Never for a list people see. */
-export const REGISTERED_APP_SITES: readonly Site[] = [...APP_SITES, ...HELD_APP_SITES];
+export const REGISTERED_APP_SITES: readonly AppSite[] = [...APP_SITES, ...HELD_APP_SITES];
 
 export const SITES: readonly Site[] = [PLATFORM_SITE, ...APP_SITES];
 
