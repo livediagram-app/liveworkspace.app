@@ -12,7 +12,12 @@ Spec: [one-explorer.md "Offline, a Space"](../one-explorer.md#offline-a-space) a
   refusing a cycle, `moveThisBrowserItem`), the folder tree helpers (`localChildren`, `localPath`, `isLocalWithin`)
   and the sync-place notes (`noteSyncPlace`, `readSyncPlaces`, `dropSyncPlace`).
 - `packages/explorer/src/explorer/ThisBrowser.tsx`: the hooks and rows Home, the Trash and the panel share
-  (`useThisBrowserSpace`, for visibility, is in `this-browser-space/space.ts`).
+  (`useThisBrowserSpace`, for visibility, is in `this-browser-space/space.ts`). `LocalRow` and the Archive's row wear
+  `LOCAL_ROW` (`src/ui/classes.ts`): hover tint and focus outline on the row, their link marked `data-row-open`. An
+  arrived one (`data-arrived`) wears `explorer.css`'s wash, no ring (`local-row-edges.test.tsx`).
+- `packages/explorer/src/explorer/LocalPreview.tsx`: the app's logo (`BrandGlyph`, no request) where no drawing is
+  kept, and `OfflineMark`, which `LocalItemPreview` puts on a drawing and, with `mark`, on a logo nothing beside says
+  is Offline.
 - `packages/explorer/src/explorer/ThisBrowserPane.tsx`: the view (`/explorer/offline`), from its own chunk
   (`lazy-panes.ts`). Its empty folder and empty root are the shared `EmptyPane` (`explorer/EmptyPane.tsx`), with New
   from `ThisBrowserHost.create` and the quiet links (Delete Folder, Go to My Work) as its children.

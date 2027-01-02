@@ -195,9 +195,9 @@ for clarity); "Browser Storage" renamed to "Offline" by the owner on 2026-11-19,
 from "This Browser" to "Offline" too. A canvas is **kept Offline**, never "Local Only" or "Local Browser". "Offline Mode" stays the name of the feature, and code may say `offline` and `thisBrowser`.
 
 Wherever a canvas kept Offline shows a picture (the editors' Current card, Home's cards and tile, the panel's
-cards, rows' squares), the picture is the **offline art** (`LocalPreview`), never a pill laid over it (owner,
-2026-11-17): a browser window holding the item, a crossed-out cloud on its corner, in the app's accent; a row's small
-square draws the same as one glyph. Screen readers still hear "Offline" with it. Rows and lines that carry no
+cards, rows' squares) and the app keeps no drawing of it, the picture is the **app's logo** (`LocalPreview`) on a soft
+wash of its accent (owner, 2027-01-01), never a pill laid over it. A small crossed-out cloud is on its corner only
+where nothing else beside it says Offline. Screen readers still hear "Offline" with it. Rows and lines that carry no
 picture keep the pill.
 
 ## Names in a sentence
