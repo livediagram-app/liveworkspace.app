@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RegistryCore } from './registry-core';
+import { SiteRegistry } from './site-registry';
 import { nodeRegistrySql, testRegistry } from './testing';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -320,4 +321,10 @@ describe('the site registry', () => {
     await core.trash('s2');
     expect(core.site('s2')?.state).toBe('unpublished');
   });
+});
+
+it('the Durable Object answers every method the api calls on it', () => {
+  const { api } = testRegistry();
+  const missing = Object.keys(api).filter((m) => !(m in SiteRegistry.prototype));
+  expect(missing).toEqual([]);
 });

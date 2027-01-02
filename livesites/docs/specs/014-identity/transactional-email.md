@@ -34,6 +34,8 @@ livesites sends the rest, two kinds:
 1. **Account deleted**: after a user deletes their account (spec: account
    self-deletion), a confirmation that their livesites data and their
    liveworkspace account are gone.
+2. **Site held, taken down or restored**: to the site's owner, once for each, sent again daily until it goes
+   ([Abuse](../040-publishing/abuse.md) "What its owner is emailed").
 
 [Account settings & email notifications](profile-and-email-notifications.md) adds a further opt-out
 notification, **someone joined my site**, read from the person's
@@ -41,13 +43,13 @@ notification, **someone joined my site**, read from the person's
 
 **Notifications (same gate + best-effort `ctx.waitUntil` contract):**
 
-2. **Milestone** (#6, opt-out `notifyMilestones`): a celebration when an owner's
+3. **Milestone** (#6, opt-out `notifyMilestones`): a celebration when an owner's
    design count reaches 10, fired on a genuine create. Claimed once per account
    from the accounts Worker before it is sent (`claimMilestone`, milestone
    `milestone`), which dedups a burst of saves across isolates.
    **First share** (opt-out `notifyMilestones`) is the same, claimed as
    `firstShare` when an owner makes their first share link.
-3. **New comment** (#1, opt-out `notifyComments`): when someone other than the
+4. **New comment** (#1, opt-out `notifyComments`): when someone other than the
    owner comments on a site (either comment path), the owner is emailed
    **immediately** (no cron). Never includes the comment text. On the tab save
    it counts only the saver's own new comments: a save can carry a peer's
@@ -56,9 +58,9 @@ notification, **someone joined my site**, read from the person's
    every new comment reached the owner as a mention email (which quotes it), this one is not
    sent. Whenever a mention email did not go, this one does
    ([Comment mentions](../012-collaboration/comment-mentions.md) "The email").
-4. **Action assigned** (opt-out `notifyActionAssigned`): a teammate assigned
+5. **Action assigned** (opt-out `notifyActionAssigned`): a teammate assigned
    the recipient an action ([Assigned actions](../012-collaboration/assigned-actions.md)).
-5. **Mentioned** (opt-out `notifyMentions`): a teammate @-mentioned the
+6. **Mentioned** (opt-out `notifyMentions`): a teammate @-mentioned the
    recipient in a comment ([Comment mentions](../012-collaboration/comment-mentions.md)). Unlike the owner's new-comment email it
    quotes the comment (the first 280 characters): the recipient was named in
    it, and the site is in their own team's library.

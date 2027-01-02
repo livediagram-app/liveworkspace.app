@@ -34,6 +34,29 @@ describe('where the site stands', () => {
   });
 });
 
+describe('an unpublished site', () => {
+  it('says its address is kept, and once it is released that it was', () => {
+    const line = (over: object) =>
+      overviewWords(liveStatus({ state: 'unpublished', ...over }), Date.now(), false).line;
+    expect(line({})).toBe('Off the web. Its address is kept for 30 days.');
+    expect(line({ address: null })).toBe('Off the web. Its address was released after 30 days.');
+  });
+
+  it('stops promising 30 days once they are up, though nothing has released the address yet', () => {
+    const day = 24 * 60 * 60 * 1000;
+    const unpublishedAt = Date.parse('2026-12-01T10:00:00Z');
+    const status = liveStatus({
+      state: 'unpublished',
+      addressReleasesAt: unpublishedAt + 30 * day,
+    });
+    const at = (days: number) => overviewWords(status, unpublishedAt + days * day, false).line;
+    expect(at(29)).toBe('Off the web. Its address is kept for 30 days.');
+    expect(at(31)).toBe(
+      'Off the web. Its address is still yours until it is released, and publishing again uses it.',
+    );
+  });
+});
+
 describe('numbers', () => {
   it('words sizes and times', () => {
     expect(formatBytes(900)).toBe('900 bytes');

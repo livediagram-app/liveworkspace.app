@@ -32,6 +32,7 @@ import type {
   StandingGrant,
 } from '@liveworkspace/index-app';
 import type { ConnectedTabWrite } from '@liveworkspace/index-client';
+import type { Cleared } from './publish/clear-published';
 import type { Env } from './types';
 
 // The source side of a copy, and whether it went through the site's open Community post's link.
@@ -65,6 +66,8 @@ type SiteRoomClient = {
   // The published site's counts (docs/specs/040-publishing/site-dashboard.md): the host's totals, a Contact form's
   // answer sent on, and both as tables for the data export.
   recordVisits(pages: unknown[]): Promise<void>;
+  // Its published files deleted, 30 days after it was unpublished (publish/clear-published.ts).
+  clearPublished(): Promise<Cleared>;
   noteAnswer(section: string): Promise<void>;
   exportTables(): Promise<ExportTablesResult>;
   // Whether the site holds this tab (a workbench ticket's check).
@@ -142,6 +145,7 @@ export function siteRoom(env: Pick<Env, 'SITE_ROOM'>, siteId: string): SiteRoomC
     importFile: (file) => room.importFile(siteId, file),
     exportComments: () => room.exportComments(siteId),
     recordVisits: (pages) => room.recordVisits(siteId, pages),
+    clearPublished: () => room.clearPublished(siteId),
     noteAnswer: (section) => room.noteAnswer(siteId, section),
     exportTables: () => room.exportTables(siteId),
     hasTab: (tabId) => room.hasTab(siteId, tabId),
@@ -185,6 +189,7 @@ type SiteRoomRpc = {
   importFile(siteId: string, file: SiteFileImport): Promise<void>;
   exportComments(siteId: string): Promise<ExportCommentsResult>;
   recordVisits(siteId: string, pages: unknown[]): Promise<void>;
+  clearPublished(siteId: string): Promise<Cleared>;
   noteAnswer(siteId: string, section: string): Promise<void>;
   exportTables(siteId: string): Promise<ExportTablesResult>;
   hasTab(siteId: string, tabId: string): Promise<boolean>;

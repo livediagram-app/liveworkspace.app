@@ -39,7 +39,10 @@ import type { ConnectedTabWrite } from '@liveworkspace/index-client';
 import { exportSiteComments } from './site-comments';
 import { answerSiteRequest, isSiteCreate, type RouteIdentity } from './site-route';
 import type { SiteRoom } from './site-room';
-import { ensureSchema, noteWrite } from './site-room-content';
+import { ensureSchema, noteWrite, planUpkeep } from './site-room-content';
+import { clearPublished, type Cleared } from '../publish/clear-published';
+import { siteRegistry } from '../publish/site-registry';
+import type { RegistryApi } from '../publish/publish-service';
 import type { AccessLevel } from '@livesites/api-schema';
 import { getParticipant } from '../accounts/profiles';
 import {
@@ -232,12 +235,34 @@ function countsOf(room: SiteRoom, siteId: string) {
   return room.visits;
 }
 
+/** Deletes the published files of a site long unpublished. A room with nothing stored has only the files to go. */
+export async function clearPublishedFiles(room: SiteRoom, siteId: string): Promise<Cleared> {
+  room.bindSite(siteId);
+  const stored = room.storedSchema();
+  if (stored) ensureSchema(room);
+  const env = room.requireEnv();
+  const registry = siteRegistry(env) as unknown as RegistryApi | null;
+  if (!registry || !env.SITES_BUCKET) return 'kept';
+  const done = await clearPublished(siteId, {
+    registry,
+    bucket: env.SITES_BUCKET,
+    db: stored ? env.SITE_DB : null,
+  });
+  // An open editor's Publish panel offers no Roll Back to what has gone.
+  if (done === 'cleared') env.PUBLISH_CHANGED?.();
+  return done;
+}
+
 export async function recordVisits(
   room: SiteRoom,
   siteId: string,
   pages: unknown[],
 ): Promise<void> {
-  countsOf(room, siteId)?.record(pages);
+  const counts = countsOf(room, siteId);
+  if (!counts) return;
+  counts.record(pages);
+  // What is kept is dropped in time by the daily upkeep, so a site with counts always has one coming.
+  planUpkeep(room);
 }
 
 export async function noteAnswer(room: SiteRoom, siteId: string, section: string): Promise<void> {

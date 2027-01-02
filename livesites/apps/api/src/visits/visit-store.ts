@@ -96,6 +96,11 @@ export function visitStore(sql: VisitSql, now: () => number = Date.now) {
   };
 
   return {
+    /** Drops the days past KEEP_DAYS: the room's daily upkeep, so they go from a site nobody visits too. */
+    dropOld(): void {
+      sql.once(() => sweep(today()));
+    },
+
     /** Adds the host's totals to the days'. What is not the host's shape is left out. */
     record(pages: readonly unknown[]): void {
       const day = today();
