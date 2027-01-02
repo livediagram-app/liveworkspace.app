@@ -68,9 +68,9 @@ one rule in every app that has them:
 - **Who is told.** Whoever sends an email or a phone notification asks accounts who is in the space as it goes. Somebody
   who was removed isn't offered and is told nothing new, the person the space was made for included. What they had in their
   Inbox from it goes with their access.
-- **Who never learns of it.** A visitor by a share link, whatever it lets them do (Viewer, Participant or Editor), a guest,
-  and somebody never in the space are not told which space a file is in or who is in it. Asking for its people answers as
-  for a space that doesn't exist.
+- **Who is offered nobody.** A visitor by a share link, whatever it lets them do (Viewer, Participant or Editor), a
+  guest, and somebody never in the space. The file's own answer names no space to them, and asking for its people
+  answers as for a space that doesn't exist.
 - **Once.** A comment that mentions a file's owner sends them the mention alone.
 
 A My Work that isn't converted yet works as before: a file in it offers nobody to assign or mention.
