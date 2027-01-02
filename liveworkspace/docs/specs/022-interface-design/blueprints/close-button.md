@@ -10,8 +10,8 @@ each product's `@<product>/ui` and the Explorer's `ui/Dialog.tsx`, which re-expo
 - Props: `onClick`, `label` ("Close" unless given), `tone` (`light`, the default, or `dark` over a dark bar).
 - `size-11 rounded-full`, the lucide X at 18 px. The light well is `bg-slate-900/[0.055]` (hover `/10`, pressed
   `/15`), dark mode `bg-white/[0.08]` (hover `/[0.14]`, pressed `/20`); text slate-700, dark slate-200. The dark tone
-  is `bg-white/10` (hover `/20`, pressed `/25`) in white. `focus-visible:outline-brand-600` (dark mode brand-400,
-  [The focus ring](../focus-ring.md)), `cursor-pointer`,
+  is `bg-white/10` (hover `/20`, pressed `/25`) in white, its focus outline white. The light tones'
+  is `focus-visible:outline-brand-600` (dark mode brand-400, [The focus ring](../focus-ring.md)). `cursor-pointer`,
   `motion-reduce:transition-none`. `data-dialog-close` marks it.
 - Wrapped in the shared `Tooltip` with its label.
 - Closes through `useDialogDismiss()` (a phone sheet slides out first); `useDialogInline()` (a dialog drawn in Tools)
