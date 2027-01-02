@@ -263,6 +263,20 @@ describe('The X on the Dashboard’s Upgrade to Pro', () => {
     ).toBeTruthy();
   });
 
+  it('moves focus only once the card is gone, so the page never scrolls to where the heading was', async () => {
+    open(MY_WORK);
+    await region();
+    const cardThere: boolean[] = [];
+    const focus = HTMLElement.prototype.focus;
+    vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement) {
+      if (this.tagName === 'H2') cardThere.push(gone() !== null);
+      focus.call(this);
+    });
+    await removeIt();
+    expect(cardThere).toEqual([false]);
+    vi.restoreAllMocks();
+  });
+
   it('moves focus to the page’s heading when the card was the only widget', async () => {
     const layouts = readSpaceLayouts({ personal: { columns: [[], [], ['pro']], at: 1 } });
     open(MY_WORK, { spaceLayouts: { layouts, save: vi.fn(async () => true) } });

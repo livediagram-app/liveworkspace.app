@@ -2,11 +2,15 @@
 // Pro"): the next widget's heading, in the page's order, else the one before, else the page's own heading, so it is
 // never lost with the button that was pressed.
 
-/** `first`: the widget the eye meets next whatever the page's order says (the top of a phone's default stack). */
+import { flushSync } from 'react-dom';
+
+/** `remove` takes the widget off, and runs first: focus scrolls to its target, which must already be where it will stay.
+ *  `first`: the widget the eye meets next whatever the page's order says (the top of a phone's default stack). */
 export function focusAfterWidget(
   grid: HTMLElement | null,
   id: string,
-  first: string | null = null,
+  first: string | null,
+  remove: () => void,
 ): void {
   const all = [...(grid?.querySelectorAll<HTMLElement>('[data-space-widget]') ?? [])];
   const at = all.findIndex((w) => w.dataset.spaceWidget === id);
@@ -15,6 +19,7 @@ export function focusAfterWidget(
     ...all.slice(at + 1),
     ...all.slice(0, Math.max(at, 0)).reverse(),
   ];
+  flushSync(remove);
   const heading =
     next.map((w) => w.querySelector<HTMLElement>('h2')).find(Boolean) ??
     document.querySelector<HTMLElement>('h1');

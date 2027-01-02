@@ -361,8 +361,9 @@ export function SpaceDashboard({ team }: { team: string | null }) {
 
   // Upgrade to Pro's own X: gone and saved at once, outside Edit Layout.
   const removePro = () => {
-    focusAfterWidget(grid.current, 'pro', narrow && stack ? 'changed' : null);
-    layoutState.update((c) => removeIn(c, 'pro'));
+    focusAfterWidget(grid.current, 'pro', narrow && stack ? 'changed' : null, () =>
+      layoutState.update((c) => removeIn(c, 'pro')),
+    );
     onWorkspace?.('Widget.Removed');
     setAnnounce(
       `${CARD_NAMES.pro} removed. To bring it back, choose Edit Layout${narrow ? ' on a wider screen' : ''}, then Add Widget.`,
