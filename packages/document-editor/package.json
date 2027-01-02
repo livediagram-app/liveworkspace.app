@@ -150,9 +150,9 @@
     "@liveworkspace/trusted-types": "workspace:*",
     "@liveworkspace/ui": "workspace:*",
     "@liveworkspace/workbench": "workspace:*",
-    "prosemirror-model": "^1.25.13",
+    "prosemirror-model": "^1.26.0",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.44.4"
+    "prosemirror-view": "^1.45.0"
   },
   "devDependencies": {
     "@liveworkspace/oxlint-config": "workspace:*",
@@ -166,7 +166,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
     "next": "^16.5.2",
-    "oxlint": "^1.98.0",
+    "oxlint": "^1.99.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.1.2",

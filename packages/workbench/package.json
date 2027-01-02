@@ -1492,9 +1492,9 @@
     "@liveworkspace/trusted-types": "workspace:*",
     "@liveworkspace/ui": "workspace:*",
     "onnxruntime-web": "1.31.1",
-    "prosemirror-model": "^1.25.13",
+    "prosemirror-model": "^1.26.0",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.44.4"
+    "prosemirror-view": "^1.45.0"
   },
   "devDependencies": {
     "@liveworkspace/document-model": "workspace:^",
@@ -1508,7 +1508,7 @@
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.3.0",
     "next": "^16.5.2",
-    "oxlint": "^1.98.0",
+    "oxlint": "^1.99.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.1.2",
