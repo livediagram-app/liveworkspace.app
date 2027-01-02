@@ -25,7 +25,10 @@ const person = {
 };
 
 function setup(over: Partial<Bindings> = {}) {
-  const teamPeople = vi.fn(async (): Promise<unknown> => [person, { ...person, color: 'red' }]);
+  const teamPeople = vi.fn(async (): Promise<unknown> => [
+    person,
+    { ...person, userId: 'user_ana', color: 'red' },
+  ]);
   const notice = vi.fn(async (_ctx: Ctx, id: string, owner: string) =>
     id === 'team2' ? null : new Response(`${id} ${owner}`),
   );
@@ -152,6 +155,36 @@ describe('a team’s people', () => {
     expect(teamPeople).not.toHaveBeenCalled();
     teamPeople.mockResolvedValue(null);
     expect(await answered(await ask('teams/team1/members'))).toEqual(refused);
+  });
+
+  // liveworkspace/docs/specs/003-accounts/own-space.md "Who is offered, and who is told".
+  it('are for whoever is joined to it now, whatever their token says', async () => {
+    const { ask, teamPeople } = setup();
+    const refused = [404, '{"error":"team_not_found"}'];
+    const own = 'my_user_ana';
+    const ana = { ...person, userId: 'user_ana' };
+    const asks: [string, Partial<Ctx>][] = [
+      // A member, by a token from before they were removed.
+      ['team1', {}],
+      // Whoever the space was made for: by that token, and by one that names no space of their own since.
+      [own, { teams: [team(own, { own: true })] as never }],
+      [own, { teams: [] }],
+    ];
+    for (const [id, who] of asks) {
+      teamPeople.mockResolvedValue([person, ana]);
+      expect((await ask(`teams/${id}/members`, who)).status).toBe(200);
+      for (const people of [[person], [person, { ...ana, status: 'invited' }]]) {
+        teamPeople.mockResolvedValue(people);
+        expect(await answered(await ask(`teams/${id}/members`, who))).toEqual(refused);
+      }
+    }
+  });
+
+  it('are for an admin of its organisation who entered it without being one of them', async () => {
+    const { ask, teamPeople } = setup();
+    teamPeople.mockResolvedValue([person]);
+    const teams = [team('team1', { via: 'organisation' })] as never;
+    expect((await ask('teams/team1/members', { teams })).status).toBe(200);
   });
 
   it('are nobody’s at a path that names no team', async () => {
