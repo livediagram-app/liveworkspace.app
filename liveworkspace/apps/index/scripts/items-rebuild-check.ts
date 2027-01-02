@@ -1,5 +1,5 @@
 // What an items rebuild (migrations/0009_items_livehuddle.sql, 0026_items_liveknowledge.sql, 0045_items_livesites.sql,
-// 0054_items_files.sql)
+// 0054_items_livemanage.sql, 0055_items_files.sql)
 // must leave unchanged, read from an index database:
 // every table's rows (a count and a SHA-256 of them in key order), its columns, foreign keys and CHECKs, and every
 // index's SQL (liveworkspace/docs/specs/004-index/blueprints/items.md "Rebuilding items"). The migration test and the
@@ -11,7 +11,7 @@ export const REBUILD_MIGRATION = '0009_items_livehuddle.sql';
 
 // The newest rebuild, the one the rehearsal CLI (items-rebuild-counts.ts) runs: uploaded files. It carries whatever
 // references items when it runs (items-files-migration.test.ts checks), so it has no table list here.
-export const LATEST_REBUILD_MIGRATION = '0054_items_files.sql';
+export const LATEST_REBUILD_MIGRATION = '0055_items_files.sql';
 
 // Whether an items table's CREATE already lets the newest rebuild's rows in, so there is nothing left to rehearse. It
 // looks for what that migration adds, never what an earlier one did: every production export has those.

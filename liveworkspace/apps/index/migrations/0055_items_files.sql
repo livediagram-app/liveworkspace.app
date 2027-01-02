@@ -1,19 +1,20 @@
 -- Files in the Explorer (liveworkspace/docs/specs/006-media/files.md, liveworkspace/docs/specs/004-index/blueprints/items.md
 -- "Rebuilding items"): `items.app` takes `liveworkspace` and `items.kind` takes `file`. SQLite can't change a CHECK in
--- place, so `items` is rebuilt with the same columns, rows and indexes, the way 0045_items_livesites.sql did it.
+-- place, so `items` is rebuilt with the same columns, rows and indexes, the way 0054_items_livemanage.sql did it.
 --
 -- `items` is the parent of 33 tables that cascade on delete, directly or through another of them:
 -- access_requests, approvals, automation_notices, collab_actions, collab_form_reads, collab_forms,
 -- collab_suggestions, collab_thread_people, collab_threads, diagram_sends, events, item_courses, item_updates,
--- knowledge_sends, opens, pins, plan_sends, share_links, share_passwords, share_sign_in, shared_with,
--- site_sources, use_days, webhooks, approval_people, connections, item_calls, item_course_audience,
--- item_course_learners, item_course_sign_offs, item_update_people, webhook_deliveries, item_call_invites.
+-- knowledge_sends, opens, pins, plan_sends, share_links, share_passwords, share_sign_in, shared_with, site_sources,
+-- use_days, webhooks, approval_people, connections, item_calls, item_course_audience, item_course_learners,
+-- item_course_sign_offs, item_update_people, webhook_deliveries, item_call_invites.
 -- D1 keeps foreign keys on inside a migration, so each child's rows are copied aside into a plain table (no keys,
 -- nothing references it), the children are dropped leaf first, `items` is rebuilt, and the children are made again with
--- the DDL they have today and refilled from the copies, parents before children. Every statement is one plain INSERT ...
--- SELECT or DDL: no compound SELECT, no bound parameters. Indexes (and pins' trigger) are made after each refill. D1 runs
--- the file as one transaction: all of it or none. The file was made from the schema every earlier migration leaves, so it
--- carries every table that references items today; items-files-migration.test.ts checks it does.
+-- the DDL they have today (columns a later ALTER TABLE added kept last, where they are) and refilled from the copies,
+-- parents before children. Every statement is one plain INSERT ... SELECT or DDL: no compound SELECT, no bound
+-- parameters. Indexes (and pins' trigger) are made after each refill. D1 runs the file as one transaction: all of it or
+-- none. The file was made from the schema every earlier migration leaves, 0054's included (each child's CREATE TABLE as
+-- SQLite keeps it), so it carries every table that references items today; items-files-migration.test.ts checks it does.
 --
 -- Every table that doesn't reference items is left alone. No row changes. The code before this one reads the result as it
 -- read what was there. Rehearse on a copy of production before this deploys (items.md "Rebuilding items":
@@ -90,14 +91,15 @@ DROP TABLE automation_notices;
 DROP TABLE approvals;
 DROP TABLE access_requests;
 
--- 3. Rebuild items. Nothing references it now, so dropping the old one cascades nowhere; its own reference to folders
+-- 3. Rebuild items with the wider CHECKs. Nothing references it now, so its drop touches no other row. Everything else
 -- is unchanged.
 CREATE TABLE items_next (
   id           TEXT    PRIMARY KEY,
   app          TEXT    NOT NULL CHECK (app IN ('livediagram', 'liveplanner', 'livedocuments', 'livedesign',
-                                               'livehuddle', 'liveknowledge', 'livesites', 'liveworkspace')),
+                                               'livehuddle', 'liveknowledge', 'livesites', 'livemanage',
+                                               'liveworkspace')),
   kind         TEXT    NOT NULL CHECK (kind IN ('canvas', 'plan', 'document', 'design', 'space', 'knowledgebase',
-                                               'site', 'file')),
+                                               'site', 'person', 'file')),
   owner_id     TEXT    NOT NULL,
   team_id      TEXT    NULL,
   scope        TEXT    NOT NULL,
@@ -116,12 +118,11 @@ CREATE TABLE items_next (
   -- The updated_at the empty clean-up last moved it to the Trash for: restored unchanged, it is not moved again.
   empty_swept_for INTEGER NULL
 , archived_at INTEGER NULL, content_at INTEGER NULL, purge_at INTEGER NULL, made_by TEXT);
-INSERT INTO items_next (
-    id, app, kind, owner_id, team_id, scope, folder_id, title, source, intent, summary, created_at, updated_at,
-    trashed_at, trash_reason, empty_swept_for, archived_at, content_at, purge_at, made_by)
-  SELECT
-    id, app, kind, owner_id, team_id, scope, folder_id, title, source, intent, summary, created_at, updated_at,
-    trashed_at, trash_reason, empty_swept_for, archived_at, content_at, purge_at, made_by
+INSERT INTO items_next (id, app, kind, owner_id, team_id, scope, folder_id, title, source, intent, summary,
+                        created_at, updated_at, trashed_at, trash_reason, empty_swept_for, archived_at, content_at,
+                        purge_at, made_by)
+  SELECT id, app, kind, owner_id, team_id, scope, folder_id, title, source, intent, summary, created_at, updated_at,
+         trashed_at, trash_reason, empty_swept_for, archived_at, content_at, purge_at, made_by
   FROM items;
 DROP TABLE items;
 ALTER TABLE items_next RENAME TO items;
@@ -159,10 +160,9 @@ CREATE TABLE access_requests (
   -- The share link a grant made (no key: a deleted link leaves the row as it was).
   share_code     TEXT    NULL
 );
-INSERT INTO access_requests (
-    id, item_id, requester_id, requester_name, note, state, asked_at, emailed_at, closed_at, share_code)
-  SELECT
-    id, item_id, requester_id, requester_name, note, state, asked_at, emailed_at, closed_at, share_code
+INSERT INTO access_requests (id, item_id, requester_id, requester_name, note, state, asked_at, emailed_at, closed_at,
+                             share_code)
+  SELECT id, item_id, requester_id, requester_name, note, state, asked_at, emailed_at, closed_at, share_code
   FROM aside_access_requests;
 CREATE UNIQUE INDEX access_requests_person_item ON access_requests (requester_id, item_id);
 CREATE INDEX access_requests_item ON access_requests (item_id, state, asked_at DESC);
@@ -184,10 +184,8 @@ CREATE TABLE approvals (
   -- When it was approved (the last approval) or cancelled.
   closed_at    INTEGER NULL
 );
-INSERT INTO approvals (
-    id, item_id, requested_by, note, due_day, snapshot_id, state, created_at, closed_at)
-  SELECT
-    id, item_id, requested_by, note, due_day, snapshot_id, state, created_at, closed_at
+INSERT INTO approvals (id, item_id, requested_by, note, due_day, snapshot_id, state, created_at, closed_at)
+  SELECT id, item_id, requested_by, note, due_day, snapshot_id, state, created_at, closed_at
   FROM aside_approvals;
 CREATE INDEX approvals_item ON approvals (item_id, created_at DESC);
 CREATE UNIQUE INDEX approvals_open ON approvals (item_id) WHERE state = 'open';
@@ -202,10 +200,8 @@ CREATE TABLE automation_notices (
   text      TEXT    NOT NULL,
   at        INTEGER NOT NULL
 );
-INSERT INTO automation_notices (
-    id, person_id, app, item_id, rule, text, at)
-  SELECT
-    id, person_id, app, item_id, rule, text, at
+INSERT INTO automation_notices (id, person_id, app, item_id, rule, text, at)
+  SELECT id, person_id, app, item_id, rule, text, at
   FROM aside_automation_notices;
 CREATE INDEX automation_notices_person ON automation_notices (person_id, at DESC);
 
@@ -230,12 +226,11 @@ CREATE TABLE collab_actions (
   updated_at    INTEGER NOT NULL, due TEXT,
   PRIMARY KEY (app, item_id, tab_id, element_id, action_id)
 );
-INSERT INTO collab_actions (
-    app, item_id, tab_id, tab_name, element_id, action_id, element_label, name, description, status, assignee_id,
-    assignee_name, assigner_id, assigner_name, team_id, card, created_at, updated_at, due)
-  SELECT
-    app, item_id, tab_id, tab_name, element_id, action_id, element_label, name, description, status, assignee_id,
-    assignee_name, assigner_id, assigner_name, team_id, card, created_at, updated_at, due
+INSERT INTO collab_actions (app, item_id, tab_id, tab_name, element_id, action_id, element_label, name, description,
+                            status, assignee_id, assignee_name, assigner_id, assigner_name, team_id, card, created_at,
+                            updated_at, due)
+  SELECT app, item_id, tab_id, tab_name, element_id, action_id, element_label, name, description, status, assignee_id,
+         assignee_name, assigner_id, assigner_name, team_id, card, created_at, updated_at, due
   FROM aside_collab_actions;
 CREATE INDEX collab_actions_item ON collab_actions (item_id, tab_id);
 CREATE INDEX collab_actions_assignee ON collab_actions (assignee_id, status, updated_at DESC);
@@ -248,10 +243,8 @@ CREATE TABLE collab_form_reads (
   seen      INTEGER NOT NULL,
   PRIMARY KEY (person_id, item_id, tab_id)
 );
-INSERT INTO collab_form_reads (
-    person_id, item_id, tab_id, seen)
-  SELECT
-    person_id, item_id, tab_id, seen
+INSERT INTO collab_form_reads (person_id, item_id, tab_id, seen)
+  SELECT person_id, item_id, tab_id, seen
   FROM aside_collab_form_reads;
 CREATE INDEX collab_form_reads_item ON collab_form_reads (item_id);
 
@@ -267,10 +260,8 @@ CREATE TABLE collab_forms (
   code         TEXT    NULL,
   PRIMARY KEY (item_id, tab_id)
 );
-INSERT INTO collab_forms (
-    app, item_id, tab_id, heading, board_tab_id, responses, latest_at, code)
-  SELECT
-    app, item_id, tab_id, heading, board_tab_id, responses, latest_at, code
+INSERT INTO collab_forms (app, item_id, tab_id, heading, board_tab_id, responses, latest_at, code)
+  SELECT app, item_id, tab_id, heading, board_tab_id, responses, latest_at, code
   FROM aside_collab_forms;
 CREATE UNIQUE INDEX collab_forms_code ON collab_forms (code) WHERE code IS NOT NULL;
 
@@ -289,12 +280,10 @@ CREATE TABLE collab_suggestions (
   created_at    INTEGER NOT NULL,
   PRIMARY KEY (app, item_id, tab_id, suggestion_id)
 );
-INSERT INTO collab_suggestions (
-    app, item_id, tab_id, tab_name, suggestion_id, owner_id, agent, reason, kind, before_text, after_text,
-    created_at)
-  SELECT
-    app, item_id, tab_id, tab_name, suggestion_id, owner_id, agent, reason, kind, before_text, after_text,
-    created_at
+INSERT INTO collab_suggestions (app, item_id, tab_id, tab_name, suggestion_id, owner_id, agent, reason, kind,
+                                before_text, after_text, created_at)
+  SELECT app, item_id, tab_id, tab_name, suggestion_id, owner_id, agent, reason, kind, before_text, after_text,
+         created_at
   FROM aside_collab_suggestions;
 CREATE INDEX collab_suggestions_owner ON collab_suggestions (owner_id, created_at DESC);
 CREATE INDEX collab_suggestions_item ON collab_suggestions (item_id, owner_id, created_at DESC);
@@ -307,10 +296,8 @@ CREATE TABLE collab_thread_people (
   person_id  TEXT NOT NULL,
   PRIMARY KEY (person_id, app, item_id, tab_id, element_id)
 );
-INSERT INTO collab_thread_people (
-    app, item_id, tab_id, element_id, person_id)
-  SELECT
-    app, item_id, tab_id, element_id, person_id
+INSERT INTO collab_thread_people (app, item_id, tab_id, element_id, person_id)
+  SELECT app, item_id, tab_id, element_id, person_id
   FROM aside_collab_thread_people;
 CREATE INDEX collab_thread_people_item ON collab_thread_people (item_id, tab_id);
 
@@ -333,14 +320,12 @@ CREATE TABLE collab_threads (
   latest_at           INTEGER NOT NULL, latest_author_id TEXT NULL, mentioned_by TEXT NOT NULL DEFAULT '{}', latest_agent TEXT, ai_state TEXT NOT NULL DEFAULT '' CHECK (ai_state IN ('', 'quiet', 'ask')),
   PRIMARY KEY (app, item_id, tab_id, element_id)
 );
-INSERT INTO collab_threads (
-    app, item_id, tab_id, tab_name, element_id, element_label, resolved, comment_count, participant_ids,
-    mentioned_ids, latest_text, latest_author_name, latest_author_color, card, first_at, latest_at,
-    latest_author_id, mentioned_by, latest_agent, ai_state)
-  SELECT
-    app, item_id, tab_id, tab_name, element_id, element_label, resolved, comment_count, participant_ids,
-    mentioned_ids, latest_text, latest_author_name, latest_author_color, card, first_at, latest_at,
-    latest_author_id, mentioned_by, latest_agent, ai_state
+INSERT INTO collab_threads (app, item_id, tab_id, tab_name, element_id, element_label, resolved, comment_count,
+                            participant_ids, mentioned_ids, latest_text, latest_author_name, latest_author_color,
+                            card, first_at, latest_at, latest_author_id, mentioned_by, latest_agent, ai_state)
+  SELECT app, item_id, tab_id, tab_name, element_id, element_label, resolved, comment_count, participant_ids,
+         mentioned_ids, latest_text, latest_author_name, latest_author_color, card, first_at, latest_at,
+         latest_author_id, mentioned_by, latest_agent, ai_state
   FROM aside_collab_threads;
 CREATE INDEX collab_threads_item ON collab_threads (item_id, tab_id, resolved, latest_at DESC);
 
@@ -352,10 +337,8 @@ CREATE TABLE diagram_sends (
   diagram_tab_id TEXT    NOT NULL,
   at             INTEGER NOT NULL
 );
-INSERT INTO diagram_sends (
-    id, source_id, ref, diagram_id, diagram_tab_id, at)
-  SELECT
-    id, source_id, ref, diagram_id, diagram_tab_id, at
+INSERT INTO diagram_sends (id, source_id, ref, diagram_id, diagram_tab_id, at)
+  SELECT id, source_id, ref, diagram_id, diagram_tab_id, at
   FROM aside_diagram_sends;
 CREATE INDEX diagram_sends_source ON diagram_sends (source_id, at DESC);
 CREATE INDEX diagram_sends_diagram ON diagram_sends (diagram_id);
@@ -372,10 +355,8 @@ CREATE TABLE events (
   detail      TEXT,
   occurred_at INTEGER NOT NULL
 );
-INSERT INTO events (
-    id, app, item_id, actor_id, actor_name, type, title, detail, occurred_at)
-  SELECT
-    id, app, item_id, actor_id, actor_name, type, title, detail, occurred_at
+INSERT INTO events (id, app, item_id, actor_id, actor_name, type, title, detail, occurred_at)
+  SELECT id, app, item_id, actor_id, actor_name, type, title, detail, occurred_at
   FROM aside_events;
 CREATE INDEX events_item ON events (item_id, occurred_at DESC, id DESC);
 CREATE INDEX events_actor ON events (actor_id);
@@ -394,10 +375,8 @@ CREATE TABLE item_courses (
   asked_at  INTEGER NOT NULL, description TEXT,
   PRIMARY KEY (item_id, course_id)
 );
-INSERT INTO item_courses (
-    item_id, course_id, app, title, steps, due_at, audience, asked_by, asked_at, description)
-  SELECT
-    item_id, course_id, app, title, steps, due_at, audience, asked_by, asked_at, description
+INSERT INTO item_courses (item_id, course_id, app, title, steps, due_at, audience, asked_by, asked_at, description)
+  SELECT item_id, course_id, app, title, steps, due_at, audience, asked_by, asked_at, description
   FROM aside_item_courses;
 
 CREATE TABLE item_updates (
@@ -414,10 +393,9 @@ CREATE TABLE item_updates (
   latest_at   INTEGER NOT NULL,
   PRIMARY KEY (item_id, update_id)
 );
-INSERT INTO item_updates (
-    item_id, update_id, app, tab_id, tab_name, kinds, actors, actor_count, count, first_at, latest_at)
-  SELECT
-    item_id, update_id, app, tab_id, tab_name, kinds, actors, actor_count, count, first_at, latest_at
+INSERT INTO item_updates (item_id, update_id, app, tab_id, tab_name, kinds, actors, actor_count, count, first_at,
+                          latest_at)
+  SELECT item_id, update_id, app, tab_id, tab_name, kinds, actors, actor_count, count, first_at, latest_at
   FROM aside_item_updates;
 CREATE INDEX item_updates_latest ON item_updates (latest_at);
 
@@ -432,10 +410,8 @@ CREATE TABLE knowledge_sends (
   place_link    TEXT    NOT NULL,
   at            INTEGER NOT NULL
 );
-INSERT INTO knowledge_sends (
-    id, source_id, source_tab_id, elements, kb_id, page_id, page_title, place_link, at)
-  SELECT
-    id, source_id, source_tab_id, elements, kb_id, page_id, page_title, place_link, at
+INSERT INTO knowledge_sends (id, source_id, source_tab_id, elements, kb_id, page_id, page_title, place_link, at)
+  SELECT id, source_id, source_tab_id, elements, kb_id, page_id, page_title, place_link, at
   FROM aside_knowledge_sends;
 CREATE INDEX knowledge_sends_source ON knowledge_sends (source_id, at DESC);
 CREATE INDEX knowledge_sends_kb ON knowledge_sends (kb_id, at DESC);
@@ -447,10 +423,8 @@ CREATE TABLE opens (
   hidden         INTEGER NOT NULL DEFAULT 0 CHECK (hidden IN (0, 1)),
   PRIMARY KEY (person_id, item_id)
 );
-INSERT INTO opens (
-    person_id, item_id, last_opened_at, hidden)
-  SELECT
-    person_id, item_id, last_opened_at, hidden
+INSERT INTO opens (person_id, item_id, last_opened_at, hidden)
+  SELECT person_id, item_id, last_opened_at, hidden
   FROM aside_opens;
 CREATE INDEX opens_recent ON opens (person_id, last_opened_at DESC, item_id DESC) WHERE hidden = 0;
 CREATE INDEX opens_item ON opens (item_id);
@@ -462,10 +436,8 @@ CREATE TABLE pins (
   pinned_at INTEGER NOT NULL,
   PRIMARY KEY (person_id, item_id)
 );
-INSERT INTO pins (
-    person_id, item_id, position, pinned_at)
-  SELECT
-    person_id, item_id, position, pinned_at
+INSERT INTO pins (person_id, item_id, position, pinned_at)
+  SELECT person_id, item_id, position, pinned_at
   FROM aside_pins;
 CREATE INDEX pins_person ON pins (person_id, position);
 CREATE TRIGGER pins_max BEFORE INSERT ON pins
@@ -488,10 +460,9 @@ CREATE TABLE plan_sends (
   at          INTEGER NOT NULL,
   updated_at  INTEGER NOT NULL
 );
-INSERT INTO plan_sends (
-    id, source_id, ref, kind, plan_id, card_id, card_title, column_name, done, gone, at, updated_at)
-  SELECT
-    id, source_id, ref, kind, plan_id, card_id, card_title, column_name, done, gone, at, updated_at
+INSERT INTO plan_sends (id, source_id, ref, kind, plan_id, card_id, card_title, column_name, done, gone, at,
+                        updated_at)
+  SELECT id, source_id, ref, kind, plan_id, card_id, card_title, column_name, done, gone, at, updated_at
   FROM aside_plan_sends;
 CREATE INDEX plan_sends_source ON plan_sends (source_id, at DESC);
 CREATE INDEX plan_sends_card ON plan_sends (plan_id, card_id);
@@ -508,10 +479,8 @@ CREATE TABLE share_links (
   -- opens nothing, as if closed.
   public     INTEGER NOT NULL DEFAULT 0 CHECK (public IN (0, 1))
 , site_id TEXT NULL);
-INSERT INTO share_links (
-    code, item_id, level, tab_id, expiry, expires_at, created_at, public, site_id)
-  SELECT
-    code, item_id, level, tab_id, expiry, expires_at, created_at, public, site_id
+INSERT INTO share_links (code, item_id, level, tab_id, expiry, expires_at, created_at, public, site_id)
+  SELECT code, item_id, level, tab_id, expiry, expires_at, created_at, public, site_id
   FROM aside_share_links;
 CREATE INDEX share_links_item ON share_links (item_id, created_at);
 CREATE INDEX share_links_expires ON share_links (expires_at) WHERE expires_at IS NOT NULL;
@@ -521,10 +490,8 @@ CREATE TABLE share_passwords (
   hash       TEXT    NOT NULL,
   updated_at INTEGER NOT NULL
 );
-INSERT INTO share_passwords (
-    item_id, hash, updated_at)
-  SELECT
-    item_id, hash, updated_at
+INSERT INTO share_passwords (item_id, hash, updated_at)
+  SELECT item_id, hash, updated_at
   FROM aside_share_passwords;
 
 CREATE TABLE share_sign_in (
@@ -533,10 +500,8 @@ CREATE TABLE share_sign_in (
   domains         TEXT    NULL,
   updated_at      INTEGER NOT NULL
 );
-INSERT INTO share_sign_in (
-    item_id, require_account, domains, updated_at)
-  SELECT
-    item_id, require_account, domains, updated_at
+INSERT INTO share_sign_in (item_id, require_account, domains, updated_at)
+  SELECT item_id, require_account, domains, updated_at
   FROM aside_share_sign_in;
 
 CREATE TABLE shared_with (
@@ -546,10 +511,8 @@ CREATE TABLE shared_with (
   last_seen  INTEGER NOT NULL,
   PRIMARY KEY (person_id, item_id)
 );
-INSERT INTO shared_with (
-    person_id, item_id, share_code, last_seen)
-  SELECT
-    person_id, item_id, share_code, last_seen
+INSERT INTO shared_with (person_id, item_id, share_code, last_seen)
+  SELECT person_id, item_id, share_code, last_seen
   FROM aside_shared_with;
 CREATE INDEX shared_with_person_seen ON shared_with (person_id, last_seen DESC, item_id DESC);
 CREATE INDEX shared_with_item_code ON shared_with (item_id, share_code);
@@ -562,10 +525,8 @@ CREATE TABLE site_sources (
   chain_at  INTEGER NULL,
   PRIMARY KEY (site_id, source_id, person_id)
 ) WITHOUT ROWID;
-INSERT INTO site_sources (
-    site_id, source_id, person_id, chain, chain_at)
-  SELECT
-    site_id, source_id, person_id, chain, chain_at
+INSERT INTO site_sources (site_id, source_id, person_id, chain, chain_at)
+  SELECT site_id, source_id, person_id, chain, chain_at
   FROM aside_site_sources;
 CREATE INDEX site_sources_source ON site_sources (source_id);
 CREATE INDEX site_sources_person ON site_sources (person_id);
@@ -578,10 +539,8 @@ CREATE TABLE use_days (
   opens     INTEGER NOT NULL DEFAULT 1,
   PRIMARY KEY (person_id, item_id, day)
 );
-INSERT INTO use_days (
-    person_id, item_id, day, opens)
-  SELECT
-    person_id, item_id, day, opens
+INSERT INTO use_days (person_id, item_id, day, opens)
+  SELECT person_id, item_id, day, opens
   FROM aside_use_days;
 CREATE INDEX use_days_person_day ON use_days (person_id, day);
 CREATE INDEX use_days_item ON use_days (item_id);
@@ -603,12 +562,10 @@ CREATE TABLE webhooks (
   -- Deliveries given up in a row; 20 pauses it.
   failures      INTEGER NOT NULL DEFAULT 0
 );
-INSERT INTO webhooks (
-    id, item_id, kind, name, url_sealed, host, secret_sealed, events, who, created_by, created_at, paused_at,
-    paused_reason, failures)
-  SELECT
-    id, item_id, kind, name, url_sealed, host, secret_sealed, events, who, created_by, created_at, paused_at,
-    paused_reason, failures
+INSERT INTO webhooks (id, item_id, kind, name, url_sealed, host, secret_sealed, events, who, created_by, created_at,
+                      paused_at, paused_reason, failures)
+  SELECT id, item_id, kind, name, url_sealed, host, secret_sealed, events, who, created_by, created_at, paused_at,
+         paused_reason, failures
   FROM aside_webhooks;
 CREATE INDEX webhooks_item_live ON webhooks (item_id) WHERE paused_at IS NULL;
 CREATE INDEX webhooks_item ON webhooks (item_id, created_at);
@@ -625,10 +582,8 @@ CREATE TABLE approval_people (
   decided_at  INTEGER NULL,
   PRIMARY KEY (approval_id, person_id)
 );
-INSERT INTO approval_people (
-    approval_id, person_id, position, decision, note, decided_at)
-  SELECT
-    approval_id, person_id, position, decision, note, decided_at
+INSERT INTO approval_people (approval_id, person_id, position, decision, note, decided_at)
+  SELECT approval_id, person_id, position, decision, note, decided_at
   FROM aside_approval_people;
 CREATE INDEX approval_people_person ON approval_people (person_id);
 
@@ -650,10 +605,9 @@ CREATE TABLE connections (
   -- When the host app said the tab is in; still null an hour on, the sweep takes it and its pass back (IDX27).
   confirmed_at   INTEGER NULL
 , linked INTEGER NOT NULL DEFAULT 0);
-INSERT INTO connections (
-    id, host_item_id, host_tab_id, target_item_id, share_code, pair_id, created_at, confirmed_at, linked)
-  SELECT
-    id, host_item_id, host_tab_id, target_item_id, share_code, pair_id, created_at, confirmed_at, linked
+INSERT INTO connections (id, host_item_id, host_tab_id, target_item_id, share_code, pair_id, created_at, confirmed_at,
+                         linked)
+  SELECT id, host_item_id, host_tab_id, target_item_id, share_code, pair_id, created_at, confirmed_at, linked
   FROM aside_connections;
 CREATE INDEX connections_host ON connections (host_item_id, host_tab_id);
 CREATE INDEX connections_target ON connections (target_item_id);
@@ -680,12 +634,10 @@ CREATE TABLE item_calls (
   chosen          INTEGER NOT NULL DEFAULT 0,
   made            INTEGER NOT NULL DEFAULT 0
 );
-INSERT INTO item_calls (
-    id, item_id, space_id, host_id, share_code, people, names, started_at, live_at, ended_at, summary_item_id,
-    summary_link, summary_title, plan_id, updated_at, chosen, made)
-  SELECT
-    id, item_id, space_id, host_id, share_code, people, names, started_at, live_at, ended_at, summary_item_id,
-    summary_link, summary_title, plan_id, updated_at, chosen, made
+INSERT INTO item_calls (id, item_id, space_id, host_id, share_code, people, names, started_at, live_at, ended_at,
+                        summary_item_id, summary_link, summary_title, plan_id, updated_at, chosen, made)
+  SELECT id, item_id, space_id, host_id, share_code, people, names, started_at, live_at, ended_at, summary_item_id,
+         summary_link, summary_title, plan_id, updated_at, chosen, made
   FROM aside_item_calls;
 CREATE INDEX item_calls_item ON item_calls (item_id, started_at DESC);
 CREATE INDEX item_calls_space ON item_calls (space_id, started_at DESC);
@@ -700,10 +652,8 @@ CREATE TABLE item_course_audience (
   PRIMARY KEY (member, item_id, course_id),
   FOREIGN KEY (item_id, course_id) REFERENCES item_courses (item_id, course_id) ON DELETE CASCADE
 );
-INSERT INTO item_course_audience (
-    member, item_id, course_id, asked_at)
-  SELECT
-    member, item_id, course_id, asked_at
+INSERT INTO item_course_audience (member, item_id, course_id, asked_at)
+  SELECT member, item_id, course_id, asked_at
   FROM aside_item_course_audience;
 CREATE INDEX item_course_audience_asked ON item_course_audience (member, asked_at DESC);
 CREATE INDEX item_course_audience_course ON item_course_audience (item_id, course_id);
@@ -719,10 +669,8 @@ CREATE TABLE item_course_learners (
   PRIMARY KEY (item_id, course_id, person_id),
   FOREIGN KEY (item_id, course_id) REFERENCES item_courses (item_id, course_id) ON DELETE CASCADE
 );
-INSERT INTO item_course_learners (
-    item_id, course_id, person_id, done, total, started_at, passed_at)
-  SELECT
-    item_id, course_id, person_id, done, total, started_at, passed_at
+INSERT INTO item_course_learners (item_id, course_id, person_id, done, total, started_at, passed_at)
+  SELECT item_id, course_id, person_id, done, total, started_at, passed_at
   FROM aside_item_course_learners;
 CREATE INDEX item_course_learners_person ON item_course_learners (person_id);
 
@@ -739,10 +687,9 @@ CREATE TABLE item_course_sign_offs (
   PRIMARY KEY (item_id, course_id, question_id, learner_id),
   FOREIGN KEY (item_id, course_id) REFERENCES item_courses (item_id, course_id) ON DELETE CASCADE
 );
-INSERT INTO item_course_sign_offs (
-    item_id, course_id, question_id, learner_id, step_id, learner_name, signer_id, what, asked_at)
-  SELECT
-    item_id, course_id, question_id, learner_id, step_id, learner_name, signer_id, what, asked_at
+INSERT INTO item_course_sign_offs (item_id, course_id, question_id, learner_id, step_id, learner_name, signer_id,
+                                   what, asked_at)
+  SELECT item_id, course_id, question_id, learner_id, step_id, learner_name, signer_id, what, asked_at
   FROM aside_item_course_sign_offs;
 CREATE INDEX item_course_sign_offs_signer ON item_course_sign_offs (signer_id, asked_at DESC);
 CREATE INDEX item_course_sign_offs_learner ON item_course_sign_offs (learner_id);
@@ -755,10 +702,8 @@ CREATE TABLE item_update_people (
   PRIMARY KEY (person_id, item_id, update_id),
   FOREIGN KEY (item_id, update_id) REFERENCES item_updates (item_id, update_id) ON DELETE CASCADE
 );
-INSERT INTO item_update_people (
-    person_id, item_id, update_id, latest_at)
-  SELECT
-    person_id, item_id, update_id, latest_at
+INSERT INTO item_update_people (person_id, item_id, update_id, latest_at)
+  SELECT person_id, item_id, update_id, latest_at
   FROM aside_item_update_people;
 CREATE INDEX item_update_people_latest ON item_update_people (person_id, latest_at DESC);
 CREATE INDEX item_update_people_update ON item_update_people (item_id, update_id);
@@ -783,12 +728,10 @@ CREATE TABLE webhook_deliveries (
   last_at      INTEGER,
   UNIQUE (webhook_id, event_id)
 );
-INSERT INTO webhook_deliveries (
-    id, webhook_id, event_id, type, app, item_id, title, actor_id, actor_name, detail, occurred_at, state,
-    attempts, next_at, status, error, last_at)
-  SELECT
-    id, webhook_id, event_id, type, app, item_id, title, actor_id, actor_name, detail, occurred_at, state,
-    attempts, next_at, status, error, last_at
+INSERT INTO webhook_deliveries (id, webhook_id, event_id, type, app, item_id, title, actor_id, actor_name, detail,
+                                occurred_at, state, attempts, next_at, status, error, last_at)
+  SELECT id, webhook_id, event_id, type, app, item_id, title, actor_id, actor_name, detail, occurred_at, state,
+         attempts, next_at, status, error, last_at
   FROM aside_webhook_deliveries;
 CREATE INDEX webhook_deliveries_due ON webhook_deliveries (next_at) WHERE state = 'pending';
 CREATE INDEX webhook_deliveries_webhook ON webhook_deliveries (webhook_id, state, id);
@@ -800,10 +743,8 @@ CREATE TABLE item_call_invites (
   by_name   TEXT    NOT NULL,
   at        INTEGER NOT NULL
 );
-INSERT INTO item_call_invites (
-    id, call_id, person_id, by_name, at)
-  SELECT
-    id, call_id, person_id, by_name, at
+INSERT INTO item_call_invites (id, call_id, person_id, by_name, at)
+  SELECT id, call_id, person_id, by_name, at
   FROM aside_item_call_invites;
 CREATE INDEX item_call_invites_person ON item_call_invites (person_id, at DESC);
 
