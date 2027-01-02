@@ -133,20 +133,20 @@ describe('spaceHostsOf', () => {
 });
 
 describe('a space’s tabs', () => {
-  it('gives My Work its Files, Dashboard, Assets and Trash, Assets unfolding to Images', async () => {
+  it('gives My Work its Files, Dashboard, Assets and Vault, each folder unfolding to its tabs', async () => {
     // Something in the Trash: its tab shows (Work Tracker 1716).
     const index = createFakeIndex({
       items: [makeItem(1, { trashedAt: Date.now() - 1000 }), makeItem(2)],
     });
     const onNavigate = page({ kind: 'all' }, () => ({ gallery: galleryHost([]) }), index);
     await screen.findByRole('tab', { name: 'Trash' });
-    // The folded Assets folder's kinds are inert, out of reach until it opens.
+    // A folded folder's tabs are inert, out of reach until it opens.
     const tabs = screen.getAllByRole('tab').filter((t) => !t.closest('[inert]'));
     expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual([
       'files',
       'dashboard',
       'assets',
-      'trash',
+      'vault',
     ]);
     expect(screen.getByRole('heading', { level: 1, name: 'My Work' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: /Files/ }).getAttribute('aria-selected')).toBe('true');
@@ -155,6 +155,7 @@ describe('a space’s tabs', () => {
     expect(onNavigate).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('tab', { name: 'Images' }));
     expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'gallery' }, '/explorer/images');
+    fireEvent.click(screen.getByRole('tab', { name: 'Vault' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Trash' }));
     expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'trash' }, '/explorer/trash');
     // No Library or Trash rows in the sidebar: they are the space's tabs.
@@ -167,7 +168,7 @@ describe('a space’s tabs', () => {
     page({ kind: 'all' }, () => ({}));
     const tabs = await screen.findAllByRole('tab');
     expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual(['files', 'dashboard']);
-    expect(document.querySelector('[data-assets-folder]')).toBeNull();
+    expect(document.querySelector('[data-row-folder="assets"]')).toBeNull();
   });
   it('keeps the space’s row lit on its Assets tab', async () => {
     const walkthroughs: WalkthroughsHost = {

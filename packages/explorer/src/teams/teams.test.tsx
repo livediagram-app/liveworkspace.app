@@ -157,7 +157,9 @@ describe('a team’s view', () => {
     expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual([
       'files',
       'dashboard',
+      'vault',
       'trash',
+      'admin',
       'people',
       'audit',
     ]);
@@ -174,7 +176,9 @@ describe('a team’s view', () => {
     expect(screen.getAllByRole('tab').map((t) => t.getAttribute('data-space-tab'))).toEqual([
       'files',
       'dashboard',
+      'vault',
       'trash',
+      'admin',
       'people',
     ]);
   });
@@ -252,13 +256,19 @@ describe('a team’s view', () => {
       { kind: 'team', id: 't1', tab: 'files' },
       '/explorer/team?id=t1&tab=files',
     );
+    // Right of it is Vault's chip, which unfolds and opens nothing; the Trash is beside it.
+    const before = onNavigate.mock.calls.length;
     fireEvent.keyDown(screen.getByRole('tab', { name: /Dashboard/ }), { key: 'ArrowRight' });
+    expect(onNavigate.mock.calls.length).toBe(before);
+    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Vault' }));
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Vault' }), { key: 'ArrowRight' });
     // The Trash is the team's Trash view, at its own address.
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'trash', team: 't1' },
       '/explorer/trash?team=t1',
     );
     fireEvent.keyDown(screen.getByRole('tab', { name: /Trash/ }), { key: 'ArrowLeft' });
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Vault' }), { key: 'ArrowLeft' });
     expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'team', id: 't1' }, '/explorer/team?id=t1');
   });
 

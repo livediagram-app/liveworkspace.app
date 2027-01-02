@@ -56,11 +56,13 @@ const tabNames = () =>
     .map((tab) => tab.getAttribute('data-space-tab'));
 
 describe('My Work’s Usage tab', () => {
-  it('stands after Trash and opens its own address', async () => {
+  it('stands in the Admin folder, after Trash’s, and opens its own address', async () => {
     const onNavigate = open({ kind: 'all' });
     const usage = await screen.findByRole('tab', { name: 'Usage' });
     // After the Trash, which shows only while it holds something (Work Tracker 1716): here it holds nothing.
-    expect(tabNames().slice(-2)).toEqual(['dashboard', 'usage']);
+    expect(tabNames().slice(-3)).toEqual(['dashboard', 'admin', 'usage']);
+    fireEvent.click(screen.getByRole('tab', { name: 'Admin' }));
+    expect(usage.closest('[inert]')).toBeNull();
     fireEvent.click(usage);
     expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'usage' }, '/explorer/usage');
   });

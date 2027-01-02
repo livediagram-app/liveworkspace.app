@@ -27,9 +27,10 @@ async function showMyWorkFiles(page: Page): Promise<void> {
   await expect(page.getByRole('tab', { name: FILES_TAB })).toHaveAttribute('aria-selected', 'true');
 }
 
-// My Work's Trash is a tab of My Work's page (one-explorer.md "A space's tabs").
+// My Work's Trash is a tab of My Work's page, in its Vault folder (one-explorer.md "The row's folders").
 async function showMyWorkTrash(page: Page): Promise<void> {
   await showView(page, 'My Work');
+  await page.getByRole('tab', { name: 'Vault', exact: true }).click();
   await page.getByRole('tab', { name: 'Trash', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Trash', exact: true })).toHaveAttribute(
     'aria-selected',
