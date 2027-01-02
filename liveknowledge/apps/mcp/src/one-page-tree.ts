@@ -46,3 +46,26 @@ export async function treeOrOnePage(
     };
   }
 }
+
+/** `read` of the page named. A link to one page is refused its page by title (the api reads it by id alone), so a
+ *  title that is that one page's is read again by its id. */
+export async function pageOrOnlyPage<T>(
+  api: ApiClient,
+  documentId: string,
+  ref: string,
+  read: (page: string) => Promise<T>,
+): Promise<T> {
+  try {
+    return await read(ref);
+  } catch (refused) {
+    if (!(refused instanceof ApiError) || refused.status !== 404 || refused.code !== 'not_found')
+      throw refused;
+    const tree = await treeOrOnePage(api, documentId, undefined, () =>
+      api.json<KnowledgePagesResponse>(knowledgePath(documentId, 'pages')),
+    ).catch(() => null);
+    const [only, ...others] = tree?.pages ?? [];
+    if (!only || others.length > 0 || only.tab === ref || key(only.title) !== key(ref))
+      throw refused;
+    return read(only.tab);
+  }
+}

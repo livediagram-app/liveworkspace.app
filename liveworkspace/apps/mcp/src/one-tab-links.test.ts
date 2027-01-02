@@ -328,6 +328,7 @@ describe('one page in liveknowledge', () => {
       for (const [name, args] of [
         ['list_pages', { under: OPEN.name }],
         ['read_page', { page: OPEN.id }],
+        ['read_page', { page: OPEN.name }],
         ['search_pages', { query: OPEN.name }],
         ['list_page_comments', { page: OPEN.id }],
         ['list_threads', {}],

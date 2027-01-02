@@ -33,7 +33,7 @@ import {
 } from '@liveknowledge/agent-verbs';
 import { knowledgeApi } from './knowledge-client';
 import { changeNext } from './change-next';
-import { treeOrOnePage } from './one-page-tree';
+import { pageOrOnlyPage, treeOrOnePage } from './one-page-tree';
 import { pageRowNamed } from './page-named';
 import { registerTool } from './tool-annotations';
 import { textResult } from './tool-helpers';
@@ -147,8 +147,10 @@ export function registerKnowledgeReadTools(server: McpServer, env: Env): void {
       maxChars: String(args.max_chars ?? READ_PAGE_DEFAULT_CHARS),
       ...(args.heading ? { heading: args.heading } : {}),
     });
-    const { page } = await api.json<KnowledgePageReadResponse>(
-      `${knowledgePath(args.documentId, 'pages', args.page)}?${query.toString()}`,
+    const { page } = await pageOrOnlyPage(api, args.documentId, args.page, (named) =>
+      api.json<KnowledgePageReadResponse>(
+        `${knowledgePath(args.documentId, 'pages', named)}?${query.toString()}`,
+      ),
     );
     return textResult({
       ...ref(page),
