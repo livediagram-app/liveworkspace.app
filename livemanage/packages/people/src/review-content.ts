@@ -1,8 +1,7 @@
-// What a review holds, and what Free and Pro allow (livemanage/docs/specs/006-person/reviews.md, 013-workspace/limits.md).
+// What a review holds (livemanage/docs/specs/006-person/reviews.md).
 import { isDay } from './dates';
 import { attempt, check, isFields, isId, orNull, upTo, Wrong } from './read';
 import { RECORD_LIMITS } from './records';
-import { DEFAULT_SCALE, type Scale } from './reviews';
 
 const PINNED_MAX = 50;
 export type ReviewContent = {
@@ -50,9 +49,3 @@ export function readReview(value: unknown): ReviewRead {
   });
   return read.ok ? { ok: true, review: read.value } : read;
 }
-
-const sameScale = (a: Scale, b: Scale) => a.length === b.length && a.every((l, i) => l === b[i]);
-
-/** Whether the scale may be saved. Without `own` scales (Free): the default, or the one already in use since before a downgrade. */
-export const scaleAllowed = (next: Scale, now: Scale, own: boolean): boolean =>
-  own || sameScale(next, DEFAULT_SCALE) || sameScale(next, now);

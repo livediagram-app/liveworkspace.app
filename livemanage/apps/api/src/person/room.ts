@@ -376,7 +376,6 @@ export class PersonRoom extends DurableObject<Env> {
       site: appBaseUrl(this.roomEnv!),
       limits: {
         reviews: this.tier.limit('personReviews', null),
-        ownScale: this.tier.limit('ownRatingScale', true),
       },
     });
     if (method !== 'GET' && answer.status < 300) {

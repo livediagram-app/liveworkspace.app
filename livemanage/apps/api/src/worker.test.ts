@@ -262,6 +262,11 @@ describe('adding a person', () => {
     });
     expect((await send('pat', 'GET', `persons/${made.body.id}`)).status).toBe(404);
   });
+  it('starts them on a rating scale of their own', async () => {
+    const details = { scale: ['Learning', 'Doing', 'Leading'] };
+    const made = await send('owner', 'POST', 'persons', { name: 'Sam Lee', details });
+    expect(made).toMatchObject({ status: 201, body: { details } });
+  });
   it('refuses no name, a wrong detail, an id that is taken and no account', async () => {
     expect((await send('owner', 'POST', 'persons', { name: ' ' })).status).toBe(400);
     expect(

@@ -84,7 +84,10 @@
           "type": "string",
           "enum": ["blank-person", "direct-report", "new-starter", "mentee"]
         },
-        "title": { "type": "string", "description": "Job role, such as Senior Engineer" },
+        "title": {
+          "type": "string",
+          "description": "Job role, such as Hotel Receptionist or Senior Engineer. Any words will do"
+        },
         "team": {
           "type": "string",
           "description": "The team they are in, as typed. It links to nothing"
@@ -173,7 +176,10 @@
           "type": "string",
           "description": "The person’s id, from find_persons, or a share link."
         },
-        "title": { "type": "string", "description": "Job role, such as Senior Engineer" },
+        "title": {
+          "type": "string",
+          "description": "Job role, such as Hotel Receptionist or Senior Engineer. Any words will do"
+        },
         "team": {
           "type": "string",
           "description": "The team they are in, as typed. It links to nothing"
@@ -693,7 +699,7 @@
   {
     "name": "add_review",
     "title": "Start a review",
-    "description": "Start a performance review over a period, as a draft. The answer says how many records fall in it: read them with read_person, from and to. The Free plan keeps two reviews a person.",
+    "description": "Start a performance review over a period, as a draft. The answer says how many records fall in it: read them with read_person, from and to. Free holds 2 for each person.",
     "inputSchema": {
       "type": "object",
       "properties": {

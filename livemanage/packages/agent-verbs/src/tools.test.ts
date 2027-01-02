@@ -382,10 +382,30 @@ describe('reviews', () => {
     const period = { personId: PRIYA, start: '2026-07-01', end: '2026-12-31' };
     await call('add_review', period);
     await call('add_review', period);
-    expect(await refused('add_review', period)).toContain('Free plan');
-    expect(
-      await refused('change_person_details', { personId: PRIYA, ratingScale: ['No', 'Yes'] }),
-    ).toContain('part of Pro');
+    expect(await refused('add_review', period)).toContain(
+      'Free holds 2 performance reviews for each person',
+    );
+  });
+
+  it('sets, uses and resets a rating scale of one’s own on Free', async () => {
+    const { call, file } = start();
+    const own = ['Learning', 'Doing', 'Leading'];
+    const usual = [...file().head.details.scale];
+    await call('change_person_details', { personId: PRIYA, ratingScale: own });
+    expect(file().head.details.scale).toEqual(own);
+    const period = { personId: PRIYA, start: '2026-07-01', end: '2026-12-31' };
+    const { id: reviewId } = (await call('add_review', period)).review as Row;
+    const done = { personId: PRIYA, reviewId, version: 1, rating: 3, status: 'completed' };
+    expect((await call('change_review', done)).review).toMatchObject({ ratingMeans: 'Leading' });
+    // The finished review keeps the scale it was rated on.
+    await call('change_person_details', { personId: PRIYA, ratingScale: usual });
+    expect(file().head.details.scale).toEqual(usual);
+    expect((await call('read_person', { personId: PRIYA })).reviews).toMatchObject([
+      { rating: 3, ratingMeans: 'Leading' },
+    ]);
+    // Someone new starts on theirs.
+    const made = await call('create_person', { name: 'Ola Berg', ratingScale: own });
+    expect(file(made.id as string).head.details.scale).toEqual(own);
   });
 });
 

@@ -26,12 +26,13 @@ it('takes two steps or more, each with a word of its own', async () => {
   expect(page.file().details.scale).toEqual(['Not Yet', 'There']);
 });
 
-it('goes back to 1 to 5, and says what the plan allows', async () => {
+it('says why a save was refused, and goes back to 1 to 5', async () => {
   const page = onScreen(<ScaleDialog onClose={vi.fn()} />);
   step(1, 'Low');
-  page.refuseWith({ status: 402, body: { error: 'scale_limit' } });
+  page.refuseWith({ status: 403, body: { error: 'forbidden' } });
   press('Save Scale');
   await waitFor(() => expect(page.asked).toHaveLength(1));
+  expect(screen.queryByText(/Pro\b|Upgrade/)).toBeNull();
   press('Use 1 to 5');
   expect(screen.getByLabelText<HTMLInputElement>('Step 1').value).toBe('Well Below');
 });
