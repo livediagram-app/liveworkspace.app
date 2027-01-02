@@ -10,8 +10,8 @@ import {
   sealAiKey,
   sealedVersion,
 } from './seal.ts';
+import { KEY, KEY_ENDING } from './ai-keys-test-kit.ts';
 
-const KEY = 'sk-ant-api03-planted-secret-key-4f2a';
 const V1 = aiKeySecrets({ AI_KEY_SECRET: 'first-master-secret-of-thirty-two-characters' })!;
 const V2 = aiKeySecrets({
   AI_KEY_SECRET: '2:second-master-secret-of-thirty-two-characters',
@@ -85,7 +85,7 @@ describe('what may be sealed and shown', () => {
     ]) {
       expect(isAiKeyShaped(bad)).toBe(false);
     }
-    expect(aiKeyHint(KEY)).toBe('4f2a');
+    expect(aiKeyHint(KEY)).toBe(KEY_ENDING);
     expect(aiKeyHint('short-key')).toBe('');
   });
 });
@@ -96,7 +96,7 @@ describe('sealing and opening', () => {
     expect(version).toBe(1);
     expect(sealedVersion(sealed)).toBe(1);
     expect(sealed).not.toContain(KEY);
-    expect(sealed).not.toContain('4f2a');
+    expect(sealed).not.toContain(KEY_ENDING);
     expect(await openAiKey(V1, 'account:user_ada', 'anthropic', sealed)).toBe(KEY);
     // A fresh salt and IV each time: the same key seals differently.
     expect((await sealAiKey(V1, 'account:user_ada', 'anthropic', KEY)).sealed).not.toBe(sealed);

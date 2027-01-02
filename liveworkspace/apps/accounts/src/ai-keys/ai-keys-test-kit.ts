@@ -12,8 +12,12 @@ export const CLIENT = `Basic ${btoa('liveknowledge:secret')}`;
 export const OTHER_CLIENT = `Basic ${btoa('liveplanner:secret')}`;
 // A client that names no app: every product calls a model now, so it is the one left out of key readers.
 export const NO_APP_CLIENT = `Basic ${btoa('no-app:secret')}`;
-export const KEY = 'sk-ant-api03-planted-secret-key-4f2a';
-export const TEAM_KEY = 'sk-proj-planted-team-secret-key-9c1d';
+// The planted keys' last four characters. The `~` is in no id (hex) and no sealed envelope (base64url), so a check
+// that an ending never left can't fail by chance.
+export const KEY_ENDING = 'zq~k';
+export const TEAM_KEY_ENDING = 'wx~m';
+export const KEY = `sk-ant-api03-planted-secret-key-${KEY_ENDING}`;
+export const TEAM_KEY = `sk-proj-planted-team-secret-key-${TEAM_KEY_ENDING}`;
 export const SECRET = '1:test-ai-key-master-secret-of-thirty-two-characters';
 
 type Harness = {

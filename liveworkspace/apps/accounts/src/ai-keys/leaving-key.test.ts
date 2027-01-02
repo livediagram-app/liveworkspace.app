@@ -17,6 +17,7 @@ import {
   putKey,
   settled,
   useAiKeys,
+  TEAM_KEY_ENDING,
 } from './ai-keys-test-kit.ts';
 
 useAiKeys();
@@ -56,7 +57,7 @@ describe('a key whose setter goes', () => {
     expect(text).toContain('OpenAI');
     expect(text).toContain('Team team_1');
     expect(JSON.stringify(k.sent)).not.toContain(TEAM_KEY);
-    expect(JSON.stringify(k.sent)).not.toContain('9c1d');
+    expect(JSON.stringify(k.sent)).not.toContain(TEAM_KEY_ENDING);
     // Gone already: trying again tells nobody.
     await call('/teams/team_1/members/team_1-user_ada', { method: 'DELETE' });
     expect(await told()).toHaveLength(1);
