@@ -439,8 +439,8 @@ Tracker 2222). It is in the document afterwards, whichever tab of this browser i
 just after it. Nothing typed is blocked and no dialog appears: only the save waits.
 
 - **A save waits for the move, a move for the saves.** Every save of a document holds its writes lock together with the others
-  (`whileItStays`), and a move holds it alone (`whileItMoves`, both in
-  `../packages/workbench/src/lib/offline/item-moves.ts`). So a move starts once the saves on their way have landed and
+  (`whileItStays`), and a move holds it alone (`whileItMoves`;
+  `item-moves.ts` and `while-it-moves.ts` in `../packages/workbench/src/lib/offline/`). So a move starts once the saves on their way have landed and
   nothing is left unsaved, and a save asked for while it runs goes after it, once and in order, to where the document ended
   up. They are the browser's own Web Locks, one set for all its tabs, which lets go of a tab that closed or crashed. A browser
   without them keeps the order within each tab, and the checks below keep the rest. A move that waits 10 seconds

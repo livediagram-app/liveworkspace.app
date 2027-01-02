@@ -1,6 +1,6 @@
 import { ApiError } from '@liveworkspace/workbench/lib/api/api-error';
 import { SessionTokenUnavailableError } from '@liveworkspace/workbench/lib/api/core';
-import { MOVE_WAIT_MS } from '@liveworkspace/workbench/lib/offline/item-moves';
+import { MOVE_WAIT_MS } from '@liveworkspace/workbench/lib/offline/while-it-moves';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { nounCapitalised, type Bound } from './bindings';
 

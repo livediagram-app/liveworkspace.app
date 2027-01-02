@@ -4,7 +4,7 @@
 // forgets. Another tab of this browser may start one too: one of them wins and the other stays quiet (./item-moves, which
 // also holds every save of the item until the move is done). While one runs the browser asks before the page goes: a move writes the new copy before it removes the old
 // one, so a page that went between the two left both under one id, the browser's hiding the account's.
-import { MOVING, whileItMoves } from './item-moves';
+import { MOVING, whileItMoves } from './while-it-moves';
 
 const converting = new Set<string>();
 

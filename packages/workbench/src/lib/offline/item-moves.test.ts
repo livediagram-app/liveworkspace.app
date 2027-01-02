@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  MOVING,
   forgetOldMoves,
   isMoving,
   movedTo,
@@ -9,9 +8,9 @@ import {
   onLeftServer,
   tellLeftServer,
   tellStore,
-  whileItMoves,
   whileItStays,
 } from './item-moves';
+import { MOVING, whileItMoves } from './while-it-moves';
 import { tellOfLeaving } from './leaving';
 
 // Each product's docs/specs/006-*/offline-mode.md "Edits made while it moves".
