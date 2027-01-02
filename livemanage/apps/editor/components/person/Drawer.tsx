@@ -33,12 +33,12 @@ export function Drawer({
   useFocusTrap(panel, true, 'container');
   useEscape(onClose);
   useBackCloses(true, onClose);
-  const { colour, backdrop } = person.details.style;
+  const { colour } = person.details.style;
   return (
     <Portal>
       <div
         data-person-colour={colour}
-        className="fixed inset-0 z-50 flex justify-end bg-[rgb(8_18_38/0.45)]"
+        className="modal-ground fixed inset-0 z-50 flex justify-end bg-[rgb(8_18_38/0.45)]"
         onPointerDown={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
@@ -49,7 +49,7 @@ export function Drawer({
           aria-modal="true"
           aria-labelledby={titleId}
           tabIndex={-1}
-          className="person-drawer flex h-full w-full max-w-[1040px] flex-col bg-page text-ink shadow-[-20px_0_60px_rgb(8_18_38/0.35)] outline-none sm:w-[calc(100%-40px)]"
+          className="person-drawer flex h-full w-full max-w-[1040px] flex-col bg-sheet text-ink shadow-[-20px_0_60px_rgb(8_18_38/0.35)] outline-none sm:w-[calc(100%-40px)]"
         >
           <header className="relative flex h-20 shrink-0 items-center gap-3.5 overflow-hidden px-7 max-sm:h-[61px] max-sm:border-b max-sm:border-edge max-sm:bg-card max-sm:px-4">
             <span aria-hidden className="person-banner absolute inset-0 max-sm:hidden" />
@@ -93,10 +93,7 @@ export function Drawer({
               />
             </div>
           </header>
-          <div
-            data-person-backdrop={backdrop}
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-7 py-5 max-sm:px-4 max-sm:py-4"
-          >
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-7 py-5 max-sm:px-4 max-sm:py-4">
             {children}
           </div>
           {foot ? (

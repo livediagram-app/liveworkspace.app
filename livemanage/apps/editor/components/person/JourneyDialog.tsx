@@ -51,7 +51,6 @@ export function EditJourney({ id, onClose }: { id: string; onClose: () => void }
       art={journeyHeroArt}
       help="journeys"
       size="3xl"
-      tall
       aside={
         <GlyphButton
           label="Delete Journey"

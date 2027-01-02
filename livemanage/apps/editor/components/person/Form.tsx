@@ -163,7 +163,6 @@ export function FormDialog({
   art,
   help,
   size = 'md',
-  tall = false,
   aside,
   save,
   disabled = false,
@@ -176,8 +175,6 @@ export function FormDialog({
   art: HeroArt;
   help: HelpArticleKey;
   size?: 'md' | 'lg' | '3xl';
-  /** Nearly the whole screen on a phone, for a longer one. */
-  tall?: boolean;
   aside?: ReactNode;
   save: string | null;
   disabled?: boolean;
@@ -192,7 +189,8 @@ export function FormDialog({
       onClose={onClose}
       titleId={titleId}
       size={size}
-      {...(tall ? { phoneSheet: 'tall' as const } : {})}
+      // Nearly the whole screen on a phone.
+      phoneSheet="tall"
     >
       <FormHead
         titleId={titleId}
