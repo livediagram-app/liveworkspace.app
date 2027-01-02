@@ -17,11 +17,13 @@
 //     depend on whether it happens to be modal.
 //   - There is still no close button. Skip IS the escape, and it is a real
 //     answer (counted separately in the results) rather than a silent dodge.
+//     Dragging the sheet down by its bar on a phone is the same Skip.
 
 import { useEffect, useState } from 'react';
 import { POLL_TEXT_ANSWER_MAX, pollOptionTokens, type LivePoll } from '@livediagram/api-schema';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
 import { SOLID_BRAND_DARK_CONTROL, Portal } from '@livediagram/ui';
+import { SheetHandle, useSheetDrag } from '@liveworkspace/ui';
 import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 
@@ -34,6 +36,8 @@ export function PollPromptSheet({
   onAnswer: (value: string | null) => void;
 }) {
   const [text, setText] = useState('');
+  // Dragged down by its bar on a phone, it skips, as Escape does. It has no more to show, so a drag up does nothing.
+  const drag = useSheetDrag(() => onAnswer(null), poll !== null, undefined, true);
 
   useEffect(() => {
     if (!poll) return;
@@ -87,16 +91,14 @@ export function PollPromptSheet({
         // the safe-area utility out in prose generated a rule whose value was
         // the literal ellipsis, and the stylesheet failed to parse.
         className="animate-sheet-up fixed inset-x-0 bottom-0 z-[calc(var(--z-toast,60)+1)] mx-auto w-full max-w-lg overflow-hidden rounded-t-2xl border border-b-0 border-slate-200 bg-white shadow-[0_-8px_40px_-12px_rgb(0_0_0/0.25)] dark:border-slate-700 dark:bg-slate-900 sm:mb-3 sm:rounded-2xl sm:border-b"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)', ...drag.style }}
       >
-        {/* A grab-handle bar. Purely a signal: it says "sheet" in the one
-            glance before anybody reads a word, which is what tells people the
-            canvas behind is still theirs. */}
-        <div className="flex justify-center pt-2 sm:hidden" aria-hidden>
-          <span className="h-1 w-9 rounded-full bg-slate-200 dark:bg-slate-700" />
-        </div>
+        {/* The shared grab handle. It says "sheet" in the one glance before
+            anybody reads a word, which is what tells people the canvas behind
+            is still theirs, and it drags the sheet away. */}
+        <SheetHandle handleProps={drag.handleProps} className="sm:hidden" />
 
-        <div className="flex flex-col gap-3 p-4">
+        <div className="flex flex-col gap-3 p-4 max-sm:pt-1">
           <div className="flex flex-col gap-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-brand-700 dark:text-brand-300">
               Quick poll

@@ -218,8 +218,29 @@ Each row is a `menuitem` named by its name alone, its line its description (`ari
 and End move through the rows (New Project included), as every `PortalMenu` does. Pointed at, a row takes a slate
 wash; pressed, a deeper one; focused from the keyboard, the wash and a brand ring inside its corners; dark mode draws
 each on slate-800 and slate-700. On a phone (under `sm`) the menu rises as a bottom sheet instead, over a dimmed page:
-a grab pill, the menu's name ("Create", "New") as its heading, and the same rows, 52 px tall; a tap on the dimmed page
-or Escape closes it.
+a grab handle, the menu's name ("Create", "New") as its heading, and the same rows, 52 px tall; a tap on the dimmed page
+or Escape closes it. A screen reader, which the dimmed page and the handle are hidden from, finds a **Close** button
+just before the rows; the arrow keys pass it by.
+
+**The sheet is dragged like every phone sheet** (Work Tracker 2244), by the shared handle and drag (`SheetHandle`,
+`useSheetRowsDrag`), from the handle or the heading. The two stay put while the rows scroll under them.
+
+The drag's code is a chunk of its own, fetched as the sheet opens, so the Explorer's first load doesn't carry it
+([the site's first-load budget](../010-site/blueprints/site.md)). The sheet is drawn whole at once; while the chunk is
+on its way, or if it fails, the sheet doesn't drag and is closed by a tap, and the next opening asks for it again.
+
+- **Down**, it follows the finger. Let go past 80 px, or flicked, it slides away and closes, and the button that opened
+  it has focus again, as on Escape; less than that springs back. The page stays covered until the sheet is gone, so
+  the finger never presses what was under it.
+- **Up**, it grows when its rows don't all fit, as far as they need and at most to the top bar's foot, and stays there; a
+  drag down brings it back to rest, and a long one closes it. When every row fits it gives a little and springs back.
+- **From the rows**, pulling down with the list at its very top drags the sheet too (`useSheetRowsDrag`, which only this
+  sheet uses). Which of the two a touch is gets settled as the finger first moves: down more than sideways
+  from the top is a drag, anything else is a scroll until the finger lifts. A drag never chooses the row it began on.
+- One finger has the sheet at a time; a second changes nothing. A touch the phone takes away puts it back where it stood.
+- The page behind never scrolls and the browser's pull to refresh never starts.
+- The sheet moves by `transform` alone, with no React render per move. Under reduced motion it still follows the finger,
+  and settles at once.
 
 #### New Project in every New menu
 

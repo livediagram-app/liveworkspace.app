@@ -25,6 +25,7 @@ import type { SlashItem } from '@/lib/article/article-slash-items';
 import { modelOf, sectionsOfItems } from '@/lib/article/slash-menu-model';
 import { pageOfPastedUrl, pagePickItems } from '@/lib/knowledge/page-link-pick';
 import {
+  closePageLinkPicker,
   openPageLinkPicker,
   pageLinkPlugin,
   pickPageLink,
@@ -192,6 +193,7 @@ export function usePageLinks(
             index={shown}
             onPick={pick}
             onHover={setIndex}
+            onClose={() => viewRef.current && closePageLinkPicker(viewRef.current)}
             label="Link to a page"
             things="pages"
           />

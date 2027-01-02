@@ -31,7 +31,7 @@ import {
 import { articleSchema } from '@/lib/article/article-schema';
 import { focusSelection } from '@/lib/article/article-focus-selection';
 import { columnAt } from '@/lib/article/article-flow-geometry';
-import { removeSlashQuery } from '@/lib/article/article-slash';
+import { closeSlash, removeSlashQuery } from '@/lib/article/article-slash';
 import { slashItemById, type SlashItem } from '@/lib/article/article-slash-items';
 import { modelOf, slashModel } from '@/lib/article/slash-menu-model';
 import { noteSlashPick } from '@/lib/article/slash-recent';
@@ -479,6 +479,7 @@ export default function ArticleEditor(props: ArticleEditorProps) {
           index={Math.min(slashIndex, Math.max(0, slashItems.length - 1))}
           onPick={pickSlash}
           onHover={setSlashIndex}
+          onClose={() => viewRef.current && closeSlash(viewRef.current)}
         />
       ) : null}
       <div

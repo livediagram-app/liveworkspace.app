@@ -13,6 +13,7 @@ import {
   useVisualViewportBand,
   POPOVER_VIEWPORT_MARGIN,
 } from '@liveknowledge/ui';
+import { SheetHandle, useSheetDrag } from '@liveworkspace/ui';
 import type { SlashItem } from '@/lib/article/article-slash-items';
 import { RECENT, type SlashModel } from '@/lib/article/slash-menu-model';
 import {
@@ -178,6 +179,7 @@ export function SlashMenu({
   index,
   onPick,
   onHover,
+  onClose,
   query = '',
   label = 'Insert a block',
   things = 'blocks',
@@ -190,6 +192,8 @@ export function SlashMenu({
   index: number;
   onPick: (item: SlashItem) => void;
   onHover: (index: number) => void;
+  // The phone's sheet was dragged shut: what was typed stays, as on Escape.
+  onClose: () => void;
   // What is typed after the `/`, for the empty state.
   query?: string;
   // The list's name and what its empty state says none of match: the page picker's are its own.
@@ -203,6 +207,8 @@ export function SlashMenu({
   const sheet = useMediaQuery(SLASH_SHEET_QUERY);
   const band = useVisualViewportBand();
   const box = useRef<HTMLDivElement>(null);
+  // It stands over the keyboard at its set share of what is in view, so a drag up does nothing.
+  const drag = useSheetDrag(onClose, true, undefined, true);
   const list = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<SlashPlace | null>(null);
   const count = model.items.length;
@@ -272,6 +278,7 @@ export function SlashMenu({
           ? layoutHeight - (band.top + band.height) + m
           : `calc(${m}px + env(safe-area-inset-bottom))`,
         maxHeight: Math.round((band ? band.height : layoutHeight) * SHEET_SHARE),
+        ...drag.style,
       }
     : {
         ...look,
@@ -298,11 +305,7 @@ export function SlashMenu({
         }`}
         style={style}
       >
-        {sheet ? (
-          <span aria-hidden className="flex h-4 shrink-0 items-center justify-center">
-            <span className="h-1 w-9 rounded-full bg-slate-300 dark:bg-slate-600" />
-          </span>
-        ) : null}
+        {sheet ? <SheetHandle handleProps={drag.handleProps} /> : null}
         <div
           className="flex min-h-0 min-w-0 flex-col"
           style={sheet ? undefined : { width: SLASH_LIST_WIDTH, flex: 'none' }}

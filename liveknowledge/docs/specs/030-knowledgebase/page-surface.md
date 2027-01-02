@@ -452,7 +452,8 @@ opens in the Title (owner, 2026-11-21): a `/` typed there is just a character of
   opens above); with reduced motion it appears at once.
 - **On a phone** it is a sheet along the foot of the visible screen, above the on-screen keyboard, the window's
   width less 8 px a side, at most 45% of the visible height: entries 44 px tall, group names standing at its top
-  as it scrolls, no preview. It slides up (250 ms, at once with reduced motion).
+  as it scrolls, no preview. It slides up (250 ms, at once with reduced motion). Its grab handle, the one every phone
+  sheet has, drags it down to close it and leaves what was typed, as Escape does.
 - **Light and dark**: it follows the app's appearance, a white or dark panel with the theme's accent.
 - **Screen readers**: a listbox "Insert a block" of groups named by their heading, each entry an option named by
   its name and line; the writing points at the highlighted one (`aria-activedescendant`).

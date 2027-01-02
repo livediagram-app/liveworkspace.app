@@ -15,22 +15,26 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import { MenuLandmark, Portal, safeInset, useCloseForDialog } from '@liveworkspace/ui';
+import { MenuLandmark, Portal, SheetHandle, safeInset, useCloseForDialog } from '@liveworkspace/ui';
 import { useIsPhone } from '../explorer/useViewMode';
 import { useLatest } from './useLatest';
+import { useMenuSheetDrag } from './useMenuSheetDrag';
 
 const ITEM = '[role="menuitem"]:not([aria-disabled="true"])';
 const SCRIM = '[data-menu-scrim]';
 
 // The menu's surface: a plain one (224 px, or 320 `wide`), or a New menu's (`create`, one-explorer.md "The New menu's
-// rows"): 280 px of full-width rows on a white card, or, on a phone, a bottom sheet over a dimmed page. All on the menus'
-// rung, over the toasts (Work Tracker 2088).
+// rows"): 280 px of full-width rows on a white card, or, on a phone, a bottom sheet over a dimmed page, dragged by the
+// shared handle and by its rows (useMenuSheetDrag): the handle and the heading stay put and the rows scroll under them, and
+// the strip under its foot (`after:`) fills the gap as it gives to a drag up. All on the menus' rung, over the toasts
+// (Work Tracker 2088).
 const PLAIN_MENU =
   'fixed z-(--z-menu) flex animate-fade-in flex-col rounded-md border border-slate-200 bg-white/90 py-1 text-sm shadow-lg outline-none backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/90 dark:shadow-slate-950/40';
 const CREATE_MENU =
   'fixed z-(--z-menu) flex w-70 animate-fade-in flex-col rounded-xl border border-slate-200 bg-white p-1.5 text-sm shadow-[0_12px_32px_rgb(15_23_42/0.14)] outline-none dark:border-slate-800 dark:bg-slate-900 dark:shadow-[0_12px_32px_rgb(2_6_23/0.5)]';
 const CREATE_SHEET =
-  'fixed inset-x-0 bottom-0 z-(--z-menu) flex max-h-[85dvh] flex-col overflow-y-auto overscroll-contain rounded-t-[18px] border-t border-slate-200 bg-white px-3 pt-2.5 text-sm shadow-[0_-8px_40px_-12px_rgb(0_0_0/0.25)] outline-none animate-sheet-up motion-reduce:animate-fade-in dark:border-slate-800 dark:bg-slate-900';
+  'fixed inset-x-0 bottom-0 z-(--z-menu) flex max-h-[85dvh] flex-col rounded-t-[18px] border-t border-slate-200 bg-white text-sm shadow-[0_-8px_40px_-12px_rgb(0_0_0/0.25)] outline-none animate-sheet-up motion-reduce:animate-fade-in after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-inherit dark:border-slate-800 dark:bg-slate-900';
+const SHEET_ROWS = 'min-h-0 touch-pan-y overflow-y-auto overscroll-contain px-3';
 const MARGIN = 8;
 
 type MenuPlace = { left: number; top: number; maxHeight?: number };
@@ -86,6 +90,12 @@ export function PortalMenu({
   const close = useLatest(onClose);
   const phone = useIsPhone();
   const sheet = create && phone;
+  const [rows, setRows] = useState<HTMLElement | null>(null);
+  // Dragged shut, it closes as Escape does: the trigger has focus again.
+  const drag = useMenuSheetDrag(sheet, rows, () => {
+    close.current();
+    anchor?.focus({ preventScroll: true });
+  });
 
   useLayoutEffect(() => {
     if (!anchor || !ref.current) return;
@@ -97,7 +107,7 @@ export function PortalMenu({
         { width: window.innerWidth, height: window.innerHeight },
       ),
     );
-  }, [anchor]);
+  }, [anchor, sheet]);
 
   useEffect(() => {
     const onDown = (e: PointerEvent) => {
@@ -142,7 +152,7 @@ export function PortalMenu({
       const trigger = latestAnchor.current;
       if (lost && trigger?.isConnected) trigger.focus({ preventScroll: true });
     };
-  }, [latestAnchor]);
+  }, [latestAnchor, sheet]);
 
   const onKeyDown = useCallback(
     (e: KeyboardEvent<HTMLDivElement>) => {
@@ -172,13 +182,34 @@ export function PortalMenu({
         <div
           aria-hidden
           data-menu-scrim=""
-          onClick={() => close.current()}
-          className="fixed inset-0 z-(--z-menu) animate-fade-in bg-slate-950/35 dark:bg-slate-950/60"
+          onClick={() => {
+            // Sliding out already: the page stays covered until it is gone, so no tap lands on what lies under.
+            if (!drag.leaving) close.current();
+          }}
+          style={drag.leaving?.scrim}
+          className="fixed inset-0 z-(--z-menu) animate-fade-in touch-none bg-slate-950/35 dark:bg-slate-950/60"
         />
       ) : null}
       {/* Portalled to the body, so a landmark of its own (MenuLandmark), named as the menu is. */}
       <MenuLandmark name={label} trigger={anchor}>
+        {sheet ? (
+          // The dimmed page and the handle are hidden from a screen reader, so this is its way out, one step before
+          // the rows. Beside the menu, not in it: the arrow keys keep to the rows.
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={() => {
+              close.current();
+              anchor?.focus({ preventScroll: true });
+            }}
+            className="sr-only fixed! bottom-0 left-0"
+          >
+            Close
+          </button>
+        ) : null}
         <div
+          // A phone turned wide draws the menu afresh: nothing a drag wrote on the sheet stays on it.
+          key={sheet ? 'sheet' : 'menu'}
           ref={attach}
           role="menu"
           // A host's popover counts its portalled menus as inside (liveplanner's MovablePanel): without the mark, the
@@ -200,7 +231,7 @@ export function PortalMenu({
           }
           style={
             sheet
-              ? { paddingBottom: `calc(1.25rem + ${safeInset('bottom')})` }
+              ? drag.leaving?.sheet
               : at
                 ? at.maxHeight === undefined
                   ? { left: at.left, top: at.top }
@@ -210,19 +241,28 @@ export function PortalMenu({
         >
           {sheet ? (
             <>
-              <span
-                aria-hidden
-                className="mb-1.5 h-1 w-9 shrink-0 self-center rounded-full bg-slate-200 dark:bg-slate-700"
-              />
+              {drag.dragger}
+              <SheetHandle handleProps={drag.handleProps} />
               <div
                 aria-hidden
-                className="px-2.5 pt-0.5 pb-1.5 text-[15px] font-semibold text-slate-900 dark:text-slate-50"
+                {...drag.handleProps}
+                className="shrink-0 touch-none px-5.5 pb-1.5 text-[15px] select-none font-semibold text-slate-900 dark:text-slate-50"
               >
                 {label}
               </div>
+              <div
+                ref={setRows}
+                role="none"
+                data-menu-sheet-rows=""
+                className={SHEET_ROWS}
+                style={{ paddingBottom: `calc(1.25rem + ${safeInset('bottom')})` }}
+              >
+                {children}
+              </div>
             </>
-          ) : null}
-          {children}
+          ) : (
+            children
+          )}
         </div>
       </MenuLandmark>
     </Portal>

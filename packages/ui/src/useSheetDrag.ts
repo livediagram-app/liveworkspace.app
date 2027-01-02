@@ -8,6 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { prefersReducedMotion } from './motion-preference';
+import { SHEET_FULL_HEIGHT } from './sheet-height';
 
 // Dragging a phone sheet by its grab handle (docs/specs/007-editor/editor-app.md "Mobile chrome"). A sheet rests
 // at its own height; dragged up past SHEET_SNAP_PX (or flicked up) it fills the screen below the editor's top
@@ -21,11 +22,12 @@ import { prefersReducedMotion } from './motion-preference';
 // come. A `beforeDismiss` that answers false (unsaved changes to ask about) keeps it open: it springs back.
 // A sheet that rests at full height already (`atFull`: BottomSheet's `full`) has nowhere to grow: a drag up does
 // nothing, and a drag down from rest closes it, never a second drag first to bring it back to rest.
+// A sheet whose rows scroll inside it drags by them too: useSheetRowsDrag.ts, a module of its own so that only the
+// sheet that needs it pays for it.
 export const SHEET_DISMISS_PX = 80;
 export const SHEET_SNAP_PX = 48;
 const FLICK_PX_PER_MS = 0.5;
-// A full sheet keeps the editor's top bar (3.5rem) and the notch clear.
-export const SHEET_FULL_HEIGHT = 'calc(100dvh - 3.5rem - env(safe-area-inset-top, 0px))';
+export { SHEET_FULL_HEIGHT };
 // The exit's bounds (spec "Menus are bottom sheets on a phone"): a flick's pace is kept within them, so a fast flick
 // is never a blink and a slow drag never drags on.
 // The top is the motion ceiling (MOTION_CEILING_MS, docs/specs/004-interface-design/motion.md); a test holds it there.
@@ -56,12 +58,17 @@ export type SheetDrag = {
   // Close it as a swipe would, sliding out first: for a host's backdrop, Escape, close or Done. `sheet` is the
   // element that moves (for its transitionend); absent, the one the handle last measured. Answers false when
   // `beforeDismiss` kept it open. `then` runs in place of onDismiss once it is gone (a close button's own handler).
-  dismiss: (sheet?: HTMLElement | null, then?: () => void) => boolean;
+  // `from` is where a drag let go of it (px down, and px per ms); left out, it leaves from rest.
+  dismiss: (
+    sheet?: HTMLElement | null,
+    then?: () => void,
+    from?: { dy: number; speed: number },
+  ) => boolean;
   handleProps: {
     onPointerDown: (e: ReactPointerEvent<HTMLElement>) => void;
     onPointerMove: (e: ReactPointerEvent<HTMLElement>) => void;
     onPointerUp: (e: ReactPointerEvent<HTMLElement>) => void;
-    onPointerCancel: () => void;
+    onPointerCancel: (e: ReactPointerEvent<HTMLElement>) => void;
   };
 };
 
@@ -202,9 +209,10 @@ export function useSheetDrag(
     dragging: live !== null,
     exiting: exit !== null,
     style,
-    dismiss: (sheet, then) => {
+    dismiss: (sheet, then, from) => {
       const el = sheet ?? sheetRef.current;
-      return leave(0, 0, el?.getBoundingClientRect().height ?? 0, el, then);
+      const height = el?.getBoundingClientRect().height ?? 0;
+      return leave(from?.dy ?? 0, from?.speed ?? 0, height, el, then);
     },
     handleProps: {
       onPointerDown: (e) => {

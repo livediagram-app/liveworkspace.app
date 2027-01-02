@@ -103,7 +103,8 @@ and links a page that does not apply to the target's home, and the Worker's `308
 `SearchInput` has three placements: `large` (the home hero), the header's (shown from `sm`, by `SiteHeader`'s
 centre slot, and rendering nothing on the home, `/`), and `bar` (`PhoneSearchBar`, the row under the header below
 `sm`, also nothing on the home). The trigger names the scope in the row, from `sm` in the hero and from `lg` in the
-header, and shows the mark alone below those. On a phone the menu is a bottom sheet.
+header, and shows the mark alone below those. On a phone the menu is a bottom sheet under the
+shared grab handle (`SheetHandle`, `useSheetDrag`): dragged down it closes, and the rows scroll under it.
 
 The search query rides along: `SearchInput` publishes its trimmed text, and `AppSwitch` (and **Search All Apps
 instead**) append `?q=<encoded>` to every href while it is non-empty, updated on input (no navigation, no

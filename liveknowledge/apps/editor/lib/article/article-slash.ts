@@ -88,7 +88,7 @@ export function slashPlugin(bridge: SlashBridge): Plugin<SlashState> {
         const s = slashKey.getState(view.state);
         if (!s?.active) return false;
         if (event.key === 'Escape') {
-          view.dispatch(view.state.tr.setMeta(slashKey, 'close'));
+          closeSlash(view);
           return true;
         }
         const key: SlashKey | null =
@@ -107,6 +107,11 @@ export function slashPlugin(bridge: SlashBridge): Plugin<SlashState> {
       },
     },
   });
+}
+
+/** The menu shut, what was typed left as it is (Escape; a phone's sheet dragged down). */
+export function closeSlash(view: EditorView): void {
+  view.dispatch(view.state.tr.setMeta(slashKey, 'close'));
 }
 
 /** The `/` and what was typed after it, taken out of the block (the menu chose). */

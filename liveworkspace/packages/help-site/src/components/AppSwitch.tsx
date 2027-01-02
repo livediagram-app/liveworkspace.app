@@ -4,7 +4,13 @@ import { useMemo, useRef, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { listedAppOrder, isAppId, type AppId, type HelpScope } from '@liveworkspace/help-registry';
 import { switchHref, withQuery } from '@liveworkspace/help-registry/hrefs';
-import { useClickOutside, useMenu, useMenuButton } from '@liveworkspace/ui';
+import {
+  SheetHandle,
+  useClickOutside,
+  useMenu,
+  useMenuButton,
+  useSheetDrag,
+} from '@liveworkspace/ui';
 import { useHelpClient } from '../client';
 import { getSearchQuery, subscribeSearchQuery } from '../lib/search-query';
 import { AppMark } from './AppMarks';
@@ -93,6 +99,8 @@ export function AppSwitch({
   });
   const ref = useRef<HTMLDivElement>(null);
   useClickOutside(ref, close, open);
+  // A phone's sheet, dragged shut by its handle. Its rows nearly all fit, so a drag up does nothing.
+  const drag = useSheetDrag(close, open, undefined, true);
 
   if (!scope) return null;
   const path = pathname.endsWith('/') ? pathname : `${pathname}/`;
@@ -168,17 +176,21 @@ export function AppSwitch({
             className="fixed inset-0 z-40 bg-slate-950/30 md:hidden"
           />
           <div
-            ref={attach}
-            {...surfaceProps}
-            className="fixed inset-x-0 bottom-0 z-50 max-h-[80vh] overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-left shadow-2xl outline-none dark:border-slate-700 dark:bg-slate-800 md:absolute md:inset-x-auto md:bottom-auto md:left-0 md:top-full md:mt-2 md:w-72 md:rounded-xl md:p-1.5 md:shadow-lg md:shadow-slate-900/10 dark:md:shadow-black/30"
+            // A press on the handle leaves the focus on the row it is on, so the keys still work after it.
+            onMouseDown={(e) => e.preventDefault()}
+            style={drag.style}
+            className="fixed inset-x-0 bottom-0 z-50 flex max-h-[80vh] flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white text-left shadow-2xl dark:border-slate-700 dark:bg-slate-800 md:absolute md:inset-x-auto md:bottom-auto md:left-0 md:top-full md:mt-2 md:w-72 md:rounded-xl md:shadow-lg md:shadow-slate-900/10 dark:md:shadow-black/30"
           >
-            <span
-              aria-hidden
-              className="mx-auto mb-1 mt-0.5 block h-1 w-10 rounded-full bg-slate-300 md:hidden dark:bg-slate-600"
-            />
-            {row('all')}
-            {heading('Apps')}
-            {SWITCHED.map((a) => row(a))}
+            <SheetHandle handleProps={drag.handleProps} className="md:hidden" />
+            <div
+              ref={attach}
+              {...surfaceProps}
+              className="min-h-0 overflow-y-auto overscroll-contain px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] outline-none md:p-1.5"
+            >
+              {row('all')}
+              {heading('Apps')}
+              {SWITCHED.map((a) => row(a))}
+            </div>
           </div>
         </>
       )}

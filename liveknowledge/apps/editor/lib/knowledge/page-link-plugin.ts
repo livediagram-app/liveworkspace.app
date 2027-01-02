@@ -141,7 +141,7 @@ export function pageLinkPlugin(bridge: PageLinkBridge): Plugin<PageLinkQuery> {
         if (s?.active) {
           if (event.key === 'Escape') {
             // The text stays as typed.
-            view.dispatch(view.state.tr.setMeta(pageLinkKey, 'close'));
+            closePageLinkPicker(view);
             return true;
           }
           const key =
@@ -211,6 +211,11 @@ export function pickPageLink(view: EditorView, page: string, title: string): voi
   const s = pageLinkKey.getState(view.state);
   if (!s?.active) return;
   insertPageLink(view, page, title, s.from, view.state.selection.head);
+}
+
+/** The picker shut, what was typed left as it is (Escape; a phone's sheet dragged down). */
+export function closePageLinkPicker(view: EditorView): void {
+  view.dispatch(view.state.tr.setMeta(pageLinkKey, 'close'));
 }
 
 /** Open the picker at the caret (the slash menu's Link to Page): `[[` is typed for the person. */
