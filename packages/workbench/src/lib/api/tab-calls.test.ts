@@ -25,6 +25,8 @@ function setup(opts: {
   drafts?: Map<string, TabDraftRecord>;
   // The page goes before any write is answered.
   unanswered?: boolean;
+  // The item as this browser keeps it, for as long as it does.
+  here?: { tab: Tab | null };
 }) {
   const sent: { url: string; init: RequestInit }[] = [];
   const drafts = opts.drafts ?? new Map<string, TabDraftRecord>();
@@ -57,9 +59,9 @@ function setup(opts: {
     idKey: 'documentId',
     changesetSeenHeader: 'X-Changeset-Seen',
     offline: {
-      isOfflineId: async () => false,
-      isOfflineIdSync: () => false,
-      loadTab: async () => null,
+      isOfflineId: async () => !!opts.here?.tab,
+      isOfflineIdSync: () => !!opts.here?.tab,
+      loadTab: async () => opts.here?.tab ?? null,
       saveTab: async () => {},
       deleteTab: async () => {},
       flush: () => {},
@@ -222,5 +224,57 @@ describe('the revision the copy here is known to hold', () => {
     expect(copiedRev('later', 't1')).toBe(0);
     read!.hold!();
     expect(copiedRev('later', 't1')).toBe(4);
+  });
+});
+
+// offline-mode.md "Edits made while it moves": a tab closing just after another one moved the item to the server. What it
+// read came from this browser, so it has no revision of the server's copy, and it never goes whole over that.
+describe('a tab that closes after the item it read here went to the server', () => {
+  const base: Tab = { id: 't1', name: 'Board', elements: [{ id: 'a', type: 'box' }] };
+  const added: Tab = { ...base, elements: [...base.elements, { id: 'c', type: 'box' }] };
+  const onServer = {
+    ...base,
+    name: 'Renamed there',
+    elements: [...base.elements, { id: 'b', type: 'box' }],
+    rev: 7,
+  };
+  const closing = async (stored: Record<string, unknown>, lastSavedTabs?: Tab[]) => {
+    const here: { tab: Tab | null } = { tab: base };
+    const page = setup({ headers: { Authorization: 'Bearer x' }, stored, here });
+    await page.calls.loadTabRevisioned('user_1', 'd1', 't1', null, { draft: true });
+    here.tab = null;
+    page.sent.length = 0;
+    page.calls.flushSavesBeacon({
+      ...flushArgs,
+      changedTabs: [added],
+      deletedIds: [],
+      orderChanged: false,
+      lastSavedTabs,
+    });
+    const atOnce = page.drafts.has('user_1␟d1␟t1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    return { ...page, atOnce, kept: () => page.drafts.has('user_1␟d1␟t1') };
+  };
+
+  it('puts what it changed on the copy there, and leaves the rest of it alone', async () => {
+    const { sent, atOnce, kept } = await closing(onServer, [base]);
+    expect(atOnce).toBe(true);
+    expect(sent.map((s) => s.init.method ?? 'GET')).toEqual(['GET', 'PUT']);
+    const put = sent[1]!.init;
+    expect(new Headers(put.headers).get('X-Tab-Base-Rev')).toBe('7');
+    const body = JSON.parse(put.body as string) as Tab;
+    expect(body.name).toBe('Renamed there');
+    expect(body.elements.map((el) => el.id).sort()).toEqual(['a', 'b', 'c']);
+    // Stored: nothing is left for the next load to put back.
+    expect(kept()).toBe(false);
+  });
+
+  it.each([
+    ['the copy there can not be read', { error: 'no' }, [base]],
+    ['it does not know what it last saved', onServer, undefined],
+  ])('keeps the edit for the next load and sends nothing where %s', async (_when, stored, last) => {
+    const { sent, kept } = await closing(stored, last);
+    expect(sent.map((s) => s.init.method ?? 'GET')).toEqual(['GET']);
+    expect(kept()).toBe(true);
   });
 });
