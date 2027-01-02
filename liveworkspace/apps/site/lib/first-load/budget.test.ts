@@ -1,10 +1,10 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterAll, describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { checkFirstLoad, FIRST_LOAD_BUDGETS, firstLoad, scriptSources } from './budget';
+import { checkFirstLoad, FIRST_LOAD_BUDGETS, firstLoad, KEPT_OUT, scriptSources } from './budget';
 
 // liveworkspace/docs/specs/010-site/blueprints/site.md "Performance and limits".
 const out = mkdtempSync(join(tmpdir(), 'first-load-'));
@@ -53,6 +53,29 @@ describe('checkFirstLoad', () => {
     expect(result.lines[0]).toMatch(
       /^\[first-load\] ok: index\.html \d+\.\d KiB gzip in 2 scripts \(budget 100 KiB\)$/,
     );
+  });
+
+  it('fails a page within its budget that carries code kept out of it, and names the script', () => {
+    const keptOut = [{ text: 'console.log(1)', what: 'the log', pages: ['index.html'] }];
+    const result = checkFirstLoad(out, { 'index.html': 100 }, keptOut);
+    expect(result.ok).toBe(false);
+    expect(result.lines[1]).toBe(
+      '[first-load] over: index.html carries the log, in /_liveworkspace/_next/static/chunks/b.js',
+    );
+    const elsewhere = [{ ...keptOut[0]!, pages: ['explorer.html'] }];
+    expect(checkFirstLoad(out, { 'index.html': 100 }, elsewhere).ok).toBe(true);
+  });
+
+  it('looks for strings the code it keeps out still holds, on watched pages alone', () => {
+    // A renamed string would leave a check that can never fail.
+    const src = (path: string) =>
+      readFileSync(join(__dirname, '../../../../../packages', path), 'utf8');
+    const homes = [src('sites/src/app-items.ts'), src('settings/src/device.ts')];
+    expect(KEPT_OUT).toHaveLength(homes.length);
+    KEPT_OUT.forEach(({ text, pages }, i) => {
+      expect(homes[i], text).toContain(text);
+      for (const page of pages) expect(Object.keys(FIRST_LOAD_BUDGETS)).toContain(page);
+    });
   });
 
   it('fails a page over its budget', () => {
