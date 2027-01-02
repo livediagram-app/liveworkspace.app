@@ -43,7 +43,10 @@ export function createRuleRun(
     applyRuleChanges: async (api, itemId, changes) => {
       const base = rulesPathOf(product, itemId);
       const list = await readRulesList(api, base);
-      return applyRuleChanges({ api, base, list, word, ruleRefusalOf }, changes);
+      return applyRuleChanges(
+        { api, base, list, word, ruleRefusalOf, starters: binding.starters },
+        changes,
+      );
     },
   };
 }

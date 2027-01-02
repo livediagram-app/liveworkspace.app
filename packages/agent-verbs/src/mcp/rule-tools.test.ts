@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { itemRuleFormat } from '@liveworkspace/automations/item';
 import { WORDED_PRODUCT } from '../testing/product';
-import { KINDS, RULES } from '../testing/rules';
+import { KINDS, RULES, STARTERS } from '../testing/rules';
 import { createRuleTools } from './rule-tools';
 
 // liveworkspace/docs/specs/018-automations/automations.md "Agents": list_rules and change_rules in a product's words
@@ -68,5 +68,19 @@ describe('the rule tools', () => {
     expect(changes.safeParse(add('manual')).success).toBe(true);
     const many = Array.from({ length: 21 }, () => ({ op: 'off', rule: 'r1' }));
     expect(changes.safeParse(many).success).toBe(false);
+  });
+
+  it('offer the ready-made rules only in a product that has some', () => {
+    const own = createRuleTools({ ...RULES, starters: STARTERS }, 'docId');
+    const start = { docId: 'd', changes: [{ op: 'start', template: 'keep', answers: { a: 1 } }] };
+    expect(own.changeRules.input.safeParse(start).success).toBe(true);
+    expect(own.changeRules.description).toContain('start {template');
+    expect(Object.keys(own.listRules.mcpShapes.input)).toContain('templates');
+    expect(Object.keys(own.listRules.mcpShapes.output)).toContain('templates');
+    const without = createRuleTools(RULES, 'docId');
+    expect(without.changeRules.input.safeParse(start).success).toBe(false);
+    expect(without.changeRules.description).not.toContain('start');
+    expect(Object.keys(without.listRules.mcpShapes.input)).not.toContain('templates');
+    expect(Object.keys(without.listRules.mcpShapes.output)).not.toContain('templates');
   });
 });

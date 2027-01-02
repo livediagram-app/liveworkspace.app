@@ -9,3 +9,4 @@ export * from './rule-read';
 export * from './rule-changes';
 export * from './rule-run';
 export * from './rule-body';
+export * from './rule-starters';

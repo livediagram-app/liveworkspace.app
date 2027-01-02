@@ -13,9 +13,15 @@ import {
   type ListedRuleBody,
   type ListedRun,
 } from './rule-listing';
+import { listedStarters, type ListedStarter } from './rule-starters';
 import { readRuleRuns, readRulesList, type ItemRulesList, type RuleProduct } from './rule-state';
 
-export type RuleListingInput = { rule?: string; runs?: boolean; limit?: number };
+export type RuleListingInput = {
+  rule?: string;
+  runs?: boolean;
+  limit?: number;
+  templates?: boolean;
+};
 
 export type RuleListing = {
   rules: ListedRule[];
@@ -24,6 +30,8 @@ export type RuleListing = {
   people: string[];
   rule?: ListedRuleBody;
   runs?: ListedRun[];
+  // The ready-made rules, when asked for, in a product that has some.
+  templates?: ListedStarter[];
   runsToday: number;
   runsPerDay: number;
   count: number;
@@ -59,6 +67,9 @@ export async function readRuleListing(
       people: (list.people ?? []).map((p) => p.name),
       ...(one ? { rule: listedRuleBody(one) } : {}),
       ...(runs ? { runs } : {}),
+      ...(input.templates && binding.starters
+        ? { templates: listedStarters(binding.starters) }
+        : {}),
       runsToday: list.runsToday,
       runsPerDay: list.runsPerDay,
       count: rules.length,

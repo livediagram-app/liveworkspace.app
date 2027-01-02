@@ -4,7 +4,7 @@
 // `rule` verbs describe and read the same rules.
 import { createRuleRun, type RuleProduct } from '@liveworkspace/agent-verbs/rules';
 import { createRuleVerbs } from '@liveworkspace/agent-verbs/verbs/rule';
-import { KINDS } from '@livesites/design/automations';
+import { KINDS, SITE_TEMPLATES as RULE_TEMPLATES } from '@livesites/design/automations';
 import { SITE_TEMPLATES } from '@livesites/templates/site';
 import { resolveSite } from '../addressing';
 import { AGENT_PRODUCT } from '../agent-product';
@@ -15,6 +15,8 @@ export const RULE_PRODUCT: RuleProduct = {
   product: AGENT_PRODUCT,
   kinds: KINDS,
   templates: SITE_TEMPLATES.map((t) => ({ kind: t.id, title: t.name })),
+  // The Templates gallery's own, so what an agent starts is what a person would.
+  starters: RULE_TEMPLATES,
 };
 
 export const ruleRun = createRuleRun(RULE_PRODUCT, apiRefusalOf);

@@ -5,7 +5,7 @@
 // conditions, steps and values, read off the kinds themselves; the run is ../rules over each api's rules routes.
 import { z } from 'zod';
 import { AUTOMATION_NAME_MAX, AUTOMATION_RULES_MAX } from '@liveworkspace/automations';
-import { itemRuleFormat } from '@liveworkspace/automations/item';
+import { itemRuleFormat, offered } from '@liveworkspace/automations/item';
 import { RULE_CHANGES_MAX, RULE_RUNS_DEFAULT, RULE_RUNS_MAX, type RuleProduct } from '../rules';
 import { mcpTool } from './tool';
 
@@ -14,7 +14,7 @@ export function createRuleTools<K extends string>(binding: RuleProduct, idKey: K
   const { cli, collection } = product;
   const word = product.word ?? product.noun;
   const format = itemRuleFormat(kinds);
-  const triggerKinds = kinds.triggers.map((t) => t.kind) as [string, ...string[]];
+  const triggerKinds = offered(kinds.triggers).map((t) => t.kind) as [string, ...string[]];
 
   const itemId = z.string().describe(`The ${word} (from find_${collection}).`);
   const url = z.string().describe(`Link that opens the ${word} in the ${cli} editor.`);
@@ -33,14 +33,16 @@ export function createRuleTools<K extends string>(binding: RuleProduct, idKey: K
     `says it needs attention. A notify step names a connection by its id; connections are added in the editor.${binding.naming ? ` ${binding.naming}` : ''}`;
 
   const named = z.string().min(1).max(AUTOMATION_NAME_MAX);
-  // The format is spelled out once, on add's rule; set and test point at it, so the tool's schema carries it once.
-  const triggerOf = () => z.looseObject({ kind: z.enum(triggerKinds) });
-  const partsOf = () => z.array(z.looseObject({ kind: z.string() }));
-  const trigger = triggerOf().describe(`${format.trigger} ${naming}`);
+  // The format is spelled out once, on add's rule; set and test point at it, so the tool's schema carries it, and the kinds it may be, once.
+  const partOf = () => z.looseObject({ kind: z.string() });
+  const partsOf = () => z.array(partOf());
+  const trigger = z
+    .looseObject({ kind: z.enum(triggerKinds) })
+    .describe(`${format.trigger} ${naming}`);
   const conditions = partsOf().describe(format.conditions);
   const steps = partsOf().describe(format.steps);
   const AS_ADD = 'in the format add’s rule describes';
-  const sameTrigger = triggerOf().describe(`Its trigger, ${AS_ADD}.`);
+  const sameTrigger = partOf().describe(`Its trigger, ${AS_ADD}.`);
   const sameConditions = partsOf().describe(`Its conditions, ${AS_ADD}.`);
   const sameSteps = partsOf().describe(`Its steps, ${AS_ADD}.`);
   const chain = z
@@ -64,7 +66,7 @@ export function createRuleTools<K extends string>(binding: RuleProduct, idKey: K
   };
 
   const bodyOf = (parts: {
-    trigger: ReturnType<typeof triggerOf>;
+    trigger: typeof trigger | typeof sameTrigger;
     conditions: ReturnType<typeof partsOf>;
     steps: ReturnType<typeof partsOf>;
   }) =>
@@ -88,7 +90,7 @@ export function createRuleTools<K extends string>(binding: RuleProduct, idKey: K
     steps: sameSteps,
   });
 
-  const change = z.discriminatedUnion('op', [
+  const ops = [
     z.strictObject({ op: z.literal('add'), rule: ruleBody }),
     z.strictObject({
       op: z.literal('set'),
@@ -123,7 +125,22 @@ export function createRuleTools<K extends string>(binding: RuleProduct, idKey: K
       rule: ruleRef.describe('A Run by Hand rule (trigger manual) that is on.'),
       tab: tabRef,
     }),
-  ]);
+  ] as const;
+  // Ready-made rules, in a product that has some an agent may start.
+  const withStart = () =>
+    z.discriminatedUnion('op', [
+      ...ops,
+      z.strictObject({
+        op: z.literal('start'),
+        template: z.string().describe('From list_rules’ templates.'),
+        answers: z.record(z.string(), z.unknown()).optional().describe('By each ask’s id.'),
+        name: named.optional(),
+        timeZone: z.string().optional(),
+      }),
+    ]);
+  const change = (binding.starters ? withStart() : z.discriminatedUnion('op', ops)) as ReturnType<
+    typeof withStart
+  >;
 
   const listInput = {
     [idKey]: itemId,
@@ -143,10 +160,20 @@ export function createRuleTools<K extends string>(binding: RuleProduct, idKey: K
       .max(RULE_RUNS_MAX)
       .optional()
       .describe(`How many runs, ${RULE_RUNS_DEFAULT} by default, up to ${RULE_RUNS_MAX}.`),
+    ...(binding.starters
+      ? {
+          templates: z
+            .boolean()
+            .optional()
+            .describe('Also answer the ready-made rules start takes.'),
+        }
+      : {}),
   } as { [P in K]: z.ZodString } & {
     rule: z.ZodOptional<z.ZodString>;
     runs: z.ZodOptional<z.ZodBoolean>;
     limit: z.ZodOptional<z.ZodNumber>;
+    // Only where the product has them.
+    templates: z.ZodOptional<z.ZodBoolean>;
   };
 
   const changeInput = {
@@ -217,6 +244,28 @@ export function createRuleTools<K extends string>(binding: RuleProduct, idKey: K
       ),
   });
 
+  const starter = z.object({
+    id: z.string().describe('What start names it by.'),
+    name: z.string().describe('Its name.'),
+    group: z.string().describe('Its group.'),
+    does: z.string().describe(`What it does for the ${word}.`),
+    asks: z
+      .array(
+        z.object({
+          id: z.string().describe('The answer’s key.'),
+          question: z.string().describe('What it asks.'),
+          takes: z
+            .string()
+            .describe(
+              'The answer: one field’s value, or an object of these fields, as a rule has them.',
+            ),
+          optional: z.literal(true).optional().describe('May be left out.'),
+        }),
+      )
+      .describe('What it asks.'),
+    needs: z.array(z.string()).optional().describe('What has to be set up first.'),
+  });
+
   const listRules = mcpTool('list_rules', {
     behaviour: 'read',
     title: `List a ${word}’s Automations rules`,
@@ -258,6 +307,11 @@ export function createRuleTools<K extends string>(binding: RuleProduct, idKey: K
         .array(listedRun)
         .optional()
         .describe('The Audit Trail, newest first, when runs was asked.'),
+      ...((binding.starters
+        ? { templates: z.array(starter).optional().describe('The ready-made rules, when asked.') }
+        : {}) as {
+        templates: z.ZodOptional<z.ZodArray<typeof starter>>;
+      }),
       runsToday: z
         .number()
         .describe('Runs today (UTC) that count toward this item’s daily safety cap.'),
@@ -275,7 +329,7 @@ export function createRuleTools<K extends string>(binding: RuleProduct, idKey: K
     description:
       `Work a ${word}’s Automations rules, in order: add {rule} (a whole body), set {rule, name?, trigger?, ` +
       'conditions?, steps?, chain?, timeZone?} (each part given replaces the saved one), on {rule}, off {rule}, ' +
-      'duplicate {rule}, delete {rule}, test {rule, tab?} (Test Rule: a saved rule or a body, nothing changed or ' +
+      `duplicate {rule}, delete {rule}, ${binding.starters ? 'start {template, answers?} (a ready-made rule), ' : ''}test {rule, tab?} (Test Rule: a saved rule or a body, nothing changed or ` +
       'logged) and run {rule, tab?} (Run Rule, for a Run by Hand rule that is on). Name a rule by its id or exact ' +
       'name, and tabs and people by id or name. The rule format is in the changes argument; an API token never ' +
       'saves a Revert to Snapshot step and never makes an Incoming Webhook’s secret. Every rule it saves is marked ' +
