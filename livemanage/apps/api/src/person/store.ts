@@ -72,6 +72,11 @@ export class PersonStore implements PersonRows {
     sql.exec('INSERT INTO outbox (person_id, kind, key) SELECT id, ?, ? FROM person', kind, key);
   }
 
+  /** Whether the index hasn't yet taken this from the file. */
+  owes(kind: 'summary'): boolean {
+    return this.rows('SELECT 1 FROM outbox WHERE kind = ? LIMIT 1', kind).length > 0;
+  }
+
   head(): PersonHead | null {
     const row = this.rows('SELECT * FROM person LIMIT 1')[0];
     if (!row) return null;

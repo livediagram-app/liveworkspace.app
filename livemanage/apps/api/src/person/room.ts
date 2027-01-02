@@ -56,9 +56,12 @@ import {
 } from '@liveworkspace/snapshots/server';
 import type { ItemTier } from '@liveworkspace/subscription';
 import { profileOf, pusher, recipientsOf, teamPeople } from '../accounts';
+import { itemSpaceId } from '@liveworkspace/api-schema/my-work';
 import { appBaseUrl, catchupDueEmail, notifier, recordUrl, sendEmail } from '../email';
 import { indexService } from '../index-service';
+import { LISTENER, Listeners, spaceObject, type Listener } from '../live/listeners';
 import { json, notFound } from '../responses';
+import { roomOf } from '../routes/context';
 import type { Env, RoomEnv } from '../types';
 import type { Caller } from '@livemanage/person-file';
 import { assigned, happened } from './happened';
@@ -78,6 +81,11 @@ export type Start = Belongs & { name: string; details?: Partial<PersonDetails> }
 const SEEN = 'seen';
 /** The moments since then that were past when they were written down, so they start nothing. */
 const PASSED = 'passed';
+/** How they look in a list, as the index was last given it. */
+const LOOK = 'look';
+/** A new look goes to the index at once, and no sooner than this after the last push: a list beside an open person shows
+ *  it, where the rest of what the index is owed can wait its minute. */
+const LOOK_GAP_MS = 2_000;
 
 export class PersonRoom extends DurableObject<Env> {
   readonly state: DurableObjectState;
@@ -93,10 +101,12 @@ export class PersonRoom extends DurableObject<Env> {
   private dueAt: number | null = null;
   private readonly db: ItemDb;
   private readonly head: ItemHeadSync;
+  private readonly listeners: Listeners;
 
   constructor(state: DurableObjectState, env: Env) {
     super(state, env);
     this.state = state;
+    this.listeners = new Listeners(state);
     const sql = () => state.storage.sql;
     this.db = new ItemDb(sql(), {
       transaction: (fn) => state.storage.transactionSync(fn),
@@ -219,8 +229,10 @@ export class PersonRoom extends DurableObject<Env> {
       if (this.dueAt !== null && this.dueAt <= now) await this.fallDue(now);
       // A rule may put an earlier snapshot back.
       const before = this.moments();
+      const saved = this.savedAt();
       await runRoomAutomations(this, Date.now());
       if (this.started()) this.changedFrom(before);
+      this.tellIfSaved(saved);
     }
     this.armAlarm();
   }
@@ -232,10 +244,74 @@ export class PersonRoom extends DurableObject<Env> {
       this.flushAt = more
         ? now + FLUSH_IDLE_MS
         : nextOutboxFlushAt(this.state.storage.sql, Date.now(), this.lastFlushAt);
+      this.lookTaken();
     } catch (error) {
       console.warn('[person] the index was not told', { error: String(error) });
       this.flushAt = now + FLUSH_RETRY_MS;
     }
+  }
+
+  // ---------- Who is told that something changed ----------
+
+  /** A page that will listen to this object. Only the Worker comes here, once the ticket is checked. */
+  override async fetch(request: Request): Promise<Response> {
+    const listener = JSON.parse(request.headers.get(LISTENER) ?? 'null') as Listener | null;
+    if (!listener) return notFound();
+    const { 0: client, 1: server } = new WebSocketPair();
+    this.listeners.add(server, listener, this.savedAt());
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  /** When the file was last saved, or null where there is none: a space's own object. */
+  private savedAt(): number | null {
+    return this.started() ? this.store.head()!.savedAt : null;
+  }
+  /** Tells the pages open on them, and has the index hear of a new look soon, if anything was saved since `before`. */
+  private tellIfSaved(before: number | null): void {
+    const saved = this.savedAt();
+    if (saved === null || saved === before) return;
+    this.listeners.tell(saved);
+    if (this.store.kept(LOOK) === this.look()) return;
+    const now = Date.now();
+    const soon = this.lastFlushAt + LOOK_GAP_MS;
+    // Not by the alarm where it can go now: one is never sooner than a second away.
+    if (soon <= now) return this.state.waitUntil(this.push(now).then(() => this.armAlarm()));
+    this.flushAt = Math.min(this.flushAt ?? soon, soon);
+    this.armAlarm();
+  }
+  /** What a list shows of them beside their name. */
+  private look(): string {
+    const { photo, style, team } = this.store.head()!.details;
+    return JSON.stringify([photo, style.colour, team.trim()]);
+  }
+  /** After a push: the lists they are in are told once the index has how they look now, which is what a list reads. */
+  private lookTaken(): void {
+    const look = this.look();
+    if (this.store.owes('summary') || this.store.kept(LOOK) === look) return;
+    this.store.keepValue(LOOK, look);
+    this.tellLists();
+  }
+  /** Tells whoever has the list of one of these spaces open; the file's own unless the index named them. */
+  private tellLists(spaces?: readonly string[]): void {
+    const head = this.started() ? this.store.head() : null;
+    const own = head && itemSpaceId(head);
+    for (const space of spaces ?? (own ? [own] : [])) this.state.waitUntil(this.tellList(space));
+  }
+  /** Never fails what it follows: a page that isn't told reads when it is next returned to. */
+  private async tellList(space: string): Promise<void> {
+    try {
+      await roomOf(this.roomEnv!, spaceObject(space)).listChanged();
+    } catch (error) {
+      console.warn('[live] a list was not told', { error: String(error) });
+    }
+  }
+  /** This object stands for a space, and something in its list changed. */
+  async listChanged(): Promise<void> {
+    this.listeners.tell();
+  }
+  /** Their share links with these codes were revoked or changed. Answers how many pages that ended. */
+  async revoked(id: string, codes: readonly string[]): Promise<number> {
+    this.bind(id);
+    return this.listeners.end(codes);
   }
 
   // ---------- What happens on a day of its own ----------
@@ -282,6 +358,7 @@ export class PersonRoom extends DurableObject<Env> {
     this.store.start({ id, name, ownerId, teamId, details }, now);
     if (file) this.store.fill(file, now);
     this.changedFrom([]);
+    this.tellIfSaved(null);
     return true;
   }
 
@@ -323,6 +400,7 @@ export class PersonRoom extends DurableObject<Env> {
     const env = this.roomEnv!;
     const reverts = rest[0] === 'snapshots' && request.method !== 'GET';
     const coming = reverts ? this.moments() : [];
+    const saved = this.savedAt();
     const response = await serveSnapshots({
       db: env.DB,
       itemId: id,
@@ -342,6 +420,7 @@ export class PersonRoom extends DurableObject<Env> {
       retention: () => snapshotRetention(env, 'livemanage.app', this.tier.scope()),
     });
     if (reverts) this.changedFrom(coming);
+    this.tellIfSaved(saved);
     if (isSnapshotTaken(rest, request, response) && hearsEvent(env, 'snapshot_taken'))
       queueEvent(env, {
         id: `snapshot:${crypto.randomUUID()}`,
@@ -473,11 +552,19 @@ export class PersonRoom extends DurableObject<Env> {
   }
   async takeName(id: string, name: string): Promise<void> {
     this.bind(id);
-    if (this.started()) this.store.takeName(name);
+    if (!this.started()) return;
+    const renamed = this.store.head()!.name !== name;
+    this.store.takeName(name);
+    // A name of the index's own isn't a save, so it is said without a time.
+    if (renamed) this.listeners.tell();
+    this.tellLists();
   }
-  takeStanding(id: string, standing: ItemStanding): Promise<void> {
+  async takeStanding(id: string, standing: ItemStanding): Promise<void> {
     this.bind(id);
-    return this.standing.take(standing);
+    await this.standing.take(standing);
+    // Whoever could open them may not now, or may again.
+    this.listeners.end();
+    this.tellLists(standing.spaces);
   }
   takeGrantStanding(grant: StandingGrant) {
     return this.standing.takeGrant(grant);
@@ -526,7 +613,9 @@ export class PersonRoom extends DurableObject<Env> {
     if (!this.started()) return 0;
     const { DB } = this.roomEnv!;
     const ids = closedPersonIds(personId, guestIds);
+    const saved = this.savedAt();
     let changed = this.store.anonymise(personId, CLOSED_PERSON.name, Date.now());
+    this.tellIfSaved(saved);
     const writes = await ruleAnonymiseWrites(DB, {
       ids,
       idList: JSON.stringify(ids),
@@ -543,6 +632,8 @@ export class PersonRoom extends DurableObject<Env> {
   async purge(id: string): Promise<void> {
     this.bind(id);
     const { storage } = this.state;
+    this.listeners.end();
+    this.tellLists();
     await disarmRoomAlarm(storage);
     await storage.deleteAll();
     this.schemaReady = false;
