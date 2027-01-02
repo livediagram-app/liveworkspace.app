@@ -169,6 +169,8 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
   takes the headers that describe the picture (`X-Image-Width`, `X-Image-Height`, `X-Image-Original-Name`,
   `X-Image-Sha256`). Every app's api allows them from one list, `@liveworkspace/api-kit`'s `IMAGE_UPLOAD_HEADERS`, so no
   app can miss one (Work Tracker 2229: liveplanner's and livemanage's did, and every such upload said "Upload failed.").
+  A file the page can't read as a picture, whatever its name says, is never sent: the page says its type isn't
+  supported, as the service answers such bytes.
 - **Every app's api keeps the whole gallery**, liveplanner's included, and its Explorer reads its own api, with the
   person's own token for that app: never another app's, whose api would refuse a token minted for this one (Work
   Tracker 1612: liveplanner's Gallery read livediagram's api and always said "Couldn't load your gallery").
