@@ -6,8 +6,6 @@
 import { useId, useMemo, useState, useEffect, useRef } from 'react';
 import { Button, DateInput, TextArea, TextInput, useMediaQuery } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
-import { lucideGlyph } from '@livesites/ui';
-import { lucidePlus, lucideTrash2 } from '@liveworkspace/icons/lucide';
 import { addDays, localDay } from '@liveworkspace/automations';
 import { Callout } from '@liveworkspace/ui/callout';
 import { PanelField, PanelSelect } from '@liveworkspace/automations-ui/step-panels/panel-parts';
@@ -38,7 +36,6 @@ import {
   isCollectionRoute,
   NOTICE_LINK_WORDS_MAX,
   NOTICE_WORDS_MAX,
-  pickableParts,
   pickPart,
   readWords,
   type PartPick,
@@ -52,19 +49,10 @@ import type { ShortcutRules } from '../shortcuts/use-shortcut-rules';
 import { LinkField } from '../site/design/LinkField';
 import { useSiteEditor } from '../site/site-editor-store';
 import { HINT, LABEL, PartFields } from './PartFields';
+import { AlsoChange } from './AlsoChange';
 import { PickPage } from './PickPage';
+import { PageBar, PickFromList } from './PickWindow';
 import { changePartHeroArt, holidaysHeroArt } from './TimedHeroArt';
-
-/** A part as a step names it. */
-export type Picked = {
-  section: string;
-  node: string;
-  name: string;
-  field: PickedPart['fields'][number];
-};
-
-const PlusIcon = lucideGlyph(lucidePlus, 15);
-const RemoveIcon = lucideGlyph(lucideTrash2, 15);
 
 /** A form to start from: a week off and two weeks long, its words written from its dates. */
 export function freshForm(kind: 'holidays' | 'part', today: string): TimedForm {
@@ -95,20 +83,47 @@ type Props = {
   /** The rule it changes, by its id. */
   ruleId?: string | undefined;
   start?: Partial<TimedForm> | undefined;
+  /** The ready-made rule it opens as: the window's title, and the new rule's name. */
+  name?: string | undefined;
+  /** What the site's opening hours become, where it starts on them (Summer Opening Hours). */
+  newHours?: string | undefined;
   onClose: () => void;
 };
 
-export function TimedWindow({ kind, site, shortcut, ruleId, start, onClose }: Props) {
+export function TimedWindow({
+  kind,
+  site,
+  shortcut,
+  ruleId,
+  start,
+  name: template,
+  newHours,
+  onClose,
+}: Props) {
   const titleId = useId();
   const wordsId = useId();
   const now = useMinuteClock();
   const held = shortcut.rules.find((r) => r.id === ruleId) ?? null;
   const timeZone = held?.timeZone ?? siteZone(shortcut.rules, localZone());
-  const [form, setForm] = useState<TimedForm>(
-    () => (held && timedFormOf(held)) ?? { ...freshForm(kind, localDay(now, timeZone)), ...start },
+  const hours = useMemo(() => hoursPart(site), [site]);
+  const [form, setForm] = useState<TimedForm>(() => {
+    const fresh = { ...freshForm(kind, localDay(now, timeZone)), ...start };
+    if (newHours && hours)
+      fresh.parts = [
+        {
+          kind: CHANGE_PART,
+          section: hours.sectionId,
+          node: hours.nodeId,
+          name: hours.name,
+          text: newHours,
+        },
+      ];
+    return (held && timedFormOf(held)) ?? fresh;
+  });
+  // The words follow the dates until someone types their own, or starts with words that say none.
+  const [typed, setTyped] = useState(
+    held !== null || (!!form.notice && form.notice.words !== closedWords(form.from, form.until)),
   );
-  // The words follow the dates until someone types their own.
-  const [typed, setTyped] = useState(held !== null || start?.notice !== undefined);
   const [picking, setPicking] = useState(kind === 'part' && form.parts.length === 0);
   const [refused, setRefused] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
@@ -127,13 +142,13 @@ export function TimedWindow({ kind, site, shortcut, ruleId, start, onClose }: Pr
   );
   const phone = !useMediaQuery('(min-width: 640px)');
   const edits = usePublishStatus()?.changes ?? 0;
-  const hours = useMemo(() => hoursPart(site), [site]);
   const problem = formProblem(form, timeZone, now);
   const wrong = form.yearly && form.notice ? wrongNextYear(form.notice.words) : null;
   const shown = useMemo(
     () =>
       [
         ...(form.notice?.words.trim() ? [{ kind: 'show_notice', ...form.notice } as ItemPart] : []),
+        ...(form.section ? [form.section as unknown as ItemPart] : []),
         ...(form.parts as unknown as ItemPart[]),
       ].flatMap((s) => partsOfStep(s, (w) => w)),
     [form],
@@ -167,24 +182,27 @@ export function TimedWindow({ kind, site, shortcut, ruleId, start, onClose }: Pr
     });
   };
   const complete = form.parts.every((p) => !p.picture || p.picture.src !== '');
-  const set = () => {
-    setTried(true);
-    if (problem || !complete || shortcut.busy) return;
+  const ruleNow = () => {
     const notice = form.notice && { ...form.notice, words: form.notice.words.trim() };
     const name =
       held?.name ??
+      template ??
       (kind === 'holidays'
         ? HOLIDAY_NAME
         : `Change ${form.parts[0]?.name?.split(' · ').at(-1) ?? 'Part of a Page'}`);
-    const body = timedRule(
+    return timedRule(
       name,
       { ...form, notice },
       { timeZone, rules: shortcut.rules.filter((r) => r.id !== held?.id) },
     );
-    void shortcut.set(held, body).then((ok) => ok && onClose());
+  };
+  const set = () => {
+    setTried(true);
+    if (problem || !complete || shortcut.busy) return;
+    void shortcut.set(held, ruleNow()).then((ok) => ok && onClose());
   };
   const say = tried || problem?.at === 'until' ? problem : null;
-  const title = kind === 'holidays' ? HOLIDAY_NAME : 'Change Part of a Page';
+  const title = template ?? (kind === 'holidays' ? HOLIDAY_NAME : 'Change Part of a Page');
   const fields = (
     <div className="flex flex-col gap-5">
       {kind === 'part' && !form.parts.length ? (
@@ -267,6 +285,10 @@ export function TimedWindow({ kind, site, shortcut, ruleId, start, onClose }: Pr
           }}
           onHours={(p) =>
             change({ parts: [...form.parts, { ...partOf(p), text: 'Closed for the holidays' }] })
+          }
+          section={form.section}
+          onSection={(section) =>
+            setForm(({ section: _was, ...was }) => ({ ...was, ...(section ? { section } : {}) }))
           }
         />
       ) : null}
@@ -366,13 +388,19 @@ export function TimedWindow({ kind, site, shortcut, ruleId, start, onClose }: Pr
             runsLine(form.yearly)
           )}
         </p>
-        {held ? (
+        {held || template ? (
           <Button
             size="md"
             variant="secondary"
             onClick={() => {
               onClose();
-              shortcut.openRule(held);
+              if (held) return shortcut.openRule(held);
+              // What is set here so far, as the ordinary rule it is.
+              shortcut.access.open({
+                view: 'rule',
+                ruleId: null,
+                kept: { ruleId: null, body: ruleNow(), picks: [], part: null },
+              });
             }}
           >
             Open in Builder
@@ -395,55 +423,6 @@ const Problem = ({ words }: { words: string }) => (
     {words}
   </p>
 );
-
-/** The page's own bar: which page, or, while a part is being picked, what to press and how to stop. */
-function PageBar({
-  pages,
-  pageId,
-  onPage,
-  picking,
-  onCancel,
-}: {
-  pages: readonly { id: string; title: string; route: string }[];
-  pageId: string;
-  onPage: (id: string) => void;
-  picking: boolean;
-  onCancel: () => void;
-}) {
-  return (
-    <div
-      className={`flex min-h-12 shrink-0 items-center gap-3 border-b px-4 py-1.5 ${picking ? 'border-brand-700 bg-brand-700 text-white dark:border-brand-800 dark:bg-brand-800' : 'border-slate-200 dark:border-slate-800'}`}
-    >
-      {pages.length > 1 ? (
-        // The select fills what holds it, so its width is said here: the bar's words keep the rest.
-        <div className="w-36 shrink-0">
-          <PanelSelect aria-label="Page" value={pageId} onChange={(e) => onPage(e.target.value)}>
-            {pages.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title || p.route}
-              </option>
-            ))}
-          </PanelSelect>
-        </div>
-      ) : null}
-      {picking ? (
-        <>
-          <p role="status" className="min-w-0 flex-1 text-xs font-medium text-pretty">
-            Press the words, picture or button this rule should change
-            <span className="max-sm:hidden"> · Esc to stop</span>
-          </p>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="touch-target relative shrink-0 cursor-pointer rounded px-1 text-xs font-semibold underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            Cancel
-          </button>
-        </>
-      ) : null}
-    </div>
-  );
-}
 
 /** A day and a quarter hour. */
 function WhenFields({
@@ -582,180 +561,5 @@ function PartBlock({
         <Callout tone="warning">{`This part can’t be changed now. ${at.why}`}</Callout>
       )}
     </div>
-  );
-}
-
-/** Also Change While It's Up: the opening hours where the site has some, and any other part. */
-function AlsoChange({
-  site,
-  parts,
-  hours,
-  onParts,
-  onPick,
-  onHours,
-}: {
-  site: Site;
-  parts: readonly ChangePart[];
-  hours: (PickedPart & { text: string }) | null;
-  onParts: (parts: ChangePart[]) => void;
-  onPick: () => void;
-  onHours: (part: PickedPart) => void;
-}) {
-  const has = hours && parts.some((p) => p.node === hours.nodeId);
-  return (
-    <section aria-label="Also Change While It’s Up" className="flex flex-col gap-2.5">
-      <h3 className={LABEL}>Also Change While It’s Up</h3>
-      {parts.map((p, i) => {
-        const at = pickPart(site, p.section, p.node);
-        return (
-          <div
-            key={`${p.section}/${p.node}`}
-            className="flex flex-col gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700"
-          >
-            <div className="flex items-start gap-2">
-              <p className="min-w-0 flex-1 break-words text-[13px] font-semibold text-slate-900 dark:text-slate-50">
-                {p.node === hours?.nodeId ? 'Opening hours' : (p.name ?? 'A part')}
-              </p>
-              <button
-                type="button"
-                aria-label={`Leave ${p.name ?? 'this part'} as It Is`}
-                onClick={() => onParts(parts.filter((_, j) => j !== i))}
-                className="touch-target relative grid size-7 cursor-pointer place-items-center rounded-md text-slate-600 outline-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-slate-300 dark:hover:bg-slate-800"
-              >
-                <RemoveIcon aria-hidden />
-              </button>
-            </div>
-            {at.ok ? (
-              <PartFields
-                site={site}
-                part={p}
-                fields={at.part.fields}
-                onChange={(next) => onParts(parts.map((o, j) => (j === i ? next : o)))}
-              />
-            ) : (
-              <p className={HINT}>{at.why}</p>
-            )}
-          </div>
-        );
-      })}
-      {hours && !has ? (
-        <AddRow
-          label="Opening Hours"
-          line={`“${hours.text}” becomes “Closed for the holidays”`}
-          onClick={() => onHours(hours)}
-        />
-      ) : null}
-      <AddRow label="A Button or Another Part" line="Press it on the page" onClick={onPick} />
-    </section>
-  );
-}
-
-const AddRow = ({ label, line, onClick }: { label: string; line: string; onClick: () => void }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-3 py-2 text-left outline-none transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none dark:border-slate-700 dark:hover:bg-slate-800"
-  >
-    <span aria-hidden className="text-brand-700 dark:text-brand-300">
-      <PlusIcon />
-    </span>
-    <span className="min-w-0">
-      <span className="block text-[13px] font-medium text-slate-900 dark:text-slate-50">
-        {label}
-      </span>
-      <span className={`block break-words ${HINT}`}>{line}</span>
-    </span>
-  </button>
-);
-
-/** The same parts as a list, for a keyboard or a screen reader. */
-export function PickFromList({
-  site,
-  pageId,
-  onPick,
-}: {
-  site: Site;
-  pageId: string;
-  onPick: (part: PickedPart) => void;
-}) {
-  const parts = useMemo(() => pickableParts(site, pageId), [site, pageId]);
-  return (
-    <PanelField label="Pick From a List">
-      {(id) => (
-        <PanelSelect
-          id={id}
-          value=""
-          onChange={(e) => {
-            const part = parts[Number(e.target.value)];
-            if (part) onPick(part);
-          }}
-        >
-          <option value="">{parts.length ? 'Pick a part' : 'Nothing to pick here'}</option>
-          {parts.map((p, i) => (
-            <option key={`${p.sectionId}/${p.nodeId}`} value={i}>
-              {p.name}
-            </option>
-          ))}
-        </PanelSelect>
-      )}
-    </PanelField>
-  );
-}
-
-/** The builder's Press It on the Page: the page alone, to press; the builder comes back with the pick in place. */
-export function PickWindow({ site, done }: { site: Site; done: (picked: Picked | null) => void }) {
-  const titleId = useId();
-  const pages = useMemo(() => site.pages.filter((p) => !isCollectionRoute(p.route)), [site]);
-  const current = useSiteEditor((s) => s.pageId);
-  const [pageId, setPageId] = useState(
-    () => pages.find((p) => p.id === current)?.id ?? pages[0]?.id ?? '',
-  );
-  const [refused, setRefused] = useState<string | null>(null);
-  const take = (pick: PartPick) => {
-    if (!pick.ok) return setRefused(pick.why);
-    const { sectionId, nodeId, name, fields } = pick.part;
-    done({ section: sectionId, node: nodeId, name, field: fields[0] ?? 'text' });
-  };
-  const none = useMemo(() => [], []);
-  return (
-    <Dialog
-      open
-      modal
-      size="3xl"
-      phoneSheet={false}
-      titleId={titleId}
-      onClose={() => done(null)}
-      className="h-[min(46rem,calc(100dvh-2rem))] max-h-none overflow-hidden"
-    >
-      <h2 id={titleId} className="sr-only">
-        Pick a Part of the Page
-      </h2>
-      <PageBar
-        pages={pages}
-        pageId={pageId}
-        onPage={setPageId}
-        picking
-        onCancel={() => done(null)}
-      />
-      <div className="min-h-0 flex-1">
-        <PickPage
-          site={site}
-          pageId={pageId}
-          parts={none}
-          picking
-          onPick={take}
-          onStop={() => done(null)}
-          label="Press the part this rule should change"
-        />
-      </div>
-      <footer className="flex shrink-0 flex-wrap items-end gap-3 border-t border-slate-200 px-4 py-3 dark:border-slate-800">
-        <p role="status" className={`${HINT} min-w-0 flex-1 basis-48`}>
-          {refused ?? 'Tab moves from part to part, Enter picks one.'}
-        </p>
-        <div className="w-64 max-w-full">
-          <PickFromList site={site} pageId={pageId} onPick={(part) => take({ ok: true, part })} />
-        </div>
-      </footer>
-    </Dialog>
   );
 }

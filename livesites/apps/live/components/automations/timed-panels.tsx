@@ -36,7 +36,7 @@ import { LinkField } from '@/components/site/design/LinkField';
 import { useSite } from '@/components/site/useSite';
 import { useShortcutRules } from '@/components/shortcuts/use-shortcut-rules';
 import { PartFields } from '@/components/timed/PartFields';
-import { PickWindow } from '@/components/timed/TimedWindow';
+import { PickWindow } from '@/components/timed/PickWindow';
 
 const LIVE_NOTE =
   'Only this goes live, by itself, with nobody’s unfinished edits. At the end of a date with an end it comes down and the page is as it was published.';
