@@ -185,8 +185,9 @@ describe('one dashboard, Home’s and the panel’s', () => {
 describe('with nothing but the open plan', () => {
   it('keeps the dashboard and Edit Widgets, as Home does', async () => {
     await panel(createFakeIndex({ items: [makeItem(1, { lastOpenedAt: NOW })] }));
-    // Nothing else to continue: Pinned has the row, until arranging gives Continue its place back.
-    await waitFor(() => expect(columns()).toEqual({ ...topped(DEFAULT), main: ['recent'] }));
+    // Nothing else to continue: Continue keeps its place and says so (Work Tracker 2250).
+    await waitFor(() => expect(columns()).toEqual(topped(DEFAULT)));
+    expect(await screen.findByText('Nothing to continue right now')).toBeTruthy();
     expect(await within(header()).findByRole('button', { name: 'Edit Widgets' })).toBeTruthy();
   });
 });

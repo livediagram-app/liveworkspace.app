@@ -593,9 +593,16 @@ The one thing the person was last on.
   in the editors' panel's top row, the preview stands over the words at a wide picture's proportions, the name cut with
   an ellipsis and said whole on hover. Outside the top row the preview keeps those proportions (16:9) however tall the
   panel is stretched. The runner-ups show in the top row and the main column only.
-- **Nothing to continue** (nothing opened or made yet, or only pinned items): in the top row the panel is left out and
-  Pinned takes the row's width, except while arranging. Anywhere else, and while arranging, it draws its empty panel
-  (below), so its place holds and it can be moved.
+- **Nothing to continue** (nothing opened or made yet, or only pinned items): the panel stays where it is, the top row
+  included, at the size its place gives it, and draws its empty panel (below). A widget that vanishes looks broken or
+  removed (Thomas, 2027-01-02, Work Tracker 2250). Outside the top row, and on a phone, the empty panel is as tall as the
+  card that will take its place, so the first thing opened or made lands there without moving what is below.
+  Only someone who removed the widget has no Continue.
+- **Which Apps narrowed**, with nothing from those apps, never says there is nothing to continue: it says so of these apps
+  and offers **Show All Apps**.
+- **Loading** draws a block of the panel's height. **A failed read** is never the empty panel: Home says "Couldn’t load
+  Home." with **Try Again** in place of the widgets, and where only what was made lately failed and there is nothing else
+  to show, Continue says "Couldn’t load what you were last on." with **Try Again**.
 
 ##### Pinned
 
@@ -788,14 +795,18 @@ an action. Each stays compact, so the panel keeps the height its place gives it 
 a panel much taller than it needs (an empty Recent beside a long side column), it centres in the panel's first 24rem,
 not its whole height, so it shows where the panel starts rather than half a screen down an empty box.
 
-| Panel     | Picture                                   | Headline                    | Help                                                                          | Action                                        |
-| --------- | ----------------------------------------- | --------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
-| Continue  | a page, an arrow leading on from it       | Nothing to continue yet     | The last thing you opened or made waits here, ready to pick up.               | none                                          |
-| Pinned    | cards fanned out, a pin in the front one  | Keep your go-tos close      | Pin up to six from any item's ⋯ menu, or with the pin on a card in Recent.    | **Pin "<Continue's item>"** when there is one |
-| Inbox     | an open tray, a tick over it              | You're all caught up        | Mentions, replies and anything assigned to you land here.                     | none (Open Inbox is in the heading)           |
-| Live Now  | a quiet screen with a calm pulse, a clock | All quiet right now         | Nothing else was edited in your spaces in the past hour.                      | none                                          |
-| Most Used | day bars growing, a star on the tallest   | Your favourites gather here | What you open most over two weeks rises to the top, with a chart of each day. | none                                          |
-| Recent    | a stack of cards and a clock              | Nothing more to show        | What you opened lately is already on Home. Recent lists every one.            | **See All Recent**                            |
+| Panel     | Picture                                   | Headline                      | Help                                                                          | Action                                        |
+| --------- | ----------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
+| Continue  | a page, an arrow leading on from it       | Nothing to continue right now | Open or make something and it waits here, ready to pick up.                   | none (**Show All Apps** while narrowed)       |
+| Pinned    | cards fanned out, a pin in the front one  | Keep your go-tos close        | Pin up to six from any item's ⋯ menu, or with the pin on a card in Recent.    | **Pin "<Continue's item>"** when there is one |
+| Inbox     | an open tray, a tick over it              | You're all caught up          | Mentions, replies and anything assigned to you land here.                     | none (Open Inbox is in the heading)           |
+| Live Now  | a quiet screen with a calm pulse, a clock | All quiet right now           | Nothing else was edited in your spaces in the past hour.                      | none                                          |
+| Most Used | day bars growing, a star on the tallest   | Your favourites gather here   | What you open most over two weeks rises to the top, with a chart of each day. | none                                          |
+| Recent    | a stack of cards and a clock              | Nothing more to show          | What you opened lately is already on Home. Recent lists every one.            | **See All Recent**                            |
+
+Continue with something pinned says instead "What you pin stays in Pinned. Anything else you open or make waits here.",
+so it never claims nothing was opened. Narrowed by Which Apps its headline is "Nothing to continue
+from these apps" and its help "There may be something in your other apps."
 
 A short Recent in a tall panel fills the room under its cards the same way ("More lands here as you work"), once at
 least 200px is left. A failed read keeps its plain line with what to do.
@@ -1221,7 +1232,7 @@ inside a folded space, that space's row is drawn as the current row, so the side
 
 **A drag opens what it rests on.** A drag of an item, a folder or an offline item resting on a folded folder or space
 for `DRAG_HOVER_OPEN_MS` opens it, so a folder inside is in reach. The sidebar holds no Trash: a space's Trash is its
-page's **Trash** tab, which takes the drop there ([A space's tabs](#a-spaces-tabs)).
+page's **Trash** tab, in its Vault folder, which opens for the drag and takes the drop there ([A space's tabs](#a-spaces-tabs)).
 
 **From `sm` up** the sidebar stays on screen as the page scrolls, on every Explorer page: the aside is sticky just
 under the header, no taller than the screen less the header and the bottom bar, and a tree taller than that (many
@@ -1251,6 +1262,9 @@ Every space's page (My Work, each team, Offline) opens with its header and one r
 space's pictures, shapes, recordings and Trash moved out of the sidebar's Library rows into the space itself, and My
 Work got tabs as a team has). The tabs are one `tablist` (`explorer/space-tabs/SpaceTabs.tsx`), the arrow keys moving
 between them, the same on every space and in every app's Explorer:
+
+In the table, **Archive** and **Trash** are in the row's **Vault** folder, and **People**, **Usage** and **Audit Log** in its
+**Admin** folder ([below](#the-rows-folders-assets-vault-and-admin)).
 
 | Tab                                  | My Work                                                  | A team                                                                                                              | Offline                                                     |
 | ------------------------------------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
@@ -1293,7 +1307,7 @@ between them, the same on every space and in every app's Explorer:
   invitation, Cancel adds nobody. On Free it says how many of 5 places are used. Someone else's My Work is a space in the
   sidebar named after its owner, with a team's tabs but no Brand, no logo and no ⋯ actions but Leave.
 - **Order**: Files, then Dashboard (My Work's and a team's, [below](#a-spaces-dashboard)), a team's Courses (while it
-  has one), Assets (a team's **Brand** one of its kinds), then Archive and Trash (each while it holds something), then a team's People, then Usage (My Work's and a team's, with Pro on) and a team's Audit Log (admins).
+  has one), **Assets** (a team's **Brand** one of its kinds), **Vault** (Archive and Trash, each while it holds something), then, after a thin rule, **Admin** (People, then Usage with Pro on, My Work's and a team's, and a team's Audit Log for its admins). Assets, Vault and Admin are [folders of tabs](#the-rows-folders-assets-vault-and-admin).
   **A space opens on its Files** (owner, 2026-12-16, Work Tracker 1895: "most of the time I actually want to go and
   find a file rather than look at the dashboard"; it opened on its Dashboard from 2026-12-10, Work Tracker 1673): the
   sidebar's My Work and team rows, a team's ⋯ menu's Open, a team made or joined, an invitation accepted, an
@@ -1344,7 +1358,7 @@ between them, the same on every space and in every app's Explorer:
   whose host keeps only its brand kit has an Assets folder of Brand alone); one with none has no Assets tab. There is no other switch above the Assets pages. The chip is named "Assets" (its description says how many kinds it holds) and
   says whether it is open (`aria-expanded`); the arrow keys move across the chip and the open folder's kinds as
   across every tab. On a phone the row scrolls as before, and opening the folder scrolls it so the chip and the open
-  kind both show. **Images shows in every app's Explorer, in every space** (My Work and each team; Work
+  kind both show. Vault and Admin are folders in the same way ([below](#the-rows-folders-assets-vault-and-admin)). **Images shows in every app's Explorer, in every space** (My Work and each team; Work
   Tracker 1572): images are the platform's, kept by the media service for every app, and every app's API keeps the
   whole gallery (`imagesPath`, [media.md](../006-media/media.md#team-galleries)), so each app's Explorer reads its own
   API with the person's token for that app, never another app's (Work Tracker 1612: a token minted for one app is
@@ -1382,15 +1396,15 @@ between them, the same on every space and in every app's Explorer:
   in the trash"), in My Work, every team and Offline alike. It is hidden until the count is known, so the row never
   shows it and then takes it away; it appears at once when something of the space is deleted (the Explorer's own
   delete counts it before the index answers, and takes it back if the index refuses), and an empty one goes when the
-  person leaves it. The count comes from reads the page already
+  person leaves it. It is in the row's **Vault** folder, which shows by the same rule. The count comes from reads the page already
   makes, never a request of its own on each open: the Dashboard's answer (`trash.count`, below), the Trash list
   itself once loaded whole, and Offline's list in this browser; a page opened straight on Files, Assets or Usage
   that has neither asks for the Dashboard's answer once for the page's life (the same answer the Dashboard draws
   at once when opened). **An empty Trash stays open** (Thomas, 2027-01-01, Work Tracker 2193): a link or a remembered
   `/explorer/trash` on an empty one, and the tab once its last item goes, show its empty state rather than moving the
   person to another tab. At rest it is text alone, as every other tab is (owner 2026-12-04, Work Tracker 1581). It is also the
-  space's drop target, **hidden or not**: while something of its space drags on the page it appears in its place in
-  the row and wakes (dashed, its bin icon, "Drop to Trash"), fills with the brand
+  space's drop target, **hidden or not**: while something of its space drags on the page Vault unfolds (or appears,
+  unfolded) and the Trash tab appears in its place there and wakes (dashed, its bin icon, "Drop to Trash"), fills with the brand
   colour while the drag is over it ("Let go to trash it") and swallows the item, as the sidebar's Trash row did.
   **Each Trash takes only its own space's things**: My Work's an item of the person's own (no team) or one of their
   folders, a team's an item of that team, Offline's an item kept in this browser; a drop does what it did (an item
@@ -1411,7 +1425,7 @@ between them, the same on every space and in every app's Explorer:
   filter; a filter that leaves nothing keeps them, so it can be cleared.
 - **The sidebar** keeps the space's row lit on every tab, and while the space is folded too. A space's row has a
   chevron only while it has folders.
-- **The phone**: the tabs scroll sideways under the header, the Assets folder unfolding inside the row.
+- **The phone**: the tabs scroll sideways under the header, a folder unfolding inside the row.
 - **My Work's Usage tab** (Work Tracker 1633): the person's own usage against their limits, the same list as
   Settings' Your Usage and a team's Usage tab (`UsageList`), in the same card as a team's
   (`explorer/space-tabs/MyWorkUsage.tsx`), under the line "Items in your personal library count toward these
@@ -1422,6 +1436,40 @@ between them, the same on every space and in every app's Explorer:
 - **Loaded when opened.** Nothing about a space's assets is read until its Assets tab or its Dashboard is open, and
   My Work's Usage list loads from its own chunk when its tab opens ("The sections most visits never open load when
   shown", below).
+
+##### The row's folders: Assets, Vault and Admin
+
+Three folders of tabs keep the row short (Thomas, 2027-01-02, Work Tracker 2249: "I want archive and trash to also be a
+folder. It should work the same way the assets one does", and one "for people usage and audit log, and I'd like to call it
+admin"). One component draws all three (`explorer/space-tabs/RowFolder.tsx`, on `@liveworkspace/ui/tab-folder`), on every
+page with this row: My Work, a person's own space, every team, someone else's My Work and Offline.
+
+| Folder     | Its tabs                                                 | It shows                                                |
+| ---------- | -------------------------------------------------------- | ------------------------------------------------------- |
+| **Assets** | Images, Shapes, Walkthroughs, Brand                      | while the space keeps any kind                          |
+| **Vault**  | Archive, then Trash                                      | while either shows: each while it holds something       |
+| **Admin**  | People, then Usage (Pro on), then Audit Log (its admins) | while the person may open any of them; never on Offline |
+
+- **The chip only folds and unfolds.** Nothing opens until a tab inside is chosen. A page inside a folder opens with that
+  folder unfolded and its tab selected, so every old address and link still lands on its tab. On that page the chip folds
+  the folder, the page staying, and the folded chip then reads as the selected tab, underlined as one.
+- **One is open at a time.** Unfolding one folds another, so the row stays short. Going to any other page of the space
+  hands the row back to that page: its own folder unfolded, or none.
+- **Each tab inside is the tab it was**: its name, count, address, what it does and who may see it. A folder of one tab is still a
+  folder. A folder with none is not drawn, so a folder never shows that somebody has less than another.
+- **A folded folder says how many tabs it holds** by its stacked glyph and in its description, and nothing else: no count
+  of files. Vault waits for the Archive's and the Trash's count as their tabs do, so it never shows and then goes.
+- **A drag opens Vault.** While something of the space drags, Vault shows unfolded, whichever folder was open folding for
+  it, so the Trash is in reach; a row too narrow for it scrolls to it. Once the drop has landed, or the drag ends, the
+  row is as it was.
+- **Their inks** are calm and of the row: Assets the app's brand, Vault teal, Admin slate. The Trash keeps the brand's
+  colour while it wakes.
+- **The keyboard** walks every chip and the open folder's tabs with the arrow keys, Home and End; arriving on a chip
+  unfolds its folder. Each chip says whether it is open (`aria-expanded`).
+- **On a narrow row** unfolding scrolls as the folder opens, so its chip and its open tab both show; with none of its tabs
+  open, the folder itself, from its chip.
+- **An organisation's page is another row** (`organisations/`), with its own tabs (Teams, People, Courses, Billing, Join
+  and the rest), and has no folders.
 
 #### A space's Courses tab
 
@@ -1909,7 +1957,8 @@ has finished with but wants to keep goes there, out of the way everywhere, still
 brought back (the index's side is [one-explorer-contracts.md "Archived"](one-explorer-contracts.md#items)). The same in
 every app's Explorer and on liveworkspace.app.
 
-- **The Archive tab.** Each space's page (My Work, every team, Offline) has an **Archive** tab, before Trash. **It shows
+- **The Archive tab.** Each space's page (My Work, every team, Offline) has an **Archive** tab, before Trash in the row's
+  **Vault** folder ([above](#the-rows-folders-assets-vault-and-admin)). **It shows
   only while the space has something archived**, by the Trash tab's own rule ([above](#a-spaces-tabs)): hidden until the
   count is known, there at once when something is archived, gone with the last file brought back or deleted, and an address
   to an empty one lands on Files. The count comes in the same answer the Trash's does (`archived` on the Dashboard's

@@ -1,11 +1,14 @@
 // Continue and Pinned as ordinary widgets (liveworkspace/docs/specs/004-index/one-explorer.md "Home's layout" and "Edit
 // layout", Work Tracker 2086): moved, removed and added back; the row they make while they head the columns; their
 // looks and empty panels in any place; what counts them; and a pin made with Pinned off Home.
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { HomeLayout, Item } from '@liveworkspace/index-client';
+import { IndexError, type HomeLayout, type Item } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../../test/fakeClient';
+import { comeBackToPage, leaveReturnClock } from '../../data/return-to-tab-testing';
 import type { WorkspaceTelemetry } from '../../types';
+import { ToastProvider } from '../../ui/Toasts';
+import { ExplorerProvider } from '../context';
 import { Explorer } from '../Explorer';
 
 const NOW = Date.now();
@@ -23,6 +26,7 @@ beforeEach(() => {
   );
 });
 afterEach(() => {
+  leaveReturnClock();
   vi.restoreAllMocks();
   localStorage.clear();
 });
@@ -210,22 +214,124 @@ describe('their looks', () => {
     expect((await found('pinned')).querySelector('ul')!.className).toContain('grid-cols-3');
   });
 
-  it('draws an empty panel out of the row, and in it only while arranging', async () => {
+  // Work Tracker 2250: it vanished from the row, and looked removed.
+  it('keeps its place and size with nothing to continue, in the row and out of it', async () => {
     const only = { items: opened(1), pins: ['item-1'] };
-    await home({ ...only, layout: SIDE });
+    await home(only);
     const empty = await found('continue');
-    expect(empty.textContent).toContain('Nothing to continue yet');
+    expect(empty.querySelector('[data-dash-empty="continue"] svg')).toBeTruthy();
+    expect(empty.textContent).toContain('Nothing to continue right now');
+    // Only what is pinned was opened: it says where that is, never that nothing was opened.
     expect(empty.textContent).toContain('What you pin stays in Pinned.');
+    expect(topRow()?.querySelectorAll('[data-widget]')).toHaveLength(2);
+    const span = () => empty.closest('[data-home-column]')!.className;
+    expect(span()).toContain('col-span-7');
+    // Arranging changes neither.
+    await arrange();
+    expect((await found('continue')).textContent).toContain('Nothing to continue right now');
+    expect(span()).toContain('col-span-7');
+    cleanup();
+    await home({ ...only, layout: SIDE });
+    expect((await found('continue')).textContent).toContain('Nothing to continue right now');
+    expect(columns().side!.slice(0, 2)).toEqual(['continue', 'pinned']);
   });
 
-  it('gives Pinned the whole row with nothing to continue, and Continue its place back to arrange', async () => {
-    await home({ items: opened(1), pins: ['item-1'] });
-    await found('pinned');
-    expect(section('continue')).toBeNull();
-    await arrange();
-    expect((await found('continue')).textContent).toContain('Nothing to continue yet');
-    done();
-    await waitFor(() => expect(section('continue')).toBeNull());
+  it('says what to do with nothing opened, pinned or made, while another widget has something', async () => {
+    const now = makeItem(40, { title: 'Theirs', lastOpenedAt: null, ownerId: 'user_other' });
+    await home({
+      items: [],
+      live: [{ item: now, editedAt: NOW - 60_000, editor: null, call: null }],
+    });
+    const empty = await found('continue');
+    expect(empty.textContent).toContain(
+      'Open or make something and it waits here, ready to pick up.',
+    );
+    expect(empty.textContent).not.toContain('Pinned');
+  });
+
+  it('never claims there is nothing while Which Apps is narrowed, and shows every app again', async () => {
+    window.history.replaceState(null, '', '/?apps=livediagram');
+    try {
+      // Something of that app's is pinned, so the other app's two are all there is to continue.
+      const pin = makeItem(30, { app: 'livediagram', title: 'Board', lastOpenedAt: null });
+      await home({ items: [...opened(2), pin], pins: [pin.id] });
+      const empty = await found('continue');
+      expect(empty.textContent).toContain('Nothing to continue from these apps');
+      expect(empty.textContent).toContain('There may be something in your other apps.');
+      fireEvent.click(within(empty).getByRole('button', { name: 'Show All Apps' }));
+      await waitFor(() => expect(section('continue')?.textContent).toContain('Plan 1'));
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
+  it('is replaced in its place by the first thing opened', async () => {
+    const { index } = await home({ items: opened(1), pins: ['item-1'] });
+    await found('continue');
+    const place = document.querySelector('[data-widget="continue"]');
+    index.items.push(makeItem(2, { title: 'Fresh', lastOpenedAt: Date.now() }));
+    act(comeBackToPage);
+    await waitFor(() => expect(section('continue')?.textContent).toContain('Fresh'), FIRST_OPEN);
+    expect(document.querySelector('[data-widget="continue"]')).toBe(place);
+  });
+
+  it('draws a block of its height while it loads, and the error with a retry when the read fails', async () => {
+    const index = createFakeIndex({ items: opened(3) });
+    index.hold.add('listItems');
+    index.fail.set('listItems', new IndexError(500, 'down'));
+    render(
+      <Explorer
+        app="liveplanner"
+        client={index.client}
+        view={{ kind: 'home' }}
+        onNavigate={vi.fn()}
+        itemHref={(i) => `/p/${i.id}`}
+        onCreate={vi.fn()}
+        viewerId="user_me"
+        heroHidden
+      />,
+    );
+    await waitFor(() => expect(document.querySelector('[data-widget="continue"]')).toBeTruthy());
+    expect(document.querySelector('[data-dash-empty="continue"]')).toBeNull();
+    expect(document.querySelector('[data-widget="continue"] > [aria-hidden]')).toBeTruthy();
+    act(() => index.release());
+    const again = await screen.findByRole('button', { name: 'Try Again' }, FIRST_OPEN);
+    expect(document.querySelector('[data-dash-empty="continue"]')).toBeNull();
+    index.fail.clear();
+    fireEvent.click(again);
+    await waitFor(() => expect(section('continue')?.textContent).toContain('Plan 1'), FIRST_OPEN);
+  });
+
+  it('says it couldn’t load, with a retry, where only what was made lately failed', async () => {
+    const onRetry = vi.fn();
+    const { ContinuePanel } = await import('./ContinuePanel');
+    const index = createFakeIndex();
+    render(
+      <ToastProvider>
+        <ExplorerProvider
+          app="liveplanner"
+          client={index.client}
+          view={{ kind: 'home' }}
+          onNavigate={vi.fn()}
+          itemHref={(i) => `/p/${i.id}`}
+          onCreate={vi.fn()}
+        >
+          <ContinuePanel
+            continueWith={null}
+            before={[]}
+            liveOf={() => null}
+            look="over"
+            fill={false}
+            pinned={false}
+            onRetry={onRetry}
+          />
+        </ExplorerProvider>
+      </ToastProvider>,
+    );
+    expect(screen.getByRole('alert').textContent).toContain('Couldn’t load what you were last on.');
+    expect(document.querySelector('[data-dash-empty]')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+    expect(onRetry).toHaveBeenCalledOnce();
   });
 
   it('offers to pin Recent’s latest from an empty Pinned with no Continue', async () => {

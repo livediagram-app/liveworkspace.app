@@ -104,10 +104,10 @@ describe('Continue and each item once', () => {
     });
   });
 
-  it('leaves Continue out with nothing but pins to show', async () => {
+  it('keeps Continue, saying so, with nothing but pins to show', async () => {
     home(createFakeIndex({ items: opened(1), pins: ['item-1'] }));
     await waitFor(() => expect(pinnedTiles()).toEqual(['item-1']));
-    expect(section('continue')).toBeNull();
+    expect(await screen.findByText('Nothing to continue right now')).toBeTruthy();
   });
 
   it('says what went wrong and reads again on Try Again', async () => {

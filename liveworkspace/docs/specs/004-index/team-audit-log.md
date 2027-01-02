@@ -120,7 +120,7 @@ A cell a spreadsheet would run as a formula is opened with an apostrophe.
 ## The Audit Log on a team's page
 
 A team's admins read the log in the Explorer, on the team's page (`/explorer/team?id=<id>&tab=audit`, in every app),
-in its **Audit Log** tab. A member never sees the tab, and its address opens People for them: it is drawn only when
+in its **Audit Log** tab, in the tab row's **Admin** folder. A member never sees the tab, and its address opens People for them: it is drawn only when
 accounts says the reader is an admin, and the read would refuse them anyway.
 
 - **Read when its tab opens**: nothing is read until then. A note heads it: "Only admins see the Audit Log: who
@@ -170,7 +170,7 @@ A cell a spreadsheet would run as a formula is opened with an apostrophe.
 ## The Audit Log on a team's page
 
 A team's admins read the log in the Explorer, on the team's page (`/explorer/team?id=<id>&tab=audit`, in every app),
-in its **Audit Log** tab. A member never sees the tab, and its address opens People for them: it is drawn only when
+in its **Audit Log** tab, in the tab row's **Admin** folder. A member never sees the tab, and its address opens People for them: it is drawn only when
 accounts says the reader is an admin, and the read would refuse them anyway.
 
 - **Read when its tab opens**: nothing is read until then. A note heads it: "Only admins see the Audit Log: who

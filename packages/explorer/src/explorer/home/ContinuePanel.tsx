@@ -4,7 +4,8 @@
 // Its real preview fills the panel's height beside its words: kind and app, its name, where it lives, when, and who is
 // in it now (its call) or who edited it last (Live Now's read). Continue opens it. Under it, on a roomy pane, Before
 // That: the next three by the same rule. Its look follows its place (ContinueLook): beside its words, over them in the
-// side column and the editors' panel, compact on a phone. With nothing to continue it draws its empty panel.
+// side column and the editors' panel, compact on a phone. With nothing to continue it keeps its place and draws its empty
+// panel (Work Tracker 2250).
 
 import type { ReactNode } from 'react';
 import { Tooltip } from '@liveworkspace/ui';
@@ -23,6 +24,8 @@ import { useLocalApp, useLocalLink, useLocalUnavailable } from '../local-item';
 import { activityKind, type Activity } from './dashboard';
 import { DashEmpty } from './DashEmpty';
 import { DashPanel } from './DashPanel';
+import { useExplorer } from '../context';
+import { HomeFailed } from '../HomeSection';
 import {
   AiMark,
   Faces,
@@ -75,13 +78,56 @@ const NAME =
 const NAME_NARROW =
   'text-lg font-extrabold leading-6 tracking-[-0.02em] text-[#17153a] dark:text-slate-100';
 
+/** Nothing to continue: the panel's place kept, and why (one-explorer.md "Continue"). Outside the top row, and on a
+ *  phone, it is as tall as the card that will take its place: that card's own shape stands unseen behind it. */
+function ContinueEmpty({
+  look,
+  fill,
+  pinned,
+  onRetry,
+}: CardShape & Pick<Parameters<typeof ContinuePanel>[0], 'pinned' | 'onRetry'>) {
+  const { apps, setApps } = useExplorer();
+  const at = shape({ look, fill });
+  return (
+    <div className="grid flex-1" data-continue-empty="">
+      <div aria-hidden className={`invisible col-start-1 row-start-1 gap-4 p-2 ${at.card}`}>
+        <div className={at.preview} />
+        {/* Its words: the app, the name, a line of facts and the button. */}
+        <div className={look === 'over' ? 'h-34' : 'h-[141px]'} />
+      </div>
+      <div className="col-start-1 row-start-1 flex flex-col">
+        {onRetry ? (
+          <div className="p-2">
+            <HomeFailed message="Couldn’t load what you were last on." onRetry={onRetry} />
+          </div>
+        ) : apps ? (
+          <DashEmpty
+            kind="continue"
+            title="Nothing to continue from these apps"
+            action={{ label: 'Show All Apps', onSelect: () => setApps(null) }}
+          >
+            There may be something in your other apps.
+          </DashEmpty>
+        ) : (
+          <DashEmpty kind="continue" title="Nothing to continue right now">
+            {pinned
+              ? 'What you pin stays in Pinned. Anything else you open or make waits here.'
+              : 'Open or make something and it waits here, ready to pick up.'}
+          </DashEmpty>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function ContinuePanel({
   continueWith,
   before,
   liveOf,
   look,
   fill,
-  pinsKept,
+  pinned,
+  onRetry = null,
   editBar,
   onPick,
   className = '',
@@ -90,8 +136,10 @@ export function ContinuePanel({
   continueWith: Activity<Candidate> | null;
   before: readonly Activity<Candidate>[];
   liveOf: (id: string) => LiveInfo | null;
-  /** Pinned is on Home too, so what is pinned is never here. */
-  pinsKept: boolean;
+  /** Something is pinned and Pinned is on Home too, so it is never here. */
+  pinned: boolean;
+  /** Reads again, where what was made lately couldn't be read; null when it was. */
+  onRetry?: (() => void) | null;
   /** Edit Layout's bar, while arranging. */
   editBar?: ReactNode;
   onPick?: (seeLink: boolean) => void;
@@ -101,10 +149,7 @@ export function ContinuePanel({
   if (!continueWith)
     return (
       <DashPanel id="continue" title="Continue" editBar={editBar} className={className}>
-        <DashEmpty kind="continue" title="Nothing to continue yet">
-          The last thing you opened or made waits here, ready to pick up.
-          {pinsKept ? ' What you pin stays in Pinned.' : ''}
-        </DashEmpty>
+        <ContinueEmpty look={look} fill={fill} pinned={pinned} onRetry={onRetry} />
       </DashPanel>
     );
   const item = continueWith.item;

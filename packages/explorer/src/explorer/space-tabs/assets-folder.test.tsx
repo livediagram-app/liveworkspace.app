@@ -104,9 +104,9 @@ describe('the Assets folder (Work Tracker 1717)', () => {
     await within(tablist).findByRole('tab', { name: 'Assets' });
     expect(chip().getAttribute('aria-expanded')).toBe('false');
     expect(kindTabs().every((k) => !k.reachable)).toBe(true);
-    expect(document.querySelector('[data-assets-folder]')?.hasAttribute('data-expanded')).toBe(
-      false,
-    );
+    expect(
+      document.querySelector('[data-row-folder="assets"]')?.hasAttribute('data-expanded'),
+    ).toBe(false);
     fireEvent.click(chip());
     expect(onNavigate).not.toHaveBeenCalled();
     expect(chip().getAttribute('aria-expanded')).toBe('true');

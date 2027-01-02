@@ -540,6 +540,10 @@ the open tab never moves; the team view's copy rides its own lazy chunk. Measure
 front, the tab bar took it to 382.6 KiB. `panes-lazy-load.test.ts` keeps the head, the bar and their hooks out of every
 first-load module.
 
+**The row's folders stay in that chunk (2027-01-02, Work Tracker 2249).** Assets, Vault (Archive, Trash) and Admin
+(People, Usage, Audit Log) are one component, `space-tabs/RowFolder.tsx`, imported by `SpaceTabs.tsx` alone, so they add
+nothing to a first load and no request to opening a space.
+
 **Each space's Library holds its Trash (2026-12-01, Work Tracker 1551).** The one Trash, grouped by space, became
 one Trash per space: My Work's at `/explorer/trash`, a team's at `?team=<id>`, Offline's at `?space=offline`, each a
 row of its space's Library in the sidebar (`sidebar/SpaceLibraryRows.tsx`) and a tab of the Library behind the

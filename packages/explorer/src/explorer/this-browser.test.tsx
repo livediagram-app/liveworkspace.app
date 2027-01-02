@@ -337,9 +337,10 @@ describe('Offline in the Explorer', () => {
     const nav = within(screen.getByRole('navigation', { name: 'Sections' }));
     const offline = await nav.findByRole('treeitem', { name: /^Offline/ });
     expect(within(offline).queryByRole('treeitem', { name: 'Trash' })).toBeNull();
-    // Offline keeps no pictures of its own: Files and Trash alone.
+    // Offline keeps no pictures of its own and nobody runs it: Files, and the Trash in Vault, alone.
     expect(screen.getAllByRole('tab').map((t) => t.getAttribute('data-space-tab'))).toEqual([
       'files',
+      'vault',
       'trash',
     ]);
     expect(screen.getByRole('heading', { level: 1, name: 'Offline' })).toBeTruthy();
