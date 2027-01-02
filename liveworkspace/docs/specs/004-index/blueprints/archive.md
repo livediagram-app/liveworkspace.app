@@ -54,7 +54,7 @@ one place a row is told to be its owner's alone; a row read without its scope co
 can only show too little.
 
 **The third form is emptied** (`openPrivateArchives`, `own-spaces.ts`), on the frequent cron: each row becomes `a:p:<owner>`,
-200 a batch, and then its owner's space's own where they are converted, with an undo row so that a put-back gives it back.
+200 a batch, and then its owner's space's own where they are converted.
 Nothing writes the form any more. The reads below stay until none is left.
 
 **No migration** was needed for it. The third form is exactly what every file archived before this is already, so none is moved: a file

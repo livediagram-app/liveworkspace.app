@@ -90,8 +90,7 @@ converted yet with other people in it is converted first, so that it can carry o
 account stays open (`503 own_space_unavailable`). So it does while files of a space they deleted are still being moved
 (`503 files_moving`).
 
-**When that one conversion happens.** It is the only one made while the switches are off, and only for a My Work with somebody
-else in it:
+**When that one conversion happens.** It doesn't wait for the cron, and is only for a My Work with somebody else in it:
 
 - **As the account closes**, after everything that can refuse the close: the code is right, no files of theirs are still
   moving, and their Google Drive syncs have stopped. Only then, and just before the code is used up.
