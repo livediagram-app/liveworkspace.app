@@ -177,7 +177,11 @@ export function ActionRowItem({
           You
         </Chip>
       ) : (
-        <HoverCard title={row.assigneeName} description="Assignee">
+        <HoverCard
+          title={row.assigneeName}
+          line={`Assigned to ${row.assigneeName}`}
+          description="Assignee"
+        >
           <GlyphDisc
             size={20}
             className={`mt-px ${IDENTITY_FILL} text-[8px] font-semibold`}
@@ -214,6 +218,7 @@ export function CommentRowItem({
       lead={
         <HoverCard
           title={row.count === 1 ? '1 comment' : `${row.count} comments`}
+          line={`${row.count === 1 ? '1 comment' : `${row.count} comments`}, latest from ${commentSigner({ agent: row.latestAgent, name: row.latestAuthorName })}`}
           description={`Latest from ${commentSigner({ agent: row.latestAgent, name: row.latestAuthorName })}`}
         >
           <span

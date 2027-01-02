@@ -1,7 +1,7 @@
 // The small parts every card is made of.
 import * as Icon from './icons';
 import type { Sentiment, PersonStyle } from '@livemanage/people';
-import { Chip, GlyphDisc } from '@liveworkspace/ui';
+import { Chip, GlyphDisc, Tooltip } from '@liveworkspace/ui';
 import { useState, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react';
 
 const FOCUS =
@@ -201,16 +201,17 @@ export const Whose = ({
   theirs: boolean;
   size?: number;
 }) => (
-  <GlyphDisc
-    size={size}
-    role="img"
-    aria-label={`For ${name}`}
-    title={name}
-    className={`font-bold text-white ${theirs ? 'bg-[#0f766e]' : 'bg-[#4338ca]'}`}
-    style={{ fontSize: size * 0.38 }}
-  >
-    {initialsOf(name)}
-  </GlyphDisc>
+  <Tooltip label={name}>
+    <GlyphDisc
+      size={size}
+      role="img"
+      aria-label={`For ${name}`}
+      className={`font-bold text-white ${theirs ? 'bg-[#0f766e]' : 'bg-[#4338ca]'}`}
+      style={{ fontSize: size * 0.38 }}
+    >
+      {initialsOf(name)}
+    </GlyphDisc>
+  </Tooltip>
 );
 
 export function TickBox({
@@ -322,5 +323,7 @@ export const NOTE_FIELD = `${FIELD} field-sizing-content min-h-24 resize-y py-2.
 
 /** An icon that is a button. Its name is its tooltip too. */
 export const GlyphButton = ({ label, ...rest }: { label: string } & ComponentProps<'button'>) => (
-  <Press look="icon" aria-label={label} title={label} {...rest} />
+  <Tooltip label={label}>
+    <Press look="icon" aria-label={label} {...rest} />
+  </Tooltip>
 );

@@ -10,6 +10,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./trend-line": "./src/charts/trend-line.ts",
+    "./hint-constants": "./src/hint/hint-constants.ts",
     "./relative-time": "./src/relative-time.ts",
     "./course-tint": "./src/course-tint.ts",
     "./tool-explainer": "./src/ToolExplainer.tsx",

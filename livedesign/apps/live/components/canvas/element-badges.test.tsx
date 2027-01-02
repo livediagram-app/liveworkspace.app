@@ -30,7 +30,7 @@ describe('remoteSelectorCopy', () => {
   it('says the element is locked for a holder', () => {
     expect(remoteSelectorCopy({ name: 'Ava', holds: true })).toEqual({
       title: 'Locked to Ava',
-      description: "Selected by them; you can't edit it right now.",
+      description: "Ava has this selected, so you can't edit it right now.",
     });
   });
 

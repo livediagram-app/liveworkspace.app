@@ -1,7 +1,7 @@
-import { PREVIEW_WARMUP_MS, TOOLTIP_WARMUP_MS, type HintKind } from './hint-constants';
+import { HINT_WARMUP_MS, PREVIEW_WARMUP_MS, type HintKind } from './hint-constants';
 
 // Page-wide hint state: the one open hint (spec: one at a time) and the
-// warm-up clocks of the hints that wait before opening (tooltip, preview). Module state, because hints are independent React
+// warm-up clocks: one for the words (tooltips and hover cards), one for previews. Module state, because hints are independent React
 // trees with no common provider.
 
 // A hint identifies itself with a token that lives as long as it does, so
@@ -11,12 +11,15 @@ export type HintToken = object;
 type Holder = { token: HintToken; close: () => void; kind: HintKind };
 
 let holder: Holder | null = null;
-// The kinds with an open delay, and how long each stays warm after one of them closes.
-const WARMUP_MS: Partial<Record<HintKind, number>> = {
-  tooltip: TOOLTIP_WARMUP_MS,
-  preview: PREVIEW_WARMUP_MS,
+// Which clock a kind runs on: tooltips and hover cards look and wait alike, so a row that mixes them warms as one.
+type Clock = 'words' | 'preview';
+const WARMUP_CLOCK: Record<HintKind, Clock> = {
+  tooltip: 'words',
+  'hover-card': 'words',
+  preview: 'preview',
 };
-const closedAt = new Map<HintKind, number>();
+const WARMUP_MS: Record<Clock, number> = { words: HINT_WARMUP_MS, preview: PREVIEW_WARMUP_MS };
+const closedAt = new Map<Clock, number>();
 
 // Take the open slot, closing whichever hint held it.
 export function claimHint(token: HintToken, close: () => void, kind: HintKind): void {
@@ -25,11 +28,10 @@ export function claimHint(token: HintToken, close: () => void, kind: HintKind): 
   if (previous && previous.token !== token) previous.close();
 }
 
-// Give the slot back. A delayed kind closing starts its warm-up window.
+// Give the slot back, starting the kind's warm-up window.
 export function releaseHint(token: HintToken, kind: HintKind, now: number): void {
-  if (WARMUP_MS[kind] !== undefined) {
-    closedAt.set(kind, Math.max(closedAt.get(kind) ?? Number.NEGATIVE_INFINITY, now));
-  }
+  const clock = WARMUP_CLOCK[kind];
+  closedAt.set(clock, Math.max(closedAt.get(clock) ?? Number.NEGATIVE_INFINITY, now));
   if (holder?.token === token) holder = null;
 }
 
@@ -41,15 +43,13 @@ export function closeOpenHint(): void {
   open?.close();
 }
 
-// A tooltip or a preview may skip its delay while another of its kind is open
-// or has just closed: scanning a row of controls reads each name at once, and
-// moving down a table shows each row's preview at once. A hover card has no
-// delay to skip.
+// A hint may skip its delay while another on its clock is open or has just
+// closed: scanning a row of controls reads each one at once, and moving down a
+// table shows each row's preview at once.
 export function isHintWarm(kind: HintKind, now: number): boolean {
-  const warmup = WARMUP_MS[kind];
-  if (warmup === undefined) return false;
-  if (holder?.kind === kind) return true;
-  return now - (closedAt.get(kind) ?? Number.NEGATIVE_INFINITY) < warmup;
+  const clock = WARMUP_CLOCK[kind];
+  if (holder && WARMUP_CLOCK[holder.kind] === clock) return true;
+  return now - (closedAt.get(clock) ?? Number.NEGATIVE_INFINITY) < WARMUP_MS[clock];
 }
 
 export function resetHintRegistry(): void {

@@ -172,12 +172,18 @@ export function Button({
   children: ReactNode;
 }) {
   const name = keys ? `${label} (${keyLabel(keys)})` : label;
-  // A bold title and one line (docs/specs/030-knowledgebase/page-surface.md "The formatting bar"); why it is
+  // One line, its key after it (docs/specs/030-knowledgebase/page-surface.md "The formatting bar"); why it is
   // unavailable takes the line's place while it is.
   const line = disabled && why ? why : description;
   const hint = (child: ReactElement) =>
     line ? (
-      <HoverCard title={name} description={line}>
+      <HoverCard
+        title={name}
+        line={
+          keys && line === description ? `${line.replace(/\.$/, '')} (${keyLabel(keys)})` : line
+        }
+        description={line}
+      >
         {child}
       </HoverCard>
     ) : (

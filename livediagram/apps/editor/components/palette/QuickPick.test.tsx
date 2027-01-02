@@ -479,7 +479,9 @@ describe('Remove From Quick Pick', () => {
     vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000);
     show();
     fireEvent.pointerEnter(pick('Add Square'), { pointerType: 'mouse' });
-    settle();
+    act(() => {
+      vi.advanceTimersByTime(800);
+    });
     expect(card()).toBeTruthy();
     fireEvent.contextMenu(pick('Add Square'), { clientX: 40, clientY: 20 });
     expect(menu()).not.toBeNull();

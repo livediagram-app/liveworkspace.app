@@ -194,6 +194,7 @@ export function FolderAppBadges({
   return (
     <HoverCard
       title={phrase}
+      line={inside.folders ? `${phrase}, counted through every folder inside` : undefined}
       description={inside.folders ? 'Counted through every folder inside.' : undefined}
       pressWithText
       className={className}
@@ -267,6 +268,7 @@ export function FolderElsewhere({
   return (
     <HoverCard
       title={phrase}
+      line={inside.folders ? `${phrase}, counted through every folder inside` : undefined}
       description={inside.folders ? 'Counted through every folder inside.' : undefined}
       pressWithText
       className="pointer-events-auto"

@@ -15,6 +15,16 @@ import {
 import { CallStripGroup } from '../CallStripGroup';
 import { MiniViewControls } from './MiniViewControls';
 
+/** Rests the pointer on a control for as long as a hint waits before it opens. */
+const rest = (el: Element) => {
+  vi.useFakeTimers();
+  fireEvent.pointerEnter(el, { pointerType: 'mouse' });
+  act(() => {
+    vi.advanceTimersByTime(800);
+  });
+  vi.useRealTimers();
+};
+
 function storeActions(): CallActions {
   return {
     join: vi.fn(),
@@ -99,7 +109,7 @@ describe('MiniViewControls', () => {
       render(<MiniViewControls />, { container });
       show({ phase: 'live', mic: 'open', muted: true });
       const unmute = pipDoc.querySelector<HTMLButtonElement>('button[aria-label="Unmute"]')!;
-      fireEvent.pointerEnter(unmute, { pointerType: 'mouse' });
+      rest(unmute);
       const card = pipDoc.querySelector('[data-hint="hover-card"]');
       expect(card?.textContent).toContain('Nobody hears you. Press to unmute.');
       expect(card?.parentElement).toBe(pipDoc.body);

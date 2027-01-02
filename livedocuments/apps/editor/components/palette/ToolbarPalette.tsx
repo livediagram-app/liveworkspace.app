@@ -372,7 +372,7 @@ export function ToolbarPalette(props: Props) {
                       onOpenChange={setSelectionModeOpen}
                       dataTourId="canvas-tool"
                       hoverCardTitle="Selection Mode"
-                      hoverCardDescription="Choose how the pointer acts on the canvas."
+                      hoverCardDescription="Selection Mode: how the pointer acts on the canvas."
                       value={canvasTool}
                       variant="toolbar"
                       iconOnly

@@ -34,7 +34,7 @@ Room, Meeting Table, Plant, Bookshelf, Water Cooler, Coffee Machine, Rug, Portal
   spare. So on a smaller box the glyph goes first, then the caption, and the title always shows, with an ellipsis only
   when even one word of it cannot fit. The canvas and the export draw the plan's own lines, so they break the same way.
 - The card is flat: no button skin, no stored shadow and no `…` settings button, an Avatar button's included.
-- Hovering shows a hover card titled `<Name>: Moved to livehuddle`: "This piece lives in livehuddle now. It is kept
+- Hovering shows a one-line hover card: "This piece lives in livehuddle now. It is kept
   here as saved; you can move or delete it."
 - The export draws the same card (name and line), so an SVG, PNG or PDF of an old board matches the canvas.
 - No animation, no sound, nothing pressable on its face: it is a placeholder, not a control.

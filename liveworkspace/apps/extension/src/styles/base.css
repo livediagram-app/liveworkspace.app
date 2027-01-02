@@ -8,3 +8,4 @@
 @source '../../../../../packages/brand/src';
 @source '../../../../../packages/ui/src/icons';
 @source '../../../../../packages/ui/src/Switch.tsx';
+@source '../../../../../packages/ui/src/hint/hint-constants.ts';

@@ -17,7 +17,7 @@ import {
   stateOfLetter,
   stripSummary,
 } from '@/lib/status/history';
-import { Chip } from '@liveworkspace/ui';
+import { Chip, HINT_CARD_SURFACE } from '@liveworkspace/ui';
 import { TIME } from '@liveworkspace/ui/date-format';
 import { STATE_LOOK } from './status-ui';
 
@@ -153,7 +153,7 @@ function DayTip({
       role="tooltip"
       aria-live="polite"
       style={{ left }}
-      className="pointer-events-none absolute bottom-full z-10 mb-2 w-56 rounded-xl border border-slate-200 bg-white p-3 text-xs shadow-lg shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/40"
+      className={`pointer-events-none absolute bottom-full z-10 mb-2 w-56 px-2.5 py-1.5 text-xs ${HINT_CARD_SURFACE}`}
     >
       <p className="font-semibold text-slate-900 dark:text-white">{formatDay(day.day)}</p>
       {look && Icon ? (
@@ -172,7 +172,7 @@ function DayTip({
         <p className="mt-1.5 text-slate-500 dark:text-slate-400">No checks this day.</p>
       )}
       {day.incidents.length > 0 ? (
-        <ul className="mt-2 flex flex-col gap-1 border-t border-slate-100 pt-2 text-slate-600 dark:border-slate-800 dark:text-slate-300">
+        <ul className="mt-2 flex flex-col gap-1 border-t border-slate-100 pt-2 text-slate-600 dark:border-slate-700 dark:text-slate-300">
           {day.incidents.slice(0, 3).map(([, started, ended, worst]) => (
             <li key={started}>
               {worst === 'd' ? 'Down' : 'Slow'}{' '}
@@ -184,7 +184,7 @@ function DayTip({
           {day.incidents.length > 3 ? <li>and {day.incidents.length - 3} more</li> : null}
         </ul>
       ) : look ? (
-        <p className="mt-2 border-t border-slate-100 pt-2 text-slate-500 dark:border-slate-800 dark:text-slate-400">
+        <p className="mt-2 border-t border-slate-100 pt-2 text-slate-500 dark:border-slate-700 dark:text-slate-400">
           No incidents.
         </p>
       ) : null}

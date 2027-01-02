@@ -100,6 +100,7 @@ export function createMovablePanelHeader<HelpKey extends string>(
                   ? `Expand ${title.toLowerCase()}`
                   : `Collapse ${title.toLowerCase()}`
               }
+              line={`${effectiveCollapsed ? 'Expand' : 'Collapse'} ${title.toLowerCase()}`}
               description={
                 effectiveCollapsed
                   ? 'Show the panel body.'

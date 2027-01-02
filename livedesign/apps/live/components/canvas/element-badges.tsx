@@ -27,11 +27,11 @@ export function remoteSelectorCopy(s: Pick<RemoteSelector, 'name' | 'holds'>): {
   return s.holds
     ? {
         title: `Locked to ${s.name}`,
-        description: "Selected by them; you can't edit it right now.",
+        description: `${s.name} has this selected, so you can't edit it right now.`,
       }
     : {
         title: `Selected by ${s.name}`,
-        description: "They're only viewing, so you can still edit it.",
+        description: `${s.name} has this selected but only views it, so you can still edit it.`,
       };
 }
 

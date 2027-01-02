@@ -121,13 +121,13 @@ describe('ArrowPointerControls', () => {
     expect(screen.getAllByRole('group')).toHaveLength(1);
   });
 
-  it('shows the name once, in the hover card, whose description the choice carries', async () => {
+  it('says the description once, in the hover card, and carries it for a screen reader', async () => {
     pointer();
     const both = group('Pointer Ends').getByRole('button', { name: 'Both ends' });
     const described = document.getElementById(both.getAttribute('aria-describedby')!);
     expect(described!.textContent).toBe('Arrowheads on both ends (a two-way connector).');
     fireEvent.pointerEnter(both.parentElement!, { pointerType: 'mouse' });
-    expect(await screen.findByText('Both ends')).toBeTruthy();
+    expect((await screen.findByRole('tooltip')).textContent).toBe(described!.textContent);
     expect(document.querySelectorAll('[data-hint]')).toHaveLength(1);
     expect(document.querySelector('[data-hint]')!.getAttribute('data-hint')).toBe('hover-card');
   });

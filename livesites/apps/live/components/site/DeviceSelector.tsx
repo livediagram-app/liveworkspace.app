@@ -72,7 +72,7 @@ export function DeviceSelector({ compact }: { compact: boolean }) {
         // Names alone, no sizes (Thomas, 2026-12-20: "IE iPhone SE, not iPhone SE 375"); the accessible name keeps
         // the size for a screen reader, and Custom's fields are the one place a size is shown.
         hoverCardTitle={name === FRAME_LABEL[bp] ? name : `${name} · ${FRAME_LABEL[bp]}`}
-        hoverCardDescription="The device the page is shown on. Its width decides which breakpoint you edit. Shortcuts: 1, 2 and 3."
+        hoverCardDescription={`${name === FRAME_LABEL[bp] ? name : `${name} (${FRAME_LABEL[bp]})`}: the page's width decides which breakpoint you edit. Shortcuts: 1, 2 and 3.`}
         variant="toolbar"
         iconOnly={compact}
         autoHeight

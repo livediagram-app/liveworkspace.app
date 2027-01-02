@@ -1301,8 +1301,8 @@ Every palette tile and selection-popover button carries a hint, as defined in
 
 - A tile with a **caption** carries a **Tooltip** with its full name, after a 500 ms hover or at once on
   keyboard focus. The caption may be shortened; the tooltip never is.
-- A caption-less tile or icon button that needs explaining carries a **hover card**: the bold name
-  over one sentence saying what the action does.
+- A caption-less tile or icon button that needs explaining carries a **hover card**: one line, a tile's name
+  or what a button does. A tile that is off says its name over why.
 - The icon picker's glyph gallery carries a **Tooltip** only: a hover card on each of
   ~60 glyphs is noise, and the name is all a glyph needs.
 

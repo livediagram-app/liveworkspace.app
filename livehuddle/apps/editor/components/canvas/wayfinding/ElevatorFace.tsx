@@ -56,6 +56,7 @@ export function ElevatorFace({
         className="h-full w-full"
         disabled={pressed || walkedIn}
         title={name}
+        line={`${name}: click it or walk in, and pick an Elevator on this floor or another.`}
         description="Click it, or walk your character in, and pick an Elevator: on this floor or another (each tab is a floor)."
       >
         <button

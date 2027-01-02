@@ -62,7 +62,7 @@ export function ApprovalBadge({ corner = false }: { corner?: boolean }) {
     </span>
   );
   return (
-    <HoverCard title={words.label} description={summary}>
+    <HoverCard titled title={words.label} description={summary}>
       {open ? (
         <button
           type="button"

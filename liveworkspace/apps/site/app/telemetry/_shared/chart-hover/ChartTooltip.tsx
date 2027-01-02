@@ -46,7 +46,7 @@ export function ChartTooltip({
     </li>
   );
   return (
-    <div className={`${HINT_CARD_SURFACE} w-max min-w-48 max-w-72 px-3 py-2`}>
+    <div className={`${HINT_CARD_SURFACE} w-max min-w-48 max-w-72 px-2.5 py-1.5`}>
       <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{heading}</p>
       <ul className="mt-1.5 space-y-1">{rows.map((r) => row(r, false))}</ul>
       {total ? (

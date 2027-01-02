@@ -5,7 +5,12 @@
 // left, and one near the foot of the screen flips it above the cell: @liveworkspace/ui's useKeepOnScreen, measured
 // once per hovered cell, never per pointer move.
 import { useRef } from 'react';
-import { OVERLAY_MAX_WIDTH, onScreenTranslate, useKeepOnScreen } from '@liveplanner/ui';
+import {
+  HINT_CARD_SURFACE,
+  OVERLAY_MAX_WIDTH,
+  onScreenTranslate,
+  useKeepOnScreen,
+} from '@liveplanner/ui';
 import { keyLabel } from '@liveworkspace/workbench/lib/key-label';
 
 // The gap between the cell's foot and the hint (px).
@@ -39,13 +44,13 @@ export function SheetCellHint({
     <div
       ref={ref}
       role="tooltip"
-      className="pointer-events-none absolute z-[10] rounded-md bg-slate-800 px-2 py-1 text-[11px] text-white shadow"
+      className={`pointer-events-none absolute z-[10] w-max px-2.5 py-1.5 text-xs font-medium leading-snug text-slate-700 dark:text-slate-200 ${HINT_CARD_SURFACE}`}
       style={{ left, top, maxWidth: `min(16rem, ${OVERLAY_MAX_WIDTH})`, transform: slide }}
     >
       {error ?? (
         <>
           <span className="block truncate">{link}</span>
-          <span className="block text-slate-300">{`${keyLabel('Mod-Click')} to open`}</span>
+          <span className="block font-normal text-slate-500 dark:text-slate-400">{`${keyLabel('Mod-Click')} to open`}</span>
         </>
       )}
     </div>

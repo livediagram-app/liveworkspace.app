@@ -118,7 +118,7 @@ export function ParticipantAvatar({
       participant.name
     );
   return (
-    <HoverCard title={title} description={description}>
+    <HoverCard titled title={title} description={description}>
       {avatar}
     </HoverCard>
   );
