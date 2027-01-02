@@ -80,6 +80,11 @@ describe('the layer behind', () => {
     for (const part of ['[data-dialog-backdrop]', '[data-phone-drawer-scrim]', '.modal-ground'])
       expect(layer?.[1]).toContain(part);
   });
+  it('has no grid, dots or lines in a dialog’s own head', () => {
+    expect(css).toMatch(
+      /\[data-modal-ground\] \[data-dialog-hero-art\]\s*\{\s*background-image: none !important;/,
+    );
+  });
   it('never fades, and runs past its own edges', () => {
     expect(layer?.[2]).toMatch(/opacity: 1 !important/);
     expect(layer?.[2]).toMatch(/animation: none/);

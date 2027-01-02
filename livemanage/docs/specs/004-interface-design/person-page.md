@@ -22,6 +22,7 @@ Share and account card, the tab shape and the foot's corner all come from `@live
   page's own colour, tinted by theirs, in light and in dark. It is solid from the first frame to the last, past the edges of the
   screen, and with the keyboard up.
 - **The dialog is a step away from it**: lighter, with its own edge and shadow. Text is never set on the colour behind.
+- **A dialog's head** is plain: the shared head with its small picture, without the faint grid, dots or lines other apps have there.
 - **A catchup's panel** is a fainter tint of the same colour. Every text colour reads at 4.5:1 or better on it, in all eight
   colours, light and dark.
 - **On a phone** a form is a sheet nearly the height of the screen. A question (Delete, Leave This Form?) is only as tall as it

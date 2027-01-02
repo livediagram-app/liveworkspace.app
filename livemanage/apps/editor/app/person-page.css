@@ -364,6 +364,11 @@
   animation: none;
 }
 
+/* A dialog's own head is plain too: no grid, dots or lines under its title. Its small picture stays. */
+[data-modal-ground] [data-dialog-hero-art] {
+  background-image: none !important;
+}
+
 /* Past the page's own edge, under the iPhone's home bar and Safari's toolbar, the browser paints the root's colour: the
  * foot's, and a dialog's while one stands there. */
 @media (max-width: 639px), (pointer: coarse) and (max-height: 499px) {
